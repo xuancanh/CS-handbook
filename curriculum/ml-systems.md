@@ -1,0 +1,72 @@
+# Machine Learning & Systems for AI — Graduate & Staff/Principal Curriculum Blueprint
+
+> **Design Bar:** Built from first principles for rusty Staff/Principal engineers and graduate CS students. Bridges mathematical foundations (tensors, autodiff, Transformers, attention, scaling laws) directly into **2024–2026 production AI systems** (FlashAttention-3, Triton/CUDA kernels, 3D Parallelism/FSDP, MoE & DeepSeek MLA/FP8/FP4, vLLM/PagedAttention, Disaggregated Prefill/Decode, Speculative Decoding, RLHF/GRPO post-training, and Agentic Infrastructure/Evals). Strict prerequisite closure, 4–6 slide concept ramps, and bespoke interactive labs in every chapter.
+
+---
+
+## Causal Dependency Map
+
+```
+Ch 1: Tensors, Autodiff & Optimization Foundations (Compute graphs, backprop, AdamW, precision)
+  └─▶ Ch 2: Transformer Architecture, Attention & KV-Cache Physics (SDPA, RoPE, GQA, memory math)
+        ├─▶ Ch 3: GPU Memory Hierarchy, FlashAttention & Custom Kernels (SRAM tiling, Triton, CUDA Graphs)
+        └─▶ Ch 4: LLM Quantization & Low-Precision Numerics (BF16, FP8, FP4, AWQ, GPTQ, KV quantization)
+              ├─▶ Ch 5: Distributed Training: Data, Tensor, Pipeline & Context Parallelism (ZeRO/FSDP, 3D/4D)
+              └─▶ Ch 6: Mixture-of-Experts (MoE) & Frontier Architectures (Routing, EP, DeepSeek MLA, SSMs)
+                    └─▶ Ch 7: LLM Inference Engines: vLLM, PagedAttention & Scheduling (Prefill vs. Decode, Chunked, Disaggregated)
+                          └─▶ Ch 8: Speculative Decoding, Caching & Production Serving Economics (Prefix Cache, EAGLE/Medusa, SLA/SLO)
+                                └─▶ Ch 9: Post-Training, Alignment & Reasoning Scaling (SFT, RLHF/PPO, DPO, GRPO, Test-Time Compute)
+                                      └─▶ Ch 10: Agentic Infrastructure, RAG, Guardrails & Production Evals (Sandboxes, MCP, Security, Monitoring)
+```
+
+---
+
+## Chapter 1: Tensors, Autodiff & Optimization Foundations (`src/content/ml/01-autodiff-optimization`)
+- **Prerequisites:** Basic programming and high-school calculus/matrix multiplication intuition. Zero ML systems jargon assumed.
+- **Topic 1.1 — Tensors, Compute Graphs & Reverse-Mode Autodiff (`Concept` → `Mechanism`):** Forward vs. backward pass on a concrete 4-node scalar/matrix graph; why reverse-mode autodiff computes millions of gradients in $O(1)$ backward passes; activation memory vs. recomputation (activation checkpointing); **Interactive Lab: `AutodiffComputeGraphLab`**.
+- **Topic 1.2 — Loss Landscapes, Optimizers & Mixed-Precision Training (`Concept` → `Mechanism` → `Internals`):** Cross-entropy & perplexity; SGD → Momentum → Adam / AdamW (16 bytes/param optimizer state memory derivation!); vanishing/exploding gradients, LayerNorm/RMSNorm, residual connections; FP32 vs. FP16 loss scaling vs. BF16.
+
+## Chapter 2: Transformer Architecture, Attention & KV-Cache Physics (`src/content/ml/02-transformers-kv-cache`)
+- **Prerequisites:** Chapter 1 (tensors, matmul, softmax, backprop, BF16 bytes).
+- **Topic 2.1 — Tokenization, Self-Attention & Modern Transformer Blocks (`Concept` → `Mechanism`):** BPE tokenization; Scaled Dot-Product Attention ($\text{softmax}(QK^T/\sqrt{d_k})V$) worked $3\times 4$ matrix example; causal masking; Multi-Head Attention (MHA) → MQA → **Grouped-Query Attention (GQA)**; RoPE (Rotary Positional Embeddings), SwiGLU & Pre-RMSNorm; Chinchilla scaling laws.
+- **Topic 2.2 — Prefill vs. Decode & KV-Cache Memory Physics (`Mechanism` → `Internals`):** Autoregressive decode loop; exact KV-cache memory formula ($2 \cdot L \cdot n_{\text{kv}} \cdot d_h \cdot S \cdot B \cdot \text{bytes}$); why **Prefill is Compute-Bound** ($O(S^2)$ GEMM) while **Decode is HBM Bandwidth-Bound** (arithmetic intensity $\approx 1$ GEMV); **Interactive Lab: `KvCacheRooflineLab`**.
+
+## Chapter 3: GPU Memory Hierarchy, FlashAttention & Custom Kernels (`src/content/ml/03-flashattention-kernels`)
+- **Prerequisites:** Chapters 1–2 (attention matrix $QK^T$, HBM vs. SRAM bandwidth intuition).
+- **Topic 3.1 — Why Standard Attention Hits the HBM Wall & FlashAttention (`Concept` → `Mechanism` → `Internals`):** Materializing $N\times N$ attention in HBM ($O(N^2)$ memory/I/O); **Online Softmax** (Milakov & Gimelshein 2018) worked 2-block numerical rescaling; **FlashAttention-1/2/3** (Dao et al. NeurIPS 2022, ICLR 2024, 2024 Hopper TMA/WGMMA async overlap & FP8); **Interactive Lab: `FlashAttentionTilingLab`**.
+- **Topic 3.2 — Kernel Fusion, Triton, `torch.compile` & CUDA Graphs (`Internals` → `SOTA`):** Memory-bound elementwise fusion; Python overhead & **CUDA Graphs** eliminating host launch latency; OpenAI **Triton** block-level programming walkthrough & PyTorch `torch.compile` (TorchDynamo + TorchInductor).
+
+## Chapter 4: Quantization & Low-Precision Numerics (`src/content/ml/04-quantization-numerics`)
+- **Prerequisites:** Chapters 1–3 (BF16/FP16, GEMM/GEMV Roofline, KV-cache).
+- **Topic 4.1 — IEEE 754, BF16, FP8 & FP4 Formats (`Concept` → `Mechanism`):** Sign/exponent/mantissa bitfields (`FP32`, `FP16`, `BF16`, `FP8 E4M3/E5M2`, `MXFP4/NVFP4`); symmetric vs. asymmetric affine quantization; per-tensor vs. per-channel vs. group-wise scaling; **Interactive Lab: `QuantizationBitfieldLab`**.
+- **Topic 4.2 — Production Weight, Activation & KV Quantization (`Internals` → `SOTA`):** Why LLM activation outliers break naive INT8 (LLM.int8 / SmoothQuant); Weight-only W4A16 (**GPTQ**, **AWQ** activation-aware channel scaling) vs. W8A8/W4A4 FP8/FP4; KV-cache FP8/INT4 quantization; QLoRA NF4 fine-tuning.
+
+## Chapter 5: Distributed Training — 3D/4D Parallelism & Collectives (`src/content/ml/05-distributed-training`)
+- **Prerequisites:** Chapters 1–4 (AdamW 16 B/param state, activation memory, NVLink vs. RoCEv2 intuition).
+- **Topic 5.1 — Collectives & Data Parallelism (DDP, ZeRO, FSDP) (`Concept` → `Mechanism`):** Ring AllReduce, ReduceScatter, AllGather, All-to-All bandwidth math; DDP → **ZeRO Stages 1/2/3** & PyTorch **FSDP2** sharding optimizer/gradients/weights; communication-computation overlap.
+- **Topic 5.2 — Tensor, Pipeline, Sequence & Context Parallelism (`Internals` → `SOTA`):** **Megatron-LM Tensor Parallelism** (column/row split, 2 AllReduces/layer over NVLink); **Pipeline Parallelism** (GPipe → 1F1B → Interleaved 1F1B → Zero-Bubble); **Ring Attention / Context Parallelism** for 1M+ token contexts; fault-tolerant elastic training & async checkpointing (Llama 3 16,384-GPU failure stats); **Interactive Lab: `ParallelismMemoryLab`**.
+
+## Chapter 6: Mixture-of-Experts (MoE) & Frontier Architectures (`src/content/ml/06-moe-frontier-architectures`)
+- **Prerequisites:** Chapters 1–5 (Transformers, GQA, All-to-All collectives, FP8).
+- **Topic 6.1 — Sparse Mixture-of-Experts & Expert Parallelism (`Concept` → `Mechanism` → `Internals`):** Dense vs. Sparse MoE (decoupling total parameters from active FLOPs/token); Top-$k$ gating routers, load-balancing auxiliary loss vs. auxiliary-loss-free bias routing, capacity factors & token dropping; **Expert Parallelism (EP)** All-to-All communication & straggler skew; **Interactive Lab: `MoeRoutingLoadLab`**.
+- **Topic 6.2 — Frontier Architectural Innovations (`SOTA`):** **DeepSeek Multi-Head Latent Attention (MLA)** (low-rank KV compression cutting KV cache 90%+ with RoPE decoupling & weight absorption); Fine-grained + shared experts + Multi-Token Prediction (MTP); Sub-quadratic alternatives (**Mamba / State Space Models [SSMs]**, hybrid Transformer-SSM architectures like Jamba/Nemotron-H).
+
+## Chapter 7: LLM Inference Engines — vLLM, PagedAttention & Scheduling (`src/content/ml/07-llm-inference-serving`)
+- **Prerequisites:** Chapters 1–6 (Prefill vs. Decode, KV-cache memory, FlashAttention, MoE).
+- **Topic 7.1 — Continuous Batching & PagedAttention (`Concept` → `Mechanism` → `Internals`):** Static batching GPU bubbles → Iteration-level **Continuous Batching** (Orca, OSDI 2022); KV-cache internal/external fragmentation → **vLLM PagedAttention** (Kwon et al., SOSP 2023: virtual KV blocks + block tables + copy-on-write beam/parallel sampling!); **Interactive Lab: `PagedAttentionSchedulerLab`**.
+- **Topic 7.2 — Chunked Prefill & Prefill–Decode Disaggregation (`Internals` → `SOTA`):** TTFT (Time to First Token) vs. TPOT/ITL (Inter-Token Latency) interference; **Sarathi-Serve Chunked Prefill**; **Disaggregated Prefill & Decode Serving** (DistServe OSDI 2024, Splitwise ISCA 2024, Dynamo/Mooncake: separate compute-heavy Prefill pools shipping KV caches over RDMA/NVLink to bandwidth-heavy Decode pools!).
+
+## Chapter 8: Speculative Decoding, Prefix Caching & Serving Economics (`src/content/ml/08-speculative-decoding-caching`)
+- **Prerequisites:** Chapters 1–7 (autoregressive decode, continuous batching, PagedAttention).
+- **Topic 8.1 — Speculative Decoding (Exact Lossless Speedup) (`Concept` → `Mechanism` → `SOTA`):** Turning memory-bound 1-token decode into compute-bound $K$-token verification; Rejection Sampling mathematical proof proving **exact target distribution equivalence** (Leviathan et al., ICML 2023); Draft Models → **Medusa** multi-head → **EAGLE / EAGLE-2/3** feature-level tree drafting; **Interactive Lab: `SpeculativeDecodingLab`**.
+- **Topic 8.2 — Radix Prefix Caching, Structured Outputs & Serving Economics (`Internals` → `SOTA`):** **SGLang RadixAttention** (prefix-tree KV-cache reuse across multi-turn chats & agents + cache-aware routing); Constrained/Structured JSON Decoding via compiled FSM masks (xgrammar / Outlines — zero token overhead); Goodput SLOs, GPU utilization & cost-per-million-tokens math.
+
+## Chapter 9: Post-Training, Alignment & Reasoning Scaling (`src/content/ml/09-post-training-reasoning`)
+- **Prerequisites:** Chapters 1–8 (cross-entropy, distributed training, autoregressive decoding).
+- **Topic 9.1 — SFT, RLHF (PPO), DPO & GRPO (`Concept` → `Mechanism` → `SOTA`):** Pre-training vs. Post-training; Supervised Fine-Tuning (SFT) & LoRA/QLoRA; **RLHF with PPO** (Reward Model + Policy + Reference KL penalty + Critic — 4-model distributed orchestration bottleneck!); **Direct Preference Optimization (DPO)** (eliminating explicit reward model); **GRPO (Group Relative Policy Optimization)** & Verifiable Rewards (**RLVR**) eliminating the Critic model for math/code reasoning (DeepSeek-R1); **Interactive Lab: `RlhfGrpoAlignmentLab`**.
+- **Topic 9.2 — Test-Time Compute Scaling & Synthetic Data (`SOTA`):** Shifting scaling from pre-training FLOPs to inference-time reasoning tokens (chain-of-thought, Best-of-$N$, Process Reward Models, self-verification); asynchronous RL rollout-trainer disaggregation; Model Collapse hazards from uncurated synthetic data.
+
+## Chapter 10: Agentic Infrastructure, RAG, Guardrails & Evals (`src/content/ml/10-agentic-infra-evals`)
+- **Prerequisites:** Chapters 1–9 (full AI systems stack).
+- **Topic 10.1 — Production RAG, Context Engineering & Tool-Use Runtime (`Mechanism` → `Internals`):** Chunking, Hybrid Retrieval (BM25 + Dense Vector + Rerankers), Context-Window Rot / Lost-in-the-Middle & Prompt Caching economics; **Tool Calling & MCP (Model Context Protocol)** architectures; **Code-Execution Sandboxes** (Firecracker/gVisor/Wasm ephemeral execution pools for coding agents); **Interactive Lab: `AgenticRuntimeBudgetLab`**.
+- **Topic 10.2 — AI Security, Reliability & Production Evaluation Pipelines (`Internals` → `SOTA`):** **Indirect Prompt Injection & Confused-Deputy Tool Attacks** (OWASP LLM Top 10, dual-LLM / capability-scoped tool isolation, PII redaction); **Offline & Online Eval Harnesses** (deterministic unit evals, LLM-as-a-Judge bias/calibration, trajectory evals, shadow/canary rollouts, cost/latency/hallucination telemetry).

@@ -1,0 +1,170 @@
+:root {
+  /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --header-h: 56px;
+  --sidebar-w: 272px;
+  --nav-left-w: 256px;
+  --toc-right-w: 248px;
+  --content-max-w: 1180px;
+  --prose-max-w: 76ch;
+
+  /* Light Theme (WCAG AA+ contrast) */
+  --bg: #fafaf9;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f4f4f5;
+  --bg-muted: #e4e4e7;
+  --bg-stage: #ffffff;
+  --bg-code: #f8fafc;
+  --bg-code-highlight: #e0f2fe;
+
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --border-focus: #1d4ed8;
+
+  --text: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
+  --text-faint: #71717a;
+
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+
+  /* Semantic Status */
+  --ok: #047857;
+  --ok-soft: #ecfdf5;
+  --ok-border: #a7f3d0;
+
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --warn-border: #fde68a;
+
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --danger-border: #fecaca;
+
+  --purple: #6d28d9;
+  --purple-soft: #f5f3ff;
+  --purple-border: #ddd6fe;
+
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --teal-border: #99f6e4;
+
+  /* Depth Badges */
+  --depth-concept-fg: #065f46;
+  --depth-concept-bg: #ecfdf5;
+  --depth-concept-bd: #a7f3d0;
+
+  --depth-mechanism-fg: #1e40af;
+  --depth-mechanism-bg: #eff6ff;
+  --depth-mechanism-bd: #bfdbfe;
+
+  --depth-internals-fg: #92400e;
+  --depth-internals-bg: #fffbeb;
+  --depth-internals-bd: #fcd34d;
+
+  --depth-sota-fg: #5b21b6;
+  --depth-sota-bg: #f5f3ff;
+  --depth-sota-bd: #ddd6fe;
+
+  /* Syntax Highlighting (Light) */
+  --syn-comment: #64748b;
+  --syn-keyword: #1d4ed8;
+  --syn-string: #047857;
+  --syn-number: #b45309;
+  --syn-function: #6d28d9;
+  --syn-operator: #475569;
+  --syn-type: #0f766e;
+  --syn-punct: #64748b;
+
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.05);
+  --shadow-md: 0 4px 12px rgba(24, 24, 27, 0.07);
+  --shadow-lg: 0 14px 36px rgba(24, 24, 27, 0.14);
+}
+
+[data-theme='dark'] {
+  --bg: #09090b;
+  --bg-elevated: #111114;
+  --bg-subtle: #18181b;
+  --bg-muted: #27272a;
+  --bg-stage: #111114;
+  --bg-code: #0c0d11;
+  --bg-code-highlight: rgba(59, 130, 246, 0.18);
+
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --border-focus: #60a5fa;
+
+  --text: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --text-faint: #71717a;
+
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(96, 165, 250, 0.35);
+
+  --ok: #34d399;
+  --ok-soft: rgba(16, 185, 129, 0.14);
+  --ok-border: rgba(52, 211, 153, 0.35);
+
+  --warn: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(251, 191, 36, 0.35);
+
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.15);
+  --danger-border: rgba(248, 113, 113, 0.38);
+
+  --purple: #c084fc;
+  --purple-soft: rgba(168, 85, 247, 0.14);
+  --purple-border: rgba(192, 132, 252, 0.35);
+
+  --teal: #2dd4bf;
+  --teal-soft: rgba(20, 184, 166, 0.14);
+  --teal-border: rgba(45, 212, 191, 0.35);
+
+  /* Depth Badges (Dark - AA contrast) */
+  --depth-concept-fg: #6ee7b7;
+  --depth-concept-bg: rgba(16, 185, 129, 0.15);
+  --depth-concept-bd: rgba(52, 211, 153, 0.32);
+
+  --depth-mechanism-fg: #93c5fd;
+  --depth-mechanism-bg: rgba(59, 130, 246, 0.16);
+  --depth-mechanism-bd: rgba(96, 165, 250, 0.35);
+
+  --depth-internals-fg: #fcd34d;
+  --depth-internals-bg: rgba(245, 158, 11, 0.16);
+  --depth-internals-bd: rgba(251, 191, 36, 0.35);
+
+  --depth-sota-fg: #d8b4fe;
+  --depth-sota-bg: rgba(168, 85, 247, 0.16);
+  --depth-sota-bd: rgba(192, 132, 252, 0.35);
+
+  /* Syntax Highlighting (Dark) */
+  --syn-comment: #71717a;
+  --syn-keyword: #93c5fd;
+  --syn-string: #6ee7b7;
+  --syn-number: #fcd34d;
+  --syn-function: #d8b4fe;
+  --syn-operator: #a1a1aa;
+  --syn-type: #5eead4;
+  --syn-punct: #a1a1aa;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.65);
+}

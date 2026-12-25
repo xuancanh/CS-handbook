@@ -1,0 +1,210 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.62;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+kbd,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Inline code in prose */
+.prose code,
+p code,
+li code,
+td code {
+  font-size: 0.87em;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 0.12em 0.38em;
+  border-radius: var(--radius-xs);
+  color: var(--text);
+}
+
+pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Prism Token Mapping */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+.token.punctuation {
+  color: var(--syn-punct);
+}
+
+.token.keyword,
+.token.directive,
+.token.macro.property {
+  color: var(--syn-keyword);
+  font-weight: 500;
+}
+
+.token.string,
+.token.char {
+  color: var(--syn-string);
+}
+
+.token.number,
+.token.constant,
+.token.boolean {
+  color: var(--syn-number);
+}
+
+.token.function {
+  color: var(--syn-function);
+}
+
+.token.operator {
+  color: var(--syn-operator);
+}
+
+.token.class-name,
+.token.builtin,
+.token.type {
+  color: var(--syn-type);
+}
+
+/* Rich study notes typography */
+.study-notes {
+  max-width: var(--prose-max-w);
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+  line-height: 1.72;
+}
+
+.study-notes h4 {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 1.35rem 0 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.study-notes h4:first-child {
+  margin-top: 0;
+}
+
+.study-notes p {
+  margin: 0 0 0.9rem;
+}
+
+.study-notes p:last-child {
+  margin-bottom: 0;
+}
+
+.study-notes ul,
+.study-notes ol {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.35rem;
+}
+
+.study-notes li {
+  margin-bottom: 0.42rem;
+}
+
+.study-notes strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.study-notes table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.87rem;
+}
+
+.study-notes th,
+.study-notes td {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.study-notes th {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--bg-subtle);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Print Styles for Reference Mode */
+@media print {
+  .top-header,
+  .slide-outline-rail,
+  .section-footer-nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  .ref-slide-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #d4d4d8 !important;
+  }
+}
