@@ -365,7 +365,7 @@ export const lexingAndParsingTopic: Topic = {
           id: 'compiler-frontend-pipeline',
           title: 'The Compiler Frontend: Bytes to CFG Without Wasting Cycles',
           subtitle:
-            'Turning raw Unicode Transformation Format – 8-bit (UTF-8) text into a typed Control-Flow Graph (CFG) via zero-copy tokens and syntax trees',
+            'Turning raw Unicode Transformation Format – 8-bit (UTF-8) text into a typed Intermediate Representation (IR) Control-Flow Graph (CFG) via Deterministic Finite Automaton (DFA) lexing and Concrete / Abstract Syntax Trees (CST / AST)',
           tag: 'Concept · Frontend Architecture',
           fragments: 2,
           takeaway:
@@ -930,11 +930,11 @@ const char* scan_string_fast(const char* p, const char* end) {
                 {
                   label: 'Shift & Reduce id₁',
                   status: 'normal',
-                  summary: 'Parser shifts id₁, sees lookahead "+" ∈ FOLLOW(E), and reduces F → id₁ → T → E.',
+                  summary: 'Parser shifts id₁, sees lookahead "+" ∈ FOLLOW(E), and reduces id₁ → E₁.',
                   state: {
-                    'Parse Stack': '[s0, E(id₁)]',
+                    'Parse Stack': '[s0, E₁(id₁)]',
                     'Remaining Input': '+ id₂ * id₃ EOF',
-                    'Table Lookup': 'Reduce F → id, T → F, E → T',
+                    'Table Lookup': 'Reduce E → id',
                     'Conflict Status': 'Deterministic (no conflict)',
                   },
                 },

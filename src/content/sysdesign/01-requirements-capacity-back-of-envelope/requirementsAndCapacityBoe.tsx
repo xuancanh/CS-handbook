@@ -141,7 +141,7 @@ export const requirementsAndCapacityBoeTopic: Topic = {
                     <div className="panel-box-title">1. Functional vs. Non-Functional Requirements</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <strong>Functional</strong> defines API behavior (<em>“create short URL, redirect to target”</em>).{' '}
-                      <strong>Non-functional</strong> sets scale, durability, and latency constraints (<em>“100k RPS
+                      <strong>Non-functional</strong> sets scale, durability, and latency constraints (<em>“100k Requests Per Second (RPS)
                       reads, 99th-percentile latency &lt; 30 ms, zero lost writes”</em>)—which directly dictate hardware
                       architecture.
                     </p>
@@ -554,13 +554,13 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
                 },
                 {
                   id: 'b',
-                  label: 'Peak rate is 80k RPS and 3× replicated daily storage needs ~5.2 TB/day',
-                  detail: '20k × 86,400 × 1 KB = 1.728 TB/day raw, multiplied by 3 replicas = 5.184 TB/day.',
+                  label: 'A single 10 Gbps host handles 3× replication and static 5m alerts reset fastest',
+                  detail: 'Network cards buffer bursts silently and short-only alerts never flap on blips.',
                 },
                 {
                   id: 'c',
-                  label: 'A single 10 Gbps host handles 3× replication and static 5m alerts reset fastest',
-                  detail: 'Network cards buffer bursts silently and short-only alerts never flap on blips.',
+                  label: 'Peak rate is 80k RPS and 3× replicated daily storage needs ~5.2 TB/day',
+                  detail: '20k × 86,400 × 1 KB = 1.728 TB/day raw, multiplied by 3 replicas = 5.184 TB/day.',
                 },
                 {
                   id: 'd',
@@ -568,7 +568,7 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
                   detail: 'Pareto 80/20 caching requires duplicating all cold historical data inside DRAM.',
                 },
               ]}
-              correctId="b"
+              correctId="c"
               explanation="20,000 avg writes/sec × 4× peak = 80,000 peak RPS. Daily raw ingestion is 20,000 × 86,400 s × 1 KB = 1.728 TB/day; with 3× replication that becomes 5.184 TB/day (~5.2 TB/day before indexes). A 99.9% 30-day SLO gives 43.2 minutes (not 432) of budget, and Pareto 80/20 caching targets the ~20% hot working set in RAM."
             />
           ),

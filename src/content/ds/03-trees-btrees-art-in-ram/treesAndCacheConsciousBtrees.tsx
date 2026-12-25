@@ -516,46 +516,86 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           subtitle:
             'Packing the top 4 levels of a static sorted set into one 64 B cache line and eliminating pipeline flushes with Conditional Move (cmov) and explicit prefetching',
           tag: 'Mechanism · Branchless & Prefetch',
-          fragments: 0,
+          fragments: 1,
           takeaway:
             'Eytzinger Breadth-First Search (BFS) layout puts levels 0–3 in a single cache line, compiles branches into CMP + CMOVcc, and uses __builtin_prefetch(a + 16*i) for Memory-Level Parallelism (MLP).',
           visual: (
-            <CodeWalkthrough
-              title="1-Indexed Eytzinger lower_bound with Branchless cmov & 4-Level Prefetch"
-              filename="eytzinger_search.c"
-              language="c"
-              code={EYTZINGER_SEARCH_CODE}
-              steps={[
-                {
-                  title: '1-Indexed BFS Array Eliminates All Pointers',
-                  lines: [4, 5, 6, 8],
-                  tag: 'LAYOUT',
-                  explanation:
-                    'Root sits at a[1]; left/right children of a[i] sit at 2*i and 2*i + 1. Top 4 levels (a[1..15]) fit inside 1–2 cache lines so early levels hit L1D immediately with zero pointer storage overhead.',
-                },
-                {
-                  title: 'Prefetch 4 Tree Levels Ahead (i * 16)',
-                  lines: [9, 10],
-                  tag: 'MLP',
-                  explanation:
-                    'Notice all 16 grandchildren 4 levels below i sit contiguously at a[16*i .. 16*i + 15] (~1–2 cache lines!). Issuing __builtin_prefetch(a + i * 16) initiates Memory-Level Parallelism (MLP) before the CPU even decides left vs. right!',
-                },
-                {
-                  title: 'Branchless Step via CMP + CMOVcc / SETB',
-                  lines: [11],
-                  tag: 'BRANCHLESS',
-                  explanation:
-                    'Evaluating (2 * i) + (a[i] < key) produces a 0 or 1 boolean without a conditional jump, compiling on x86-64 to CMP + SETB + LEA (or CMOVcc) and on ARM64 to CMP + CINC—reducing branch mispredictions to ZERO.',
-                },
-                {
-                  title: 'Recover Exact lower_bound Index via TZCNT',
-                  lines: [13, 14, 15],
-                  tag: 'RECOVERY',
-                  explanation:
-                    'Walking past n overshoots along a suffix of right turns (trailing 1-bits in i). Flipping bits (~i) and shifting right by Trailing Zero Count (TZCNT = __builtin_ctzll(~i) + 1) jumps straight back to the last left-turn ancestor—the exact lower_bound!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <CodeWalkthrough
+                title="1-Indexed Eytzinger lower_bound with Branchless cmov & 4-Level Prefetch"
+                filename="eytzinger_search.c"
+                language="c"
+                code={EYTZINGER_SEARCH_CODE}
+                steps={[
+                  {
+                    title: '1-Indexed BFS Array Eliminates All Pointers',
+                    lines: [4, 5, 6, 8],
+                    tag: 'LAYOUT',
+                    explanation:
+                      'Root sits at a[1]; left/right children of a[i] sit at 2*i and 2*i + 1. Top 4 levels (a[1..15]) fit inside 1–2 cache lines so early levels hit L1D immediately with zero pointer storage overhead.',
+                  },
+                  {
+                    title: 'Prefetch 4 Tree Levels Ahead (i * 16)',
+                    lines: [9, 10],
+                    tag: 'MLP',
+                    explanation:
+                      'Notice all 16 grandchildren 4 levels below i sit contiguously at a[16*i .. 16*i + 15] (~1–2 cache lines!). Issuing __builtin_prefetch(a + i * 16) initiates Memory-Level Parallelism (MLP) before the CPU even decides left vs. right!',
+                  },
+                  {
+                    title: 'Branchless Step via CMP + CMOVcc / SETB',
+                    lines: [11],
+                    tag: 'BRANCHLESS',
+                    explanation:
+                      'Evaluating (2 * i) + (a[i] < key) produces a 0 or 1 boolean without a conditional jump, compiling on x86-64 to CMP + SETB + LEA (or CMOVcc) and on ARM64 to CMP + CINC—reducing branch mispredictions to ZERO.',
+                  },
+                  {
+                    title: 'Recover Exact lower_bound Index via TZCNT',
+                    lines: [13, 14, 15],
+                    tag: 'RECOVERY',
+                    explanation:
+                      'Walking past n overshoots along a suffix of right turns (trailing 1-bits in i). Flipping bits (~i) and shifting right by Trailing Zero Count (TZCNT = __builtin_ctzll(~i) + 1) jumps straight back to the last left-turn ancestor—the exact lower_bound!',
+                  },
+                ]}
+              />
+              <Fragment index={1}>
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Cache-Oblivious van Emde Boas (vEB) Recursive Layout
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      A <strong>van Emde Boas (vEB)</strong> layout recursively splits a height-
+                      <code>h</code> static tree at depth <code>h / 2</code> into one top subtree
+                      of size <code>≈√N</code> followed contiguously by <code>≈√N</code> bottom
+                      subtrees—needing no cache-line size parameter <code>B</code>. Every lookup
+                      crosses <code>O(log_B N)</code> blocks across L1/L2/LLC simultaneously, though
+                      prefetched Eytzinger wins in RAM thanks to simpler <code>2*i</code> math.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Verify Zero Mispredicts with Linux perf stat
+                    </div>
+                    <pre
+                      style={{
+                        margin: '0 0 0.35rem',
+                        padding: '0.45rem',
+                        background: 'var(--bg-code)',
+                        borderRadius: 6,
+                        fontSize: '0.73rem',
+                        overflowX: 'auto',
+                      }}
+                    >
+                      <code>perf stat -e branch-instructions,branch-misses ./bench</code>
+                    </pre>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      Confirms <code>CMP + CMOVcc</code> drops binary-search branch mispredictions
+                      from ~50% (~12 flushes/lookup) down to ~0%.
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
           ),
           notes: (
             <>

@@ -128,7 +128,7 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
       depth: 'concept',
       summary:
         'See why ambiguous response timeouts make retries mandatory—and dangerous without an atomic Idempotency-Key lease, parameter-hash guard, and response cache.',
-      prerequisites: ['Section 2.1.3 (Relational Transactions & Locks)'],
+      prerequisites: ['Section 2.1.3 (Zero-Downtime Database Migrations: Expand–Contract DDL)'],
       terms: ['Idempotency', 'Idempotency-Key', 'Atomic Lease', 'Recovery Point'],
       slides: [
         {
@@ -490,12 +490,17 @@ BEGIN;
   WHERE user_id = $2 AND idem_key = $7;
 COMMIT;
 
--- CONSUMER: At-least-once safe handler (PostgreSQL inbox table)
+-- CONSUMER: At-least-once safe handler (atomic PostgreSQL inbox CTE)
 BEGIN;
-  INSERT INTO processed_events (event_id) VALUES ($event_id)
-  ON CONFLICT (event_id) DO NOTHING;
-  -- If row_count == 0, duplicate delivery -> COMMIT & ack offset immediately!
-  UPDATE inventory SET reserved = reserved + $qty WHERE sku = $sku;
+  WITH dedup AS (
+    INSERT INTO processed_events (event_id) VALUES ($event_id)
+    ON CONFLICT (event_id) DO NOTHING
+    RETURNING 1
+  )
+  UPDATE inventory AS inv
+  SET reserved = inv.reserved + $qty
+  FROM dedup
+  WHERE inv.sku = $sku;
 COMMIT;`}
               steps={[
                 {
@@ -513,11 +518,11 @@ COMMIT;`}
                     'Debezium routes outbox_events to Kafka using aggregate_id ($1 = order_id) as the partition key, preserving per-order causal ordering (OrderCreated before OrderCancelled).',
                 },
                 {
-                  title: '3. Consumer Deduplication Guard',
-                  lines: [15, 16, 17, 18, 19, 20],
+                  title: '3. Atomic Consumer Deduplication CTE',
+                  lines: [14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
                   tag: 'Consumer Inbox',
                   explanation:
-                    'Before mutating inventory, the consumer attempts INSERT INTO processed_events(event_id) ON CONFLICT DO NOTHING. Checking rows_affected == 0 skips duplicate Kafka/CDC replays cleanly inside the same ACID transaction as the inventory update.',
+                    'Wrapping INSERT ... ON CONFLICT DO NOTHING RETURNING 1 inside a WITH dedup Common Table Expression (CTE) ensures duplicate Kafka/CDC deliveries yield 0 rows in dedup—so UPDATE inventory ... FROM dedup is a guaranteed no-op even if executed verbatim!',
                 },
               ]}
             />
@@ -619,8 +624,8 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
     signed_payload = f"{header_ts}.".encode("utf-8") + raw_body
     expected = hmac.new(secret, signed_payload, hashlib.sha256).hexdigest()
 
-    # 3. Constant-time comparison blocks timing-oracle byte guessing
-    return hmac.compare_digest(expected, sig_hex)`}
+    # 3. Normalize hex case + constant-time comparison blocks timing-oracle guessing
+    return hmac.compare_digest(expected, sig_hex.lower())`}
               steps={[
                 {
                   title: '1. Enforce Bounded Replay Window',

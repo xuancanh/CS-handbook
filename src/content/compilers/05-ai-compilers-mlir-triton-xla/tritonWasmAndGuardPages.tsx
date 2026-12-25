@@ -817,7 +817,13 @@ def fused_matmul_relu(A_ptr, B_ptr, Bias_ptr, Y_ptr, M, N, K,
               Notice <code>tl.constexpr</code> parameters (<code>BM</code>, <code>BN</code>,{' '}
               <code>BK</code>): Triton specializes the MLIR/PTX binary per tile shape at compile
               time so shared-memory sizes, XOR swizzle masks, and loop unroll factors are exact
-              compile-time constants.
+              compile-time constants (Tensor Core <code>tl.dot</code> requires{' '}
+              <code>BM, BN, BK &gt;= 16</code>, and production kernels pass explicit{' '}
+              <code>stride_am, stride_ak</code>). Measure shared-memory bank conflicts directly via{' '}
+              <code>
+                ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum
+              </code>
+              .
             </p>
           ),
           references: [

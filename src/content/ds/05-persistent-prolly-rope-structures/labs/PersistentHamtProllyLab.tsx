@@ -119,7 +119,7 @@ const HAMT_PRESETS: Record<HamtPresetId, HamtPreset> = {
     title: 'HAMT Exhausted 32-bit Hash — Distinct keys share all 32 hash bits at depth 7',
     keyLabel: '"k_alpha" vs "k_beta"',
     hashHex: '0xD811_F204',
-    levelChunkBits: '6 levels x 5 bits + 2 remaining bits = 32 bits exhausted',
+    levelChunkBits: '6×5b + 2b tail = all 32 hash bits exhausted',
     slotIdx: 3,
     bitmapBeforeHex: '0x0000_0008',
     bitmapBeforePopcnt: 1,
@@ -357,52 +357,52 @@ export function PersistentHamtProllyLab() {
           </div>
         </div>
 
-        {/* Presets + POE Prediction Buttons */}
+        {/* Presets */}
+        <div className="step-pills">
+          {mode === 'hamt'
+            ? (Object.keys(HAMT_PRESETS) as HamtPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${hamtPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectHamtPreset(id)}
+                >
+                  {HAMT_PRESETS[id].shortLabel}
+                </button>
+              ))
+            : (Object.keys(PROLLY_PRESETS) as ProllyPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${prollyPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectProllyPreset(id)}
+                >
+                  {PROLLY_PRESETS[id].shortLabel}
+                </button>
+              ))}
+        </div>
+
+        {/* Step-0 POE Question Stem directly ABOVE Predict Buttons */}
         <div
+          className="panel-box"
           style={{
+            padding: '0.5rem 0.7rem',
+            borderColor: 'var(--accent-border)',
+            background: 'var(--bg-subtle)',
             display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '0.5rem',
+            flexDirection: 'column',
+            gap: '0.45rem',
           }}
         >
-          <div className="step-pills">
-            {mode === 'hamt'
-              ? (Object.keys(HAMT_PRESETS) as HamtPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${hamtPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectHamtPreset(id)}
-                  >
-                    {HAMT_PRESETS[id].shortLabel}
-                  </button>
-                ))
-              : (Object.keys(PROLLY_PRESETS) as ProllyPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${prollyPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectProllyPreset(id)}
-                  >
-                    {PROLLY_PRESETS[id].shortLabel}
-                  </button>
-                ))}
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem', fontSize: '0.82rem', lineHeight: 1.4 }}>
+            <HelpCircle size={15} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: 2 }} />
+            <span>
+              {mode === 'hamt' ? hamtPreset.stepSummaries[0] : prollyPreset.stepSummaries[0]}
+            </span>
           </div>
-
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-            <span
-              className="mono"
-              style={{
-                fontSize: '0.73rem',
-                color: 'var(--text-muted)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-              }}
-            >
-              <HelpCircle size={13} /> Predict:
+            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+              Predict:
             </span>
             {mode === 'hamt'
               ? (
@@ -820,7 +820,11 @@ export function PersistentHamtProllyLab() {
             )}
             <div style={{ fontSize: '0.84rem', lineHeight: 1.5 }}>
               <strong>{STEP_LABELS[step]}: </strong>
-              {mode === 'hamt' ? hamtPreset.stepSummaries[step] : prollyPreset.stepSummaries[step]}
+              {step === 0
+                ? 'Commit a prediction above, then press Next to observe the trace.'
+                : mode === 'hamt'
+                ? hamtPreset.stepSummaries[step]
+                : prollyPreset.stepSummaries[step]}
               {showTrace && (
                 <div style={{ marginTop: '0.28rem', fontSize: '0.79rem', color: 'var(--text-muted)' }}>
                   {mode === 'hamt' ? hamtPreset.note : prollyPreset.note}

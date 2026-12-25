@@ -1,0 +1,15 @@
+import type { Module } from '@/types/content';
+import { noisyChannelsAndShannonLimitTopic } from './noisyChannelsAndShannonLimit';
+import { errorCorrectionAndModernFecTopic } from './errorCorrectionAndModernFec';
+
+export const infoModule03ChannelCapacityFec: Module = {
+  id: 'infotheory-03-channel-fec',
+  number: 3,
+  title: 'Channel Capacity, Shannon–Hartley & Forward Error Correction',
+  subtitle:
+    'Discrete Memoryless Channels (BSC & BEC), Shannon’s Noisy-Channel Coding Theorem (R < C), Nyquist Inter-Symbol Interference (ISI) & Shannon–Hartley capacity C = B log₂(1 + SNR), Hamming (7,4) syndromes & SECDED DRAM ECC, Reed–Solomon polynomial MDS erasure coding over GF(2⁸) (S3/Ceph), Low-Density Parity-Check (LDPC) sparse Tanner graph Belief Propagation (Wi-Fi 7 / 5G NR / NVMe), plus ChannelCapacityFecLab.',
+  prerequisites:
+    'Chapters 1 & 2 (Shannon Entropy, KL Divergence & Mutual Information [infotheory-01-entropy]; Prefix-Free Codes, Huffman & Asymmetric Numeral Systems [infotheory-02-source-coding]).',
+  status: 'ready',
+  topics: [noisyChannelsAndShannonLimitTopic, errorCorrectionAndModernFecTopic],
+};

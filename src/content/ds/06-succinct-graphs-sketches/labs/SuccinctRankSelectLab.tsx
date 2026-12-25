@@ -371,52 +371,52 @@ export function SuccinctRankSelectLab() {
           </div>
         </div>
 
-        {/* Presets & POE Prediction Buttons */}
+        {/* Presets */}
+        <div className="step-pills">
+          {mode === 'rank'
+            ? (Object.keys(RANK_PRESETS) as RankPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${rankPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectRankPreset(id)}
+                >
+                  {RANK_PRESETS[id].shortLabel}
+                </button>
+              ))
+            : (Object.keys(HLL_PRESETS) as HllPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${hllPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectHllPreset(id)}
+                >
+                  {HLL_PRESETS[id].shortLabel}
+                </button>
+              ))}
+        </div>
+
+        {/* Step-0 POE Question Stem directly ABOVE Predict Buttons */}
         <div
+          className="panel-box"
           style={{
+            padding: '0.5rem 0.7rem',
+            borderColor: 'var(--accent-border)',
+            background: 'var(--bg-subtle)',
             display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '0.5rem',
+            flexDirection: 'column',
+            gap: '0.45rem',
           }}
         >
-          <div className="step-pills">
-            {mode === 'rank'
-              ? (Object.keys(RANK_PRESETS) as RankPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${rankPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectRankPreset(id)}
-                  >
-                    {RANK_PRESETS[id].shortLabel}
-                  </button>
-                ))
-              : (Object.keys(HLL_PRESETS) as HllPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${hllPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectHllPreset(id)}
-                  >
-                    {HLL_PRESETS[id].shortLabel}
-                  </button>
-                ))}
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem', fontSize: '0.82rem', lineHeight: 1.4 }}>
+            <HelpCircle size={15} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: 2 }} />
+            <span>
+              {mode === 'rank' ? rankPreset.stepSummaries[0] : hllPreset.stepSummaries[0]}
+            </span>
           </div>
-
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-            <span
-              className="mono"
-              style={{
-                fontSize: '0.73rem',
-                color: 'var(--text-muted)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-              }}
-            >
-              <HelpCircle size={13} /> Predict:
+            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+              Predict:
             </span>
             {mode === 'rank'
               ? rankPreset.options.map((opt) => (
@@ -787,7 +787,11 @@ export function SuccinctRankSelectLab() {
               )}
               <div>
                 <strong>{STEP_LABELS[step]}:</strong>{' '}
-                {mode === 'rank' ? rankPreset.stepSummaries[step] : hllPreset.stepSummaries[step]}
+                {step === 0
+                  ? 'Commit a prediction above, then press Next to observe the trace.'
+                  : mode === 'rank'
+                  ? rankPreset.stepSummaries[step]
+                  : hllPreset.stepSummaries[step]}
               </div>
             </div>
 

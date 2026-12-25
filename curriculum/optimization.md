@@ -1,0 +1,6 @@
+# Curriculum: Optimization
+> **Area:** 01 · Mathematics · **Chapters:** 3 · **Format:** Interactive Slide & Reference Mode
+
+1. **`01-convexity-subgradients-projection` (`optimModule01ConvexityProjection`)** — Affine/Convex sets, Cones & Hyperplanes, Jensen's inequality, First/Second-Order convexity conditions ($\nabla^2 f \succeq 0$), Non-smooth **Subgradients**, and Proximal operators / Euclidean projection ($L_1$ soft-thresholding sparsity), plus `ConvexGeometryLab`.
+2. **`02-linear-integer-programming` (`optimModule02LinearIntegerProg`)** — Standard-form Linear Programs (**LP**), Polytope vertices & Fundamental Theorem of LP, **Simplex** pivoting vs. Interior-Point barriers, Integer Linear Programs (**ILP**) totally unimodular matrices, and **Branch-and-Bound** + Cutting Planes for scheduling/bin-packing, plus `LpSimplexBranchLab`.
+3. **`03-duality-kkt-first-order-methods` (`optimModule03DualityKktFirstOrder`)** — **Lagrangian Duality**, Weak vs. Strong Duality (Slater's condition), **KKT Optimality Conditions** (primal/dual feasibility, stationarity, complementary slackness), Condition number $\kappa = L/\mu$, Momentum/AdamW/**Muon** & L-BFGS curvature updates, plus `KktGradientConvergenceLab`.

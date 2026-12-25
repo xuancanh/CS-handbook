@@ -1,0 +1,6 @@
+# Curriculum: Parallel Computing
+> **Area:** 04 · Systems · **Chapters:** 3 · **Format:** Interactive Slide & Reference Mode
+
+1. **`01-work-span-amdahl-usl` (`parallelModule01WorkSpanUsl`)** — Work ($T_1$), Span / Critical Path ($T_\infty$), Parallelism ($T_1/T_\infty$), Brent's Scheduling Theorem, **Amdahl's Law** (fixed workload) vs. **Gustafson's Law** (scaled workload), and **Gunther Universal Scalability Law (USL)** ($\alpha$ serialization contention + $\beta$ coherence penalty causing retrograde speedup), plus `WorkSpanUslLab`.
+2. **`02-parallel-primitives-work-stealing` (`parallelModule02PrimitivesSteal`)** — Blelloch parallel prefix scan (up-sweep reduce + down-sweep distribute), parallel filter/stream compaction, parallel merge & sample/radix sort, Fork–Join DAGs, and **Chase–Lev work-stealing** scheduler granularity/coarsening, plus `ParallelPrefixSortLab`.
+3. **`03-gpu-simt-roofline-collectives` (`parallelModule03GpuCollectives`)** — CPU SIMD vs. GPU SIMT lockstep warps, shared-memory 32-bank conflict padding, **Roofline Model** (arithmetic intensity vs. HBM/PCIe ridge), and multi-GPU collectives (**Ring AllReduce**, **Tree/NVLS AllReduce**, All-to-All MoE routing), plus `GpuCollectiveRooflineLab`.

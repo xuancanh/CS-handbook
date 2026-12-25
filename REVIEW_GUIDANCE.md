@@ -6,29 +6,50 @@ Read this file together with [GUIDANCE.md](GUIDANCE.md) and [REQUIREMENTS.md](RE
 
 ---
 
-## 1. The Four Independent Reviewer Personas (The Review Quartet)
+## 1. The Four Independent Reviewer Personas & 6-Stage Audit Mandate
 
-Separating our audit into **four distinct personas** prevents conflating academic completeness, Staff/Principal consumer readability, instructional/slide design, and hands-on production operations into one noisy rubric. Every active subject must pass **all four** independent lenses:
+Separating our audit into **four distinct personas** prevents conflating academic completeness, Staff/Principal consumer readability, instructional/slide design, and hands-on production operations into one noisy rubric. Every active and upcoming subject must deliver unbroken **6-Stage Full-Spectrum Coverage** across all four lenses:
+
+1. **Stage 1 · Basics & First-Principles Intuition** (concrete building blocks, zero skipped undergrad fundamentals)
+2. **Stage 2 · Foundations & Formal Theory** (formal definitions, invariants, proofs, lower bounds, impossibility theorems)
+3. **Stage 3 · Core Mechanisms & Internals** (algorithms, data structures, wire/on-disk/hardware layouts, kernel/engine paths)
+4. **Stage 4 · Advanced Concepts & Deep Trade-Offs** (concurrency, scaling walls, cross-layer interactions, subtle security/edge cases)
+5. **Stage 5 · Latest Developments & State of the Art (2024–2026)** (recent breakthroughs, open-source engines, modern protocols/silicon)
+6. **Stage 6 · Real-Life Production Applications for Staff / Principal Engineers** (end-to-end case studies, sizing math, CLI observability, tuning cliffs, incidents/CVEs)
+
+Every persona explicitly checks for three systemic failure modes:
+- **Bottom-Missing:** Skipped Basics or Formal Theory (jumping straight to tuning/SOTA).
+- **Middle-Compressed:** Major subfields squeezed into 2 slides inside a catch-all chapter (e.g., SDN, Virtualization, Complexity Theory, Classical ML) instead of getting dedicated chapter coverage (`6–12 ch` core CS/eng; `5–7 ch` math/theory/focused).
+- **Top-Missing:** Stopping at textbook algorithms without 2024–2026 SOTA developments or Staff/Principal real-life production applications and diagnostics.
 
 | Persona | Role & Perspective | Unit of Audit | Core Question Answered |
 |---|---|---|---|
-| **Persona 1 — Tenured CS Professor / PhD PC Chair** | Tenured faculty & top-venue PC chair in the exact subfield (`SOSP/OSDI`, `ISCA/MICRO`, `PODC/SOSP`, `SIGMOD/VLDB`, `SIGCOMM/NSDI`, `NeurIPS/MLSys`) | Full subject (`curriculum/<subj>.md` + `src/content/<subj>/`) | *"Would this pass a top-10 PhD qualifying exam? Are any canonical layers, formal definitions, theorems/impossibility bounds, proof intuitions, or landmark papers missing or conflated with vendor specifics?"* |
-| **Persona 2 — Principal Engineer (Consumer)** | Staff/Principal software & systems engineer reading **cold** as the target consumer (combining a rusty-fundamentals test with Staff-level architecture & frontier lookup) | Individual chapters (`src/content/<subj>/<NN-chapter>/`) + frontier breadth | *"If I read this cold, can I rebuild rock-solid first-principles intuition without undefined jargon or false prerequisites, while also getting accurate 2024–2026 frontier depth and rapid architecture-decision reference value?"* |
-| **Persona 3 — University Professor & Instructional / Course Designer** | CS Education faculty & senior instructional designer grounded in Sweller (Cognitive Load), Mayer (Multimedia), Mazur (POE), and Bjork (Retrieval) | Full subject slide decks, labs & narrative flow (`src/content/<subj>/`) | *"Are these true 1440×900 visual teaching slides rather than text walls? Do concepts spiral cleanly from motivating failure → intuition → worked example → internals → SOTA with well-placed labs and diagnostic POE checks?"* |
-| **Persona 4 — Production Systems Practitioner** | Domain-matched hands-on engineer operating real production fleets (`Linux 6.x`, `PostgreSQL`, `RocksDB`, `Kubernetes/Cilium`, `Kafka`, `HFT`, `vLLM/Megatron`) | Full subject theory-to-practice causal links (`src/content/<subj>/`) | *"Where does theory stop short of production reality? Does every core invariant bridge cleanly to concrete CLI diagnostics, telemetry, tuning cliffs, failure modes, and iconic CVEs/postmortems?"* |
+| **Persona 1 — Tenured CS Professor / PhD PC Chair** | Tenured faculty & top-venue PC chair in the exact subfield (`SOSP/OSDI`, `ISCA/MICRO`, `PODC/SOSP`, `SIGMOD/VLDB`, `SIGCOMM/NSDI`, `NeurIPS/MLSys`) | Full subject (`curriculum/<subj>.md` + `src/content/<subj>/`) | *"Does this span Stage 2 Formal Theory through Stage 5 Research SOTA rigorously enough for a top-10 PhD qual, with zero Bottom-Missing theory or Middle-Compressed pillars?"* |
+| **Persona 2 — Principal Engineer (Consumer)** | Staff/Principal software & systems engineer reading **cold** as the target consumer (combining a rusty-fundamentals test with Staff-level architecture & frontier lookup) | Individual chapters (`src/content/<subj>/<NN-chapter>/`) + frontier breadth | *"Can I rebuild Stage 1 Basics & Stage 3 Internals cold without undefined jargon, while also getting Stage 5 (2024–2026 SOTA) and Stage 6 architectural decision value?"* |
+| **Persona 3 — University Professor & Instructional / Course Designer** | CS Education faculty & senior instructional designer grounded in Sweller (Cognitive Load), Mayer (Multimedia), Mazur (POE), and Bjork (Retrieval) | Full subject slide decks, labs & narrative flow (`src/content/<subj>/`) | *"Do these 1440×900 visual teaching slides ramp cleanly from Basics → Formal Theory → Internals → Advanced → SOTA → Applications without cramming or skipped steps?"* |
+| **Persona 4 — Production Systems Practitioner** | Domain-matched hands-on engineer operating real production fleets (`Linux 6.x`, `PostgreSQL`, `RocksDB`, `Kubernetes/Cilium`, `Kafka`, `HFT`, `vLLM/Megatron`) | Full subject theory-to-practice causal links (`src/content/<subj>/`) | *"Is Stage 6 (Real-Life Staff/Principal Applications) concrete? Does every invariant bridge to live CLI diagnostics, sizing math, tuning cliffs, case studies, and outages/CVEs?"* |
 
 > **Golden Independence Rule:** Never let the authoring agent grade its own chapter. Always spin up **independent, fresh-context read-only reviewer agents** (`type_name="research"`) so critiques are honest, verified against the actual `.tsx`/`.ts` files, and uncontaminated.
 
-### Current 4×6 Subject Coverage Matrix
+### Current 15 Active Subjects Audit Coverage Matrix
 
-| Subject | Persona 1 (PhD / CS Prof) | Persona 2 (Principal Consumer) | Persona 3 (Course & Slide Designer) | Persona 4 (Systems Practitioner) |
-|---|---|---|---|---|
-| **Operating Systems** (10 Ch) | `PHD_PROFESSOR_AUDIT.md` | Ch 1–9: `REVIEW_PLANS.md` · Ch 10: `REVIEW_PLANS_FRONTIER_DELTAS.md` | `PEDAGOGY_SLIDE_DESIGN_AUDIT.md` | `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md` |
-| **Computer Architecture** (10 Ch) | `PHD_PROFESSOR_AUDIT.md` | Ch 1–8: `REVIEW_PLANS.md` · Topic 1.0 & Ch 9–10: `REVIEW_PLANS_FRONTIER_DELTAS.md` | `PEDAGOGY_SLIDE_DESIGN_AUDIT.md` | `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md` |
-| **Distributed Systems** (10 Ch) | `PHD_PROFESSOR_AUDIT.md` | Ch 1–8: `REVIEW_PLANS.md` · Sec 4.1.0 & Ch 9–10: `REVIEW_PLANS_FRONTIER_DELTAS.md` | `PEDAGOGY_SLIDE_DESIGN_AUDIT.md` | `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md` |
-| **Databases & Storage Engines** (10 Ch) | `PHD_PROFESSOR_AUDIT.md` | `REVIEW_PLANS_DB.md` + `CURRICULUM_AUDIT_DB.md` | `PEDAGOGY_SLIDE_DESIGN_AUDIT.md` | `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md` |
-| **Computer Networks** (9 Ch) | `PHD_PROFESSOR_AUDIT.md` | Ch 1–9: `REVIEW_PLANS_NET.md` + `CURRICULUM_AUDIT_NET.md` · Topic 2.0 L1: `REVIEW_PLANS_FRONTIER_DELTAS.md` | `PEDAGOGY_SLIDE_DESIGN_AUDIT.md` | `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md` |
-| **ML & Systems for AI** (10 Ch) | `PHD_PROFESSOR_AUDIT.md` | `REVIEW_PLANS_ML.md` + `CURRICULUM_AUDIT_ML.md` | `PEDAGOGY_SLIDE_DESIGN_AUDIT.md` | `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md` |
+| Subject | Ch | Audit & Remediation Status |
+|---|---:|---|
+| **Operating Systems** | 10 → 11 (P1) | `PHD_PROFESSOR_AUDIT.md`, `REVIEW_PLANS.md`, `PEDAGOGY_SLIDE_DESIGN_AUDIT.md`, `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md`; P1 Ch 11 dedicated Virtualization queued |
+| **Computer Architecture** | 10 | Full 4-persona audit + frontier deltas fixed & live |
+| **Concurrency & Parallel Computing** | 8 | Full 4-persona audit P0/P1 fixes applied & live |
+| **Computer Networks** | 9 → 10 (P1) | Full 4-persona audit + L1/frontier live; P1 Ch 10 dedicated SDN & Programmable Data Planes queued |
+| **Distributed Systems** | 10 | Full 4-persona audit + frontier deltas fixed & live |
+| **Databases & Storage Engines** | 10 | Full 4-persona audit + NewSQL/Lakehouse/Vector DBs fixed & live |
+| **ML & Systems for AI** | 10 → 12 (P1) | Full 4-persona audit live; P1 Ch 11–12 Classical ML & Statistical Learning/MLOps queued |
+| **Cryptography** | 8 | `REVIEW_CRYPTOGRAPHY_4PERSONAS.md` P0/P1 fixes applied & live |
+| **Computer Security** | 8 | `REVIEW_COMPUTER_SECURITY_4PERSONAS.md` P0/P1 fixes applied & live |
+| **Data Structures** | 6 → 10 (P1) | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` fixed; P1 +4 Basics chapters (Linked Lists/LRU, Hash Basics, BST/AVL/RB, Heaps/Tries/DSU) queued |
+| **Compilers** | 5 (7 P2) | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` P0/P1 fixed & live |
+| **System Design** | 4 → 8 (P1) | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` fixed; P1 +4 Framework/Async/Case-Studies chapters queued |
+| **Algorithms** | 10 → 12 (P1) | Live; P1 Ch 11 (Sorting/Binary Search/Graph Basics) & Ch 12 (Complexity Theory/Hierarchies/PCP) queued |
+| **Cloud Computing** | 3 → 8 (P1) | Live; P1 +5 Core Cloud chapters (Foundations/Regions, Storage, LB/CDN/Mesh, Serverless/GPU, IaC/GitOps/IAM/OTel) queued |
+| **Information Retrieval** | 3 (6 P2) | Live; 4-persona audit + P2 3→6 expansion queued |
 
 ---
 
@@ -151,13 +172,13 @@ You are a <SUBFIELD_PC_CHAIR> at a top-5 CS department who teaches honors underg
 INSPECT:
 Read REVIEW_GUIDANCE.md (§2), curriculum/<BLUEPRINT>.md, <CONTENT_DIR>/index.ts, chapter index.ts files, and inspect the actual .tsx slide/lab files via grep + read_file before flagging any gap.
 
-AUDIT:
-1. Canonical Stack & Layer Completeness
+AUDIT (6-STAGE FULL SPECTRUM):
+1. Canonical Stack, Anti-Compression & Chapter Budget Check (no Bottom-Missing basics/theory or Middle-Compressed 2-slide subfields)
 2. Formal Definitions, Invariants & Mathematical Rigor (model hypotheses, notation, conflations)
 3. Impossibility Results, Lower Bounds & Fundamental Theorems
 4. Landmark (1960s-2010s) & Modern (2020-2026) Research Lineage (zero fabricated citations)
 5. Principle vs. Implementation Separation
-6. PhD Qual Grade + P0/P1/P2 Academic Plan (exact target files & topics).
+6. PhD Qual + 6-Stage Verdict & P0/P1/P2 Academic Plan (exact target files & topics).
 ```
 
 ### Template 2 — Persona 2: Principal Engineer Consumer (Chapter / Frontier Audit)
@@ -171,12 +192,12 @@ INSPECT:
 - Declared prerequisites: <PREREQS> (verify earlier chapters actually taught them!).
 - Read ALL .tsx/.ts files in <CHAPTER_DIR>/ (or subject index + blueprints).
 
-AUDIT:
-1. Jargon Leaks & False Prerequisite Claims (exact file + slide id).
-2. Four-Altitude Progression (Concept -> Mechanism -> Internals -> SOTA; 4-6 foundational slides, no premature jumps).
+AUDIT (6-STAGE FULL SPECTRUM):
+1. Jargon Leaks & False Prerequisite Claims (flag skipped Basics or undefined terms: exact file + slide id).
+2. Six-Stage & Four-Altitude Progression (Basics -> Formal Theory -> Concept/Mechanism -> Internals -> 2024-2026 SOTA -> Staff Applications; no premature jumps).
 3. Reference & Lookup Ergonomics (crisp invariants, trade-off clarity, scannability).
 4. Technical Accuracy & Zero Fabricated Citations (check formulas/labs vs. prose).
-5. 2024-2026 Frontier Coverage & Cross-Subject Boundary Fit.
+5. Anti-Compression, 2024-2026 Frontier Coverage & Cross-Subject Boundary Fit.
 6. Consumer Grade + Concrete P0/P1/P2 Improvement Plan.
 ```
 
@@ -209,11 +230,11 @@ You are a <DOMAIN_PRACTITIONER> operating real large-scale systems in production
 INSPECT:
 Read REVIEW_GUIDANCE.md (§5), <CONTENT_DIR>/index.ts, chapter index.ts files, and inspect slides, labs, and production callouts across all chapters via grep + read_file. Cite exact file + slide id!
 
-AUDIT:
-1. Explicit Theory-to-Practice Causal Bridges (traced mechanisms vs. superficial name-dropping).
+AUDIT (6-STAGE FULL SPECTRUM):
+1. Explicit Theory-to-Practice Causal Bridges (Stage 6 real-world Staff/Principal applications & traced mechanisms vs. name-dropping).
 2. Live Diagnostics, CLI & Observability Tooling (real commands, counters, profilers, traces).
 3. Tuning Cliffs, Operational Traps & Production Defaults that fail at scale.
-4. Real-World Incidents/CVEs & Coverage across Performance, Security, Cloud/K8s, HFT, DB/BigData, and AI/GPU lenses.
+4. End-to-End Case Studies, Incidents/CVEs & Coverage across Performance, Security, Cloud/K8s, HFT, DB/BigData, and AI/GPU lenses.
 5. "Apply Tomorrow" Sizing Math & Decision Matrices.
 6. Practitioner Grade + Concrete P0/P1/P2 Production-Bridge Plan (exact file + slide id).
 ```

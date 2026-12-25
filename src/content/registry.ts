@@ -19,6 +19,21 @@ import { computerSecuritySubject } from './sec';
 import { dataStructuresSubject } from './ds';
 import { compilersSubject } from './compilers';
 import { systemDesignSubject } from './sysdesign';
+import { algorithmsSubject } from './algo';
+import { cloudComputingSubject } from './cloud';
+import { informationRetrievalSubject } from './ir';
+import { discreteMathematicsSubject } from './discrete';
+import { linearAlgebraSubject } from './linalg';
+import { probabilityStatisticsSubject } from './probstat';
+import { optimizationSubject } from './optim';
+import { informationTheorySubject } from './infotheory';
+import { formalMethodsSubject } from './formal';
+import { plSemanticsSubject } from './plsem';
+import { parallelComputingSubject } from './parallel';
+import { softwareTestingSubject } from './testing';
+import { performanceEngineeringSubject } from './perf';
+import { webDevelopmentSubject } from './webdev';
+import { quantumComputingSubject } from './quantum';
 
 export const SUBJECT_AREAS: SubjectAreaMeta[] = [
   {
@@ -133,142 +148,86 @@ function planned(
 }
 
 export const SUBJECTS: Subject[] = [
-  // 01 · Mathematics (7)
-  planned(
-    'discrete-mathematics',
-    'Discrete Mathematics',
-    'Discrete Math',
-    'mathematics',
-    7,
-    'Propositional & predicate logic, induction/structural proofs, combinatorics, modular number theory for cryptography, and graph theory.'
-  ),
-  planned(
-    'linear-algebra',
-    'Linear Algebra',
-    'Linear Algebra',
-    'mathematics',
-    4,
-    'Vector spaces, orthogonality, eigendecomposition, SVD/low-rank LoRA & KV-cache factorizations, and numerical matrix conditioning.'
-  ),
+  // 01 · Mathematics (7 — 5 active)
+  { ...discreteMathematicsSubject, area: 'mathematics' },
+  { ...linearAlgebraSubject, area: 'mathematics' },
   planned(
     'calculus',
     'Calculus',
     'Calculus',
     'mathematics',
-    3,
-    'Limits, multivariable chain rule, Jacobians/Hessians, Taylor approximations, reverse-mode differentiation, and continuous integration.'
-  ),
-  planned(
-    'probability-and-statistics',
-    'Probability & Statistics',
-    'Probability',
-    'mathematics',
     5,
-    'Heavy-tail distributions, Markov chains, M/M/1 & M/G/1 queueing bounds, Bayesian inference, sequential testing, and A/B pitfalls.'
+    'Limits & continuity, 1D derivatives/integrals, multivariable gradients & Hessians, vector calculus/Stokes/ODEs, and reverse-mode autodiff & physics/graphics sims.'
   ),
+  { ...probabilityStatisticsSubject, area: 'mathematics' },
   planned(
     'numerical-computing',
     'Numerical Computing',
     'Numerical',
     'mathematics',
-    3,
-    'IEEE 754 / BF16 / FP8 / FP4 rounding error, condition numbers, numerically stable online softmax, root finding, and linear solvers.'
+    5,
+    'IEEE 754/BF16/FP8/FP4 arithmetic, conditioning & stability, LU/QR/Cholesky & eigensolvers, root finding/splines/quadrature, and online softmax/FlashAttention numerics.'
   ),
-  planned(
-    'optimization',
-    'Optimization',
-    'Optimization',
-    'mathematics',
-    3,
-    'Convex sets, KKT optimality, linear & mixed-integer scheduling programs, Lagrangian duality, and SGD/AdamW/Muon convergence bounds.'
-  ),
-  planned(
-    'information-theory',
-    'Information Theory',
-    'Info Theory',
-    'mathematics',
-    3,
-    'Shannon entropy, KL divergence, arithmetic/ANS/zstd source coding, Nyquist & Shannon–Hartley channel capacity, and Reed–Solomon/LDPC FEC.'
-  ),
+  { ...optimizationSubject, area: 'mathematics' },
+  { ...informationTheorySubject, area: 'mathematics' },
 
-  // 02 · Algorithms and Theory (5 — 1 active)
+  // 02 · Algorithms and Theory (5 — 3 active)
   { ...dataStructuresSubject, area: 'algorithms-and-theory' },
-  planned(
-    'algorithms',
-    'Algorithms',
-    'Algorithms',
-    'algorithms-and-theory',
-    10,
-    'Amortized/potential analysis, graph shortest paths & max-flow, FST/zstd strings & ReDoS, HLL++ streaming sketches, external-memory & HNSW ANN.'
-  ),
+  { ...algorithmsSubject, area: 'algorithms-and-theory' },
   planned(
     'theory-of-computation',
     'Theory of Computation',
     'Computation',
     'algorithms-and-theory',
-    4,
-    'Finite automata & linear-time regex engines, context-free grammars, undecidability reductions, and P/NP/PSPACE/BQP complexity classes.'
+    6,
+    'Regular languages & DFA/NFA, context-free grammars & PDAs, Turing machines & decidability (Rice), time/space classes (P/NP/PSPACE/L), IP/PCP/BQP, and compiler/regex engines.'
   ),
   planned(
     'computational-geometry',
     'Computational Geometry',
     'Comp Geometry',
     'algorithms-and-theory',
-    3,
-    'Robust orientation predicates, line-sweep & polygon clipping, convex hulls, R-trees, Voronoi/Delaunay tessellation, and k-d/BVH spatial queries.'
+    5,
+    'Robust geometric predicates, convex hulls & line sweep, Delaunay/Voronoi tessellation, spatial trees (k-d/R-tree/BVH), and PostGIS/H3/ray-tracing applications.'
   ),
-  planned(
-    'formal-methods',
-    'Formal Methods',
-    'Formal Methods',
-    'algorithms-and-theory',
-    3,
-    'TLA+ temporal specifications, Alloy relational modeling, explicit-state model checking, SMT/Z3 solvers, and inductive crash-safety invariants.'
-  ),
+  { ...formalMethodsSubject, area: 'algorithms-and-theory' },
 
-  // 03 · Programming Languages (5)
+  // 03 · Programming Languages (5 — 2 active)
   planned(
     'programming-fundamentals',
     'Programming Fundamentals',
     'Prog Basics',
     'programming-languages',
-    4,
-    'Abstract machines, stack vs. heap value representation, ABI calling conventions, structured control flow, buffered I/O, and error propagation.'
+    6,
+    'Values, types & control flow, stack frames & recursion, pointers/heap/ownership basics, modularity & error handling, buffered I/O & async basics, and CLI/leak debugging.'
   ),
-  planned(
-    'programming-language-semantics',
-    'Programming Language Semantics',
-    'PL Semantics',
-    'programming-languages',
-    3,
-    'Lexical closures & upvalues, structural/nominal type systems, Hindley–Milner inference, dynamic vtable dispatch, and Rust affine/borrow ownership.'
-  ),
+  { ...plSemanticsSubject, area: 'programming-languages' },
   planned(
     'functional-programming',
     'Functional Programming',
     'Functional',
     'programming-languages',
-    3,
-    'Higher-order combinators, algebraic data types, strict vs. lazy evaluation, structural sharing/persistent HAMTs, and monadic effect boundaries.'
+    5,
+    'Pure functions & immutability, ADTs & pattern matching, laziness, functors/monads, structural sharing (HAMTs/Ropes), and effect systems (ZIO/Cats).'
   ),
   planned(
     'object-oriented-design',
     'Object-Oriented Design',
     'OO Design',
     'programming-languages',
-    3,
-    'Encapsulation & invariant boundaries, Liskov behavioral contracts, composition over inheritance, dependency inversion, and modular patterns.'
+    5,
+    'Encapsulation & interfaces, SOLID/Liskov & composition over inheritance, core GoF patterns, Domain-Driven Design aggregates, and evolvable SDKs/modular monoliths.'
   ),
   { ...compilersSubject, area: 'programming-languages' },
 
-  // 04 · Systems (7 — 3 active)
+  // 04 · Systems (7 — 4 active)
   planned(
     'digital-logic',
     'Digital Logic',
     'Digital Logic',
     'systems',
-    3,
-    'CMOS switching physics, Boolean minimization, adders/MUXes/ALUs, clocked D-flip-flops, metastability, setup/hold timing, and FPGA LUTs.'
+    5,
+    'Boolean algebra & Karnaugh maps, combinational adders/MUX/ALUs, sequential flip-flops/FSMs & setup/hold timing, Verilog/FPGA synthesis, and out-of-order/systolic hardware.'
   ),
   { ...computerArchitectureSubject, area: 'systems' },
   planned(
@@ -276,140 +235,98 @@ export const SUBJECTS: Subject[] = [
     'Systems Programming',
     'Systems Prog',
     'systems',
-    3,
-    'POSIX process spawning, file descriptor inheritance, mmap/zero-copy memory, signal safety, epoll/kqueue multiplexing, and raw socket daemons.'
+    6,
+    'ELF/virtual memory layout, POSIX processes/signals/pipes, buffered vs. FD I/O, epoll/kqueue/io_uring multiplexing, zero-copy IPC/mmap, and daemon/gdb/strace triage.'
   ),
   { ...operatingSystemsSubject, area: 'systems' },
   { ...concurrencySubject, area: 'systems' },
-  planned(
-    'parallel-computing',
-    'Parallel Computing',
-    'Parallelism',
-    'systems',
-    3,
-    'Amdahl/Gustafson scaling, Gunther USL contention/coherence, work-stealing deques, parallel prefix scan/reduce, and SIMT GPU execution.'
-  ),
+  { ...parallelComputingSubject, area: 'systems' },
   planned(
     'storage-systems',
     'Storage Systems',
     'Storage Systems',
     'systems',
-    3,
-    'NVMe namespaces & ZNS flash translation layers, RAID parity/rebuild cliffs, erasure coding, Ceph/object tiering, and checksum scrubbers.'
+    6,
+    'HDD physics vs. NAND FTL wear-leveling, NVMe/ZNS/FDP protocols, RAID & Reed–Solomon erasure coding, ext4/ZFS CoW filesystems, and Ceph/S3 disaggregated tail recovery.'
   ),
 
-  // 05 · Networks and Distribution (5 — 3 active)
+  // 05 · Networks and Distribution (5 — 4 active)
   { ...computerNetworksSubject, area: 'networks-and-distribution' },
   { ...distributedSystemsSubject, area: 'networks-and-distribution' },
   { ...systemDesignSubject, area: 'networks-and-distribution' },
-  planned(
-    'cloud-computing',
-    'Cloud Computing',
-    'Cloud Computing',
-    'networks-and-distribution',
-    3,
-    'AWS Nitro/hypervisor fleets, Kubernetes API/etcd/scheduler/CNI/CSI internals, HPA/Karpenter autoscaling, multi-tenant FinOps, and DR game days.'
-  ),
+  { ...cloudComputingSubject, area: 'networks-and-distribution' },
   planned(
     'blockchain-systems',
     'Blockchain Systems',
     'Blockchains',
     'networks-and-distribution',
-    3,
-    'UTXO vs. account Merkle tries, deterministic VM gas metering, HotStuff/Mysticeti finality, optimistic/ZK rollups, and MEV ordering.'
+    6,
+    'Hash chains, Merkle tries & signatures, UTXO vs. account models, Nakamoto vs. BFT/PoS finality, EVM/Move gas execution, Optimistic/ZK rollups, MEV & contract security.'
   ),
 
-  // 06 · Data Management (5 — 1 active)
+  // 06 · Data Management (5 — 2 active)
   { ...databasesStorageEnginesSubject, area: 'data-management' },
   planned(
     'data-engineering',
     'Data Engineering',
     'Data Engineering',
     'data-management',
-    4,
-    'WAL logical CDC (Debezium), dimensional/Medallion modeling, Spark/Flink stateful DAGs, Iceberg compaction, backfill idempotency, and lineage.'
+    7,
+    'Avro/Protobuf/Parquet & ingestion, Spark/DuckDB batch, Debezium CDC & Flink watermarks, Iceberg/Delta lakehouses, Dagster/Airflow lineage, and zero-copy Arrow backfills.'
   ),
-  planned(
-    'information-retrieval',
-    'Information Retrieval',
-    'Info Retrieval',
-    'data-management',
-    3,
-    'Lucene inverted indexes, FST dictionaries, Roaring Bitmaps, BM25 scoring, Hybrid BM25+Vector RRF fusion, cross-encoder reranking, and NDCG.'
-  ),
+  { ...informationRetrievalSubject, area: 'data-management' },
   planned(
     'data-science',
     'Data Science',
     'Data Science',
     'data-management',
-    3,
-    'Sampling bias & unit-of-analysis traps, data drift & leakage, causal/quasi-experimental inference, Simpson’s paradox, and reproducible pipelines.'
+    5,
+    'Sampling, data quality & EDA traps, hypothesis testing & power, observational causal inference (DID/IV), CUPED A/B platforms & network spillover, and decision memos.'
   ),
   planned(
     'data-visualization',
     'Data Visualization',
     'Data Viz',
     'data-management',
-    2,
-    'Perceptual channels, log/quantile scales, ECDF & tail-percentile heatmaps (HdrHistogram), confidence intervals, and uncertainty encodings.'
+    5,
+    'Visual perception & marks/channels, distributions & uncertainty, log/tail plots (HdrHistogram), WebGL/Canvas rendering, and production SRE telemetry dashboards.'
   ),
 
-  // 07 · Software Engineering (7)
+  // 07 · Software Engineering (7 — 3 active)
   planned(
     'developer-tools',
     'Developer Tools',
     'Dev Tools',
     'software-engineering',
-    3,
-    'POSIX shell pipelines, Git DAG/packfile internals, PubGrub SAT dependency resolution, hermetic Bazel/Nix builds, DWARF symbols, and rr debugging.'
+    6,
+    'POSIX shell pipelines, Git DAG/packfile internals, PubGrub SAT lockfiles, Bazel/Buck2 remote caching, rr time-travel debugging & LSPs, and hermetic CI/artifact signing.'
   ),
   planned(
     'software-engineering',
     'Software Engineering',
     'Software Eng',
     'software-engineering',
-    3,
-    'Domain boundaries, semantic & wire backward compatibility, feature flags & progressive rollouts, code review culture, and DORA telemetry.'
+    6,
+    'Requirements, RFCs & ADRs, modularity & coupling, backwards-compatible APIs, trunk-based dev & feature flags, Strangler Fig migrations, and incident/org scaling.'
   ),
-  planned(
-    'software-testing',
-    'Software Testing',
-    'Testing',
-    'software-engineering',
-    3,
-    'Hermetic unit/integration pyramids, property-based testing (QuickCheck/Hypothesis), AFL++/libFuzzer, Deterministic Simulation Testing (DST), and chaos.'
-  ),
-  planned(
-    'performance-engineering',
-    'Performance Engineering',
-    'Perf Eng',
-    'software-engineering',
-    3,
-    'HdrHistogram & coordinated omission, CPU/off-CPU flame graphs, PMU hardware counters, microbenchmark traps, and Little’s Law backpressure.'
-  ),
+  { ...softwareTestingSubject, area: 'software-engineering' },
+  { ...performanceEngineeringSubject, area: 'software-engineering' },
   planned(
     'human-computer-interaction',
     'Human–Computer Interaction',
     'HCI',
     'software-engineering',
-    3,
-    'Fitts’s Law & keystroke cognitive models, progressive disclosure, keyboard-first command palettes, WCAG AA+ accessibility, and error recovery.'
+    5,
+    'Human perception & Fitts’s/Hick’s laws, task analysis & wireframing, WCAG AA accessibility & ARIA, <100 ms latency usability, and streaming/agentic AI UX trust.'
   ),
-  planned(
-    'web-development',
-    'Web Development',
-    'Web Dev',
-    'software-engineering',
-    4,
-    'Blink/Gecko DOM/layout/paint/compositor pipeline, V8 TurboFan/Maglev JIT & GC, Core Web Vitals, Cache-Control/CDN semantics, CSP, and Web Workers.'
-  ),
+  { ...webDevelopmentSubject, area: 'software-engineering' },
   planned(
     'mobile-development',
     'Mobile Development',
     'Mobile Dev',
     'software-engineering',
-    3,
-    'iOS/Android app lifecycles, unidirectional UI state, 120 Hz vsync frame budgets, SQLite offline conflict sync, battery wakeups, and keychain enclaves.'
+    6,
+    'iOS/Android lifecycles & sandboxing, SwiftUI/Compose unidirectional state, 120 Hz frame budgets, offline-first SQLite/CRDTs, battery wakeups, and app-store rollouts.'
   ),
 
   // 08 · Security and Privacy (3 — 2 active)
@@ -420,8 +337,8 @@ export const SUBJECTS: Subject[] = [
     'Ethics and Privacy',
     'Ethics & Privacy',
     'security-and-privacy',
-    3,
-    'Epsilon-delta differential privacy, PATE/DP-SGD, algorithmic fairness impossibility, provenance/accountability auditing, and datacenter energy budgets.'
+    5,
+    'Computing ethics & dual-use governance, k-anonymity vs. (epsilon, delta)-differential privacy, DP-SGD & federated analytics, fairness impossibility theorems, and AI provenance/energy.'
   ),
 
   // 09 · Artificial Intelligence (5 — 1 active)
@@ -431,75 +348,68 @@ export const SUBJECTS: Subject[] = [
     'Artificial Intelligence',
     'AI Search & Planning',
     'artificial-intelligence',
-    4,
-    'A*/IDA* heuristic search, constraint satisfaction & SAT, MCTS & AlphaZero game trees, MDPs, POMDPs, and classical symbolic planning.'
+    6,
+    'Rational agents & BFS/DFS/IDS, A*/IDA* admissible heuristics, CSP & SAT/CDCL solvers, Minimax/Alpha-Beta/MCTS, MDPs & POMDPs, and symbolic + LLM PDDL planning.'
   ),
   planned(
     'deep-learning',
     'Deep Learning',
     'Deep Learning',
     'artificial-intelligence',
-    3,
-    'Loss landscapes, AdamW/LayerNorm/ResNet dynamics, ViTs, Diffusion/Flow-Matching generative architectures, scaling laws (Chinchilla), and regularization.'
+    6,
+    'Perceptrons & MLPs, backprop/ResNets/Norm geometry, AdamW/Muon & Double Descent, CNN/Transformer/SSM architectures, VAE/GAN/Diffusion/Flow Matching, and Chinchilla scaling.'
   ),
   planned(
     'natural-language-processing',
     'Natural Language Processing',
     'NLP',
     'artificial-intelligence',
-    4,
-    'Byte-level BPE tokenization, distributional semantics, Transformer positional generalization (RoPE/ALiBi), beam/nucleus decoding, and long-context evals.'
+    6,
+    'N-grams & linguistic structure, embeddings & byte-level BPE, RNN/LSTM to Self-Attention, RoPE/ALiBi length generalization, beam/top-p/min-p decoding, and long-context grounding.'
   ),
   planned(
     'computer-vision',
     'Computer Vision',
     'Comp Vision',
     'artificial-intelligence',
-    3,
-    'Pinhole/epipolar camera geometry, spatial convolutions & Vision Transformers, CLIP multimodal alignment, object detection, and 3D Gaussian/NeRF.'
+    6,
+    'Image formation & spatial filtering, SIFT & optical flow, pinhole/epipolar geometry, CNNs/ViTs & DETR/YOLO detection, SAM/CLIP multimodal VLMs, and NeRF/3D Gaussian Splatting.'
   ),
 
-  // 10 · Specialized Computing (5)
+  // 10 · Specialized Computing (5 — 1 active)
   planned(
     'signal-processing',
     'Signal Processing',
     'Signal Proc',
     'specialized-computing',
-    3,
-    'Nyquist–Shannon sampling & aliasing, quantization SNR, Cooley–Tukey FFT & RoPE frequency spectra, FIR/IIR filters, and wavelet transforms.'
+    5,
+    'Nyquist–Shannon sampling & aliasing, LTI systems & convolution, Z-transform & DFT/FFT windowing, FIR/IIR filters & fixed-point SNR, and wavelets/OFDM/Opus codecs.'
   ),
   planned(
     'computer-graphics',
     'Computer Graphics',
     'Comp Graphics',
     'specialized-computing',
-    3,
-    'Homogeneous transforms, tile-based GPU rasterization, PBR microfacet BRDFs, BVH acceleration structures, ray/path tracing, and mesh shaders.'
+    6,
+    '2D/3D transforms & quaternions, rasterization & Z-buffers, shaders/textures/mipmaps, PBR microfacet BRDFs, path tracing & BVH acceleration, and Vulkan/WebGPU mesh shaders.'
   ),
   planned(
     'embedded-systems',
     'Embedded Systems',
     'Embedded',
     'specialized-computing',
-    4,
-    'Bare-metal MMIO & volatile semantics, DMA ring descriptors, SPI/I2C/CAN buses, priority-inheritance RTOS tasks, WCET analysis, and watchdogs.'
+    6,
+    'MCU memory maps & volatile/MMIO, timers/interrupts/DMA rings, UART/SPI/I2C/CAN buses, RTOS scheduling & WCET analysis, OTA/watchdogs/secure boot, and HIL debugging.'
   ),
   planned(
     'robotics',
     'Robotics',
     'Robotics',
     'specialized-computing',
-    3,
-    'SE(3) rigid transforms & quaternions, forward/inverse kinematics, EKF & factor-graph SLAM localization, RRT*/trajectory planning, and PID/MPC control.'
+    6,
+    'SO(3)/SE(3) transforms & kinematics, Kalman/EKF & factor-graph SLAM, RRT*/PRM motion planning, PID/LQR/MPC control, and sim-to-real VLA policy execution & safety.'
   ),
-  planned(
-    'quantum-computing',
-    'Quantum Computing',
-    'Quantum',
-    'specialized-computing',
-    4,
-    'Dirac state vectors, Bloch sphere & Clifford+T gates, Bell entanglement & QFT/Shor/Grover, decoherence noise, and Surface/qLDPC error correction.'
-  ),
+  { ...quantumComputingSubject, area: 'specialized-computing' },
 ];
 
 export function findSubject(subjectId: string): Subject | undefined {

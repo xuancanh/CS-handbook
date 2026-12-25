@@ -318,7 +318,38 @@ export const persistentHamtAndRopesTopic: Topic = {
           fragments: 2,
           takeaway:
             'Cloning only the O(log n) ancestor path from root to the edited leaf preserves every old snapshot intact while reusing ~99% of existing nodes.',
-          visual: <PathCopySharingSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <PathCopySharingSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      COW Path Copying: O(log n) Nodes
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Because immutable nodes never mutate in place, an update clones only the{' '}
+                      <code>O(log n)</code> root-to-leaf ancestor chain and stitches its pointers
+                      into existing untouched sibling subtrees—avoiding <code>O(n)</code> deep
+                      copies.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Atomic Root Pointer Swap
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Publishing version <code>v2</code> takes a single atomic pointer swap on the
+                      root reference. Readers holding <code>Root v1</code> observe a frozen,
+                      lock-free snapshot with zero read-side synchronization.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
           notes: (
             <>
               <p>
@@ -328,21 +359,11 @@ export const persistentHamtAndRopesTopic: Topic = {
                 while retaining earlier states for diagnostics. Deep-copying the tree on every edit
                 costs <code>O(n)</code> time and RAM—an immediate throughput collapse.
               </p>
-              <Fragment index={1}>
-                <p>
-                  Because tree nodes are immutable once published, any subtree untouched by an edit
-                  is safe to share by pointer. Using <strong>Copy-on-Write (COW) path copying</strong>,
-                  an update allocates only a fresh root-to-leaf chain of <code>O(log n)</code>{' '}
-                  nodes whose pointers stitch into the existing sibling subtrees.
-                </p>
-              </Fragment>
-              <Fragment index={2}>
-                <Callout kind="invariant" title="Atomic Root Pointer Swap">
-                  Publishing version <code>v2</code> requires only a single atomic pointer swap of
-                  the root reference. Readers holding <code>Root v1</code> observe a completely
-                  frozen, lock-free snapshot with zero read-side synchronization.
-                </Callout>
-              </Fragment>
+              <Callout kind="invariant" title="Immutability Enables Lock-Free Multi-Core Reads">
+                Once published, every tree node is read-only. Reclaiming unreachable nodes from
+                expired snapshots is handled cleanly via reference counting or epoch-based
+                reclamation.
+              </Callout>
             </>
           ),
           references: [
@@ -447,7 +468,38 @@ export const persistentHamtAndRopesTopic: Topic = {
           fragments: 2,
           takeaway:
             'Testing (bitmap & (1u << slot)) checks slot existence in 1 cycle, and POPCNT(bitmap & ((1u << slot) - 1)) maps the 5-bit radix slot directly to its dense array index.',
-          visual: <HamtPopcntBitmapSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <HamtPopcntBitmapSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      32-Bit Presence Bitmap + POPCNT
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Phil Bagwell&apos;s HAMT stores one <code>uint32_t bitmap</code> marking active
+                      radix slots, followed by a dense array of only <code>POPCNT(bitmap)</code>{' '}
+                      populated child pointers—shrinking 256 B nodes to populated slots only.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Clojure, Scala &amp; Rust Persistent Collections
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Clojure&apos;s <code>PersistentHashMap</code> / <code>PersistentVector</code>{' '}
+                      (a 32-way <strong>Bitmapped Vector Trie</strong>), Scala&apos;s{' '}
+                      <code>HashMap</code>, and Rust&apos;s <code>im</code> / <code>rpds</code>{' '}
+                      crates all use 5-bit branching with hardware <code>POPCNT</code> indexing.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
           notes: (
             <>
               <p>
@@ -455,23 +507,11 @@ export const persistentHamtAndRopesTopic: Topic = {
                 children exist, and copying 32 pointers on every path-copied write burns allocator
                 bandwidth.
               </p>
-              <Fragment index={1}>
-                <p>
-                  Phil Bagwell&apos;s <strong>Hash Array Mapped Trie (HAMT)</strong> stores a single{' '}
-                  <code>uint32_t bitmap</code> indicating which of the 32 radix slots are non-empty,
-                  followed by a tightly packed array holding <em>only</em> those{' '}
-                  <code>POPCNT(bitmap)</code> populated pointers.
-                </p>
-              </Fragment>
-              <Fragment index={2}>
-                <Callout kind="production" title="Clojure, Scala & Rust Persistent Collections">
-                  Clojure&apos;s <code>PersistentHashMap</code> and <code>PersistentVector</code>{' '}
-                  (a 32-way <strong>Bitmapped Vector Trie</strong> indexed by integer position),
-                  Scala&apos;s <code>HashMap</code>, and Rust&apos;s <code>im</code> /{' '}
-                  <code>rpds</code> crates all rely on 32-way 5-bit branching with{' '}
-                  <code>POPCNT</code> sparse compression.
-                </Callout>
-              </Fragment>
+              <Callout kind="production" title="Bounded Depth (≤ 7 for 32-Bit Hashes)">
+                Taking 5 hash bits per level caps tree height at <code>ceil(32 / 5) = 7</code> (or
+                13 for 64-bit hashes), giving effectively <code>O(1)</code> lookup and path-copy
+                write bounds without tree rotations.
+              </Callout>
             </>
           ),
           references: [
@@ -767,7 +807,7 @@ export const persistentHamtAndRopesTopic: Topic = {
           tag: 'Internals · Text Editors',
           fragments: 0,
           takeaway:
-            'Augmenting persistent B-tree/Rope nodes with monoid summaries (byte length + newline count + UTF-16 length) makes offset, line-number, and undo snapshots O(log n).',
+            'Augmenting persistent B-tree/Rope nodes with monoid summaries (an associative binary op + identity element, no inverse required—e.g., byte length + newline count + UTF-16 length) makes offset, line-number, and undo snapshots O(log n).',
           visual: (
             <StateTrace
               title="Editing & Undo Architecture Across Production Text Buffer Designs"

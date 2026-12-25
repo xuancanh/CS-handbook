@@ -641,7 +641,7 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
       slides: [
         {
           id: 'ast-to-typed-ir-cfg-lowering',
-          title: 'Lowering Typed AST → High-Level IR & Control-Flow Graph (CFG)',
+          title: 'Lowering Typed AST → High-Level IR (HIR) & Control-Flow Graph (CFG)',
           subtitle:
             'Flattening nested expressions, short-circuit booleans (&& / ||), and loops into Basic Blocks (BBs) and explicit branch terminators',
           tag: 'SOTA · IR & CFG Lowering',
@@ -671,10 +671,11 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Desugaring <code>for</code> loops, <code>match</code> patterns, and{' '}
-                      <code>&amp;&amp;</code>/<code>||</code> into a small <strong>Mid-Level
-                      Intermediate Representation (MIR)</strong> CFG means Chapter 2&apos;s
-                      Static Single Assignment (SSA) passes and borrow/liveness checks only handle ~5
-                      control-flow primitives instead of 40 AST constructs!
+                      <code>&amp;&amp;</code>/<code>||</code> through <strong>High-Level IR
+                      (HIR)</strong> into a small <strong>Mid-Level Intermediate Representation
+                      (MIR)</strong> CFG means Chapter 2&apos;s Static Single Assignment (SSA)
+                      passes and borrow/liveness checks only handle ~5 control-flow primitives
+                      instead of 40 AST constructs!
                     </p>
                   </div>
                 </Fragment>

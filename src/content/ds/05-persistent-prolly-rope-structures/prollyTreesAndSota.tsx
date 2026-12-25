@@ -142,6 +142,7 @@ export function ProllyRollingSplitSvg() {
 
 const PROLLY_DIFF_CODE = `#include <stdint.h>
 #include <stddef.h>
+#include <string.h>
 
 typedef struct {
     uint64_t hash;      /* Content hash of (key, val) or child Merkle root */
@@ -156,31 +157,64 @@ static inline int is_prolly_boundary(uint64_t rolling_hash, uint32_t target_fano
 }
 
 typedef struct ProllyNode {
-    uint64_t merkle_hash;     /* Cryptographic/strong hash of children hashes or leaf KV bytes */
+    uint64_t merkle_hash;          /* Strong hash of children or leaf KV bytes */
+    const char *min_key, *max_key; /* Subtree sorted key bounds [min_key, max_key] */
     uint32_t count;
     int is_leaf;
     struct ProllyNode **children;
     ProllyItem *items;
 } ProllyNode;
 
-/* O(diff) Merkle tree sync: skip entire subtrees whose content hashes match */
-void prolly_diff(const ProllyNode *a, const ProllyNode *b, void (*emit_diff)(const ProllyItem *)) {
-    if (a == b || (a && b && a->merkle_hash == b->merkle_hash)) {
-        return;               /* O(1) prune: identical content regardless of insertion history! */
-    }
-    if ((a && a->is_leaf) || (b && b->is_leaf)) {
-        /* Merge-scan the two small leaf chunks (~4 KiB) to emit changed/added/deleted keys */
-        if (b && b->is_leaf)
-            for (uint32_t i = 0; i < b->count; ++i) emit_diff(&b->items[i]);
-        return;
-    }
-    /* Internal nodes: two-pointer sorted key merge descending only into differing child hashes */
-    uint32_t i = 0, j = 0;
-    while (a && i < a->count && b && j < b->count) {
-        if (a->children[i]->merkle_hash == b->children[j]->merkle_hash) {
-            ++i; ++j; continue; /* Identical child subtree skipped in O(1) */
+typedef struct {
+    const ProllyNode *stack[8];
+    uint32_t idx[8];
+    int depth;
+} ProllyCursor;
+
+static void emit_subtree(const ProllyNode *n, int op, void (*emit_diff)(const ProllyItem *, int));
+static void cursor_step_next(ProllyCursor *c); /* Pops exhausted levels, sets depth=-1 at EOF */
+
+/* O(diff) Merkle sync: prune matching hashes, align boundary shifts by [min_key, max_key] */
+void prolly_diff(ProllyCursor *a, ProllyCursor *b,
+                 void (*emit_diff)(const ProllyItem *item, int op)) {
+    while (a->depth >= 0 && b->depth >= 0) {
+        const ProllyNode *na = a->stack[a->depth], *nb = b->stack[b->depth];
+        uint32_t ia = a->idx[a->depth], jb = b->idx[b->depth];
+        if (!na->is_leaf && !nb->is_leaf) {
+            const ProllyNode *ca = na->children[ia], *cb = nb->children[jb];
+            if (ca->merkle_hash == cb->merkle_hash) { /* O(1) prune: identical subtree */
+                cursor_step_next(a); cursor_step_next(b); continue;
+            }
+            if (strcmp(ca->max_key, cb->min_key) < 0) { emit_subtree(ca, -1, emit_diff); cursor_step_next(a); continue; }
+            if (strcmp(cb->max_key, ca->min_key) < 0) { emit_subtree(cb, +1, emit_diff); cursor_step_next(b); continue; }
+            int cmp_max = strcmp(ca->max_key, cb->max_key);
+            if (cmp_max >= 0) { a->stack[++a->depth] = ca; a->idx[a->depth] = 0; }
+            if (cmp_max <= 0) { b->stack[++b->depth] = cb; b->idx[b->depth] = 0; }
+            continue;
         }
-        prolly_diff(a->children[i++], b->children[j++], emit_diff);
+        if (!na->is_leaf) { a->stack[++a->depth] = na->children[ia]; a->idx[a->depth] = 0; continue; }
+        if (!nb->is_leaf) { b->stack[++b->depth] = nb->children[jb]; b->idx[b->depth] = 0; continue; }
+        int c = strcmp(na->items[ia].key, nb->items[jb].key); /* Leaf two-pointer diff */
+        if (c < 0)      { emit_diff(&na->items[ia], -1); a->idx[a->depth]++; }
+        else if (c > 0) { emit_diff(&nb->items[jb], +1); b->idx[b->depth]++; }
+        else {
+            if (na->items[ia].hash != nb->items[jb].hash) emit_diff(&nb->items[jb], 0);
+            a->idx[a->depth]++; b->idx[b->depth]++;
+        }
+        if (a->idx[a->depth] == na->count) cursor_step_next(a);
+        if (b->idx[b->depth] == nb->count) cursor_step_next(b);
+    }
+    while (a->depth >= 0) { /* Drain remaining deletions in a */
+        const ProllyNode *n = a->stack[a->depth]; uint32_t i = a->idx[a->depth];
+        if (n->is_leaf) { while (i < n->count) emit_diff(&n->items[i++], -1); }
+        else            { emit_subtree(n->children[i], -1, emit_diff); }
+        cursor_step_next(a);
+    }
+    while (b->depth >= 0) { /* Drain remaining additions in b */
+        const ProllyNode *n = b->stack[b->depth]; uint32_t j = b->idx[b->depth];
+        if (n->is_leaf) { while (j < n->count) emit_diff(&n->items[j++], +1); }
+        else            { emit_subtree(n->children[j], +1, emit_diff); }
+        cursor_step_next(b);
     }
 }`;
 
@@ -298,7 +332,39 @@ export const prollyTreesAndSotaTopic: Topic = {
           fragments: 2,
           takeaway:
             'Because split points depend solely on local entry content, inserting or deleting keys only perturbs the single enclosing chunk before resynchronizing at the next boundary marker.',
-          visual: <ProllyRollingSplitSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <ProllyRollingSplitSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Rolling-Hash Boundary Mask (p = 2^-k)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      As sorted <code>(key, value)</code> pairs stream through a rolling hash, a chunk
+                      ends whenever <code>(roll_hash &amp; ((1ULL &lt;&lt; k) - 1)) == 0</code>—yielding
+                      geometric expected fanout <code>B = 2^k</code> (~64 entries at{' '}
+                      <code>k = 6</code>) with min/max size clamps.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Multi-Level Self-Similarity (O(log_B N))
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      The exact same <strong>Content-Defined Chunking (CDC)</strong> rule applies
+                      recursively at internal levels over each child&apos;s{' '}
+                      <code>(max_key, child_merkle_hash)</code> entry—giving expected height{' '}
+                      <code>O(log_B N)</code> and instant resynchronization after edits.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
           notes: (
             <>
               <p>
@@ -307,25 +373,11 @@ export const prollyTreesAndSotaTopic: Topic = {
                 used by <code>rsync</code> and deduplicating backup systems (Rabin fingerprinting,
                 Rabin 1981; or cyclic <code>buzhash</code>).
               </p>
-              <Fragment index={1}>
-                <p>
-                  As sorted <code>(key, value)</code> records stream through a sliding rolling-hash
-                  window, we emit a chunk boundary whenever the lowest <code>k</code> hash bits are
-                  zero: <code>(roll_hash &amp; ((1ULL &lt;&lt; k) - 1)) == 0</code>. Each entry has
-                  independent probability <code>p = 2^(-k)</code> of ending a chunk, yielding
-                  expected chunk fanout <code>B = 2^k</code> (e.g., <code>k = 6</code> gives ~64
-                  entries/node) with minimum/maximum size clamps to prevent pathological tiny or
-                  giant pages.
-                </p>
-              </Fragment>
-              <Fragment index={2}>
-                <Callout kind="invariant" title="Multi-Level Self-Similarity">
-                  The exact same CDC rule applies recursively to internal levels: each child chunk
-                  contributes a <code>(max_key, child_merkle_hash)</code> entry to its parent level,
-                  and a parent chunk splits whenever that entry&apos;s hash matches the mask—giving{' '}
-                  <code>O(log_B N)</code> expected height!
-                </Callout>
-              </Fragment>
+              <Callout kind="invariant" title="History-Independent Self-Healing Chunks">
+                Because split points depend purely on local sorted <code>(key, value)</code> bytes,
+                inserting or deleting a key at index 0 only rehashes the enclosing chunk before the
+                very next boundary marker realigns all downstream chunks.
+              </Callout>
             </>
           ),
           references: [
@@ -349,7 +401,7 @@ export const prollyTreesAndSotaTopic: Topic = {
           id: 'prolly-merkle-diff-code',
           title: 'Prolly Boundary Predicate & O(diff) Merkle Subtree Pruning',
           subtitle:
-            'Walking two Prolly Tree roots in lockstep while pruning identical content hashes in O(1)',
+            'Aligning two Prolly Tree cursors by sorted [min_key, max_key] bounds while pruning identical Merkle subtrees in O(1)',
           tag: 'Mechanism · Code',
           fragments: 0,
           takeaway:
@@ -363,31 +415,31 @@ export const prollyTreesAndSotaTopic: Topic = {
               steps={[
                 {
                   title: 'Content-Defined Chunking Boundary Mask',
-                  lines: [10, 11, 12, 13, 14],
+                  lines: [11, 12, 13, 14, 15],
                   tag: 'CDC SPLIT',
                   explanation:
                     'Checking (rolling_hash & ((1ULL << k) - 1ULL)) == 0 splits the sorted KV stream probabilistically at average fanout 2^k without storing any split-history state.',
                 },
                 {
                   title: 'O(1) Prune When Subtree Merkle Hashes Match',
-                  lines: [25, 26, 27, 28],
+                  lines: [42, 43, 44, 45],
                   tag: 'PRUNE O(1)',
                   explanation:
-                    'If two commits share the same 256-bit Merkle hash at any subtree root, millions of underlying rows are guaranteed identical and never downloaded or scanned.',
+                    'If two commits share the same 256-bit Merkle hash at any subtree root, millions of underlying rows are guaranteed identical and skipped immediately via cursor_step_next.',
                 },
                 {
-                  title: 'Leaf Merge-Scan on Differing ~4 KiB Chunks',
-                  lines: [29, 30, 31, 32, 33, 34],
-                  tag: 'LEAF DIFF',
+                  title: 'Key-Range Alignment Across Split/Merged Chunks',
+                  lines: [46, 47, 48, 49, 50, 51],
+                  tag: 'RANGE ALIGN',
                   explanation:
-                    'Only the tiny ~4 KiB leaf chunks containing actual edits are fetched and scanned linearly to emit added, updated, or deleted keys.',
+                    'When chunk boundaries shift (unequal child counts), comparing [min_key, max_key] emits disjoint subtrees directly and descends whichever cursor extends further—avoiding lockstep misalignment.',
                 },
                 {
-                  title: 'Recursive Two-Pointer Walk Across Internal Nodes',
-                  lines: [35, 36, 37, 38, 39, 40, 41, 42],
-                  tag: 'O(d log N)',
+                  title: 'Sorted Leaf Merge & Unmatched Drain (+1 / -1)',
+                  lines: [55, 56, 57, 58, 59, 60, 61, 65, 66, 67, 68, 71, 72, 73, 74],
+                  tag: 'LEAF & DRAIN',
                   explanation:
-                    'Internal nodes compare child Merkle hashes along the changed key path—completing diffs across 100M-row tables in milliseconds.',
+                    'Only differing ~4 KiB leaf chunks are scanned via a sorted two-pointer merge emitting deletions (-1), additions (+1), and updates (0), then draining trailing items from both versions.',
                 },
               ]}
             />

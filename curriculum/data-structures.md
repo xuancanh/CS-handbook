@@ -1,70 +1,20 @@
-# Curriculum: Data Structures
+# Curriculum: Data Structures (Expanded 10-Chapter Foundations-First Track)
 
-> **Area:** 02 · Algorithms and Theory · **Track:** Hardware-Sympathetic Layout, SIMD Hashing & Filters, In-RAM Search Trees, Range Engines, Persistent/Prolly Trees & Succinct Sketches  
+> **Area:** 02 · Algorithms and Theory · **Track:** Linear/Linked Basics & Hash Tables through Hardware-Sympathetic SIMD Layouts, Trees/Heaps/Tries, Persistent HAMT/Prolly & Succinct Sketches  
 > **Audience:** Graduate students & Staff/Principal Engineers  
-> **Format:** 6 Chapters · 6 Bespoke Interactive Labs · Slide Mode (progressive 4-altitude reveal) & Reference Mode
+> **Format:** 10 Chapters · 10 Bespoke Interactive Labs · Slide Mode & Reference Mode
 
 ---
 
-## Pedagogical Arc & Prerequisite DAG
+## Pedagogical Arc (Basics → Hardware Sympathy → Frontier)
 
-```
-Ch 1 Memory Layout, Arrays, Rings & Bitmaps
-  ├──► Ch 2 Hashing, SwissTable & Probabilistic Filters
-  ├──► Ch 3 Search Trees, B-Trees & ART in RAM
-  │      └──► Ch 5 Persistent Structures, HAMTs & Prolly Trees
-  └──► Ch 4 Priority Queues, Fenwick Trees & Segment Trees
-Ch 1 + Ch 2 + Ch 3 ──► Ch 6 Succinct Data Structures, Graphs & Streaming Sketches
-```
-
----
-
-## Chapter Breakdown & Interactive Labs
-
-### Ch 1 · Memory Layout, Arrays, Ring Buffers & Bitmaps (`01-memory-layout-arrays-bitmaps`)
-- **Prerequisites:** Basic arrays, pointers, CPU L1/L2/L3 cache lines (`64 B`)
-- **Topics & Depth:**
-  - Pointer-chasing vs. contiguous cache lines (`64 B`), Spatial & Temporal Locality, **AoS vs. SoA vs. AoSoA** SIMD struct layouts, small-buffer/short-string optimization (**SBO / SSO**), amortized dynamic-array growth factor ($\phi$ vs $2\times$ memory reuse).
-  - Power-of-two ring buffers with bitmask wrapping, false sharing & `alignas(64)` cache-line padding, intrusive linked structures (`container_of`) vs. slab/arena chunking.
-  - Compressed bitsets: **Roaring Bitmaps** (hybrid sorted array / `65,536`-bit container / RLE runs), hardware `POPCNT`/`TZCNT` bit-parallel intersections, and `perf stat` L1D/LLC miss diagnostics.
-- **Lab:** `CacheLineAndBitsetLab` — Interactive Step-0 POE AoS-vs-SoA cache-line fetch & Roaring Bitmap container selection simulator.
-
-### Ch 2 · Hashing, SwissTable & Probabilistic Filters (`02-hashing-swisstable-filters`)
-- **Prerequisites:** Ch 1 (`ds-01-memory-layout`)
-- **Topics & Depth:**
-  - Universal hashing, **HashDoS** collision floods & keyed **SipHash-2-4**; Separate Chaining vs. Open Addressing, Robin Hood backward-shift deletion, Load Factor vs. probe length curves.
-  - **SwissTable (`absl::flat_hash_map` / Rust `hashbrown`)**: `H1` (57-bit index) vs. `H2` (7-bit control tag), `16 B` SSE2 `_mm_cmpeq_epi8` / NEON group parallel probe + tombstone semantics.
-  - Space-efficient set membership: **Bloom Filters** ($m/n$ vs $k$ false-positive optimization), **Cuckoo Filters** (deletion support), **XOR Filters & Ribbon Filters** (Graf & Lemire; RocksDB static SST filter savings).
-- **Lab:** `SwissTableAndFilterLab` — Step-0 POE 16-slot SIMD `H2` control-byte probe & Bloom vs. Cuckoo vs. Ribbon bits-per-key simulator.
-
-### Ch 3 · Search Trees, Cache-Aware B-Trees & Adaptive Radix Tries (`03-trees-btrees-art-in-ram`)
-- **Prerequisites:** Ch 1 (`ds-01-memory-layout`), Ch 2 (`ds-02-hashing-filters`)
-- **Topics & Depth:**
-  - Pointer-based BSTs (Red-Black, AVL) and **AVL vs. Red-Black** rotation frequency vs. read depth; why binary nodes waste 90%+ of a cache line & defeat hardware prefetching.
-  - **In-Memory B-Trees (`BTreeMap`)** & **Eytzinger / Cache-Oblivious** vEB layouts eliminating branch mispredictions (`cmov` binary search, node fanout matching cache lines).
-  - **Adaptive Radix Tree (ART)** (Leis et al., ICDE 2013): `Node4`, `Node16` (SIMD compare), `Node48`, `Node256`, path compression & lazy expansion beating hash tables on ordered prefix scans.
-- **Lab:** `ArtAndInRamBtreeLab` — Step-0 POE ART dynamic node promotion (`Node4 → Node16 → Node48 → Node256`) & Red-Black vs. Cache-Line B-Tree cache-miss trace.
-
-### Ch 4 · Priority Queues, Fenwick Trees & Segment Trees (`04-heaps-ranges-fenwick-segment`)
-- **Prerequisites:** Ch 1 (`ds-01-memory-layout`), Ch 3 (`ds-03-trees-art`)
-- **Topics & Depth:**
-  - Cache-friendly **$d$-ary heaps** ($d = 4$ or $8$), **Pairing & Fibonacci heaps** (`O(1)` decrease-key theory vs. pointer-chasing reality), **Hierarchical Timing Wheels** ($O(1)$ timer expiration in Linux/Netty/Kafka).
-  - **Fenwick (Binary Indexed) Trees**: `i & -i` LSB decomposition for `O(log n)` prefix sums and cache-compact 1D arrays.
-  - **Iterative & Lazy-Propagation Segment Trees**, **Sparse Tables (`O(1)` RMQ)**, and **2D Range / Interval / KD-Trees** bounding overlap queries.
-- **Lab:** `SegmentAndFenwickLab` — Step-0 POE Fenwick `LSB` bitwalk & Lazy Segment Tree deferred range-update trace.
-
-### Ch 5 · Persistent Data Structures, HAMTs & Prolly Trees (`05-persistent-prolly-rope-structures`)
-- **Prerequisites:** Ch 1–3 (`ds-01`..`ds-03`)
-- **Topics & Depth:**
-  - Immutability & **Path Copying / Structural Sharing** (O(log n) persistent lists & trees for lock-free MVCC snapshots & compilers).
-  - **Bitmapped Vector Tries & HAMTs** (Bagwell 2001): 32-way (`5-bit`) branching + `popcnt` bitmap compression (Clojure, Scala, immutable Rust crates) — `O(1)` effective height (`depth <= 7`).
-  - **Ropes & Piece Tables** for large text editors (VS Code / Zed) & **Prolly (Probabilistic B-) Trees** (content-defined rolling-hash chunk boundaries enabling history-independent O(diff) Git/Dolt sync).
-- **Lab:** `PersistentHamtProllyLab` — Step-0 POE HAMT 32-bit popcount sparse array update & Prolly tree history-independent structural diff trace.
-
-### Ch 6 · Succinct Data Structures, Graphs & Streaming Sketches (`06-succinct-graphs-sketches`)
-- **Prerequisites:** Ch 1–3 (`ds-01`..`ds-03`)
-- **Topics & Depth:**
-  - Information-theoretic lower bounds: **Jacobson Rank/Select (`o(n)` overhead)** (`select` / `rank` in O(1) via 2-level lookup + `popcnt`) & **Wavelet Trees** for range-quantile / FM-index queries.
-  - High-performance graph representations: **CSR (Compressed Sparse Row)** vs. Adjacency Lists vs. **PCSRs / Aspen** dynamic parallel batch-update graphs.
-  - Sublinear Streaming Sketches: **Count-Min Sketch** ($\epsilon, \delta$ frequency bounds), **HyperLogLog++** (harmonic mean + sparse bias correction, Redis/BigQuery), and **DDSketch / KLL** quantiles.
-- **Lab:** `SuccinctRankSelectLab` — Step-0 POE Rank/Select `o(n)` superblock/subblock query & HyperLogLog++ leading-zero register cardinality simulator.
+1. **Ch 1 · Arrays, Linked Lists, Stacks, Queues & LRU Cache (`07-arrays-linked-lists-stacks-queues` · `dsModule07LinearBasics`)** — Static vs dynamic contiguous arrays, singly/doubly/circular linked lists with dummy sentinels, LIFO Stacks (call frames, monotonic stacks, bracket/RPN), FIFO Queues & Circular Deques (sliding-window max), and $O(1)$ LRU Cache (`HashMap + Doubly Linked List`). Lab: `LinearStructuresLruLab`.
+2. **Ch 2 · Memory Layout, Rings & Roaring Bitmaps (`01-memory-layout-arrays-bitmaps` · `dsModule01MemoryLayout`)** — 64 B Cache lines, AoS/SoA/AoSoA, SBO/SSO, power-of-two ring buffers, false sharing (`alignas(64)`), intrusive chunks & Roaring Bitmaps (`perf stat`/`c2c`). Lab: `CacheLineAndBitsetLab`.
+3. **Ch 3 · Core Hash Tables, Hash Functions & Collision Resolution (`08-core-hash-tables-collisions` · `dsModule08HashBasics`)** — Direct-address vs hashed tables, division/multiplication/FNV-1a/rolling polynomial hashes, pigeonhole collisions & load factor $\alpha$, Separate Chaining vs Open Addressing (Linear Probing clustering, Quadratic Probing, Double Hashing), tombstones, and amortized rehashing. Lab: `HashCollisionProbingLab`.
+4. **Ch 4 · Universal Hashing, SIMD SwissTable & Probabilistic Filters (`02-hashing-swisstable-filters` · `dsModule02HashingFilters`)** — HashDoS & SipHash-2-4, Robin Hood backward-shift, `H1/H2` 16-slot SSE2/NEON SwissTable probing, Bloom Filters ($k, m/n$), Cuckoo Filters, and XOR/Ribbon Filters (`RocksDB SST`). Lab: `SwissTableAndFilterLab`.
+5. **Ch 5 · Binary Trees, Traversals, BSTs, AVL & Red-Black Trees (`09-binary-trees-bst-avl-redblack` · `dsModule09TreesBasics`)** — Rooted binary tree invariants, recursive/iterative Pre/In/Post DFS & BFS level-order traversals, BST search/insert/Hibbard delete & $O(n)$ skew collapse, AVL balance factors + `LL/RR/LR/RL` rotations, and Red-Black Tree 5 invariants + recoloring/rotation repair. Lab: `BstAvlRedBlackRotationLab`.
+6. **Ch 6 · Cache-Aware In-RAM B-Trees, Eytzinger & Adaptive Radix Tries (`03-trees-btrees-art-in-ram` · `dsModule03TreesArt`)** — Cache-line B-Trees (`BTreeMap`), Eytzinger branchless `cmov` layout, Cache-Oblivious vEB trees, and Adaptive Radix Trees (`Node4/16/48/256`, `ART-OLC`, `HOT`, `Linux Maple Tree`). Lab: `ArtAndInRamBtreeLab`.
+7. **Ch 7 · Binary Heaps, Prefix Tries, Graphs & Disjoint-Set Union (`10-binary-heaps-tries-graphs-dsu` · `dsModule10HeapsTriesGraphs`)** — Binary Heap implicit array (`2i+1`, `2i+2`), sift-up/sift-down & Floyd $O(n)$ `build_heap`, Top-$K$/Merge-$K$, Prefix Tries & Radix Trees, Graph Matrix/List/Edge-List trade-offs, and Disjoint-Set Union (`Union-Find` rank + path compression). Lab: `HeapTrieDsuBasicsLab`.
+8. **Ch 8 · $d$-ary Heaps, Timing Wheels, Fenwick & Segment Trees (`04-heaps-ranges-fenwick-segment` · `dsModule04HeapsRanges`)** — Cache-friendly $d$-ary heaps, Fibonacci heaps, Hierarchical Timing Wheels, Fenwick (`i & -i`), Iterative/Lazy Segment Trees & $O(1)$ Sparse Tables. Lab: `SegmentAndFenwickLab`.
+9. **Ch 9 · Persistent Structures, HAMTs, Ropes & Prolly Trees (`05-persistent-prolly-rope-structures` · `dsModule05PersistentProlly`)** — Immutability & path copying, 32-way `popcnt` HAMTs, Editor Ropes & Piece Tables, and Prolly Trees ($O(\text{diff})$ CDC Merkle sync). Lab: `PersistentHamtProllyLab`.
+10. **Ch 10 · Succinct Bitvectors, Wavelet Trees & Streaming Sketches (`06-succinct-graphs-sketches` · `dsModule06SuccinctGraphs`)** — Jacobson Rank/Select `o(n)` + `LOUDS`/`DFUDS`, Wavelet Trees, CSR/Aspen graphs, Count-Min Sketch, HyperLogLog++ & KLL/DDSketch. Lab: `SuccinctRankSelectLab`.

@@ -110,22 +110,22 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
       {
         cursorIdx: 0,
         activeBadge: 'Stage 0: High-Level Tensor Graph (N Frontends)',
-        ruleBadge: 'Predict why intermediate dialects sit between tensor IR and LLVM',
+        ruleBadge: 'Predict why dialects sit between tensor IR & LLVM',
         leftTitle: 'FRONTEND GRAPH & DIALECT CONVERSION',
         leftCards: [
           {
             title: 'Input Op: linalg.matmul + bias',
-            detail: 'Structured tensor semantics + affine indexing maps',
+            detail: 'Structured tensor semantics + affine maps',
             tone: 'accent',
           },
           {
             title: 'Polymorphic Shape Metadata',
-            detail: 'M, N, K dimensions still explicit (not raw pointers)',
+            detail: 'M, N, K dims explicit (not raw pointers)',
             tone: 'default',
           },
           {
             title: 'Target Backend Matrix',
-            detail: 'Must serve NVIDIA GPU, AMD GPU, TPU, and x86/ARM CPUs',
+            detail: 'Serves NVIDIA/AMD GPUs, TPUs, and CPUs',
             tone: 'purple',
           },
         ],
@@ -142,19 +142,19 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           { from: 'lin', to: 'aff', label: 'Tile', labelX: 197, labelY: 121, pillW: 54, dashed: true },
           { from: 'aff', to: 'nv', label: 'Vectorize', labelX: 197, labelY: 164, pillW: 84, dashed: true },
         ],
-        rightFooter: 'Predict before stepping: why not jump straight from linalg to llvm?',
+        rightFooter: 'Predict: why not jump straight from linalg to llvm?',
         summary:
           'Predict first! We start with structured linalg ops where matrix semantics and iteration spaces are still explicit.',
       },
       {
         cursorIdx: 2,
         activeBadge: 'Stage 1: affine Dialect (Polyhedral Loop Tiling)',
-        ruleBadge: 'affine.for preserves linear dependence bounds for L1/SRAM tiling',
+        ruleBadge: 'affine.for keeps linear bounds for L1/SRAM tiling',
         leftTitle: 'FRONTEND GRAPH & DIALECT CONVERSION',
         leftCards: [
           {
             title: 'Lowering: linalg -> affine.for',
-            detail: 'Bufferizes tensors into memrefs + affine loop nests',
+            detail: 'Bufferizes tensors into memrefs + affine loops',
             tone: 'purple',
           },
           {
@@ -164,7 +164,7 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Why not LLVM yet?',
-            detail: 'Raw LLVM CFGs destroy affine dependence structure',
+            detail: 'Raw LLVM CFGs destroy affine dependence bounds',
             tone: 'warn',
           },
         ],
@@ -181,29 +181,29 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           { from: 'lin', to: 'aff', label: 'Bufferize', labelX: 197, labelY: 121, pillW: 78, tone: 'ok' },
           { from: 'aff', to: 'nv', label: 'Next pass', labelX: 197, labelY: 164, pillW: 84, dashed: true },
         ],
-        rightFooter: 'affine retains affine map invariants so tiling & fusion stay exact.',
+        rightFooter: 'affine keeps map invariants so tiling stays exact.',
         summary:
           'Lowering linalg into affine exposes loop nests while keeping affine index bounds provably analyzable for tiling and fusion.',
       },
       {
         cursorIdx: 3,
         activeBadge: 'Stage 2: scf Dialect (Structured Control Flow & Block Args)',
-        ruleBadge: 'scf.for / scf.if carry SSA loop-carried values without phi nodes',
+        ruleBadge: 'scf.for / scf.if pass SSA values without phi nodes',
         leftTitle: 'FRONTEND GRAPH & DIALECT CONVERSION',
         leftCards: [
           {
             title: 'Lowering: affine -> scf.for',
-            detail: 'Resolves affine min/max bounds into structured loops',
+            detail: 'Lowers affine bounds into structured loops',
             tone: 'accent',
           },
           {
             title: 'Regions & Block Arguments',
-            detail: 'iter_args(%acc = %zero) replaces mutable accumulators',
+            detail: 'iter_args(%acc) replaces mutable accumulators',
             tone: 'ok',
           },
           {
             title: 'Vector Dialect Prep',
-            detail: 'Inner micro-kernel packed into vector<16x16xf16>',
+            detail: 'Inner micro-kernel packed as vector<16x16xf16>',
             tone: 'purple',
           },
         ],
@@ -220,14 +220,14 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           { from: 'aff', to: 'scf', label: 'Lower-Affine', labelX: 197, labelY: 121, pillW: 94, tone: 'ok' },
           { from: 'scf', to: 'nv', label: 'Map MMA', labelX: 197, labelY: 164, pillW: 76, tone: 'accent' },
         ],
-        rightFooter: 'scf.for keeps loop-carried SSA state structured before CFG flattening.',
+        rightFooter: 'scf.for keeps loop SSA clean before CFG flattening.',
         summary:
           'scf lowers affine maps into structured loops with SSA iter_args, bridging high-level schedules to target-specific hardware dialects.',
       },
       {
         cursorIdx: 4,
         activeBadge: 'Stage 3: nvgpu + llvm Dialects (N + M Matrix Solved)',
-        ruleBadge: 'nvgpu.mma.sync -> nvvm -> PTX (or x86 AVX-512 from shared scf)',
+        ruleBadge: 'nvgpu.mma.sync -> nvvm -> PTX (or x86 from shared scf)',
         leftTitle: 'FRONTEND GRAPH & DIALECT CONVERSION',
         leftCards: [
           {
@@ -237,12 +237,12 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Final Lowering: llvm Dialect',
-            detail: 'Flattens scf regions into CFG blocks + pointer GEP',
+            detail: 'Flattens scf regions to CFG blocks + GEP ptrs',
             tone: 'ok',
           },
           {
             title: 'Complexity Reduction',
-            detail: 'N*M custom bridges collapse into N + M shared passes',
+            detail: 'N*M siloed bridges collapse into N + M passes',
             tone: 'accent',
           },
         ],
@@ -259,7 +259,7 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           { from: 'aff', to: 'nv', label: 'Legalize', labelX: 197, labelY: 121, pillW: 76, tone: 'ok' },
           { from: 'nv', to: 'll', label: 'Emit PTX', labelX: 197, labelY: 164, pillW: 78, tone: 'ok' },
         ],
-        rightFooter: 'Target invariants verified at every dialect step -> zero N*M bloat.',
+        rightFooter: 'Target invariants verified per dialect -> no N*M bloat.',
         summary:
           'Only at the final step does MLIR flatten structured control flow into LLVM basic blocks and PTX Tensor Core instructions.',
         bannerTone: 'ok',
@@ -295,7 +295,7 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
       {
         cursorIdx: 0,
         activeBadge: 'Unfused Eager Execution: 3 Separate HBM Round-Trips',
-        ruleBadge: 'Every unfused kernel writes T1, T2 out to off-chip HBM and re-reads them',
+        ruleBadge: 'Unfused kernels write T1, T2 to HBM and re-read them',
         leftTitle: 'KERNEL SCHEDULE & MEMORY TRAFFIC',
         leftCards: [
           {
@@ -319,28 +319,28 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightSlots: [
           {
             title: 'Intermediate HBM Round-Trips',
-            detail: '2 extra writes + 2 extra reads = +128 MiB HBM traffic',
+            detail: '2 writes + 2 reads = +128 MiB extra HBM traffic',
             tone: 'danger',
           },
           {
             title: 'GELU Arithmetic Intensity (I)',
-            detail: 'I ~ 8 FLOP / 4 Bytes = 2.0 FLOP/B (deeply memory-bound!)',
+            detail: 'I ~ 8 FLOP / 4 B = 2.0 FLOP/B (memory-bound!)',
             tone: 'warn',
           },
           {
             title: 'On-Chip SRAM / Registers',
-            detail: 'Flushed back to HBM at every kernel launch boundary',
+            detail: 'Flushed to HBM at every kernel launch boundary',
             tone: 'default',
           },
         ],
-        rightFooter: 'Predict first: what happens when TorchInductor / XLA fuses all 3 ops?',
+        rightFooter: 'Predict: what changes when Inductor / XLA fuses all 3?',
         summary:
           'Predict first! In eager mode, BiasAdd and GELU sit far left of the GPU Roofline ridge point because each kernel streams full tensors to and from HBM.',
       },
       {
         cursorIdx: 1,
         activeBadge: 'Step 1: TorchDynamo (PEP 523) FX Graph Capture',
-        ruleBadge: 'Intercepts Python frames at CPython eval hook -> emits guarded FX IR',
+        ruleBadge: 'Hooks CPython frame eval -> emits guarded FX IR',
         leftTitle: 'KERNEL SCHEDULE & MEMORY TRAFFIC',
         leftCards: [
           {
@@ -350,12 +350,12 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Runtime Guards Inserted',
-            detail: 'Checks tensor dtype=fp16, device=cuda, stride layout',
+            detail: 'Checks dtype=fp16, device=cuda, stride layout',
             tone: 'default',
           },
           {
             title: 'AOTAutograd Lowering',
-            detail: 'Decomposes into ~250 core ATen primitives (mm, add, erf)',
+            detail: 'Decomposes to ~250 ATen primitives (mm, add, erf)',
             tone: 'purple',
           },
         ],
@@ -364,28 +364,28 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightSlots: [
           {
             title: 'Captured FX Producer-Consumer DAG',
-            detail: 'mm -> add(b) -> mul/erf (GELU) visible in one scope',
+            detail: 'mm -> add(b) -> mul/erf (GELU) in one scope',
             tone: 'accent',
           },
           {
             title: 'Graph Break Avoidance',
-            detail: 'No Python side-effects -> entire block stays single graph',
+            detail: 'No Python side-effects -> single unified graph',
             tone: 'ok',
           },
           {
             title: 'HBM Traffic Before Fusion',
-            detail: 'Still 128 MiB intermediate traffic until scheduler fuses',
+            detail: 'Still 128 MiB intermediate traffic pre-fusion',
             tone: 'warn',
           },
         ],
-        rightFooter: 'Full producer-consumer graph lets Inductor / XLA see epilogue opportunities.',
+        rightFooter: 'Full producer-consumer graph enables epilogue fusion.',
         summary:
           'TorchDynamo captures the Python execution into a static FX graph with shape/device guards, exposing the full MatMul -> Bias -> GELU chain.',
       },
       {
         cursorIdx: 3,
         activeBadge: 'Step 2: Epilogue Fusion into Registers / Shared SRAM',
-        ruleBadge: 'MatMul accumulators stay hot in registers -> add b + GELU before HBM store',
+        ruleBadge: 'Accumulators stay in regs -> add b + GELU pre-store',
         leftTitle: 'KERNEL SCHEDULE & MEMORY TRAFFIC',
         leftCards: [
           {
@@ -395,7 +395,7 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Accumulator Epilogue in Registers',
-            detail: 'acc = dot(X,W); acc += b; y = gelu(acc) in SRAM/regs',
+            detail: 'acc = dot(X,W); acc += b; y = gelu(acc) in SRAM',
             tone: 'ok',
           },
           {
@@ -414,23 +414,23 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Effective Epilogue Latency',
-            detail: 'Bias + GELU hidden inside Tensor Core store pipeline',
+            detail: 'Bias + GELU hidden inside Tensor Core store pipe',
             tone: 'ok',
           },
           {
             title: 'Register Pressure Check',
-            detail: 'Compiler balances tile size vs. register spills to local mem',
+            detail: 'Balances tile size vs. local-mem register spills',
             tone: 'accent',
           },
         ],
-        rightFooter: 'Fusing pointwise consumers onto MatMul turns memory-bound ops compute-bound.',
+        rightFooter: 'Fusing consumers onto MatMul lifts Roofline intensity.',
         summary:
           'TorchInductor and XLA fuse BiasAdd and GELU directly into the MatMul epilogue while the tile accumulator is still resident in GPU registers/SRAM.',
       },
       {
         cursorIdx: 4,
         activeBadge: 'Step 3: Roofline Shift Achieved (Compute-Bound Peak)',
-        ruleBadge: 'HBM bandwidth bottleneck removed -> kernel rides the Tensor Core ceiling',
+        ruleBadge: 'HBM bottleneck removed -> rides Tensor Core ceiling',
         leftTitle: 'KERNEL SCHEDULE & MEMORY TRAFFIC',
         leftCards: [
           {
@@ -445,7 +445,7 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'XLA Algebraic Cleanup',
-            detail: 'Constant folding + layout propagation run pre-fusion',
+            detail: 'Constant fold + layout propagation run pre-fusion',
             tone: 'accent',
           },
         ],
@@ -454,7 +454,7 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightSlots: [
           {
             title: 'Unfused Total Kernel Time',
-            detail: 'MatMul + 2 HBM-bound passes (stalled on 3.35 TB/s bus)',
+            detail: 'MatMul + 2 HBM-bound passes (stalled on 3.35 TB/s)',
             tone: 'warn',
           },
           {
@@ -464,11 +464,11 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Invariant',
-            detail: 'Never materialize intermediate tensors larger than SRAM!',
+            detail: 'Keep intermediate tiles inside on-chip SRAM/regs!',
             tone: 'accent',
           },
         ],
-        rightFooter: 'Arithmetic intensity scales when intermediate writes stay inside SRAM.',
+        rightFooter: 'Intensity scales when intermediates stay inside SRAM.',
         summary:
           'Eliminating T1 and T2 HBM round-trips folds Bias and GELU into the MatMul epilogue for virtually zero extra memory-bus latency.',
         bannerTone: 'ok',
@@ -504,22 +504,22 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
       {
         cursorIdx: 0,
         activeBadge: 'Stage 0: Triton Tile-Level SPMD Abstraction',
-        ruleBadge: 'Author writes tl.load / tl.dot on blocks; compiler synthesizes warp layout',
+        ruleBadge: 'Author writes tl.load/dot; compiler picks warp layout',
         leftTitle: 'TRITON COMPILER & SRAM BANK GEOMETRY',
         leftCards: [
           {
             title: 'Programmer View: Blocked Tile',
-            detail: 'A = tl.load(a_ptr); acc = tl.dot(A, B) (no threadIdx!)',
+            detail: 'A = tl.load(a_ptr); tl.dot(A, B) (no threadIdx!)',
             tone: 'accent',
           },
           {
             title: 'GPU SRAM Hardware Rule',
-            detail: '32 banks, 4 bytes wide: bank(addr) = (addr / 4) % 32',
+            detail: '32 banks, 4B wide: bank(addr) = (addr / 4) % 32',
             tone: 'default',
           },
           {
-            title: 'FP16 Row Stride (32 elems)',
-            detail: '32 * 2 bytes = 64 bytes = 16 banks per row (Wait: 64 elems -> 32 banks!)',
+            title: 'FP16 Row Stride (64 elems)',
+            detail: '64 * 2B = 128B = 32 banks per row (full wrap!)',
             tone: 'purple',
           },
         ],
@@ -533,23 +533,23 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Case: 64-Col FP16 Tile (128B Row)',
-            detail: '128B / 4B = 32 banks -> every row starts at Bank 0!',
+            detail: '128B / 4B = 32 banks -> every row hits Bank 0!',
             tone: 'warn',
           },
           {
             title: 'Triton Compiler Responsibility',
-            detail: 'Synthesize shared-memory layout without programmer CUDA hints',
+            detail: 'Synthesize SRAM layout with zero CUDA hints',
             tone: 'default',
           },
         ],
-        rightFooter: 'Predict first: what happens when 32 threads load column 0 across 32 rows?',
+        rightFooter: 'Predict: what happens on a 32-thread column-0 load?',
         summary:
           'Predict first! In Triton, you program over entire 2D blocks while the compiler chooses the shared-memory (SRAM) layout and thread mapping.',
       },
       {
         cursorIdx: 2,
         activeBadge: 'Stage 1: Naive Row-Major Triggers 32-Way Bank Conflict!',
-        ruleBadge: 'addr(r, 0) = r * 128B -> (r * 32) % 32 == 0 for ALL 32 threads',
+        ruleBadge: 'addr(r,0) = r*128B -> (r*32)%32 == 0 for 32 threads',
         leftTitle: 'TRITON COMPILER & SRAM BANK GEOMETRY',
         leftCards: [
           {
@@ -564,7 +564,7 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Threads 0..31 Collide!',
-            detail: 'All 32 requests serialize onto Bank 0 -> 32x slower!',
+            detail: 'All 32 requests serialize onto Bank 0 -> 32x slow!',
             tone: 'danger',
           },
         ],
@@ -573,21 +573,21 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightSlots: [
           {
             title: 'Bank 0 Queue Depth: 32 Threads',
-            detail: 'Banks 1..31 sit 100% idle while Bank 0 replays 32 cycles',
+            detail: 'Banks 1..31 sit idle while Bank 0 replays 32x',
             tone: 'danger',
           },
           {
             title: 'Tensor Core Starvation',
-            detail: 'Shared-memory ldmatrix stalls waiting on serialized SRAM',
+            detail: 'ldmatrix stalls waiting on serialized SRAM banks',
             tone: 'warn',
           },
           {
             title: 'Why Manual Padding Hurts Alignment',
-            detail: 'Simple +16B padding breaks 128B cp.async coalesced stores',
+            detail: 'Simple +16B padding breaks 128B cp.async stores',
             tone: 'default',
           },
         ],
-        rightFooter: 'Power-of-two row strides alias every row onto the exact same SRAM bank.',
+        rightFooter: 'Power-of-two strides alias every row onto Bank 0.',
         summary:
           'With a power-of-two row stride (128B), every row begins on Bank 0, causing a 32-way bank conflict when a warp reads column 0.',
         bannerTone: 'warn',
@@ -595,22 +595,22 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
       {
         cursorIdx: 3,
         activeBadge: 'Stage 2: Triton Synthesizes XOR Swizzled Shared Layout',
-        ruleBadge: 'swizzled_col = col ^ (row & mask) -> shifts each row across distinct banks',
+        ruleBadge: 'swizzle = col ^ (row & mask) spreads rows to banks',
         leftTitle: 'TRITON COMPILER & SRAM BANK GEOMETRY',
         leftCards: [
           {
             title: 'Compiler Pass: TritonGPUPipeline',
-            detail: 'Attaches #triton_gpu.shared<vec=8, perPhase=1, maxPhase=8>',
+            detail: 'Sets #triton_gpu.shared<vec=8, perPhase=1, max=8>',
             tone: 'purple',
           },
           {
             title: 'XOR Bank Swizzle Formula',
-            detail: 'Bank(r, c) = (c_word ^ (r % 8)) % 32 — zero extra padding bytes!',
+            detail: 'Bank(r,c) = (c_word ^ (r % 8)) % 32 (zero pad!)',
             tone: 'ok',
           },
           {
             title: '128-bit Vector Coalescing Kept',
-            detail: 'Contiguous 16-byte chunks stay aligned for cp.async.cg',
+            detail: 'Contiguous 16B chunks stay aligned for cp.async',
             tone: 'ok',
           },
         ],
@@ -619,43 +619,43 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightSlots: [
           {
             title: 'Row 0..7 Column 0 Mapping',
-            detail: 'Spread across Banks 0, 2, 4, 6, 8, 10, 12, 14 (no alias!)',
+            detail: 'Spread across Banks 0, 2, 4, 6, 8, 10, 12, 14',
             tone: 'ok',
           },
           {
             title: 'Zero Memory Footprint Overhead',
-            detail: 'Unlike +pad columns, XOR swizzling wastes 0 bytes of SRAM',
+            detail: 'Unlike +pad cols, XOR swizzle wastes 0 B of SRAM',
             tone: 'accent',
           },
           {
             title: 'Address Arithmetic Cost',
-            detail: 'Single bitwise XOR in integer ALU (free during index calc)',
+            detail: 'Single bitwise XOR in ALU (free at index calc)',
             tone: 'ok',
           },
         ],
-        rightFooter: 'Triton automatically attaches swizzled layout attributes in MLIR IR.',
+        rightFooter: 'Triton attaches swizzled layout attrs in MLIR IR.',
         summary:
           'Triton eliminates bank conflicts automatically by encoding an XOR swizzle (or padding when needed) into the MLIR shared-memory layout attribute.',
       },
       {
         cursorIdx: 4,
         activeBadge: 'Stage 3: Conflict-Free 1-Cycle SRAM & Tensor Core Feed',
-        ruleBadge: '32 warp threads hit distinct banks -> 100% SRAM bandwidth',
+        ruleBadge: '32 warp threads hit distinct banks -> 100% SRAM BW',
         leftTitle: 'TRITON COMPILER & SRAM BANK GEOMETRY',
         leftCards: [
           {
             title: 'SRAM Replay Cycles',
-            detail: 'Dropped from 32 cycles -> 1 cycle per ldmatrix/load',
+            detail: 'Dropped from 32 cycles -> 1 cycle per ldmatrix',
             tone: 'ok',
           },
           {
             title: 'Coalesced Global HBM Loads',
-            detail: 'Contiguous threads pull adjacent cache lines via cp.async',
+            detail: 'Contiguous threads pull cache lines via cp.async',
             tone: 'ok',
           },
           {
             title: 'Developer Ergonomics',
-            detail: '25 lines of Python vs. 400 lines of hand-tuned CUDA C++',
+            detail: '25 lines of Python vs. 400 lines of CUDA C++',
             tone: 'accent',
           },
         ],
@@ -664,16 +664,16 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightSlots: [
           {
             title: 'Active Banks: 32 / 32 Parallel',
-            detail: 'Zero bank collisions on both row-wise write and col-wise read',
+            detail: 'Zero collisions on row writes and column reads',
             tone: 'ok',
           },
           {
             title: 'Invariant',
-            detail: 'Tile-level programming lets the compiler own layout + swizzling',
+            detail: 'Tile ops let the compiler own layout + swizzling',
             tone: 'accent',
           },
         ],
-        rightFooter: 'Tillet et al. (2019): Blocked tiles match cuBLAS speed without manual threads.',
+        rightFooter: 'Tillet et al. (2019): Blocked tiles match cuBLAS.',
         summary:
           'XOR swizzling spreads column accesses evenly across banks while preserving 128-bit HBM->SRAM copy alignment—all synthesized automatically by Triton.',
         bannerTone: 'ok',
@@ -709,17 +709,17 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
       {
         cursorIdx: 0,
         activeBadge: 'Stage 0: Single-Pass Structured CFG Validation',
-        ruleBadge: 'Wasm allows only block/loop/if -> O(n) linear-time validation & Cranelift SSA',
+        ruleBadge: 'Only block/loop/if -> O(n) validation & Cranelift',
         leftTitle: 'WASMTIME / CRANELIFT SANDBOX STATE',
         leftCards: [
           {
             title: 'Wasm Module Bytecode',
-            detail: 'Structured block/loop/if (zero arbitrary goto / irreducible CFG)',
+            detail: 'Structured block/loop/if (no arbitrary goto CFG)',
             tone: 'accent',
           },
           {
             title: 'Operand Address Formula',
-            detail: 'eff_addr = zero_extend_64(dyn_u32) + static_u32_offset',
+            detail: 'eff_addr = zext64(dyn_u32) + static_u32_offset',
             tone: 'default',
           },
           {
@@ -738,23 +738,23 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: '[heap_len .. 6 GiB): PROT_NONE Guard',
-            detail: 'Unmapped VA pages (0 physical RAM cost, OS traps on access)',
+            detail: 'Unmapped VA pages (0 RAM cost; OS traps access)',
             tone: 'purple',
           },
           {
             title: 'Base Register R15 (vmctx heap_base)',
-            detail: 'Pinned base address of the 6 GiB virtual reservation',
+            detail: 'Pinned base of the 6 GiB virtual reservation',
             tone: 'accent',
           },
         ],
-        rightFooter: 'Predict first: what x86-64 code does Cranelift emit for i32.load offset=16?',
+        rightFooter: 'Predict Cranelift x86-64 code for i32.load offset=16.',
         summary:
           'Predict first! Wasmtime reserves a 6 GiB virtual address slot per 32-bit instance: up to 4 GiB linear memory plus a 2 GiB trailing PROT_NONE guard.',
       },
       {
         cursorIdx: 2,
         activeBadge: 'Stage 1: Cranelift Emits Branchless Load Instruction',
-        ruleBadge: 'static_offset(16) + 4B <= guard_size(2 GiB) -> 0 explicit cmp/jb checks!',
+        ruleBadge: 'offset(16) + 4B <= 2 GiB guard -> 0 cmp/jb checks!',
         leftTitle: 'WASMTIME / CRANELIFT SANDBOX STATE',
         leftCards: [
           {
@@ -769,7 +769,7 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Spectre v1 Margin Bonus',
-            detail: 'Speculative loads into 2 GiB guard still fault/zero safely',
+            detail: 'Speculative loads into 2 GiB guard fault safely',
             tone: 'purple',
           },
         ],
@@ -783,23 +783,23 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Rare Huge Offsets (>= 2 GiB)',
-            detail: 'Fallback: explicit software bounds check emitted by Cranelift',
+            detail: 'Fallback: explicit software bounds check emitted',
             tone: 'warn',
           },
           {
             title: 'Branch Predictor Savings',
-            detail: 'Eliminates millions of cmp+jae branches inside hot loops',
+            detail: 'Eliminates millions of cmp+jae checks in loops',
             tone: 'ok',
           },
         ],
-        rightFooter: 'OS MMU hardware performs the bounds check on every load at zero CPU cycles.',
+        rightFooter: 'OS MMU hardware enforces bounds at zero CPU cycles.',
         summary:
           'Because disp32 = 16 fits well inside the 2 GiB PROT_NONE guard, Cranelift elides the software bounds check and emits a single branchless MOV.',
       },
       {
         cursorIdx: 3,
         activeBadge: 'Stage 2: In-Bounds Execution (Fast Path)',
-        ruleBadge: 'dyn_u32 = 0x0000_1000 -> [R15 + 0x1010] hits mapped RW page',
+        ruleBadge: 'dyn=0x1000 -> [R15 + 0x1010] hits mapped RW page',
         leftTitle: 'WASMTIME / CRANELIFT SANDBOX STATE',
         leftCards: [
           {
@@ -823,23 +823,23 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightSlots: [
           {
             title: 'MMU Translation Result',
-            detail: 'Valid PTE -> returns 32-bit value directly into EAX',
+            detail: 'Valid PTE -> returns 32-bit value directly to EAX',
             tone: 'ok',
           },
           {
             title: 'Memory64 (wasm64) Caveat',
-            detail: '64-bit dynamic indices exceed 6 GiB -> require explicit check/mask',
+            detail: '64-bit indices > 6 GiB need explicit check/mask',
             tone: 'warn',
           },
         ],
-        rightFooter: 'Valid Wasm loads match native C/Rust memory load latency.',
+        rightFooter: 'Valid Wasm loads match native C/Rust load latency.',
         summary:
           'On valid offsets, the CPU executes the single MOV directly through the hardware MMU and L1 cache with zero software check overhead.',
       },
       {
         cursorIdx: 4,
         activeBadge: 'Stage 3: Out-of-Bounds Hits PROT_NONE -> Clean Trap',
-        ruleBadge: 'dyn_u32 = 0xFFFF_FFF8 + 16 = 0x1_0000_0008 (inside 4..6 GiB PROT_NONE)',
+        ruleBadge: '0xFFFF_FFF8 + 16 = 0x1_0000_0008 (in PROT_NONE)',
         leftTitle: 'WASMTIME / CRANELIFT SANDBOX STATE',
         leftCards: [
           {
@@ -849,12 +849,12 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
           },
           {
             title: 'Hardware Page Fault (SIGSEGV)',
-            detail: 'Address lands inside [4 GiB .. 6 GiB) PROT_NONE guard',
+            detail: 'Lands inside [4 GiB .. 6 GiB) PROT_NONE guard',
             tone: 'danger',
           },
           {
             title: 'Wasmtime Signal Handler',
-            detail: 'Matches PC in Cranelift trap table -> clean Wasm Trap',
+            detail: 'Matches PC in Cranelift trap table -> Wasm Trap',
             tone: 'ok',
           },
         ],
@@ -863,16 +863,16 @@ const PRESETS: Record<PresetId, AiCompilerPreset> = {
         rightSlots: [
           {
             title: 'Host Memory Isolated!',
-            detail: 'Cannot wrap around or reach adjacent host/sandbox heaps',
+            detail: 'Cannot wrap around or touch host/sandbox heaps',
             tone: 'ok',
           },
           {
             title: 'Invariant',
-            detail: 'Virtual memory guard pages turn software bounds checks into MMU faults',
+            detail: 'Guard pages turn bounds checks into MMU faults',
             tone: 'accent',
           },
         ],
-        rightFooter: 'Hardware MMU enforces sandbox isolation with zero fast-path branch cost.',
+        rightFooter: 'MMU enforces sandbox isolation with 0 branch cost.',
         summary:
           'Out-of-bounds accesses cannot wrap around past 4 GiB and instead hit PROT_NONE, triggering a hardware SIGSEGV that Wasmtime converts into a deterministic Wasm trap.',
         bannerTone: 'ok',

@@ -28,6 +28,7 @@ interface LabPreset {
   title: string;
   family: 'ddl' | 'workflow';
   subtitle: string;
+  predictPrompt: string;
   truth: PredictionChoice;
   stepSummaries: [string, string, string, string];
   verdictDetail: string;
@@ -40,9 +41,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Expand–Contract Column Migration: phone → phone_e164',
     family: 'ddl',
     subtitle: 'Rolling deploy with App v1 (reads/writes phone) and App v2 (reads/writes phone_e164) running side-by-side',
+    predictPrompt:
+      'What happens during a 4-phase Expand–Contract Data Definition Language (DDL) rollout while App v1 and App v2 overlap?',
     truth: 'safe-zero-downtime',
     stepSummaries: [
-      'App v1 pods serve live traffic using users.phone. Predict what happens during a 4-phase Expand–Contract Data Definition Language (DDL) rollout when App v1 and App v2 overlap.',
+      'App v1 pods serve live traffic using users.phone. Lock in your prediction above before stepping through the 4-phase rollout.',
       'Phase 1–2 (Expand + Dual-Write): Add nullable phone_e164 (metadata-only lock), deploy dual-writing code/trigger, and backfill older rows in throttled 1,000-row batches.',
       'Phase 3 (Switch Reads + Validate): App v2 reads phone_e164 and writes both columns. NOT VALID check constraint validates asynchronously without blocking reads or writes.',
       'Phase 4 (Contract): Once App v1 pods drain to 0%, drop legacy column phone. Zero failed queries and zero table-rewrite downtime!',
@@ -56,9 +59,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Single-Step RENAME COLUMN + NOT NULL Without Expand–Contract',
     family: 'ddl',
     subtitle: 'Running ALTER TABLE users RENAME COLUMN phone TO phone_e164 while App v1 instances are still live',
+    predictPrompt:
+      'App v1 pods are mid-rollout while an engineer runs a single-step RENAME COLUMN + strict NOT NULL. What happens to live traffic?',
     truth: 'silent-corruption',
     stepSummaries: [
-      'App v1 pods are mid-rollout while an engineer runs a single-step RENAME COLUMN and adds a strict NOT NULL constraint. Predict the impact on live traffic.',
+      'Inspect the mixed App v1 / v2 fleet above and lock in your prediction before executing the single-step DDL.',
       'Lock Acquisition: ALTER TABLE acquires ACCESS EXCLUSIVE lock, queuing behind long-running analytics queries and stalling all OLTP reads/writes.',
       'Rolling Deploy Skew: Once committed, surviving App v1 pods execute SELECT phone ... and immediately fail with column "phone" does not exist (500 Internal Server Error).',
       'Outage Confirmed: If App v2 deploys BEFORE the DDL, v2 fails; if DDL runs BEFORE v1 drains, v1 fails. Single-step breaking DDL has zero safe deployment order!',
@@ -72,9 +77,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Stripe-Style Idempotency-Key Under Concurrent Timeout Retries',
     family: 'workflow',
     subtitle: 'Client times out at 2000 ms and retries POST /v1/charges with the same Idempotency-Key while Request 1 is still IN_PROGRESS',
+    predictPrompt:
+      'Request 1 holds status = IN_PROGRESS while Retry 2 arrives with the same Idempotency-Key. How should the state machine respond?',
     truth: 'in-flight-conflict',
     stepSummaries: [
-      'Request 1 acquires an atomic lease (status = IN_PROGRESS, request_hash = H1) and begins charging the card processor. Client times out and immediately fires Retry 2 with the same key.',
+      'Request 1 acquires an atomic lease (status = IN_PROGRESS, request_hash = H1) and begins charging the card processor. Commit a prediction above before stepping.',
       'Concurrent Conflict Guard: Retry 2 runs INSERT ... ON CONFLICT DO NOTHING and sees an active IN_PROGRESS lease! Server immediately rejects Retry 2 with 409 Conflict + Retry-After.',
       'Completion & Replay: Request 1 finishes charging $50, atomically updates status = COMPLETED with cached 200 JSON body. Retry 3 arrives 4 s later and receives the cached 200 response.',
       'Zero Double-Charge: Concurrent in-flight retries hit 409 Conflict (never spawning a second charge), mismatched payloads hit 422, and post-commit retries replay identically.',
@@ -88,9 +95,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Naive Dual-Write Crash vs. Transactional Outbox + Debezium CDC',
     family: 'workflow',
     subtitle: 'Order service must commit an order row in PostgreSQL AND publish OrderCreated to Kafka reliably',
+    predictPrompt:
+      'If the Order pod crashes right after DB COMMIT, what happens under Transactional Outbox + WAL CDC (vs. naive Dual-Write)?',
     truth: 'safe-zero-downtime',
     stepSummaries: [
-      'Compare naive Dual-Write (commit PostgreSQL, then publish Kafka) vs. Transactional Outbox + Write-Ahead Log (WAL) Change Data Capture (CDC). Predict what happens if the pod crashes right after DB commit.',
+      'Compare naive Dual-Write vs. Transactional Outbox + Write-Ahead Log (WAL) Change Data Capture (CDC). Commit your prediction above (and toggle the crash simulation to compare).',
       'Naive Dual-Write Hazard: Pod commits orders row in Postgres, then crashes before Kafka ack -> Order exists in DB, but billing/email downstream never receives OrderCreated (silent data loss)!',
       'Transactional Outbox Fix: Same ACID transaction inserts into orders AND outbox_events. Debezium tails PostgreSQL WAL (pgoutput) and publishes to Kafka even if the app pod dies immediately.',
       'At-Least-Once + Consumer Dedup: If Debezium restarts before committing its WAL offset, it replays the event; downstream consumer INSERT ... ON CONFLICT DO NOTHING on processed_events achieves effectively-once state.',
@@ -695,7 +704,7 @@ export function SchemaEvolutionIdempotencyLab() {
           )}
         </div>
 
-        {/* Step Pills & POE Predict Buttons */}
+        {/* Step Pills */}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
           <div className="step-pills">
             {STEP_LABELS.map((lbl, idx) => (
@@ -709,10 +718,42 @@ export function SchemaEvolutionIdempotencyLab() {
               </button>
             ))}
           </div>
+        </div>
+
+        {/* Step-0 POE Prediction Question Directly Above Predict Buttons */}
+        <div
+          className="panel-box"
+          style={{
+            padding: '0.6rem 0.75rem',
+            borderColor: prediction ? 'var(--accent-border)' : 'var(--border-strong)',
+          }}
+        >
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.35rem' }}>
+            <span
+              className="mono"
+              style={{
+                fontSize: '0.76rem',
+                fontWeight: 700,
+                color: 'var(--accent)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
+              }}
+            >
+              <HelpCircle size={14} /> Predict Before Stepping:
+            </span>
+            <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+              {preset.subtitle}
+            </span>
+          </div>
+
+          <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text)', marginBottom: '0.45rem' }}>
+            {preset.predictPrompt}
+          </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-              <HelpCircle size={13} /> Predict:
+            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginRight: '0.15rem' }}>
+              Predict:
             </span>
             {PREDICTION_OPTIONS.map((opt) => (
               <button

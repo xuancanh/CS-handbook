@@ -75,8 +75,8 @@ function BoundedContextVsDistributedMonolithSvg() {
       <text x="448" y="33" fontSize="12" fontWeight="700" fill="var(--ok)">
         B. Clean Bounded Contexts (Private State + Contracts)
       </text>
-      <text x="448" y="50" fontSize="10" fill="var(--text-muted)">
-        Private storage per domain; calls only via versioned API
+      <text x="448" y="50" fontSize="8.6" fill="var(--text-muted)">
+        Private Data Definition Language (DDL); Google Remote Procedure Call (gRPC)
       </text>
 
       <rect x="452" y="68" width="150" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
@@ -363,7 +363,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           id: 'service-boundaries-distributed-monolith',
           title: 'Bounded Contexts vs. The Distributed Monolith Trap',
           subtitle:
-            'Why splitting binaries without private Databases (DBs), explicit Application Programming Interfaces (APIs), and Remote Procedure Call (RPC) boundaries makes reliability worse',
+            'Why splitting binaries without private Databases (DBs), Application Programming Interfaces (APIs), Google Remote Procedure Call (gRPC) contracts, and independent Data Definition Language (DDL) makes reliability worse',
           tag: 'Concept · Domain Boundaries',
           fragments: 2,
           takeaway:
@@ -924,11 +924,17 @@ SET lock_timeout = '2s';
 ALTER TABLE users ADD COLUMN phone_e164 TEXT;
 CREATE INDEX CONCURRENTLY idx_users_phone_e164 ON users (phone_e164);
 
--- Phase 2 (Dual-Write & Throttled Keyset Backfill Loop)
-UPDATE users SET phone_e164 = normalize_e164(phone)
-WHERE id > $last_id AND id <= $last_id + 1000 AND phone_e164 IS NULL;
+-- Phase 2 (Dual-Write & Throttled Keyset Backfill Loop — safe for sparse IDs / UUIDs)
+WITH batch AS (
+  SELECT id FROM users
+  WHERE id > $last_id AND phone_e164 IS NULL
+  ORDER BY id LIMIT 1000
+)
+UPDATE users u SET phone_e164 = normalize_e164(u.phone)
+FROM batch b WHERE u.id = b.id;
 
 -- Phase 3 (Non-Blocking Constraint Validation before Cutover)
+SET lock_timeout = '2s';
 ALTER TABLE users ADD CONSTRAINT chk_phone_e164_not_null
   CHECK (phone_e164 IS NOT NULL) NOT VALID;
 ALTER TABLE users VALIDATE CONSTRAINT chk_phone_e164_not_null;
@@ -945,22 +951,22 @@ ALTER TABLE users DROP COLUMN phone;`}
                     "SET lock_timeout = '2s' aborts the DDL safely instead of piling up Online Transaction Processing (OLTP) queries behind a slow reader. ADD COLUMN ... TEXT (nullable, no volatile default) is an instant catalog update, and CREATE INDEX CONCURRENTLY builds the index without blocking writes.",
                 },
                 {
-                  title: '2. Dual-Write + Throttled 1k-Row Backfill',
-                  lines: [6, 7, 8],
+                  title: '2. Dual-Write + Throttled 1k-Row Keyset Backfill',
+                  lines: [6, 7, 8, 9, 10, 11, 12, 13],
                   tag: 'Phase 2 · Backfill',
                   explanation:
-                    'Never run an unbounded UPDATE users SET ... across 100M rows: it bloats Write-Ahead Log (WAL) replication lag, exhausts autovacuum, and holds row locks. Loop in 1,000-row primary-key chunks with sleep/lag checks while App v2 (or a trigger) dual-writes both columns.',
+                    'Never run an unbounded UPDATE across 100M rows—or use id <= $last_id + 1000, which stalls on sparse IDs, deleted gaps, and UUIDs. Keyset batching (WHERE id > $last_id ORDER BY id LIMIT 1000) keeps WAL replication lag and autovacuum bounded while App v2 dual-writes both columns.',
                 },
                 {
                   title: '3. Two-Step NOT VALID Constraint Check',
-                  lines: [10, 11, 12, 13],
+                  lines: [15, 16, 17, 18, 19],
                   tag: 'Phase 3 · Cutover',
                   explanation:
-                    'Adding a plain NOT NULL / CHECK constraint acquires ACCESS EXCLUSIVE while scanning the whole table! Adding it NOT VALID takes an instant metadata lock (enforced for new writes), and VALIDATE CONSTRAINT scans using only SHARE UPDATE EXCLUSIVE—letting reads and writes continue uninterrupted.',
+                    "Adding a constraint—even NOT VALID—still acquires a brief ACCESS EXCLUSIVE metadata lock, so always guard it with SET lock_timeout = '2s'. VALIDATE CONSTRAINT then scans existing rows under SHARE UPDATE EXCLUSIVE, letting reads and writes continue uninterrupted.",
                 },
                 {
                   title: '4. Contract After Legacy Fleet Drains',
-                  lines: [15, 16, 17],
+                  lines: [21, 22, 23],
                   tag: 'Phase 4 · Contract',
                   explanation:
                     'Only after metrics confirm zero App v1 pods and zero queries referencing users.phone (and after a bake window for safe rollback), drop the legacy column with lock_timeout enabled.',

@@ -118,14 +118,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Object A = { x: 1, y: 2 }', detail: 'Map#1: x @ +8B, y @ +16B', tone: 'ok' },
           { title: 'Object B = { y: 2, x: 1 }', detail: 'Map#2: y @ +8B, x @ +16B (differs!)', tone: 'warn' },
         ],
-        rightFooter: 'Hidden Class tracks key insertion order -> different byte offsets!',
+        rightFooter: 'Hidden Class tracks key order -> differing offsets!',
         summary:
           'Predict first! Object A and Object B have the same keys in different insertion orders. How does V8 update the Inline Cache when Object B arrives?',
       },
       {
         cursorIdx: 2,
         activeBadge: 'IC state: MONOMORPHIC (Map#1)',
-        ruleBadge: 'cmp [obj+0], Map#1 -> mov rax, [obj+8] (1-cycle fast path)',
+        ruleBadge: 'cmp [obj+0], Map#1 -> mov rax, [obj+8] (1-cycle hit)',
         leftTitle: 'CALL-SITE INLINE CACHE (FEEDBACK VECTOR)',
         leftCards: [
           { title: 'Slot[0] for p.x', detail: 'MONOMORPHIC: Map#1 -> offset +8B', tone: 'ok' },
@@ -138,14 +138,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Object A (500 calls)', detail: '[0]: Map#1 | [+8]: 1 | [+16]: 2', tone: 'ok' },
           { title: 'Compiled Machine Load', detail: 'Direct [rax + 8] without hash lookup', tone: 'ok' },
         ],
-        rightFooter: '100% cache hit on Map#1; TurboFan hoists CheckMaps out of loops.',
+        rightFooter: '100% hit on Map#1; TurboFan hoists CheckMaps.',
         summary:
           'Calls 1..500 pass {x, y} with Map#1. The IC specializes to Monomorphic (1 Map pointer + fixed byte offset), letting TurboFan inline direct memory loads.',
       },
       {
         cursorIdx: 3,
         activeBadge: 'IC state: POLYMORPHIC (2 Maps)',
-        ruleBadge: 'Map#2 misses Map#1 -> IC expands to 2-entry Polymorphic stub',
+        ruleBadge: 'Map#2 misses Map#1 -> 2-entry Polymorphic IC stub',
         leftTitle: 'CALL-SITE INLINE CACHE (FEEDBACK VECTOR)',
         leftCards: [
           { title: 'Entry 0: Map#1', detail: 'p.x @ +8B, p.y @ +16B', tone: 'accent' },
@@ -158,14 +158,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Object B = { y: 2, x: 1 }', detail: '[0]: Map#2 | [+8]: y=2 | [+16]: x=1', tone: 'warn' },
           { title: 'Why Map#2 != Map#1?', detail: 'Map transition tree depends on key order', tone: 'accent' },
         ],
-        rightFooter: 'Different offsets (+8B vs +16B) prevent sharing Map#1.',
+        rightFooter: 'Differing offsets (+8B vs +16B) prevent sharing.',
         summary:
           'Object B has Map#2 because y was added before x, swapping offsets. The IC widens to Polymorphic (linear check over 2..4 Maps) instead of mutating B.',
       },
       {
         cursorIdx: 4,
         activeBadge: 'IC state: MEGAMORPHIC (>4 Maps)',
-        ruleBadge: '>4 distinct Maps -> transition to shared Megamorphic stub',
+        ruleBadge: '>4 distinct Maps -> shared Megamorphic hash stub',
         leftTitle: 'CALL-SITE INLINE CACHE (FEEDBACK VECTOR)',
         leftCards: [
           { title: 'Slot[0] & Slot[1]', detail: 'MEGAMORPHIC: Map list overflowed (>4)', tone: 'danger' },
@@ -178,7 +178,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: '5+ Distinct Shapes', detail: '{x,y}, {y,x}, {x,y,z}, {a,x,y}, {x,b,y}', tone: 'danger' },
           { title: 'Latency Penalty', detail: 'Indirect hash probe vs 1-cycle displacement', tone: 'warn' },
         ],
-        rightFooter: 'Invariant: Keep constructor field initialization order identical.',
+        rightFooter: 'Keep constructor property order identical.',
         summary:
           'Past 4 Maps, linear stub checks degrade, so V8 marks the site Megamorphic and falls back to a global hash cache, blocking direct-offset inlining.',
         bannerTone: 'ok',
@@ -213,7 +213,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
       {
         cursorIdx: 0,
         activeBadge: 'Tier 0: Ignition Bytecode Loop',
-        ruleBadge: 'Loop back-edge counter ticking -> predict bailout recovery',
+        ruleBadge: 'Loop back-edge ticks -> predict bailout recovery',
         leftTitle: 'V8 TIERED COMPILATION PIPELINE',
         leftCards: [
           { title: 'Ignition (Interpreter)', detail: 'Currently executing loop @ bc_offset=18', tone: 'accent' },
@@ -226,14 +226,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Ignition Frame', detail: 'pc=bc_18 | reg[r0]=i (4000) | reg[r1]=acc', tone: 'accent' },
           { title: 'Observed Type Feedback', detail: 'arr[0..3999] all Small Integers (Smi)', tone: 'ok' },
         ],
-        rightFooter: 'Hot loop cannot wait for function return -> needs On-Stack Replacement.',
+        rightFooter: 'Hot loop enters native code via OSR mid-loop.',
         summary:
           'Predict first! Ignition has run 4,000 iterations of a 1M-iteration loop. Predict how TurboFan enters mid-loop and what happens if iteration 900,000 sees a float.',
       },
       {
         cursorIdx: 3,
         activeBadge: 'OSR Entry -> TurboFan Machine Code',
-        ruleBadge: 'Back-edge jump transfers Ignition [i, acc] into OSR regs',
+        ruleBadge: 'Back-edge jumps Ignition [i, acc] to OSR regs',
         leftTitle: 'V8 TIERED COMPILATION PIPELINE',
         leftCards: [
           { title: 'TurboFan OSR Compile', detail: 'Compiles loop body assuming Smi elements', tone: 'ok' },
@@ -246,7 +246,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'TurboFan OSR Frame', detail: 'rip=0x7f..a4 | r12=i (4001) | r13=acc', tone: 'ok' },
           { title: 'Speculative Assumption', detail: 'No float boxing or generic Add stub needed', tone: 'ok' },
         ],
-        rightFooter: 'OSR swaps stack frames mid-execution at the loop back-edge.',
+        rightFooter: 'OSR swaps stack frames at the loop back-edge.',
         summary:
           'On-Stack Replacement (OSR) builds a TurboFan frame from live Ignition locals and jumps straight into compiled native code for iterations 4,001..899,999.',
       },
@@ -266,14 +266,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Bailout Input Regs', detail: 'r12 = 900000 | r13 = 404999550000', tone: 'danger' },
           { title: 'Deoptimizer Staging', detail: 'Translates registers into Ignition slots', tone: 'warn' },
         ],
-        rightFooter: 'Side-effect free point before addition ensures exact semantic state.',
+        rightFooter: 'Side-effect free guard keeps exact loop state.',
         summary:
           'At i=900,000, arr[i] is 3.5 (a HeapNumber). CheckSmi fails before modifying acc, jumping to DeoptId #7 to decode the register-to-bytecode mapping.',
       },
       {
         cursorIdx: 4,
         activeBadge: 'Resumed Safely in Ignition @ i = 900000',
-        ruleBadge: 'Frame reconstructed -> Ignition runs arr[900000] = 3.5 cleanly',
+        ruleBadge: 'Frame rebuilt -> Ignition runs 3.5 cleanly',
         leftTitle: 'V8 TIERED COMPILATION PIPELINE',
         leftCards: [
           { title: 'Lazy / Eager Deopt', detail: 'TurboFan frame popped; Ignition pushed', tone: 'ok' },
@@ -286,7 +286,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Reconstructed Frame', detail: 'pc=bc_18 | reg[r0]=900000 | reg[r1]=acc', tone: 'ok' },
           { title: 'Zero Lost Work', detail: 'Continues cleanly from i = 900000 -> 1e6', tone: 'ok' },
         ],
-        rightFooter: 'Speculation stays 100% sound via exact BailoutMetadata reconstruction.',
+        rightFooter: 'BailoutMetadata guarantees exact speculation rollback.',
         summary:
           'The Deoptimizer pushes an Ignition frame populated with i=900,000 and exact acc, updates feedback to float64, and resumes seamlessly without restarting the loop.',
         bannerTone: 'ok',
@@ -321,7 +321,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
       {
         cursorIdx: 0,
         activeBadge: 'Tri-Color State: Root[Black], A[Grey], C[White]',
-        ruleBadge: 'Invariant: No Black->White direct edge without Grey path',
+        ruleBadge: 'Invariant: No Black->White edge without Grey path',
         leftTitle: 'MUTATOR & SATB MARKING BUFFER',
         leftCards: [
           { title: 'GC Mark Stack', detail: '[ A ] (Grey: reachable, fields unscanned)', tone: 'accent' },
@@ -339,14 +339,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { from: 'root', to: 'a', label: 'scanned', labelX: 102, labelY: 96 },
           { from: 'a', to: 'c', label: 'A.next', labelX: 197, labelY: 126 },
         ],
-        rightFooter: 'Predict what happens when Root.extra=C and A.next=null run.',
+        rightFooter: 'Predict Root.extra=C followed by A.next=null.',
         summary:
           'Predict first! Root is Black (already scanned), A is Grey (queued), and C is White (unvisited). Mutator moves C from A to Root.',
       },
       {
         cursorIdx: 1,
         activeBadge: 'Step 1: Root.extra = C (Black -> White edge!)',
-        ruleBadge: 'Strong Tri-Color Invariant broken temporarily unless C is saved',
+        ruleBadge: 'Strong Tri-Color Invariant broken unless C saved',
         leftTitle: 'MUTATOR & SATB MARKING BUFFER',
         leftCards: [
           { title: 'GC Mark Stack', detail: '[ A ] (still waiting to scan A)', tone: 'accent' },
@@ -365,14 +365,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { from: 'a', to: 'c', label: 'A.next', labelX: 197, labelY: 126 },
           { from: 'root', to: 'c', label: 'Root.extra', labelX: 294, labelY: 96, tone: 'danger' },
         ],
-        rightFooter: 'If A.next is cleared without a barrier, GC never visits C!',
+        rightFooter: 'Clearing A.next without a barrier loses obj C!',
         summary:
           'Mutator stores C into Black Root.extra. Root will not be re-scanned! Only the Grey->White edge A.next -> C still protects C.',
       },
       {
         cursorIdx: 3,
         activeBadge: 'Step 2: Pre-Write Barrier on A.next = null',
-        ruleBadge: 'SATB hook reads old_val = *(&A.next) == C BEFORE overwrite',
+        ruleBadge: 'SATB hook logs old_val = A.next (C) pre-overwrite',
         leftTitle: 'MUTATOR & SATB MARKING BUFFER',
         leftCards: [
           { title: 'Pre-Write Barrier', detail: 'if (marking) satb_buf.push(A.next /* C */)', tone: 'ok' },
@@ -391,14 +391,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { from: 'a', to: 'c', label: 'deleted', labelX: 197, labelY: 126, dashed: true, tone: 'danger' },
           { from: 'root', to: 'c', label: 'Root.extra', labelX: 294, labelY: 96, tone: 'ok' },
         ],
-        rightFooter: 'Old edge A->C severed, but C is safely captured in SATB buffer.',
+        rightFooter: 'Edge A->C severed, but C is saved in SATB queue.',
         summary:
           'Before overwriting A.next with null, the SATB pre-write barrier loads the old pointer C and pushes it onto the local SATB marking queue.',
       },
       {
         cursorIdx: 4,
         activeBadge: 'GC Drains SATB Buffer -> C Marked Black',
-        ruleBadge: 'Snapshot-At-The-Beginning invariant satisfied (0 lost objects)',
+        ruleBadge: 'Snapshot-At-The-Beginning invariant holds (0 lost)',
         leftTitle: 'MUTATOR & SATB MARKING BUFFER',
         leftCards: [
           { title: 'GC Worker Drain', detail: 'Pops C from SATB buffer -> shades C Grey', tone: 'ok' },
@@ -416,7 +416,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { from: 'root', to: 'a', label: 'live', labelX: 102, labelY: 96 },
           { from: 'root', to: 'c', label: 'live', labelX: 294, labelY: 96, tone: 'ok' },
         ],
-        rightFooter: 'Live object C survives concurrent mutation with zero STW re-scan!',
+        rightFooter: 'Live C survives mutation with zero STW re-scan!',
         summary:
           'GC drains the SATB buffer, marks C Grey then Black, and preserves C cleanly. Any object reachable at mark start is guaranteed to stay marked.',
         bannerTone: 'ok',
@@ -451,7 +451,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
       {
         cursorIdx: 0,
         activeBadge: 'Concurrent Relocation Active (Bad Mask = Marked0)',
-        ruleBadge: 'ZGC flipped Good Color -> Remapped; stale ptrs still in heap',
+        ruleBadge: 'ZGC flipped Good Color -> Remapped; old ptrs stale',
         leftTitle: '64-BIT COLORED POINTER & FORWARDING TABLE',
         leftCards: [
           { title: 'head.next Slot Value', detail: '[Color: Marked0 (BAD) | Addr: 0x1000]', tone: 'warn' },
@@ -464,14 +464,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Old Page (Evacuating)', detail: '0x1000: old copy (scheduled for reclaim)', tone: 'warn' },
           { title: 'New Page (Target)', detail: '0x8000: live relocated Node object', tone: 'ok' },
         ],
-        rightFooter: 'Predict how p = head.next resolves [Marked0 | 0x1000] safely.',
+        rightFooter: 'Predict how p=head.next fixes [Marked0 | 0x1000].',
         summary:
           'Predict first! ZGC already copied Node from 0x1000 to 0x8000 concurrently, while head.next still holds stale color Marked0.',
       },
       {
         cursorIdx: 2,
         activeBadge: 'Color Test Fails -> Branch to Slow Path',
-        ruleBadge: 'mov rcx, [head+8]; test rcx, bad_mask; jnz zgc_slow_path',
+        ruleBadge: 'mov rcx,[head+8]; test rcx,bad_mask; jnz slow',
         leftTitle: '64-BIT COLORED POINTER & FORWARDING TABLE',
         leftCards: [
           { title: 'Loaded Register rcx', detail: '[Marked0 | 0x1000]', tone: 'danger' },
@@ -484,14 +484,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Fast Path Bypassed', detail: 'Cannot dereference 0x1000 directly', tone: 'danger' },
           { title: 'Barrier Stub Entered', detail: 'Lookup 0x1000 in page Forwarding Table', tone: 'warn' },
         ],
-        rightFooter: 'Notice: Only reference loads pay 1 test+jnz; writes have NO barrier!',
+        rightFooter: 'Only loads pay 1 test+jnz; writes have 0 barrier!',
         summary:
           'The mutator loads head.next into rcx and runs `test rcx, bad_mask`. Because Marked0 is a bad color in this phase, CPU branches to the slow path.',
       },
       {
         cursorIdx: 3,
         activeBadge: 'Forwarding Table Lookup & CAS Self-Heal',
-        ruleBadge: 'new_ptr = [Remapped | 0x8000]; CAS(&head.next, old, new_ptr)',
+        ruleBadge: 'new=[Remapped|0x8000]; CAS(&head.next, old, new)',
         leftTitle: '64-BIT COLORED POINTER & FORWARDING TABLE',
         leftCards: [
           { title: 'Forwarding Lookup', detail: '0x1000 maps to new address 0x8000', tone: 'ok' },
@@ -504,14 +504,14 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'head.next Updated!', detail: 'Heap slot now stores [Remapped | 0x8000]', tone: 'ok' },
           { title: 'Register p Returned', detail: 'Mutator uses valid Node@0x8000 safely', tone: 'ok' },
         ],
-        rightFooter: 'Atomic CAS ensures races with other mutators or GC workers are safe.',
+        rightFooter: 'Atomic CAS keeps concurrent updates race-free.',
         summary:
           'The slow path finds 0x8000 in the Forwarding Table (or copies it first if uncopied), stamps the Remapped color, and CAS-patches head.next in place.',
       },
       {
         cursorIdx: 4,
         activeBadge: 'Next Load: 1-Cycle Self-Healed Fast Path',
-        ruleBadge: 'test rcx, bad_mask == 0 -> fall straight through to dereference',
+        ruleBadge: 'test rcx, bad_mask == 0 -> direct dereference',
         leftTitle: '64-BIT COLORED POINTER & FORWARDING TABLE',
         leftCards: [
           { title: 'head.next Slot Value', detail: '[Color: Remapped (GOOD) | Addr: 0x8000]', tone: 'ok' },
@@ -524,7 +524,7 @@ const PRESETS: Record<PresetId, JitGcPreset> = {
           { title: 'Old Page Reclaimed', detail: '0x1000 freed once relocation set drains', tone: 'ok' },
           { title: 'Virtual Aliasing', detail: 'Multi-mapped bits keep deref fast on x86/ARM', tone: 'accent' },
         ],
-        rightFooter: 'Self-healing bounds slow-path cost to at most once per heap edge.',
+        rightFooter: 'Self-healing bounds slow-path to 1x per heap edge.',
         summary:
           'Every future thread reading head.next sees the Remapped good color and passes the branch-predicted fast path directly—achieving sub-millisecond GC pauses.',
         bannerTone: 'ok',

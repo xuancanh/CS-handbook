@@ -560,9 +560,9 @@ L_HALT: return pop();`}
                       Long-running loops cannot wait for the function to return before optimizing:
                       <strong>On-Stack Replacement (OSR)</strong> swaps an active interpreter frame
                       into native code at a loop back-edge. When a speculative guard (e.g.,{' '}
-                      <code>CheckSmi</code> or <code>CheckMap</code>) fails,{' '}
-                      <strong>Deoptimization</strong> uses <code>BailoutMetadata</code> to rebuild
-                      the exact bytecode stack frame and resume in Ignition.
+                      <code>CheckSmi</code> for Small Integers (Smi) or <code>CheckMap</code>)
+                      fails, <strong>Deoptimization</strong> uses <code>BailoutMetadata</code> to
+                      rebuild the exact bytecode stack frame and resume in Ignition.
                     </p>
                   </div>
                 </Fragment>
@@ -655,10 +655,11 @@ L_HALT: return pop();`}
               />
               <Callout kind="pitfall" title="Deoptimization Ping-Pong (Bailout Cliff)">
                 If an optimized function guards on <code>x &gt; 0</code> or <code>CheckSmi</code>{' '}
-                and fails without recording the new type in its Feedback Vector, re-optimizing it
-                emits the exact same failing guard! Production JITs track a per-function{' '}
-                <strong>deopt counter</strong> and mark the site <code>no-opt</code> (or widen the
-                IC) after repeated bailouts to avoid burning CPU in compile-deopt cycles.
+                (Small Integer tag guard) and fails without recording the new type in its Feedback
+                Vector, re-optimizing it emits the exact same failing guard! Production JITs track a
+                per-function <strong>deopt counter</strong> and mark the site{' '}
+                <code>no-opt</code> (or widen the IC) after repeated bailouts to avoid burning CPU
+                in compile-deopt cycles.
               </Callout>
             </div>
           ),
@@ -670,7 +671,10 @@ L_HALT: return pop();`}
                 and register/spill-slot mapping at every guard site. Even when TurboFan or C2
                 inlines five nested functions and scalar-replaces an allocated object (SROA from Ch
                 2), a guard failure reconstructs all five interpreter frames and materializes the
-                eliminated heap object on the fly!
+                eliminated heap object on the fly! Inspect Ignition bytecode, Inline Cache shifts,
+                tier-ups, and bailouts in Node.js/V8 using{' '}
+                <code>node --trace-opt --trace-deopt --trace-ic app.js</code> and{' '}
+                <code>node --print-bytecode app.js</code>.
               </p>
             </>
           ),

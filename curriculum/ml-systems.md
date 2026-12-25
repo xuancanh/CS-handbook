@@ -1,28 +1,40 @@
 # Machine Learning & Systems for AI — Graduate & Staff/Principal Curriculum Blueprint
 
-> **Design Bar:** Built from first principles for rusty Staff/Principal engineers and graduate CS students. Bridges mathematical foundations (tensors, autodiff, Transformers, attention, scaling laws) directly into **2024–2026 production AI systems** (FlashAttention-3, Triton/CUDA kernels, 3D Parallelism/FSDP, MoE & DeepSeek MLA/FP8/FP4, vLLM/PagedAttention, Disaggregated Prefill/Decode, Speculative Decoding, RLHF/GRPO post-training, and Agentic Infrastructure/Evals). Strict prerequisite closure, 4–6 slide concept ramps, and bespoke interactive labs in every chapter.
+> **Design Bar:** Built across all **6 Full-Spectrum Stages** (Basics → Formal Theory → Core Mechanisms/Internals → Advanced → 2024–2026 SOTA → Staff/Principal Production). Bridges **Classical Machine Learning & Statistical Learning Theory/MLOps** (Regression, Regularization, Bias–Variance, Trees, Random Forests, XGBoost/LightGBM, SVMs, Clustering, PAC/VC/Rademacher generalization bounds, Double Descent, Feature Stores & Drift) smoothly into **2024–2026 Frontier AI Systems** (Autodiff, Transformers, FlashAttention-3, Triton/CUDA, 3D/4D Parallelism, MoE/DeepSeek MLA, vLLM/PagedAttention, Disaggregated Prefill/Decode, Speculative Decoding, RLHF/GRPO, and Agentic Infra/Evals). Strict prerequisite closure and bespoke interactive labs in every chapter.
 
 ---
 
 ## Causal Dependency Map
 
 ```
-Ch 1: Tensors, Autodiff & Optimization Foundations (Compute graphs, backprop, AdamW, precision)
-  └─▶ Ch 2: Transformer Architecture, Attention & KV-Cache Physics (SDPA, RoPE, GQA, memory math)
-        ├─▶ Ch 3: GPU Memory Hierarchy, FlashAttention & Custom Kernels (SRAM tiling, Triton, CUDA Graphs)
-        └─▶ Ch 4: LLM Quantization & Low-Precision Numerics (BF16, FP8, FP4, AWQ, GPTQ, KV quantization)
-              ├─▶ Ch 5: Distributed Training: Data, Tensor, Pipeline & Context Parallelism (ZeRO/FSDP, 3D/4D)
-              └─▶ Ch 6: Mixture-of-Experts (MoE) & Frontier Architectures (Routing, EP, DeepSeek MLA, SSMs)
-                    └─▶ Ch 7: LLM Inference Engines: vLLM, PagedAttention & Scheduling (Prefill vs. Decode, Chunked, Disaggregated)
-                          └─▶ Ch 8: Speculative Decoding, Caching & Production Serving Economics (Prefix Cache, EAGLE/Medusa, SLA/SLO)
-                                └─▶ Ch 9: Post-Training, Alignment & Reasoning Scaling (SFT, RLHF/PPO, DPO, GRPO, Test-Time Compute)
-                                      └─▶ Ch 10: Agentic Infrastructure, RAG, Guardrails & Production Evals (Sandboxes, MCP, Security, Monitoring)
+Ch 1: Classical ML Foundations — Linear Models, Ensembles & Unsupervised Learning (Basics & Mechanism)
+  └─▶ Ch 2: Statistical Learning Theory, Evaluation & Production MLOps (PAC/VC, Calibration, Feature Stores, Drift)
+        └─▶ Ch 3: Tensors, Autodiff & Optimization Foundations (Compute graphs, backprop, AdamW, precision)
+              └─▶ Ch 4: Transformer Architecture, Attention & KV-Cache Physics (SDPA, RoPE, GQA, memory math)
+                    ├─▶ Ch 5: GPU Memory Hierarchy, FlashAttention & Custom Kernels (SRAM tiling, Triton, CUDA Graphs)
+                    └─▶ Ch 6: LLM Quantization & Low-Precision Numerics (BF16, FP8, FP4, AWQ, GPTQ, KV quantization)
+                          ├─▶ Ch 7: Distributed Training: Data, Tensor, Pipeline & Context Parallelism (ZeRO/FSDP, 3D/4D)
+                          └─▶ Ch 8: Mixture-of-Experts (MoE) & Frontier Architectures (Routing, EP, DeepSeek MLA, SSMs)
+                                └─▶ Ch 9: LLM Inference Engines: vLLM, PagedAttention & Scheduling (Prefill vs. Decode, Chunked, Disaggregated)
+                                      └─▶ Ch 10: Speculative Decoding, Caching & Production Serving Economics (Prefix Cache, EAGLE/Medusa, SLA/SLO)
+                                            └─▶ Ch 11: Post-Training, Alignment & Reasoning Scaling (SFT, RLHF/PPO, DPO, GRPO, Test-Time Compute)
+                                                  └─▶ Ch 12: Agentic Infrastructure, RAG, Guardrails & Production Evals (Sandboxes, MCP, Security, Monitoring)
 ```
 
 ---
 
-## Chapter 1: Tensors, Autodiff & Optimization Foundations (`src/content/ml/01-autodiff-optimization`)
-- **Prerequisites:** Basic programming and high-school calculus/matrix multiplication intuition. Zero ML systems jargon assumed.
+## Chapter 1: Classical ML Foundations — Linear Models, Ensembles & Unsupervised Learning (`src/content/ml/11-classical-ml-linear-trees-ensembles`)
+- **Prerequisites:** Basic programming and high-school algebra/calculus intuition. Zero ML jargon assumed.
+- **Topic 1.1 — Supervised Learning, Linear/Logistic Regression & Regularization (`Concept` → `Mechanism`):** Features, labels, loss surfaces, OLS closed-form & gradient descent, Logistic Regression & log-loss, L1 Lasso sparsity vs. L2 Ridge shrinkage, feature scaling, train/val/test splits & data leakage traps.
+- **Topic 1.2 — Decision Trees, Bagging, GBDTs (`XGBoost`/`LightGBM`) & Unsupervised Learning (`Mechanism` → `SOTA` → `Staff App`):** Gini/Entropy impurity splits, CART overfit pruning, Bagging & Random Forests, Gradient Boosted Decision Trees (`XGBoost` second-order Taylor gain + `LightGBM` histogram binning), why GBDTs still dominate tabular data over Transformers, SVMs & RBF kernels, $k$-Means, GMMs & PCA; **Interactive Lab: `ClassicalMlBiasVarianceGbdtLab`**.
+
+## Chapter 2: Statistical Learning Theory, Generalization & Production MLOps (`src/content/ml/12-statistical-learning-generalization-mlops`)
+- **Prerequisites:** Chapter 1 (linear models, regularization, bias–variance, ensembles).
+- **Topic 2.1 — ERM, PAC Learning, VC Dimension, Rademacher Bounds & Double Descent (`Concept` → `Theory`):** Empirical Risk Minimization, Hoeffding uniform convergence, PAC ($\epsilon, \delta$) sample complexity, VC Dimension, Rademacher complexity, classical U-curve vs. modern interpolation **Double Descent** & implicit bias of SGD.
+- **Topic 2.2 — Imbalanced Metrics, Feature Stores, Drift & Production MLOps (`Internals` → `Staff App`):** ROC-AUC vs. PR-AUC under 0.1% class imbalance, Expected Calibration Error (Platt/Isotonic scaling), offline/online **Feature Stores & Point-in-Time (`ASOF`) joins** preventing training-serving skew, Covariate vs. Label vs. Concept Drift (`PSI`/`KS`), Shadow/Canary rollouts & continuous retraining; **Interactive Lab: `GeneralizationAndMlopsDriftLab`**.
+
+## Chapter 3: Tensors, Autodiff & Optimization Foundations (`src/content/ml/01-autodiff-optimization`)
+- **Prerequisites:** Chapters 1–2 (linear models, gradients, empirical risk, regularization).
 - **Topic 1.1 — Tensors, Compute Graphs & Reverse-Mode Autodiff (`Concept` → `Mechanism`):** Forward vs. backward pass on a concrete 4-node scalar/matrix graph; why reverse-mode autodiff computes millions of gradients in $O(1)$ backward passes; activation memory vs. recomputation (activation checkpointing); **Interactive Lab: `AutodiffComputeGraphLab`**.
 - **Topic 1.2 — Loss Landscapes, Optimizers & Mixed-Precision Training (`Concept` → `Mechanism` → `Internals`):** Cross-entropy & perplexity; SGD → Momentum → Adam / AdamW (16 bytes/param optimizer state memory derivation!); vanishing/exploding gradients, LayerNorm/RMSNorm, residual connections; FP32 vs. FP16 loss scaling vs. BF16.
 

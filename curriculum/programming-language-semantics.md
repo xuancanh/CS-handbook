@@ -1,0 +1,6 @@
+# Curriculum: Programming Language Semantics
+> **Area:** 03 · Programming Languages · **Chapters:** 3 · **Format:** Interactive Slide & Reference Mode
+
+1. **`01-operational-semantics-closures` (`plsemModule01SemanticsClosures`)** — Small-step vs. big-step operational semantics, $\lambda$-calculus ($\alpha$-renaming, $\beta$-reduction, capture-avoiding substitution), Lexical vs. Dynamic Scoping, flat/linked **Closures & Upvalues**, and tail calls / continuations, plus `ClosureEnvFrameLab`.
+2. **`02-type-systems-hindley-milner` (`plsemModule02TypesHindleyMilner`)** — Progress & Preservation soundness ("well-typed programs cannot go wrong"), Structural vs. Nominal typing, Subtyping variance (Covariance, Contravariance, Invariance), Parametric Polymorphism, and **Hindley–Milner Algorithm W** let-polymorphism + occurs check, plus `HindleyMilnerTypeLab`.
+3. **`03-dispatch-ownership-borrows` (`plsemModule03DispatchBorrows`)** — Dynamic dispatch (`vtable` pointers, Rust `dyn Trait` fat pointers, Julia multiple dispatch & inline cache trade-offs), Affine & Linear type systems, Rust borrow checker lifetimes (NLL & **Polonius**), and **Stacked Borrows / Tree Borrows** aliasing models verified by Miri, plus `BorrowCheckerAliasLab`.

@@ -293,7 +293,7 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
           { id: 'v4', label: 'v4', sub: 'deg 3', x: 300, y: 234, tone: 'warn' },
         ],
         stack: [
-          { text: 'Check Briggs Rule', detail: 'merged node must have < K=3 sig-deg neighbors', tone: 'warn' },
+          { text: 'Briggs Rule', detail: 'merged node < K=3 sig-deg neighbors', tone: 'warn' },
         ],
         summary:
           'Predict first! Merging v0 and v2 eliminates one mov instruction, but their combined neighbor set {v1, v3, v4} already has 3 nodes of degree >= 3.',
@@ -308,7 +308,7 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
           { id: 'v4', label: 'v4', sub: 'deg 3', x: 300, y: 234, tone: 'warn' },
         ],
         stack: [
-          { text: 'Reject (v0, v2)', detail: '3 sig-deg neighbors >= K=3 (would form K4!)', tone: 'danger' },
+          { text: 'Reject (v0, v2)', detail: '3 sig-deg >= K=3 (would form K4!)', tone: 'danger' },
           { text: 'Freeze MOVE', detail: 'keep v0, v2 separate so Simplify succeeds', tone: 'ok' },
         ],
         summary:
@@ -324,7 +324,7 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
           { id: 'v4', label: 'v4', sub: 'stacked', x: 300, y: 234, removed: true },
         ],
         stack: [
-          { text: 'v4, v3, v1', detail: 'K3 drops to deg <= 2 after v0,v2 peel', tone: 'accent' },
+          { text: 'v4, v3, v1', detail: 'K3 drops <= deg 2 after peel', tone: 'accent' },
           { text: 'v2', detail: 'deg=2 < 3 → Simplify', tone: 'ok' },
           { text: 'v0 (base)', detail: 'deg=2 < 3 → Simplify', tone: 'ok' },
         ],
@@ -384,7 +384,7 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
           { id: 'v2', label: 'v2', sub: 'cost=20', x: 308, y: 226, tone: 'accent' },
         ],
         stack: [
-          { text: 'Spill Metric cost/deg', detail: 'v0: 1/2 = 0.5 vs. v1,v2: 20/2 = 10', tone: 'warn' },
+          { text: 'cost / degree', detail: 'v0: 0.5 vs. v1,v2: 10', tone: 'warn' },
         ],
         summary:
           'Predict first! A K3 clique has chromatic number 3 > K = 2, so one node must be evicted. v0 has the lowest cost/degree ratio (0.5).',
@@ -429,7 +429,7 @@ const PRESETS: Record<PresetId, RegAllocPreset> = {
         ],
         stack: [
           { text: 'v2 → R0, v1 → R1', detail: 'hot loop values stay in registers', tone: 'ok' },
-          { text: 'v0 → Rematerialized', detail: 're-emit mov 0x1000 at use (0 stack loads)', tone: 'purple' },
+          { text: 'v0 → Remat', detail: 're-emit mov 0x1000 (0 stack loads)', tone: 'purple' },
         ],
         summary:
           'Because v0 is a pure, side-effect-free constant (mov 0x1000 / lea), rematerialization recomputes it in 1 cycle with zero stack-frame memory traffic.',
@@ -583,7 +583,7 @@ export function GraphColorRegAllocLab() {
           </div>
 
           <svg
-            viewBox="0 0 840 340"
+            viewBox="0 0 840 356"
             style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
             role="img"
             aria-label={`Interactive register allocation interference graph trace for ${preset.title}`}
@@ -593,7 +593,7 @@ export function GraphColorRegAllocLab() {
               x={16}
               y={14}
               width={376}
-              height={312}
+              height={328}
               rx={10}
               fill="var(--bg-subtle)"
               stroke="var(--border-strong)"
@@ -655,7 +655,7 @@ export function GraphColorRegAllocLab() {
               </g>
             ) : (
               current.stack.map((entry, idx) => {
-                const ey = 150 + idx * 32;
+                const ey = 148 + idx * 29;
                 const p = tonePalette(entry.tone);
                 return (
                   <g key={`${entry.text}-${idx}`} className="regalloc-lab-anim">
@@ -663,7 +663,7 @@ export function GraphColorRegAllocLab() {
                       x={28}
                       y={ey}
                       width={352}
-                      height={27}
+                      height={25}
                       rx={6}
                       fill={p.fill}
                       stroke={p.stroke}
@@ -671,7 +671,7 @@ export function GraphColorRegAllocLab() {
                     />
                     <text
                       x={38}
-                      y={ey + 17}
+                      y={ey + 16}
                       fontSize="10.2"
                       fontWeight="700"
                       fontFamily="var(--font-mono)"
@@ -681,7 +681,7 @@ export function GraphColorRegAllocLab() {
                     </text>
                     <text
                       x={370}
-                      y={ey + 17}
+                      y={ey + 16}
                       textAnchor="end"
                       fontSize="9.6"
                       fontFamily="var(--font-mono)"
@@ -697,7 +697,7 @@ export function GraphColorRegAllocLab() {
             {/* Register Legend Footer */}
             <rect
               x={28}
-              y={284}
+              y={300}
               width={352}
               height={30}
               rx={6}
@@ -706,7 +706,7 @@ export function GraphColorRegAllocLab() {
             />
             <text
               x={204}
-              y={303}
+              y={319}
               textAnchor="middle"
               fontSize="10"
               fontWeight="700"
@@ -724,7 +724,7 @@ export function GraphColorRegAllocLab() {
                 x={0}
                 y={0}
                 width={416}
-                height={312}
+                height={328}
                 rx={10}
                 fill="var(--bg-elevated)"
                 stroke="var(--border-strong)"
@@ -829,13 +829,13 @@ export function GraphColorRegAllocLab() {
 
               <text
                 x={208}
-                y={296}
+                y={312}
                 textAnchor="middle"
-                fontSize="9.6"
+                fontSize="9.4"
                 fontFamily="var(--font-mono)"
                 fill="var(--text-muted)"
               >
-                Solid edges = interference · Dashed = MOVE affinity · Faded = peeled onto stack
+                Solid = interfere · Dashed = MOVE · Faded = stacked
               </text>
             </g>
           </svg>

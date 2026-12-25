@@ -1,0 +1,6 @@
+# Curriculum: Performance Engineering
+> **Area:** 07 · Software Engineering · **Chapters:** 3 · **Format:** Interactive Slide & Reference Mode
+
+1. **`01-tail-latency-hdrhistogram-omission` (`perfModule01TailHdrOmission`)** — Why averages lie ($P_{50}$ vs $P_{99}/P_{99.9}$), Latency vs. Service Time, **Coordinated Omission** (Gil Tene) closed-loop vs. open-loop load generators, and **`HdrHistogram`** logarithmic bucket + sub-bucket exact percentile bounds, plus `CoordinatedOmissionLab`.
+2. **`02-flame-graphs-tma-ebpf` (`perfModule02FlameGraphsTma`)** — Sampling (`perf record`) vs. instrumentation, Brendan Gregg **CPU On-CPU Flame Graphs** & **Off-CPU** scheduler wake-up graphs, **Top-Down Microarchitecture Analysis (`TMA`)** (`Retiring`, `Bad Speculation`, `Frontend Bound`, `Backend Bound`), and **eBPF** `biolatency` / `runqlat` low-overhead probes, plus `FlameGraphTmaLab`.
+3. **`03-microbenchmarks-backpressure` (`perfModule03BenchmarksBackpressure`)** — Microbenchmark failure modes (Dead-Code Elimination, JIT warmup/OSR, Turbo Boost thermal throttling, constant propagation via `black_box`), Mechanical Sympathy (`64 B` cache alignment, prefetch, huge pages), USE/RED diagnostics, and Little's Law queue-depth backpressure, plus `BenchmarkAndBackpressureLab`.

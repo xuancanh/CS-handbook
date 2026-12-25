@@ -171,7 +171,7 @@ export function CsrVsAdjListSvg() {
       <text x="28" y="32" fontSize="11.5" fontWeight="700" fill="var(--danger)">
         A. Pointer Adjacency List (std::vector&lt;vector&gt;)
       </text>
-      <text x="28" y="48" fontSize="9.5" fill="var(--text-muted)">
+      <text x="28" y="45" fontSize="9.5" fill="var(--text-muted)">
         V separate heap buffers + 24 B vector headers + allocator metadata
       </text>
 
@@ -193,8 +193,8 @@ export function CsrVsAdjListSvg() {
         );
       })}
       {/* Label pill positioned above arrows cleanly */}
-      <rect x="136" y="46" width="54" height="14" rx="4" fill="var(--bg-elevated)" />
-      <text x="163" y="56" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="136" y="52" width="54" height="14" rx="4" fill="var(--bg-elevated)" />
+      <text x="163" y="62" textAnchor="middle" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         DRAM miss
       </text>
 
@@ -326,7 +326,7 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
                   {
                     label: 'Why 64-bit Pointers Break Z',
                     tex: '\\text{Binary tree of } n \\text{ nodes: } Z = \\log_2 \\frac{1}{n+1}\\binom{2n}{n} \\approx 2n \\text{ bits vs. } 128n\\text{–}192n \\text{ pointer bits}',
-                    note: 'Two 64-bit child pointers per node consume 64x–96x more Dynamic Random-Access Memory (DRAM) than the 2n-bit LOUDS/DFUDS topology floor!',
+                    note: 'Two 64-bit child pointers per node consume 64x–96x more Dynamic Random-Access Memory (DRAM) than the 2n-bit Level-Ordered Unary Degree Sequence (LOUDS) or Depth-First Unary Degree Sequence (DFUDS) topology floor!',
                   },
                 ]}
               />

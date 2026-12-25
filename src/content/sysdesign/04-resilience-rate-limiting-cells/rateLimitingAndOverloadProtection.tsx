@@ -447,7 +447,8 @@ if tokens >= 1 then
     tokens = tokens - 1
     allowed = 1
 end
-redis.call("HMSET", key, "tokens", tokens, "ts", now)
+local next_ts = math.max(last_ts, now)
+redis.call("HSET", key, "tokens", tokens, "ts", next_ts)
 redis.call("EXPIRE", key, math.ceil(cap / rate) * 2)
 return {allowed, math.floor(tokens)}
 """
@@ -468,22 +469,22 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
                     'If two API pods run GET then SET separately, both read 1 remaining token and both allow the request (a classic lost-update race). Running inside Redis EVAL/EVALSHA executes the entire Lua script atomically on Redis’s single command thread.',
                 },
                 {
-                  title: '2. Lazy Refill & Bounded Admission',
-                  lines: [8, 9, 10, 11, 12, 13],
+                  title: '2. Lazy Refill, Monotonic Timestamp & Bounded Admission',
+                  lines: [8, 9, 10, 11, 12, 13, 14, 15],
                   tag: 'Token Math',
                   explanation:
-                    'Refills tokens proportionally to elapsed seconds (capped at capacity b = 50), then atomically checks tokens >= 1 and decrements before writing back.',
+                    'Refills tokens proportionally to elapsed seconds (capped at capacity b = 50), clamps next_ts = math.max(last_ts, now) so clock-skewed pods never rewind "ts" backward, and writes back with HSET (replacing deprecated HMSET).',
                 },
                 {
                   title: '3. Mandatory Time To Live (TTL) Cleanup',
-                  lines: [14, 15, 16],
+                  lines: [16, 17],
                   tag: 'Memory Safety',
                   explanation:
                     'Setting EXPIRE to 2× full-refill time guarantees idle tenant keys self-evict from Redis Random-Access Memory (RAM) instead of leaking forever.',
                 },
                 {
                   title: '4. Fail-Open to Per-Pod Local Bucket',
-                  lines: [19, 20, 21, 22, 23, 24, 25],
+                  lines: [20, 21, 22, 23, 24, 25, 26],
                   tag: 'No SPOF',
                   explanation:
                     'A rate limiter protects availability—it must never become the outage! Catching Redis timeouts (with strict 5–10 ms socket timeouts) and falling back to an in-memory per-pod bucket keeps healthy traffic flowing.',
@@ -499,9 +500,9 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
               <ul>
                 <li>
                   <strong>Clock skew &amp; Redis TIME:</strong> Passing <code>time.time()</code> from app pods risks
-                  small negative deltas if one pod’s Network Time Protocol (NTP) clock drifts; clamping{' '}
-                  <code>math.max(0, now - last_ts)</code> or calling Redis <code>TIME</code> inside Lua prevents
-                  negative token subtraction.
+                  clock-skew rewinds if Pod B trails Pod A; clamping <code>math.max(0, now - last_ts)</code> AND storing{' '}
+                  <code>next_ts = math.max(last_ts, now)</code> via <code>HSET</code> (or calling Redis{' '}
+                  <code>TIME</code> directly inside Lua) prevents negative subtraction and phantom token minting.
                 </li>
                 <li>
                   <strong>Local batching for ultra-high RPS:</strong> At 500k+ Requests Per Second (RPS), even one Redis
@@ -668,21 +669,25 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
                 title="Production Retry Policy: Full Jitter + Token-Bucket Retry Budget"
                 filename="resilient_retry.py"
                 language="python"
-                code={`import random, time
+                code={`import random, threading, time
 
 class RetryBudget:
-    def __init__(self, ratio: float = 0.10, min_tokens: float = 10.0):
+    def __init__(self, ratio: float = 0.10, min_tokens: float = 10.0, max_tokens: float = 100.0):
         self.ratio = ratio          # Max 10% of requests may be retries
+        self.max_tokens = max(min_tokens, max_tokens)
         self.tokens = min_tokens    # Allow small bursts during low traffic
+        self._lock = threading.Lock()
 
     def record_request(self) -> None:
-        self.tokens = min(100.0, self.tokens + self.ratio)
+        with self._lock:
+            self.tokens = min(self.max_tokens, self.tokens + self.ratio)
 
     def can_retry(self) -> bool:
-        if self.tokens >= 1.0:
-            self.tokens -= 1.0
-            return True
-        return False
+        with self._lock:
+            if self.tokens >= 1.0:
+                self.tokens -= 1.0
+                return True
+            return False
 
 def full_jitter_delay(attempt: int, base_s: float = 0.1, cap_s: float = 8.0) -> float:
     exp_ceiling = min(cap_s, base_s * (2 ** attempt))
@@ -699,29 +704,29 @@ def call_with_budget(fn, budget: RetryBudget, max_attempts: int = 3):
             time.sleep(full_jitter_delay(attempt))`}
                 steps={[
                   {
-                    title: '1. Accumulate Retry Tokens From Healthy Traffic',
-                    lines: [3, 4, 5, 6, 8, 9],
+                    title: '1. Thread-Safe Retry Token Accumulation',
+                    lines: [3, 4, 5, 6, 7, 8, 10, 11, 12],
                     tag: 'Retry Budget',
                     explanation:
-                      'Every original request deposits 0.10 tokens into the client-side RetryBudget. If 1,000 normal requests pass, the client earns 100 retry tokens (10% budget).',
+                      'Every original request acquires self._lock and deposits 0.10 tokens up to self.max_tokens (honoring configured bursts >= min_tokens). If 1,000 normal requests pass, the client earns 100 retry tokens (10% budget).',
                   },
                   {
                     title: '2. Refuse Retries During Fleet-Wide Outages',
-                    lines: [11, 12, 13, 14, 15],
+                    lines: [14, 15, 16, 17, 18, 19],
                     tag: 'Anti-Storm Gate',
                     explanation:
-                      'When 100% of calls fail, retry tokens drain rapidly and can_retry() returns False—capping extra amplification at 1.10× instead of 3× or 9×!',
+                      'When 100% of calls fail, retry tokens drain rapidly and can_retry() returns False under the lock—capping extra amplification at 1.10× instead of 3× or 9×!',
                   },
                   {
                     title: '3. Full Jitter Desynchronizes Retry Waves',
-                    lines: [17, 18, 19],
+                    lines: [21, 22, 23],
                     tag: 'Full Jitter',
                     explanation:
                       'Sampling uniformly between 0 and min(cap_s, base_s * 2^attempt) spreads retrying clients smoothly across the entire interval instead of hammering the server together at exact powers of two.',
                   },
                   {
                     title: '4. Fast Fail When Budget Exhausted',
-                    lines: [21, 22, 23, 24, 25, 26, 27, 28, 29],
+                    lines: [25, 26, 27, 28, 29, 30, 31, 32, 33],
                     tag: 'Bounded Tail',
                     explanation:
                       'Combining bounded attempts, Full Jitter, and RetryBudget prevents tail latency spirals and protects shared backends during prolonged brownouts.',
@@ -757,7 +762,7 @@ def call_with_budget(fn, budget: RetryBudget, max_attempts: int = 3):
           id: 'aimd-codel-and-priority-load-shedding',
           title: 'Circuit Breakers vs. Adaptive Concurrency (AIMD / CoDel) & Priority Load Shedding',
           subtitle:
-            'Moving beyond brittle static error thresholds using Little’s Law concurrency limits, Controlled Delay (CoDel), and criticality tiers',
+            'Moving beyond brittle static error thresholds using Little’s Law concurrency limits, Additive Increase, Multiplicative Decrease (AIMD), Controlled Delay (CoDel), and criticality tiers',
           tag: 'Mechanism · Adaptive Overload Control',
           fragments: 0,
           takeaway:

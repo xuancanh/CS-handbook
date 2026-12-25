@@ -635,35 +635,52 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           subtitle:
             'General Data Protection Regulation (GDPR) compliance pins Personally Identifiable Information (PII), while Domain Name System (DNS) / Anycast failover math requires ≥ 50% idle Central Processing Unit (CPU) headroom',
           tag: 'SOTA · Residency & Failover',
+          fragments: 1,
           takeaway:
             'Pin European Union (EU) PII to EU shards with regional encryption keys so outages never spill regulated data abroad, and keep per-region utilization ρ₀ ≤ 0.40 with pre-warmed caches to survive 2× evacuation surges.',
           visual: (
-            <Derivation
-              title="Multi-Region Failover Capacity Math & Cold-Standby Amplification"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: '1. General Data Protection Regulation (GDPR) Residency Pinning',
-                  tex: String.raw`\text{shard\_route}(\text{user}) = (\text{home\_region},\; \text{hash}(\text{user\_id})) \;\land\; \text{KMS}_{\text{eu}} \not\subset \text{US}`,
-                  note: 'Geo-partitioning ties EU rows to eu-central-1 storage + EU Key Management Service (KMS) keys. During an EU outage, EU PII writes fail-closed or queue locally rather than replicating into US shards!',
-                },
-                {
-                  label: '2. 2-Region Active-Active Failover Utilization (N + 1 Rule)',
-                  tex: String.raw`\rho_{\text{failover}} = 2 \cdot \rho_0 \;\le\; 0.80 \quad \Longrightarrow \quad \rho_0 \le 0.40 \text{ steady-state}`,
-                  note: 'If two regions each run at 65% CPU (ρ₀ = 0.65), losing one region dumps 130% demand onto the survivor (ρ > 1.0 → queueing collapse from Chapter 1!).',
-                },
-                {
-                  label: '3. Cold-Cache Miss Amplification Surge',
-                  tex: String.raw`\text{QPS}_{\text{DB, failover}} = 2 \cdot \text{RPS}_0 \cdot (1 - H_{\text{failover}}) \quad (\text{vs. } \text{RPS}_0 \cdot (1 - H_0))`,
-                  note: 'If a cold standby cache drops hit rate from H₀ = 98% to H_failover = 35%, surviving Database (DB) read Queries Per Second (QPS) explodes by (2 × 0.65) / 0.02 = 65×! Pre-warm hot keys + shed low-priority Requests Per Second (RPS).',
-                },
-                {
-                  label: '4. Domain Name System (DNS) Time-To-Live (TTL) vs. Border Gateway Protocol (BGP) Anycast',
-                  tex: String.raw`T_{\text{evac}}(\text{DNS}) \ge \text{TTL}_{\text{DNS}} + T_{\text{resolver\_cache}} \quad \text{vs.} \quad T_{\text{evac}}(\text{Anycast}) \approx 1\text{–}5\text{ s}`,
-                  note: 'High DNS TTLs (300 s) trap clients on dead regions; BGP Anycast withdraws routes in seconds—requiring pre-provisioned N+1 capacity and progressive load shedding so the surviving region does not buckle.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Derivation
+                title="Multi-Region Failover Capacity Math & Cold-Standby Amplification"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. General Data Protection Regulation (GDPR) Residency Pinning',
+                    tex: String.raw`\text{shard\_route}(\text{user}) = (\text{home\_region},\; \text{hash}(\text{user\_id})) \;\land\; \text{KMS}_{\text{eu}} \not\subset \text{US}`,
+                    note: 'Geo-partitioning ties EU rows to eu-central-1 storage + EU Key Management Service (KMS) keys. During an EU outage, EU PII writes fail-closed or queue locally rather than replicating into US shards!',
+                  },
+                  {
+                    label: '2. 2-Region Active-Active Failover Utilization (N + 1 Rule)',
+                    tex: String.raw`\rho_{\text{failover}} = 2 \cdot \rho_0 \;\le\; 0.80 \quad \Longrightarrow \quad \rho_0 \le 0.40 \text{ steady-state}`,
+                    note: 'If two regions each run at 65% CPU (ρ₀ = 0.65), losing one region dumps 130% demand onto the survivor (ρ > 1.0 → queueing collapse from Chapter 1!).',
+                  },
+                  {
+                    label: '3. Cold-Cache Miss Amplification Surge',
+                    tex: String.raw`\text{QPS}_{\text{DB, failover}} = 2 \cdot \text{RPS}_0 \cdot (1 - H_{\text{failover}}) \quad (\text{vs. } \text{RPS}_0 \cdot (1 - H_0))`,
+                    note: 'If a cold standby cache drops hit rate from H₀ = 98% to H_failover = 35%, surviving Database (DB) read Queries Per Second (QPS) explodes by (2 × 0.65) / 0.02 = 65×! Pre-warm hot keys + shed low-priority Requests Per Second (RPS).',
+                  },
+                  {
+                    label: '4. Domain Name System (DNS) Time-To-Live (TTL) vs. Border Gateway Protocol (BGP) Anycast',
+                    tex: String.raw`T_{\text{evac}}(\text{DNS}) \ge \text{TTL}_{\text{DNS}} + T_{\text{resolver\_cache}} \quad \text{vs.} \quad T_{\text{evac}}(\text{Anycast}) \approx 1\text{–}5\text{ s}`,
+                    note: 'High DNS TTLs (300 s) trap clients on dead regions; BGP Anycast withdraws routes in seconds—requiring pre-provisioned N+1 capacity and progressive load shedding so the surviving region does not buckle.',
+                  },
+                ]}
+              />
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    Why Active-Active N+1 Beats Active-Passive Cold Standby
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Idle <strong>Active-Passive Cold Standby</strong> regions rot silently until a 3 AM outage—failing
+                    from unexercised Data Definition Language (DDL) or config drift, cold Operating System (OS) page
+                    caches and database buffer pools, stale DNS/Transport Layer Security (TLS) state, and frozen
+                    connection pools. Continuously serving live traffic in Active-Active regions (with regular failover
+                    drills) proves evacuation paths work under real load.
+                  </p>
+                </div>
+              </Fragment>
+            </div>
           ),
           notes: (
             <>

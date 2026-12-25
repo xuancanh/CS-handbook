@@ -1,0 +1,15 @@
+import type { Module } from '@/types/content';
+import { semanticRetrievalAndHybridFusionTopic } from './semanticRetrievalAndHybridFusion';
+import { lateInteractionAndRankingEvalTopic } from './lateInteractionAndRankingEval';
+
+export const irModule03HybridEval: Module = {
+  id: 'ir-03-hybrid-eval',
+  number: 3,
+  title: 'Hybrid Vector Retrieval, Late Interaction & Ranking Evaluation',
+  subtitle:
+    'Bridge lexical vocabulary mismatch with dense Bi-Encoders and Hierarchical Navigable Small World (HNSW) Approximate Nearest Neighbor (ANN) search, compose O(1) recall with O(N) Cross-Encoder GPU reranking funnels, fuse Okapi BM25 + dense vectors via Reciprocal Rank Fusion (RRF, Cormack et al. 2009), preserve token precision with ColBERT MaxSim + ColBERTv2 compression, and measure quality via Precision@K, MRR, NDCG@K, and Team-Draft Interleaving.',
+  prerequisites:
+    'ir-01-indexes and ir-02-bm25-wand (Inverted Indexes, Okapi BM25 Saturation, and Block-Max WAND Dynamic Pruning).',
+  status: 'ready',
+  topics: [semanticRetrievalAndHybridFusionTopic, lateInteractionAndRankingEvalTopic],
+};

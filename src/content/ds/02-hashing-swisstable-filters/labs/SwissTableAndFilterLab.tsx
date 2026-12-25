@@ -543,52 +543,52 @@ export function SwissTableAndFilterLab() {
           </div>
         </div>
 
-        {/* Presets + POE Prediction Buttons */}
+        {/* Presets */}
+        <div className="step-pills">
+          {mode === 'swisstable'
+            ? (Object.keys(SWISS_PRESETS) as SwissPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${swissPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectSwissPreset(id)}
+                >
+                  {SWISS_PRESETS[id].shortLabel}
+                </button>
+              ))
+            : (Object.keys(FILTER_PRESETS) as FilterPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${filterPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectFilterPreset(id)}
+                >
+                  {FILTER_PRESETS[id].shortLabel}
+                </button>
+              ))}
+        </div>
+
+        {/* Step-0 POE Question Stem directly ABOVE Predict Buttons */}
         <div
+          className="panel-box"
           style={{
+            padding: '0.5rem 0.7rem',
+            borderColor: 'var(--accent-border)',
+            background: 'var(--bg-subtle)',
             display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '0.5rem',
+            flexDirection: 'column',
+            gap: '0.45rem',
           }}
         >
-          <div className="step-pills">
-            {mode === 'swisstable'
-              ? (Object.keys(SWISS_PRESETS) as SwissPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${swissPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectSwissPreset(id)}
-                  >
-                    {SWISS_PRESETS[id].shortLabel}
-                  </button>
-                ))
-              : (Object.keys(FILTER_PRESETS) as FilterPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${filterPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectFilterPreset(id)}
-                  >
-                    {FILTER_PRESETS[id].shortLabel}
-                  </button>
-                ))}
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem', fontSize: '0.82rem', lineHeight: 1.4 }}>
+            <HelpCircle size={15} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: 2 }} />
+            <span>
+              {mode === 'swisstable' ? swissPreset.stepSummaries[0] : filterPreset.stepSummaries[0]}
+            </span>
           </div>
-
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-            <span
-              className="mono"
-              style={{
-                fontSize: '0.73rem',
-                color: 'var(--text-muted)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-              }}
-            >
-              <HelpCircle size={13} /> Predict:
+            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+              Predict:
             </span>
             {mode === 'swisstable'
               ? (
@@ -951,7 +951,9 @@ export function SwissTableAndFilterLab() {
             )}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
               <div>
-                {mode === 'swisstable'
+                {step === 0
+                  ? 'Commit a prediction above, then press Next to observe the trace.'
+                  : mode === 'swisstable'
                   ? swissPreset.stepSummaries[step]
                   : filterPreset.stepSummaries[step]}
               </div>

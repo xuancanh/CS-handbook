@@ -166,8 +166,8 @@ const PRESETS: Record<PresetId, SsaPreset> = {
         rightTitle: 'DOMINANCE FRONTIER WALK AT B3',
         rows: [
           { key: 'Join B3 preds', value: '{ B1, B2 } (|preds| >= 2)', tone: 'accent' },
-          { key: 'Runner B1', value: 'B1 != idom(B3)=B0 -> DF(B1) ∪= {B3}', tone: 'ok' },
-          { key: 'Runner B2', value: 'B2 != idom(B3)=B0 -> DF(B2) ∪= {B3}', tone: 'neutral' },
+          { key: 'Runner B1', value: 'B1 != idom(B3) -> DF(B1) ∪= {B3}', tone: 'ok' },
+          { key: 'Runner B2', value: 'B2 != idom(B3) -> DF(B2) ∪= {B3}', tone: 'neutral' },
           { key: 'Minimal φ', value: 'Defs(x)={B0,B1} -> φ ONLY in B3', tone: 'ok' },
         ],
         irLines: [
@@ -305,9 +305,9 @@ const PRESETS: Record<PresetId, SsaPreset> = {
         rightTitle: 'RUNNER TRACE AT HEADER B1',
         rows: [
           { key: 'pred = B0', value: 'B0 == idom(B1) -> loop stops', tone: 'neutral' },
-          { key: 'pred = B2', value: 'B2 != idom(B1)=B0 -> DF(B2) ∪= {B1}', tone: 'ok' },
-          { key: 'runner = idom(B2)', value: 'runner = B1 != B0 -> DF(B1) ∪= {B1}', tone: 'purple' },
-          { key: 'runner = idom(B1)', value: 'runner = B0 == idom(B1) -> stop!', tone: 'ok' },
+          { key: 'pred = B2', value: 'B2 != B0 -> DF(B2) ∪= {B1}', tone: 'ok' },
+          { key: 'runner = idom(B2)', value: 'B1 != B0 -> DF(B1) ∪= {B1}', tone: 'purple' },
+          { key: 'runner = idom(B1)', value: 'B0 == idom(B1) -> stop!', tone: 'ok' },
         ],
         irLines: [
           'Because Defs(i) = {B0, B2} and B1 ∈ DF(B2),',
@@ -367,7 +367,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
     correctOptionId: 'const-42',
     steps: [
       {
-        ruleBadge: 'Step 0 · Initial SCCP State: All Values ⊤, Only B0 Executable',
+        ruleBadge: 'Step 0 · All Values ⊤; Only B0 Executable',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'k0=10; br k0>0', tone: 'accent', badge: 'exec' },
           { id: 'B1', ...NODE_COORDS.B1, code: 'x1 = 42', tone: 'neutral', badge: 'unvis' },
@@ -397,7 +397,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           'Predict first! SCCP starts with every SSA value at ⊤ (Optimistic/Undefined) and only Entry→B0 executable. What happens to x3?',
       },
       {
-        ruleBadge: 'Step 1 · Evaluate B0: k0 = 10 -> Mark ONLY B0->B1 Executable',
+        ruleBadge: 'Step 1 · k0 = 10 -> Only B0->B1 Executable',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'k0=10; br T', tone: 'ok', badge: 'exec' },
           { id: 'B1', ...NODE_COORDS.B1, code: 'x1 = 42', tone: 'accent', badge: 'queued' },
@@ -414,7 +414,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
         rows: [
           { key: 'k0', value: '10 (Constant)', tone: 'ok' },
           { key: 'Cond (k0 > 0)', value: 'true -> ONLY push edge(B0->B1)', tone: 'ok' },
-          { key: 'Edge B0->B2', value: 'NOT executable -> B2 stays unvisited!', tone: 'danger' },
+          { key: 'Edge B0->B2', value: 'Dead edge -> B2 stays unvisited!', tone: 'danger' },
           { key: 'x2', value: 'remains ⊤ (never evaluated)' },
         ],
         irLines: [
@@ -426,7 +426,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           'Evaluating B0 determines k0 = 10 and (10 > 0) = true, so SCCP marks ONLY B0→B1 executable. B2 and edge B2→B3 are never activated.',
       },
       {
-        ruleBadge: 'Step 2 · Evaluate B1 & B3 φ-Meet Over Executable Edges Only',
+        ruleBadge: 'Step 2 · φ-Meet Over Executable Edges Only',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'k0=10; jmp B1', tone: 'ok' },
           { id: 'B1', ...NODE_COORDS.B1, code: 'x1 = 42', tone: 'ok', badge: '42' },
@@ -455,7 +455,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           'B1 sets x1 = 42 and activates B1→B3. At B3, the φ-node ignores non-executable edge B2→B3, yielding 42 ⊓ ⊤ = 42.',
       },
       {
-        ruleBadge: 'Step 3 · Rewrite IR: Fold ret 42 & Delete Dead Block B2',
+        ruleBadge: 'Step 3 · Fold ret 42 & Delete Dead Block B2',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'jmp B3 (folded)', tone: 'ok' },
           { id: 'B1', ...NODE_COORDS.B1, code: '(merged/DCE)', tone: 'ok' },
@@ -471,7 +471,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
         rightTitle: 'SIMPLIFIED CFG AFTER SCCP + DCE',
         rows: [
           { key: 'x3', value: 'Replaced by immediate 42', tone: 'ok' },
-          { key: 'B0 branch', value: 'Unconditional jump to B1 (then B3)', tone: 'ok' },
+          { key: 'B0 branch', value: 'Unconditional jump to B1 -> B3', tone: 'ok' },
           { key: 'B2', value: 'Unreachable basic block deleted', tone: 'ok' },
           { key: 'Final Result', value: 'ret 42 (zero runtime branches)', tone: 'ok' },
         ],
@@ -502,7 +502,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
     correctOptionId: 'optimistic-top',
     steps: [
       {
-        ruleBadge: 'Step 0 · Loop with Impossible Guard — predict SCCP outcome',
+        ruleBadge: 'Step 0 · Impossible Loop Guard — Predict SCCP',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'x0 = 1; jmp B1', tone: 'accent', badge: 'exec' },
           { id: 'B1', ...NODE_COORDS.B1, code: 'x1=φ(x0,x2); >10', tone: 'neutral' },
@@ -517,7 +517,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
         ],
         rightTitle: 'OPTIMISTIC VS. PESSIMISTIC DATAFLOW',
         rows: [
-          { key: 'Pessimistic Pass', value: 'Assumes B2 runs -> x1 = 1 ⊓ 99 = ⊥!' },
+          { key: 'Pessimistic Pass', value: 'Assumes B2 runs -> x1 = ⊥!' },
           { key: 'SCCP Lattice Init', value: 'x1 = ⊤, x2 = ⊤, z = ⊤' },
           { key: 'Monotone Rule', value: 'Values only move DOWN: ⊤ -> C -> ⊥' },
           { key: 'Predict', value: 'Does B1→B2 ever become executable?' },
@@ -532,7 +532,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           'Predict first! A naive loop-oblivious pass sees x2 = 99 feeding back into B1 and gives up (x1 = ⊥). What does optimistic SCCP prove?',
       },
       {
-        ruleBadge: 'Step 1 · B0 Activates B1 with x0 = 1; Backedge B2->B1 Still ⊤',
+        ruleBadge: 'Step 1 · x0 = 1 -> Backedge B2->B1 Remains ⊤',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'x0 = 1; jmp B1', tone: 'ok' },
           { id: 'B1', ...NODE_COORDS.B1, code: 'x1=φ(1,⊤)=1', tone: 'accent', badge: 'x1=1' },
@@ -548,7 +548,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
         rightTitle: 'HEADER B1 FIRST EVALUATION',
         rows: [
           { key: 'x0', value: '1 (Constant)', tone: 'ok' },
-          { key: 'Edge B2->B1', value: 'Not executable yet -> contributes ⊤', tone: 'neutral' },
+          { key: 'Edge B2->B1', value: 'Not exec yet -> contributes ⊤', tone: 'neutral' },
           { key: 'x1 = 1 ⊓ ⊤', value: '1 (Optimistic constant!)', tone: 'accent' },
           { key: 'Guard (1 > 10)', value: 'false -> activate ONLY B1->B3!', tone: 'ok' },
         ],
@@ -561,7 +561,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           'Starting x1 at ⊤ lets B1 evaluate x1 = 1 ⊓ ⊤ = 1. Since 1 > 10 is false, edge B1→B2 never enters the worklist.',
       },
       {
-        ruleBadge: 'Step 2 · Fixed-Point Reached: B2 Unreachable, B3 Evaluates z = 2',
+        ruleBadge: 'Step 2 · Fixpoint: B2 Dead, B3 Evaluates z = 2',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'x0 = 1', tone: 'ok' },
           { id: 'B1', ...NODE_COORDS.B1, code: 'x1 = 1; jmp B3', tone: 'ok', badge: 'x1=1' },
@@ -590,7 +590,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           'Both worklists drain with B2 untouched. Optimistic initialization never violates monotonicity (values only descend ⊤→C→⊥) and discovers z = 2.',
       },
       {
-        ruleBadge: 'Step 3 · Folded Output: Zero Loop, Zero Branch, ret 2',
+        ruleBadge: 'Step 3 · Folded Output: No Loop, ret 2',
         blocks: [
           { id: 'B0', ...NODE_COORDS.B0, code: 'jmp B3', tone: 'ok' },
           { id: 'B1', ...NODE_COORDS.B1, code: 'folded out', tone: 'ok' },
@@ -608,7 +608,7 @@ const PRESETS: Record<PresetId, SsaPreset> = {
           { key: 'Dead Loop', value: 'B2 and backedge B2->B1 deleted', tone: 'ok' },
           { key: 'φ-Node', value: 'Trivial x1=φ(1) replaced by 1', tone: 'ok' },
           { key: 'Return Value', value: 'ret 2 (compile-time constant)', tone: 'ok' },
-          { key: 'Complexity', value: 'O(|Edges| + |SSA Uses|) linear sparse pass', tone: 'ok' },
+          { key: 'Complexity', value: 'O(|E| + |SSA Uses|) sparse pass', tone: 'ok' },
         ],
         irLines: [
           'define i32 @f() {',

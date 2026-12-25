@@ -1,0 +1,6 @@
+# Curriculum: Information Theory
+> **Area:** 01 · Mathematics · **Chapters:** 3 · **Format:** Interactive Slide & Reference Mode
+
+1. **`01-entropy-kl-mutual-information` (`infoModule01EntropyKlMutual`)** — Surprisal ($-\log_2 p$), **Shannon Entropy** ($H(X)$), Joint/Conditional Entropy, **KL Divergence** ($D_{KL}(P \| Q) \ge 0$ via Gibbs/Jensen inequality), Cross-Entropy loss in ML, and **Mutual Information** ($I(X;Y)$) + Data Processing Inequality, plus `EntropyKlDivergenceLab`.
+2. **`02-source-coding-huffman-ans` (`infoModule02SourceCodingAns`)** — Prefix-free codes, **Kraft–McMillan Inequality** ($\sum 2^{-\ell_i} \le 1$), Shannon Source Coding Theorem ($H(X) \le \bar{L} < H(X)+1$), Optimal **Huffman** trees, Arithmetic Coding, and **Asymmetric Numeral Systems (`ANS` / `zstd` `FSE`)** achieving fractional-bit entropy near Huffman speed, plus `AnsHuffmanCodingLab`.
+3. **`03-channel-capacity-fec-ldpc` (`infoModule03ChannelCapacityFec`)** — Discrete Memoryless Channels (BSC/BEC), **Channel Coding Theorem** ($C = \max I(X;Y)$), **Nyquist & Shannon–Hartley** ($C = B \log_2(1 + \text{SNR})$) bandwidth-vs-power trade-off, Hamming $(7,4)$ parity checks, **Reed–Solomon** erasure MDS codes, and **LDPC** sparse belief propagation, plus `ChannelCapacityFecLab`.

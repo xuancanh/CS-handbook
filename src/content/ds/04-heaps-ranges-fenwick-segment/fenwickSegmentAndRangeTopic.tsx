@@ -55,6 +55,7 @@ function FenwickLsbTreeSvg() {
         const xLeft = colX(s.l);
         const xRight = colX(s.r) + 84;
         const width = xRight - xLeft;
+        const isSingle = s.l === s.r;
         const isQueryNode = s.i === 7 || s.i === 6 || s.i === 4;
         const isUpdateNode = s.i === 3 || s.i === 4 || s.i === 8;
         const strokeCol =
@@ -80,23 +81,49 @@ function FenwickLsbTreeSvg() {
               x={xLeft}
               y={y}
               width={width}
-              height="30"
+              height={isSingle ? 32 : 30}
               rx="6"
               fill={fillCol}
               stroke={strokeCol}
               strokeWidth={isQueryNode || isUpdateNode ? '1.8' : '1.2'}
             />
-            <text
-              x={xLeft + width / 2}
-              y={y + 19}
-              textAnchor="middle"
-              fontSize="10.2"
-              fontWeight="700"
-              fontFamily="var(--font-mono)"
-              fill="var(--text)"
-            >
-              bit[{s.i}] ({s.bin}₂) [{s.l}..{s.r}]
-            </text>
+            {isSingle ? (
+              <>
+                <text
+                  x={xLeft + width / 2}
+                  y={y + 13}
+                  textAnchor="middle"
+                  fontSize="9.2"
+                  fontWeight="700"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--text)"
+                >
+                  bit[{s.i}] [{s.l}]
+                </text>
+                <text
+                  x={xLeft + width / 2}
+                  y={y + 25}
+                  textAnchor="middle"
+                  fontSize="8.4"
+                  fontFamily="var(--font-mono)"
+                  fill="var(--text-muted)"
+                >
+                  ({s.bin}₂)
+                </text>
+              </>
+            ) : (
+              <text
+                x={xLeft + width / 2}
+                y={y + 19}
+                textAnchor="middle"
+                fontSize="10.2"
+                fontWeight="700"
+                fontFamily="var(--font-mono)"
+                fill="var(--text)"
+              >
+                bit[{s.i}] ({s.bin}₂) [{s.l}..{s.r}]
+              </text>
+            )}
           </g>
         );
       })}
@@ -662,8 +689,9 @@ export const fenwickSegmentAndRangeTopic: Topic = {
                       When Iterative 2N Segment Tree Wins
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Supports <strong>non-invertible</strong> monoids like <code>min</code>,{' '}
-                      <code>max</code>, <code>gcd</code>, and 2×2 matrix multiplication with point
+                      Supports <strong>non-invertible monoids</strong> (an associative binary op +
+                      identity element, no inverse required—e.g. <code>min</code>,{' '}
+                      <code>max</code>, <code>gcd</code>, and 2×2 matrix multiplication) with point
                       updates and range queries in <code>16N</code> bytes and zero stack frames.
                     </p>
                   </div>
@@ -831,7 +859,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
                 <strong>Lowest Common Ancestor (LCA)</strong> reduces in <code>O(N)</code> to an
                 Euler tour <code>RMQ</code>, giving <code>O(1)</code> LCA queries after{' '}
                 <code>O(N log N)</code> Sparse Table preprocessing (or <code>O(N)</code> with
-                Four-Russians ±1 RMQ block compression).
+                Four-Russians (tiny precomputed sub-block lookup tables) ±1 RMQ block compression).
               </Callout>
             </>
           ),

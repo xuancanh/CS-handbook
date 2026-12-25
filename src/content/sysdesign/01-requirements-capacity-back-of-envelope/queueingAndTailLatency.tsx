@@ -353,7 +353,7 @@ export const queueingAndTailLatencyTopic: Topic = {
           id: 'mm1-saturation-cliff',
           title: 'The M/M/1 Queueing Saturation Cliff (ρ → 1)',
           subtitle:
-            'Markovian arrivals, Markovian service, 1 server (M/M/1): why pushing utilization past 75% causes nonlinear latency explosions',
+            'Poisson arrivals, exponential service, First-Come First-Served (FCFS), 1 server (M/M/1): why pushing utilization past 75% causes nonlinear latency explosions',
           tag: 'Mechanism · Queueing Nonlinearity',
           fragments: 2,
           takeaway:
@@ -376,13 +376,14 @@ export const queueingAndTailLatencyTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      2. Multi-Server Pooling &amp; Variance (Kingman’s Law)
+                      2. Beyond M/M/1: M/G/1 Pollaczek–Khinchine &amp; Variance
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Sharing one queue across <MathFormula tex="c" /> servers (<MathFormula tex="M/M/c" />) shifts the
-                      knee slightly higher (~80–85%), while heavy-tailed service variance (Garbage Collection pauses or
-                      disk seeks) scales queue wait via Kingman’s{' '}
-                      <MathFormula tex="\frac{C_a^2 + C_s^2}{2}" /> factor—steepening the cliff!
+                      Sharing <MathFormula tex="c" /> servers (<MathFormula tex="M/M/c" />) lifts the knee to ~80–85%.
+                      Under general service variance <MathFormula tex="C_s^2" /> (Garbage Collection pauses or disk seeks),{' '}
+                      <strong>M/G/1 Pollaczek–Khinchine</strong> scales queue wait by{' '}
+                      <MathFormula tex="\frac{1 + C_s^2}{2}" /> (and Kingman’s <MathFormula tex="G/G/1" /> by{' '}
+                      <MathFormula tex="\frac{C_a^2 + C_s^2}{2}" />)!
                     </p>
                   </div>
                 </Fragment>
@@ -392,17 +393,21 @@ export const queueingAndTailLatencyTopic: Topic = {
           notes: (
             <>
               <p>
-                Under Markovian (Poisson) arrivals at rate <MathFormula tex="\lambda" /> and exponential service times
-                with mean <MathFormula tex="S = 1/\mu" />, utilization is <MathFormula tex="\rho = \lambda / \mu" />.
-                The mean time waiting in queue plus service is:
+                <strong>M/M/1 assumptions:</strong> Poisson arrivals at rate <MathFormula tex="\lambda" />, exponential
+                i.i.d. service times with mean <MathFormula tex="S = 1/\mu" /> (squared coefficient of variation{' '}
+                <MathFormula tex="C_s^2 = 1" />), single server, and First-Come First-Served (FCFS) scheduling. With
+                utilization <MathFormula tex="\rho = \lambda / \mu" />, mean sojourn time is:
               </p>
-              <MathFormula tex="W = \frac{1}{\mu - \lambda} = \frac{S}{1 - \rho} = S + \underbrace{\frac{\rho}{1 - \rho} S}_{\text{queue wait } W_q}" display />
+              <MathFormula tex="W = \frac{1}{\mu - \lambda} = \frac{S}{1 - \rho} = S + \underbrace{\frac{\rho}{1 - \rho} S}_{\text{M/M/1 } W_q}, \qquad W_{q,\text{M/G/1}} = \frac{\rho S}{1 - \rho} \cdot \frac{1 + C_s^2}{2}" display />
               <p>
-                At <MathFormula tex="\rho = 0.50" />, queue wait equals <MathFormula tex="1 \times S" />. At{' '}
-                <MathFormula tex="\rho = 0.90" />, queue wait leaps to <MathFormula tex="9 \times S" />. At{' '}
-                <MathFormula tex="\rho = 0.99" />, queue wait hits <MathFormula tex="99 \times S" />—and any minor
-                traffic blip pushes <MathFormula tex="\rho \ge 1" />, causing unbounded queue growth until timeouts or
-                load shedding intervene.
+                Notice how <strong>Pollaczek–Khinchine (M/G/1)</strong> collapses to <MathFormula tex="M/M/1" /> when{' '}
+                <MathFormula tex="C_s^2 = 1" />: deterministic services (<MathFormula tex="C_s^2 = 0" />) halve queue
+                wait, whereas heavy-tailed variance (<MathFormula tex="C_s^2 \gg 1" />) explodes{' '}
+                <MathFormula tex="W_q" /> even at moderate <MathFormula tex="\rho" />. At{' '}
+                <MathFormula tex="\rho = 0.50" /> (<MathFormula tex="M/M/1" />), queue wait equals{' '}
+                <MathFormula tex="1 \times S" /> (vs. <MathFormula tex="9 \times S" /> at <MathFormula tex="\rho = 0.90" />{' '}
+                and <MathFormula tex="99 \times S" /> at <MathFormula tex="\rho = 0.99" />)—and any blip pushing{' '}
+                <MathFormula tex="\rho \ge 1" /> causes unbounded queue growth.
               </p>
             </>
           ),

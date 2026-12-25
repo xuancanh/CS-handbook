@@ -59,13 +59,13 @@ const ART_PRESETS: Record<ArtPresetId, ArtPreset> = {
     shortLabel: '1. 5th Child (Node4 → ?)',
     title: 'Adaptive Radix Tree (ART) Promotion — Inserting 5th distinct child byte 0x6E',
     beforeNode: 'Node4',
-    beforeFill: '4 / 4 slots full [0x2F, 0x41, 0x61, 0x7A]',
+    beforeFill: '4 / 4 slots [0x2F, 0x41, 0x61, 0x7A]',
     beforeBytes: 48,
     incomingByte: '0x6E',
     afterNode: 'Node16',
-    afterFill: '5 / 16 slots [0x2F, 0x41, 0x61, 0x6E, 0x7A]',
+    afterFill: '5 / 16 [0x2F, 0x41, 0x61, 0x6E, 0x7A]',
     afterBytes: 160,
-    lookupMech: 'SSE2 _mm_cmpeq_epi8 + _mm_movemask_epi8 + TZCNT',
+    lookupMech: 'SSE2 _mm_cmpeq_epi8 + movemask + TZCNT',
     cacheLinesPerNode: '1 CL (Node4, 48 B) → 3 CLs (Node16, 160 B)',
     truth: 'node16',
     stepSummaries: [
@@ -80,13 +80,13 @@ const ART_PRESETS: Record<ArtPresetId, ArtPreset> = {
     shortLabel: '2. 17th Child (Node16 → ?)',
     title: 'Adaptive Radix Tree (ART) Promotion — Inserting 17th distinct child byte 0x3D',
     beforeNode: 'Node16',
-    beforeFill: '16 / 16 slots full (1 XMM key vector saturated)',
+    beforeFill: '16 / 16 slots (128-bit XMM vector full)',
     beforeBytes: 160,
     incomingByte: '0x3D',
     afterNode: 'Node48',
-    afterFill: 'childIndex[256] (1 B/slot) + child[48] (17 / 48 used)',
+    afterFill: 'childIndex[256] + child[48] (17/48 used)',
     afterBytes: 656,
-    lookupMech: 'Direct O(1) index: idx = childIndex[byte]; child[idx]',
+    lookupMech: 'O(1) lookup: child[childIndex[byte]]',
     cacheLinesPerNode: '3 CLs (Node16, 160 B) → 11 CLs (Node48, 656 B)',
     truth: 'node48',
     stepSummaries: [
@@ -101,13 +101,13 @@ const ART_PRESETS: Record<ArtPresetId, ArtPreset> = {
     shortLabel: '3. 49th Child (Node48 → ?)',
     title: 'Adaptive Radix Tree (ART) Promotion — Inserting 49th distinct child byte 0x7E',
     beforeNode: 'Node48',
-    beforeFill: '48 / 48 child slots occupied (childIndex[256] full)',
+    beforeFill: '48 / 48 slots (childIndex[256] full)',
     beforeBytes: 656,
     incomingByte: '0x7E',
     afterNode: 'Node256',
-    afterFill: 'Direct child[256] pointer array (49 / 256 populated)',
+    afterFill: 'child[256] direct array (49/256 used)',
     afterBytes: 2064,
-    lookupMech: 'Single-step O(1) direct array dereference: child[byte]',
+    lookupMech: 'O(1) direct index: child[byte]',
     cacheLinesPerNode: '11 CLs (Node48, 656 B) → 33 CLs (Node256, 2,064 B)',
     truth: 'node256',
     stepSummaries: [
@@ -328,52 +328,52 @@ export function ArtAndInRamBtreeLab() {
           </div>
         </div>
 
-        {/* Presets + POE Prediction Buttons */}
+        {/* Presets */}
+        <div className="step-pills">
+          {mode === 'art'
+            ? (Object.keys(ART_PRESETS) as ArtPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${artPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectArtPreset(id)}
+                >
+                  {ART_PRESETS[id].shortLabel}
+                </button>
+              ))
+            : (Object.keys(SEARCH_PRESETS) as SearchPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${searchPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectSearchPreset(id)}
+                >
+                  {SEARCH_PRESETS[id].shortLabel}
+                </button>
+              ))}
+        </div>
+
+        {/* Step-0 POE Question Stem directly ABOVE Predict Buttons */}
         <div
+          className="panel-box"
           style={{
+            padding: '0.5rem 0.7rem',
+            borderColor: 'var(--accent-border)',
+            background: 'var(--bg-subtle)',
             display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '0.5rem',
+            flexDirection: 'column',
+            gap: '0.45rem',
           }}
         >
-          <div className="step-pills">
-            {mode === 'art'
-              ? (Object.keys(ART_PRESETS) as ArtPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${artPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectArtPreset(id)}
-                  >
-                    {ART_PRESETS[id].shortLabel}
-                  </button>
-                ))
-              : (Object.keys(SEARCH_PRESETS) as SearchPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${searchPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectSearchPreset(id)}
-                  >
-                    {SEARCH_PRESETS[id].shortLabel}
-                  </button>
-                ))}
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem', fontSize: '0.82rem', lineHeight: 1.4 }}>
+            <HelpCircle size={15} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: 2 }} />
+            <span>
+              {mode === 'art' ? artPreset.stepSummaries[0] : searchPreset.stepSummaries[0]}
+            </span>
           </div>
-
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-            <span
-              className="mono"
-              style={{
-                fontSize: '0.73rem',
-                color: 'var(--text-muted)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-              }}
-            >
-              <HelpCircle size={13} /> Predict:
+            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+              Predict:
             </span>
             {mode === 'art'
               ? (
@@ -717,7 +717,11 @@ export function ArtAndInRamBtreeLab() {
             <div style={{ fontSize: '0.84rem', lineHeight: 1.45 }}>
               <div>
                 <strong>{STEP_LABELS[step]}:</strong>{' '}
-                {mode === 'art' ? artPreset.stepSummaries[step] : searchPreset.stepSummaries[step]}
+                {step === 0
+                  ? 'Select a prediction above, then click Next to observe the trace.'
+                  : mode === 'art'
+                  ? artPreset.stepSummaries[step]
+                  : searchPreset.stepSummaries[step]}
               </div>
               {showExplain && (
                 <div style={{ marginTop: '0.3rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>

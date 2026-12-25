@@ -95,7 +95,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     stepSummaries: [
       'Hedged requests send a backup read to another replica if the primary has not answered by a delay threshold. Predict the effect of hedging at P50 vs. P95.',
       'Compare the extra traffic overhead: hedging after P95 fires only on the slowest 5% of requests (+5% load: ρ = 0.65 → 0.683), whereas hedging at P50 duplicates half of all requests (+50% load).',
-      'At P95, the backup sees an uncontended replica and trims P99 from 140 ms down to ~30 ms. At P50, +50% extra RPS pushes ρ = 0.65 × 1.50 = 0.975—driving M/M/1 queueing delay 14× higher!',
+      'At P95, the backup sees an uncontended replica and trims P99 from 140 ms down to ~30 ms. At P50, +50% extra RPS pushes ρ = 0.65 × 1.50 = 0.975—driving M/M/1 response time W = S / (1 − ρ) 14× higher!',
       'Verdict: Always cap hedged/tied request budgets at ≤ 2%–5% (trigger at P95 or higher) and disable hedging immediately when backend utilization rises.',
     ],
     verdictText:

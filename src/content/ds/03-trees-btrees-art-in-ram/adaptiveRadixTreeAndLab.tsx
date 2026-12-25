@@ -504,71 +504,97 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           subtitle:
             'Eliminating lock-line bouncing with Optimistic Lock Coupling (OLC), multi-bit Height Optimized Tries (HOT), and Read-Copy-Update (RCU) Maple Trees for Virtual Memory Areas (VMAs)',
           tag: 'SOTA · Concurrency & Kernel',
-          fragments: 0,
+          fragments: 1,
           takeaway:
             'ART-OLC replaces reader lock writes with atomic version checks (zero cache-line invalidations on reads), while Linux 6.1’s Maple Tree replaced VMA Red-Black trees with an RCU-safe B-tree.',
           visual: (
-            <StateTrace
-              title="ART-OLC Optimistic Reader vs. Concurrent Node4 → Node16 Promotion"
-              columns={['Node / Thread State', 'Value / Version', 'Coherence Effect']}
-              steps={[
-                {
-                  label: 'Reader Starts Lookup',
-                  status: 'normal',
-                  summary: 'Reader loads atomic version v = 4 (even = unlocked, not obsolete) with acquire fence—NO memory write!',
-                  state: {
-                    'Node4.versionLock': '4 (0b100: unlocked, valid)',
-                    'Reader local vStart': '4 (cached in register)',
-                    'Parent slot ptr': '-> Node4 (52 B)',
-                    'Shared cache state': 'Shared (S) across cores ✓',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <StateTrace
+                title="ART-OLC Optimistic Reader vs. Concurrent Node4 → Node16 Promotion"
+                columns={['Node / Thread State', 'Value / Version', 'Coherence Effect']}
+                steps={[
+                  {
+                    label: 'Reader Starts Lookup',
+                    status: 'normal',
+                    summary: 'Reader loads atomic version v = 4 (even = unlocked, not obsolete) with acquire fence—NO memory write!',
+                    state: {
+                      'Node4.versionLock': '4 (0b100: unlocked, valid)',
+                      'Reader local vStart': '4 (cached in register)',
+                      'Parent slot ptr': '-> Node4 (52 B)',
+                      'Shared cache state': 'Shared (S) across cores ✓',
+                    },
                   },
-                },
-                {
-                  label: 'Writer Acquires Node Lock',
-                  status: 'normal',
-                  summary: 'Writer inserts 5th key: CAS increments version 4 → 5 (bit 1 = locked) to serialize other writers.',
-                  state: {
-                    'Node4.versionLock': '5 (0b101: locked by writer)',
-                    'Reader local vStart': '4 (stale!)',
-                    'Parent slot ptr': '-> Node4 (52 B)',
-                    'Shared cache state': 'Invalidated to Modified (M)',
+                  {
+                    label: 'Writer Acquires Node Lock',
+                    status: 'normal',
+                    summary: 'Writer inserts 5th key: CAS increments version 4 → 5 (bit 1 = locked) to serialize other writers.',
+                    state: {
+                      'Node4.versionLock': '5 (0b101: locked by writer)',
+                      'Reader local vStart': '4 (stale!)',
+                      'Parent slot ptr': '-> Node4 (52 B)',
+                      'Shared cache state': 'Invalidated to Modified (M)',
+                    },
                   },
-                },
-                {
-                  label: 'Writer Promotes & Marks Obsolete',
-                  status: 'normal',
-                  summary: 'Writer allocates Node16, copies 5 children, swings parent slot to Node16, and marks Node4 obsolete (bit 0 = 1).',
-                  state: {
-                    'Node4.versionLock': '7 (0b111: locked + obsolete)',
-                    'Reader local vStart': '4 (must validate before return)',
-                    'Parent slot ptr': '-> Node16 (160 B, v=0)',
-                    'Shared cache state': 'Node4 queued for epoch/RCU free',
+                  {
+                    label: 'Writer Promotes & Marks Obsolete',
+                    status: 'normal',
+                    summary: 'Writer allocates Node16, copies 5 children, swings parent slot to Node16, and marks Node4 obsolete (bit 0 = 1).',
+                    state: {
+                      'Node4.versionLock': '7 (0b111: locked + obsolete)',
+                      'Reader local vStart': '4 (must validate before return)',
+                      'Parent slot ptr': '-> Node16 (160 B, v=0)',
+                      'Shared cache state': 'Node4 queued for epoch/RCU free',
+                    },
                   },
-                },
-                {
-                  label: 'Reader Validation Fails & Restarts',
-                  status: 'fault',
-                  summary: 'Before dereferencing child, reader runs readUnlockOrRestart(vStart): sees 7 != 4 (or odd) and restarts cleanly from root!',
-                  state: {
-                    'Node4.versionLock': '6 (0b110: unlocked + obsolete)',
-                    'Reader local vStart': '4 != 6 → RESTART',
-                    'Parent slot ptr': '-> Node16 (160 B, v=0)',
-                    'Shared cache state': 'Zero reader locks written!',
+                  {
+                    label: 'Reader Validation Fails & Restarts',
+                    status: 'fault',
+                    summary: 'Before dereferencing child, reader runs readUnlockOrRestart(vStart): sees 7 != 4 (or odd) and restarts cleanly from root!',
+                    state: {
+                      'Node4.versionLock': '6 (0b110: unlocked + obsolete)',
+                      'Reader local vStart': '4 != 6 → RESTART',
+                      'Parent slot ptr': '-> Node16 (160 B, v=0)',
+                      'Shared cache state': 'Zero reader locks written!',
+                    },
                   },
-                },
-                {
-                  label: 'Reader Succeeds on Node16',
-                  status: 'ok',
-                  summary: 'Restarted reader traverses parent → Node16 at v = 0 (even), validates 0 == 0, and returns exact child.',
-                  state: {
-                    'Node4.versionLock': '6 (reclaimed after grace period)',
-                    'Reader local vStart': '0 == 0 → VALID ✓',
-                    'Parent slot ptr': '-> Node16 (160 B, v=0)',
-                    'Shared cache state': 'Linear scaling across read cores',
+                  {
+                    label: 'Reader Succeeds on Node16',
+                    status: 'ok',
+                    summary: 'Restarted reader traverses parent → Node16 at v = 0 (even), validates 0 == 0, and returns exact child.',
+                    state: {
+                      'Node4.versionLock': '6 (reclaimed after grace period)',
+                      'Reader local vStart': '0 == 0 → VALID ✓',
+                      'Parent slot ptr': '-> Node16 (160 B, v=0)',
+                      'Shared cache state': 'Linear scaling across read cores',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+              <Fragment index={1}>
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      HOT (Height Optimized Trie)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Extracts only discriminative bits across multiple byte offsets into compound
+                      ≤32-way nodes fitting in 1–2 cache lines—avoiding ART&apos;s deep sparse chains
+                      on clustered integer keys.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Linux 6.1 Maple Tree (VMA Range B-Tree)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Replaced <code>mm_struct</code> VMA Red-Black trees with an RCU-safe,
+                      256-byte range B-tree so concurrent page faults look up virtual memory ranges
+                      locklessly without <code>mmap_lock</code> reader contention.
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
           ),
           notes: (
             <>

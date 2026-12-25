@@ -416,8 +416,9 @@ export const contiguousLayoutAndArraysTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Separating fields into parallel arrays packs 16 <code>float</code> values into
-                      one <code>64 B</code> cache line. An AVX2 (256-bit) or NEON (128-bit) SIMD
-                      instruction loads 4 or 8 contiguous elements with zero gather overhead.
+                      one <code>64 B</code> cache line. An Advanced Vector Extensions 2 (AVX2,
+                      256-bit) or ARM NEON (128-bit) SIMD instruction loads 4 or 8 contiguous
+                      elements with zero gather overhead.
                     </p>
                   </div>
                 </Fragment>

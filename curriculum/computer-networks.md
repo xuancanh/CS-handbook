@@ -14,8 +14,9 @@ Ch 1: Network Foundations, Packet Switching & Layering (Delay anatomy, BDP, End-
                     └─▶ Ch 5: Congestion Control: AIMD, CUBIC, BBR & ECN (Bufferbloat, AQM, DCTCP)
                           └─▶ Ch 6: DNS, TLS 1.3, HTTP/2 & QUIC (HTTP/3) (Resolution, HoL, Migration)
                                 └─▶ Ch 7: Datacenter Fabrics, Load Balancing & Cloud VPCs (Clos, DSR, VXLAN/EVPN, RoCE)
-                                      ├─▶ Ch 8: Network Security, DDoS Defense & Production Forensics (Capstone + Outages)
-                                      └─▶ Ch 9: RPC Wire Protocols, Real-Time WebRTC, CDN Edge & 5G/LEO Networks (Frontier)
+                                      └─▶ Ch 8: Software-Defined Networking (SDN) & Programmable Data Planes (OpenFlow, OVS/OVN, B4, P4)
+                                            ├─▶ Ch 9: Network Security, DDoS Defense & Production Forensics (Capstone + Outages)
+                                            └─▶ Ch 10: RPC Wire Protocols, Real-Time WebRTC, CDN Edge & 5G/LEO Networks (Frontier)
 ```
 
 ---
@@ -55,13 +56,18 @@ Ch 1: Network Foundations, Packet Switching & Layering (Delay anatomy, BDP, End-
 - **Topic 7.1 — Clos Fabrics, ECMP & L4/L7 Load Balancing (`Concept` → `Mechanism`):** Clos / Leaf-Spine Fat-Tree bisection bandwidth (Al-Fares et al., SIGCOMM 2008); ECMP 5-tuple hashing & elephant-flow collisions; Anycast + Maglev / L4 Direct Server Return (DSR) vs. L7 Reverse Proxies (Envoy, Kubernetes Gateway API); **Interactive Lab: `ClosEcmpLoadBalancerLab`**.
 - **Topic 7.2 — Cloud Overlays, SDN, AI GPU Fabrics & Kernel Bypass (`Internals` → `SOTA`):** VXLAN/Geneve VPC overlays, SmartNICs/DPUs (AWS Nitro, NVIDIA BlueField) & MTU pitfalls; SDN (Google B4 & Andromeda); AI Training Fabrics (Rail-Optimized Clos, InfiniBand vs. RoCEv2, PFC deadlock hazards, Spectrum-X & Ultra Ethernet Consortium [UEC] packet spraying); eBPF/XDP & Kubernetes Cilium socket-level LB/DSR.
 
-## Chapter 8: Network Security, DDoS Defense & Production Forensics (`src/content/net/08-network-security-observability`)
-- **Prerequisites:** Chapters 1–7 (full L2–L7 & datacenter stack).
+## Chapter 8: Software-Defined Networking (SDN) & Programmable Data Planes (`src/content/net/10-sdn-programmable-dataplanes`)
+- **Prerequisites:** Chapters 1–7 (L2/L3 switching & routing, Clos fabrics, VXLAN/EVPN overlays).
+- **Topic 8.1 — SDN Architecture, OpenFlow & Distributed Controllers (`Concept` → `Mechanism`):** Control-plane vs. data-plane decoupling; Southbound (`OpenFlow`, `P4Runtime`, `gNMI`/`NETCONF`, `OVSDB`) & Northbound APIs; OpenFlow Match–Action TCAM flow tables vs. reactive rule explosion; Distributed SDN Controllers (`ONOS`, `OpenDaylight`, `OVN` Raft-replicated NIB, split-brain & data-plane survivability).
+- **Topic 8.2 — Virtual Switches, WAN Traffic Engineering & P4 Programmable Pipelines (`Internals` → `SOTA`):** Open vSwitch (`OVS`) kernel Megaflow cache vs. `OVS-DPDK` vs. SmartNIC/DPU `TC flower` offload; SDN WAN Traffic Engineering (`Google B4`, `Microsoft SWAN` multi-commodity LP); Cloud VPC SDN (`Andromeda`, `Nitro`); Programmable Data Planes (`RMT`/`PISA`/`P4` + `INT`) and Formal Verification (`HSA`, `VeriFlow`, `Batfish`); **Interactive Lab: `SdnPipelineAndTeLab`**.
+
+## Chapter 9: Network Security, DDoS Defense & Production Forensics (`src/content/net/08-network-security-observability`)
+- **Prerequisites:** Chapters 1–8 (full L2–L7, datacenter & SDN stack).
 - **Topic 8.1 — Packet Attacks, Firewalls, Zero Trust & WireGuard (`Mechanism` → `Internals`):** SYN floods, DNS/NTP amplification, BGP hijacks & L7 Slowloris; eBPF/XDP line-rate 100 Gbps DDoS scrubbing; Stateful Firewalls & Linux `nf_conntrack` exhaustion; mTLS / SPIFFE-SPIRE Zero-Trust workload identity & WireGuard (Noise Protocol, stateless cookies).
 - **Topic 8.2 — Staff/Principal Network Forensics Playbook (`Internals` → `SOTA`):** `tcpdump`/Wireshark, `ss -ti` (`cwnd`/`rtt`/`retrans`), `mtr` ICMP rate-limit traps, `ethtool -S` ring drops, `nstat` TCP MIBs, HFT multicast/Solarflare tuning, **Famous Internet Outage Postmortems** (Meta Oct 2021 BGP+DNS, Cloudflare June 2022, Mirai/Dyn 2016, Verizon 2019); **Interactive Lab: `NetworkForensicsLab`**.
 
-## Chapter 9: RPC Wire Protocols, Real-Time WebRTC, CDN Edge & 5G/LEO Networks (`src/content/net/09-realtime-rpc-edge-satellite`)
-- **Prerequisites:** Chapters 1–8 (full L2–L7, NAT/ICE intro, HTTP/2, QUIC, BBR, Anycast, Clos/VXLAN).
+## Chapter 10: RPC Wire Protocols, Real-Time WebRTC, CDN Edge & 5G/LEO Networks (`src/content/net/09-realtime-rpc-edge-satellite`)
+- **Prerequisites:** Chapters 1–9 (full L2–L7, SDN, NAT/ICE intro, HTTP/2, QUIC, BBR, Anycast, Clos/VXLAN).
 - **Topic 9.1 — gRPC, HTTP/2 Multiplexing Traps & Zero-Copy Wire Formats (`Mechanism` → `Internals`):** gRPC framing over HTTP/2, why L4 load balancers pin HTTP/2 connections (requiring L7/client-side LB), Protobuf tag-wire-type & ZigZag varints vs. FlatBuffers / Cap'n Proto zero-copy & HFT SBE; **Interactive Lab: `WireEncodingRpcLab`**.
 - **Topic 9.2 — WebRTC Real-Time Media, SFUs & Global CDN Edge Compute (`Mechanism` → `SOTA`):** SDP/ICE/STUN/TURN, DTLS-SRTP, RTCP (`NACK`/`PLI`/`TWCC`), Google Congestion Control (GCC) delay-gradient control, Simulcast/SVC SFUs (video & real-time Voice AI), plus BGP Anycast vs. GeoDNS CDNs, Origin Shielding & Edge Compute (V8 Isolates / Wasm).
 - **Topic 9.3 — 5G Standalone, Starlink LEO Satellite Physics & SRv6 (`Mechanism` → `SOTA`):** 5G NR/SA (mmWave vs. sub-6 GHz, Massive MIMO, Network Slicing, UPF), LEO orbital physics (~550 km, 25–40 ms RTT, 15s beam/satellite handovers breaking CUBIC → BBRv3/QUIC), and WAN MPLS / Segment Routing (SRv6) + TI-LFA sub-50ms fast reroute.

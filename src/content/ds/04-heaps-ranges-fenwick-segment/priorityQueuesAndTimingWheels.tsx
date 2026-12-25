@@ -242,8 +242,10 @@ void tw_insert(Wheel *w, TimerNode *t) {
         list_push_back(&w->lvl0[t->expiry_ms & 63], t);
     } else if (delta < 4096) {
         list_push_back(&w->lvl1[(t->expiry_ms >> 6) & 63], t);
-    } else {
+    } else if (delta < 262144) {
         list_push_back(&w->lvl2[(t->expiry_ms >> 12) & 63], t);
+    } else {
+        list_push_back(&w->overflow, t); /* >= 64^3 ms: round counter or 4th wheel level */
     }
 }
 
@@ -640,14 +642,14 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
                 },
                 {
                   title: 'Level Selection via Bitshift Horizon',
-                  lines: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+                  lines: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19],
                   tag: 'O(1) Insert',
                   explanation:
-                    'Timers due within 64 ms land directly in lvl0 (expiry & 63). Longer deadlines route to lvl1 (64 ms..4,095 ms) or lvl2 using bitmasks—no modulo division.',
+                    'Timers due within 64 ms land in lvl0 (expiry & 63), <4,096 ms in lvl1, and <262,144 ms (64^3) in lvl2; deltas >= 262,144 ms route to overflow (or a 4th wheel level) so they never wrap early.',
                 },
                 {
                   title: 'Wrap-Around Cascade & Expiry',
-                  lines: [19, 20, 21, 22, 23, 24, 25, 26, 27],
+                  lines: [21, 22, 23, 24, 25, 26, 27, 28, 29],
                   tag: 'Amortized O(1)',
                   explanation:
                     'Every 64 ticks (s0 == 0), one bucket from lvl1 cascades into lvl0 via tw_insert. Every 4,096 ticks (s1 == 0), lvl2 cascades into lvl1. Only timers in lvl0[s0] fire.',
@@ -661,7 +663,9 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
                 Notice a subtle edge case in <code>tw_insert</code>: when <code>cascade_bucket</code>{' '}
                 re-inserts timers from <code>lvl1[s1]</code> after <code>now_ms</code> advances,{' '}
                 <code>delta = expiry_ms - now_ms</code> is now strictly <code>&lt; 64</code>, so every
-                timer lands deterministically in <code>lvl0</code>.
+                timer lands deterministically in <code>lvl0</code>. Likewise, guarding{' '}
+                <code>delta &lt; 262144</code> (64³ ticks) prevents far-future deadlines from wrapping
+                around <code>lvl2</code> and firing 262.1 s prematurely.
               </p>
               <Callout kind="pitfall" title="Avoid Cascade Latency Spikes on Tick 0">
                 If 100,000 timers share the exact same coarse Level-2 bucket boundary, cascading them

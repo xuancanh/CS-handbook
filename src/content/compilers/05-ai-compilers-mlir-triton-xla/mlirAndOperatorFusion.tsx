@@ -379,7 +379,7 @@ export const mlirAndOperatorFusionTopic: Topic = {
           id: 'mlir-n-times-m-problem',
           title: 'The N × M Compiler Matrix & Multi-Level Intermediate Representation (MLIR)',
           subtitle:
-            'Replacing N×M siloed bridges between Artificial Intelligence (AI) frameworks and Central Processing Unit (CPU) / Graphics Processing Unit (GPU) targets with extensible Dialects',
+            'Replacing N×M siloed bridges between Artificial Intelligence (AI) frameworks and Central Processing Unit (CPU), Graphics Processing Unit (GPU, Parallel Thread Execution PTX), Tensor Processing Unit (TPU), and Neural Processing Unit (NPU) targets with extensible Dialects',
           tag: 'Concept · Dialect Architecture',
           fragments: 2,
           takeaway:
@@ -445,7 +445,7 @@ export const mlirAndOperatorFusionTopic: Topic = {
           id: 'mlir-regions-block-args-lowering',
           title: 'Progressive Lowering: Regions, Block Arguments & Dialect Legalization',
           subtitle:
-            'Tracing a Matrix Multiply (MatMul) + ReLU across Static Single Assignment (SSA) regions, loop-carried iter_args, and Parallel Thread Execution (PTX) without Control-Flow Graph (CFG) φ-node surgery',
+            'Tracing a Matrix Multiply (MatMul) + Rectified Linear Unit (ReLU) across Static Single Assignment (SSA) regions, loop-carried iter_args, and Parallel Thread Execution (PTX) without Control-Flow Graph (CFG) φ-node surgery',
           tag: 'Concept · IR Mechanics',
           fragments: 0,
           takeaway:
@@ -599,7 +599,7 @@ export const mlirAndOperatorFusionTopic: Topic = {
           id: 'roofline-arithmetic-intensity',
           title: 'The Memory Bandwidth Wall & Roofline Arithmetic Intensity',
           subtitle:
-            'Deriving why unfused 16-bit Floating-Point (FP16) GPU kernels stall on off-chip High-Bandwidth Memory (HBM) instead of on-chip Static Random-Access Memory (SRAM)',
+            'Deriving why unfused 16-bit Floating-Point (FP16) GPU kernels like Gaussian Error Linear Unit (GELU) stall on off-chip High-Bandwidth Memory (HBM) instead of on-chip Static Random-Access Memory (SRAM)',
           tag: 'Mechanism · Performance Model',
           fragments: 0,
           takeaway:
@@ -730,7 +730,9 @@ export const mlirAndOperatorFusionTopic: Topic = {
                 Both <strong>Google XLA</strong> (used by JAX/TensorFlow via High-Level Optimizer,
                 HLO) and <strong>TorchInductor</strong> perform algebraic simplification (e.g.,
                 canceling redundant transposes) and producer-consumer fusion—XLA lowering via MLIR/LLVM
-                while TorchInductor emits blocked <strong>Triton</strong> kernels directly.
+                while TorchInductor emits blocked <strong>Triton</strong> kernels directly. Inspect
+                graph breaks and emitted Triton code via{' '}
+                <code>TORCH_LOGS=&quot;graph_breaks,output_code&quot; python model.py</code>.
               </Callout>
             </>
           ),
@@ -776,20 +778,20 @@ export const mlirAndOperatorFusionTopic: Topic = {
                   },
                   {
                     label: 'MatMul + SRAM Epilogue Fusion (1 Kernel)',
-                    sublabel: 'Accumulator stays in registers/SRAM; Bias+GELU+Add fused',
-                    value: 96,
-                    displayValue: '96 MiB',
+                    sublabel: 'Read X, W, Res + Write Y (128 MiB); Bias+GELU+Add in SRAM',
+                    value: 128,
+                    displayValue: '128 MiB',
                     tone: 'ok',
                   },
                   {
                     label: 'Information-Theoretic Lower Bound',
-                    sublabel: 'Read X, W, Res (3×32 MiB) + Write Y (32 MiB, ~96 MiB total)',
-                    value: 96,
-                    displayValue: '96 MiB',
+                    sublabel: 'Read X, W, Res (3×32 MiB) + Write Y (32 MiB = 128 MiB total)',
+                    value: 128,
+                    displayValue: '128 MiB',
                     tone: 'accent',
                   },
                 ]}
-                footnote="Each 4096×4096 FP16 tensor occupies 32 MiB. Eliminating intermediate writes/reads saves 224 MiB per block."
+                footnote="Each 4096×4096 FP16 tensor occupies 32 MiB. Eliminating intermediate writes/reads saves 192 MiB per block."
               />
               <Callout kind="pitfall" title="Polyhedral Loop Tiling, Skewing & Register-Spill Hazard">
                 To keep working sets inside SRAM for stencils or reductions, compilers apply{' '}
@@ -805,7 +807,13 @@ export const mlirAndOperatorFusionTopic: Topic = {
               Horizontal pointwise fusion (merging <code>Bias + GELU + Add</code>) already removes
               two HBM trips, yet the largest win comes from <strong>epilogue fusion</strong>:
               consuming the <code>MatMul</code> accumulator directly inside registers before it ever
-              touches HBM.
+              touches HBM. On NVIDIA GPUs, verify fused shared-memory kernels avoid bank conflicts
+              using Nsight Compute:{' '}
+              <code>
+                ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum python
+                app.py
+              </code>
+              .
             </p>
           ),
         },

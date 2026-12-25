@@ -90,8 +90,16 @@
 
 ---
 
-## Chapter 9: Production Observability, eBPF & Performance Methodology *(Staff / Principal Engineering)*
-*Prerequisites: Chapters 1–8 (now that every OS subsystem can be instrumented, profiled, and debugged in production).*
+## Chapter 9: Hardware Virtualization & Hypervisor Internals (`src/content/os/11-virtualization-hypervisors-internals`)
+*Prerequisites: Chapters 4, 7 & 8 (virtual memory/paging, traps/IOMMUs, kernel architectures).*
+
+- **Topic 9.1: Virtualization Theory, Popek–Goldberg & Hardware-Assisted VT-x/AMD-V (`Concept` → `Mechanism`):** Type 1 vs. Type 2 vs. KVM, Popek–Goldberg theorem (`sensitive ⊆ privileged`), x86 17 unprivileged sensitive instructions, Binary Translation vs. Paravirtualization (`Xen`), `VMX` Root/Non-Root & `VMCS`, `/dev/kvm` `KVM_RUN` loop, VM-exit budgets & Lock-Holder Preemption (`PLE`, `%st` steal time).
+- **Topic 9.2: Memory Virtualization — Shadow Tables vs. 2D EPT/NPT, I/O (`virtio`/`VFIO`) & Live Migration (`Internals` → `SOTA`):** `GVA→GPA→HPA`, Shadow Page Tables vs. 24-access 2D `EPT`/`NPT` + `VPID` + 2 MiB huge pages, Ballooning/KSM, `virtio` split & packed virtqueues + `ioeventfd`/`irqfd` + `vhost-user`, `IOMMU`/`VT-d` DMA remapping + `VFIO` + `SR-IOV` PF/VF, Pre-copy vs. Post-copy Live Migration, `Firecracker` CoW snapshots & PRNG pitfall, Nested Virtualization (`VMCS` shadowing), and Confidential VMs (`AMD SEV-SNP`, `Intel TDX`); **Interactive Lab: `VirtualizationHypervisorLab`**.
+
+---
+
+## Chapter 10: Production Observability, eBPF & Performance Methodology *(Staff / Principal Engineering)*
+*Prerequisites: Chapters 1–9 (now that every OS subsystem and hypervisor boundary can be instrumented, profiled, and debugged in production).*
 
 - **Topic 9.1: Performance Methodology, PMU Counters & Latency Decomposition** — Brendan Gregg's USE method, On-CPU vs. Runnable vs. Blocked wall-clock decomposition, Linux PSI (`/proc/pressure/{cpu,memory,io}`), hardware PMU counters (IPC, LLC misses, dTLB walk cycles), and queueing knees (Little's Law).
 - **Topic 9.2: Dynamic Tracing & eBPF Internals** — `kprobes`/`fentry`, static kernel tracepoints (`sched_switch`, `mm_page_alloc`), `uprobes`, eBPF bytecode verifier + JIT + lock-free ring buffer (`BPF_MAP_TYPE_RINGBUF`), and CO-RE / BTF portable observability.

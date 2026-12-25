@@ -399,7 +399,8 @@ export const registerAllocationAndCodegenTopic: Topic = {
                   },
                   {
                     label: 'SSA Chordal Coloring (Hack et al. 2006)',
-                    sublabel: 'Decouples Belady spilling (max clique <= K) from poly-time simplicial coloring',
+                    sublabel:
+                      'Decouples Belady MIN (furthest-next-use) spilling (max clique <= K) from poly-time coloring',
                     value: 62,
                     displayValue: 'Poly-time optimal coloring',
                     tone: 'teal',
@@ -651,7 +652,7 @@ dispatch_tail:
           id: 'thinlto-pgo-bolt-and-dwarf',
           title: 'Whole-Program Scaling: ThinLTO, PGO, BOLT & DWARF Preservation',
           subtitle:
-            'Cross-module inlining via Thin Link-Time Optimization (ThinLTO), hardware Last Branch Record (LBR) Profile-Guided Optimization (PGO) & Binary Optimization and Layout Tool (BOLT) for Instruction Cache (I-cache) / iTLB locality, and DWARF Call Frame Information (CFI)',
+            'Cross-module inlining via Thin Link-Time Optimization (ThinLTO), hardware Last Branch Record (LBR) Profile-Guided Optimization (PGO) & Binary Optimization and Layout Tool (BOLT) for Instruction Cache (I-cache) / Instruction Translation Lookaside Buffer (iTLB) locality, and Debugging With Attributed Record Formats (DWARF) Call Frame Information (CFI)',
           tag: 'SOTA · Link-Time & Post-Link Codegen',
           fragments: 0,
           takeaway:
@@ -712,6 +713,22 @@ dispatch_tail:
                 boundaries. Hardware <strong>LBR</strong> sampling captures exact taken/not-taken
                 branches in production with negligible overhead.
               </p>
+              <Callout kind="production" title="Production ThinLTO + PGO + BOLT CLI Workflow">
+                Build with relocations preserved so BOLT can rewrite linked binaries:{' '}
+                <code>
+                  clang++ -O3 -flto=thin -fprofile-use=prof.data -fuse-ld=lld -Wl,--emit-relocs
+                  app.cc -o app
+                </code>
+                , sample hardware LBR branches via{' '}
+                <code>perf record -e branches:u -j any,u -o perf.data -- ./app</code>, convert
+                traces with <code>perf2bolt -p perf.data -o perf.fdata ./app</code>, and emit the
+                reordered binary using{' '}
+                <code>
+                  llvm-bolt ./app -o ./app.bolt -data=perf.fdata -reorder-blocks=ext-tsp
+                  -reorder-functions=hfsort -split-functions
+                </code>
+                .
+              </Callout>
               <Callout kind="invariant" title="DWARF Debug & CFI Unwind Preservation">
                 Aggressive register reuse, rematerialization, tail calls, and BOLT hot/cold block
                 splitting scatter a variable&apos;s lifetime across multiple registers and stack

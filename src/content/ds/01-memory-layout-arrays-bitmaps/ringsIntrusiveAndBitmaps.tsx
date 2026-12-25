@@ -275,7 +275,7 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           id: 'power-of-two-ring-false-sharing',
           title: 'Power-of-Two Ring Buffers & False Sharing (alignas(64))',
           subtitle:
-            'Bitmask wrap idx & (N − 1) and isolating Single-Producer Single-Consumer (SPSC) indices under MESI cache coherence',
+            'Bitmask wrap idx & (N − 1) and isolating Single-Producer Single-Consumer (SPSC) indices under Modified-Exclusive-Shared-Invalid (MESI) cache coherence',
           tag: 'Internals · Cache Coherence',
           fragments: 2,
           takeaway:
@@ -741,17 +741,17 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Population Count (POPCNT)</strong> counts set bits in a 64-bit word in
-                      1 cycle (or 512 bits/cycle via AVX-512 <code>VPOPCNTDQ</code>). To iterate set
-                      IDs without branching on zero bits, compute{' '}
-                      <code>bit = tzcnt(w)</code> (<strong>Trailing Zero Count</strong>) and clear
-                      it via <code>w &amp;= w - 1</code> (x86 <code>BLSR</code>).
+                      1 cycle (or 512 bits/cycle via 512-bit Advanced Vector Extensions (AVX-512){' '}
+                      <code>VPOPCNTDQ</code>). To iterate set IDs without branching on zero bits,
+                      compute <code>bit = tzcnt(w)</code> (<strong>Trailing Zero Count</strong>)
+                      and clear it via <code>w &amp;= w - 1</code> (x86 <code>BLSR</code>).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Linux perf stat L1D &amp; LLC Cache-Miss Check
+                      Linux perf stat &amp; perf c2c Cache Diagnostics
                     </div>
                     <pre
                       style={{
@@ -764,12 +764,13 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
                       }}
                     >
                       <code>{`perf stat -e cycles,instructions,L1-dcache-loads,\\
-  L1-dcache-load-misses,LLC-loads,LLC-load-misses ./bench`}</code>
+  L1-dcache-load-misses,LLC-loads,LLC-load-misses ./bench
+perf c2c record -F 60000 --all-user ./bench && perf c2c report --stdio`}</code>
                     </pre>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      High <strong>Level-1 Data Cache (L1D)</strong> misses (&gt;5–10%) and{' '}
-                      <strong>Last-Level Cache (LLC)</strong> misses with elevated Cycles Per
-                      Instruction (CPI) expose pointer chasing or AoS waste immediately.
+                      High <strong>Level-1 Data Cache (L1D)</strong> /{' '}
+                      <strong>Last-Level Cache (LLC)</strong> misses expose pointer chasing, while{' '}
+                      <code>perf c2c</code> pinpoints false-sharing Hit-Modified (HITM) lines.
                     </p>
                   </div>
                 </Fragment>

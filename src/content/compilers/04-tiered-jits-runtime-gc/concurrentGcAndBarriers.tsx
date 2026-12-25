@@ -509,7 +509,7 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
               <BitField
                 title="Classic OpenJDK ZGC 64-Bit Colored Pointer Layout (4 TB Addressable Heap)"
                 wordWidthLabel="64-bit object reference"
-                defaultSelectedId="colors"
+                defaultSelectedId="remapped"
                 segments={[
                   {
                     id: 'unused',
@@ -652,9 +652,9 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
                 Why did OpenJDK develop two sub-millisecond collectors? <strong>ZGC</strong> moves
                 barrier cost almost exclusively onto reference <em>loads</em> (using 64-bit colored
                 pointers + external Forwarding Tables), whereas <strong>Shenandoah</strong> keeps
-                standard uncolored 32/64-bit pointers (supporting compressed oops on smaller heaps)
-                and uses a <strong>Load-Reference Barrier (LRB)</strong> plus an SATB write barrier
-                and an in-object forwarding pointer word.
+                standard uncolored 32/64-bit pointers (supporting compressed Ordinary Object Pointers
+                (oops) on smaller heaps) and uses a <strong>Load-Reference Barrier (LRB)</strong>{' '}
+                plus an SATB write barrier and an in-object forwarding pointer word.
               </p>
               <Callout kind="invariant" title="Atomic Copy Race Safety">
                 If two mutators (or a mutator and a GC worker) simultaneously follow a stale pointer
@@ -699,7 +699,7 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
                   },
                   {
                     label: 'Shenandoah (Concurrent LRB)',
-                    sublabel: 'Root-scan pauses only · compressed oops ok',
+                    sublabel: 'Root-scan pauses only · compressed Ordinary Object Pointers (oops) ok',
                     value: 0.6,
                     displayValue: '~0.6 ms',
                     tone: 'teal',
@@ -736,7 +736,9 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
                 <strong>Latency–Throughput–Footprint triangle</strong>: batch jobs maximize raw
                 throughput with Parallel/STW GC; balanced microservices use G1; latency-critical
                 p99.9 services (trading engines, real-time APIs) choose Generational ZGC or
-                Shenandoah.
+                Shenandoah. Enable and log Generational ZGC with{' '}
+                <code>java -XX:+UseZGC -XX:+ZGenerational -Xlog:gc* -jar app.jar</code> (JDK 23
+                JEP 474 makes Generational mode the default under <code>-XX:+UseZGC</code>).
               </p>
             </>
           ),

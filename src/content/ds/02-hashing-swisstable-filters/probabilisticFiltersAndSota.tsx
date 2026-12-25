@@ -590,7 +590,7 @@ export const probabilisticFiltersTopic: Topic = {
             {
               label: 'Ribbon filter: practically smaller than Bloom and Xor',
               authors: 'Peter C. Dillinger & Stefan Walzer',
-              venue: 'Symposium on Experimental Algorithms (SEA 2021) / RocksDB v6.15+',
+              venue: 'arXiv:2103.02515 / RocksDB v6.15+',
               year: 2021,
               note: 'Banded GF(2) solver achieving ~1.03x space overhead for RocksDB SSTables.',
             },

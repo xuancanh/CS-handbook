@@ -304,52 +304,52 @@ export function CacheLineAndBitsetLab() {
           </div>
         </div>
 
-        {/* Preset Row + POE Prediction Buttons */}
+        {/* Presets */}
+        <div className="step-pills">
+          {mode === 'cache'
+            ? (Object.keys(CACHE_PRESETS) as CachePresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${cachePresetId === id ? 'active' : ''}`}
+                  onClick={() => selectCachePreset(id)}
+                >
+                  {CACHE_PRESETS[id].shortLabel}
+                </button>
+              ))
+            : (Object.keys(ROARING_PRESETS) as RoaringPresetId[]).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`step-pill ${roaringPresetId === id ? 'active' : ''}`}
+                  onClick={() => selectRoaringPreset(id)}
+                >
+                  {ROARING_PRESETS[id].shortLabel}
+                </button>
+              ))}
+        </div>
+
+        {/* Step-0 POE Question Stem directly ABOVE Predict Buttons */}
         <div
+          className="panel-box"
           style={{
+            padding: '0.5rem 0.7rem',
+            borderColor: 'var(--accent-border)',
+            background: 'var(--bg-subtle)',
             display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '0.5rem',
+            flexDirection: 'column',
+            gap: '0.45rem',
           }}
         >
-          <div className="step-pills">
-            {mode === 'cache'
-              ? (Object.keys(CACHE_PRESETS) as CachePresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${cachePresetId === id ? 'active' : ''}`}
-                    onClick={() => selectCachePreset(id)}
-                  >
-                    {CACHE_PRESETS[id].shortLabel}
-                  </button>
-                ))
-              : (Object.keys(ROARING_PRESETS) as RoaringPresetId[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`step-pill ${roaringPresetId === id ? 'active' : ''}`}
-                    onClick={() => selectRoaringPreset(id)}
-                  >
-                    {ROARING_PRESETS[id].shortLabel}
-                  </button>
-                ))}
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem', fontSize: '0.82rem', lineHeight: 1.4 }}>
+            <HelpCircle size={15} style={{ color: 'var(--accent)', flexShrink: 0, marginTop: 2 }} />
+            <span>
+              {mode === 'cache' ? cachePreset.stepSummaries[0] : roaringPreset.stepSummaries[0]}
+            </span>
           </div>
-
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
-            <span
-              className="mono"
-              style={{
-                fontSize: '0.73rem',
-                color: 'var(--text-muted)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-              }}
-            >
-              <HelpCircle size={13} /> Predict:
+            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
+              Predict:
             </span>
             {mode === 'cache'
               ? (
@@ -727,7 +727,9 @@ export function CacheLineAndBitsetLab() {
               )}
               <div>
                 <strong>{STEP_LABELS[step]}:</strong>{' '}
-                {mode === 'cache'
+                {step === 0
+                  ? 'Commit a prediction above, then press Next to observe the trace.'
+                  : mode === 'cache'
                   ? cachePreset.stepSummaries[step]
                   : roaringPreset.stepSummaries[step]}
               </div>

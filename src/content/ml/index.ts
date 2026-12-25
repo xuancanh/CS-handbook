@@ -1,4 +1,6 @@
 import type { Subject } from '@/types/content';
+import { mlModule11ClassicalMl } from './11-classical-ml-linear-trees-ensembles';
+import { mlModule12StatLearningMlops } from './12-statistical-learning-generalization-mlops';
 import { mlModule01AutodiffOptimization } from './01-autodiff-optimization';
 import { mlModule02TransformersKvCache } from './02-transformers-kv-cache';
 import { mlModule03FlashAttentionKernels } from './03-flashattention-kernels';
@@ -15,18 +17,20 @@ export const mlSystemsForAiSubject: Subject = {
   title: 'Machine Learning & Systems for AI',
   shortTitle: 'AI Systems',
   description:
-    'Complete 10-chapter Graduate & Staff/Principal AI systems course: from tensors, autodiff & AdamW memory math through Transformer/RoPE/GQA/KV-cache Roofline, FlashAttention-1/2/3 & Triton/CUDA Graphs, FP8/FP4/AWQ/GPTQ/QLoRA quantization, 3D/4D distributed training (ZeRO/FSDP/Megatron/Ring Attention), Sparse MoE & DeepSeek MLA/SSMs, vLLM PagedAttention & Disaggregated Prefill/Decode, Speculative Decoding (EAGLE) & RadixAttention, RLHF/DPO/GRPO & Test-Time Compute, and Agentic Infrastructure, MCP, AI Security & Production Evals.',
+    'Complete 12-chapter Graduate & Staff/Principal ML & AI Systems course: from Classical ML (Regression, Regularization, Bias–Variance, Trees/Random Forests, XGBoost/LightGBM, SVMs, k-Means/PCA) & Statistical Learning Theory/MLOps (PAC/VC/Double Descent, PR-AUC/Calibration, ASOF Feature Stores, Drift) through Autodiff/AdamW, Transformer/GQA/KV-cache Roofline, FlashAttention-3 & Triton, FP8/FP4/AWQ, 3D/4D Training, MoE & DeepSeek MLA, vLLM PagedAttention & Disaggregated Serving, Speculative Decoding (EAGLE), RLHF/GRPO, and Agentic Infra/MCP/Evals.',
   status: 'active',
   modules: [
-    mlModule01AutodiffOptimization,
-    mlModule02TransformersKvCache,
-    mlModule03FlashAttentionKernels,
-    mlModule04QuantizationNumerics,
-    mlModule05DistributedTraining,
-    mlModule06MoeFrontier,
-    mlModule07LlmInferenceServing,
-    mlModule08SpeculativeCaching,
-    mlModule09PostTrainingReasoning,
-    mlModule10AgenticInfraEvals,
+    { ...mlModule11ClassicalMl, number: 1 },
+    { ...mlModule12StatLearningMlops, number: 2 },
+    { ...mlModule01AutodiffOptimization, number: 3 },
+    { ...mlModule02TransformersKvCache, number: 4 },
+    { ...mlModule03FlashAttentionKernels, number: 5 },
+    { ...mlModule04QuantizationNumerics, number: 6 },
+    { ...mlModule05DistributedTraining, number: 7 },
+    { ...mlModule06MoeFrontier, number: 8 },
+    { ...mlModule07LlmInferenceServing, number: 9 },
+    { ...mlModule08SpeculativeCaching, number: 10 },
+    { ...mlModule09PostTrainingReasoning, number: 11 },
+    { ...mlModule10AgenticInfraEvals, number: 12 },
   ],
 };

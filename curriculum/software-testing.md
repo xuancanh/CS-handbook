@@ -1,0 +1,6 @@
+# Curriculum: Software Testing
+> **Area:** 07 · Software Engineering · **Chapters:** 3 · **Format:** Interactive Slide & Reference Mode
+
+1. **`01-test-pyramids-mutation-testing` (`testingModule01PyramidsMutation`)** — Hermetic testing & the Unit/Integration/E2E pyramid vs. Testing Trophy, Test Doubles (Fake, Stub, Mock, Spy, contract drift hazards), Line vs. Branch vs. MC/DC structural coverage, and **Mutation Testing** (detecting weak assertions via survived mutants), plus `MutationCoverageLab`.
+2. **`02-property-testing-coverage-fuzzing` (`testingModule02PropertyFuzzing`)** — **Property-Based Testing** (QuickCheck/Hypothesis invariants + minimal counterexample shrinking), **Coverage-Guided Fuzzing (`AFL++` / `libFuzzer`)** edge-bitmap instrumentation & corpus minimization, Structure-Aware fuzzing + Sanitizers (ASan/UBSan), plus `FuzzerCoverageShrinkLab`.
+3. **`03-deterministic-simulation-chaos` (`testingModule03DstChaos`)** — Why non-deterministic sleeps/concurrency cause flaky CI, **Deterministic Simulation Testing (`DST`)** (FoundationDB/TigerBeetle virtualized time, PRNG seeds, fault injection achieving 100% seed-replayable distributed bugs), Snapshot/Golden tests, and steady-state **Chaos Engineering** Game Days, plus `DeterministicSimTestLab`.
