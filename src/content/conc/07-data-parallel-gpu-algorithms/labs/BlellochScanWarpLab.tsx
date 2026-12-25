@@ -714,7 +714,7 @@ export function BlellochScanWarpLab() {
                     className={`step-pill ${stride === s ? 'active' : ''}`}
                     onClick={() => {
                       setStride(s);
-                      setBankStepIdx(1);
+                      setBankStepIdx(0);
                     }}
                   >
                     Stride = {s}

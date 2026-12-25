@@ -90,7 +90,7 @@ export function AsyncStateMachineLab() {
   const explanation = (() => {
     if (scenario === 'poll-waker') {
       if (step === 0) {
-        return 'Calling an async fn returns a zero-allocation stackless enum (State::Start, 128 B). Zero instructions have executed yet—Rust futures are lazy until polled.';
+        return 'Step 0 (POE Predict): Calling an async fn returns a zero-allocation stackless enum (State::Start, 128 B). Predict what happens on the first poll() if socket fd=7 returns EAGAIN: how does the worker thread avoid blocking while remembering which task to resume? Click Next to observe.';
       }
       if (step === 1) {
         return 'Worker calls poll(Pin<&mut F>, cx). Socket fd=7 returns EAGAIN; Future transitions to WaitRead { fd: 7, buf }, stores Waker(task=42) in epoll, and returns Poll::Pending. The OS thread is freed immediately.';
@@ -102,7 +102,7 @@ export function AsyncStateMachineLab() {
     }
     if (scenario === 'pin-hazard') {
       if (step === 0) {
-        return 'Coroutine frame F is placed at 0x1000. Its inline buffer buf: [u8; 64] sits at 0x1008, and internal field slice_ptr is uninitialized (NULL).';
+        return 'Step 0 (POE Predict): Coroutine frame F sits at 0x1000 with inline buf: [u8; 64] at 0x1008. After Step 1 creates a self-pointer (&buf = 0x1008) inside F, predict what breaks if std::mem::swap moves F to 0x2000 without Pin<!Unpin>. Click Next to observe.';
       }
       if (step === 1) {
         return 'First poll() creates a borrow across the .await point: slice_ptr records 0x1008 (pointing inside F’s own struct at 0x1000). F is now self-referential.';
@@ -120,7 +120,7 @@ export function AsyncStateMachineLab() {
     }
     // select-cancel
     if (step === 0) {
-      return 'Loop iteration 1 enters tokio::select!, racing Branch A (read_line) against Branch B (sleep 50ms). Only the winning branch executes its arm; the loser will be dropped.';
+      return 'Step 0 (POE Predict): Iteration 1 enters tokio::select!, racing Branch A (read_line) against Branch B (sleep 50ms). If 9 bytes (`{"id":99,`) arrive before the 50ms timer expires, predict what happens to those 9 bytes when Branch B wins. Click Next to observe.';
     }
     if (step === 1) {
       return '9 bytes arrive on the TCP stream (`{"id":99,`) with no trailing newline `\\n`. Branch A buffers those 9 B and returns Poll::Pending waiting for the rest of the line.';

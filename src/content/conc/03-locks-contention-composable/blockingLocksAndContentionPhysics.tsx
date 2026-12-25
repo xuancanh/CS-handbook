@@ -740,6 +740,7 @@ export const blockingLocksAndContentionPhysicsTopic: Topic = {
           title: 'Condition Variables: Mesa Semantics, Spurious Wakeups & Lost Signals',
           subtitle: 'Why cond_wait() always sits inside a while (!predicate) loop—plus Semaphores and Cyclic Barriers',
           tag: 'Condition Sync',
+          fragments: 2,
           takeaway:
             'Under Mesa semantics, a condition signal is only a hint: waiters must re-test the protected predicate in a while loop after re-acquiring the mutex.',
           visual: (
@@ -781,18 +782,22 @@ export const blockingLocksAndContentionPhysicsTopic: Topic = {
                 ]}
               />
               <div className="lab-grid-2">
-                <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
-                  <h4 className="panel-box-title">Semaphore (Dijkstra 1965)</h4>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Carries an internal integer permit count (<code>P/wait</code> decrements, <code>V/post</code> increments). Unlike stateless condition variables, a <code>post()</code> before <code>wait()</code> is remembered!
-                  </p>
-                </div>
-                <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
-                  <h4 className="panel-box-title">Cyclic Barrier (Sense-Reversing)</h4>
-                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    Blocks <code>N</code> threads until all arrive at phase <code>k</code>. Reusing a barrier across iterations requires flipping a per-generation <code>sense</code> boolean so fast threads in phase <code>k+1</code> cannot corrupt stragglers leaving phase <code>k</code>.
-                  </p>
-                </div>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                    <h4 className="panel-box-title">Semaphore (Dijkstra 1965)</h4>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Carries an internal integer permit count (<code>P/wait</code> decrements, <code>V/post</code> increments). Unlike stateless condition variables, a <code>post()</code> before <code>wait()</code> is remembered!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                    <h4 className="panel-box-title">Cyclic Barrier (Sense-Reversing)</h4>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Blocks <code>N</code> threads until all arrive at phase <code>k</code>. Reusing a barrier across iterations requires flipping a per-generation <code>sense</code> boolean so fast threads in phase <code>k+1</code> cannot corrupt stragglers leaving phase <code>k</code>.
+                    </p>
+                  </div>
+                </Fragment>
               </div>
             </div>
           ),
@@ -909,6 +914,8 @@ export const blockingLocksAndContentionPhysicsTopic: Topic = {
           title: 'Diagnostic Check: Mesa Wakeups, Writer Starvation & Composability',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Check',
+          takeaway:
+            'Under Mesa semantics, signal() is only a hint: always re-check the predicate inside while (!ready) after re-acquiring the mutex.',
           visual: (
             <CheckQuestion
               scenario={`pthread_mutex_lock(&mu);\nif (queue_empty(&q)) pthread_cond_wait(&cv, &mu);\nitem = pop(&q); // crash: null pointer dereference!`}
@@ -1105,8 +1112,8 @@ export const blockingLocksAndContentionPhysicsTopic: Topic = {
                 },
                 {
                   label: 'Worked Numeric Check (alpha = 0.02, beta = 0.001)',
-                  tex: 'N_{\\text{peak}} = \\left\\lfloor \\sqrt{\\frac{0.98}{0.001}} \\right\\rfloor = 31\\text{ cores},\\quad C(31) \\approx 12.15\\times \\;\\text{vs.}\\; C(64) \\approx 10.17\\times',
-                  note: 'Doubling from 31 to 64 cores drops throughput by 16%! Only reducing beta (padded sharding, MCS local spin, or Flat Combining) pushes N_peak rightward.',
+                  tex: 'N_{\\text{peak}} = \\left\\lfloor \\sqrt{\\frac{0.98}{0.001}} \\right\\rfloor = 31\\text{ cores},\\quad C(31) \\approx 12.25\\times \\;\\text{vs.}\\; C(64) \\approx 10.17\\times',
+                  note: 'Doubling from 31 to 64 cores drops throughput by 17%! Only reducing beta (padded sharding, MCS local spin, or Flat Combining) pushes N_peak rightward.',
                 },
               ]}
             />
@@ -1216,7 +1223,7 @@ export const blockingLocksAndContentionPhysicsTopic: Topic = {
               </p>
               <ol>
                 <li>Select <strong>False-Shared Array</strong> at 32 cores. Notice <code>alpha = 0.005</code> is tiny (8x lower than Coarse TAS!), yet predict what happens to throughput at Step 2.</li>
-                <li>Advance to Step 1 and Step 2: <code>beta = 0.0095</code> drives <code>N_peak = 10</code> cores, collapsing 32-core speedup to just <code>3.17x</code>!</li>
+                <li>Advance to Step 1 and Step 2: <code>beta = 0.0095</code> drives <code>N_peak = 10</code> cores, collapsing 32-core speedup to just <code>3.02x</code>!</li>
                 <li>Switch to <strong>64 B Padded Shards</strong> and observe how moving each counter onto its own 64-byte cache line cuts <code>beta</code> by 50x and restores near-linear scaling.</li>
               </ol>
             </>
@@ -1227,6 +1234,8 @@ export const blockingLocksAndContentionPhysicsTopic: Topic = {
           title: 'Diagnostic Check: Retrograde Scaling & False Sharing',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Check',
+          takeaway:
+            'Adjacent 8-byte atomic counters share a 64-byte cache line, driving USL coherence crosstalk beta high until padded with alignas(64).',
           visual: (
             <CheckQuestion
               scenario={`struct Metrics { std::atomic<uint64_t> hits[64]; }; // sizeof(hits) = 512 B\n// Thread i only calls hits[i].fetch_add(1, std::memory_order_relaxed);`}

@@ -235,7 +235,7 @@ function VerificationCliffsSvg() {
         • Call __tsan_acquire / _release at FFI
       </text>
       <text x="34" y="172" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        • TSAN_OPTIONS=&quot;history_size=4&quot;
+        • TSAN_OPTIONS=&quot;history_size=1&quot; (shrink RAM)
       </text>
 
       {/* Cliff 2 */}
@@ -297,8 +297,8 @@ use loom::thread;
 #[test]
 fn test_message_passing_under_c11() {
     loom::model(|| {
-        let data = std::sync::Arc::new(AtomicUsize::new(0));
-        let flag = std::sync::Arc::new(AtomicUsize::new(0));
+        let data = loom::sync::Arc::new(AtomicUsize::new(0));
+        let flag = loom::sync::Arc::new(AtomicUsize::new(0));
 
         let (d0, f0) = (data.clone(), flag.clone());
         let t0 = thread::spawn(move || {
@@ -315,20 +315,30 @@ fn test_message_passing_under_c11() {
 
 const TLA_PLUS_SPEC = `---- MODULE LostWakeup ----
 EXTENDS Naturals
-VARIABLES ready, waiting, notified
+VARIABLES ready, checked, waiting, notified
+vars == <<ready, checked, waiting, notified>>
 
-Init == ready = FALSE /\\ waiting = FALSE /\\ notified = FALSE
+Init == ready = FALSE /\\ checked = FALSE /\\ waiting = FALSE /\\ notified = FALSE
 
-ConsumerCheck == /\\ ~waiting /\\ ~ready
-                 /\\ waiting' = TRUE      \\* Check failed; about to Sleep!
-                 /\\ UNCHANGED <<ready, notified>>
+ConsumerCheck == /\\ ~checked /\\ ~ready
+                 /\\ checked' = TRUE     \\* Observed ~ready; lock dropped!
+                 /\\ UNCHANGED <<ready, waiting, notified>>
 
 ProducerSet   == /\\ ~ready
-                 /\\ ready' = TRUE /\\ notified' = TRUE
-                 /\\ UNCHANGED waiting    \\* Signal fires BEFORE Consumer sleeps!
+                 /\\ ready' = TRUE
+                 /\\ notified' = waiting \\* Edge-triggered: lost if ~waiting!
+                 /\\ UNCHANGED <<checked, waiting>>
 
-ConsumerSleep == /\\ waiting /\\ ~notified  \\* If Consumer lost signal, stuck!
-                 /\\ UNCHANGED <<ready, waiting, notified>>
+ConsumerSleep == /\\ checked /\\ ~waiting
+                 /\\ waiting' = TRUE     \\* Enters sleep without re-checking!
+                 /\\ UNCHANGED <<ready, checked, notified>>
+
+ConsumerWake  == /\\ waiting /\\ notified
+                 /\\ waiting' = FALSE
+                 /\\ UNCHANGED <<ready, checked, notified>>
+
+Next == ConsumerCheck \\/ ProducerSet \\/ ConsumerSleep \\/ ConsumerWake
+Spec == Init /\\ [][Next]_vars /\\ WF_vars(ConsumerWake)
 
 NoLostWakeup  == ~(ready /\\ waiting /\\ ~notified)
 EventuallyRun == <>(ready /\\ ~waiting)    \\* Liveness checked by TLC!
@@ -444,39 +454,6 @@ export const dporTlaPlusAndDstTopic: Topic = {
           ],
         },
         {
-          id: 'concurrency-model-check-lab',
-          title: 'Interactive Lab: Concurrency Model Checker (Stress vs. SC vs. DPOR)',
-          subtitle: 'Predict whether Stress, SC Interleaving, or DPOR + C11 catches Lost RMW, Relaxed MP, and Pre-CAS ABA',
-          tag: 'Internals · Interactive Lab',
-          takeaway:
-            'Test Relaxed Message Passing under SC Full Interleaving vs. DPOR + C11 (loom): SC passes 100% (false negative), while C11 reads-from exploration catches stale data = 0 immediately.',
-          visual: <ConcurrencyModelCheckLab />,
-          notes: (
-            <>
-              <p>
-                <strong>Recommended POE Lab Exercises:</strong>
-              </p>
-              <ol>
-                <li>
-                  Select <strong>Message Passing (C11/ARM64)</strong> with <code>ORD = Relaxed (Buggy)</code> and{' '}
-                  <strong>SC Full Interleaving</strong>. Predict Step 5 before stepping—notice why SC passes all 6
-                  schedules yet ships a fatal ARM64 bug!
-                </li>
-                <li>
-                  Switch the engine to <strong>DPOR + C11 (loom)</strong> and step through again: watch how{' '}
-                  <code>rf(data)</code> explores the stale <code>0</code> entry in <code>mo(data)</code> because no{' '}
-                  <code>Synchronizes-With</code> edge exists. Then flip <code>ORD</code> to{' '}
-                  <strong>Release/Acquire (Fixed)</strong> to observe how <code>sw</code> prunes the stale read.
-                </li>
-                <li>
-                  Compare <strong>Pre-CAS ABA / UAF</strong> under <strong>Random Stress</strong> vs.{' '}
-                  <strong>DPOR</strong> to see how DPOR compresses 20 raw interleavings down to 3 equivalence classes!
-                </li>
-              </ol>
-            </>
-          ),
-        },
-        {
           id: 'rust-loom-shuttle-and-miri',
           title: 'Production Tooling: Rust loom, AWS shuttle & MIRI Tree Borrows',
           subtitle: 'Pairing exhaustive C11 DPOR (2–3 threads), PCT randomized scheduling (10+ tasks), and UB interpretation',
@@ -495,7 +472,7 @@ export const dporTlaPlusAndDstTopic: Topic = {
                   lines: [1, 2, 3, 4],
                   tag: 'Instrumentation',
                   explanation:
-                    'Under `--cfg loom`, atomic types and thread::spawn route into loom’s scheduler and C11 execution-graph tracker, recording every `mo` and `rf` choice.',
+                    'Under `--cfg loom`, atomic types, Arc, and thread::spawn route into loom’s scheduler and C11 execution-graph tracker, recording every `mo` and `rf` choice.',
                 },
                 {
                   title: 'Exhaustive Model Entry Loop',
@@ -541,8 +518,8 @@ export const dporTlaPlusAndDstTopic: Topic = {
                 </li>
                 <li>
                   <strong><code>MIRI</code> (Abstract Machine Interpreter):</strong>{' '}
-                  <code>cargo +nightly miri test -Zmiri-tree-borrows</code>. Interprets Rust MIR directly to detect
-                  out-of-bounds pointer arithmetic, provenance loss, data races, and{' '}
+                  <code>MIRIFLAGS="-Zmiri-tree-borrows" cargo +nightly miri test</code>. Interprets Rust MIR directly
+                  to detect out-of-bounds pointer arithmetic, provenance loss, data races, and{' '}
                   <strong>Stacked Borrows / Tree Borrows</strong> (Jung et al. POPL 2020; Villani et al. PLDI 2025)
                   aliasing UB inside <code>unsafe</code> lock-free code—even when hardware never crashes!
                 </li>
@@ -558,13 +535,53 @@ export const dporTlaPlusAndDstTopic: Topic = {
               note: 'Theoretical foundation of AWS shuttle for bug-depth bounded concurrency fuzzing.',
             },
             {
-              label: 'Stacked Borrows (POPL 2020) & Tree Borrows (PLDI 2025)',
-              authors: 'Ralf Jung, Neven Villani, Johannes Hostert & Derek Dreyer',
-              venue: 'ACM POPL / PLDI',
+              label: 'Stacked Borrows: An Aliasing Model for Rust',
+              authors: 'Ralf Jung, Hoang-Hai Dang, Jeehoon Kang & Derek Dreyer',
+              venue: 'ACM SIGPLAN POPL',
+              year: 2020,
+              note: 'Stack-based pointer provenance and aliasing model enforced dynamically by MIRI.',
+            },
+            {
+              label: 'Tree Borrows',
+              authors: 'Neven Villani, Johannes Hostert, Derek Dreyer & Ralf Jung',
+              venue: 'ACM SIGPLAN PLDI',
               year: 2025,
-              note: 'Formal Rust pointer aliasing models enforced dynamically by MIRI.',
+              note: 'Tree-structured aliasing relaxation replacing Stacked Borrows for cleaner unsafe raw-pointer patterns.',
             },
           ],
+        },
+        {
+          id: 'concurrency-model-check-lab',
+          title: 'Interactive Lab: Concurrency Model Checker (Stress vs. SC vs. DPOR)',
+          subtitle: 'Predict whether Stress, SC Interleaving, or DPOR + C11 catches Lost RMW, Relaxed MP, and Pre-CAS ABA',
+          tag: 'Internals · Interactive Lab',
+          takeaway:
+            'Test Relaxed Message Passing under SC Full Interleaving vs. DPOR + C11 (loom): SC passes 100% (false negative), while C11 reads-from exploration catches stale data = 0 immediately.',
+          visual: <ConcurrencyModelCheckLab />,
+          notes: (
+            <>
+              <p>
+                <strong>Recommended POE Lab Exercises:</strong>
+              </p>
+              <ol>
+                <li>
+                  Select <strong>Message Passing (C11/ARM64)</strong> with <code>ORD = Relaxed (Buggy)</code> and{' '}
+                  <strong>SC Full Interleaving</strong>. Predict Step 5 before stepping—notice why SC passes all 6
+                  schedules yet ships a fatal ARM64 bug!
+                </li>
+                <li>
+                  Switch the engine to <strong>DPOR + C11 (loom)</strong> and step through again: watch how{' '}
+                  <code>rf(data)</code> explores the stale <code>0</code> entry in <code>mo(data)</code> because no{' '}
+                  <code>Synchronizes-With</code> edge exists. Then flip <code>ORD</code> to{' '}
+                  <strong>Release/Acquire (Fixed)</strong> to observe how <code>sw</code> prunes the stale read.
+                </li>
+                <li>
+                  Compare <strong>Pre-CAS ABA / UAF</strong> under <strong>Random Stress</strong> vs.{' '}
+                  <strong>DPOR</strong> to see how DPOR compresses 20 raw interleavings down to 3 equivalence classes!
+                </li>
+              </ol>
+            </>
+          ),
         },
         {
           id: 'check-dpor-and-weak-memory',
@@ -651,31 +668,31 @@ export const dporTlaPlusAndDstTopic: Topic = {
               steps={[
                 {
                   title: 'State Space & Initial Predicate',
-                  lines: [1, 2, 3, 5],
+                  lines: [1, 3, 4, 6],
                   tag: 'State Variables',
                   explanation:
-                    'A TLA+ specification models abstract protocol state (`ready`, `waiting`, `notified`) via mathematical predicates rather than low-level memory addresses.',
+                    'A TLA+ specification models abstract protocol state (`ready`, `checked`, `waiting`, `notified`) via mathematical predicates rather than low-level memory addresses.',
                 },
                 {
-                  title: 'Consumer Checks Predicate & Prepares to Sleep',
-                  lines: [7, 8, 9],
+                  title: 'Consumer Checks Predicate Before Entering Sleep',
+                  lines: [8, 9, 10, 17, 18],
                   tag: 'Pre-Lock Gap',
                   explanation:
-                    'If Consumer checks `~ready` and drops or lacks a mutex before setting `waiting = TRUE`, a tiny interleaving window opens right before `Sleep`.',
+                    'Consumer checks `~ready` (`ConsumerCheck`) and sets `waiting = TRUE` later (`ConsumerSleep`) without re-checking `ready`—leaving an interleaving window between check and sleep.',
                 },
                 {
-                  title: 'Producer Signals Between Check & Sleep',
-                  lines: [11, 12, 13],
+                  title: 'Producer Signals Edge-Triggered Wakeup in the Gap',
+                  lines: [12, 13, 14, 15],
                   tag: 'Lost Signal',
                   explanation:
-                    'Producer sets `ready = TRUE` and fires `notified = TRUE` while Consumer has not yet entered sleep—losing the wakeup pulse if `notified` is edge-triggered.',
+                    'Producer sets `ready = TRUE` and fires `notified\' = waiting`. When `waiting` is still `FALSE`, the edge-triggered signal is lost before Consumer sleeps!',
                 },
                 {
-                  title: 'Safety (□) & Liveness (◇) Invariants Checked by TLC',
-                  lines: [18, 19],
+                  title: 'Next/Spec & Safety (□) / Liveness (◇) Counterexample',
+                  lines: [25, 26, 28, 29],
                   tag: 'Counterexample Trace',
                   explanation:
-                    'Running `TLC` exhaustively explores all states and immediately prints the shortest 3-step counterexample violating `NoLostWakeup` (`ready ∧ waiting ∧ ~notified`) and `EventuallyRun`!',
+                    'Running `TLC` on `Spec` explores all reachable states and prints the exact 3-step counterexample (`ConsumerCheck → ProducerSet → ConsumerSleep`) violating `NoLostWakeup` (`ready ∧ waiting ∧ ~notified`) and `EventuallyRun`!',
                 },
               ]}
             />
@@ -773,9 +790,16 @@ export const dporTlaPlusAndDstTopic: Topic = {
             {
               label: 'Testing Distributed Systems w/ Deterministic Simulation',
               authors: 'Will Wilson (FoundationDB)',
-              venue: 'Strange Loop / FoundationDB SIGMOD 2021',
+              venue: 'Strange Loop Conference',
               year: 2014,
               note: 'Pioneered virtualized time, network, disk, and seeded actor scheduling for distributed databases.',
+            },
+            {
+              label: 'FoundationDB: A Distributed Unbundled Transactional Key Value Store',
+              authors: 'Jingyu Zhou, Meng Xu, Alexander Shraer, et al.',
+              venue: 'ACM SIGMOD',
+              year: 2021,
+              note: 'Documents FoundationDB’s Flow actor framework and simulation-driven correctness at scale.',
             },
           ],
         },
@@ -863,7 +887,7 @@ export const dporTlaPlusAndDstTopic: Topic = {
                     <tr>
                       <td>Pointer Aliasing / UB</td>
                       <td className="mono" style={{ fontWeight: 700 }}>MIRI</td>
-                      <td className="mono">cargo +nightly miri test -Zmiri-tree-borrows</td>
+                      <td className="mono">MIRIFLAGS=&quot;-Zmiri-tree-borrows&quot; cargo +nightly miri test</td>
                       <td>Cannot run external C FFI / syscalls</td>
                     </tr>
                     <tr>

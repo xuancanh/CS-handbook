@@ -4,7 +4,7 @@ Organized into **10 canonical Computer Science Subject Areas (54 Handbooks)** wh
 
 ---
 
-## Active Subjects Today (7 Complete — 67 Chapters)
+## Active Subjects Today (8 Complete — 75 Chapters)
 
 | Area | Subject | Chapters | Depth vs. Standard Survey |
 |---|---|---:|---|
@@ -14,6 +14,7 @@ Organized into **10 canonical Computer Science Subject Areas (54 Handbooks)** wh
 | **05 · Networks & Distribution** | **Computer Networks** | 9 | Packet Switching/BDP, Physical Layer L1 (NRZ/PAM4/QAM/OFDM/Shannon–Hartley/DWDM/FEC), Ethernet/ARP/VLAN/LACP/Wi-Fi 7, IP/CIDR/IPv6/OSPF/BGP/RPKI/ASPA, UDP/TCP/SACK/RACK/Sockets, AIMD/Bufferbloat/CUBIC/BBR/DCTCP/AccECN, DNS/TLS 1.3 (PKI/ECH/PQ)/HTTP/2/QUIC/MP-QUIC, Clos/DSR/VXLAN-EVPN/NVMe-TCP/AI RoCEv2 & UEC, eBPF/XDP DDoS, WireGuard & Outages, gRPC/SBE, WebRTC/MoQ, CDN Edge & 5G/Starlink LEO/SRv6 |
 | **05 · Networks & Distribution** | **Distributed Systems** | 10 | Partial Failure/Idempotency, Clocks/HLC/TrueTime, Quorums/Linearizability/CAP, Broadcast Hierarchy (Total-Order ≡ Consensus), Raft/Paxos, 2PC/Sagas/Spanner/Calvin, Sharding/SWIM/Fencing, Kafka/Dynamo/S3/FDB, Tail Latency & Metastable Failures, Durable Execution/CRDTs/BFT (HotStuff/DAG-BFT), Control Planes/Reconcilers/Chandy–Lamport/OTel & Outage Forensics |
 | **06 · Data Management** | **Databases & Storage Engines** | 10 | 2× standard depth: Slotted Pages/Buffer Pool, B+Trees/B-Link, LSM/Bloom/Parquet, 2PL/MVCC/SSI, WAL/ARIES/Aurora, Vectorized/JIT/Morsel Joins, Optimizer/EXPLAIN/Security, NewSQL (Spanner/CockroachDB/TiDB/FDB/Calvin), Data Warehouses, Lakehouses (Iceberg/Spark/Flink) & AI Vector DBs (HNSW/DiskANN) |
+| **08 · Security & Privacy** | **Cryptography** | 8 | Perfect Secrecy & IND-CPA/CCA2, SHA-3 Sponge/AES-GCM Forbidden Attack/Argon2id, RSA-OAEP & X25519 Montgomery Ladder, Ed25519/ECDSA Sony PS3/CT Merkle Trees, TLS 1.3/Noise/Signal Double Ratchet/MLS, NIST PQC (FIPS 203 ML-KEM/204 ML-DSA/205 SLH-DSA/KyberSlash), zk-SNARKs/STARKs/Shamir MPC/FHE Bootstrapping, Constant-Time/Heartbleed/Lucky 13/`dudect`/KMS & HSM |
 | **09 · Artificial Intelligence** | **ML & Systems for AI** | 10 | Tensors/Autodiff/AdamW, Transformers/RoPE/GQA/KV-Cache Roofline, FlashAttention-1/2/3 & Triton/CUDA Graphs, FP8/FP4/AWQ/GPTQ/QLoRA, 3D/4D Distributed Training (ZeRO/FSDP/Megatron/Ring), Sparse MoE & DeepSeek MLA/SSMs, vLLM PagedAttention & Disaggregated Serving, Speculative Decoding (EAGLE) & RadixAttention, RLHF/DPO/GRPO & Test-Time Compute, Agentic Infra, MCP, AI Security & Production Evals |
 
 ---
@@ -68,9 +69,9 @@ Organized into **10 canonical Computer Science Subject Areas (54 Handbooks)** wh
   - **Web Development** *(4 Ch)* — Blink/Gecko DOM/layout/compositor, V8 JIT/GC, Core Web Vitals, HTTP caching, CSP, Web Workers.
 - **Tier 2:** *Developer Tools* *(3 Ch)*, *Software Engineering* *(3 Ch)*, *Human–Computer Interaction* *(3 Ch)*, *Mobile Development* *(3 Ch)*.
 
-### 08 · Security and Privacy *(3 Handbooks)*
+### 08 · Security and Privacy *(3 Handbooks — 1 Active)*
+- **Active Today:** **Cryptography (8 Ch)** *(IND-CCA AEAD, Curve25519, Ed25519, TLS 1.3 & Signal Double Ratchet, NIST PQC FIPS 203/204/205, zk-SNARKs/STARKs, MPC/FHE, Constant-Time & KMS/HSM)*.
 - **Tier 1:**
-  - **Cryptography** *(8 Ch · P0)* — IND-CCA AEAD, Ed25519, TLS 1.3 & Signal Double Ratchet, **NIST PQC (FIPS 203 ML-KEM / 204 ML-DSA / 205 SLH-DSA)**, **zk-SNARKs/STARKs**, MPC/FHE, KMS/HSM.
   - **Computer Security** *(8 Ch · P0)* — Threat modeling, Passkeys/WebAuthn & OIDC, Zanzibar ReBAC, Web/AppSec, **Supply Chain (SLSA, Sigstore, XZ Utils)**, cloud IAM/K8s, IR forensics.
 - **Tier 2:** *Ethics and Privacy* *(3 Ch — differential privacy, fairness impossibility, accountability, datacenter energy)*.
 

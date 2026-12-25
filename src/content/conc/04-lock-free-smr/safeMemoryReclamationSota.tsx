@@ -312,7 +312,9 @@ export const safeMemoryReclamationSotaTopic: Topic = {
 void retire(Node* node) {
   tls_retired.push_back(node);
   if (tls_retired.size() >= 2 * total_hp_slots) {
-    scan_and_reclaim(); // Collect all hp[] into hash/sorted set; free unpinned
+    // Reclaimer must issue seq_cst fence (or seq_cst RMW) after unlinking
+    // before scanning hp[] with seq_cst/acquire loads!
+    scan_and_reclaim(); // Collect hp[] into sorted/hash set; free unpinned
   }
 }`}
               steps={[
@@ -339,10 +341,10 @@ void retire(Node* node) {
                 },
                 {
                   title: 'Amortized O(H) batch retire scan',
-                  lines: [11, 12, 13, 14, 15],
+                  lines: [11, 12, 13, 14, 15, 16, 17],
                   tag: 'Bounded Garbage',
                   explanation:
-                    'Setting batch threshold R = 2·H (where H = T·K) ensures each O(H) scan frees at least H nodes—giving O(1) amortized reclaim cost per retire and strict O(H) memory ceiling!',
+                    'Setting batch threshold R = 2·H (where H = T·K) ensures each O(H) scan frees at least H nodes—giving O(1) amortized reclaim cost per retire and strict O(H) memory ceiling! Formally, BOTH reader publication+validation AND reclaimer unlink-then-scan require seq_cst ordering.',
                 },
               ]}
             />
@@ -355,7 +357,9 @@ void retire(Node* node) {
                 cycles. Linux’s <code>membarrier(MEMBARRIER_CMD_PRIVATE_EXPEDITED)</code> (and Meta’s{' '}
                 <code>folly::hazptr</code>) lets readers replace <code>seq_cst</code> with a plain compiler barrier (
                 <code>asm volatile("" ::: "memory")</code>) while the infrequent <code>scan_and_reclaim()</code> path
-                issues an OS-wide IPI memory barrier on active cores!
+                issues an OS-wide Inter-Processor Interrupt (IPI) memory barrier on active cores! In standard C++20
+                without asymmetric barriers, both reader publication/validation and reclaimer unlink-then-scan must form
+                a total <code>seq_cst</code> order so neither thread misses the other.
               </p>
               <Callout kind="invariant" title="Dual Guarantee: Safety + No ABA">
                 Because a retired node <code>A</code> cannot be freed or reallocated while <code>hp[tid] == A</code>,{' '}
@@ -621,7 +625,7 @@ void retire(Node* node) {
         'Section 4.2.1: Hazard Pointers, EBR, and SMR trade-offs',
       ],
       terms: [
-        'LCRQ (Linked Concurrent Ring Queue)',
+        'LCRQ (Linked-list Concurrent Ring Queue)',
         'FAAArrayQueue',
         'Fetch-and-Add (FAA)',
         'jemalloc tcache',
@@ -783,7 +787,7 @@ void retire(Node* node) {
               filename="verify_lockfree.sh"
               language="bash"
               code={`# 1. Exhaustive atomic interleaving check (DPOR) + Tree Borrows UB check
-cargo test --features loom --release
+RUSTFLAGS="--cfg loom" cargo test --release
 MIRIFLAGS="-Zmiri-tree-borrows -Zmiri-strict-provenance" cargo +nightly miri test
 
 # 2. C++26 Hazard Pointers / RCU with TSan + ASan (catches UAF & data races)
@@ -794,8 +798,9 @@ clang++ -std=c++26 -O2 -mcx16 -fsanitize=address,undefined lf_queue.cpp -o lf_as
 perf stat -e cycles,instructions,LLC-load-misses,cache-misses ./lf_bench
 perf c2c record -F 60000 -- ./lf_bench && perf c2c report --stdio
 
-# 4. Catch stalled-EBR deferred garbage via jemalloc heap profile
-MALLOC_CONF="prof:true,lg_prof_interval:30" ./my_service`}
+# 4. Profile deferred SMR retention (requires jemalloc built with --enable-prof)
+MALLOC_CONF="prof:true,lg_prof_interval:30" ./my_service
+jeprof --show_bytes --pdf ./my_service jeprof.*.heap > smr_retention.pdf`}
               steps={[
                 {
                   title: 'Exhaustive schedule exploration (loom & MIRI)',
@@ -816,14 +821,14 @@ MALLOC_CONF="prof:true,lg_prof_interval:30" ./my_service`}
                   lines: [9, 10, 11],
                   tag: 'Live Silicon',
                   explanation:
-                    'High LLC-load-misses or Remote/Local HITM (Hit Modified) lines in perf c2c report pinpoint contended CAS lines or unpadded head/tail false sharing across cores/NUMA nodes.',
+                    'High LLC (Last-Level Cache) misses or Remote/Local HITM lines in perf c2c report pinpoint contended CAS lines or unpadded head/tail false sharing across cores/NUMA nodes.',
                 },
                 {
-                  title: 'Profile deferred SMR retention with jemalloc',
-                  lines: [13, 14],
+                  title: 'Profile deferred SMR retention with jemalloc & jeprof',
+                  lines: [13, 14, 15],
                   tag: 'Memory / OOM',
                   explanation:
-                    'Periodic jemalloc heap dumps expose stalled-EBR garbage bags before a container hits cgroup memory.max.',
+                    'Periodic jemalloc heap dumps (built with --enable-prof) plus jeprof expose stalled-EBR garbage bags before a container hits cgroup memory.max.',
                 },
               ]}
             />
@@ -846,11 +851,21 @@ MALLOC_CONF="prof:true,lg_prof_interval:30" ./my_service`}
                   reclamation to reduce stalled-thread memory bloat.
                 </li>
                 <li>
+                  <strong>Lock-Free Resizable Hash Tables (Split-Ordered Lists):</strong> Shalev &amp; Shavit (JACM 2006)
+                  build resizable lock-free hash maps on top of Harris’s sorted linked list using bit-reversed keys and
+                  sentinel bucket nodes—allowing lock-free table doubling without moving existing nodes.
+                </li>
+                <li>
                   <strong>Hardware Atomic Evolution:</strong> ARMv8.1 LSE (<code>LDADDAL</code>, <code>CASAL</code>) and
                   x86-64 far atomics make Fetch-and-Add queues (<code>FAAArrayQueue</code> / <code>LCRQ</code>) scale
                   cleanly across 64–192 core cloud CPUs (AWS Graviton4, AMD EPYC Turin).
                 </li>
               </ul>
+              <Callout kind="invariant" title="SMR Memory-Budget Sizing Formula">
+                For Hazard Pointers with batch threshold <span className="mono">R = 2·T·K</span>, retained memory is
+                strictly bounded by <span className="mono">2 · T · K · node_bytes</span>. Under stalled EBR, retained
+                garbage grows unboundedly as <span className="mono">retire_rate (nodes/s) × stall_sec × node_bytes</span>.
+              </Callout>
             </>
           ),
           references: [
@@ -860,6 +875,12 @@ MALLOC_CONF="prof:true,lg_prof_interval:30" ./my_service`}
               venue: 'ISO/IEC JTC1/SC22/WG21 (C++26)',
               year: 2023,
               note: 'Standardizes std::rcu_domain and std::rcu_obj_base alongside std::hazard_pointer.',
+            },
+            {
+              label: 'Split-Ordered Lists: Lock-Free Extensible Hash Tables',
+              authors: 'Ori Shalev & Nir Shavit',
+              venue: 'Journal of the ACM (JACM), 53(3), pp. 379–405',
+              year: 2006,
             },
           ],
         },

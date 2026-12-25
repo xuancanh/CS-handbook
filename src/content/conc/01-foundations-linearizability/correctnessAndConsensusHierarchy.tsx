@@ -126,19 +126,19 @@ function LocalityCompositionSvg() {
       <text x="613" y="84" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
         Why Locality Holds: Real-Time Points Embed Directly
       </text>
-      <text x="613" y="103" textAnchor="middle" fontSize="9.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Each H|x gives timestamps t* ∈ [inv, res] on the SAME real-time clock!
+      <text x="613" y="102" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Each H|x gives t* ∈ [inv, res] on ONE global clock!
       </text>
-      <text x="613" y="116" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
-        Sorting all timestamps globally preserves every H|x order &amp; program order
+      <text x="613" y="116" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
+        Sorting all timestamps preserves H|x &amp; program order
       </text>
 
       <rect x="436" y="134" width="354" height="48" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="613" y="154" textAnchor="middle" fontSize="10.6" fontWeight="700" fill="var(--ok)">
         Modular Engineering Payoff
       </text>
-      <text x="613" y="171" textAnchor="middle" fontSize="9.8" fill="var(--text-secondary)">
-        Compose independently verified queues, counters &amp; maps with zero re-proof!
+      <text x="613" y="171" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+        Compose verified queues, counters &amp; maps with zero re-proof!
       </text>
     </svg>
   );
@@ -253,18 +253,18 @@ function ConsensusHierarchySvg() {
 
   return (
     <svg
-      viewBox="0 0 820 218"
-      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      viewBox="0 0 840 250"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Herlihy's Consensus Hierarchy showing Consensus Numbers 1, 2, 2m-2, and infinity and the Universal Construction"
     >
-      <rect x="14" y="8" width="792" height="202" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="14" y="8" width="812" height="234" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="30" y="30" fontSize="12" fontWeight="700" fill="var(--text)">
         Herlihy’s Consensus Hierarchy (TOPLAS 1991): Strictly Ordered Synchronization Power
       </text>
 
       {tiers.map((t, idx) => {
-        const y = 42 + idx * 41;
+        const y = 42 + idx * 48;
         const fill =
           t.tone === 'ok'
             ? 'var(--ok-soft)'
@@ -283,14 +283,14 @@ function ConsensusHierarchySvg() {
             : 'var(--danger)';
         return (
           <g key={t.cn} transform={`translate(26, ${y})`}>
-            <rect x="0" y="0" width="768" height="34" rx="6" fill={fill} stroke={stroke} strokeWidth="1.5" />
-            <text x="12" y="21" fontSize="11.5" fontWeight="800" fontFamily="var(--font-mono)" fill={stroke}>
+            <rect x="0" y="0" width="788" height="42" rx="6" fill={fill} stroke={stroke} strokeWidth="1.5" />
+            <text x="12" y="25" fontSize="11.5" fontWeight="800" fontFamily="var(--font-mono)" fill={stroke}>
               {t.cn}
             </text>
-            <text x="114" y="21" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="118" y="17" fontSize="10.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               {t.objs}
             </text>
-            <text x="756" y="21" textAnchor="end" fontSize="9.8" fill="var(--text-secondary)">
+            <text x="118" y="34" fontSize="9.8" fill="var(--text-secondary)">
               {t.power}
             </text>
           </g>
@@ -336,18 +336,18 @@ function ProgressHierarchySvg() {
 
   return (
     <svg
-      viewBox="0 0 820 228"
-      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      viewBox="0 0 860 278"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 860, margin: '0 auto' }}
       role="img"
       aria-label="Five-tier Progress Hierarchy from strongest Wait-Free down through Lock-Free, Obstruction-Free, Starvation-Free, and Deadlock-Free"
     >
-      <rect x="14" y="8" width="792" height="212" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="14" y="8" width="832" height="262" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="30" y="29" fontSize="11.8" fontWeight="700" fill="var(--text)">
         Progress Guarantees Spectrum: Wait-Free ⊂ Lock-Free ⊂ Obstruction-Free (vs. Blocking Locks)
       </text>
 
       {levels.map((lvl, idx) => {
-        const y = 39 + idx * 35;
+        const y = 40 + idx * 45;
         const fill =
           lvl.tone === 'ok'
             ? 'var(--ok-soft)'
@@ -370,14 +370,14 @@ function ProgressHierarchySvg() {
             : 'var(--danger)';
         return (
           <g key={lvl.name} transform={`translate(26, ${y})`}>
-            <rect x="0" y="0" width="768" height="29" rx="6" fill={fill} stroke={stroke} strokeWidth="1.4" />
-            <text x="12" y="19" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill={stroke}>
+            <rect x="0" y="0" width="808" height="39" rx="6" fill={fill} stroke={stroke} strokeWidth="1.4" />
+            <text x="12" y="16" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill={stroke}>
               {lvl.name}
             </text>
-            <text x="148" y="19" fontSize="9.6" fontWeight="650" fill="var(--text-muted)">
+            <text x="794" y="16" textAnchor="end" fontSize="9.6" fontWeight="650" fill="var(--text-muted)">
               [{lvl.cat}]
             </text>
-            <text x="328" y="19" fontSize="10" fill="var(--text-secondary)">
+            <text x="12" y="32" fontSize="10" fill="var(--text-secondary)">
               {lvl.desc}
             </text>
           </g>
@@ -880,6 +880,12 @@ export const correctnessAndConsensusHierarchyTopic: Topic = {
               venue: 'Journal of the ACM (JACM), 32(2), pp. 374–382',
               year: 1985,
             },
+            {
+              label: 'Memory Requirements for Agreement Among Unreliable Asynchronous Processes',
+              authors: 'Loui, M. C. & Abu-Amara, H. H.',
+              venue: 'Advances in Computing Research, 4, pp. 163–183',
+              year: 1987,
+            },
           ],
         },
         {
@@ -955,10 +961,11 @@ Value decide(int tid, Value my_val) {
                 <li>
                   <strong>Why they fail 3 threads:</strong> In Herlihy’s critical-state proof for <code>N = 3</code>,{' '}
                   <code>T0</code> and <code>T1</code> perform commuting or symmetric <code>deq()</code> /{' '}
-                  <code>FAA</code> / <code>TAS</code> operations on the object and then crash/stall. The surviving{' '}
-                  <code>T2</code> sees identical shared state (empty queue, <code>c == 2</code>, or{' '}
-                  <code>flag == 1</code>) regardless of whether <code>T0</code> or <code>T1</code> went first—forcing a
-                  contradiction!
+                  <code>FAA</code> / <code>TAS</code> operations on the object and then crash/stall (and even if both{' '}
+                  <code>T0</code> and <code>T1</code> <code>enq()</code>, an execution where they dequeue both items
+                  before stalling leaves <code>T2</code> facing an identical queue state!). Thus <code>T2</code> sees
+                  identical shared memory (empty queue, <code>c == 2</code>, or <code>flag == 1</code>) regardless of
+                  whether <code>T0</code> or <code>T1</code> went first—forcing a contradiction!
                 </li>
               </ul>
               <Callout kind="invariant" title="Adding peek() Jumped Queue From CN = 2 to CN = ∞">
@@ -1150,48 +1157,48 @@ Value decide(int tid, Value my_val) {
                     <code>{`# Cache-line bouncing (HITM) on contended CAS/locks:
 perf c2c record -F 60000 -- ./svc && perf c2c report
 
-# Blocking mutex/futex stall attribution:
-perf lock contention -ab -F 1000 -- sleep 10
+# Kernel lock wait attribution (spinlock, rwsem, futex_hb):
+perf lock contention -ab -F contended,wait_total,wait_max -- sleep 10
+# Userspace pthread_mutex_t: trace uprobes / sys_enter_futex via bpftrace
 
 # Dynamic race check & exhaustive schedule model check:
 clang++ -O2 -g -fsanitize=thread app.cpp
-cargo test --features loom
+RUSTFLAGS="--cfg loom" cargo test --release
 
-# Runtime scheduler & GPU warp stall inspectors:
-GODEBUG=schedtrace=1000 ./go_svc   # Go M:N runtime
-tokio-console                      # Rust async tasks
-jcmd <pid> JFR.start settings=profile # VirtualThreadPinned
-ncu --metrics smsp__sass_inst_executed_op_shared # GPU`}</code>
+# Runtime scheduler & GPU warp bank-conflict inspectors:
+GODEBUG=schedtrace=1000 ./go_svc          # Go M:N runtime
+tokio-console                             # Rust async tasks
+jcmd <pid> JFR.start settings=profile     # Java Flight Recorder
+ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app`}</code>
                   </pre>
                   <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                     Every formal bug leaves a physical trace: <code>perf c2c</code> exposes <code>CAS</code>/<code>FAA</code>{' '}
-                    cache bouncing (HITM), while <code>-fsanitize=thread</code> (TSan) and <code>loom</code> catch
-                    missing atomics and rare interleavings before deploy.
+                    cache bouncing (Hit-In-Modified, HITM), while <code>-fsanitize=thread</code> (TSan) and{' '}
+                    <code>loom</code> catch missing atomics and rare interleavings before deploy.
                   </p>
                 </div>
               </Fragment>
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                    2. Production Tuning Cliffs (Previewing Ch 3–7)
+                    2. Where Model Assumptions Break in Production
                   </div>
                   <div className="kv-list" style={{ fontSize: '0.8rem', gap: '0.45rem' }}>
                     <div>
-                      <strong><code>GOMAXPROCS</code> cgroup throttling:</strong> If Go spawns threads matching host
-                      cores (64) inside a 2-vCPU Kubernetes pod, Linux CFS (Completely Fair Scheduler) throttles threads{' '}
-                      <em>while holding locks</em>, freezing waiters for 100 ms periods!
+                      <strong>Preemption in CS (CFS quotas):</strong> Blocking proofs assume lock-holders keep running;
+                      container CPU throttling can freeze a holder for 100 ms (Ch 3 &amp; Ch 5).
                     </div>
                     <div>
-                      <strong><code>tokio::select!</code> cancellation safety:</strong> Dropping a future mid-
-                      <code>.await</code> breaks linearizable state machines unless operations are cancellation-safe.
+                      <strong>Aborted state machines:</strong> Dropping an async task mid-step breaks multi-step
+                      linearizability unless operations are cancellation-safe (Ch 6).
                     </div>
                     <div>
-                      <strong>Stalled-reader EBR OOM:</strong> In Epoch-Based Reclamation (Ch 4), one stalled thread
-                      prevents freeing retired nodes, triggering Out-Of-Memory crashes.
+                      <strong>Stalled reclamation:</strong> One paused thread in deferred-free schemes stalls memory
+                      reclaim until OOM (Ch 4).
                     </div>
                     <div>
-                      <strong>GPU shared-memory bank conflicts:</strong> Stride-32 lane accesses serialize parallel warp
-                      threads; padding <code>idx + (idx &gt;&gt; 5)</code> restores 32× bandwidth (Ch 7).
+                      <strong>Hardware serialization:</strong> Shared-memory bank conflicts serialize parallel GPU
+                      lanes into sequential throughput (Ch 7).
                     </div>
                   </div>
                 </div>
@@ -1208,8 +1215,16 @@ ncu --metrics smsp__sass_inst_executed_op_shared # GPU`}</code>
                 <li>
                   <strong>Preemption inside Critical Sections (<code>GOMAXPROCS</code> / CFS quota):</strong> Classical
                   blocking-lock proofs assume threads holding locks keep running. Inside containers with strict CPU
-                  quotas, the kernel can freeze a lock-holding thread for tens of milliseconds once the pod exhausts its
+                  quotas (e.g., Go spawning 64 OS threads inside a 2-vCPU Kubernetes pod), the Linux Completely Fair
+                  Scheduler (CFS) can freeze a lock-holding thread for tens of milliseconds once the pod exhausts its
                   100 ms CFS budget—turning Deadlock-Freedom into massive tail-latency spikes.
+                </li>
+                <li>
+                  <strong>Cancellation &amp; Reclamation Cliffs:</strong> In Rust async runtimes,{' '}
+                  <code>tokio::select!</code> can drop a future mid-<code>.await</code> (Ch 6), and in Epoch-Based
+                  Reclamation (EBR, Ch 4), a single stalled reader pins retired nodes in memory until OOM. On GPUs
+                  (Ch 7), stride-32 shared-memory accesses trigger bank conflicts fixed by index padding{' '}
+                  <code>idx + (idx &gt;&gt; 5)</code>.
                 </li>
                 <li>
                   <strong><code>loom</code> vs. <code>-fsanitize=thread</code> (TSan):</strong> TSan detects data races
@@ -1223,10 +1238,13 @@ ncu --metrics smsp__sass_inst_executed_op_shared # GPU`}</code>
                   "impossible" rare interleavings cause catastrophic failures when invariants aren’t formally enforced.
                 </li>
               </ul>
-              <Callout kind="production" title="First Triage Command When Concurrency Latency Spikes">
-                Before guessing, run <code>perf lock contention -ab</code> to separate <em>blocking wait time</em> from{' '}
-                <em>CPU execution</em>, and run <code>perf c2c</code> if CPU usage is 100% yet throughput drops (the
-                signature of <code>CAS</code> or false-sharing cache-line bouncing).
+              <Callout kind="production" title="Kernel vs. Userspace Lock Attribution">
+                <code>perf lock contention -ab</code> attaches to kernel tracepoints (<code>spinlock</code>,{' '}
+                <code>rwsem</code>, <code>mutex</code>, <code>futex_hb</code>) to separate blocking wait time from CPU
+                execution. To attribute userspace <code>pthread_mutex_t</code> waits, pair it with{' '}
+                <code>bpftrace</code> uprobes on <code>pthread_mutex_lock</code> or <code>sys_enter_futex</code>{' '}
+                latency histograms; run <code>perf c2c</code> (and <code>jcmd JFR</code>—Java Flight Recorder—for JVM
+                pinning) when CPU usage is 100% yet throughput drops.
               </Callout>
             </>
           ),

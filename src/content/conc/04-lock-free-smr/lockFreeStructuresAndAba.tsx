@@ -812,7 +812,9 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
                 Tim Harris introduced pointer-marking at DISC 2001; Maged Michael (SPAA 2002) refined the traversal loop
                 to integrate cleanly with Hazard Pointers so marked nodes are never traversed unboundedly after unlink.
                 Modern concurrent skip-lists (e.g., Doug Lea’s <code>ConcurrentSkipListMap</code>) adapt the same
-                logical-marker invariant (using marker nodes in GC languages where bit-stealing isn’t permitted).
+                logical-marker invariant (using marker nodes in GC languages where bit-stealing isn’t permitted), and
+                <strong>Split-Ordered Lists</strong> (Shalev &amp; Shavit, JACM 2006) layer a resizable lock-free hash
+                table directly onto a single Harris-style sorted list using bit-reversed keys.
               </Callout>
             </>
           ),

@@ -95,7 +95,7 @@ Ch 1: Foundations of Concurrency, Parallelism & Formal Correctness (01-foundatio
   - **Cache-Aware Parallel Merge** & **SIMD / CPU Rayon** (`par_iter` adaptive work-stealing splitting threshold so recursion overhead < work).
 - **Topic 7.2 — GPU SIMT Synchronization, Warp Primitives & Persistent Kernels (`Internals` → `SOTA`):**
   - SIMT lockstep execution (**Independent Thread Scheduling** post-Volta — why warp deadlock happens if branches diverge across `__syncwarp()`!), 32-bank shared-memory bank conflicts (`stride = 32` stalling, XOR/padding fix `idx + (idx >> 5)`), (**Interactive Lab: `BlellochScanWarpLab`**).
-  - **Warp Shuffle Reductions** (`__shfl_down_sync` keeping reductions in registers), **Block-to-Grid CUB / Thrust** decoupled look-back single-pass scan (Merrill & Grimshaw 2016), **Cooperative Groups**, Persistent Worker-Queue kernels, and profiling bank conflicts / warp stalls via `ncu`.
+  - **Warp Shuffle Reductions** (`__shfl_down_sync` keeping reductions in registers), **Block-to-Grid CUB / Thrust** decoupled look-back single-pass scan (Merrill & Garland 2016), **Cooperative Groups**, Persistent Worker-Queue kernels, and profiling bank conflicts / warp stalls via `ncu`.
 
 ## Chapter 8: Concurrency Verification, Sanitizers & Testing at Scale
 - **Directory:** `src/content/conc/08-verification-sanitizers-dst`

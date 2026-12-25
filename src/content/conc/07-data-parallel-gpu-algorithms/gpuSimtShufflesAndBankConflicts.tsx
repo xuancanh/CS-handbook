@@ -792,8 +792,11 @@ ncu --metrics smsp__sass_average_branch_targets_threads_uniform.pct,\\
 dram__bytes.sum,sm__throughput.avg.pct_of_peak_sustained_elapsed \\
     ./build/bench_scan
 
-# 3. Export SASS source-correlated stall breakdown to UI report
-ncu --set full -o scan_profile ./build/bench_scan`}
+# 3. Export SASS source-correlated stall breakdown (BOUNDED kernels only!)
+# WARNING: ncu replays kernels multiple times — NEVER run --set full on an
+# unbounded persistent kernel (hangs!). Triage with nsys first or pass --launch-count 1.
+nsys profile -o trace_timeline ./build/bench_scan
+ncu --set full --launch-count 1 -o scan_profile ./build/bench_scan`}
               steps={[
                 {
                   title: 'Shared-Memory Bank Conflict Counters (ld / st)',
@@ -817,11 +820,11 @@ ncu --set full -o scan_profile ./build/bench_scan`}
                     'Branch uniformity < 100% flags divergent paths; comparing `dram__bytes.sum / elapsed` against peak HBM GB/s tells whether Decoupled Look-Back (~2N) hit memory-copy speed.',
                 },
                 {
-                  title: 'SASS Line-Level Attribution',
-                  lines: [14],
-                  tag: 'SASS',
+                  title: 'Timeline Triage (nsys) + Bounded SASS Capture (ncu)',
+                  lines: [13, 14, 15, 16, 17],
+                  tag: 'SASS / Persistent Trap',
                   explanation:
-                    '`--set full` correlates hardware PC-sampling stalls (`Stall Long Scoreboard`, `Stall Barrier`, `Stall Mio Throttle`) straight to CUDA C++ source lines and PTX/SASS instructions.',
+                    'Because `ncu` pauses and replays kernels across multiple PMU passes, running `ncu --set full` on a persistent worker-queue kernel hangs or times out! Always triage timelines with `nsys profile` first and bound `ncu` via `--launch-count 1` on a finite work batch.',
                 },
               ]}
             />
@@ -835,11 +838,14 @@ ncu --set full -o scan_profile ./build/bench_scan`}
                 64-bit elements differing by 16 indices can still collide across 32 4-byte banks unless padded carefully
                 or split into two 32-bit halves!
               </p>
-              <Callout kind="production" title="Apply Tomorrow: CPU vs. GPU Scan Decision Matrix">
-                Use <strong>CPU AVX2 + Rayon coarsened 2-pass scan</strong> when data already resides in host RAM and{' '}
-                <code>N &lt; ~10⁶</code> (PCIe H2D/D2H copy latency dwarfs GPU compute speedup!). Use{' '}
-                <strong>GPU Decoupled Look-Back (CUB)</strong> when data stays device-resident on HBM or{' '}
-                <code>N ≥ 10⁷</code> inside persistent GPU pipelines (ML, analytics, simulation).
+              <Callout kind="production" title="Apply Tomorrow: CPU vs. GPU Scan Sizing (PCIe Gen5 vs. HBM3)">
+                <strong>Back-of-the-Envelope Crossover Math:</strong> Scanning <code>N = 10⁶ uint32</code> (4 MB) over
+                PCIe Gen5 ×16 (~64 GB/s peak, ~50 GB/s effective) pays{' '}
+                <code>8 MB (H2D + D2H) / 50 GB/s ≈ 160 µs</code> plus ~10 µs kernel launch—slower than scanning 4 MB
+                in-place on CPU AVX2 + Rayon (~50–100 µs)! By contrast, when <code>N = 256M uint32</code> (1 GiB) stays
+                device-resident on H100 HBM3 (3.35 TB/s), single-pass Decoupled Look-Back transfers{' '}
+                <code>2 GiB / 3.35 TB/s ≈ 0.60 ms</code>. Keep small/host-resident arrays (<code>N &lt; ~10⁶</code>) on
+                CPU; run CUB Decoupled Look-Back on device-resident HBM arrays or <code>N ≥ 10⁷</code> pipelines.
               </Callout>
             </>
           ),

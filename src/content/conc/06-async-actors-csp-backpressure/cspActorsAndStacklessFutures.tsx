@@ -245,9 +245,9 @@ impl Future for FetchAndStoreFuture<'_> {
         loop {
             match unsafe { self.as_mut().get_unchecked_mut() } {
                 Self::Start { sock, db } => {
-                    let mut buf = [0u8; 64];
+                    let mut buf = [0u8; 64]; // rustc constructs in-place via NRVO/Pin
                     let fut = sock.read(&mut buf); // registers cx.waker() on Pending
-                    *self = Self::WaitRead { db, buf, fut };
+                    *self = Self::WaitRead { db, buf, fut }; // real code initializes WaitRead directly!
                 }
                 Self::WaitRead { db, buf, fut } => match Pin::new_unchecked(fut).poll(cx) {
                     Poll::Pending => return Poll::Pending,
@@ -412,7 +412,7 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
                   kind: 'return',
                   cost: 'HB edge',
                   detail:
-                    'Go Memory Model guarantee: send on an unbuffered channel Happens-Before the send completes, and receiving completes before send returns (or in buffered cap=k, the i-th send HB the i-th recv, and the i-th recv HB the (i+k)-th send).',
+                    'Go Memory Model guarantee: a send on an unbuffered channel happens before the corresponding receive completes, AND a receive from an unbuffered channel happens before the corresponding send completes (in buffered cap=k, the i-th send HB the i-th recv, and the i-th recv HB the (i+k)-th send).',
                 },
                 {
                   from: 'prod',
@@ -663,24 +663,24 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
                 },
                 {
                   title: 'Live-Across-Await Spill (WaitRead)',
-                  lines: [12, 21, 22, 23, 24],
+                  lines: [12, 22, 23, 24, 25],
                   tag: 'Variant 1',
                   explanation:
-                    'At Poll #1, buf and db are still needed after Yield Point 1, so the compiler stores { db, buf, fut } inside the WaitRead enum variant in place.',
+                    'At Poll #1, buf and db are still needed after Yield Point 1. Note: in real rustc MIR lowering, buf and fut are constructed directly in-place inside the pinned WaitRead enum slot (via in-place initialization / NRVO) so buf never moves after fut borrows &mut buf.',
                 },
                 {
                   title: 'Readiness Suspension via Waker',
-                  lines: [26, 27],
+                  lines: [26, 27, 28],
                   tag: 'Poll::Pending',
                   explanation:
-                    'sock.read() checks non-blocking fd; on EAGAIN it clones cx.waker() into the epoll reactor and returns Poll::Pending. The worker thread immediately runs other tasks.',
+                    'sock.read() checks the non-blocking fd; on EAGAIN it clones cx.waker() into the epoll reactor and returns Poll::Pending (line 28). The worker thread immediately runs other tasks.',
                 },
                 {
                   title: 'Resume & Shrink State (WaitDb → Done)',
-                  lines: [28, 31, 32, 33, 35],
+                  lines: [29, 32, 34],
                   tag: 'Poll::Ready',
                   explanation:
-                    'Once woken, poll() jumps directly to WaitRead, drops buf (no longer live after db.write returns!), transitions to WaitDb { n, fut }, and finally Done.',
+                    'Once woken, poll() jumps directly to WaitRead, drops buf after db.write returns, transitions to WaitDb { n, fut } (line 29), polls WaitDb (line 32), and finishes at Done (line 34).',
                 },
               ]}
             />
@@ -773,7 +773,7 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
             <>
               <p>
                 <strong>Why C++20 Doesn’t Have <code>Pin</code> (and What It Pays Instead):</strong> In C++20,
-                coroutines normally heap-allocate their frame (<code>operator new</code>, unless HALO elides it) and
+                coroutines normally heap-allocate their frame (<code>operator new</code>, unless HALO — Heap Allocation eLision Optimization — elides it) and
                 expose an immovable <code>std::coroutine_handle&lt;&gt;</code>—so the frame never moves by value. Rust
                 refused mandatory hidden heap allocations for every <code>async fn</code>; instead, it puts the state
                 machine inline on the stack or inside a parent <code>Box</code>/<code>enum</code>, and enforces the{' '}

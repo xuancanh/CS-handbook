@@ -6,7 +6,7 @@ import { CppMemoryOrderLitmusLab } from './labs/CppMemoryOrderLitmusLab';
 function ScGapStackSvg() {
   return (
     <svg
-      viewBox="0 0 840 220"
+      viewBox="0 0 840 236"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Comparison between Lamport Sequential Consistency single-switch memory model and modern multicore compiler plus store-buffer execution stack"
@@ -21,52 +21,52 @@ function ScGapStackSvg() {
       </defs>
 
       {/* Left: Idealized SC Model */}
-      <rect x="16" y="14" width="330" height="192" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <rect x="16" y="14" width="330" height="208" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
       <text x="181" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ok)">
         Idealized Model: Sequential Consistency (1979)
       </text>
-      <rect x="38" y="52" width="110" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="93" y="74" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="38" y="56" width="110" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="93" y="78" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Thread 0
       </text>
-      <rect x="214" y="52" width="110" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="269" y="74" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="214" y="56" width="110" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="269" y="78" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Thread 1
       </text>
 
-      <line x1="93" y1="88" x2="164" y2="122" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#sc-arr)" />
-      <line x1="269" y1="88" x2="198" y2="122" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#sc-arr)" />
-      <circle cx="181" cy="128" r="14" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="2" />
-      <text x="181" y="132" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="93" y1="92" x2="164" y2="128" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#sc-arr)" />
+      <line x1="269" y1="92" x2="198" y2="128" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#sc-arr)" />
+      <circle cx="181" cy="134" r="14" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="2" />
+      <text x="181" y="138" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         SW
       </text>
-      <rect x="76" y="154" width="210" height="38" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="181" y="177" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="76" y="162" width="210" height="38" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="181" y="185" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Single Shared Memory
       </text>
 
       {/* Right: Real Hardware + Compiler Stack */}
-      <rect x="374" y="14" width="450" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="599" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--warn)">
+      <rect x="374" y="14" width="450" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="599" y="34" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--warn)">
         Real Execution Stack: Two Reordering Layers
       </text>
 
       {[
-        { y: 48, title: '1. Source Code (C++ / Rust / Java)', sub: 'Program order you write', fill: 'var(--bg-subtle)', bd: 'var(--border-strong)' },
-        { y: 86, title: '2. Optimizing Compiler (-O2 / -O3)', sub: 'Register promotion · hoisting · dead-store elim', fill: 'var(--warn-soft)', bd: 'var(--warn)' },
-        { y: 124, title: '3. CPU Core (OOO + Store Buffer + Inv Queue)', sub: 'Speculative loads bypass buffered writes', fill: 'var(--danger-soft)', bd: 'var(--danger)' },
-        { y: 162, title: '4. Coherent L1/L2 Cache (MESI) & DRAM', sub: 'Ordered per address, NOT globally across addresses', fill: 'var(--accent-soft)', bd: 'var(--accent)' },
+        { y: 45, title: '1. Source Code (C++ / Rust / Java)', sub: 'Program order you write', fill: 'var(--bg-subtle)', bd: 'var(--border-strong)' },
+        { y: 88, title: '2. Optimizing Compiler (-O2 / -O3)', sub: 'Register promotion · hoisting · dead-store elimination', fill: 'var(--warn-soft)', bd: 'var(--warn)' },
+        { y: 131, title: '3. CPU Core (OOO + Store Buffer + Inv Queue)', sub: 'Speculative loads bypass buffered writes', fill: 'var(--danger-soft)', bd: 'var(--danger)' },
+        { y: 174, title: '4. Coherent L1/L2 Cache (MESI) & DRAM', sub: 'Modified/Exclusive/Shared/Invalid per address—NOT global', fill: 'var(--accent-soft)', bd: 'var(--accent)' },
       ].map((layer, idx) => (
         <g key={layer.title} transform={`translate(394, ${layer.y})`}>
-          <rect x="0" y="0" width="410" height="30" rx="6" fill={layer.fill} stroke={layer.bd} strokeWidth="1.3" />
-          <text x="12" y="19" fontSize="10.5" fontWeight="700" fill="var(--text)">
+          <rect x="0" y="0" width="410" height="35" rx="6" fill={layer.fill} stroke={layer.bd} strokeWidth="1.3" />
+          <text x="12" y="14.5" fontSize="10.4" fontWeight="700" fill="var(--text)">
             {layer.title}
           </text>
-          <text x="398" y="19" textAnchor="end" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+          <text x="12" y="28.5" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
             {layer.sub}
           </text>
           {idx < 3 && (
-            <line x1="205" y1="30" x2="205" y2="38" stroke="var(--warn)" strokeWidth="1.6" markerEnd="url(#sc-warn)" />
+            <line x1="205" y1="35" x2="205" y2="43" stroke="var(--warn)" strokeWidth="1.6" markerEnd="url(#sc-warn)" />
           )}
         </g>
       ))}
@@ -404,7 +404,8 @@ export const storeBuffersAndCompilerReorderingTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       CPU cores queue stores in private <strong>store buffers</strong> and execute younger loads ahead of
-                      older writes, breaking global SC order even with coherent caches.
+                      older writes, breaking global SC order even with <strong>MESI</strong> (Modified / Exclusive /
+                      Shared / Invalid) coherent caches.
                     </p>
                   </div>
                 </Fragment>
@@ -942,42 +943,43 @@ export const storeBuffersAndCompilerReorderingTopic: Topic = {
           subtitle: 'Predict → Observe → Explain',
           tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
-            'Message Passing fails on ARM64 with relaxed atomics because W→W and R→R are unordered; release/acquire restores safe publication.',
+            'Message Passing fails on ARM64 without barriers because W→W and R→R are unordered; x86-TSO preserves both in hardware while compiler barriers prevent compiler hoisting.',
           visual: (
             <CheckQuestion
-              scenario="On a dual-core ARM64 server, Thread 0 executes `payload = 99; ready.store(1, memory_order_relaxed);` and Thread 1 executes `if (ready.load(memory_order_relaxed) == 1) assert(payload == 99);` (payload starts at 0)."
-              prompt="Why does this assertion pass reliably in x86-64 tests yet fail intermittently on ARM64—and what is the minimal fix?"
+              scenario="On a dual-core ARM64 server, Thread 0 executes `payload = 99; ready = 1;` and Thread 1 executes `if (ready == 1) assert(payload == 99);` (both start at 0, compiled with a compiler barrier only—no CPU hardware fence)."
+              prompt="Why does this Message Passing pattern behave differently in x86-64 hardware vs. ARM64—and what hardware reordering breaks ARM64?"
               options={[
                 {
                   id: 'a',
-                  label: 'x86-TSO preserves W→W and R→R order; ARM64 needs release/acquire to forbid stale reads.',
-                  detail: 'Pairing release on ready.store with acquire on ready.load creates a happens-before edge.',
+                  label: 'x86-TSO preserves W→W and R→R order; ARM64 reorders both without a CPU barrier.',
+                  detail: 'ARM64 needs store-release / load-acquire hardware barriers (plus compiler ordering) to stop W→W and R→R reordering.',
                 },
                 {
                   id: 'b',
-                  label: 'x86-TSO flushes store buffers after every store; ARM64 needs seq_cst on payload alone.',
-                  detail: 'Using seq_cst only on payload cannot synchronize the ordering of the ready flag.',
+                  label: 'x86-TSO flushes store buffers on every write; ARM64 only needs volatile on payload.',
+                  detail: 'x86-TSO buffers stores in FIFO order; volatile prevents compiler caching without emitting ARM64 CPU fences.',
                 },
                 {
                   id: 'c',
-                  label: 'x86-64 disables L1 caching for globals; ARM64 needs volatile on both payload and ready.',
-                  detail: 'Volatile disables compiler caching only and emits zero ARM64 hardware barrier instructions.',
+                  label: 'x86-64 disables L1 data caching for globals; ARM64 needs volatile on both fields.',
+                  detail: 'x86-64 uses coherent L1 caches too; volatile emits zero hardware ordering barriers on ARM64 pipelines.',
                 },
                 {
                   id: 'd',
-                  label: 'x86-TSO enforces multi-copy atomicity via locks; ARM64 needs relaxed fences on ready.',
-                  detail: 'Relaxed operations carry no barrier semantics; they cannot prevent W→W or R→R reordering.',
+                  label: 'x86-TSO enforces global W→R order; ARM64 only reorders loads after older writes.',
+                  detail: 'x86-TSO allows W→R store-buffer bypass; ARM64 reorders W→W, R→R, R→W, and W→R unless fenced.',
                 },
               ]}
               correctId="a"
-              explanation="On x86-TSO, FIFO store buffers preserve W→W order and loads preserve R→R order, masking the missing barrier in Message Passing (though non-atomic payload + relaxed flag is still C++20 UB!). On ARM64, relaxed emits plain STR/LDR, letting flag=1 become visible before payload=99 or letting Thread 1 read a stale L1 value. Upgrading ready to memory_order_release / memory_order_acquire establishes happens-before."
+              explanation="On x86-TSO, FIFO store buffers preserve W→W order and loads preserve R→R order, so hardware alone never reorders Message Passing (though C++ still treats plain concurrent writes as a compiler data race—Section 2.2.1!). On ARM64, out-of-order execution and invalidation queues allow both W→W reordering (ready=1 visible before payload=99) and R→R reordering (reading stale payload=0 after ready=1), requiring hardware store-release / load-acquire barriers."
             />
           ),
           notes: (
             <p>
-              Note also that non-atomic <code>payload</code> written concurrently with a <code>relaxed</code> flag is
-              formally a C++20 Data Race even on x86-64—only <code>release</code>/<code>acquire</code> (or{' '}
-              <code>seq_cst</code>) creates the <em>Synchronizes-With</em> edge required by SC-DRF.
+              Notice the exact distinction between Section 2.1 and Section 2.2: hardware barriers stop CPU store-buffer
+              and invalidation-queue reordering, while a compiler barrier prevents <code>-O2</code> hoisting. Section
+              2.2.1 formalizes how C++20/Rust unify both layers into <code>acquire</code>/<code>release</code> and{' '}
+              <code>Happens-Before</code>.
             </p>
           ),
         },

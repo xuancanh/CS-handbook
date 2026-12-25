@@ -112,7 +112,7 @@ function TokioWorkerSvg() {
       viewBox="0 0 840 212"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
-      aria-label="Rust Tokio multi_thread worker showing 1-slot lifo_slot capped at 32 polls, 256-slot local queue, global injection queue, and separate spawn_blocking pool"
+      aria-label="Rust Tokio multi_thread worker showing 1-slot lifo_slot capped at 3 polls, 256-slot local queue, global injection queue, and separate spawn_blocking pool"
     >
       {/* Left: Async Worker Core */}
       <rect x="14" y="12" width="496" height="188" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.7" />
@@ -125,7 +125,7 @@ function TokioWorkerSvg() {
         lifo_slot (1 Task · 0 Atomics)
       </text>
       <text x="139" y="81" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Capped at 32 consecutive LIFO polls!
+        Capped at 3 consecutive LIFO polls!
       </text>
 
       <rect x="266" y="46" width="228" height="46" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
@@ -158,7 +158,7 @@ function TokioWorkerSvg() {
         External tokio::spawn() &amp; overflow
       </text>
       <text x="542" y="72" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Tasks = heap Pin&lt;Box&lt;dyn Future&gt;&gt; (~128 B)
+        Tasks = intrusive RawTask alloc (~128 B)
       </text>
 
       <rect x="528" y="112" width="298" height="88" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
@@ -459,17 +459,17 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
           tag: 'Internals · Rust Tokio',
           fragments: 3,
           takeaway:
-            'Tokio pairs a 1-slot lifo_slot (capped at 32 polls) and a 128-unit cooperative budget with a 256-slot stealable ring—but cannot preempt blocking code inside Future::poll.',
+            'Tokio pairs a 1-slot lifo_slot (capped at 3 polls) and a 128-unit cooperative budget with a 256-slot stealable ring—but cannot preempt blocking code inside Future::poll.',
           visual: (
             <div className="lab-card">
               <TokioWorkerSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>lifo_slot + 32-Poll Cap</div>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>lifo_slot + 3-Poll Cap</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Like Go’s <code>runnext</code>, waking a local task places it in <code>lifo_slot</code> (zero
-                      atomics!). Capped at <strong>32 consecutive LIFO polls</strong> to block ping-pong starvation.
+                      atomics!). Capped at <strong>3 consecutive LIFO polls</strong> (<code>MAX_LIFO_POLLS_PER_TICK</code>) to block ping-pong starvation.
                     </p>
                   </div>
                 </Fragment>
@@ -503,8 +503,11 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Zero-Allocation State Machine:</strong> Each task compiles into a fixed-size Rust{' '}
-                  <code>enum</code> (Ch 6), eliminating stack-copy growth completely.
+                  <strong>Zero-Allocation State Machine &amp; Intrusive <code>RawTask</code>:</strong> Each task’s{' '}
+                  <code>Future</code> compiles into a fixed-size Rust <code>enum</code> (Ch 6), eliminating stack-copy
+                  growth completely. Rather than boxing a separate trait object (<code>Pin&lt;Box&lt;dyn Future&gt;&gt;</code>),{' '}
+                  <code>tokio::spawn</code> fuses the Arc-like atomic refcount/state header, waker vtable, and{' '}
+                  <code>Future</code> state machine into a single intrusive <code>RawTask</code> (<code>NonNull&lt;Header&gt;</code>) heap allocation.
                 </li>
                 <li>
                   <strong>Tokio Cooperative Scheduling (<code>tokio::task::coop</code>):</strong> Because Rust cannot
@@ -860,8 +863,8 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
                 </table>
               </div>
 
-              <Fragment index={1}>
-                <div className="lab-grid-2">
+              <div className="lab-grid-2">
+                <Fragment index={1}>
                   <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Universal Principles (Enduring)</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
@@ -870,18 +873,18 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
                       cores.
                     </p>
                   </div>
-                  <Fragment index={2}>
-                    <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
-                      <div className="panel-box-title" style={{ color: 'var(--purple)' }}>When Work Stealing Itself Hurts</div>
-                      <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                        Cross-core stealing breaks L1/NUMA locality and requires atomics. Ultra-low-latency storage/HFT
-                        engines (Seastar, ScyllaDB, Redpanda) eliminate stealing via <strong>Thread-per-Core</strong>{' '}
-                        (Ch 6!).
-                      </p>
-                    </div>
-                  </Fragment>
-                </div>
-              </Fragment>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.85rem' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>When Work Stealing Itself Hurts</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Cross-core stealing breaks L1/NUMA locality and requires atomics. Ultra-low-latency storage/HFT
+                      engines (Seastar, ScyllaDB, Redpanda) eliminate stealing via <strong>Thread-per-Core</strong>{' '}
+                      (Ch 6!).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
             </div>
           ),
           notes: (
@@ -915,11 +918,11 @@ go tool trace trace.out   # Inspect Scheduler Latency & Goroutine Execution
 # 2. Linux cgroup v2 CFS throttling proof (Kubernetes pod limits.cpu)
 cat /sys/fs/cgroup/cpu.stat   # Look for climbing nr_throttled & throttled_usec!
 
-# 3. Rust Tokio: live async task poll durations, idle/busy & lost wakers
+# 3. Rust Tokio: requires tokio feature "tracing" + console_subscriber::init()
 RUSTFLAGS="--cfg tokio_unstable" cargo build --release
 tokio-console                 # Flags tasks with poll > 1ms blocking worker threads!
 
-# 4. Java Virtual Threads: capture pinning & carrier starvation via JFR
+# 4. Java Virtual Threads: capture pinning & carrier starvation via JFR (default 20 ms threshold)
 jcmd <pid> JFR.start name=loom settings=profile duration=30s filename=loom.jfr
 jfr print --events jdk.VirtualThreadPinned,jdk.VirtualThreadSubmitFailed loom.jfr`}
               steps={[
@@ -942,14 +945,14 @@ jfr print --events jdk.VirtualThreadPinned,jdk.VirtualThreadSubmitFailed loom.jf
                   lines: [8, 9, 10],
                   tag: 'Rust Tokio',
                   explanation:
-                    'tokio-console attaches over gRPC to instrument every spawned Future. High "busy" time in a single poll() (> 1 ms) proves a task is running blocking I/O or unyielded CPU without spawn_blocking.',
+                    'Requires enabling Tokio’s `"tracing"` feature and calling `console_subscriber::init()` at startup (listening on port 6669). `tokio-console` attaches over gRPC to instrument every spawned Future; high "busy" time (> 1 ms) proves a poll() is blocking without spawn_blocking.',
                 },
                 {
                   title: 'Java Flight Recorder (JFR) carrier-pinning events',
                   lines: [12, 13, 14],
                   tag: 'JVM Loom',
                   explanation:
-                    'jdk.VirtualThreadPinned records the exact stack trace and duration whenever a virtual thread blocks while pinned (synchronized on JDK 21–23, or JNI on JDK 24+). Zero-overhead enough for production!',
+                    'jdk.VirtualThreadPinned records the stack trace whenever a virtual thread blocks while pinned. Note: profile.jfc defaults to a 20 ms duration threshold (and JFR sampling defaults to 20 ms)—lower the event threshold in a custom .jfc file to catch 1–19 ms pinning bursts!',
                 },
               ]}
             />
@@ -1009,7 +1012,7 @@ jfr print --events jdk.VirtualThreadPinned,jdk.VirtualThreadSubmitFailed loom.jf
                 },
                 {
                   id: 'd',
-                  label: 'Chase–Lev bottom overflowed 256 slots; raise Tokio lifo_slot cap above 32',
+                  label: 'Chase–Lev bottom overflowed 256 slots; raise Tokio lifo_slot cap above 3',
                   detail: 'Tokio lifo_slot and 256-slot runq belong to Rust async, not Java Loom.',
                 },
               ]}

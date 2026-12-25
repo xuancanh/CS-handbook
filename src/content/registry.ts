@@ -14,6 +14,7 @@ import { databasesStorageEnginesSubject } from './db';
 import { computerNetworksSubject } from './net';
 import { mlSystemsForAiSubject } from './ml';
 import { concurrencySubject } from './conc';
+import { cryptographySubject } from './crypto';
 
 export const SUBJECT_AREAS: SubjectAreaMeta[] = [
   {
@@ -428,15 +429,8 @@ export const SUBJECTS: Subject[] = [
     'iOS/Android app lifecycles, unidirectional UI state, 120 Hz vsync frame budgets, SQLite offline conflict sync, battery wakeups, and keychain enclaves.'
   ),
 
-  // 08 · Security and Privacy (3)
-  planned(
-    'cryptography',
-    'Cryptography',
-    'Cryptography',
-    'security-and-privacy',
-    8,
-    'IND-CCA AEAD (AES-GCM/ChaCha20), Ed25519, TLS 1.3 & Signal Double Ratchet, NIST PQC (ML-KEM/ML-DSA), zk-SNARKs/STARKs, MPC/FHE, and HSM KMS.'
-  ),
+  // 08 · Security and Privacy (3 — 1 active)
+  { ...cryptographySubject, area: 'security-and-privacy' },
   planned(
     'computer-security',
     'Computer Security',

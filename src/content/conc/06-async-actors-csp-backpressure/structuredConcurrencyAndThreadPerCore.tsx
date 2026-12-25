@@ -282,7 +282,7 @@ function IoUringRingsSvg() {
   );
 }
 
-const DIAGNOSTICS_CLI_CODE = `# 1. Rust Tokio: detect blocking-on-executor & spin-polling via tokio-console
+const DIAGNOSTICS_CLI_CODE = `# 1. Rust Tokio: requires tokio "tracing" feature + console_subscriber::init()
 RUSTFLAGS="--cfg tokio_unstable" cargo build --release
 tokio-console http://127.0.0.1:6669
 # Watch columns:
@@ -552,7 +552,7 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
                   lines: [1, 2, 3, 4, 5, 6],
                   tag: 'Rust / Tokio',
                   explanation:
-                    'tokio-console connects to an instrumented process via gRPC. Any task showing high BUSY time (>10 ms in a single poll) is blocking the executor thread; high WAKES with tiny work indicates spin-polling.',
+                    'Requires enabling Tokio’s "tracing" feature and calling console_subscriber::init() in main() so the binary serves gRPC telemetry on port 6669. tokio-console then exposes any task with high BUSY time (>10 ms in one poll) or spin-polling (WAKES >> POLL).',
                 },
                 {
                   title: 'Go GODEBUG=schedtrace (Leaked Goroutines)',
@@ -707,11 +707,15 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
                 runtimes <strong>Glommio</strong> (Datadog) and <strong>Monoio</strong> (ByteDance) bring thread-per-core{' '}
                 <code>!Send</code> futures and <code>io_uring</code> to Rust.
               </p>
-              <Callout kind="invariant" title="Futures Do Not Need Send in Thread-per-Core!">
+              <Callout kind="invariant" title="Futures Do Not Need Send in Thread-per-Core! (Plus HFT Kernel Isolation)">
                 In Tokio’s <code>multi_thread</code> work-stealing runtime, every spawned task must implement{' '}
                 <code>Send</code> (and shared state needs <code>Arc&lt;Mutex&lt;T&gt;&gt;</code>) because any worker can
                 steal the task. In a Thread-per-Core engine, tasks never migrate between cores—so shared shard state uses
-                fast, non-atomic <code>Rc&lt;RefCell&lt;T&gt;&gt;</code>!
+                fast, non-atomic <code>Rc&lt;RefCell&lt;T&gt;&gt;</code>! For HFT and sub-10 µs data planes, pinning with{' '}
+                <code>sched_setaffinity</code> alone is insufficient: pair it with Linux boot/sysfs core isolation (
+                <code>isolcpus</code>, <code>nohz_full</code>, <code>rcu_nocbs</code>, and NIC/NVMe{' '}
+                <code>/proc/irq/*/smp_affinity</code> steering) so kernel ticks, RCU callbacks, and softirqs never preempt
+                pinned shards.
               </Callout>
             </>
           ),

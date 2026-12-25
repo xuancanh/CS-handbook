@@ -308,13 +308,13 @@ void mcs_unlock(_Atomic(mcs_node_t *) *tail, mcs_node_t *me) {
 
 const PROFILING_CLI_CODE = `# 1. Pinpoint false sharing & lock-line bouncing (Remote/Local HITM)
 perf c2c record -F 60000 -a -- ./server_bench
-perf c2c report --stdio -d rmthitms
+perf c2c report --stdio -d rmt
 
-# 2. Measure kernel & userspace futex/rwsem contention wait times (Linux 5.19+ eBPF)
-sudo perf lock contention -ab -F -Y -- sleep 5
+# 2. Measure kernel lock wait times (spinlock, rwsem, mutex, futex_hb)
+sudo perf lock contention -ab -F contended,wait_total,wait_max -Y mutex,spinlock -- sleep 5
 
-# 3. Trace live futex WAIT/WAKE bursts & lock convoying per process
-sudo bpftrace -e 'tracepoint:syscalls:sys_enter_futex { @[comm, args->op & 0xf] = count(); }'
+# 3. Userspace futex / pthread_mutex_t contention (FUTEX_CMD_MASK = 0x7f)
+sudo bpftrace -e 'tracepoint:syscalls:sys_enter_futex { @[comm, args->op & 0x7f] = count(); }'
 
 # 4. Detect data races & AB-BA lock-order inversions dynamically
 clang++ -O2 -g -fsanitize=thread -pthread app.cpp -o app_tsan && ./app_tsan`;
@@ -519,6 +519,7 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           title: 'Linux qspinlock & Compact NUMA-Aware (CNA) Locks',
           subtitle: 'Fitting a full MCS queue lock + pending fast-path into 32 bits—and batching handoffs per socket',
           tag: 'Linux Kernel',
+          fragments: 2,
           takeaway:
             'Linux qspinlock packs lock state, 1-waiter pending bit, and tail CPU ID into 4 bytes; CNA adds intra-socket handoff batching without growing the lock struct.',
           visual: (
@@ -582,18 +583,22 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
                 ]}
               />
               <div className="lab-grid-2">
-                <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
-                  <h4 className="panel-box-title" style={{ color: 'var(--accent)' }}>Cohort Locks vs. CNA (Dice &amp; Kogan, EuroSys 2019)</h4>
-                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                    Earlier <strong>Cohort Locks</strong> (2012) required extra per-socket locks (growing lock size). <strong>Compact NUMA-Aware (CNA)</strong> locks preserve the exact 4-byte <code>qspinlock</code> struct by splitting waiting MCS nodes into a <em>primary</em> (current socket) chain and a <em>secondary</em> (remote socket) chain!
-                  </p>
-                </div>
-                <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
-                  <h4 className="panel-box-title" style={{ color: 'var(--ok)' }}>Bounded Intra-Socket Fairness</h4>
-                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                    On unlock, CNA passes ownership to the next waiter on the <strong>same NUMA socket</strong> (keeping critical-section data hot in local L3!). After a bounded intra-socket batch threshold (e.g., 65,536 handoffs or time cap), CNA flushes the secondary chain to guarantee starvation-freedom.
-                  </p>
-                </div>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                    <h4 className="panel-box-title" style={{ color: 'var(--accent)' }}>Cohort Locks vs. CNA (Dice &amp; Kogan, EuroSys 2019)</h4>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Earlier <strong>Cohort Locks</strong> (2012) required extra per-socket locks (growing lock size). <strong>Compact NUMA-Aware (CNA)</strong> locks preserve the exact 4-byte <code>qspinlock</code> struct by splitting waiting MCS nodes into a <em>primary</em> (current socket) chain and a <em>secondary</em> (remote socket) chain!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+                    <h4 className="panel-box-title" style={{ color: 'var(--ok)' }}>Bounded Intra-Socket Fairness</h4>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      On unlock, CNA passes ownership to the next waiter on the <strong>same NUMA socket</strong> (keeping critical-section data hot in local L3!). After a bounded intra-socket batch threshold (e.g., 65,536 handoffs or time cap), CNA flushes the secondary chain to guarantee starvation-freedom.
+                    </p>
+                  </div>
+                </Fragment>
               </div>
             </div>
           ),
@@ -701,6 +706,8 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           title: 'Diagnostic Check: MCS Tail-Link Race & NUMA Handoff',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Check',
+          takeaway:
+            'MCS unlock must spin until me->next != NULL after a failed tail CAS because the successor swapped tail before writing prev->next.',
           visual: (
             <CheckQuestion
               scenario={`// Broken MCS unlock (missing wait loop):\nif (me->next == NULL) {\n  if (CAS(&tail, me, NULL)) return;\n}\nsucc = me->next; succ->locked = false; // NULL dereference!`}
@@ -903,7 +910,7 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
               <ul>
                 <li>
                   <strong>Seqlock</strong> (Linux <code>seqlock_t</code>): Zero memory duplication. Writers increment an odd/even
-                  sequence counter before and after mutating POD fields; readers read the counter before and after, retrying if odd or
+                  sequence counter before and after mutating Plain Old Data (POD) fields; readers read the counter before and after, retrying if odd or
                   changed. Great for small structs (timestamps/routing metrics), but readers are <em>not</em> wait-free and cannot
                   safely follow pointers that might be freed mid-read.
                 </li>
@@ -924,7 +931,7 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
             {
               label: 'Left-Right: A Concurrency Control Technique with Wait-Free Population Oblivious Reads',
               authors: 'Ramalhete, Correia',
-              venue: 'arXiv:1512.01101 / Concurrency Freaks',
+              venue: 'DISC 2015 Brief Announcement (LNCS 9363) / HAL hal-01207881',
               year: 2015,
             },
           ],
@@ -1006,18 +1013,18 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
 
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <h4 className="panel-box-title" style={{ color: 'var(--danger)' }}>Async Runtime Trap: Holding Mutex Across .await</h4>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      In Rust Tokio, holding a blocking <code>std::sync::MutexGuard</code> across an <code>.await</code> suspends the task while keeping the OS thread locked—deadlocking the executor if another task on that worker tries to lock it! Use <code>tokio::sync::Mutex</code> only when guards must span <code>.await</code>, or drop sync guards before yielding.
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.6rem 0.85rem' }}>
+                    <h4 className="panel-box-title" style={{ color: 'var(--accent)' }}>Rule 1: Keep Mutex Sections Pure &amp; Short</h4>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Hold blocking mutexes only around fast in-memory updates (microseconds, zero I/O, zero nested callbacks) to prevent convoying and AB–BA deadlocks.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
-                    <h4 className="panel-box-title" style={{ color: 'var(--warn)' }}>JVM Carrier Pinning (Fixed in JDK 24 JEP 491)</h4>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      On Java 21 virtual threads, blocking inside a <code>synchronized</code> monitor pinned the virtual thread to its OS carrier thread (exhausting the ForkJoinPool); use <code>ReentrantLock</code> on JDK 21 or upgrade to JDK 24 (JEP 491) which unmounts virtual threads cleanly around monitors.
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', padding: '0.6rem 0.85rem' }}>
+                    <h4 className="panel-box-title" style={{ color: 'var(--ok)' }}>Rule 2: Isolate Read Paths &amp; Shard Hot Keys</h4>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      For read-heavy tables, avoid shared RWLock reader counters—use Left–Right/RCU or cache-line-padded sharding; for unshardable hotspots, use Flat Combining.
                     </p>
                   </div>
                 </Fragment>
@@ -1030,13 +1037,34 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
                 *Note on Seqlock write progress: a single-writer seqlock (or writer protected by a spinlock) never waits on readers,
                 though multiple concurrent writers still serialize on the write lock.
               </p>
-              <Callout kind="production" title="Rule of Thumb for Async Codebases">
-                Keep synchronous mutexes strictly around fast in-memory state updates (microseconds, zero I/O, zero{' '}
-                <code>.await</code>). Synchronous <code>parking_lot::Mutex</code> is 10–50x faster than{' '}
-                <code>tokio::sync::Mutex</code> when you drop the guard before awaiting.
+              <Callout kind="research" title="Composable Alternative: Software & Hardware Transactional Memory (STM / HTM) & Opacity">
+                Unlike locks, <strong>Transactional Memory</strong> (HTM: Herlihy &amp; Moss 1993; STM: Shavit &amp; Touitou 1995) composes atomic blocks declaratively without explicit lock ordering. Correctness requires <strong>Opacity</strong> (Guerraoui &amp; Kapalka 2008): even aborted/in-flight transactions must never observe an inconsistent memory snapshot (avoiding divide-by-zero or infinite loops before abort).
+              </Callout>
+              <Callout kind="production" title="Forward Preview (Ch 5–6): Blocking Mutexes in M:N & Async Runtimes">
+                In user-space task runtimes, never hold an OS-blocking mutex across a suspension point: in Rust Tokio (Ch 6), holding <code>std::sync::MutexGuard</code> across <code>.await</code> can deadlock the worker thread (drop sync guards first, or use <code>tokio::sync::Mutex</code> only when guards span <code>.await</code>). Similarly, on JVM 21 virtual threads (Ch 5), blocking inside <code>synchronized</code> pinned the carrier thread until JDK 24 JEP 491 fixed monitor unmounting.
               </Callout>
             </>
           ),
+          references: [
+            {
+              label: 'Transactional Memory: Architectural Support for Lock-Free Data Structures',
+              authors: 'Herlihy, Moss',
+              venue: 'ISCA',
+              year: 1993,
+            },
+            {
+              label: 'Software Transactional Memory',
+              authors: 'Shavit, Touitou',
+              venue: 'PODC',
+              year: 1995,
+            },
+            {
+              label: 'On the Correctness of Transactional Memory (Opacity)',
+              authors: 'Guerraoui, Kapalka',
+              venue: 'PPoPP',
+              year: 2008,
+            },
+          ],
         },
         {
           id: 'live-contention-profiling-cli',
@@ -1057,21 +1085,21 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
                   lines: [1, 2, 3],
                   tag: 'Hardware PMU',
                   explanation:
-                    'Hardware PEBS/IBS samples Remote HITM (Hit In Modified) and Local HITM events. The report prints the exact 64-byte cache-line virtual address, offending offsets (+0x00, +0x08), and the source lines bouncing that line.',
+                    'Hardware PEBS (Processor Event-Based Sampling) / IBS (Instruction-Based Sampling) samples Remote HITM (Hit In Modified) and Local HITM events. The report (-d rmt) prints the exact 64-byte cache-line address, offending offsets (+0x00, +0x08), and source lines.',
                 },
                 {
-                  title: 'perf lock contention: Rank Worst Locks by Wait Time',
+                  title: 'perf lock contention: Kernel Lock Wait Attribution',
                   lines: [5, 6],
                   tag: 'eBPF Lock Profiler',
                   explanation:
-                    'Uses kernel eBPF tracepoints (-b) to aggregate contended count, total wait, max wait, and full call stacks (-F -Y) across futexes, rwsems, and spinlocks with low production overhead.',
+                    'Uses kernel eBPF tracepoints (-b) to aggregate contended count, total wait, max wait (-F), and call stacks across kernel locks (-Y mutex,spinlock,rwsem,futex_hb). For userspace pthread_mutex_t wait attribution, pair with bpftrace uprobes or sys_enter_futex latency histograms.',
                 },
                 {
                   title: 'bpftrace: Spot Futex Convoying Live',
                   lines: [8, 9],
                   tag: 'Syscall Trace',
                   explanation:
-                    'Counts FUTEX_WAIT (0) vs. FUTEX_WAKE (1) per binary. A sky-high WAIT/WAKE rate paired with high context switches confirms lock convoying.',
+                    'Masks FUTEX_CMD_MASK (args->op & 0x7f) to count FUTEX_WAIT (0) vs. FUTEX_WAKE (1) per binary. High WAIT/WAKE rates paired with context switches confirm userspace lock convoying.',
                 },
                 {
                   title: 'ThreadSanitizer: Catch Latent AB-BA Deadlocks',
@@ -1155,6 +1183,8 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           title: 'Diagnostic Check: Flat Combining, Left–Right & perf c2c HITM',
           subtitle: 'Predict → Observe → Explain',
           tag: 'Check',
+          takeaway:
+            'Every pthread_rwlock_rdlock() mutates a shared reader counter line; Left–Right / RCU eliminates read-side RFOs via per-core read indicators.',
           visual: (
             <CheckQuestion
               scenario={`perf c2c report --stdio (64-core server, 95% reads / 5% writes):\n  Cacheline 0x7f12_4000: Total RmtHitm = 48,210\n    +0x00 (pthread_rwlock_t::__readers): 24,900 HITM\n    +0x04 (pthread_rwlock_t::__writers): 23,310 HITM`}

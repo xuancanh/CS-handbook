@@ -31,28 +31,28 @@ const MODES: Record<ModeId, ModeMeta> = {
   'raw-cas': {
     id: 'raw-cas',
     short: 'Untagged CAS (Buggy)',
-    title: '64-bit Raw CAS + Immediate free()',
+    title: 'Raw 64-bit CAS + free()',
     readCost: '1 CAS (no fences)',
     reclaimBound: 'UNSAFE (ABA + UAF)',
   },
   'tagged-cas': {
     id: 'tagged-cas',
     short: 'Tagged DWCAS (Partial)',
-    title: '128-bit {ptr, tag} CMPXCHG16B + Immediate free()',
+    title: '128-bit {ptr, tag} + free()',
     readCost: '128-bit CAS',
     reclaimBound: 'Stops ABA, UAF remains',
   },
   'hazard-ptr': {
     id: 'hazard-ptr',
     short: 'Hazard Pointers (Safe)',
-    title: 'Hazard Pointers (Michael 2004 / C++26)',
+    title: 'Hazard Pointers (C++26)',
     readCost: 'store + seq_cst fence',
     reclaimBound: 'Bounded O(T·K) garbage',
   },
   ebr: {
     id: 'ebr',
     short: 'Epoch SMR (EBR)',
-    title: '3-Epoch Reclamation (Fraser / crossbeam-epoch)',
+    title: '3-Epoch EBR (crossbeam)',
     readCost: 'pin() at entry, 0/node',
     reclaimBound: 'Unbounded if thread stalls',
   },
@@ -116,9 +116,8 @@ function computeSnapshot(mode: ModeId, step: number, allowReuse: boolean): SimSn
         { addr: '0x4000', label: '(unallocated)', next: '—', state: 'deferred' },
       ],
       bannerTone: '',
-      explanation:
-        'Initial Treiber stack: Top points to Node A (0x1000) → Node B (0x2000) → Node C (0x3000). Step forward to watch T1 start pop(), get preempted by the OS, and race against T2.',
-      outcomeBadge: 'Initial state',
+      explanation: `Predict (Step 0): Initial stack is A (0x1000) → B (0x2000) → C (0x3000). Before advancing, predict what happens when T1 pauses mid-pop() holding 0x1000 while T2 pops A & B and pushes D under ${MODES[mode].short}${mode === 'raw-cas' || mode === 'tagged-cas' ? ` (LIFO reuse ${allowReuse ? 'ON' : 'OFF'})` : ''}: will T1's CAS succeed, fail, or dereference freed memory? Click Next to observe.`,
+      outcomeBadge: 'Predict → Observe',
     };
   }
 

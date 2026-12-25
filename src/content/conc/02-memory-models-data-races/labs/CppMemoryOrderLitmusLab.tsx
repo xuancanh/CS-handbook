@@ -413,7 +413,7 @@ export function CppMemoryOrderLitmusLab() {
   return (
     <CustomLab
       title="Interactive C++20 Memory Order & Hardware Litmus Explorer"
-      badge="Store Buffers · Invalidation Queues · RCpc vs RCsc"
+      badge="Store Buffers · Invalidation Queues · Fences (RCpc / RCsc)"
       actions={
         <>
           <button

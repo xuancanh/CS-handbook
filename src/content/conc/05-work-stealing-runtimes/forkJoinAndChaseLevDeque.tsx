@@ -138,7 +138,7 @@ function ForkJoinDagSvg() {
       viewBox="0 0 840 226"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
-      aria-label="A 7-node Fork-Join computational DAG with Work T1 equal to 7 unit tasks, Critical Path Span T_infinity equal to 4, and average parallelism 1.75"
+      aria-label="A 7-node Fork-Join computational DAG with Work T1 equal to 7 unit tasks, Critical Path Span T_infinity equal to 5, and average parallelism 1.4"
     >
       <defs>
         <marker id="dag-edge" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -918,39 +918,6 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
           ],
         },
         {
-          id: 'work-stealing-deque-lab-slide',
-          title: 'Interactive Lab: Chase–Lev Deque & Store-Buffer Race',
-          subtitle: 'Predict → Observe → Explain across LIFO/FIFO, the t=3/b=5 SeqCst race, and dynamic resizing',
-          tag: 'Mechanism · Interactive Simulator',
-          takeaway:
-            'Always predict the outcome at Step 0: removing the SeqCst fence in pop() lets Store Buffering cause duplicate execution of the last task.',
-          visual: <WorkStealingDequeLab />,
-          notes: (
-            <>
-              <p>
-                <strong>Suggested POE Experiments inside the Lab:</strong>
-              </p>
-              <ol>
-                <li>
-                  <strong>Scenario 1 (Owner LIFO vs Thief FIFO):</strong> Step through 3 pushes, 1 owner pop, and 1
-                  thief steal. Confirm Owner takes <code>T2</code> with <strong>zero CAS</strong>, while Thief steals{' '}
-                  <code>T0</code> from <code>top = 0</code>.
-                </li>
-                <li>
-                  <strong>Scenario 2 (Store-Buffer Race at t=3, b=5):</strong> First run with{' '}
-                  <em>SeqCst Fence (Safe)</em>, then switch to <em>Relaxed Only (Bug!)</em>. Watch how hiding{' '}
-                  <code>bottom = 4</code> in Core 0’s store buffer lets Owner bypass CAS while Thief B wins{' '}
-                  <code>CAS(4→5)</code>—running <code>T4</code> twice!
-                </li>
-                <li>
-                  <strong>Scenario 3 (Wrap-Around &amp; Grow):</strong> Observe how monotonic indices (10..13) wrap cleanly
-                  via <code>idx &amp; (cap - 1)</code>, and why <code>old_arr</code> must be retired via SMR (Ch 4).
-                </li>
-              </ol>
-            </>
-          ),
-        },
-        {
           id: 'chase-lev-c11-code',
           title: 'Exact C11/C++20 Chase–Lev Implementation (Weak Memory Models)',
           subtitle: 'Verified memory orders from Lê, Pop, Cohen & Zappa Nardelli (PPoPP 2013)',
@@ -1157,6 +1124,39 @@ Task* steal() {
                 <code>seq_cst</code> fence in <code>pop()</code>, or use asymmetric <strong>membarrier(2)</strong>{' '}
                 optimizations (replacing per-pop fences with rare kernel-assisted IPIs during steals).
               </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'work-stealing-deque-lab-slide',
+          title: 'Interactive Lab: Chase–Lev Deque & Store-Buffer Race',
+          subtitle: 'Predict → Observe → Explain across LIFO/FIFO, the t=3/b=5 SeqCst race, and dynamic resizing',
+          tag: 'Mechanism · Interactive Simulator',
+          takeaway:
+            'Always predict the outcome at Step 0: removing the SeqCst fence in pop() lets Store Buffering cause duplicate execution of the last task.',
+          visual: <WorkStealingDequeLab />,
+          notes: (
+            <>
+              <p>
+                <strong>Suggested POE Experiments inside the Lab:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Scenario 1 (Owner LIFO vs Thief FIFO):</strong> Step through 3 pushes, 1 owner pop, and 1
+                  thief steal. Confirm Owner takes <code>T2</code> with <strong>zero CAS</strong>, while Thief steals{' '}
+                  <code>T0</code> from <code>top = 0</code>.
+                </li>
+                <li>
+                  <strong>Scenario 2 (Store-Buffer Race at t=3, b=5):</strong> First run with{' '}
+                  <em>SeqCst Fence (Safe)</em>, then switch to <em>Relaxed Only (Bug!)</em>. Watch how hiding{' '}
+                  <code>bottom = 4</code> in Core 0’s store buffer lets Owner bypass CAS while Thief B wins{' '}
+                  <code>CAS(4→5)</code>—running <code>T4</code> twice!
+                </li>
+                <li>
+                  <strong>Scenario 3 (Wrap-Around &amp; Grow):</strong> Observe how monotonic indices (10..13) wrap cleanly
+                  via <code>idx &amp; (cap - 1)</code>, and why <code>old_arr</code> must be retired via SMR (Ch 4).
+                </li>
+              </ol>
             </>
           ),
         },

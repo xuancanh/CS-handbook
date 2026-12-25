@@ -135,8 +135,8 @@ function MemoryOrderBarriersSvg() {
   const orders = [
     {
       name: 'relaxed',
-      scope: 'Atomicity + Modification Order only',
-      rule: 'No cross-address barriers (R/W move freely around it)',
+      scope: 'Atomicity + Mod. Order only',
+      rule: 'No cross-address barriers (R/W move freely)',
       use: 'Counters, stats, refcount increments',
       tone: 'var(--text-muted)',
       bg: 'var(--bg-subtle)',
@@ -144,8 +144,8 @@ function MemoryOrderBarriersSvg() {
     {
       name: 'consume (C++26 deprec.)',
       scope: 'Data-dependency chain only',
-      rule: 'Promoted to acquire by compilers due to fragile deps',
-      use: 'Historical RCU pointer deref (use acquire)',
+      rule: 'Promoted to acquire (fragile compiler deps)',
+      use: 'Historical Read-Copy-Update (RCU) deref',
       tone: 'var(--warn)',
       bg: 'var(--warn-soft)',
     },
@@ -153,7 +153,7 @@ function MemoryOrderBarriersSvg() {
       name: 'acquire (loads / RMW)',
       scope: 'One-way downward barrier ↓',
       rule: 'No later R/W can hoist BEFORE this load',
-      use: 'Lock acquisition, consumer flag/pointer load',
+      use: 'Lock acquisition, consumer flag/ptr load',
       tone: 'var(--accent)',
       bg: 'var(--accent-soft)',
     },
@@ -176,7 +176,7 @@ function MemoryOrderBarriersSvg() {
     {
       name: 'seq_cst (default)',
       scope: 'acq_rel + Total Global Order S',
-      rule: 'All seq_cst ops agree on one global order (forbids SB!)',
+      rule: 'All seq_cst ops share 1 global order (no SB)',
       use: 'Dekker/Peterson flags, default safe atomics',
       tone: 'var(--ok)',
       bg: 'var(--ok-soft)',
@@ -185,41 +185,41 @@ function MemoryOrderBarriersSvg() {
 
   return (
     <svg
-      viewBox="0 0 840 232"
-      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      viewBox="0 0 920 234"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 920, margin: '0 auto' }}
       role="img"
       aria-label="Reference chart of the six C++20 memory orders from relaxed to seq_cst with barrier direction and production use cases"
     >
-      <rect x="12" y="8" width="816" height="218" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="12" y="8" width="896" height="218" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="26" y="29" fontSize="10.2" fontWeight="700" fill="var(--text-muted)">
         MEMORY ORDER
       </text>
-      <text x="214" y="29" fontSize="10.2" fontWeight="700" fill="var(--text-muted)">
+      <text x="200" y="29" fontSize="10.2" fontWeight="700" fill="var(--text-muted)">
         BARRIER SCOPE
       </text>
-      <text x="424" y="29" fontSize="10.2" fontWeight="700" fill="var(--text-muted)">
+      <text x="398" y="29" fontSize="10.2" fontWeight="700" fill="var(--text-muted)">
         REORDERING CONSTRAINT
       </text>
-      <text x="688" y="29" fontSize="10.2" fontWeight="700" fill="var(--text-muted)">
+      <text x="652" y="29" fontSize="10.2" fontWeight="700" fill="var(--text-muted)">
         TYPICAL USE
       </text>
-      <line x1="20" y1="36" x2="820" y2="36" stroke="var(--border)" />
+      <line x1="20" y1="36" x2="900" y2="36" stroke="var(--border)" />
 
       {orders.map((o, i) => {
         const y = 44 + i * 30;
         return (
           <g key={o.name} transform={`translate(20, ${y})`}>
-            <rect x="0" y="0" width="180" height="24" rx="5" fill={o.bg} />
-            <text x="10" y="16" fontSize="10.4" fontWeight="700" fontFamily="var(--font-mono)" fill={o.tone}>
+            <rect x="0" y="0" width="170" height="24" rx="5" fill={o.bg} />
+            <text x="9" y="16" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill={o.tone}>
               {o.name}
             </text>
-            <text x="194" y="16" fontSize="10" fontWeight="600" fill="var(--text)">
+            <text x="180" y="16" fontSize="9.8" fontWeight="600" fill="var(--text)">
               {o.scope}
             </text>
-            <text x="404" y="16" fontSize="9.8" fill="var(--text-secondary)">
+            <text x="378" y="16" fontSize="9.6" fill="var(--text-secondary)">
               {o.rule}
             </text>
-            <text x="668" y="16" fontSize="9.6" fill="var(--text-muted)">
+            <text x="632" y="16" fontSize="9.5" fill="var(--text-muted)">
               {o.use}
             </text>
           </g>
@@ -386,12 +386,13 @@ load_seq_cst:   mov eax, [rdi]       ; 0 fences (XCHG on stores suffices)
 arm80_acquire:  ldar  w0, [x0]       ; RCsc: stalls behind older STLR!
 arm83_acquire:  ldapr w0, [x0]       ; RCpc (-march=armv8.3-a): no STLR stall
 arm_release:    stlr  w1, [x0]       ; RCsc/RCpc release store
-arm_rmw_acqrel: ldaxr / stlxr (or ldxaddal w1, w0, [x0] with LSE)
+arm_rmw_acqrel: ldaxr / stlxr (or ldaddal w1, w0, [x0] with LSE)
 
 ; === 3. RISC-V RVWMO ===
 rv_acquire:     lw a0, 0(a1); fence r,rw
 rv_release:     fence rw,w;   sw a0, 0(a1)
-rv_seq_cst:     fence rw,rw;  amoswap.w.aqrl zero, a0, (a1)`;
+rv_store_sc:    fence rw,w;   sw a0, 0(a1); fence rw,rw
+rv_rmw_sc:      amoswap.w.aqrl t0, a0, (a1)  ; atomic RMW without extra fence`;
 
 const TOOLING_CLI_CODE = `# 1. Dynamic Happens-Before Race Detector (ThreadSanitizer)
 clang++ -O2 -g -fsanitize=thread -fno-omit-frame-pointer lockfree.cpp -o test_tsan
@@ -439,7 +440,7 @@ export const scDrfAndHardwareFencesTopic: Topic = {
           subtitle: 'The formal grand bargain uniting fast weak hardware with sane programmer reasoning',
           tag: 'Mechanism · Fundamental Theorem',
           takeaway:
-            'SC-for-DRF guarantees that if a program has zero data races under all Sequentially Consistent executions, every weak-memory execution is indistinguishable from SC.',
+            'SC-for-DRF guarantees that if a program using seq_cst synchronization has zero data races under all Sequentially Consistent executions, every weak-memory execution is indistinguishable from SC.',
           visual: (
             <Derivation
               title="Formalizing SC-for-DRF & Data-Race-Free Execution"
@@ -457,8 +458,8 @@ export const scDrfAndHardwareFencesTopic: Topic = {
                 },
                 {
                   label: '3. SC-for-DRF Theorem (Adve & Hill, 1990)',
-                  tex: String.raw`\forall P:\;\; \text{DRF}_{\text{SC}}(P) \implies \text{Exec}_{\text{WeakHW}}(P) \equiv \text{Exec}_{\text{SC}}(P)`,
-                  note: 'Model Hypothesis: If P has zero data races across all SC executions (using only well-typed synchronization/seq_cst), hardware + compiler preserve SC.',
+                  tex: String.raw`\forall P\text{ (all atomics }\mathtt{seq\_cst}\text{)}:\;\; \text{DRF}_{\text{SC}}(P) \implies \text{Exec}_{\text{WeakHW}}(P) \equiv \text{Exec}_{\text{SC}}(P)`,
+                  note: 'Antecedent requires all atomic operations to be memory_order_seq_cst (Adve–Hill synchronization): then zero data races in SC guarantees SC under weak hardware + compiler (relaxed/acq_rel can break SC without a data race!).',
                 },
               ]}
             />
@@ -832,10 +833,10 @@ export const scDrfAndHardwareFencesTopic: Topic = {
                 },
                 {
                   title: 'RISC-V RVWMO Fences & .aq/.rl',
-                  lines: [14, 15, 16],
+                  lines: [14, 15, 16, 17],
                   tag: 'RISC-V',
                   explanation:
-                    'RISC-V RVWMO encodes fine-grained direction bits in FENCE (r,rw for acquire; rw,w for release; rw,rw for seq_cst) and .aq/.rl flags on AMO instructions (amoswap.w.aqrl).',
+                    'RISC-V RVWMO encodes direction bits in FENCE (r,rw for acquire; rw,w for release; fence rw,w; sw; fence rw,rw for store seq_cst) and .aq/.rl flags on atomic RMWs (amoswap.w.aqrl without a redundant leading fence).',
                 },
               ]}
             />
@@ -1183,7 +1184,7 @@ export const scDrfAndHardwareFencesTopic: Topic = {
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                    2. Linux RCU &amp; DEC Alpha Cache Split
+                    2. Linux RCU (Read-Copy-Update) &amp; DEC Alpha
                   </div>
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     Even <code>p = ptr; val = p-&gt;field;</code> (data-dependent load!) failed on DEC Alpha’s split L1
@@ -1270,14 +1271,14 @@ export const scDrfAndHardwareFencesTopic: Topic = {
                   lines: [9, 10],
                   tag: 'Weak-Memory DPOR',
                   explanation:
-                    'Unlike TSan (which only checks the single thread schedule that happened to run), Loom systematically simulates every valid C++11/Rust weak-memory permutation—catching rare Store Buffering and Message Passing bugs deterministically!',
+                    'Unlike TSan (which only checks the single thread schedule that happened to run), Loom uses Dynamic Partial Order Reduction (DPOR) to simulate every valid C++11/Rust weak-memory permutation—catching rare Store Buffering and Message Passing bugs deterministically!',
                 },
                 {
                   title: 'Linux perf c2c Cache-Line Contention',
                   lines: [12, 13, 14],
                   tag: 'RFO / False Sharing',
                   explanation:
-                    'Records hardware PEBS/IBS cache-miss events and pinpoints Hit-Modified (HITM) contention hot spots—exposing adjacent atomics sharing a 64-byte cache line (bridging directly to Chapter 3!).',
+                    'Records hardware PEBS (Processor Event-Based Sampling) / IBS (Instruction-Based Sampling) cache-miss events and pinpoints Hit-In-Modified (HITM) contention hot spots—exposing adjacent atomics sharing a 64-byte cache line (bridging directly to Chapter 3!).',
                 },
               ]}
             />

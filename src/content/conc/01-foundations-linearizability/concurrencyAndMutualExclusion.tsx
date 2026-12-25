@@ -642,6 +642,7 @@ export const concurrencyAndMutualExclusionTopic: Topic = {
           title: 'Amdahl’s Ceiling: Quantifying Why Locks Throttle Scaling',
           subtitle: 'Why even a 5% serialized critical section caps a 64-core server at 15.4× speedup',
           tag: 'Concept · Performance Law',
+          fragments: 1,
           takeaway:
             'By Amdahl’s Law, S(P) = 1 / ((1 − p) + p/P): a serial critical-section fraction of just 5% caps speedup at 20× even with infinite CPU cores.',
           visual: (
@@ -667,19 +668,21 @@ export const concurrencyAndMutualExclusionTopic: Topic = {
                   },
                 ]}
               />
-              <MetricChart
-                title="64-Core Speedup vs. Serial Critical-Section Fraction"
-                defaultScale="linear"
-                footnote="S(64) = 1 / ((1 − p) + p/64). Even 10% lock serialization wastes 86% of a 64-core machine."
-                items={[
-                  { label: '0% serial (embarrassingly parallel)', sublabel: '1−p = 0.00', value: 64.0, displayValue: '64.0×', tone: 'ok' },
-                  { label: '1% serial (fine-grained / lock-free)', sublabel: '1−p = 0.01', value: 39.2, displayValue: '39.2×', tone: 'teal' },
-                  { label: '5% serial (light global lock)', sublabel: '1−p = 0.05', value: 15.4, displayValue: '15.4×', tone: 'accent' },
-                  { label: '10% serial (contended queue)', sublabel: '1−p = 0.10', value: 8.8, displayValue: '8.8×', tone: 'warn' },
-                  { label: '25% serial (coarse mutex)', sublabel: '1−p = 0.25', value: 3.8, displayValue: '3.8×', tone: 'danger' },
-                  { label: '50% serial (giant lock)', sublabel: '1−p = 0.50', value: 2.0, displayValue: '2.0×', tone: 'danger' },
-                ]}
-              />
+              <Fragment index={1} focusMode="highlight">
+                <MetricChart
+                  title="64-Core Speedup vs. Serial Critical-Section Fraction"
+                  defaultScale="linear"
+                  footnote="S(64) = 1 / ((1 − p) + p/64). Even 10% lock serialization wastes 86% of a 64-core machine."
+                  items={[
+                    { label: '0% serial (embarrassingly parallel)', sublabel: '1−p = 0.00', value: 64.0, displayValue: '64.0×', tone: 'ok' },
+                    { label: '1% serial (fine-grained / lock-free)', sublabel: '1−p = 0.01', value: 39.2, displayValue: '39.2×', tone: 'teal' },
+                    { label: '5% serial (light global lock)', sublabel: '1−p = 0.05', value: 15.4, displayValue: '15.4×', tone: 'accent' },
+                    { label: '10% serial (contended queue)', sublabel: '1−p = 0.10', value: 8.8, displayValue: '8.8×', tone: 'warn' },
+                    { label: '25% serial (coarse mutex)', sublabel: '1−p = 0.25', value: 3.8, displayValue: '3.8×', tone: 'danger' },
+                    { label: '50% serial (giant lock)', sublabel: '1−p = 0.50', value: 2.0, displayValue: '2.0×', tone: 'danger' },
+                  ]}
+                />
+              </Fragment>
             </div>
           ),
           notes: (
@@ -942,7 +945,10 @@ void unlock(int i) {
                 <code>T1</code> scans <code>number[2]</code>. Without <code>choosing[2]</code>, <code>T1</code> could
                 see <code>number[2] == 0</code>, decide <code>T2</code> isn’t competing, enter the CS, and collide when{' '}
                 <code>T2</code> later writes a smaller or equal ticket. Waiting for <code>choosing[j] == false</code>{' '}
-                before comparing tickets ensures <code>T1</code> only compares completed doorway tickets.
+                before comparing tickets ensures <code>T1</code> only compares completed doorway tickets—so remarkably,
+                Bakery requires only <strong>safe</strong> (non-atomic) registers where concurrent reads of a changing
+                value may return arbitrary bits! (Practical caveat: raw ticket numbers grow unboundedly unless reset
+                when idle.)
               </p>
               <p>
                 The <strong>Burns &amp; Lynch (1993)</strong> theorem explains why operating systems never implement locks

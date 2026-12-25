@@ -79,7 +79,7 @@ function getSteps(scenario: ScenarioId, fencePolicy: FencePolicy): DequeStep[] {
         fenceNote: 'top = 0, bottom = 0 → empty (size = b − t = 0)',
         bannerTone: '',
         explanation:
-          'Step 0 (Initial): Worker 0 owns a 4-slot circular array (buf[0..3]). Both top and bottom start at 0. Step forward to watch Owner push recursive subtasks at bottom while Thief steals from top.',
+          'Step 0 (POE Predict): Worker 0 owns a 4-slot circular array (buf[0..3]). If Owner pushes T0, T1, T2 and calls pop() while Thief steals concurrently, which task does each take and which side skips CAS? Click Next to observe.',
       },
       {
         label: 'Owner push(T0, T1, T2)',
@@ -158,7 +158,9 @@ function getSteps(scenario: ScenarioId, fencePolicy: FencePolicy): DequeStep[] {
           : 'Fence Mode: RELAXED ONLY (Core 0 store buffer hides bottom=4!)',
         bannerTone: '',
         explanation:
-          'Step 0 (2-Item State): T3 sits at index 3 (slot 3) and T4 sits at index 4 (slot 0). top = 3, bottom = 5. Watch what happens when Owner calls pop() concurrently with Thieves stealing!',
+          isSeqCst
+            ? 'Step 0 (POE Predict · SeqCst Mode): T3 sits at index 3 and T4 at index 4 (top = 3, bottom = 5). Predict what happens when Owner calls pop() while Thief A & Thief B steal concurrently with a SeqCst fence: can both Owner and Thief B claim T4? Click Next to observe.'
+            : 'Step 0 (POE Predict · Relaxed Bug Mode): T3 sits at index 3 and T4 at index 4 (top = 3, bottom = 5). Predict what happens when Owner calls pop() WITHOUT a SeqCst fence while Thief A & Thief B steal concurrently: how can store buffering run T4 twice? Click Next to observe.',
       },
       {
         label: 'Store(b=4) + Fence',
@@ -255,7 +257,7 @@ function getSteps(scenario: ScenarioId, fencePolicy: FencePolicy): DequeStep[] {
       fenceNote: 'Index masking: 10&3=2, 11&3=3, 12&3=0, 13&3=1 (monotonic indices never wrap)',
       bannerTone: '',
       explanation:
-        'Step 0 (Full Circular Array): Notice top=10 and bottom=14 never reset to 0 — monotonic 64-bit counters prevent index-ABA! Slot positions come from idx & (cap − 1). Now Owner calls push(T14) when b − t == 4.',
+        'Step 0 (POE Predict): Notice top = 10 and bottom = 14 never reset to 0 (preventing index-ABA), and the 4-slot array is full. When Owner pushes T14 and calls grow() to double capacity to 8, why is immediate free(old_arr) unsafe while a Thief is reading slot[2]? Click Next to observe.',
     },
     {
       label: 'Allocate & Copy 2× Array',

@@ -222,8 +222,11 @@ function StreamCompactionPipelineSvg() {
           </text>
         </g>
       ))}
-      <text x="582" y="156" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Zero locks, zero atomics — total length = 4 + 1 = 5
+      <text x="580" y="149" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Zero locks, zero atomics
+      </text>
+      <text x="580" y="164" fontSize="9.4" fontWeight="650" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Compacted len = 4 + 1 = 5
       </text>
     </svg>
   );
@@ -832,14 +835,14 @@ pub fn parallel_exclusive_scan(data: &mut [u32]) {
                 },
                 {
                   title: 'Tiny Spine Scan (O(N / 4096))',
-                  lines: [13],
+                  lines: [13, 14],
                   tag: 'Block Prefixes',
                   explanation:
                     'For N = 16M elements, `totals` has only 4,096 integers (16 KiB)—scanning it takes ~1 µs on one core (or recursively if N is huge).',
                 },
                 {
                   title: 'Pass 2: Disjoint In-Place Prefix Propagation',
-                  lines: [15, 16, 17],
+                  lines: [15, 16, 17, 18],
                   tag: 'Down-Sweep',
                   explanation:
                     'Each thread receives a disjoint `&mut [u32]` slice and its exact prefix `seed`. Disjoint slices eliminate false sharing across 64 B cache lines (if CHUNK_LEN is a multiple of 16 u32s = 64 B)!',
