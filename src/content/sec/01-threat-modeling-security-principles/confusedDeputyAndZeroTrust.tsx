@@ -6,6 +6,7 @@ import {
   Fragment,
   SequenceDiagram,
 } from '@/primitives';
+import { ThreatModelBlastRadiusLab } from './labs/ThreatModelBlastRadiusLab';
 
 function ZeroTrustBeyondCorpSvg() {
   return (
@@ -162,7 +163,7 @@ export const confusedDeputyAndZeroTrustTopic: Topic = {
   number: '2',
   title: 'Confused Deputy & Zero Trust Architecture',
   summary:
-    'Understand why ambient authority causes Norm Hardy’s Confused Deputy (1988), how Google BeyondCorp and NIST SP 800-207 eliminate implicit perimeter trust, and how to inspect mutual TLS boundaries with OpenSSL and curl.',
+    'Understand why ambient authority causes Norm Hardy’s Confused Deputy (1988), how Google BeyondCorp and NIST SP 800-207 eliminate implicit perimeter trust, inspect mutual TLS boundaries with OpenSSL and curl, and test all four boundary models in an interactive POE lab.',
   status: 'ready',
   sections: [
     {
@@ -171,7 +172,7 @@ export const confusedDeputyAndZeroTrustTopic: Topic = {
       title: 'Confused Deputy (Hardy 1988) & Zero Trust Architecture',
       depth: 'sota',
       summary:
-        'Trace Norm Hardy’s 1988 Fortran compiler billing bug as the archetype of ambient-authority failure, map it to Google BeyondCorp Zero Trust architecture, and verify mutual TLS boundaries on the command line.',
+        'Trace Norm Hardy’s 1988 Fortran compiler billing bug as the archetype of ambient-authority failure, map it to Google BeyondCorp Zero Trust architecture, verify mutual TLS boundaries on the command line, and simulate Attack Trees, Cell Isolation, and Capabilities.',
       prerequisites: [
         'Section 1.1 (Saltzer & Schroeder Complete Mediation, Least Privilege)',
         'Section 1.2 (STRIDE & Trust Boundaries)',
@@ -378,7 +379,7 @@ curl -s -X POST http://10.0.4.12:8080/compile \\
 openssl x509 -in client.crt -noout -subject -ext subjectAltName
 
 # 3. Verify server enforces mutual TLS (rejects callers without CA-signed client cert)
-openssl s_client -connect billing.internal:8443 -CAfile ca.crt </dev/null
+printf 'HEAD / HTTP/1.0\\r\\n\\r\\n' | openssl s_client -connect billing.internal:8443 -CAfile ca.crt -ign_eof
 
 # 4. Call with short-lived mTLS client certificate + explicit caller-scoped token
 curl --cacert ca.crt --cert client.crt --key client.key \\
@@ -405,7 +406,7 @@ curl --cacert ca.crt --cert client.crt --key client.key \\
                   lines: [8, 9],
                   tag: 'Fail-Safe Default',
                   explanation:
-                    'Running openssl s_client WITHOUT -cert/-key tests whether the server enforces mutual TLS (Fail-Safe Default). A hardened endpoint aborts the handshake or rejects the connection when no trusted client certificate is presented.',
+                    'Running openssl s_client WITHOUT -cert/-key tests whether the server enforces mutual TLS (Fail-Safe Default). Piping an HTTP probe with -ign_eof avoids premature stdin EOF under TLS 1.3 so post-handshake certificate_required alerts are clearly observed before the connection closes.',
                 },
                 {
                   title: 'Mutual TLS + Explicit Caller Token',
@@ -440,6 +441,41 @@ curl --cacert ca.crt --cert client.crt --key client.key \\
                 (2) server validates client cert SANs against an explicit allowlist (not any cert signed by a public
                 Certificate Authority), and (3) user-initiated mutations carry and verify a caller-scoped token.
               </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'lab-threat-model-blast-radius',
+          title: 'Interactive Lab: Trust Boundaries, Confused Deputy & Blast Radius',
+          subtitle: 'Predict → Observe → Explain across OR/AND Attack Trees, Cell Isolation, and Capability Boundaries',
+          tag: 'Interactive Lab · Section 1.3',
+          takeaway:
+            'Predict how attackers exploit minimum-cost OR paths and ambient-authority deputies—and verify how cell isolation and explicit capabilities with mutual TLS cap blast radius.',
+          visual: <ThreatModelBlastRadiusLab />,
+          notes: (
+            <>
+              <p>
+                Work through all four presets in <strong>Predict → Observe → Explain</strong> order to synthesize
+                Sections 1.2 and 1.3:
+              </p>
+              <ol>
+                <li>
+                  <strong>Flat Network (OR Path):</strong> Observe how a $500 phishing leaf bypasses a $15,000 hardened
+                  API chain and compromises 100% of tenants.
+                </li>
+                <li>
+                  <strong>Cell Compartments:</strong> Observe how separate keys and Fail-Safe Default (DENY) gates cap
+                  a compromised credential at 10% (1 cell).
+                </li>
+                <li>
+                  <strong>Confused Deputy (Hardy 1988):</strong> Observe how ambient file ACLs fail when a caller
+                  picks <code>/sys/bill.dat</code> as the compiler&apos;s output target.
+                </li>
+                <li>
+                  <strong>Explicit Capability + mTLS:</strong> Verify how explicit caller-scoped tokens and mutual TLS
+                  eliminate Confused Deputy escalation with 0% blast radius.
+                </li>
+              </ol>
             </>
           ),
         },

@@ -206,16 +206,16 @@ export const oauthPkceAndOidcTopic: Topic = {
         {
           id: 'why-implicit-died-oauth21',
           title: 'Why OAuth 2.1 Killed the Implicit Flow',
-          subtitle: 'Retiring response_type=token and mandating PKCE for all Authorization Code clients',
+          subtitle: 'Retiring response_type=token and mandating Proof Key for Code Exchange (PKCE) for all Authorization Code clients',
           tag: 'Mechanism · OAuth 2.1 Spec',
           fragments: 1,
           takeaway:
-            'Implicit flow placed long-lived bearer access tokens inside browser URL fragments; OAuth 2.1 forbids it in favor of Authorization Code + PKCE.',
+            'Implicit flow placed long-lived bearer access tokens inside browser URL fragments; OAuth 2.1 forbids it in favor of Authorization Code + Proof Key for Code Exchange (PKCE).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
                 <StateTrace
-                  title="Implicit Flow (Legacy OAuth 2.0) vs. OAuth 2.1 + PKCE Exposure Surface"
+                  title="Implicit Flow (Legacy OAuth 2.0) vs. OAuth 2.1 + Proof Key for Code Exchange (PKCE)"
                   columns={['Property', 'Implicit (response_type=token)', 'OAuth 2.1 (code + PKCE)']}
                   steps={[
                     {
@@ -401,7 +401,7 @@ export const oauthPkceAndOidcTopic: Topic = {
                       from: 'idp',
                       to: 'rp',
                       label: '200 OK {access_token, id_token (signed JWT)}',
-                      detail: 'RP verifies id_token signature via JWKS, iss, aud, exp, and nonce before minting local session.',
+                      detail: 'RP verifies id_token signature via JSON Web Key Set (JWKS), iss, aud, exp, and nonce before minting local session.',
                       kind: 'return',
                     },
                   ]}

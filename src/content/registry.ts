@@ -16,6 +16,9 @@ import { mlSystemsForAiSubject } from './ml';
 import { concurrencySubject } from './conc';
 import { cryptographySubject } from './crypto';
 import { computerSecuritySubject } from './sec';
+import { dataStructuresSubject } from './ds';
+import { compilersSubject } from './compilers';
+import { systemDesignSubject } from './sysdesign';
 
 export const SUBJECT_AREAS: SubjectAreaMeta[] = [
   {
@@ -188,15 +191,8 @@ export const SUBJECTS: Subject[] = [
     'Shannon entropy, KL divergence, arithmetic/ANS/zstd source coding, Nyquist & Shannon–Hartley channel capacity, and Reed–Solomon/LDPC FEC.'
   ),
 
-  // 02 · Algorithms and Theory (5)
-  planned(
-    'data-structures',
-    'Data Structures',
-    'Data Structures',
-    'algorithms-and-theory',
-    6,
-    'Cache-line memory layout, SwissTable SIMD hashing, B-trees & ART in RAM, persistent/Prolly trees, Ribbon filters, and succinct bitmaps.'
-  ),
+  // 02 · Algorithms and Theory (5 — 1 active)
+  { ...dataStructuresSubject, area: 'algorithms-and-theory' },
   planned(
     'algorithms',
     'Algorithms',
@@ -263,14 +259,7 @@ export const SUBJECTS: Subject[] = [
     3,
     'Encapsulation & invariant boundaries, Liskov behavioral contracts, composition over inheritance, dependency inversion, and modular patterns.'
   ),
-  planned(
-    'compilers',
-    'Compilers',
-    'Compilers',
-    'programming-languages',
-    5,
-    'Lexing & LR/Pratt parsing, SSA dataflow, graph-coloring register allocation, tiered JITs, concurrent GC (ZGC), MLIR/Triton, and Wasm codegen.'
-  ),
+  { ...compilersSubject, area: 'programming-languages' },
 
   // 04 · Systems (7 — 3 active)
   planned(
@@ -309,17 +298,10 @@ export const SUBJECTS: Subject[] = [
     'NVMe namespaces & ZNS flash translation layers, RAID parity/rebuild cliffs, erasure coding, Ceph/object tiering, and checksum scrubbers.'
   ),
 
-  // 05 · Networks and Distribution (5 — 2 active)
+  // 05 · Networks and Distribution (5 — 3 active)
   { ...computerNetworksSubject, area: 'networks-and-distribution' },
   { ...distributedSystemsSubject, area: 'networks-and-distribution' },
-  planned(
-    'system-design',
-    'System Design',
-    'System Design',
-    'networks-and-distribution',
-    4,
-    'Back-of-the-envelope capacity planning, API/schema evolution, multi-region active-active, rate limiting, load shedding, and blast-radius cells.'
-  ),
+  { ...systemDesignSubject, area: 'networks-and-distribution' },
   planned(
     'cloud-computing',
     'Cloud Computing',

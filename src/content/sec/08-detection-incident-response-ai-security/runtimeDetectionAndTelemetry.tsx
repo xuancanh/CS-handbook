@@ -244,6 +244,14 @@ export const runtimeDetectionAndTelemetryTopic: Topic = {
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'MITRE ATT&CK: Design and Philosophy',
+              authors: 'B. E. Strom, A. Applebaum, D. P. Miller, K. C. Nickels, A. G. Pennington, C. B. Thomas',
+              venue: 'MITRE Technical Report',
+              year: 2018,
+            },
+          ],
         },
         {
           id: 'ebpf-falco-tetragon-telemetry',
@@ -261,7 +269,14 @@ export const runtimeDetectionAndTelemetryTopic: Topic = {
 
               <Fragment index={1}>
                 <Callout kind="production" title="Falco Detection vs. Tetragon Inline Enforcement">
-                  <strong>Extended Berkeley Packet Filter (eBPF)</strong> programs are statically verified by the Linux kernel before Just-In-Time (JIT) compilation—guaranteeing memory safety and bounded execution while enriching events with Process ID (PID) and User ID (UID) context. <strong>Falco</strong> consumes eBPF ring-buffer events in user space to stream alerts to a <strong>Security Information and Event Management (SIEM)</strong> platform, whereas <strong>Cilium Tetragon</strong> evaluates policies synchronously on <strong>Linux Security Module (LSM)</strong> hooks to terminate rogue processes (<code>SIGKILL</code>) before a forbidden syscall completes.
+                  <ul style={{ margin: 0, paddingLeft: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                    <li>
+                      <strong>Async Telemetry (Falco):</strong> Verified <strong>Extended Berkeley Packet Filter (eBPF)</strong> probes enrich events with Process/User IDs and stream them over ring buffers to a <strong>Security Information and Event Management (SIEM)</strong> pipeline (<code>--modern-bpf</code> requires Linux <code>&gt;= 5.8</code> BTF/CO-RE).
+                    </li>
+                    <li>
+                      <strong>Inline Enforcement &amp; Staging (Cilium Tetragon):</strong> Evaluates policies synchronously on <strong>Linux Security Module (LSM)</strong> hooks to issue <code>SIGKILL</code> before a forbidden syscall returns—always stage policies in observe/audit mode first and alert on ring-buffer drops so untuned rules do not kill production services.
+                    </li>
+                  </ul>
                 </Callout>
               </Fragment>
             </div>
@@ -276,6 +291,18 @@ export const runtimeDetectionAndTelemetryTopic: Topic = {
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'Linux Kernel Documentation — eBPF & BPF LSM Hooks',
+              venue: 'kernel.org',
+              year: 2024,
+            },
+            {
+              label: 'CNCF Falco & Cilium Tetragon Runtime Security Architecture',
+              venue: 'CNCF / eBPF Foundation',
+              year: 2024,
+            },
+          ],
         },
         {
           id: 'sigma-rules-and-snr-hygiene',
@@ -339,6 +366,13 @@ export const runtimeDetectionAndTelemetryTopic: Topic = {
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'Sigma — Generic Signature Format for SIEM Systems',
+              venue: 'SigmaHQ Open Specification',
+              year: 2024,
+            },
+          ],
         },
         {
           id: 'falco-ebpf-proc-triage-cli',
@@ -362,9 +396,9 @@ falco --modern-bpf -o json_output=true -r /etc/falco/falco_rules.yaml
 ls -la /proc/4812/exe        # Shows -> /tmp/implant (deleted) or /memfd:x (deleted)
 cat /proc/4812/cmdline | tr '\\0' ' '; echo
 
-# 3. Hash & preserve the unlinked binary directly via its kernel procfs inode!
+# 3. Hash & stream the unlinked binary off-host (WORM S3 / attached forensic volume)
 sha256sum /proc/4812/exe
-cp /proc/4812/exe /evidence/pid_4812_recovered.elf
+aws s3 cp /proc/4812/exe s3://ir-forensics-worm/inc-041/pid_4812.elf   # Requires root/CAP_SYS_PTRACE
 
 # 4. Inspect open File Descriptors (FDs) & live network sockets before isolation
 lsof -p 4812
@@ -375,7 +409,7 @@ ss -tunap | grep 4812`}
                       lines: [2],
                       tag: 'falco --modern-bpf',
                       explanation:
-                        'Uses CO-RE (Compile Once – Run Everywhere) BPF ring buffers without kernel header compilation, emitting structured JSON alerts with container ID, user ID, and parent process.',
+                        'Uses CO-RE (Compile Once – Run Everywhere) BPF ring buffers (Linux >= 5.8 BTF required) without kernel header compilation, emitting structured JSON alerts with container ID, user ID, and parent process.',
                     },
                     {
                       title: 'Spot Unlinked or Fileless Execution',
@@ -385,11 +419,11 @@ ss -tunap | grep 4812`}
                         'When malware deletes its ELF file after execve() or runs via memfd_create(), /proc/<pid>/exe resolves with "(deleted)" or "/memfd:..."—an immediate high-signal IOC.',
                     },
                     {
-                      title: 'Preserve the In-Memory ELF via procfs',
+                      title: 'Stream the In-Memory ELF Off-Host via procfs',
                       lines: [9, 10],
-                      tag: 'sha256sum & cp',
+                      tag: 'sha256sum & WORM',
                       explanation:
-                        'Because the kernel still holds the open inode/memfd backing pages while the process is alive, reading /proc/<pid>/exe recovers the exact executable bytes.',
+                        'With CAP_SYS_PTRACE/root, /proc/<pid>/exe exposes the open memfd/unlinked inode bytes; stream evidence directly to an external forensic volume or Write-Once-Read-Many (WORM) S3 bucket rather than the compromised rootfs.',
                     },
                     {
                       title: 'Enumerate Open FDs & C2 Sockets',
@@ -412,10 +446,17 @@ ss -tunap | grep 4812`}
           notes: (
             <>
               <p>
-                Notice how cleanly <code>/proc/&lt;pid&gt;/fd/</code> and <code>/proc/&lt;pid&gt;/maps</code> complement <code>/proc/&lt;pid&gt;/exe</code>: <code>maps</code> reveals anonymous <code>rwxp</code> memory regions injected via <code>mmap</code> or <code>mprotect</code>, while <code>/proc/&lt;pid&gt;/environ</code> captures leaked environment secrets passed at spawn time.
+                Notice how cleanly <code>/proc/&lt;pid&gt;/fd/</code> and <code>/proc/&lt;pid&gt;/maps</code> complement <code>/proc/&lt;pid&gt;/exe</code>: <code>maps</code> reveals anonymous <code>rwxp</code> memory regions injected via <code>mmap</code> or <code>mprotect</code>, while <code>/proc/&lt;pid&gt;/environ</code> captures leaked environment secrets passed at spawn time. Reading <code>/proc/&lt;pid&gt;/exe</code> requires matching UID/root or <code>CAP_SYS_PTRACE</code>, and streaming captures straight to an external forensic volume or immutable S3 WORM bucket avoids tampering or disk exhaustion on a compromised host.
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'Linux Programmer’s Manual — proc(5) & memfd_create(2)',
+              venue: 'Linux man-pages Project',
+              year: 2024,
+            },
+          ],
         },
         {
           id: 'check-ebpf-runtime-detection',

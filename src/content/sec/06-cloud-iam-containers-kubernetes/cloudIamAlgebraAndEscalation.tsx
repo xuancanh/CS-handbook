@@ -145,14 +145,14 @@ function IamEvalPrecedenceSvg() {
       <text x="40" y="234" fontSize="10.4" fontWeight="700" fill="var(--text)">
         Effective Permission Algebra (Same-Account vs. Cross-Account)
       </text>
-      <text x="40" y="255" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--accent)">
-        Effective = (!ExplicitDeny) AND (SCP) AND (Boundary) AND (Session) AND (Identity OR Resource)
+      <text x="40" y="255" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Same-Account = (!ExplicitDeny) AND (SCP) AND ((ID AND Boundary AND Session) OR Res_direct)
       </text>
-      <text x="40" y="275" fontSize="9.2" fill="var(--text-secondary)">
-        • Guardrail Trap: Attaching AdministratorAccess (*:*) to a role does NOT bypass an Organization SCP or Permissions Boundary.
+      <text x="40" y="275" fontSize="9.1" fill="var(--text-secondary)">
+        • Guardrail Trap: Permissions Boundary caps Identity grants (Allow_ID), NOT direct same-acct Resource policies (KMS Key Policies are an exception!).
       </text>
-      <text x="40" y="294" fontSize="9.2" fill="var(--text-secondary)">
-        • Cross-Account Rule: Caller Account A Identity Policy AND Target Account B Resource/Trust Policy must BOTH explicitly Allow.
+      <text x="40" y="294" fontSize="9.1" fill="var(--text-secondary)">
+        • Cross-Account &amp; SCP Exceptions: Cross-acct requires ID AND Res; Org management acct &amp; service-linked roles bypass SCPs.
       </text>
     </svg>
   );
@@ -282,19 +282,19 @@ export const cloudIamAlgebraAndEscalationTopic: Topic = {
                       note: 'If ANY attached policy—Organization Service Control Policy (SCP), Permissions Boundary, Session Policy, Identity Policy, or Resource Policy—matches Effect: Deny, evaluation halts immediately.',
                     },
                     {
-                      label: '2. Mandatory Ceiling Intersection (SCP ∩ Boundary ∩ Session)',
-                      tex: '\\text{Ceiling}(r) = \\text{Allow}_{\\text{SCP}}(r) \\land \\text{Allow}_{\\text{Boundary}}(r) \\land \\text{Allow}_{\\text{Session}}(r)',
-                      note: 'If an SCP, Permissions Boundary, or STS Session Policy is present, each one MUST independently contain an Allow for request r (each acts as an upper-bound filter, never a grant).',
+                      label: '2. Identity Guardrail Ceilings (SCP ∩ Boundary ∩ Session)',
+                      tex: '\\text{Ceiling}_{\\text{ID}}(r) = \\text{Allow}_{\\text{SCP}}(r) \\land \\text{Allow}_{\\text{Boundary}}(r) \\land \\text{Allow}_{\\text{Session}}(r)',
+                      note: 'Org SCPs cap member accounts (Org management account and service-linked roles are exempt); Permissions Boundaries cap Identity-based grants on that role/user; Session Policies cap assumed-role sessions.',
                     },
                     {
-                      label: '3. Same-Account vs. Cross-Account Grant Clause',
-                      tex: '\\text{Grant}_{\\text{same}}(r) = \\text{Allow}_{\\text{ID}}(r) \\lor \\text{Allow}_{\\text{Res}}(r), \\quad \\text{Grant}_{\\text{cross}}(r) = \\text{Allow}_{\\text{ID}}(r) \\land \\text{Allow}_{\\text{Res}}(r)',
-                      note: 'Within one AWS account, an Allow in either the Identity Policy or Resource Policy suffices; across accounts, BOTH the caller’s Identity Policy and target Resource/Trust Policy must Allow.',
+                      label: '3. Same-Account vs. Cross-Account Grant Paths',
+                      tex: '\\text{Grant}_{\\text{same}}(r) = (\\text{Allow}_{\\text{ID}} \\land \\text{Allow}_{\\text{Boundary}} \\land \\text{Allow}_{\\text{Session}}) \\lor \\text{Allow}_{\\text{Res,direct}}(r)',
+                      note: 'Within one account, a Resource policy naming the principal ARN (Allow_Res,direct) bypasses Permissions Boundaries—except AWS KMS Key Policies, which must explicitly grant or delegate to the account root. Cross-account requires both Identity and Resource Allows.',
                     },
                     {
-                      label: '4. Final Effective Permission',
-                      tex: '\\text{Permit}(r) \\iff \\neg \\text{ExplicitDeny}(r) \\land \\text{Ceiling}(r) \\land \\text{Grant}(r)',
-                      note: 'Missing any term falls back to Default Implicit Deny. Adding AdministratorAccess (*:*) to a role cannot bypass an SCP or Permissions Boundary omission.',
+                      label: '4. Final Effective Same-Account Permission',
+                      tex: '\\text{Permit}_{\\text{same}}(r) \\iff \\neg\\text{ExplicitDeny}(r) \\land \\text{Allow}_{\\text{SCP}}(r) \\land \\bigl((\\text{Allow}_{\\text{ID}}(r) \\land \\text{Allow}_{\\text{Boundary}}(r) \\land \\text{Allow}_{\\text{Session}}(r)) \\lor \\text{Allow}_{\\text{Res,direct}}(r)\\bigr)',
+                      note: 'Missing any required term falls back to Default Implicit Deny. Adding AdministratorAccess (*:*) to Allow_ID cannot bypass an SCP or Permissions Boundary omission.',
                     },
                   ]}
                 />
@@ -308,7 +308,16 @@ export const cloudIamAlgebraAndEscalationTopic: Topic = {
                 or a <strong>Permissions Boundary</strong> grants permissions. In reality, even if an SCP says{' '}
                 <code>Allow *:*</code> (AWS&apos;s default <code>FullAWSAccess</code> SCP), an IAM user with no Identity
                 Policy still receives Implicit Deny. Conversely, if an SCP allows only <code>s3:*</code>, even the{' '}
-                <code>AdministratorAccess</code> role in that member account cannot call <code>iam:CreateUser</code>.
+                <code>AdministratorAccess</code> role in that member account cannot call <code>iam:CreateUser</code>{' '}
+                (though the AWS Organizations management account and AWS service-linked roles are SCP-exempt).
+              </p>
+              <p>
+                Also watch two subtle same-account nuances: (1) a Resource-based policy naming the principal ARN directly
+                in the same account can grant access even if the entity&apos;s Permissions Boundary omits that action,
+                and (2) <strong>AWS KMS Key Policies</strong> are an explicit exception to{' '}
+                <code>Identity OR Resource</code>—<code>kms:*</code> in an Identity Policy is still denied unless the
+                KMS Key Policy delegates to the account root (<code>arn:aws:iam::&lt;acct&gt;:root</code>) or grants
+                the principal explicitly.
               </p>
             </>
           ),
@@ -327,7 +336,7 @@ export const cloudIamAlgebraAndEscalationTopic: Topic = {
           tag: 'Internals · Escalation Paths',
           fragments: 1,
           takeaway:
-            'Unscoped iam:PassRole paired with compute creation (Lambda, EC2, ECS) grants transitive execution as any passable role in the account.',
+            'Unscoped iam:PassRole paired with compute creation (Lambda, EC2, Elastic Container Service (ECS)) grants transitive execution as any passable role in the account.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <Fragment index={0}>

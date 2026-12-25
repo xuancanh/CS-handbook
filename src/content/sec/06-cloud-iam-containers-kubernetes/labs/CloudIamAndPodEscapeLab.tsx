@@ -44,6 +44,7 @@ interface GateEdge {
   tone: 'accent' | 'ok' | 'warn' | 'danger' | 'purple';
   dashed?: boolean;
   stepMin: number;
+  pillPos: { x: number; y: number };
 }
 
 interface LabPreset {
@@ -91,10 +92,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { id: 'id', x: 616, y: 80, w: 188, label: '4. Identity Policy', sub: 'AdministratorAccess *:*', tone: 'warn', stepMin: 2 },
     ],
     edges: [
-      { from: 'req', to: 'deny', label: 'check', tone: 'ok', stepMin: 1 },
-      { from: 'req', to: 'scp', label: 'VETO', tone: 'danger', stepMin: 1 },
-      { from: 'scp', to: 'bnd', label: 'missing', tone: 'danger', dashed: true, stepMin: 2 },
-      { from: 'bnd', to: 'id', label: 'capped', tone: 'warn', dashed: true, stepMin: 3 },
+      { from: 'req', to: 'deny', label: 'check', tone: 'ok', stepMin: 1, pillPos: { x: 146, y: 62 } },
+      { from: 'req', to: 'scp', label: 'VETO', tone: 'danger', stepMin: 1, pillPos: { x: 146, y: 146 } },
+      { from: 'scp', to: 'bnd', label: 'missing', tone: 'danger', dashed: true, stepMin: 2, pillPos: { x: 404, y: 146 } },
+      { from: 'bnd', to: 'id', label: 'capped', tone: 'warn', dashed: true, stepMin: 3, pillPos: { x: 598, y: 62 } },
     ],
     specs: [
       { key: 'Explicit Deny', value: 'None', tone: 'ok' },
@@ -138,10 +139,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { id: 'res', x: 640, y: 80, w: 164, label: 'Verdict: DENY', sub: 'Short-circuit halt', tone: 'ok', stepMin: 3 },
     ],
     edges: [
-      { from: 'req', to: 'deny', label: 'match', tone: 'danger', stepMin: 1 },
-      { from: 'deny', to: 'scp', label: 'overrides', tone: 'danger', dashed: true, stepMin: 2 },
-      { from: 'deny', to: 'id', label: 'overrides', tone: 'danger', dashed: true, stepMin: 2 },
-      { from: 'deny', to: 'res', label: 'EXPLICIT DENY', tone: 'danger', stepMin: 3 },
+      { from: 'req', to: 'deny', label: 'match', tone: 'danger', stepMin: 1, pillPos: { x: 187, y: 62 } },
+      { from: 'deny', to: 'scp', label: 'overrides', tone: 'danger', dashed: true, stepMin: 2, pillPos: { x: 386, y: 62 } },
+      { from: 'deny', to: 'id', label: 'overrides', tone: 'danger', dashed: true, stepMin: 2, pillPos: { x: 386, y: 146 } },
+      { from: 'deny', to: 'res', label: 'EXPLICIT DENY', tone: 'danger', stepMin: 3, pillPos: { x: 520, y: 104 } },
     ],
     specs: [
       { key: 'Explicit Deny Rule', value: 'Effect: Deny, Action: iam:PassRole, Resource: *Admin*', tone: 'danger' },
@@ -184,10 +185,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { id: 'adm', x: 634, y: 80, w: 170, label: 'Full Account Admin', sub: 'Escalation complete', tone: 'danger', stepMin: 3 },
     ],
     edges: [
-      { from: 'dev', to: 'pass', label: 'allowed', tone: 'danger', stepMin: 1 },
-      { from: 'dev', to: 'lam', label: 'allowed', tone: 'warn', stepMin: 2 },
-      { from: 'pass', to: 'sts', label: 'binds role', tone: 'danger', stepMin: 2 },
-      { from: 'sts', to: 'adm', label: 'executes as', tone: 'danger', stepMin: 3 },
+      { from: 'dev', to: 'pass', label: 'allowed', tone: 'danger', stepMin: 1, pillPos: { x: 154, y: 62 } },
+      { from: 'dev', to: 'lam', label: 'allowed', tone: 'warn', stepMin: 2, pillPos: { x: 154, y: 146 } },
+      { from: 'pass', to: 'sts', label: 'binds role', tone: 'danger', stepMin: 2, pillPos: { x: 426, y: 62 } },
+      { from: 'sts', to: 'adm', label: 'executes as', tone: 'danger', stepMin: 3, pillPos: { x: 617, y: 62 } },
     ],
     specs: [
       { key: 'Explicit Deny / SCP', value: 'SCP allows *:* (no Deny)', tone: 'warn' },
@@ -229,9 +230,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { id: 'root', x: 642, y: 80, w: 162, label: 'Host Node Root', sub: 'chroot /host -> PWN', tone: 'danger', stepMin: 3 },
     ],
     edges: [
-      { from: 'pod', to: 'sock', label: 'HTTP/UNIX', tone: 'danger', stepMin: 1 },
-      { from: 'sock', to: 'dae', label: 'create+bind /', tone: 'danger', stepMin: 2 },
-      { from: 'dae', to: 'root', label: 'spawns root', tone: 'danger', stepMin: 3 },
+      { from: 'pod', to: 'sock', label: 'HTTP/UNIX', tone: 'danger', stepMin: 1, pillPos: { x: 194, y: 62 } },
+      { from: 'sock', to: 'dae', label: 'create+bind /', tone: 'danger', stepMin: 2, pillPos: { x: 413, y: 62 } },
+      { from: 'dae', to: 'root', label: 'spawns root', tone: 'danger', stepMin: 3, pillPos: { x: 625, y: 62 } },
     ],
     specs: [
       { key: 'Pod Capabilities', value: 'capabilities.drop: ["ALL"] (inside Pod)', tone: 'ok' },
@@ -274,10 +275,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
       { id: 'host', x: 644, y: 80, w: 160, label: 'Host Node Safe', sub: 'Blast radius = 1 microVM', tone: 'ok', stepMin: 3 },
     ],
     edges: [
-      { from: 'pod', to: 'pss', label: 'admitted', tone: 'ok', stepMin: 1 },
-      { from: 'pod', to: 'sec', label: 'filtered', tone: 'ok', stepMin: 1 },
-      { from: 'sec', to: 'kvm', label: 'guest trap', tone: 'purple', stepMin: 2 },
-      { from: 'kvm', to: 'host', label: 'CONTAINED', tone: 'ok', stepMin: 3 },
+      { from: 'pod', to: 'pss', label: 'admitted', tone: 'ok', stepMin: 1, pillPos: { x: 160, y: 62 } },
+      { from: 'pod', to: 'sec', label: 'filtered', tone: 'ok', stepMin: 1, pillPos: { x: 160, y: 146 } },
+      { from: 'sec', to: 'kvm', label: 'guest trap', tone: 'purple', stepMin: 2, pillPos: { x: 430, y: 146 } },
+      { from: 'kvm', to: 'host', label: 'CONTAINED', tone: 'ok', stepMin: 3, pillPos: { x: 627, y: 62 } },
     ],
     specs: [
       { key: 'Pod Security Standard', value: 'Restricted (non-root, allowPrivEsc=false)', tone: 'ok' },
@@ -512,8 +513,9 @@ export function CloudIamAndPodEscapeLab() {
               const y1 = src.y + 24;
               const x2 = dst.x - 4;
               const y2 = dst.y + 24;
-              const midX = (x1 + x2) / 2;
-              const midY = (y1 + y2) / 2;
+              const pillW = Math.max(52, edge.label.length * 5.8 + 14);
+              const pillX = edge.pillPos.x;
+              const pillY = edge.pillPos.y;
               const edgeColor = toneVars(edge.tone).fg;
 
               return (
@@ -533,9 +535,9 @@ export function CloudIamAndPodEscapeLab() {
                     markerEnd={`url(#cld-arr-${edge.tone})`}
                   />
                   <rect
-                    x={midX - 42}
-                    y={midY - 12}
-                    width="84"
+                    x={pillX - pillW / 2}
+                    y={pillY - 7.5}
+                    width={pillW}
                     height="15"
                     rx="4"
                     fill="var(--bg-elevated)"
@@ -543,8 +545,8 @@ export function CloudIamAndPodEscapeLab() {
                     strokeWidth="0.9"
                   />
                   <text
-                    x={midX}
-                    y={midY - 1.5}
+                    x={pillX}
+                    y={pillY + 3}
                     textAnchor="middle"
                     fontSize="8.4"
                     fontWeight={isCurrent ? '700' : '600'}

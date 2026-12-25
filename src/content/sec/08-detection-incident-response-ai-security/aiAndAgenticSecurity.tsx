@@ -182,11 +182,11 @@ export const aiAndAgenticSecurityTopic: Topic = {
         {
           id: 'ml-threat-taxonomy',
           title: 'Classical ML Threat Taxonomy: 4 Core Attack Surfaces',
-          subtitle: 'Separating inference-time evasion, privacy leakage, IP theft, and training/RAG poisoning',
+          subtitle: 'Separating Machine Learning (ML) inference evasion, privacy leakage, IP theft, and Retrieval-Augmented Generation (RAG) poisoning',
           tag: 'Concept · ML Security',
           fragments: 1,
           takeaway:
-            'Machine Learning systems expand traditional threat surfaces into training data, model weights, and prediction APIs—requiring distinct defenses for evasion, extraction, membership inference, and poisoning.',
+            'Machine Learning (ML) systems expand threat surfaces across training data, Retrieval-Augmented Generation (RAG) stores, weights, and prediction APIs—requiring distinct defenses per boundary.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
@@ -232,6 +232,14 @@ export const aiAndAgenticSecurityTopic: Topic = {
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'NIST AI 100-2 E2023 — Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations',
+              authors: 'A. Vassilev, A. Oprea, A. Fordyce, H. Anderson',
+              venue: 'NIST',
+              year: 2024,
+            },
+          ],
         },
         {
           id: 'indirect-prompt-injection-mcp',
@@ -298,15 +306,23 @@ export const aiAndAgenticSecurityTopic: Topic = {
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'Not What You’ve Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection',
+              authors: 'K. Greshake, S. Abdelnabi, S. Mishra, C. Endres, T. Holz, M. Fritz',
+              venue: 'ACM CCS Workshop on Artificial Intelligence and Security (AISec)',
+              year: 2023,
+            },
+          ],
         },
         {
           id: 'camel-dual-llm-capability-defense',
           title: 'CaMeL (Debenedetti et al. 2025): Dual-LLM Capability Security',
-          subtitle: 'Restoring control/data separation with a Privileged Planner, Quarantined Reader, and provenance gates',
+          subtitle: 'CApabilities for MachinE Learning — Privileged Planner, Quarantined Reader, and Human-in-the-Loop (HITL) provenance gates',
           tag: 'SOTA · Agentic Defense',
           fragments: 1,
           takeaway:
-            'CaMeL defeats Indirect Prompt Injection by construction: a Privileged Planner plans without seeing untrusted data, a Quarantined Reader parses data with zero tools, and a runtime interpreter enforces provenance capabilities.',
+            'CaMeL (CApabilities for MachinE Learning) defeats Indirect Prompt Injection by construction: a Privileged Planner plans without untrusted data, a Quarantined Reader has zero tools, and provenance + Human-in-the-Loop (HITL) gate sinks.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
@@ -330,6 +346,14 @@ export const aiAndAgenticSecurityTopic: Topic = {
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'Defeating Prompt Injections by Design (CaMeL)',
+              authors: 'E. Debenedetti, I. Shumailov, T. Fan, J. Hayes, N. Carlini, D. Fabian, C. Kern, C. Shi, A. Terzis, F. Tramèr',
+              venue: 'arXiv / Google DeepMind',
+              year: 2025,
+            },
+          ],
         },
         {
           id: 'ir-kill-chain-and-prompt-sec-lab',

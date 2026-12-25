@@ -8,8 +8,7 @@ import {
   SequenceDiagram,
 } from '@/primitives';
 
-const SAFE_CSP_RENDER_PYTHON = `import html
-import secrets
+const SAFE_CSP_RENDER_PYTHON = `import secrets
 from flask import Flask, make_response, render_template_string, request
 
 app = Flask(__name__)
@@ -18,18 +17,19 @@ app = Flask(__name__)
 def profile():
     nonce = secrets.token_urlsafe(16)
     display_name = request.args.get("name", "Guest")
-    safe_name = html.escape(display_name, quote=True)
 
     body = render_template_string(
-        f"""<!doctype html>
+        """<!doctype html>
         <html>
           <body>
-            <h1>Hello, {safe_name}</h1>
-            <script nonce="{nonce}">
+            <h1>Hello, {{ name }}</h1>
+            <script nonce="{{ nonce }}">
               // Only scripts carrying this per-response nonce execute
             </script>
           </body>
-        </html>"""
+        </html>""",
+        name=display_name,
+        nonce=nonce,
     )
     resp = make_response(body)
     resp.headers["Content-Security-Policy"] = (
@@ -71,7 +71,7 @@ export const xssCspAndCsrfTopic: Topic = {
           title: 'XSS Taxonomy & Why Regex Sanitizers Fail Against HTML Parsers',
           subtitle: 'Reflected, Stored, and Document Object Model (DOM) XSS share one root cause: untrusted data crossing into an execution sink',
           tag: '5.2 · Mechanism · Parser Boundaries',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Regex filters cannot model HTML/CSS/URL/JS context nesting; use context-aware escaping for plain text and parser-backed DOMPurify for rich HTML.',
           visual: (
@@ -135,7 +135,7 @@ export const xssCspAndCsrfTopic: Topic = {
           title: 'Trusted Types & Strict Nonce Content Security Policy (CSP)',
           subtitle: 'Lock down DOM injection sinks at compile/runtime and retire bypassable domain allowlists',
           tag: '5.2 · Internals · W3C CSP Level 3',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Strict nonce-based CSP + require-trusted-types-for \'script\' forces every dangerous DOM sink to accept only policy-verified TrustedHTML or TrustedScript objects.',
           visual: (
@@ -149,28 +149,28 @@ export const xssCspAndCsrfTopic: Topic = {
                   steps={[
                     {
                       title: 'Generate cryptographic per-response nonce',
-                      lines: [9],
+                      lines: [8],
                       tag: 'NONCE',
                       explanation:
                         'Every HTTP response mints a fresh high-entropy cryptographic nonce. Reusing nonces across responses or caching nonced HTML publicly lets an attacker predict the token.',
                     },
                     {
-                      title: 'Context-escape untrusted data before rendering',
-                      lines: [10, 11],
+                      title: 'Pass untrusted data as template context arguments',
+                      lines: [9, 11, 15, 21, 22],
                       tag: 'ESCAPE',
                       explanation:
-                        'html.escape(..., quote=True) converts &, <, >, ", and \' into safe HTML entities so user text stays data inside the DOM tree.',
+                        'Never use Python f-strings inside render_template_string—html.escape does not block Jinja2 {{ ... }} Server-Side Template Injection (SSTI). Passing name=display_name binds data safely and lets Jinja2 autoescaping encode HTML.',
                     },
                     {
                       title: 'Attach nonce exclusively to trusted script tags',
-                      lines: [18, 19, 20],
+                      lines: [16, 17, 18],
                       tag: 'STRICT CSP',
                       explanation:
                         'Even if an HTML injection bug slips past escaping, injected <script> tags without the exact per-response nonce fail to execute.',
                     },
                     {
                       title: 'Enforce Strict CSP + Trusted Types sink policy',
-                      lines: [25, 26, 27, 28, 29],
+                      lines: [25, 26, 27, 28, 29, 30],
                       tag: 'TRUSTED TYPES',
                       explanation:
                         "'strict-dynamic' delegates trust from nonced scripts without broad host allowlists; object-src 'none' & base-uri 'none' close Flash/base-tag hijacks; require-trusted-types-for 'script' rejects raw strings at innerHTML.",
@@ -216,7 +216,7 @@ export const xssCspAndCsrfTopic: Topic = {
           title: 'Cross-Site Request Forgery (CSRF), Synchronizer Tokens & Fetch Metadata',
           subtitle: 'Stop untrusted sites from abusing ambient session cookies via layered browser and server checks',
           tag: '5.2 · Mechanism · State-Changing Defense',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Combine SameSite=Lax cookies, unforgeable Sec-Fetch-Site Fetch Metadata checks, and Synchronizer CSRF tokens on state-changing routes.',
           visual: (

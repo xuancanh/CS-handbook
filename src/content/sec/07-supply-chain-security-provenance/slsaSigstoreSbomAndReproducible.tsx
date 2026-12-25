@@ -6,7 +6,6 @@ import {
   Fragment,
   MetricChart,
 } from '@/primitives';
-import { SupplyChainProvenanceLab } from './labs/SupplyChainProvenanceLab';
 
 function SigstoreFulcioRekorSvg() {
   return (
@@ -140,8 +139,8 @@ function SigstoreFulcioRekorSvg() {
       <text x="420" y="253" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
         Check 2 · Rekor Inclusion Time
       </text>
-      <text x="420" y="272" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Rekor SET timestamp falls inside
+      <text x="420" y="272" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Signed Entry Timestamp (SET) falls in
       </text>
       <text x="420" y="289" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">
         Fulcio 10-min cert validity window!
@@ -295,12 +294,12 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
         },
         {
           id: 'sbom-spdx-cyclonedx-and-reproducible',
-          title: 'SBOMs (SPDX & CycloneDX) and Reproducible Builds',
-          subtitle: 'Knowing every transitive dependency inside an artifact—and proving the binary matches source bit-for-bit',
+          title: 'Software Bill of Materials (SBOM: SPDX & CycloneDX) and Reproducible Builds',
+          subtitle: 'Inventory every transitive dependency via an SBOM—and prove the compiled binary matches source bit-for-bit',
           tag: 'Internals · Inventory & Determinism',
           fragments: 1,
           takeaway:
-            'SBOMs (SPDX and CycloneDX) expose hidden transitive libraries for rapid CVE triage, while Reproducible Builds (SOURCE_DATE_EPOCH) let independent rebuilders verify a binary without trusting the builder.',
+            'Software Bills of Materials (SBOMs: SPDX and CycloneDX) expose transitive libraries for Common Vulnerabilities and Exposures (CVE) triage, while Reproducible Builds (SOURCE_DATE_EPOCH) let rebuilders verify binaries without trusting the builder.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
@@ -314,9 +313,9 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
                       note: 'Proves the artifact digest came from a specific CI workflow and commit, not a developer laptop.',
                     },
                     {
-                      label: '2. Inventory (SBOM: SPDX / CycloneDX) -> Answers WHAT is inside',
+                      label: '2. Inventory (Software Bill of Materials — SBOM: SPDX / CycloneDX)',
                       tex: '\\text{SBOM} = \\{\\text{pkg}_{i}, \\text{version}_{i}, \\text{PURL}_{i}, \\text{SHA256}_{i}\\}_{i=1}^{n}',
-                      note: 'Software Package Data Exchange (SPDX, ISO/IEC 5962) and OWASP CycloneDX inventory transitive components so teams find CVE-2021-44228 (Log4Shell) or liblzma in seconds.',
+                      note: 'Software Package Data Exchange (SPDX, ISO/IEC 5962) and OWASP CycloneDX inventory transitive components so teams locate Common Vulnerabilities and Exposures (CVE) like CVE-2021-44228 or liblzma in seconds.',
                     },
                     {
                       label: '3. Reproducible Builds -> Eliminates blind builder trust',
@@ -341,22 +340,6 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
               </p>
               <p>
                 <strong>Reproducible Builds</strong> close the final gap left by Ken Thompson&apos;s Trusting Trust and SolarWinds: if two independent builders in different environments produce the exact same binary hash from the same source + toolchain specification, any single-builder backdoor immediately produces a hash mismatch.
-              </p>
-            </>
-          ),
-        },
-        {
-          id: 'supply-chain-provenance-lab',
-          title: 'Interactive Lab · SLSA Provenance & Sigstore Integrity Verifier',
-          subtitle: 'Predict, observe, and diagnose Dependency Confusion, build tampering, XZ IFUNC hooks, and SLSA L3 verification',
-          tag: 'Lab · Predict → Observe → Explain',
-          takeaway:
-            'Effective supply-chain admission gates combine scoped registry lockfiles, SLSA Level 3 provenance digests, Rekor inclusion proofs, and binary ELF/reproducibility verification.',
-          visual: <SupplyChainProvenanceLab />,
-          notes: (
-            <>
-              <p>
-                Walk through all four presets starting at Step 0. Before advancing past Step 1, commit to a prediction distinguishing registry-layer hijacks (Dependency Confusion) from build/binary tampering (SolarWinds-style CI tampering and XZ Utils <code>IFUNC</code> injection) versus a fully verified SLSA Level 3 + Sigstore release.
               </p>
             </>
           ),

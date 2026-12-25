@@ -159,7 +159,7 @@ function WebAuthnOriginBindSvg() {
       <text x="458" y="206" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         2. Rewrite rpId="login-corp.evil" -&gt; No key registered!
       </text>
-      <text x="458" y="224" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="458" y="224" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--ok)">
         3. Signature covers SHA256(authData || SHA256(clientDataJSON))
       </text>
 
@@ -264,11 +264,11 @@ export const passwordMfaAndWebAuthnTopic: Topic = {
         {
           id: 'mfa-failure-taxonomy',
           title: 'MFA Taxonomy: Why SMS, TOTP & Push Bombing Fail',
-          subtitle: 'Comparing possession factors across channel hijack, fatigue, and real-time reverse proxies',
+          subtitle: 'Comparing possession factors across channel hijack, fatigue, and real-time Adversary-in-the-Middle (AiTM) proxies',
           tag: 'Mechanism · MFA Threat Matrix',
           fragments: 1,
           takeaway:
-            'Every shared-secret OTP factor (SMS and TOTP) lacks cryptographic origin binding and collapses under real-time AiTM proxies.',
+            'Every shared-secret One-Time Password (OTP) factor (SMS and TOTP) lacks cryptographic origin binding and collapses under real-time Adversary-in-the-Middle (AiTM) proxies.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <Fragment index={0}>
@@ -285,8 +285,8 @@ export const passwordMfaAndWebAuthnTopic: Topic = {
                       tone: 'danger',
                     },
                     {
-                      label: 'SMS OTP (Short Message Service)',
-                      sublabel: 'SIM swap (Subscriber Identity Module) + SS7 + AiTM',
+                      label: 'SMS One-Time Password (OTP)',
+                      sublabel: 'Short Message Service: SIM swap + SS7 + AiTM',
                       value: 78,
                       displayValue: 'Weak (Telecom + AiTM)',
                       tone: 'danger',
@@ -299,15 +299,15 @@ export const passwordMfaAndWebAuthnTopic: Topic = {
                       tone: 'warn',
                     },
                     {
-                      label: 'TOTP (RFC 6238, 6-digit)',
-                      sublabel: 'Offline seed safe; falls to Evilginx AiTM proxy',
+                      label: 'Time-Based One-Time Password (TOTP)',
+                      sublabel: 'RFC 6238 6-digit seed safe offline; falls to AiTM proxy',
                       value: 45,
                       displayValue: 'Medium (Phishable by AiTM)',
                       tone: 'warn',
                     },
                     {
                       label: 'FIDO2 / WebAuthn Passkey',
-                      sublabel: 'Origin-bound asymmetric signature',
+                      sublabel: 'Fast Identity Online 2 / Web Authentication origin-bound signature',
                       value: 8,
                       displayValue: 'Phishing-Resistant ✓',
                       tone: 'ok',
@@ -526,7 +526,7 @@ export const passwordMfaAndWebAuthnTopic: Topic = {
               <Fragment index={0}>
                 <BitField
                   title="WebAuthn authenticatorData Flags Byte (Byte 32 after 32-byte rpIdHash)"
-                  wordWidthLabel="8-bit flags field (RFC / W3C WebAuthn)"
+                  wordWidthLabel="8-bit flags field (W3C WebAuthn / FIDO2)"
                   defaultSelectedId="uv"
                   segments={[
                     {
@@ -718,7 +718,7 @@ export const passwordMfaAndWebAuthnTopic: Topic = {
                 {
                   id: 'c',
                   label: 'The browser binds the true TLS origin and rpIdHash into the signed payload',
-                  detail: 'Passing corp.com fails on .com; rewriting rpId yields an origin mismatch.',
+                  detail: 'Passing sso.corp.com fails on auth-corp-sso.com; rewriting rpId yields an origin mismatch.',
                 },
                 {
                   id: 'd',

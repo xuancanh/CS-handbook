@@ -8,7 +8,6 @@ import {
   MetricChart,
   StateTrace,
 } from '@/primitives';
-import { ThreatModelBlastRadiusLab } from './labs/ThreatModelBlastRadiusLab';
 
 function TrustBoundaryStrideSvg() {
   return (
@@ -265,8 +264,8 @@ export const foundationsAndPrinciplesTopic: Topic = {
         },
         {
           id: 'saltzer-schroeder-principles',
-          title: 'Saltzer & Schroeder (1975): Design Principles That Still Govern Kernels & Clouds',
-          subtitle: 'Tracing Fail-Safe Defaults, Complete Mediation, Least Privilege, and Economy of Mechanism',
+          title: 'Saltzer & Schroeder (1975): Eight Design Principles for Kernels & Clouds',
+          subtitle: 'Tracing Fail-Safe Defaults, Complete Mediation, Least Privilege, Separation of Privilege, and more',
           tag: 'Concept · Design Principles',
           fragments: 2,
           takeaway:
@@ -307,6 +306,17 @@ export const foundationsAndPrinciplesTopic: Topic = {
                       'Default Posture': 'DENY (allowlist-only)',
                       'Access Mediation': 'Checked on EVERY read/write',
                       'Process Privilege': 'Scoped: read(tenant_A) only',
+                      'Code Complexity': 'Small policy engine',
+                    },
+                  },
+                  {
+                    label: 'Separation of Privilege',
+                    summary: 'Require multiple independent conditions or keys (e.g., MFA or two-person approval) before unlocking critical actions.',
+                    status: 'ok',
+                    state: {
+                      'Default Posture': 'DENY (allowlist-only)',
+                      'Access Mediation': 'Checked on EVERY read/write',
+                      'Process Privilege': '2 independent keys required',
                       'Code Complexity': 'Small policy engine',
                     },
                   },
@@ -367,6 +377,11 @@ export const foundationsAndPrinciplesTopic: Topic = {
                   and subsequent <code>read()</code>/<code>write()</code> calls on the open file descriptor succeed even
                   after <code>chmod 000</code>! Modern cloud policies mitigate this with short-lived tokens and active
                   revocation checks.
+                </li>
+                <li>
+                  <strong>Separation of Privilege:</strong> Require two or more independent conditions (e.g., two keys,
+                  Multi-Factor Authentication, or two-person code/deploy review) so no single failure or insider grants
+                  unilateral control.
                 </li>
                 <li>
                   <strong>Least Common Mechanism:</strong> Shared CPU caches (Spectre/Meltdown side channels), shared
@@ -548,7 +563,7 @@ export const foundationsAndPrinciplesTopic: Topic = {
       title: 'STRIDE, Attack Trees & Blast-Radius Engineering',
       depth: 'mechanism',
       summary:
-        'Systematically enumerate threats across Data Flow Diagrams with STRIDE, model attacker economics using AND/OR Attack Trees, separate Defense-in-Depth from Security by Obscurity, and test trust boundaries in an interactive lab.',
+        'Systematically enumerate threats across Data Flow Diagrams with STRIDE, model attacker economics using AND/OR Attack Trees, and separate Defense-in-Depth from Security by Obscurity.',
       prerequisites: ['Section 1.1 (CIA, AAA, Saltzer & Schroeder, TCB)'],
       terms: [
         'STRIDE',
@@ -795,37 +810,6 @@ export const foundationsAndPrinciplesTopic: Topic = {
               year: 1883,
             },
           ],
-        },
-        {
-          id: 'lab-threat-model-blast-radius',
-          title: 'Interactive Lab: Trust Boundaries, Confused Deputy & Blast Radius',
-          subtitle: 'Predict → Observe → Explain across OR/AND Attack Trees, Cell Isolation, and Capability Boundaries',
-          tag: 'Interactive Lab · Section 1.2',
-          takeaway:
-            'Predict how attackers exploit minimum-cost OR paths and ambient-authority deputies—and verify how cell isolation and explicit capabilities cap blast radius.',
-          visual: <ThreatModelBlastRadiusLab />,
-          notes: (
-            <>
-              <p>
-                Work through all four presets in <strong>Predict → Observe → Explain</strong> order:
-              </p>
-              <ol>
-                <li>
-                  <strong>Flat Network (OR Path):</strong> Observe how a $500 phishing leaf bypasses a $15,000 hardened
-                  API chain and compromises 100% of tenants.
-                </li>
-                <li>
-                  <strong>Cell Compartments:</strong> Observe how separate keys and Fail-Safe Default (DENY) gates cap
-                  a compromised credential at 10% (1 cell).
-                </li>
-                <li>
-                  <strong>Confused Deputy &amp; Explicit Capability:</strong> Preview how ambient file authority fails
-                  when a caller picks the target path, and how explicit caller tokens eliminate the escalation (examined
-                  in depth in Section 1.3).
-                </li>
-              </ol>
-            </>
-          ),
         },
         {
           id: 'check-1-2-stride-attack-trees',

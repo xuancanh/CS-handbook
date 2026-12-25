@@ -10,7 +10,7 @@ export const secModule06CloudK8sSec: Module = {
   subtitle:
     'From Cloud Identity and Access Management (IAM) policy intersection algebra (Explicit Deny > SCP > Permissions Boundary > Session > Identity/Resource), iam:PassRole escalation, and sts:ExternalId Confused Deputy defenses to Linux namespaces, cgroups v2, capabilities, seccomp-bpf, container breakouts, Kubernetes RBAC, Pod Security Standards, and Firecracker / gVisor / AWS Nitro Enclave isolation.',
   prerequisites:
-    'Chapters 3–5 (sec-03-access-control: Confused Deputy & policy engines; sec-04-memory-corruption: OS kernel exploits & Dirty Pipe; sec-05-web-app-sec: SSRF & IMDSv2).',
+    'Chapters 2–5 (sec-02-identity-authentication: OIDC & JWTs; sec-03-access-control: Confused Deputy & policy engines; sec-04-memory-corruption: OS kernel exploits & Dirty Pipe; sec-05-web-app-sec: SSRF & IMDSv2).',
   status: 'ready',
   topics: [
     cloudIamAlgebraAndEscalationTopic,

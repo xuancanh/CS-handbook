@@ -30,8 +30,7 @@ int run_worker(const char *in_path, const char *out_path) {
   return transform_stream(in_fd, out_fd);
 }`;
 
-const WASI_RUST_CODE = `use std::fs::File;
-use std::io::{Read, Write};
+const WASI_RUST_CODE = `use std::io::{Read, Write};
 use cap_std::fs::Dir;
 
 // Host maps --dir=/srv/tenant-a::/workspace into a preopened FD
@@ -260,6 +259,15 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
                 trivial (inspect its row / FD table), while revoking a handed-out capability requires either indirection
                 (revoker proxies) or kernel table invalidation.
               </p>
+              <p>
+                <strong>Decidability &amp; Mandatory Lattices:</strong> Harrison, Ruzzo, and Ullman (<em>CACM</em>{' '}
+                1976) proved that deciding whether an arbitrary dynamic Access Matrix can ever leak a right is{' '}
+                <strong>undecidable</strong> in general—which is why modern policy languages like AWS Cedar and
+                Zanzibar&apos;s fixed rewrite algebra restrict expressiveness to remain tractable. Separately, classical
+                Mandatory Access Control (MAC) lattices enforce information flow over the matrix: the{' '}
+                <strong>Bell&ndash;LaPadula</strong> model protects confidentiality (<em>no read up, no write down</em>),
+                whereas its dual, the <strong>Biba</strong> model, protects integrity (<em>no read down, no write up</em>).
+              </p>
             </>
           ),
           references: [
@@ -268,6 +276,13 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
               authors: 'Butler W. Lampson',
               venue: 'Proceedings of the 5th Princeton Symposium (reprinted ACM SIGOPS OSR)',
               year: 1971,
+            },
+            {
+              label: 'Protection in Operating Systems',
+              authors: 'Michael A. Harrison, Walter L. Ruzzo & Jeffrey D. Ullman',
+              venue: 'Communications of the ACM (CACM) 19(8)',
+              year: 1976,
+              note: 'Proved that the safety problem for general dynamic Access Control Matrices is undecidable.',
             },
           ],
         },
@@ -412,21 +427,21 @@ export const accessMatrixAndCapabilitiesTopic: Topic = {
                   steps={[
                     {
                       title: 'Receive Host-Granted Preopened Directory Handle',
-                      lines: [5, 6],
+                      lines: [4, 5],
                       tag: 'Preopen Cap',
                       explanation:
                         'When launching a WASI module (e.g., wasmtime --dir=/srv/tenant-a::/workspace), the runtime injects a preopened directory File Descriptor mapped only to that tenant folder.',
                     },
                     {
                       title: 'Zero Ambient Root Filesystem',
-                      lines: [7, 8, 9],
+                      lines: [6, 7, 8],
                       tag: 'No Global Open',
                       explanation:
                         'Inside WASI, there is no ambient open("/etc/passwd") syscall. All file opens must pass an explicit preopened Dir capability handle.',
                     },
                     {
                       title: 'Path Traversal & Symlink Escape Blocked',
-                      lines: [13, 14],
+                      lines: [12, 13],
                       tag: 'Subtree Confinement',
                       explanation:
                         'cap-std and WASI runtimes resolve paths component-by-component with O_NOFOLLOW (or Linux openat2 RESOLVE_BENEATH), blocking "../" escapes and symlink pivots out of the tenant root.',

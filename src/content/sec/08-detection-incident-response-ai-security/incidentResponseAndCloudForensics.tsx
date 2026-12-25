@@ -49,7 +49,7 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
                   steps={[
                     {
                       label: 'Preparation',
-                      summary: 'Deploy eBPF telemetry, immutable CloudTrail/K8s audit logs, isolated forensic S3 bucket, and pre-tested IR runbooks.',
+                      summary: 'Deploy eBPF telemetry, immutable CloudTrail/K8s audit logs, a Write-Once-Read-Many (WORM) forensic S3 bucket, and pre-tested IR runbooks.',
                       status: 'ok',
                       state: {
                         'IR Phase': '1. Preparation (Pre-Incident)',
@@ -71,7 +71,7 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
                     },
                     {
                       label: 'Containment',
-                      summary: 'Quarantine network egress immediately without rebooting; capture volatile RAM + /proc/<pid>/exe + tagged EBS snapshots.',
+                      summary: 'Quarantine network egress without rebooting; capture RAM via Acquire Volatile Memory for Linux (AVML), /proc/<pid>/exe, and tagged Elastic Block Store (EBS) snapshots.',
                       status: 'normal',
                       state: {
                         'IR Phase': '3. Containment (Isolate + Preserve)',
@@ -118,8 +118,15 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
               </Fragment>
 
               <Fragment index={1}>
-                <Callout kind="production" title="Expanding PICERL, Cloud Acronyms & NIST SP 800-61">
-                  <strong>PICERL</strong> stands for <strong>Preparation, Identification, Containment, Eradication, Recovery, and Lessons Learned</strong> (aligned with NIST SP 800-61). In cloud forensics, responders isolate workloads while preserving volatile memory via <strong>Acquire Volatile Memory for Linux (AVML)</strong>, snapshot <strong>Elastic Block Store (EBS)</strong> volumes to a <strong>Write-Once-Read-Many (WORM)</strong> evidence bucket, and revoke <strong>Identity and Access Management (IAM)</strong> <strong>Security Token Service (STS)</strong> sessions—separating Containment from Eradication so evidence is never lost.
+                <Callout kind="production" title="NIST SP 800-61 Alignment &amp; Cloud Evidence Discipline">
+                  <ul style={{ margin: 0, paddingLeft: '1.15rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                    <li>
+                      <strong>Six-Phase Cadence:</strong> <strong>PICERL</strong> (Preparation, Identification, Containment, Eradication, Recovery, Lessons Learned) operationalizes NIST SP 800-61 so teams separate Containment from Eradication.
+                    </li>
+                    <li>
+                      <strong>Immutable Acquisition:</strong> Capture live memory (<code>AVML</code>) and <code>EBS</code> volume snapshots into a cross-account <code>WORM</code> bucket before terminating hosts or rotating IAM/STS credentials.
+                    </li>
+                  </ul>
                 </Callout>
               </Fragment>
             </div>
@@ -131,6 +138,14 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'NIST SP 800-61 Rev. 2 — Computer Security Incident Handling Guide',
+              authors: 'P. Cichonski, T. Millar, T. Grance, K. Scarfone',
+              venue: 'NIST',
+              year: 2012,
+            },
+          ],
         },
         {
           id: 'order-of-volatility-rfc3227',
@@ -204,6 +219,14 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'RFC 3227 — Guidelines for Evidence Collection and Archiving',
+              authors: 'D. Brezinski, T. Killalea',
+              venue: 'IETF',
+              year: 2002,
+            },
+          ],
         },
         {
           id: 'cloud-containment-and-revocation-order',
@@ -264,13 +287,20 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how AWS IAM revokes existing short-lived <strong>Security Token Service (STS)</strong> sessions: because STS tokens are stateless JWT-like credentials valid until expiry, attaching an inline policy with <code>Deny *</code> where <code>aws:TokenIssueTime &lt; revocation_timestamp</code> immediately invalidates every previously issued session for that role without waiting 1–12 hours for natural TTL expiry.
+                Notice how AWS IAM revokes existing short-lived <strong>Security Token Service (STS)</strong> sessions: attaching <code>AWSRevokeOlderSessions</code> (an inline <code>Deny *</code> where <code>aws:TokenIssueTime &lt; revocation_timestamp</code>) invalidates every prior session for that role immediately—but beware the <strong>shared-pod outage trap</strong>: attaching it to a shared production role breaks all healthy pods using that role until they re-assume, and does <em>not</em> revoke long-lived <code>AKIA</code> keys, S3 pre-signed URLs, or active KMS grants.
               </p>
               <p>
                 Tagging forensic snapshots (<code>Retention=LegalHold</code>, <code>IncidentId=INC-2026-041</code>) prevents automated lifecycle cleaners from pruning evidence mid-investigation.
               </p>
             </>
           ),
+          references: [
+            {
+              label: 'AWS Security Incident Response Guide & IAM Session Revocation',
+              venue: 'Amazon Web Services',
+              year: 2024,
+            },
+          ],
         },
         {
           id: 'check-picerl-volatility',

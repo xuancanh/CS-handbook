@@ -43,7 +43,7 @@ function ContainerVsMicroVmSvg() {
         Shared Host Linux Kernel
       </text>
       <text x="144" y="189" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        ~28M+ Lines of C Code
+        ~28–30M SLOC (C)
       </text>
       <text x="144" y="210" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         Single kernel memory space
@@ -339,13 +339,87 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           ],
         },
         {
+          id: 'tcb-surface-comparison-chart',
+          title: 'Trusted Computing Base (TCB) Surface: Containers vs. gVisor vs. Firecracker',
+          subtitle: 'Comparing exposed Source Lines of Code (SLOC) and Kernel-based Virtual Machine (KVM) tradeoffs on log scale',
+          tag: 'Internals · TCB Metrics',
+          fragments: 1,
+          takeaway:
+            'Firecracker shrinks the Virtual Machine Monitor (VMM) TCB by ~96% vs. QEMU (~50k SLOC in Rust vs. ~1.4M SLOC in C) while booting in <125 ms with <5 MiB overhead.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Fragment index={0}>
+                <MetricChart
+                  title="Order-of-Magnitude Host TCB Code Surface Exposed Across Isolation Models (SLOC)"
+                  defaultScale="log"
+                  allowScaleToggle={true}
+                  footnote="Approximate Source Lines of Code (SLOC) in the host-side Trusted Computing Base (TCB). Firecracker VMM figures (~50k SLOC Rust, <125 ms boot, <5 MiB overhead) per Agache et al., USENIX NSDI 2020."
+                  items={[
+                    {
+                      label: 'Standard OCI Container (runc)',
+                      sublabel: 'Exposes shared host Linux kernel (~300+ syscalls)',
+                      value: 29000000,
+                      displayValue: '~28–30M SLOC (C)',
+                      tone: 'danger',
+                    },
+                    {
+                      label: 'Legacy Hypervisor VMM (QEMU)',
+                      sublabel: 'Broad C device emulation (PCI, BIOS, USB)',
+                      value: 1400000,
+                      displayValue: '~1.4M SLOC (C)',
+                      tone: 'warn',
+                    },
+                    {
+                      label: 'gVisor User-Space Kernel (Sentry)',
+                      sublabel: 'Memory-safe Go syscall layer (~68 host syscalls)',
+                      value: 250000,
+                      displayValue: '~250k SLOC (Go)',
+                      tone: 'accent',
+                    },
+                    {
+                      label: 'Firecracker MicroVM VMM',
+                      sublabel: 'Minimal VirtIO Rust VMM + KVM VT-x/AMD-V',
+                      value: 50000,
+                      displayValue: '~50k SLOC (Rust)',
+                      tone: 'ok',
+                    },
+                  ]}
+                />
+              </Fragment>
+
+              <Fragment index={1}>
+                <Callout kind="invariant" title="TCB Gains vs. Density &amp; Compatibility Cliffs">
+                  Firecracker strips legacy QEMU C emulation (~1.4M SLOC) down to ~50k SLOC of memory-safe Rust over
+                  hardware-enforced <strong>Kernel-based Virtual Machine (KVM)</strong> virtualization (&lt;5 MiB per
+                  microVM, &lt;125 ms boot). However, each microVM runs a separate guest kernel—losing host Linux
+                  page-cache sharing across identical containers (higher aggregate RAM for dense fleets) and restricting
+                  GPU/SR-IOV passthrough—while <strong>gVisor</strong> incurs <code>2–10x</code> overhead on
+                  filesystem/<code>stat</code>-heavy workloads (e.g., <code>npm install</code>, databases) and omits{' '}
+                  <code>io_uring</code>/FUSE/eBPF.
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice that Firecracker still trusts the host CPU microarchitecture and the small KVM kernel subsystem—it
+                does not eliminate Spectre/Meltdown-style transient-execution side channels by itself (mitigated separately
+                with core scheduling, SMT disablement, and microcode patches). Even so, removing ~28–30M SLOC of general
+                Linux syscalls (<code>io_uring</code>, <code>netfilter</code>, <code>eBPF</code>, filesystems) from the
+                direct unprivileged attack surface drastically shrinks multi-tenant blast radius.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'microvm-sandboxing-and-nitro',
           title: 'MicroVMs & User-Space Kernels: gVisor, Firecracker & Nitro Enclaves',
-          subtitle: 'Removing the shared host Linux kernel from multi-tenant and serverless threat models',
+          subtitle: 'Removing the shared host kernel with gVisor Sentry or Kernel-based Virtual Machine (KVM) microVMs',
           tag: 'SOTA · Sandbox Isolation',
           fragments: 1,
           takeaway:
-            'When workloads run untrusted code, replace shared-kernel runc with gVisor’s Go Sentry or Firecracker KVM microVMs—and use Nitro Enclave PCR attestation for confidential compute.',
+            'When workloads run untrusted code, replace shared-kernel runc with gVisor’s Go Sentry or Firecracker KVM (Kernel-based Virtual Machine) microVMs—and use Nitro Enclave PCR attestation for confidential compute.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <Fragment index={0}>
@@ -372,8 +446,10 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
                 <strong>Firecracker</strong>) behind the standard Kubernetes Container Runtime Interface (CRI) via a{' '}
                 <code>RuntimeClass</code>, so multi-tenant Pods get per-Pod KVM kernels without rewriting Kubernetes YAML
                 manifests. Meanwhile, <strong>gVisor</strong> powers Google Cloud Run and GKE Sandbox by intercepting
-                application syscalls inside a memory-safe Go user-space kernel (<strong>Sentry</strong>), trading higher
-                filesystem/syscall latency for zero hardware virtualization dependencies.
+                application syscalls inside a memory-safe Go user-space kernel (<strong>Sentry</strong>), trading
+                <code>2–10x</code> filesystem/syscall overhead for zero hardware virtualization dependencies, whereas
+                Firecracker preserves full Linux ABI compatibility at the cost of lost cross-tenant host page-cache
+                sharing and limited GPU/SR-IOV passthrough.
               </p>
             </>
           ),
@@ -385,78 +461,6 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
               year: 2020,
             },
           ],
-        },
-        {
-          id: 'tcb-surface-comparison-chart',
-          title: 'Trusted Computing Base (TCB) Surface: Containers vs. gVisor vs. Firecracker',
-          subtitle: 'Comparing exposed codebases and architectural tradeoffs on logarithmic scale',
-          tag: 'Internals · TCB Metrics',
-          fragments: 1,
-          takeaway:
-            'Firecracker shrinks the Virtual Machine Monitor (VMM) TCB by ~96% vs. QEMU (~50k LoC in Rust vs. ~1.4M LoC in C) while booting in <125 ms with <5 MiB overhead.',
-          visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <Fragment index={0}>
-                <MetricChart
-                  title="Order-of-Magnitude Host TCB Code Surface Exposed Across Isolation Models (kLoC)"
-                  defaultScale="log"
-                  allowScaleToggle={true}
-                  footnote="Approximate Lines of Code (kLoC = thousands of lines) in the host-side Trusted Computing Base (TCB). Firecracker VMM figures (~50k LoC Rust, <125 ms boot, <5 MiB overhead) per Agache et al., USENIX NSDI 2020."
-                  items={[
-                    {
-                      label: 'Standard OCI Container (runc)',
-                      sublabel: 'Exposes shared host Linux kernel (~300+ syscalls)',
-                      value: 28000,
-                      displayValue: '~28,000 kLoC (C)',
-                      tone: 'danger',
-                    },
-                    {
-                      label: 'Legacy Hypervisor VMM (QEMU)',
-                      sublabel: 'Broad C device emulation (PCI, BIOS, USB)',
-                      value: 1400,
-                      displayValue: '~1,400 kLoC (C)',
-                      tone: 'warn',
-                    },
-                    {
-                      label: 'gVisor User-Space Kernel (Sentry)',
-                      sublabel: 'Memory-safe Go syscall layer (~68 host syscalls)',
-                      value: 250,
-                      displayValue: '~250 kLoC (Go)',
-                      tone: 'accent',
-                    },
-                    {
-                      label: 'Firecracker MicroVM VMM',
-                      sublabel: 'Minimal VirtIO Rust VMM + KVM VT-x/AMD-V',
-                      value: 50,
-                      displayValue: '~50 kLoC (Rust)',
-                      tone: 'ok',
-                    },
-                  ]}
-                />
-              </Fragment>
-
-              <Fragment index={1}>
-                <Callout kind="invariant" title="Why Minimal Rust VMMs Replaced QEMU for Multi-Tenant Serverless">
-                  Traditional hypervisors like QEMU carry ~1.4M+ lines of C device emulation (floppy drives, BIOS, VGA)
-                  unused by cloud workloads—and a single memory-corruption bug in QEMU escapes the VM. Firecracker strips
-                  emulation down to VirtIO net/block, serial console, and keyboard controller reset in ~50k lines of
-                  memory-safe Rust, achieving serverless density (&lt;5 MiB per microVM, &lt;125 ms boot) with
-                  hardware-enforced Kernel-based Virtual Machine (KVM) isolation.
-                </Callout>
-              </Fragment>
-            </div>
-          ),
-          notes: (
-            <>
-              <p>
-                Notice that Firecracker still trusts the host CPU microarchitecture and the small KVM kernel subsystem—it
-                does not eliminate Spectre/Meltdown-style transient-execution side channels by itself (mitigated separately
-                with core scheduling, SMT disablement, and microcode patches). Even so, removing 28M lines of general
-                Linux syscalls (<code>io_uring</code>, <code>netfilter</code>, <code>eBPF</code>, filesystems) from the
-                direct unprivileged attack surface drastically shrinks multi-tenant blast radius.
-              </p>
-            </>
-          ),
         },
         {
           id: 'lab-cloud-iam-and-pod-escape',

@@ -6,6 +6,7 @@ import {
   Fragment,
   SequenceDiagram,
 } from '@/primitives';
+import { SupplyChainProvenanceLab } from './labs/SupplyChainProvenanceLab';
 
 function XzIfuncAttackChainSvg() {
   return (
@@ -267,11 +268,11 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
         {
           id: 'xz-utils-cve-2024-3094',
           title: 'XZ Utils (CVE-2024-3094, 2024): Social Engineering + M4 + IFUNC Hook',
-          subtitle: 'Dissecting how an obfuscated test fixture hijacked OpenSSH RSA_public_decrypt via glibc dynamic linking',
+          subtitle: 'Dissecting how an obfuscated test fixture hijacked OpenSSH RSA_public_decrypt via Executable and Linkable Format (ELF) dynamic linking',
           tag: 'SOTA & Failures · ELF Internals',
           fragments: 1,
           takeaway:
-            'XZ Utils (CVE-2024-3094) hid its payload outside Git inside release tarballs, conditionally injecting an ELF IFUNC resolver into liblzma.so that hijacked OpenSSH before main() ran.',
+            'XZ Utils (CVE-2024-3094) hid its payload outside Git inside release tarballs, conditionally injecting an Executable and Linkable Format (ELF) IFUNC resolver into liblzma.so that hijacked OpenSSH before main() ran.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
@@ -306,17 +307,17 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
         },
         {
           id: 'forensic-verification-cli',
-          title: 'Forensic Inspection: cosign verify, sha256sum, nm & objdump',
-          subtitle: 'Verifying Sigstore provenance, tarball-to-Git reproducibility, and suspicious ELF IFUNC symbols',
+          title: 'Forensic Inspection: cosign verify, diff -rq, readelf & LD_DEBUG',
+          subtitle: 'Verifying Sigstore provenance, unpacked tarball-to-Git tree parity, and ELF IFUNC GOT hooks',
           tag: 'Internals · Forensic CLI',
           fragments: 1,
           takeaway:
-            'Combining cosign keyless attestation checks with tarball-to-Git hash comparison and ELF nm/objdump inspection catches both provenance tampering and hidden IFUNC hooks.',
+            'Combining cosign keyless attestation checks with unpacked tarball-vs-Git tree diffs and readelf/LD_DEBUG inspection catches both provenance tampering and hidden IFUNC hooks.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
                 <CodeWalkthrough
-                  title="End-to-End Provenance & ELF Symbol Audit"
+                  title="End-to-End Provenance, Tarball Tree Diff & ELF IFUNC Audit"
                   filename="verify_supply_chain.sh"
                   language="bash"
                   code={`# 1. Verify Sigstore keyless signature + Fulcio OIDC identity + Rekor proof
@@ -325,13 +326,16 @@ cosign verify \\
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \\
   ghcr.io/org/app@sha256:8f4d9c21...a19c
 
-# 2. Verify reproducible tarball / binary parity from pinned Git tag
-git archive --format=tar v5.6.1 | sha256sum
-sha256sum xz-5.6.1.tar.gz   # Catch tarball files absent from Git (e.g. build-to-host.m4)
+# 2. Unpack release tarball and compare trees against pinned Git tag
+mkdir -p /tmp/git-tree /tmp/tar-tree
+git archive --format=tar v5.6.1 | tar -xf - -C /tmp/git-tree
+tar -xzf xz-5.6.1.tar.gz --strip-components=1 -C /tmp/tar-tree
+diff -rq /tmp/git-tree /tmp/tar-tree   # Flags extra/modified files (e.g. build-to-host.m4)
 
-# 3. Inspect shared library ELF dynamic symbols for anomalous IFUNC ('i') resolvers
+# 3. Inspect ELF IFUNC resolvers in liblzma & trace runtime GOT bindings
 nm -D /lib/x86_64-linux-gnu/liblzma.so.5 | grep -E ' i |crc64_resolve'
-objdump -d -j .plt /usr/sbin/sshd | grep -A3 'RSA_public_decrypt'`}
+readelf -Ws /lib/x86_64-linux-gnu/liblzma.so.5 | grep IFUNC
+LD_DEBUG=bindings /usr/sbin/sshd -t 2>&1 | grep RSA_public_decrypt`}
                   steps={[
                     {
                       title: 'Verify Sigstore OIDC Identity & Rekor Log',
@@ -341,18 +345,18 @@ objdump -d -j .plt /usr/sbin/sshd | grep -A3 'RSA_public_decrypt'`}
                         'Pins both the exact workflow URI in Fulcio’s certificate Subject Alternative Name and the GitHub OIDC issuer, while verifying Rekor’s Merkle inclusion timestamp.',
                     },
                     {
-                      title: 'Check Source-to-Tarball Parity',
-                      lines: [8, 9],
-                      tag: 'Reproducibility',
+                      title: 'Diff Unpacked Tarball Tree Against Clean Git Tag',
+                      lines: [8, 9, 10, 11],
+                      tag: 'diff -rq',
                       explanation:
-                        'Release tarballs generated outside reproducible CI can smuggle extra M4 macros (like build-to-host.m4 in XZ) absent from the reviewed Git tag.',
+                        'Comparing raw git archive sha256sum to a .tar.gz always mismatches (gzip headers + Autotools configure files). Unpacking both trees and running diff -rq (plus git ls-tree) surfaces unreviewed M4 macros like build-to-host.m4.',
                     },
                     {
-                      title: 'Hunt Anomalous ELF IFUNC Resolvers',
-                      lines: [12, 13],
-                      tag: 'nm & objdump',
+                      title: 'Audit ELF IFUNC Resolvers & Runtime GOT Bindings',
+                      lines: [14, 15, 16],
+                      tag: 'readelf & LD_DEBUG',
                       explanation:
-                        'nm -D lists dynamic symbols (type "i" marks GNU IFUNC resolvers) and objdump inspects PLT/GOT indirections feeding sensitive symbols like RSA_public_decrypt.',
+                        'Because /usr/sbin/sshd on disk is unmodified (and -fno-plt/CET omits .plt), objdump -d -j .plt misses XZ. readelf -Ws flags STT_GNU_IFUNC resolvers in liblzma.so.5 while LD_DEBUG=bindings traces runtime GOT resolution.',
                     },
                   ]}
                 />
@@ -371,7 +375,23 @@ objdump -d -j .plt /usr/sbin/sshd | grep -A3 'RSA_public_decrypt'`}
                 Notice how <code>cosign verify</code> pins an immutable digest (<code>@sha256:...</code>) rather than a mutable container tag (<code>:v1.4.0</code>). Pinning mutable tags leaves deployments vulnerable to Time-of-Check to Time-of-Use (TOCTOU) tag swaps in the container registry.
               </p>
               <p>
-                On ELF systems, <code>readelf -Ws</code> and <code>nm -D</code> reveal <code>IFUNC</code> symbols (reported as <code>STT_GNU_IFUNC</code> in <code>readelf</code> or symbol type <code>i</code> in <code>nm</code>), while <code>LD_DEBUG=bindings</code> traces dynamic linker symbol resolution at startup.
+                You can also enumerate Git-tracked filenames via <code>git ls-tree -r --name-only v5.6.1</code> before running <code>autoreconf</code> and diffing generated build files. On ELF systems, <code>readelf -Ws</code> flags <code>STT_GNU_IFUNC</code> symbols (reported as type <code>i</code> in <code>nm -D</code>), while <code>LD_DEBUG=bindings</code> (or <code>gdb</code> GOT inspection) reveals where <code>ld.so</code> actually points <code>RSA_public_decrypt</code> instead of inspecting static Procedure Linkage Table (<code>PLT</code>) stubs alone.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'supply-chain-provenance-lab',
+          title: 'Interactive Lab · SLSA Provenance & Sigstore Integrity Verifier',
+          subtitle: 'Predict, observe, and diagnose Dependency Confusion, build tampering, XZ IFUNC hooks, and SLSA L3 verification',
+          tag: 'Lab · Predict → Observe → Explain',
+          takeaway:
+            'Effective supply-chain admission gates combine scoped registry lockfiles, SLSA Level 3 provenance digests, Rekor inclusion proofs, and binary ELF/reproducibility verification.',
+          visual: <SupplyChainProvenanceLab />,
+          notes: (
+            <>
+              <p>
+                Walk through all four presets starting at Step 0. Before advancing past Step 1, commit to a prediction distinguishing registry-layer hijacks (Dependency Confusion) from build/binary tampering (SolarWinds-style CI tampering and XZ Utils <code>IFUNC</code> injection) versus a fully verified SLSA Level 3 + Sigstore release.
               </p>
             </>
           ),

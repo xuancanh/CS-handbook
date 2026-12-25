@@ -99,18 +99,21 @@ Never force every slide into one static template. Compose the right primitive fo
 
 ## 5. Subject Roadmap (10 Subject Areas · 54 Handbooks)
 
-The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **9 flagship subjects (83 chapters)** are complete today:
+The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **12 flagship subjects (98 chapters)** are complete today:
 
 | Area | Active Subject | Blueprint | Status |
 |---|---|---|---|
+| `02 · Algorithms & Theory` | Data Structures (6 Chapters) | `curriculum/data-structures.md` | Complete |
+| `03 · Programming Languages` | Compilers (5 Chapters) | `curriculum/compilers.md` | Complete |
 | `04 · Systems` | Operating Systems (10 Chapters) | `curriculum/operating-systems.md` | Complete |
 | `04 · Systems` | Computer Architecture (10 Chapters) | `curriculum/computer-architecture.md` | Complete |
 | `04 · Systems` | Concurrency & Parallel Computing (8 Chapters) | `curriculum/concurrency.md` | Complete |
 | `05 · Networks & Dist` | Distributed Systems (10 Chapters) | `curriculum/distributed-systems.md` | Complete |
 | `05 · Networks & Dist` | Computer Networks (9 Chapters) | `curriculum/computer-networks.md` | Complete |
+| `05 · Networks & Dist` | System Design (4 Chapters) | `curriculum/system-design.md` | Complete |
 | `06 · Data Management` | Databases & Storage Engines (10 Chapters) | `curriculum/databases.md` | Complete |
 | `08 · Security & Privacy` | Cryptography (8 Chapters) | `curriculum/cryptography.md` | Complete |
 | `08 · Security & Privacy` | Computer Security (8 Chapters) | `curriculum/computer-security.md` | Complete |
 | `09 · Artificial Intelligence` | ML & Systems for AI (10 Chapters) | `curriculum/ml-systems.md` | Complete |
 
-Next Phase 3 Priority Blueprints: **Algorithms** (`02 · Algorithms & Theory`), **Compilers** (`03 · Programming Languages`), and **System Design** (`05 · Networks & Dist`).
+Next Phase 3 Priority Blueprints: **Algorithms** (`02 · Algorithms & Theory`), **Cloud Computing** (`05 · Networks & Dist`), **Information Retrieval** (`06 · Data Management`), and **Performance Engineering** / **Software Testing** (`07 · Software Engineering`).

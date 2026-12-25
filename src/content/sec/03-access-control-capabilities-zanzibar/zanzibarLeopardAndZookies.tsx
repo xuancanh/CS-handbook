@@ -365,8 +365,8 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
                     {
                       from: 'app',
                       to: 'zanz',
-                      label: '4. ReadZookie(doc:ma) -> z_105',
-                      detail: 'Before committing the content save, the app fetches a Zookie token encoding snapshot t=105 and persists z_105 alongside doc:ma.',
+                      label: '4. ContentChange Check(doc:ma) -> z_105',
+                      detail: 'Before committing the content save, the app asks Zanzibar for a fresh Zookie via a ContentChange Check (or Write) RPC encoding snapshot t=105 and persists z_105 alongside doc:ma.',
                       kind: 'return',
                     },
                     {
@@ -399,7 +399,10 @@ export const zanzibarLeopardAndZookiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice step 4: the Zookie is stored <em>with the application&apos;s resource metadata</em> (not inside a
+                Notice step 4: Pang et al. (2019) define five core Zanzibar RPCs (<code>Read</code>, <code>Write</code>,{' '}
+                <code>Watch</code>, <code>Check</code>, and <code>Expand</code>); fresh Zookies are returned by{' '}
+                <code>Write</code> or acquired via a freshness-scoped <code>ContentChange</code> / <code>Check</code>{' '}
+                protocol. The Zookie is stored <em>with the application&apos;s resource metadata</em> (not inside a
                 user&apos;s browser cookie!). Storing it on the document row ensures that <strong>every</strong>{' '}
                 subsequent reader (including Bob) triggers an ACL check at or after the document&apos;s last sensitive
                 mutation timestamp.

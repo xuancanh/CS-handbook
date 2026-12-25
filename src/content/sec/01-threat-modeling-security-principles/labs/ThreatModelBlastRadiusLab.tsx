@@ -191,8 +191,8 @@ const PRESETS: Record<PresetId, LabPreset> = {
     title: 'Zero Trust + Explicit Caller Capability Defense',
     modelTag: 'Capability + mTLS: Authority Bound to Specific Resource',
     truth: 'blocked-at-boundary',
-    attackTreeExpr: 'Forged Path Denied (No Caller Capability for /sys/bill)',
-    attackerCost: 'Blocked (requires private key + cap)',
+    attackTreeExpr: 'Cap(caller) ≠ /sys/bill → Denied at Gate',
+    attackerCost: 'Blocked (requires key + cap)',
     mediationMode: 'Explicit Capability + mTLS',
     blastRadiusPct: 0,
     blastRadiusLabel: '0% — Attack Blocked at Boundary',
@@ -626,18 +626,18 @@ export function ThreatModelBlastRadiusLab() {
               {preset.mediationMode}
             </text>
 
-            <text x="450" y="205" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="464" y="205" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               ATTACKER COST:
             </text>
-            <text x="560" y="205" fontSize="10.2" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
+            <text x="572" y="205" fontSize="10.2" fontWeight="600" fontFamily="var(--font-mono)" fill="var(--text)">
               {preset.attackerCost}
             </text>
 
-            <text x="450" y="225" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+            <text x="464" y="225" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
               BLAST RADIUS:
             </text>
             <text
-              x="560"
+              x="572"
               y="225"
               fontSize="10.2"
               fontWeight="700"

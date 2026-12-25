@@ -7,27 +7,29 @@ import {
   StateTrace,
 } from '@/primitives';
 
-const SAFE_JWT_VERIFY_PYTHON = `import jwt  # PyJWT >= 2.8 (explicit algorithm + key pinning)
+const SAFE_JWT_VERIFY_PYTHON = `import jwt  # PyJWT >= 2.8 (explicit algorithm + per-kid key pinning)
 
 ALLOWED_ISS = "https://auth.corp.example"
 ALLOWED_AUD = "payments-api"
 PINNED_ALGS = ["EdDSA", "ES256"]  # NEVER allow "none" or symmetric "HS256"
 
-def verify_bearer_jwt(token: str, jwks_by_kid: dict[str, object]) -> dict:
+def verify_bearer_jwt(token: str, jwks_by_kid: dict[str, tuple[str, object]]) -> dict:
     # 1. Inspect unverified header ONLY to extract kid
     header = jwt.get_unverified_header(token)
     kid = header.get("kid")
     if not isinstance(kid, str) or kid not in jwks_by_kid:
         raise ValueError("Unknown or invalid key id (kid)")
 
-    # 2. Look up pre-fetched asymmetric public key from memory whitelist
-    public_key = jwks_by_kid[kid]  # No filesystem path, SQL, or jku fetch!
+    # 2. Bind kid -> (expected_alg, public_key) from memory JWKS whitelist
+    expected_alg, public_key = jwks_by_kid[kid]  # No path, SQL, or jku fetch!
+    if expected_alg not in PINNED_ALGS:
+        raise ValueError("Disallowed algorithm for key id")
 
-    # 3. Pin asymmetric algorithms + require iss, aud, exp claims
+    # 3. Pin exact kid algorithm + require iss, aud, exp claims
     claims = jwt.decode(
         token,
         key=public_key,
-        algorithms=PINNED_ALGS,
+        algorithms=[expected_alg],
         issuer=ALLOWED_ISS,
         audience=ALLOWED_AUD,
         options={"require": ["exp", "iat", "sub", "iss", "aud"]},
@@ -242,8 +244,8 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                       },
                     },
                     {
-                      label: 'kid Path Traversal / SQLi',
-                      summary: 'Attacker injects filesystem paths or SQL into the Key ID (kid) header.',
+                      label: 'kid Path Traversal / SQL Injection (SQLi)',
+                      summary: 'Attacker injects filesystem paths or SQL Injection (SQLi) queries into the Key ID (kid) header.',
                       status: 'fault',
                       state: {
                         'Header kid': '"../../dev/null" or "\' UNION SELECT \'k\'--"',
@@ -325,15 +327,15 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                         'Verify kid is a string present in the pre-loaded jwks_by_kid dictionary. Never interpolate kid into file paths, SQL queries, or HTTP requests.',
                     },
                     {
-                      title: 'Fetch Key from Trusted In-Memory JWKS',
-                      lines: [15],
-                      tag: 'Anti-SSRF',
+                      title: 'Bind kid -> (expected_alg, public_key) in Memory',
+                      lines: [15, 16, 17],
+                      tag: 'Anti-SSRF & Key Pinning',
                       explanation:
-                        'jwks_by_kid is populated out-of-band over HTTPS from the IdP’s pinned /.well-known/jwks.json endpoint—completely ignoring header jku or x5u fields.',
+                        'jwks_by_kid maps each Key ID to a pinned (expected_alg, public_key) pair populated out-of-band over HTTPS from /.well-known/jwks.json—preventing cross-algorithm mixing and header jku/x5u Server-Side Request Forgery (SSRF).',
                     },
                     {
                       title: 'Enforce Required Claims & Audience',
-                      lines: [18, 19, 20, 21, 22, 23, 24],
+                      lines: [20, 21, 22, 23, 24, 25, 26, 27, 28],
                       tag: 'Claims Gate',
                       explanation:
                         'Validate issuer (iss), audience (aud), and mandatory presence of exp/iat/sub with bounded clock leeway so tokens from another app or expired sessions fail.',
@@ -354,9 +356,11 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
           notes: (
             <>
               <p>
-                Modern PyJWT (&ge; 2.x) also refuses RSA public keys when <code>algorithms=[&quot;HS256&quot;]</code>{' '}
-                is passed by inspecting key-type objects, providing defense-in-depth alongside explicit{' '}
-                <code>PINNED_ALGS</code>.
+                Mapping <code>kid -&gt; (expected_alg, public_key)</code> prevents an attacker from pairing an{' '}
+                <code>EdDSA</code> key ID with <code>ES256</code> or vice versa, while modern PyJWT (&ge; 2.x) also
+                refuses RSA public keys when symmetric algorithms are passed. In production, pair unknown-<code>kid</code>{' '}
+                misses with rate-limited background JWKS refreshes so planned key rotations succeed without turning
+                forged <code>kid</code> floods into a Denial-of-Service vector against the Identity Provider.
               </p>
             </>
           ),
@@ -386,7 +390,7 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
           tag: 'SOTA · Zero Trust Workloads',
           fragments: 1,
           takeaway:
-            'Instead of shipping static API keys inside environment variables, workloads prove their identity via attested short-lived SVIDs bound to a SPIFFE ID URI.',
+            'Instead of shipping static API keys inside environment variables, workloads prove their identity via attested short-lived SPIFFE Verifiable Identity Documents (SVIDs) bound to a SPIFFE ID URI.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
@@ -403,7 +407,8 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
                     <div className="panel-box-title">SPIFFE ID Uniform Resource Identifier (URI)</div>
                     <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       <strong>Secure Production Identity Framework for Everyone (SPIFFE)</strong> assigns every service
-                      a structured URI independent of IP address:{' '}
+                      a structured URI independent of IP address, attested by the{' '}
+                      <strong>SPIFFE Runtime Environment (SPIRE)</strong>:{' '}
                       <code>spiffe://&lt;trust-domain&gt;/&lt;workload-path&gt;</code>, e.g.{' '}
                       <code>spiffe://prod.corp/ns/payments/sa/checkout</code>.
                     </p>
@@ -432,12 +437,12 @@ export const jwtAndSpiffeIdentityTopic: Topic = {
         },
         {
           id: 'spire-attestation-svid-rotation',
-          title: 'SPIRE Architecture: Kernel Attestation & SVID Rotation',
+          title: 'SPIRE (SPIFFE Runtime Environment): Kernel Attestation & SVID Rotation',
           subtitle: 'Solving the "secret zero" bootstrap problem via platform attestation and Unix sockets',
           tag: 'SOTA · SPIRE Internals',
           fragments: 1,
           takeaway:
-            'SPIRE Agent verifies who a local process is via OS kernel/orchestrator attestation, then streams auto-rotating X.509-SVIDs and JWT-SVIDs over a Unix socket.',
+            'SPIRE (SPIFFE Runtime Environment) Agent verifies a local process via OS kernel/orchestrator attestation, then streams auto-rotating X.509 and JWT SVIDs (SPIFFE Verifiable Identity Documents) over a Unix socket.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0}>

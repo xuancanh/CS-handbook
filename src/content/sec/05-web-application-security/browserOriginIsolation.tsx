@@ -132,7 +132,7 @@ export const browserOriginIsolationTopic: Topic = {
       depth: 'concept',
       summary:
         'Understand how browsers isolate untrusted tabs using exact origin tuples, how CORS relaxes read isolation safely—or unsafely—and why cookie flags and __Host- prefixes remain essential.',
-      prerequisites: ['sec-01-threat-modeling', 'sec-02-identity-authentication'],
+      prerequisites: ['sec-01-threat-modeling', 'sec-02-identity-authentication', 'sec-03-access-control'],
       terms: [
         'Same-Origin Policy (SOP)',
         'Origin Tuple (scheme, host, port)',
@@ -147,7 +147,7 @@ export const browserOriginIsolationTopic: Topic = {
           title: 'The Same-Origin Policy (SOP) & the (scheme, host, port) Tuple',
           subtitle: 'Every browser tab runs untrusted code; SOP is the memory-isolation boundary between websites',
           tag: '5.1 · Concept · Origin Model',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'SOP isolates DOM, storage, and response reads to exact (scheme, host, port) matches—paths do not separate origins, and simple cross-origin requests still fire.',
           visual: (
@@ -200,7 +200,7 @@ export const browserOriginIsolationTopic: Topic = {
           title: 'Cross-Origin Resource Sharing (CORS): Preflights & Reflection Traps',
           subtitle: 'Controlled relaxation of SOP read isolation—and how two header mistakes break it completely',
           tag: '5.1 · Mechanism · Fetch Standard',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Never reflect an arbitrary Origin header or trust suffix matches alongside Access-Control-Allow-Credentials: true; compare against an exact allowlist.',
           visual: (
@@ -288,7 +288,7 @@ export const browserOriginIsolationTopic: Topic = {
           title: 'Hardening Ambient Session Cookies: HttpOnly, Secure, SameSite & __Host-',
           subtitle: 'Why cookies have looser scoping than SOP—and the exact attributes needed to lock them down',
           tag: '5.1 · Internals · RFC 6265bis',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Always set __Host-<name>=...; HttpOnly; Secure; SameSite=Lax (or Strict); Path=/ with no Domain attribute to block XSS reads, HTTP sniffing, and subdomain tampering.',
           visual: (

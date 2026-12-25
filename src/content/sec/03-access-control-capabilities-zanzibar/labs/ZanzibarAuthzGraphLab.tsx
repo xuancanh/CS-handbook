@@ -78,11 +78,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     replicaState: 'Snapshot t=104 (fresh)',
     latencyLabel: '3.1 ms (2 tuple lookups)',
     nodes: [
-      { id: 'doc', x: 24, y: 84, w: 174, label: 'doc:readme#viewer', sub: 'union(_this, editor)', tone: 'accent', stepMin: 0 },
-      { id: 'editor', x: 248, y: 34, w: 174, label: 'doc:readme#editor', sub: 'computed_userset', tone: 'purple', stepMin: 1 },
-      { id: 'direct', x: 248, y: 134, w: 174, label: 'doc:readme#viewer (_this)', sub: 'no direct alice tuple', tone: 'muted', stepMin: 1 },
-      { id: 'grp', x: 472, y: 34, w: 176, label: 'group:eng#member', sub: 'userset pointer', tone: 'ok', stepMin: 2 },
-      { id: 'user', x: 682, y: 84, w: 118, label: 'user:alice', sub: 'Subject', tone: 'ok', stepMin: 0 },
+      { id: 'doc', x: 16, y: 84, w: 144, label: 'doc:readme#viewer', sub: 'union(_this, editor)', tone: 'accent', stepMin: 0 },
+      { id: 'editor', x: 240, y: 34, w: 164, label: 'doc:readme#editor', sub: 'computed_userset', tone: 'purple', stepMin: 1 },
+      { id: 'direct', x: 240, y: 134, w: 164, label: 'doc:readme#viewer (_this)', sub: 'no direct alice tuple', tone: 'muted', stepMin: 1 },
+      { id: 'grp', x: 484, y: 34, w: 144, label: 'group:eng#member', sub: 'userset pointer', tone: 'ok', stepMin: 2 },
+      { id: 'user', x: 712, y: 84, w: 98, label: 'user:alice', sub: 'Subject', tone: 'ok', stepMin: 0 },
     ],
     edges: [
       { from: 'doc', to: 'editor', label: 'rewrite', tone: 'purple', stepMin: 1 },
@@ -120,11 +120,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     replicaState: 'Snapshot t=110 (consistent)',
     latencyLabel: '4.2 ms (both exclusion branches evaluated)',
     nodes: [
-      { id: 'doc', x: 24, y: 84, w: 174, label: 'doc:roadmap#viewer', sub: 'exclusion(editor, banned)', tone: 'accent', stepMin: 0 },
-      { id: 'base', x: 248, y: 34, w: 174, label: 'doc:roadmap#editor', sub: 'base: group:eng#member', tone: 'ok', stepMin: 1 },
-      { id: 'excl', x: 248, y: 134, w: 174, label: 'doc:roadmap#banned', sub: 'subtract: user:bob', tone: 'danger', stepMin: 2 },
-      { id: 'grp', x: 472, y: 34, w: 176, label: 'group:eng#member', sub: 'contains user:bob', tone: 'warn', stepMin: 1 },
-      { id: 'user', x: 682, y: 84, w: 118, label: 'user:bob', sub: 'Subject', tone: 'danger', stepMin: 0 },
+      { id: 'doc', x: 16, y: 84, w: 152, label: 'doc:roadmap#viewer', sub: 'exclusion(editor, banned)', tone: 'accent', stepMin: 0 },
+      { id: 'base', x: 244, y: 34, w: 164, label: 'doc:roadmap#editor', sub: 'base: group:eng#member', tone: 'ok', stepMin: 1 },
+      { id: 'excl', x: 244, y: 134, w: 164, label: 'doc:roadmap#banned', sub: 'subtract: user:bob', tone: 'danger', stepMin: 2 },
+      { id: 'grp', x: 486, y: 34, w: 144, label: 'group:eng#member', sub: 'contains user:bob', tone: 'warn', stepMin: 1 },
+      { id: 'user', x: 712, y: 84, w: 98, label: 'user:bob', sub: 'Subject', tone: 'danger', stepMin: 0 },
     ],
     edges: [
       { from: 'doc', to: 'base', label: 'include (+)', tone: 'ok', stepMin: 1 },
@@ -162,11 +162,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     replicaState: 'Leopard M2G + G2G sorted int sets',
     latencyLabel: '2.4 ms via Leopard (vs 38 ms naive walk)',
     nodes: [
-      { id: 'doc', x: 24, y: 84, w: 170, label: 'doc:specs#viewer', sub: 'org:acme#member', tone: 'accent', stepMin: 0 },
-      { id: 'g2g', x: 232, y: 34, w: 230, label: 'G2G_desc(org:acme)', sub: '{101, 204, 309, 412, 518}', tone: 'purple', stepMin: 1 },
-      { id: 'walk', x: 232, y: 134, w: 230, label: 'Naive 6-Hop BFS Walk', sub: 'org->div->dept->team->squad (38 ms)', tone: 'warn', stepMin: 1 },
-      { id: 'm2g', x: 498, y: 34, w: 170, label: 'M2G(charlie)', sub: '{518, 902}', tone: 'ok', stepMin: 2 },
-      { id: 'user', x: 694, y: 84, w: 108, label: 'charlie', sub: '518 ∈ both!', tone: 'ok', stepMin: 0 },
+      { id: 'doc', x: 16, y: 84, w: 138, label: 'doc:specs#viewer', sub: 'org:acme#member', tone: 'accent', stepMin: 0 },
+      { id: 'g2g', x: 226, y: 34, w: 198, label: 'G2G_desc(org:acme)', sub: '{101, 204, 309, 412, 518}', tone: 'purple', stepMin: 1 },
+      { id: 'walk', x: 226, y: 134, w: 198, label: 'Naive 6-Hop BFS Walk', sub: 'org->div->dept->team (38 ms)', tone: 'warn', stepMin: 1 },
+      { id: 'm2g', x: 504, y: 34, w: 120, label: 'M2G(charlie)', sub: '{518, 902}', tone: 'ok', stepMin: 2 },
+      { id: 'user', x: 714, y: 84, w: 96, label: 'charlie', sub: '518 ∈ both!', tone: 'ok', stepMin: 0 },
     ],
     edges: [
       { from: 'doc', to: 'g2g', label: 'target ID', tone: 'purple', stepMin: 1 },
@@ -204,11 +204,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     replicaState: 'Cache at t=100 (PRE-REVOCATION!)',
     latencyLabel: '1.1 ms (FAST BUT DANGEROUS)',
     nodes: [
-      { id: 't1', x: 24, y: 34, w: 184, label: 't=102: Revoke Bob', sub: 'DEL doc:ma#viewer@bob', tone: 'warn', stepMin: 1 },
-      { id: 't2', x: 24, y: 134, w: 184, label: 't=105: New Secret', sub: 'Write "Acquire CorpX"', tone: 'danger', stepMin: 2 },
-      { id: 'cache', x: 266, y: 84, w: 236, label: 'Stale ACL Replica (t=100)', sub: 'Still caches bob ∈ viewer!', tone: 'danger', stepMin: 2 },
-      { id: 'chk', x: 550, y: 84, w: 144, label: 'Zanzibar Check', sub: 'zookie = null', tone: 'warn', stepMin: 0 },
-      { id: 'bob', x: 718, y: 84, w: 86, label: 'Bob', sub: 'LEAKED!', tone: 'danger', stepMin: 3 },
+      { id: 't1', x: 16, y: 34, w: 154, label: 't=102: Revoke Bob', sub: 'DEL doc:ma#viewer@bob', tone: 'warn', stepMin: 1 },
+      { id: 't2', x: 16, y: 134, w: 154, label: 't=105: New Secret', sub: 'Write "Acquire CorpX"', tone: 'danger', stepMin: 2 },
+      { id: 'cache', x: 248, y: 84, w: 194, label: 'Stale ACL Replica (t=100)', sub: 'Still caches bob ∈ viewer!', tone: 'danger', stepMin: 2 },
+      { id: 'chk', x: 522, y: 84, w: 126, label: 'Zanzibar Check', sub: 'zookie = null', tone: 'warn', stepMin: 0 },
+      { id: 'bob', x: 730, y: 84, w: 80, label: 'Bob', sub: 'LEAKED!', tone: 'danger', stepMin: 3 },
     ],
     edges: [
       { from: 't1', to: 'cache', label: 'lagging', tone: 'warn', dashed: true, stepMin: 1 },
@@ -246,11 +246,11 @@ const PRESETS: Record<PresetId, LabPreset> = {
     replicaState: 'Stale t=100 rejected; reads t=105',
     latencyLabel: '5.8 ms (bounded fresh read)',
     nodes: [
-      { id: 't1', x: 24, y: 34, w: 184, label: 't=102: Revoke Bob', sub: 'DEL doc:ma#viewer@bob', tone: 'ok', stepMin: 1 },
-      { id: 't2', x: 24, y: 134, w: 184, label: 't=105: Content + Zookie', sub: 'stores z_105 with doc', tone: 'ok', stepMin: 1 },
-      { id: 'cache', x: 266, y: 34, w: 236, label: 'Stale Cache (t=100 < 105)', sub: 'FENCED OUT BY ZOOKIE', tone: 'muted', stepMin: 2 },
-      { id: 'spanner', x: 266, y: 134, w: 236, label: 'Spanner Snapshot (t >= 105)', sub: 'Bob absent at t=105!', tone: 'ok', stepMin: 2 },
-      { id: 'bob', x: 560, y: 84, w: 242, label: 'Zanzibar Verdict: DENY', sub: 'New Enemy defeated', tone: 'ok', stepMin: 3 },
+      { id: 't1', x: 16, y: 34, w: 168, label: 't=102: Revoke Bob', sub: 'DEL doc:ma#viewer@bob', tone: 'ok', stepMin: 1 },
+      { id: 't2', x: 16, y: 134, w: 168, label: 't=105: Content + Zookie', sub: 'stores z_105 with doc', tone: 'ok', stepMin: 1 },
+      { id: 'cache', x: 264, y: 34, w: 198, label: 'Stale Cache (t=100 < 105)', sub: 'FENCED OUT BY ZOOKIE', tone: 'muted', stepMin: 2 },
+      { id: 'spanner', x: 264, y: 134, w: 198, label: 'Spanner Snapshot (t >= 105)', sub: 'Bob absent at t=105!', tone: 'ok', stepMin: 2 },
+      { id: 'bob', x: 554, y: 84, w: 254, label: 'Zanzibar Verdict: DENY', sub: 'New Enemy defeated', tone: 'ok', stepMin: 3 },
     ],
     edges: [
       { from: 't2', to: 'spanner', label: 'z_105 fence', tone: 'ok', stepMin: 2 },
@@ -489,6 +489,9 @@ export function ZanzibarAuthzGraphLab() {
               const y2 = dst.y + 24;
               const midX = (x1 + x2) / 2;
               const midY = (y1 + y2) / 2;
+              const gap = Math.max(24, dst.x - (src.x + src.w));
+              const pillW = Math.min(gap - 8, Math.max(44, Math.ceil(edge.label.length * 5.4 + 12)));
+              const pillY = y1 === y2 ? y1 - 19 : midY - 16;
               const edgeColor = toneVars(edge.tone).fg;
 
               return (
@@ -508,9 +511,9 @@ export function ZanzibarAuthzGraphLab() {
                     markerEnd={`url(#znz-arr-${edge.tone})`}
                   />
                   <rect
-                    x={midX - 38}
-                    y={midY - 12}
-                    width="76"
+                    x={midX - pillW / 2}
+                    y={pillY}
+                    width={pillW}
                     height="15"
                     rx="4"
                     fill="var(--bg-elevated)"
@@ -519,9 +522,9 @@ export function ZanzibarAuthzGraphLab() {
                   />
                   <text
                     x={midX}
-                    y={midY - 1.5}
+                    y={pillY + 10.5}
                     textAnchor="middle"
-                    fontSize="8.8"
+                    fontSize="8.5"
                     fontWeight={isCurrent ? '700' : '600'}
                     fontFamily="var(--font-mono)"
                     fill={edgeColor}

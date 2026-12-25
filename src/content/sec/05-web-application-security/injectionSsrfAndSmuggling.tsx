@@ -169,9 +169,9 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
         {
           id: 'sqli-and-log4shell-ast',
           title: 'Code vs. Data Separation: Parameterized SQL & Log4Shell (CVE-2021-44228)',
-          subtitle: 'Injection happens whenever untrusted input is re-parsed as grammar instead of inert data',
+          subtitle: 'Structured Query Language (SQL) injection happens whenever untrusted input is re-parsed as grammar instead of inert data',
           tag: '5.3 · Internals · Parser ASTs',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Prepared statements compile the SQL Abstract Syntax Tree (AST) before binding data; never evaluate template lookups inside untrusted log strings.',
           visual: (
@@ -213,9 +213,11 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
                   logged strings—including attacker-controlled HTTP headers like <code>User-Agent</code>. A lookup
                   targeting the Java Naming and Directory Interface (JNDI) over Lightweight Directory Access Protocol
                   (LDAP) caused servers to connect out to untrusted directory servers and resolve remote objects.
-                  Mitigation restored code-vs-data separation: disable message lookups (
-                  <code>log4j2.formatMsgNoLookups=true</code>), strip <code>JndiLookup</code>, and upgrade to Log4j{' '}
-                  <code>2.17.1+</code>.
+                  Setting <code>log4j2.formatMsgNoLookups=true</code> only mitigated <code>2.10–2.14.1</code> message
+                  lookups and was bypassed in <code>2.15.0</code> via non-default <code>PatternLayout</code> context
+                  lookups (<code>$&#123;ctx:...&#125;</code>, <code>CVE-2021-45046</code>); subsequent fixes (
+                  <code>CVE-2021-45105</code>, <code>CVE-2021-44832</code>) required stripping <code>JndiLookup</code>{' '}
+                  and upgrading to Log4j <code>2.17.1+</code>.
                 </Callout>
               </Fragment>
             </div>
@@ -241,20 +243,20 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
         {
           id: 'ssrf-capital-one-imdsv2',
           title: 'Server-Side Request Forgery (SSRF) & Capital One (2019): IMDSv1 -> IMDSv2',
-          subtitle: 'When a public proxy becomes a Confused Deputy for internal link-local cloud credentials',
+          subtitle: 'When a public proxy becomes a Confused Deputy for the link-local Instance Metadata Service (IMDS)',
           tag: '5.3 · SOTA & Failures · Cloud Boundary',
-          fragments: 2,
+          fragments: 1,
           takeaway:
-            'Require AWS IMDSv2 (PUT /latest/api/token + X-aws-ec2-metadata-token + IP hop limit 1) alongside strict egress allowlists so plain-GET SSRF cannot steal IAM role keys.',
+            'Require AWS Instance Metadata Service v2 (IMDSv2: PUT /latest/api/token + X-aws-ec2-metadata-token + IP hop limit 1) alongside egress allowlists so SSRF proxies cannot steal IAM role keys.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
                 <SequenceDiagram
-                  title="Capital One (2019) IMDSv1 SSRF vs. AWS IMDSv2 Session-Token Defense"
+                  title="Capital One (2019) IMDSv1 SSRF vs. AWS Instance Metadata Service (IMDSv2) Session Defense"
                   actors={[
                     { id: 'ext', label: 'External Caller', sublabel: 'Untrusted Internet' },
                     { id: 'proxy', label: 'WAF / App Proxy', sublabel: 'EC2 Host (Confused Deputy)' },
-                    { id: 'imds', label: 'AWS IMDS', sublabel: '169.254.169.254' },
+                    { id: 'imds', label: 'AWS IMDS', sublabel: 'Instance Metadata Service (169.254.169.254)' },
                   ]}
                   steps={[
                     {
@@ -275,14 +277,14 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
                       from: 'proxy',
                       to: 'imds',
                       label: 'IMDSv2 Step 1: PUT /latest/api/token (TTL header, HopLimit=1)',
-                      detail: 'Legitimate host software first issues a PUT with X-aws-ec2-metadata-token-ttl-seconds; IP hop limit 1 drops packets forwarded through multi-hop NAT/proxies.',
+                      detail: 'Legitimate host software issues PUT with X-aws-ec2-metadata-token-ttl-seconds; HttpPutResponseHopLimit=1 drops packets at hop 2, blocking bridged containers/Pods and NAT routers.',
                       kind: 'normal',
                     },
                     {
                       from: 'imds',
                       to: 'proxy',
                       label: 'IMDSv2 Step 2: GET requires X-aws-ec2-metadata-token -> 401 on SSRF',
-                      detail: 'Because simple GET-based SSRF proxies cannot send the PUT-minted custom token header, IMDSv2 rejects unauthenticated metadata reads with 401 Unauthorized.',
+                      detail: 'An on-host SSRF proxy (1 hop away, like Capital One’s WAF) is stopped because plain-GET proxies cannot issue the PUT session handshake and custom token header.',
                       kind: 'return',
                     },
                   ]}
@@ -291,11 +293,12 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
               <Fragment index={1}>
                 <Callout kind="invariant" title="SSRF as a Network Confused Deputy">
                   In Hardy&apos;s Confused Deputy terms, the EC2 proxy holds ambient network reachability to{' '}
-                  <code>169.254.169.254</code> and internal VPC services. Defense-in-depth requires three controls:
-                  disable <code>IMDSv1</code> (enforce <code>IMDSv2</code> with <code>HttpPutResponseHopLimit=1</code>),
-                  validate outbound URLs against resolved IP deny-lists (blocking RFC 1918, loopback, and{' '}
-                  <code>169.254.0.0/16</code> after DNS resolution without TOCTOU rebinding), and apply least-privilege
-                  IAM roles.
+                  <code>169.254.169.254</code> and internal Virtual Private Cloud (VPC) services. Defense-in-depth
+                  requires three controls: disable <code>IMDSv1</code> (enforce <code>IMDSv2</code> with{' '}
+                  <code>HttpPutResponseHopLimit=1</code> for container/NAT isolation alongside <code>PUT</code> +
+                  custom-header token binding for on-host proxies), validate outbound URLs against resolved IP
+                  deny-lists (blocking RFC 1918, loopback, and <code>169.254.0.0/16</code> without TOCTOU DNS
+                  rebinding), and apply least-privilege IAM roles.
                 </Callout>
               </Fragment>
             </div>
@@ -328,7 +331,7 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
           title: 'HTTP Request Smuggling: CL.TE, TE.CL & HTTP/2 Downgrade Desync',
           subtitle: 'When reverse proxies and backend origin pools disagree on where one HTTP message ends',
           tag: '5.3 · Internals · RFC 9112 & Desync',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Reject ambiguous Content-Length + Transfer-Encoding requests (400 Bad Request) and avoid downgrading HTTP/2 to HTTP/1.1 across shared backend pools.',
           visual: (
@@ -342,7 +345,8 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
                   <code>Transfer-Encoding: chunked</code>; in <strong>TE.CL</strong>, the roles flip. Even modern
                   <strong>HTTP/2 (H2)</strong> edges suffer <strong>H2.1 desync</strong> if they translate explicit
                   binary H2 frames into HTTP/1.1 upstream without stripping injected <code>Transfer-Encoding</code> or
-                  mismatched <code>Content-Length</code> headers—or allowing CRLF header injection.
+                  mismatched <code>Content-Length</code> headers—or allowing Carriage Return Line Feed (CRLF) header
+                  injection.
                 </Callout>
               </Fragment>
             </div>
@@ -358,7 +362,10 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
               <p>
                 <strong>RFC 9112 Section 6.3</strong> mandates that a server receiving both{' '}
                 <code>Transfer-Encoding</code> and <code>Content-Length</code> MUST reject the message with{' '}
-                <code>400 Bad Request</code> (or close the connection) rather than guessing which header wins.
+                <code>400 Bad Request</code> (or close the connection) rather than guessing which header wins. Relying
+                solely on regex Web Application Firewall (WAF) rules fails both ways: strict pattern rules break valid
+                JSON/SQL payloads (false positives) while parser differentials in H2/chunked framing bypass WAF
+                inspection entirely.
               </p>
             </div>
           ),

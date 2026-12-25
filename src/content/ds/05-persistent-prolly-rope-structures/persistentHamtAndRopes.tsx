@@ -1,0 +1,907 @@
+import type { Topic } from '@/types/content';
+import { Callout } from '@/components/Callout';
+import {
+  BitField,
+  CheckQuestion,
+  CodeWalkthrough,
+  Derivation,
+  Fragment,
+  StateTrace,
+} from '@/primitives';
+
+export function PathCopySharingSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 280"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Structural sharing via O(log n) path copying: updating one leaf allocates only a new root-to-leaf path while sharing unchanged sibling subtrees between version 1 and version 2"
+    >
+      <defs>
+        <marker id="ds5-pc-old" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="ds5-pc-new" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="264" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="11.5" fontWeight="700" fill="var(--text)">
+        Path Copying (Structural Sharing): O(log n) Cloned Nodes vs. O(n) Deep Copy
+      </text>
+      <text x="814" y="30" textAnchor="end" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        2 new roots share ~99% of subtrees
+      </text>
+
+      {/* Root v1 */}
+      <rect x="210" y="48" width="144" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="282" y="69" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Root v1 (old)
+      </text>
+
+      {/* Root v2 */}
+      <rect x="486" y="48" width="144" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="558" y="69" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Root v2 (cloned)
+      </text>
+
+      {/* Level 1 nodes: Shared Left, Old Right, New Right */}
+      <rect x="52" y="122" width="188" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="146" y="140" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Subtree L [0..511]
+      </text>
+      <text x="146" y="154" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        SHARED by v1 &amp; v2 (0 copies)
+      </text>
+
+      <rect x="290" y="122" width="164" height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.4" />
+      <text x="372" y="140" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Inner R1 [512..1023]
+      </text>
+      <text x="372" y="154" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        v1 only (unchanged)
+      </text>
+
+      <rect x="568" y="122" width="188" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="662" y="140" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Inner R2 (cloned)
+      </text>
+      <text x="662" y="154" textAnchor="middle" fontSize="8.8" fill="var(--ok)">
+        points to shared + new leaf
+      </text>
+
+      {/* Level 2 leaves */}
+      <rect x="310" y="204" width="144" height="38" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="382" y="222" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Leaf A: x = 10
+      </text>
+      <text x="382" y="235" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+        visible via Root v1
+      </text>
+
+      <rect x="476" y="204" width="160" height="38" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="556" y="222" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Leaf B (SHARED)
+      </text>
+      <text x="556" y="235" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+        reused by R1 &amp; R2
+      </text>
+
+      <rect x="658" y="204" width="150" height="38" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="733" y="222" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Leaf A&apos;: x = 99
+      </text>
+      <text x="733" y="235" textAnchor="middle" fontSize="8.4" fill="var(--ok)">
+        visible via Root v2
+      </text>
+
+      {/* Edges */}
+      <line x1="250" y1="82" x2="156" y2="120" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ds5-pc-old)" />
+      <line x1="312" y1="82" x2="365" y2="120" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ds5-pc-old)" />
+      <line x1="510" y1="82" x2="196" y2="120" stroke="var(--ok)" strokeWidth="1.6" strokeDasharray="5 3" markerEnd="url(#ds5-pc-new)" />
+      <line x1="588" y1="82" x2="652" y2="120" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#ds5-pc-new)" />
+
+      <line x1="372" y1="162" x2="380" y2="202" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#ds5-pc-old)" />
+      <line x1="406" y1="162" x2="516" y2="202" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#ds5-pc-old)" />
+      <line x1="636" y1="162" x2="574" y2="202" stroke="var(--ok)" strokeWidth="1.5" strokeDasharray="5 3" markerEnd="url(#ds5-pc-new)" />
+      <line x1="686" y1="162" x2="728" y2="202" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#ds5-pc-new)" />
+    </svg>
+  );
+}
+
+export function HamtPopcntBitmapSvg() {
+  const activeSlots = new Set([1, 4, 7, 13, 21]);
+  const targetSlot = 13;
+
+  return (
+    <svg
+      viewBox="0 0 840 310"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Hash Array Mapped Trie (HAMT) 32-bit presence bitmap compressed via Population Count (POPCNT) so a sparse 32-way trie node stores only 5 compact child pointers instead of 32"
+    >
+      <defs>
+        <marker id="ds5-hamt-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      <rect x="10" y="8" width="820" height="294" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="26" y="30" fontSize="11.5" fontWeight="700" fill="var(--text)">
+        HAMT (Hash Array Mapped Trie): 5-Bit Hash Chunk + 32-Bit Bitmap + POPCNT Compact Array
+      </text>
+      <text x="814" y="30" textAnchor="end" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Bagwell (2001) · 32-way branching
+      </text>
+
+      {/* Step 1: 32-bit hash chunk */}
+      <rect x="26" y="46" width="788" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="40" y="64" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        1. Slice 5 bits at level d: chunk = (hash &gt;&gt; (5 * d)) &amp; 0x1F = 0b01101 = slot 13
+      </text>
+      <text x="40" y="81" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Test presence bit: (bitmap &amp; (1u &lt;&lt; 13)) != 0 -&gt; present! Now count set bits strictly BELOW bit 13.
+      </text>
+
+      {/* Step 2: 32-bit bitmap strip (bits 0..23 shown cleanly + ... 31) */}
+      <text x="26" y="112" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        2. uint32_t bitmap (32 bits total; active slots = 1, 4, 7, 13, 21):
+      </text>
+      {Array.from({ length: 24 }, (_, bit) => {
+        const x = 26 + bit * 32.8;
+        const isOne = activeSlots.has(bit);
+        const isTarget = bit === targetSlot;
+        const isBelowTarget = isOne && bit < targetSlot;
+        const fill = isTarget
+          ? 'var(--ok-soft)'
+          : isBelowTarget
+          ? 'var(--accent-soft)'
+          : isOne
+          ? 'var(--purple-soft)'
+          : 'var(--bg-subtle)';
+        const stroke = isTarget
+          ? 'var(--ok)'
+          : isBelowTarget
+          ? 'var(--accent)'
+          : isOne
+          ? 'var(--purple)'
+          : 'var(--border)';
+        return (
+          <g key={`bm-${bit}`}>
+            <rect x={x} y="120" width="29" height="34" rx="4" fill={fill} stroke={stroke} strokeWidth={isTarget || isBelowTarget ? '1.6' : '1'} />
+            <text x={x + 14.5} y="133" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+              {bit}
+            </text>
+            <text
+              x={x + 14.5}
+              y="147"
+              textAnchor="middle"
+              fontSize="10"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={isTarget ? 'var(--ok)' : isBelowTarget ? 'var(--accent)' : isOne ? 'var(--purple)' : 'var(--text-muted)'}
+            >
+              {isOne ? '1' : '0'}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Step 3: POPCNT arrow cleanly routed to compact array slot 3 */}
+      <rect x="26" y="166" width="440" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="246" y="182" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        POPCNT(bitmap &amp; ((1u &lt;&lt; 13) - 1)) = popcnt({`bits 1, 4, 7`}) = 3
+      </text>
+      <line x1="466" y1="178" x2="573" y2="218" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ds5-hamt-arr)" />
+
+      {/* Step 4: Compact 5-slot array */}
+      <text x="26" y="212" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        3. Compressed Node* children[5] (40 B vs. 256 B — 84% RAM saved):
+      </text>
+      {[
+        { idx: 0, slot: 1, label: 'slot 1', tone: 'accent' },
+        { idx: 1, slot: 4, label: 'slot 4', tone: 'accent' },
+        { idx: 2, slot: 7, label: 'slot 7', tone: 'accent' },
+        { idx: 3, slot: 13, label: 'slot 13', tone: 'ok' },
+        { idx: 4, slot: 21, label: 'slot 21', tone: 'purple' },
+      ].map((entry) => {
+        const x = 26 + entry.idx * 158;
+        const isHit = entry.slot === targetSlot;
+        return (
+          <g key={`comp-${entry.slot}`}>
+            <rect
+              x={x}
+              y="222"
+              width="146"
+              height="44"
+              rx="6"
+              fill={isHit ? 'var(--ok-soft)' : 'var(--bg-subtle)'}
+              stroke={isHit ? 'var(--ok)' : 'var(--border-strong)'}
+              strokeWidth={isHit ? '1.8' : '1.2'}
+            />
+            <text
+              x={x + 73}
+              y="241"
+              textAnchor="middle"
+              fontSize="9.8"
+              fontWeight="700"
+              fontFamily="var(--font-mono)"
+              fill={isHit ? 'var(--ok)' : 'var(--text)'}
+            >
+              children[{entry.idx}] ({entry.label})
+            </text>
+            <text
+              x={x + 73}
+              y="256"
+              textAnchor="middle"
+              fontSize="8.6"
+              fontFamily="var(--font-mono)"
+              fill={isHit ? 'var(--ok)' : 'var(--text-muted)'}
+            >
+              {isHit ? 'EXACT HIT idx = 3' : '8 B ptr / Entry'}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x="26" y="288" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        One x86 POPCNT / ARM CNT instruction turns any sparse 32-way trie node into a dense contiguous array.
+      </text>
+    </svg>
+  );
+}
+
+const HAMT_CODE = `#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct HamtNode {
+    uint32_t bitmap;        /* 1 bit per present 5-bit slot (0..31) */
+    struct HamtNode *child[]; /* Flexible array: length == popcnt(bitmap) */
+} HamtNode;
+
+static inline int sparse_index(uint32_t bitmap, uint32_t slot) {
+    uint32_t mask = (1U << slot) - 1U;
+    return __builtin_popcount(bitmap & mask); /* Single POPCNT instruction */
+}
+
+HamtNode *hamt_clone_insert(const HamtNode *old, uint32_t slot, HamtNode *new_child) {
+    uint32_t bit = 1U << slot;
+    int idx = sparse_index(old->bitmap, slot);
+    int old_len = __builtin_popcount(old->bitmap);
+    if (old->bitmap & bit) {
+        HamtNode *copy = malloc(sizeof(HamtNode) + (size_t)old_len * sizeof(HamtNode *));
+        copy->bitmap = old->bitmap;
+        memcpy(copy->child, old->child, (size_t)old_len * sizeof(HamtNode *));
+        copy->child[idx] = new_child;       /* Replace 1 slot; siblings shared */
+        return copy;
+    }
+    HamtNode *grown = malloc(sizeof(HamtNode) + (size_t)(old_len + 1) * sizeof(HamtNode *));
+    grown->bitmap = old->bitmap | bit;
+    memcpy(grown->child, old->child, (size_t)idx * sizeof(HamtNode *));
+    grown->child[idx] = new_child;          /* Insert at POPCNT offset */
+    memcpy(grown->child + idx + 1, old->child + idx, (size_t)(old_len - idx) * sizeof(HamtNode *));
+    return grown;
+}`;
+
+export const persistentHamtAndRopesTopic: Topic = {
+  id: 'persistent-hamt-and-ropes',
+  number: '5.1',
+  title: 'Immutability, HAMTs & Persistent Text Buffers',
+  summary:
+    'O(log n) structural sharing via path copying, Bagwell Hash Array Mapped Tries (HAMTs) with 5-bit POPCNT bitmap compression, and Ropes vs. Piece Tables in modern editors (VS Code & Zed).',
+  status: 'ready',
+  sections: [
+    {
+      id: 'path-copying-persistence',
+      number: '5.1.1',
+      title: 'Immutability, Structural Sharing & Path Copying',
+      depth: 'concept',
+      prerequisites: ['ds-01-memory-layout', 'ds-03-trees-art'],
+      summary:
+        'Why compilers, Multi-Version Concurrency Control (MVCC) engines, and undo stacks rely on persistent trees that share O(n - log n) unchanged nodes across versions.',
+      terms: [
+        'Persistent Data Structure',
+        'Structural Sharing',
+        'Path Copying',
+        'Partial vs. Full Persistence',
+        'Fat-Node Method',
+      ],
+      slides: [
+        {
+          id: 'immutability-path-copying-intuition',
+          title: 'Why Mutating in Place Breaks Snapshots — and Path Copying Fixes It',
+          subtitle:
+            'Immutable snapshots for Multi-Version Concurrency Control (MVCC), compiler Abstract Syntax Trees (ASTs), and lock-free readers via Copy-on-Write (COW) path copying',
+          tag: 'Concept · Persistence',
+          fragments: 2,
+          takeaway:
+            'Cloning only the O(log n) ancestor path from root to the edited leaf preserves every old snapshot intact while reusing ~99% of existing nodes.',
+          visual: <PathCopySharingSvg />,
+          notes: (
+            <>
+              <p>
+                Suppose a database holding 10 million keys needs concurrent snapshot isolation
+                under <strong>Multi-Version Concurrency Control (MVCC)</strong>, or an optimizer
+                transforms an <strong>Abstract Syntax Tree (AST)</strong> across compiler passes
+                while retaining earlier states for diagnostics. Deep-copying the tree on every edit
+                costs <code>O(n)</code> time and RAM—an immediate throughput collapse.
+              </p>
+              <Fragment index={1}>
+                <p>
+                  Because tree nodes are immutable once published, any subtree untouched by an edit
+                  is safe to share by pointer. Using <strong>Copy-on-Write (COW) path copying</strong>,
+                  an update allocates only a fresh root-to-leaf chain of <code>O(log n)</code>{' '}
+                  nodes whose pointers stitch into the existing sibling subtrees.
+                </p>
+              </Fragment>
+              <Fragment index={2}>
+                <Callout kind="invariant" title="Atomic Root Pointer Swap">
+                  Publishing version <code>v2</code> requires only a single atomic pointer swap of
+                  the root reference. Readers holding <code>Root v1</code> observe a completely
+                  frozen, lock-free snapshot with zero read-side synchronization.
+                </Callout>
+              </Fragment>
+            </>
+          ),
+          references: [
+            {
+              label: 'Making Data Structures Persistent',
+              authors: 'James R. Driscoll, Neil Sarnak, Daniel D. Sleator, and Robert E. Tarjan',
+              venue: 'Journal of Computer and System Sciences (JCSS), 38(1):86–124',
+              year: 1989,
+              note: 'Formalizes partial, full, and confluent persistence along with fat-node and path-copying transformations.',
+            },
+          ],
+        },
+        {
+          id: 'persistence-models-tradeoffs',
+          title: 'Partial, Full & Confluent Persistence vs. Fat-Node Overhead',
+          subtitle:
+            'Comparing Driscoll–Sarnak–Tarjan fat nodes against pure path copying on modern hardware caches',
+          tag: 'Concept · Cost Models',
+          fragments: 0,
+          takeaway:
+            'Path copying beats fat-node versioning on multi-core CPUs because immutable nodes stay small, cache-friendly, and free of per-node version-list scans.',
+          visual: (
+            <StateTrace
+              title="Three Persistence Models & Hardware Cache Consequences"
+              columns={['Property', 'Path Copying (Pure COW)', 'Fat-Node Versioning']}
+              steps={[
+                {
+                  label: 'Partial Persistence (Linear History)',
+                  status: 'normal',
+                  summary: 'Old versions are read-only; only the latest version accepts writes (e.g., MVCC B-tree snapshots).',
+                  state: {
+                    'Write Cost': 'O(log_B n) nodes cloned',
+                    'Read Cost': 'Standard O(log_B n), 0 extra scan',
+                    'Cache Behavior': 'Reads hit clean immutable cache lines',
+                  },
+                },
+                {
+                  label: 'Full Persistence (Branching Timelines)',
+                  status: 'normal',
+                  summary: 'Any past version can be forked and updated independently (e.g., Git commits, editor undo trees).',
+                  state: {
+                    'Write Cost': 'O(log_B n) nodes cloned per fork',
+                    'Read Cost': 'Identical O(log_B n) lookup',
+                    'Cache Behavior': 'Zero version-tag filtering during reads',
+                  },
+                },
+                {
+                  label: 'Confluent Persistence (Merging DAGs)',
+                  status: 'ok',
+                  summary: 'Two independent versions can merge into a new Directed Acyclic Graph (DAG) snapshot sharing both parents.',
+                  state: {
+                    'Write Cost': 'Structural diff / subtree reuse',
+                    'Read Cost': 'O(log_B n) or O(1) root hop',
+                    'Cache Behavior': 'Requires content-addressed / reference-counted nodes',
+                  },
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Driscoll et al. (1989) proved that bounded-in-degree pointer structures can be made
+                partially or fully persistent in <code>O(1)</code> amortized space per update via{' '}
+                <strong>fat nodes</strong> (storing an internal history log inside every node) or
+                node splitting.
+              </p>
+              <Callout kind="pitfall" title="Why Production Systems Prefer Path Copying Over Fat Nodes">
+                Fat nodes bloat every node with version-stamped pointer logs, destroying cache-line
+                density and forcing locks or atomic CAS on every shared node mutation. Pure{' '}
+                <strong>path copying</strong> keeps nodes immutable and read-only—eliminating
+                reader contention across CPU cores—especially when tree fanout is wide (32-way
+                tries or B-trees) so depth stays tiny.
+              </Callout>
+            </>
+          ),
+        },
+      ],
+    },
+    {
+      id: 'bitmapped-tries-and-hamt',
+      number: '5.1.2',
+      title: 'Bitmapped Vector Tries & HAMTs (Bagwell 2001)',
+      depth: 'mechanism',
+      prerequisites: ['ds-01-memory-layout', 'ds-02-hashing-filters'],
+      summary:
+        '32-way (5-bit) branching paired with a 32-bit presence bitmap and hardware Population Count (POPCNT) indexing achieves O(1)-like depth (<= 7) with compact contiguous arrays.',
+      terms: [
+        'Hash Array Mapped Trie (HAMT)',
+        'Bitmapped Vector Trie',
+        'POPCNT Sparse Indexing',
+        'Transient Batching',
+        'HashCollisionNode',
+      ],
+      slides: [
+        {
+          id: 'hamt-popcnt-overview',
+          title: 'HAMTs: Turning 32-Way Sparse Tries into Compact Contiguous Arrays',
+          subtitle:
+            'Hash Array Mapped Tries (Bagwell 2001) use 5-bit hash slices, a 32-bit presence bitmap, and hardware Population Count (POPCNT) to shrink 256-byte nodes down to populated slots only',
+          tag: 'Mechanism · HAMT',
+          fragments: 2,
+          takeaway:
+            'Testing (bitmap & (1u << slot)) checks slot existence in 1 cycle, and POPCNT(bitmap & ((1u << slot) - 1)) maps the 5-bit radix slot directly to its dense array index.',
+          visual: <HamtPopcntBitmapSvg />,
+          notes: (
+            <>
+              <p>
+                A naive persistent 32-way trie wastes 256 bytes per internal node when only 3 or 4
+                children exist, and copying 32 pointers on every path-copied write burns allocator
+                bandwidth.
+              </p>
+              <Fragment index={1}>
+                <p>
+                  Phil Bagwell&apos;s <strong>Hash Array Mapped Trie (HAMT)</strong> stores a single{' '}
+                  <code>uint32_t bitmap</code> indicating which of the 32 radix slots are non-empty,
+                  followed by a tightly packed array holding <em>only</em> those{' '}
+                  <code>POPCNT(bitmap)</code> populated pointers.
+                </p>
+              </Fragment>
+              <Fragment index={2}>
+                <Callout kind="production" title="Clojure, Scala & Rust Persistent Collections">
+                  Clojure&apos;s <code>PersistentHashMap</code> and <code>PersistentVector</code>{' '}
+                  (a 32-way <strong>Bitmapped Vector Trie</strong> indexed by integer position),
+                  Scala&apos;s <code>HashMap</code>, and Rust&apos;s <code>im</code> /{' '}
+                  <code>rpds</code> crates all rely on 32-way 5-bit branching with{' '}
+                  <code>POPCNT</code> sparse compression.
+                </Callout>
+              </Fragment>
+            </>
+          ),
+          references: [
+            {
+              label: 'Ideal Hash Trees',
+              authors: 'Phil Bagwell',
+              venue: 'EPFL Technical Report LAMP-REPORT-2001-001',
+              year: 2001,
+              note: 'Introduces the Hash Array Mapped Trie (HAMT) combining 32-way bitmaps with popcount array compression.',
+            },
+          ],
+        },
+        {
+          id: 'hamt-bitfield-slicing',
+          title: 'Bit-Level Anatomy: 32-Bit Hash Slicing & POPCNT Masking',
+          subtitle:
+            'Inspect how a 32-bit key hash splits into six 5-bit radix levels plus a 2-bit tail (depth <= 7)',
+          tag: 'Mechanism · Bit Layout',
+          fragments: 0,
+          takeaway:
+            'Each 5-bit slice selects 1 of 32 slots; masking with (1u << slot) - 1 isolates lower bits so POPCNT returns the exact dense offset.',
+          visual: (
+            <BitField
+              title="32-Bit Hash Decomposition into 5-Bit HAMT Levels (ceil(32 / 5) = 7 levels)"
+              wordWidthLabel="32-bit hash word"
+              defaultSelectedId="lvl1"
+              segments={[
+                {
+                  id: 'lvl6',
+                  bits: '31:30',
+                  name: 'Level 6 (2b)',
+                  value: '0b10',
+                  widthWeight: 2,
+                  tone: 'purple',
+                  description:
+                    'Final 2 hash bits (4 slots) at maximum depth 7. If two distinct keys still collide on all 32 bits, HAMT terminates in a tiny CollisionNode.',
+                  hardwareEffect: 'Caps worst-case pointer hops at 7 regardless of map size.',
+                },
+                {
+                  id: 'lvl5',
+                  bits: '29:25',
+                  name: 'Level 5',
+                  value: '0x0C',
+                  widthWeight: 5,
+                  tone: 'default',
+                  description: '5-bit radix slice selecting 1 of 32 slots at depth 5.',
+                },
+                {
+                  id: 'lvl4',
+                  bits: '24:20',
+                  name: 'Level 4',
+                  value: '0x15',
+                  widthWeight: 5,
+                  tone: 'default',
+                  description: '5-bit radix slice selecting 1 of 32 slots at depth 4.',
+                },
+                {
+                  id: 'lvl3',
+                  bits: '19:15',
+                  name: 'Level 3',
+                  value: '0x03',
+                  widthWeight: 5,
+                  tone: 'default',
+                  description: '5-bit radix slice selecting 1 of 32 slots at depth 3.',
+                },
+                {
+                  id: 'lvl2',
+                  bits: '14:10',
+                  name: 'Level 2',
+                  value: '0x1B',
+                  widthWeight: 5,
+                  tone: 'teal',
+                  description: '5-bit radix slice at depth 2: (hash >> 10) & 0x1F = 27.',
+                },
+                {
+                  id: 'lvl1',
+                  bits: '9:5',
+                  name: 'Level 1',
+                  value: '0x0D (13)',
+                  widthWeight: 5,
+                  tone: 'ok',
+                  description:
+                    'Selected slot 13 at depth 1. Sparse array offset is computed via POPCNT(bitmap & ((1u << 13) - 1)).',
+                  hardwareEffect: 'Bitwise AND + single-cycle POPCNT (x86 POPCNT / ARM CNT).',
+                },
+                {
+                  id: 'lvl0',
+                  bits: '4:0',
+                  name: 'Root L0',
+                  value: '0x07',
+                  widthWeight: 5,
+                  tone: 'accent',
+                  description:
+                    'Lowest 5 bits (hash & 0x1F) dispatch directly from the root node bitmap.',
+                  hardwareEffect: 'Root node stays hot in L1D cache across all lookups.',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Click any bit slice above to see how HAMT consumes 5 bits per tree level. With{' '}
+                <strong>64-bit hashes</strong>, the same design either uses 5-bit slices (depth{' '}
+                <code>&lt;= 13</code>) or 6-bit slices with a <code>uint64_t</code> bitmap (64-way
+                branching, depth <code>&lt;= 11</code>) depending on whether copy-array size or trie
+                height is prioritized.
+              </p>
+              <Callout kind="invariant" title="Why Bitmapped Vector Tries Love Tail Buffers">
+                For sequential integer-indexed vectors (Clojure <code>PersistentVector</code>), a
+                32-element <strong>tail array</strong> sits at the end of the root so{' '}
+                <code>push_back</code> only copies the small tail (&lt;= 32 elements) and flushes
+                into the 32-way trie once every 32 appends—giving amortized <code>O(1)</code> append
+                with <code>&lt;= 7</code> depth!
+              </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'hamt-depth-memory-derivation',
+          title: 'Depth Bound (<= 7) & Path-Copy Allocation Overhead Derivation',
+          subtitle:
+            'Why 32-way branching compresses millions of keys into constant-bounded cache hops',
+          tag: 'Mechanism · Analysis',
+          fragments: 0,
+          takeaway:
+            'At 5 bits per level, 1 billion distinct 32-bit hashes fit inside depth ceil(30 / 5) = 6 to 7, copying at most ~32 pointers per level instead of 10^9.',
+          visual: (
+            <Derivation
+              title="Deriving HAMT Height Bound & Sparse Path-Copy Cost"
+              revealAllByDefault={false}
+              steps={[
+                {
+                  label: 'Branching factor per 5-bit radix slice',
+                  tex: 'B = 2^5 = 32 \\text{ slots per node}',
+                  note: 'Each node uses 1 uint32_t bitmap (4 B) plus k <= 32 child pointers.',
+                },
+                {
+                  label: 'Maximum tree height for W-bit hash keys',
+                  tex: 'H_{\\max}(W) = \\lceil W / 5 \\rceil \\implies H_{\\max}(32) = 7,\\; H_{\\max}(64) = 13',
+                  note: 'Even at N = 10^9 keys, lookup traverses at most 7 levels (practically O(1)).',
+                },
+                {
+                  label: 'Expected path-copy bytes per persistent insert',
+                  tex: 'C_{\\text{copy}} \\le H_{\\max} \\cdot (4\\text{ B} + \\bar{k} \\cdot 8\\text{ B}) \\ll 7 \\cdot 260\\text{ B} \\approx 1.8\\text{ KiB}',
+                  note: 'With average occupancy k = 4..8 near leaves, typical inserts allocate only ~300–600 bytes.',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <p>
+              Compare this against a persistent binary search tree: at{' '}
+              <code>N = 1,048,576</code> keys, an AVL or Red-Black tree has height{' '}
+              <code>~20–28</code>, allocating 3–4× more pointer hops per lookup and path-copy.
+              Wide 32-way HAMT fanout keeps height flat while <code>POPCNT</code> prevents sparse
+              pointer bloat.
+            </p>
+          ),
+        },
+        {
+          id: 'hamt-popcnt-code',
+          title: 'HAMT Sparse Index & Path-Copied Clone in C',
+          subtitle:
+            'Inspecting __builtin_popcount bitmask indexing and copy-on-write node cloning',
+          tag: 'Mechanism · Code',
+          fragments: 0,
+          takeaway:
+            'hamt_clone_insert computes idx = __builtin_popcount(bitmap & ((1U << slot) - 1U)) and clones only old_len pointers—never all 32 slots.',
+          visual: (
+            <CodeWalkthrough
+              title="HAMT Sparse Bitmap Lookup & Path-Copied Insert"
+              filename="hamt_node.c"
+              language="c"
+              code={HAMT_CODE}
+              steps={[
+                {
+                  title: 'Flexible-Array Compressed Node Layout',
+                  lines: [5, 6, 7, 8],
+                  tag: 'LAYOUT',
+                  explanation:
+                    'Only a 4-byte bitmap plus the exact number of live child pointers (popcnt(bitmap)) are allocated—no empty NULL slots in RAM.',
+                },
+                {
+                  title: 'Hardware POPCNT Sparse Index Mapping',
+                  lines: [10, 11, 12, 13],
+                  tag: 'POPCNT',
+                  explanation:
+                    '(1U << slot) - 1U sets every bit strictly below slot. Counting those 1-bits via __builtin_popcount maps slot 0..31 to compact index 0..k-1 in ~1–3 cycles.',
+                },
+                {
+                  title: 'Overwrite Existing Slot (Share All Siblings)',
+                  lines: [15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+                  tag: 'COW UPDATE',
+                  explanation:
+                    'When the slot bit is already 1, allocate old_len pointers, memcpy the old slice, and overwrite child[idx] with the newly cloned child—leaving old snapshots intact.',
+                },
+                {
+                  title: 'Grow Compressed Array by 1 Entry',
+                  lines: [25, 26, 27, 28, 29, 30],
+                  tag: 'COW INSERT',
+                  explanation:
+                    'When inserting a new slot bit, set bitmap | bit, copy [0..idx-1], place new_child at idx, and shift [idx..old_len-1] up by 1.',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Notice line 11: <code>uint32_t mask = (1U &lt;&lt; slot) - 1U;</code> is always
+                well-defined in C because <code>slot</code> is a 5-bit unsigned integer in{' '}
+                <code>0..31</code>, and <code>1U &lt;&lt; 31</code> fits in{' '}
+                <code>uint32_t</code> without undefined shift behavior!
+              </p>
+              <Callout kind="pitfall" title="Watch 32-Bit Shift UB When Scaling to 64-Way Nodes">
+                If you scale to a 64-way node (<code>uint64_t bitmap</code>, 6-bit slice), always
+                use <code>1ULL &lt;&lt; slot</code>—using <code>1U &lt;&lt; slot</code> when{' '}
+                <code>slot &gt;= 32</code> is undefined behavior in C/C++!
+              </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'check-hamt-popcnt',
+          title: 'Diagnostic Check: HAMT Bitmap Compression & Path Copying',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 5.1.2',
+          fragments: 0,
+          takeaway:
+            'POPCNT(bitmap & ((1u << slot) - 1)) converts a 5-bit radix slot into a dense compressed-array offset while path copying clones only ancestor nodes.',
+          visual: (
+            <CheckQuestion
+              scenario="A HAMT internal node currently has bitmap = 0b0010_0100_0001_0010 (4 set bits at slots 1, 4, 10, 13) and stores 4 child pointers. You persistently insert a new key whose 5-bit slice at this level is slot 7."
+              prompt="What array index does the new child receive in the cloned node, and how many sibling pointers in this node are discarded?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Index 7 in a 32-slot node; all 4 sibling subtrees must be deep-copied',
+                  detail: 'Direct radix indexing allocates 256 bytes and clones every subtree.',
+                },
+                {
+                  id: 'b',
+                  label: 'Index 2 in a 5-slot node; 0 sibling subtrees are copied (all 4 shared)',
+                  detail: 'popcnt counts slots 1 and 4 below bit 7, inserting at index 2.',
+                },
+                {
+                  id: 'c',
+                  label: 'Index 4 appended at the end; a linear scan resolves slot order later',
+                  detail: 'Appending avoids shifting pointers by sorting only during reads.',
+                },
+                {
+                  id: 'd',
+                  label: 'Index 1 in a 4-slot node; slot 4 is overwritten in place atomically',
+                  detail: 'Existing slots reuse memory so no new node allocation occurs.',
+                },
+              ]}
+              correctId="b"
+              explanation="Masking bitmap with (1u << 7) - 1 isolates bits 0..6, leaving slots 1 and 4 set (popcnt = 2). Thus the new child is inserted at compact index 2 inside a newly allocated 5-pointer node, while slots 1, 4, 10, and 13 remain shared by pointer with zero deep copying of sibling subtrees."
+            />
+          ),
+          notes: (
+            <p>
+              Combining <code>POPCNT</code> sparse arrays with path copying keeps both memory
+              overhead and per-update allocation small—making persistent maps competitive with
+              mutable structures for multi-version workloads.
+            </p>
+          ),
+        },
+      ],
+    },
+    {
+      id: 'ropes-and-piece-tables',
+      number: '5.1.3',
+      title: 'Ropes & Piece Tables for Large Text Editors (VS Code & Zed)',
+      depth: 'internals',
+      prerequisites: ['ds-01-memory-layout', 'ds-03-trees-art'],
+      summary:
+        'Why flat arrays and single gap buffers stall on multi-megabyte files, and how immutable Piece Trees (VS Code) and SumTree Ropes (Zed) support O(log n) edits, line lookups, and zero-cost undo snapshots.',
+      terms: [
+        'Rope (Boehm et al. 1995)',
+        'Piece Table / Piece Tree',
+        'Gap Buffer',
+        'SumTree Monoid Summary',
+        'UTF-8 Byte vs. Line Indexing',
+      ],
+      slides: [
+        {
+          id: 'ropes-vs-piece-tables-editors',
+          title: 'Ropes vs. Piece Tables: Inside VS Code & Zed Text Buffers',
+          subtitle:
+            'Comparing Gap Buffers, Ropes (Boehm et al. 1995), VS Code Piece Trees, and Zed immutable 8-bit Unicode Transformation Format (UTF-8) SumTree Ropes',
+          tag: 'Internals · Text Editors',
+          fragments: 0,
+          takeaway:
+            'Augmenting persistent B-tree/Rope nodes with monoid summaries (byte length + newline count + UTF-16 length) makes offset, line-number, and undo snapshots O(log n).',
+          visual: (
+            <StateTrace
+              title="Editing & Undo Architecture Across Production Text Buffer Designs"
+              columns={['Operation / Metric', 'Piece Tree (VS Code)', 'SumTree Rope (Zed)']}
+              steps={[
+                {
+                  label: '1. Initial 100 MiB File Open',
+                  status: 'normal',
+                  summary: 'Zero-copy or chunked load avoids reallocating a single contiguous edit array on keystrokes.',
+                  state: {
+                    'Piece Tree': '1 original immutable read-only buffer + Red-Black piece nodes',
+                    'SumTree Rope': 'Balanced B-tree of ~128 B–1 KiB immutable UTF-8 chunk leaves',
+                    'Line-Start Lookup': 'O(log P) via subtree newline count (lf_left)',
+                  },
+                },
+                {
+                  label: '2. Insert 1 Character at Cursor',
+                  status: 'normal',
+                  summary: 'Edits append to a tiny append-only buffer or split a single small leaf chunk.',
+                  state: {
+                    'Piece Tree': 'Append char to add-buffer; split 1 piece node into 2–3 pieces',
+                    'SumTree Rope': 'Path-copy O(log N) B-tree nodes; rewrite 1 small UTF-8 leaf',
+                    'Latency': 'Microseconds (no memmove of 100 MiB file)',
+                  },
+                },
+                {
+                  label: '3. Instant Undo / Concurrent Background Thread',
+                  status: 'ok',
+                  summary: 'Persistent trees let a background syntax parser or AI/LSP thread read a frozen buffer snapshot locklessly.',
+                  state: {
+                    'Piece Tree': 'Maintains undo stack of piece edits; mutable RB-tree on UI thread',
+                    'SumTree Rope': 'True persistent root clone in O(1) — zero-copy background snapshot!',
+                    'Monoid Summaries': 'Every node caches (bytes, lines, utf16_len, max_line_len)',
+                  },
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                A <strong>Gap Buffer</strong> (Emacs) keeps one movable gap inside a flat array:
+                typing at a single cursor is <code>O(1)</code>, but jumping across a 100 MiB file or
+                maintaining multi-cursor edits forces an <code>O(n)</code> <code>memmove</code>.
+              </p>
+              <ul>
+                <li>
+                  <strong>VS Code Piece Tree (Lyu 2018):</strong> Replaced an array of line strings
+                  (which blew up memory on minified single-line files and multi-MB buffers) with a
+                  Red-Black tree of <em>pieces</em> pointing into immutable original chunks + an
+                  append-only edit buffer, caching <code>size_left</code> and{' '}
+                  <code>lf_left</code> (line-feed count) for <code>O(log P)</code> line/column
+                  navigation.
+                </li>
+                <li>
+                  <strong>Zed SumTree Rope:</strong> Uses a persistent B-tree (high fanout for CPU
+                  cache locality) over small contiguous UTF-8 text chunks. Because every internal
+                  node stores monoid summaries (byte count, line count, UTF-16 offset), cloning the
+                  entire 100 MiB document for a background tree-sitter parse or undo entry is an{' '}
+                  <code>O(1)</code> root pointer copy!
+                </li>
+              </ul>
+              <Callout kind="research" title="Why SumTree B-Trees Beat Binary Ropes in RAM">
+                Classic 1995 binary Ropes (Boehm et al.) suffered pointer-chasing cache misses just
+                like Red-Black trees. Packing chunks into wide B-tree nodes (fanout 8–16) with
+                monoid summaries achieves both cache locality and persistent structural sharing.
+              </Callout>
+            </>
+          ),
+          references: [
+            {
+              label: 'Ropes: an Alternative to Strings',
+              authors: 'Hans-J. Boehm, Russ Atkinson, and Michael Plass',
+              venue: 'Software: Practice and Experience, 25(12):1315–1330',
+              year: 1995,
+              note: 'Introduces balanced binary tree strings with subtree weight indexing for O(log n) concat and substring.',
+            },
+            {
+              label: 'Text Buffer Reimplementation (Piece Tree in VS Code)',
+              authors: 'Peng Lyu',
+              venue: 'Visual Studio Code Engineering Blog',
+              year: 2018,
+              note: 'Details combining Piece Tables with Red-Black trees and newline metadata to cut memory and speed up 30+ MB files.',
+            },
+          ],
+        },
+        {
+          id: 'check-rope-piece-tree',
+          title: 'Diagnostic Check: Persistent Ropes & Piece Trees',
+          subtitle: 'Predict → Observe → Explain',
+          tag: 'Retrieval Check · Section 5.1.3',
+          fragments: 0,
+          takeaway:
+            'Immutable B-tree Ropes (SumTrees) combine O(log n) edits and monoid line summaries with O(1) persistent snapshots for undo and background threads.',
+          visual: (
+            <CheckQuestion
+              scenario="An IDE opens a 120 MiB log file while running multi-cursor edits on the UI thread and incremental syntax highlighting on a background worker thread simultaneously."
+              prompt="Why does an immutable SumTree Rope (or Piece Tree with persistent snapshots) outperform a standard Gap Buffer here?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Gap Buffers disallow appending bytes at the end of a file without full re-lexing',
+                  detail: 'End-of-file appends require shifting the entire array backward.',
+                },
+                {
+                  id: 'b',
+                  label: 'Gap Buffers compress every line with gzip so random line lookups take O(n) time',
+                  detail: 'Decompressing chunks blocks the UI thread on every scroll frame.',
+                },
+                {
+                  id: 'c',
+                  label: 'Ropes eliminate heap allocations entirely by storing all pieces on the call stack',
+                  detail: 'Stack frames hold 120 MiB buffers without pointer indirection.',
+                },
+                {
+                  id: 'd',
+                  label: 'Immutable path-copied chunks give O(log n) edits, line counts, and O(1) snapshots',
+                  detail: 'Background threads read frozen roots safely without blocking UI edits.',
+                },
+              ]}
+              correctId="d"
+              explanation="A Gap Buffer has only one contiguous gap, so multi-cursor edits at distant offsets trigger O(n) memmove shifts and sharing a mutable buffer with a background thread requires locking or O(n) copying. An immutable SumTree Rope stores small UTF-8 chunks in a persistent B-tree augmented with byte and newline sums, giving O(log n) edits/line seeks and O(1) lock-free snapshots."
+            />
+          ),
+          notes: (
+            <p>
+              With persistent HAMTs and Ropes understood, we now turn to the{' '}
+              <strong>structural diffing problem</strong>: why ordinary path-copied B-trees fail
+              when two independent writers want <code>O(diff)</code> Merkle synchronization—and
+              how <strong>Prolly Trees</strong> solve it.
+            </p>
+          ),
+        },
+      ],
+    },
+  ],
+};

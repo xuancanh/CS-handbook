@@ -74,7 +74,7 @@ Ch 1 Threat Modeling & Security Principles
 - **Lab:** `WebOriginAndInjectionLab` — Interactive Step-0 POE HTTP `CL.TE` request smuggling, CORS misconfiguration, and Capital One IMDSv1 vs. IMDSv2 SSRF simulator.
 
 ### Ch 6 · Cloud IAM, Containers & Kubernetes Security (`06-cloud-iam-containers-kubernetes`)
-- **Prerequisites:** Ch 3 (`sec-03-access-control`), Ch 4 (`sec-04-memory-safety`), Ch 5 (`sec-05-web-app-sec`)
+- **Prerequisites:** Ch 3 (`sec-03-access-control`), Ch 4 (`sec-04-memory-corruption`), Ch 5 (`sec-05-web-app-sec`)
 - **Topics & Depth:**
   - Cloud IAM evaluation order (**Explicit Deny > Service Control Policy (SCP) > Permissions Boundary > Session Policy > Identity/Resource Policy**), IAM privilege escalation paths (`iam:PassRole` + compute launch), STS short-lived assumption, and cross-account Confused Deputy defense via **`sts:ExternalId`**.
   - Linux container building blocks: **Namespaces** (`pid`, `net`, `mnt`, `user`), **cgroups v2**, **Linux Capabilities** (`CAP_SYS_ADMIN` ≈ root), **`seccomp-bpf`** syscall filtering, and Linux Security Modules (**AppArmor / SELinux / BPF LSM**).
@@ -83,7 +83,7 @@ Ch 1 Threat Modeling & Security Principles
 - **Lab:** `CloudIamAndPodEscapeLab` — Interactive Step-0 POE AWS IAM policy evaluator & Kubernetes Pod breakout (`hostPath` / `CAP_SYS_ADMIN` vs. Restricted + Firecracker) trace.
 
 ### Ch 7 · Software Supply Chain Security & Provenance (`07-supply-chain-security-provenance`)
-- **Prerequisites:** Ch 1 (`sec-01-threat-modeling`), Ch 4 (`sec-04-memory-safety`), Cryptography Ch 4 (signatures, transparency logs)
+- **Prerequisites:** Ch 1 (`sec-01-threat-modeling`), Ch 4 (`sec-04-memory-corruption`), Cryptography Ch 4 (signatures, transparency logs)
 - **Topics & Depth:**
   - Ken Thompson's *"Reflections on Trusting Trust"* (1984 Turing Award compiler backdoor) & David A. Wheeler's **Diverse Double-Compiling (DDC)** defense.
   - Package ecosystems: **Dependency Confusion** (Alex Birsan 2021 public-over-private precedence), typosquatting, lockfile pinning + SRI hashes, and ephemeral **CI/CD OIDC** provenance vs. long-lived `NPM_TOKEN` / deploy keys.

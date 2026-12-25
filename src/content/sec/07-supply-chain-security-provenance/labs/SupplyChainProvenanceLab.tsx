@@ -146,7 +146,7 @@ const PRESETS: Record<PresetId, ProvenancePreset> = {
     id: 'xz-ifunc-hook',
     shortLabel: '3. XZ IFUNC Anomaly',
     title: 'XZ Utils (CVE-2024-3094): Tarball M4 Injection & ELF IFUNC Hook',
-    specTag: 'liblzma.so.5.6.1 · Git vs. Tarball + nm/objdump',
+    specTag: 'liblzma.so.5.6.1 · Git vs. Tarball + nm/readelf',
     truth: 'build-tamper',
     artifactDigest: 'sha256:3a91...tarball',
     provenanceDigest: 'Git tag lacks build-to-host.m4',
@@ -183,7 +183,7 @@ const PRESETS: Record<PresetId, ProvenancePreset> = {
     stepSummaries: [
       'Inspect the release artifacts: the upstream Git repository for XZ 5.6.1 looks clean, but the maintainer-uploaded release tarball enters a Debian/RPM package build. Predict what verification exposes.',
       'Tarball vs. Git divergence: the release tarball contains an untracked build-to-host.m4 macro that unpacks an obfuscated object payload from tests/files/bad-3-corrupt_lzma2.xz.',
-      'Binary ELF inspection: nm and objdump show an anomalous GNU Indirect Function (IFUNC) resolver running inside ld.so before main() to intercept OpenSSH RSA_public_decrypt.',
+      'Binary ELF inspection: nm and readelf show an anomalous GNU Indirect Function (IFUNC) resolver running inside ld.so before main() to intercept OpenSSH RSA_public_decrypt.',
       'Verdict — Build/Binary Tampering Caught: generating release tarballs exclusively in verifiable CI from Git tags and auditing unexpected ELF IFUNC relocations catches CVE-2024-3094 before rollout.',
     ],
     verdictDetail:
