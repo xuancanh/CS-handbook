@@ -11,7 +11,7 @@ import { EccKeyExchangeLab } from './labs/EccKeyExchangeLab';
 const X25519_LADDER_C = `// RFC 7748 §5 constant-time scalar clamping + CSWAP Montgomery ladder
 static void cswap(uint64_t swap, fe x2, fe x3) {
     uint64_t mask = 0ULL - swap; // 0x000..0 if swap==0, 0xfff..f if swap==1
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) { // 5x51 radix-2^51 limbs (use i < 4 for packed 4x64)
         uint64_t dummy = mask & (x2[i] ^ x3[i]);
         x2[i] ^= dummy;
         x3[i] ^= dummy;
@@ -23,7 +23,7 @@ void x25519_clamp_and_ladder(uint8_t k[32], const fe u_in, fe out_u) {
     k[31] &= 127; // clear bit 255    -> k < 2^255
     k[31] |= 64;  // set bit 254      -> fixed top bit (constant 255 steps)
 
-    fe x2 = {1}, z2 = {0}, x3, z3 = {1};
+    fe x2 = {1}, z2 = {0}, x3, z3 = {1}, z2_inv;
     fe_copy(x3, u_in);
     uint64_t swap = 0;
 
@@ -168,7 +168,7 @@ function MontgomeryLadderSvg() {
         Bits 253 … 3 : 251 Uniform Secret Random Bits
       </text>
       <text x="452" y="296" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
-        Full ~125.5-bit security against Pollard rho (order ℓ ≈ 2²⁵² + 27742317777372353535851937790883648493)
+        Full ~125.5-bit security against Pollard rho (order ℓ ≈ 2²⁵² + 2.77×10³⁷)
       </text>
 
       <rect x="670" y="264" width="140" height="40" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
@@ -268,8 +268,9 @@ export const modernCurvesX25519Topic: Topic = {
               <p>
                 Notice why <MathFormula tex="A = 486662" /> was chosen specifically: it is the smallest positive integer
                 such that <MathFormula tex="(A - 2)/4 = 121665" /> fits in 17 bits, the main curve order is{' '}
-                <MathFormula tex="8 \cdot \ell" /> (<MathFormula tex="\ell" /> is a 252-bit prime), and its quadratic
-                twist order is <MathFormula tex="4 \cdot \ell'" /> (<MathFormula tex="\ell'" /> is a 253-bit prime).
+                <MathFormula tex="8 \cdot \ell" /> (where <MathFormula tex="\ell = 2^{252} + 27742317777372353535851937790883648493" />{' '}
+                is a 252-bit prime), and its quadratic twist order is <MathFormula tex="4 \cdot \ell'" /> (
+                <MathFormula tex="\ell'" /> is a 253-bit prime).
               </p>
               <p>
                 Because Montgomery x-only formulas also behave cleanly for <MathFormula tex="(0,0)" /> and{' '}
@@ -380,19 +381,17 @@ export const modernCurvesX25519Topic: Topic = {
                   </div>
                   <div className="kv-list" style={{ fontSize: '0.81rem' }}>
                     <div>
-                      <strong>Root Algebraic Flaw:</strong> Recall the Weierstrass chord/tangent formulas{' '}
+                      <strong>Root Algebraic Flaw:</strong> The Weierstrass slope formulas{' '}
                       <MathFormula tex="\lambda = (y_2-y_1)/(x_2-x_1)" /> and{' '}
-                      <MathFormula tex="\lambda = (3x_1^2+a)/(2y_1)" />. Curve constant <MathFormula tex="b" />{' '}
-                      <strong>never appears anywhere</strong> in point addition!
+                      <MathFormula tex="\lambda = (3x_1^2+a)/(2y_1)" /> omit curve constant <MathFormula tex="b" />{' '}
+                      completely.
                     </div>
                     <div>
-                      <strong>The Attack:</strong> If a static ECDH server skips verifying{' '}
-                      <MathFormula tex="y^2 \stackrel{?}{\equiv} x^3 + ax + b \pmod p" />, an attacker sends points{' '}
-                      <MathFormula tex="Q_i" /> from smooth <em>invalid</em> curves{' '}
-                      <MathFormula tex="y^2 = x^3 + ax + b'" /> of tiny prime orders{' '}
-                      <MathFormula tex="r_1, r_2, \dots" /> and reconstructs the server’s entire private scalar{' '}
-                      <MathFormula tex="d" /> via CRT (broken across Java/BouncyCastle/TLS implementations in Jager et
-                      al. 2015!).
+                      <strong>The Attack:</strong> If static ECDH skips checking{' '}
+                      <MathFormula tex="y^2 \equiv x^3 + ax + b \pmod p" />, an attacker sends points{' '}
+                      <MathFormula tex="Q_i" /> on smooth <em>invalid</em> curves{' '}
+                      <MathFormula tex="y^2 = x^3 + ax + b'" /> of small prime orders <MathFormula tex="r_i" /> and
+                      reconstructs secret scalar <MathFormula tex="d" /> via CRT (Jager et al. 2015).
                     </div>
                   </div>
                 </div>
@@ -403,17 +402,16 @@ export const modernCurvesX25519Topic: Topic = {
                   </div>
                   <div className="kv-list" style={{ fontSize: '0.81rem' }}>
                     <div>
-                      <strong>Half of All <MathFormula tex="x" /> Values:</strong> For roughly 50% of inputs{' '}
-                      <MathFormula tex="u \in \mathbb{F}_p" />, <MathFormula tex="u^3 + Au^2 + u" /> has{' '}
-                      <em>no</em> square root in <MathFormula tex="\mathbb{F}_p" />. Those points live on the{' '}
-                      <strong>quadratic twist</strong> <MathFormula tex="d y^2 = x^3 + Ax^2 + x" /> (for non-square{' '}
+                      <strong>Half of <MathFormula tex="\mathbb{F}_p" />:</strong> For ~50% of inputs{' '}
+                      <MathFormula tex="u \in \mathbb{F}_p" />, <MathFormula tex="u^3 + Au^2 + u" /> lacks a square
+                      root in <MathFormula tex="\mathbb{F}_p" />; those points lie on the{' '}
+                      <strong>quadratic twist</strong> <MathFormula tex="d y^2 = x^3 + Ax^2 + x" /> (non-square{' '}
                       <MathFormula tex="d" />).
                     </div>
                     <div>
-                      <strong>Why x-Only Arithmetic Touches <MathFormula tex="E^t" />:</strong> Because the Montgomery
-                      ladder uses only <MathFormula tex="x" /> and <MathFormula tex="a_{24}" />, it happily computes
-                      scalar multiplication on <MathFormula tex="E^t" /> without ever checking if <MathFormula tex="u" />{' '}
-                      is on <MathFormula tex="E" />!
+                      <strong>x-Only Arithmetic Touches <MathFormula tex="E^t" />:</strong> Because the Montgomery
+                      ladder uses only <MathFormula tex="x" /> and <MathFormula tex="a_{24}" />, it evaluates{' '}
+                      <MathFormula tex="[k]u" /> on <MathFormula tex="E^t" /> without on-curve checks!
                     </div>
                   </div>
                 </div>
@@ -423,33 +421,31 @@ export const modernCurvesX25519Topic: Topic = {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      How Curve25519 Makes Twist &amp; Invalid-Curve Attacks Impossible
+                      How Curve25519 Stops Twist &amp; Invalid-Curve Attacks
                     </div>
                     <div className="kv-list" style={{ fontSize: '0.81rem' }}>
                       <div>
-                        <strong>1. Only Two Curves Possible:</strong> Any 255-bit <MathFormula tex="u" /> lies on{' '}
-                        <em>either</em> <MathFormula tex="E" /> (order <MathFormula tex="8\ell" />) <em>or</em>{' '}
-                        <MathFormula tex="E^t" /> (order <MathFormula tex="4\ell'" />)—nowhere else! There is no free{' '}
-                        <MathFormula tex="b'" /> parameter for an attacker to hijack.
+                        <strong>1. Only Two Curves:</strong> Any 255-bit <MathFormula tex="u" /> lands on{' '}
+                        <MathFormula tex="E" /> (order <MathFormula tex="8\ell" />) or <MathFormula tex="E^t" />{' '}
+                        (order <MathFormula tex="4\ell'" />)—no free <MathFormula tex="b'" /> exists to hijack.
                       </div>
                       <div>
-                        <strong>2. Twist-Security (<MathFormula tex="\ell' \approx 2^{253}" />):</strong> Unlike naive
-                        curves whose twists have smooth orders, Curve25519’s twist order is <MathFormula tex="4 \cdot \ell'" />{' '}
-                        where <MathFormula tex="\ell'" /> is a massive 253-bit prime.
+                        <strong>2. Twist-Security (<MathFormula tex="\ell' \approx 2^{253}" />):</strong>{' '}
+                        Curve25519&apos;s twist order is <MathFormula tex="4\ell'" /> for a 253-bit prime{' '}
+                        <MathFormula tex="\ell'" /> (no smooth twist factors).
                       </div>
                       <div>
                         <strong>3. Clamping Clears Both Cofactors:</strong> Setting <MathFormula tex="8 \mid k" /> clears
-                        cofactor <MathFormula tex="8" /> on <MathFormula tex="E" /> <em>and</em> cofactor{' '}
-                        <MathFormula tex="4" /> on <MathFormula tex="E^t" /> simultaneously!
+                        cofactor <MathFormula tex="8" /> on <MathFormula tex="E" /> and cofactor{' '}
+                        <MathFormula tex="4" /> on <MathFormula tex="E^t" /> simultaneously.
                       </div>
                     </div>
                   </div>
 
                   <Callout kind="invariant" title="Subtlety: Cofactor & Key-Confirmation in Protocols">
-                    Although clamping + all-zero check stops key recovery in X25519, cofactor 8 means two distinct peer
-                    public keys <MathFormula tex="u" /> and <MathFormula tex="u + P_8" /> can yield the same shared
-                    secret (non-contributory malleability if protocols hash raw keys without transcript binding). Always
-                    bind both public keys into the KDF transcript—as TLS 1.3 and Noise do!
+                    Cofactor 8 still lets <MathFormula tex="u" /> and <MathFormula tex="u + P_8" /> share the same
+                    X25519 secret (non-contributory malleability). Bind both public keys into the KDF transcript—as TLS
+                    1.3 and Noise do!
                   </Callout>
                 </div>
               </Fragment>
@@ -572,15 +568,13 @@ export const modernCurvesX25519Topic: Topic = {
                     </div>
                     <div className="kv-list" style={{ fontSize: '0.82rem' }}>
                       <div>
-                        <strong>Immediate Risk Today:</strong> Even though large fault-tolerant quantum computers do
-                        not yet exist, adversaries can record today’s X25519/RSA TLS traffic and decrypt long-lived
-                        secrets once quantum hardware matures.
+                        <strong>Immediate Risk:</strong> Adversaries can archive today&apos;s X25519/RSA TLS traffic and
+                        decrypt long-lived secrets once fault-tolerant quantum computers arrive.
                       </div>
                       <div>
-                        <strong>Hybrid Defense (Chapter 6):</strong> Modern TLS 1.3 (Chrome, Cloudflare, OpenSSH)
-                        combines classical <strong>X25519</strong> with lattice-based <strong>ML-KEM-768</strong> (NIST
-                        FIPS 203) into <code>X25519MLKEM768</code>—staying secure as long as <em>either</em> assumption
-                        holds!
+                        <strong>Hybrid Defense (Ch 6):</strong> TLS 1.3 (Chrome, Cloudflare, OpenSSH) pairs classical{' '}
+                        <strong>X25519</strong> with lattice <strong>ML-KEM-768</strong> (NIST FIPS 203) in{' '}
+                        <code>X25519MLKEM768</code>—secure if <em>either</em> holds.
                       </div>
                     </div>
                   </div>

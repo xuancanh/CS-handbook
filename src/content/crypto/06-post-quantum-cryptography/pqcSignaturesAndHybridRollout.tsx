@@ -135,8 +135,8 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
         {
           id: 'ml-dsa-vs-slh-dsa',
           title: 'NIST FIPS 204 ML-DSA vs. FIPS 205 SLH-DSA',
-          subtitle: 'Fast Module-Lattice signatures with rejection sampling vs. conservative hash-only fallback',
-          tag: 'SOTA · Post-Quantum Signatures',
+          subtitle: 'Module-Lattice-Based Digital Signature Algorithm (ML-DSA) vs. Stateless Hash-Based Digital Signature Algorithm (SLH-DSA)',
+          tag: 'Mechanism · Post-Quantum Signatures',
           fragments: 1,
           takeaway:
             'ML-DSA uses Fiat–Shamir with Aborts rejection sampling so z = y + c·s₁ stays independent of secret s₁, while stateless SLH-DSA bets solely on hash security as a lattice-failure hedge.',
@@ -149,17 +149,19 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
                   </div>
                   <div className="kv-list" style={{ fontSize: '0.81rem' }}>
                     <div>
-                      <strong>Algebra:</strong> Module-LWE / Module-SIS over{' '}
+                      <strong>Algebra:</strong> Module-LWE and <strong>Module-SIS</strong> (<em>Module Short Integer
+                      Solution</em>: finding a short non-zero vector <MathFormula tex="z" /> with{' '}
+                      <MathFormula tex="A z \equiv 0 \pmod{q}" /> is hard) over{' '}
                       <MathFormula tex="R_q = \mathbb{Z}_{8380417}[X]/(X^{256}+1)" />. At Category 3 (
                       <strong>ML-DSA-65</strong>), public key = <strong>1,952 B</strong> and signature ={' '}
                       <strong>3,309 B</strong>.
                     </div>
                     <div>
-                      <strong>Fiat–Shamir with Aborts:</strong> Prover masks secret <MathFormula tex="s_1" /> with{' '}
-                      <MathFormula tex="y" />, hashes high bits of <MathFormula tex="w = A y" /> into challenge{' '}
-                      <MathFormula tex="c" />, and forms <MathFormula tex="z = y + c s_1" />. If{' '}
-                      <MathFormula tex="\|z\|_\infty \ge \gamma_1 - \beta" />, the signer <strong>aborts and retries</strong>{' '}
-                      with fresh <MathFormula tex="y" />!
+                      <strong>Fiat–Shamir with Aborts:</strong> To stop signatures from revealing the secret direction,
+                      any candidate landing near the sampling box boundary is discarded and retried with fresh randomness!
+                      Prover masks secret <MathFormula tex="s_1" /> with <MathFormula tex="y" />, hashes high bits of{' '}
+                      <MathFormula tex="w = A y" /> into challenge <MathFormula tex="c" />, and forms{' '}
+                      <MathFormula tex="z = y + c s_1" />—aborting if <MathFormula tex="\|z\|_\infty \ge \gamma_1 - \beta" />.
                     </div>
                   </div>
                 </div>
@@ -183,9 +185,10 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
                         properties of SHA-256 or SHAKE256—zero lattices, zero codes, zero algebraic structure.
                       </div>
                       <div>
-                        <strong>Stateless Hypertree:</strong> Combines <strong>WOTS+</strong> one-time chains,{' '}
-                        <strong>FORS</strong> few-time subset trees, and a multi-layer Merkle hypertree indexed
-                        pseudorandomly from the message—eliminating catastrophic leaf-reuse state bugs (unlike XMSS/LMS).
+                        <strong>Stateless Hypertree:</strong> Combines <strong>WOTS+</strong> (<em>Winternitz One-Time
+                        Signature Plus</em>) hash chains, <strong>FORS</strong> (<em>Forest of Random Subsets</em>)
+                        few-time trees, and a multi-layer Merkle hypertree indexed pseudorandomly—eliminating stateful
+                        leaf-reuse bugs in <strong>XMSS/LMS</strong> (<em>eXtended Merkle / Leighton–Micali</em>).
                       </div>
                       <div>
                         <strong>Cost Trade-off:</strong> Tiny <strong>32 B</strong> public key (<code>SLH-DSA-128s</code>),
@@ -309,13 +312,19 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
                 <div className="lab-grid-2" style={{ alignItems: 'start' }}>
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Hybrid Combiner &amp; OpenSSL 3.5 Inspection
+                      Hybrid Combiner, OpenSSL 3.5 &amp; OpenSSH PQC KEX
                     </div>
                     <div className="kv-list" style={{ fontSize: '0.79rem' }}>
                       <div>
-                        <strong>Combiner Security:</strong> <code>X25519MLKEM768</code> concatenates{' '}
-                        <MathFormula tex="K_{\text{X25519}} \parallel K_{\text{ML-KEM}}" /> into the TLS 1.3 HKDF
-                        key schedule—remaining secure if <em>either</em> ECDLP or Module-LWE holds.
+                        <strong>TLS Combiner Security:</strong> Per <code>draft-ietf-tls-ecdhe-mlkem</code>,{' '}
+                        <code>X25519MLKEM768</code> concatenates{' '}
+                        <MathFormula tex="K_{\text{ML-KEM}} \parallel K_{\text{X25519}}" /> into the TLS 1.3 HKDF
+                        key schedule—remaining secure if <em>either</em> Module-LWE or ECDLP holds.
+                      </div>
+                      <div>
+                        <strong>OpenSSH Hybrid KEX:</strong> OpenSSH defaults to{' '}
+                        <code>mlkem768x25519-sha256</code> (since 9.9) or <code>sntrup761x25519-sha512</code>; verify
+                        with <code>ssh -Q kex</code> and pin via <code>KexAlgorithms</code>.
                       </div>
                       <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
                         openssl s_client -connect cloudflare.com:443 -groups X25519MLKEM768
@@ -359,6 +368,42 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
           ],
         },
         {
+          id: 'pqc-handshake-budget-lab',
+          title: 'Interactive Lab: TLS 1.3 PQC Wire Budget, IW10 & LWE Error Margin',
+          subtitle: 'Predict at Step 0, then compare Classic vs. Hybrid X25519MLKEM768 + ML-DSA-65 fragmentation and Z_3329 decoding margins',
+          tag: 'Interactive Lab · Step-0 POE',
+          takeaway:
+            'Hybrid X25519MLKEM768 splits ClientHello across 2 TCP packets while staying safely inside IW10, full ML-DSA-65 chains overflow 14,600 B (+1 RTT), and crossing LWE noise threshold ⌊3329/4⌋ = 832 triggers FO implicit rejection.',
+          visual: <PqcHandshakeBudgetLab />,
+          notes: (
+            <>
+              <p>
+                Use the four presets to contrast transport and lattice mechanics side by side:
+              </p>
+              <ol>
+                <li>
+                  <strong>1. Classic TLS 1.3:</strong> 340 B ClientHello (1 pkt) + 2,450 B Server flight (17% IW10), but
+                  exposed to HNDL.
+                </li>
+                <li>
+                  <strong>2. Hybrid X25519MLKEM768:</strong> 1,524 B ClientHello (crosses 1,460 B MSS → 2 pkts), yet
+                  Server flight (~3,538 B) sits at 24% of IW10 with 0 extra RTTs.
+                </li>
+                <li>
+                  <strong>3. Full ML-KEM + ML-DSA-65:</strong> Leaf + intermediate <code>ML-DSA-65</code> certs plus{' '}
+                  <code>CertificateVerify</code> push Server flight past 14,600 B IW10 → +1 RTT congestion stall.
+                </li>
+                <li>
+                  <strong>4. LWE Error Margin:</strong> Toggle <MathFormula tex="\eta" /> and tamper perturbation{' '}
+                  <MathFormula tex="\Delta e" /> in <MathFormula tex="\mathbb{Z}_{3329}" /> to see bit flips past{' '}
+                  <MathFormula tex="\lfloor q/4 \rfloor = 832" /> trigger FO implicit rejection{' '}
+                  <MathFormula tex="\bar{K} = J(z \parallel c)" />.
+                </li>
+              </ol>
+            </>
+          ),
+        },
+        {
           id: 'check-pqc-signatures-hybrid',
           title: 'Diagnostic Check: ML-DSA, SLH-DSA & Hybrid TLS Budgets',
           subtitle: 'Predict → Observe → Explain',
@@ -398,42 +443,6 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
                 <em>exceeds</em> 1,460 B MSS, and SLH-DSA signing is slower than ML-DSA); Option B confuses stateless
                 SLH-DSA with stateful XMSS/LMS; Option D invents false facts about ML-DSA and SLH-DSA signature sizes.
               </p>
-            </>
-          ),
-        },
-        {
-          id: 'pqc-handshake-budget-lab',
-          title: 'Interactive Lab: TLS 1.3 PQC Wire Budget, IW10 & LWE Error Margin',
-          subtitle: 'Predict at Step 0, then compare Classic vs. Hybrid X25519MLKEM768 + ML-DSA-65 fragmentation and Z_3329 decoding margins',
-          tag: 'Interactive Lab · Step-0 POE',
-          takeaway:
-            'Hybrid X25519MLKEM768 splits ClientHello across 2 TCP packets while staying safely inside IW10, full ML-DSA-65 chains overflow 14,600 B (+1 RTT), and crossing LWE noise threshold ⌊3329/4⌋ = 832 triggers FO implicit rejection.',
-          visual: <PqcHandshakeBudgetLab />,
-          notes: (
-            <>
-              <p>
-                Use the four presets to contrast transport and lattice mechanics side by side:
-              </p>
-              <ol>
-                <li>
-                  <strong>1. Classic TLS 1.3:</strong> 340 B ClientHello (1 pkt) + 2,450 B Server flight (17% IW10), but
-                  exposed to HNDL.
-                </li>
-                <li>
-                  <strong>2. Hybrid X25519MLKEM768:</strong> 1,524 B ClientHello (crosses 1,460 B MSS → 2 pkts), yet
-                  Server flight (~3,538 B) sits at 24% of IW10 with 0 extra RTTs.
-                </li>
-                <li>
-                  <strong>3. Full ML-KEM + ML-DSA-65:</strong> Leaf + intermediate <code>ML-DSA-65</code> certs plus{' '}
-                  <code>CertificateVerify</code> push Server flight past 14,600 B IW10 → +1 RTT congestion stall.
-                </li>
-                <li>
-                  <strong>4. LWE Error Margin:</strong> Toggle <MathFormula tex="\eta" /> and tamper perturbation{' '}
-                  <MathFormula tex="\Delta e" /> in <MathFormula tex="\mathbb{Z}_{3329}" /> to see bit flips past{' '}
-                  <MathFormula tex="\lfloor q/4 \rfloor = 832" /> trigger FO implicit rejection{' '}
-                  <MathFormula tex="\bar{K} = J(z \parallel c)" />.
-                </li>
-              </ol>
             </>
           ),
         },

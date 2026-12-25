@@ -57,7 +57,7 @@ const PRESETS: Record<PresetId, HandshakePreset> = {
     title: 'Baseline: X25519 Key Share + ECDSA P-256 Certificate Chain',
     cipherTag: 'TLS 1.3 (RFC 8446) · X25519 (32 B) + ECDSA P-256 (64 B sig)',
     kemLabel: 'X25519 (32 B share)',
-    sigLabel: 'ECDSA P-256 (64 B pk / 64 B sig)',
+    sigLabel: 'ECDSA P-256 (65 B pk / 64 B sig)',
     clientKeyShareBytes: 32,
     serverKeyShareBytes: 32,
     sigPubKeyBytes: 65,
@@ -187,7 +187,7 @@ export function PqcHandshakeBudgetLab() {
         { opacity: 1, y: 0, duration: 0.24, stagger: 0.04, ease: 'power2.out' }
       );
     },
-    { scope: rootRef, dependencies: [presetId, step, mssBytes, certChainHops, etaBound, injectedNoise] }
+    { scope: rootRef, dependencies: [presetId, step, mssBytes, certChainHops, etaBound, injectedNoise, reducedMotion] }
   );
 
   const wireBudget = useMemo(() => {

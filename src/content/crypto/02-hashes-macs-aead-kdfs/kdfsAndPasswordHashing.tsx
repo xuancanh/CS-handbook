@@ -67,8 +67,9 @@ export const kdfsAndPasswordHashingTopic: Topic = {
                   </div>
                   <div className="kv-list" style={{ fontSize: '0.82rem' }}>
                     <div>
-                      <strong>Non-Uniform Inputs:</strong> An X25519 or finite-field Diffie–Hellman shared secret has
-                      structural bias (e.g., high bits or subgroup patterns)—not uniform random bits.
+                      <strong>Non-Uniform Inputs:</strong> Key-exchange shared secrets (such as Diffie–Hellman or X25519
+                      outputs, covered in Ch 3) have structural bias (e.g., constrained high bits or subgroup
+                      patterns)—not uniform random bits.
                     </div>
                     <div>
                       <strong>Missing Domain Separation:</strong> Using the same raw secret for encryption, MACs, and
@@ -113,7 +114,7 @@ export const kdfsAndPasswordHashingTopic: Topic = {
                   {
                     from: 'ikm',
                     to: 'extract',
-                    label: 'IKM (X25519 secret) + salt',
+                    label: 'IKM (key-exchange secret) + salt',
                     detail: 'Salt (random or 0^HashLen) keys the outer HMAC pass so IKM min-entropy is compressed uniformly.',
                     cost: '1 HMAC',
                   },

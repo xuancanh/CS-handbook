@@ -12,9 +12,9 @@ import { EcdsaNonceAndPkiLab } from './labs/EcdsaNonceAndPkiLab';
 const PKI_CLI_CODE = `# 1. Fetch full TLS certificate chain + stapled OCSP response
 openssl s_client -connect example.com:443 -servername example.com -showcerts -status </dev/null
 
-# 2. Inspect X.509 SANs, BasicConstraints, AIA/OCSP, and embedded CT SCTs
-openssl x509 -in leaf.pem -noout -text \\
-  -certopt no_pubkey,no_sigdump -ext subjectAltName,basicConstraints,authorityInfoAccess,ct_precert_scts
+# 2. Inspect X.509 SANs, AIA, BasicConstraints, KeyUsage, and embedded CT SCTs
+openssl x509 -in leaf.pem -noout \\
+  -ext subjectAltName,authorityInfoAccess,basicConstraints,keyUsage,ct_precert_scts
 
 # 3. Inspect remote chain, SCT logs, and validity cleanly with Smallstep CLI
 step certificate inspect https://example.com --bundle
@@ -238,8 +238,9 @@ export const pkiAndCertificateTransparencyTopic: Topic = {
                     3. Leaf (End-Entity)
                   </div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    <code>CA=FALSE</code>, <code>EKU: serverAuth</code>, and <strong>Subject Alternative Name</strong>{' '}
-                    (<code>SAN: DNS:api.example.com</code>). Modern TLS ignores legacy <code>CN</code> completely!
+                    <code>CA=FALSE</code>, <strong>Extended Key Usage</strong> (<code>EKU: serverAuth</code>), and{' '}
+                    <strong>Subject Alternative Name</strong> (<code>SAN: DNS:api.example.com</code>). Modern TLS
+                    ignores legacy <strong>Common Name</strong> (<code>CN</code>) completely!
                   </div>
                 </div>
               </div>
@@ -248,7 +249,7 @@ export const pkiAndCertificateTransparencyTopic: Topic = {
                 <div className="lab-grid-2">
                   <div className="panel-box" style={{ borderLeft: '4px solid var(--accent)', padding: '0.6rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
-                      DNS CAA Records (RFC 8659)
+                      DNS Certification Authority Authorization (CAA · RFC 8659)
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Domain owners publish <code>example.com. IN CAA 0 issue &quot;letsencrypt.org&quot;</code>. All
@@ -258,7 +259,7 @@ export const pkiAndCertificateTransparencyTopic: Topic = {
                   </div>
                   <div className="panel-box" style={{ borderLeft: '4px solid var(--ok)', padding: '0.6rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.2rem' }}>
-                      ACME Automation (RFC 8555)
+                      ACME (Automatic Certificate Management Environment · RFC 8555)
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Automates domain control proofs (<code>HTTP-01</code>, <code>DNS-01</code>,{' '}
@@ -326,7 +327,7 @@ export const pkiAndCertificateTransparencyTopic: Topic = {
 
                 <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                    Live OCSP (RFC 6960) Soft-Fail
+                    Live OCSP (Online Certificate Status Protocol · RFC 6960) Soft-Fail
                   </div>
                   <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     Client phones the CA&apos;s OCSP server on every connection: adds RTT latency, tells the CA which
@@ -417,7 +418,7 @@ export const pkiAndCertificateTransparencyTopic: Topic = {
                       from: 'ca',
                       to: 'log',
                       label: '1. Submit Precertificate to ≥2 Independent CT Logs',
-                      detail: 'CA embeds poison extension in precertificate and requests inclusion promises before final cert.',
+                      detail: 'CA embeds the critical CT poison extension (1.3.6.1.4.1.11129.2.4.3) so TLS clients reject a precertificate as a final cert, and requests inclusion promises.',
                     },
                     {
                       from: 'log',
@@ -496,14 +497,14 @@ export const pkiAndCertificateTransparencyTopic: Topic = {
                   lines: [1, 2],
                   tag: 'TLS Wire',
                   explanation:
-                    'openssl s_client with -servername (SNI), -showcerts, and -status dumps the full Root/Intermediate/Leaf PEM chain plus the server-stapled OCSP CertificateStatus assertion.',
+                    'openssl s_client with -servername (Server Name Indication, SNI), -showcerts, and -status dumps the full Root/Intermediate/Leaf PEM chain plus the server-stapled OCSP CertificateStatus assertion.',
                 },
                 {
                   title: 'Inspect SANs, Path Constraints & Embedded CT SCTs',
                   lines: [4, 5, 6],
                   tag: 'X.509 Exts',
                   explanation:
-                    '-ext filters directly to subjectAltName (DNS hostnames), basicConstraints (CA=FALSE on leaf, pathlen on intermediates), authorityInfoAccess (OCSP URI), and ct_precert_scts (embedded SCT log IDs + timestamps).',
+                    '-ext prints targeted extensions without dumping the full cert: subjectAltName (DNS hostnames), authorityInfoAccess (AIA: OCSP/issuer URI), basicConstraints (CA=FALSE on leaf), keyUsage, and ct_precert_scts.',
                 },
                 {
                   title: 'Decode Full Bundle & SCT Logs via Smallstep CLI',

@@ -120,12 +120,12 @@ const PRESETS: Record<PresetId, LeakPreset> = {
     fixedStdA: 0.9,
     fixedMeanB: 11.42,
     fixedStdB: 0.9,
-    fixLabel: 'Barrett Multiply-Shift (* 80635 >> 28)',
+    fixLabel: 'Barrett Multiply-Shift (* 80636 >> 28)',
     truth: 'div-latency-leak',
     stepSummaries: [
       'ML-KEM decapsulation computes (((t << 1) + 1665) / 3329) on secret polynomial coefficient t. Many CPUs execute integer DIV with data-dependent early-out cycles. Predict the dudect result.',
       'Even with zero if-statements and zero cache lookups, hardware division takes fewer cycles on small operands than large ones—leaking secret noise/key bits via execution time.',
-      'Across 10,000+ samples, dudect flags |t| > 4.5. Replacing / 3329 with fixed-cycle Barrett multiply-shift (* 80635 >> 28) collapses Class A and Class B into a single constant cycle distribution.',
+      'Across 10,000+ samples, dudect flags |t| > 4.5. Replacing / 3329 with fixed-cycle Barrett multiply-shift (* 80636 >> 28) collapses Class A and Class B into a single constant cycle distribution.',
       'Variable-Latency ALU Leak Confirmed: Constant-time code must avoid hardware DIV/IDIV on secret operands and verify emitted assembly.',
     ],
   },
@@ -196,7 +196,7 @@ export function ConstantTimeLeakLab() {
     },
     {
       scope: rootRef,
-      dependencies: [presetId, step, matchedPrefixBytes, targetCacheLine, applyCtFix, sampleSize],
+      dependencies: [presetId, step, matchedPrefixBytes, targetCacheLine, applyCtFix, sampleSize, reducedMotion],
     }
   );
 

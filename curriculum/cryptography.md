@@ -46,7 +46,7 @@ All Chapters ──► Ch 8 Implementation Security, Side Channels & KMS/HSM
   - MACs (HMAC nested construction RFC 2104, Poly1305 one-time Carter–Wegman evaluation), why **Encrypt-then-MAC** dominates MAC-then-Encrypt (Vaudenay CBC padding oracle & POODLE) and Encrypt-and-MAC.
   - Modern **AEAD**: **AES-GCM** (`GHASH` in `GF(2^128)`, NIST SP 800-38D), forbidden 96-bit nonce reuse leaking the `H` authentication subkey ("Forbidden Attack"), and **ChaCha20-Poly1305** / XChaCha20-Poly1305 (RFC 8439).
   - Key derivation: **HKDF** Extract-and-Expand (RFC 5869) vs password KDFs **Argon2id** (RFC 9106 memory-hard TMTO defense) and scrypt.
-- **Lab:** `NonceReuseAndAeadLab` — Step-by-step AES-GCM 96-bit nonce-reuse polynomial root recovery (`H`) & AEAD ciphertext forgery simulator + `openssl` CLI comparison.
+- **Lab:** `NonceReuseAndAeadLab` — Step-0 AES-GCM 96-bit nonce reuse `GHASH` key `H` recovery & tag forgery simulator (vs. fresh-nonce GCM and Encrypt-then-MAC HMAC; OpenSSL/`age` CLI inspection is in Section 2.3).
 
 ### Ch 3 · Public-Key Cryptography, Diffie–Hellman & Elliptic Curves (`03-public-key-dh-elliptic-curves`)
 - **Prerequisites:** Ch 1–2 (computational security, HKDF)

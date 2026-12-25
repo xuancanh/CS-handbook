@@ -66,34 +66,34 @@ function FheNoiseBootstrapSvg() {
         3. Mul #1 (× ct)
       </text>
       <text x="397" y="175" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        ~t·e₁·e₂ (jumps!)
+        ~t·max(e₁,e₂) (jumps!)
       </text>
 
       {/* Arrow 3 -> 4 */}
-      <line x1="458" y1="150" x2="488" y2="118" stroke="var(--danger)" strokeWidth="1.8" />
+      <line x1="458" y1="150" x2="482" y2="118" stroke="var(--danger)" strokeWidth="1.8" />
 
       {/* Stage 4: Mul #2 */}
-      <rect x="490" y="92" width="126" height="42" rx="6" fill="var(--warn-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
-      <text x="553" y="110" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        4. Mul #2 (near limit)
+      <rect x="484" y="92" width="148" height="42" rx="6" fill="var(--warn-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <text x="558" y="110" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        4. Mul #2 (limit)
       </text>
-      <text x="553" y="125" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+      <text x="558" y="125" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
         budget nearly 0 bits
       </text>
 
       {/* Branch A (No Bootstrap -> Overflow) */}
-      <line x1="616" y1="100" x2="646" y2="62" stroke="var(--danger)" strokeWidth="1.6" strokeDasharray="4 3" />
+      <line x1="632" y1="100" x2="646" y2="62" stroke="var(--danger)" strokeWidth="1.6" strokeDasharray="4 3" />
       <rect x="648" y="38" width="160" height="32" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.3" />
       <text x="728" y="58" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         Mul #3 w/o Boot → FAIL!
       </text>
 
       {/* Branch B (Bootstrap -> Refresh) */}
-      <path d="M 553 134 L 553 224 L 642 224" fill="none" stroke="var(--teal)" strokeWidth="2.2" />
-      <text x="562" y="182" textAnchor="start" fontSize="9.4" fontWeight="700" fill="var(--teal)">
+      <path d="M 558 134 L 558 224 L 642 224" fill="none" stroke="var(--teal)" strokeWidth="2.2" />
+      <text x="566" y="182" textAnchor="start" fontSize="9.4" fontWeight="700" fill="var(--teal)">
         Eval(Dec, Enc(sk), ct)
       </text>
-      <text x="562" y="196" textAnchor="start" fontSize="9" fill="var(--text-secondary)">
+      <text x="566" y="196" textAnchor="start" fontSize="9" fill="var(--text-secondary)">
         Gentry Bootstrap
       </text>
 
@@ -399,8 +399,14 @@ export const mpcAndFheTopic: Topic = {
             },
             {
               label: 'FROST: Flexible Round-Optimized Schnorr Threshold Signatures',
-              authors: 'Komlo, Goldberg',
-              venue: 'SAC / IETF RFC 9591',
+              authors: 'Komlo, C., & Goldberg, I.',
+              venue: 'SAC (Selected Areas in Cryptography)',
+              year: 2020,
+            },
+            {
+              label: 'RFC 9591: Two-Round Threshold Schnorr Signatures with FROST',
+              authors: 'Connolly, D., Komlo, C., Goldberg, I., & Wood, C. A.',
+              venue: 'IETF',
               year: 2024,
             },
           ],
@@ -470,7 +476,7 @@ export const mpcAndFheTopic: Topic = {
           tag: 'Concept · LWE Noise Mechanics',
           fragments: 2,
           takeaway:
-            'In LWE-based FHE, noise hides the plaintext; homomorphic addition grows noise linearly (e₁ + e₂), whereas homomorphic multiplication amplifies noise multiplicatively (~t·e₁·e₂), corrupting decryption once |e| reaches q / 2t.',
+            'In LWE-based FHE, noise hides the plaintext; homomorphic addition grows noise linearly (e₁ + e₂), whereas multiplication blows up noise via cross-terms (~O(t·max(e₁,e₂)) in BFV or ~t·e₁·e₂ in BGV), corrupting decryption once |e| reaches q / 2t.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <FheNoiseBootstrapSvg />
@@ -479,13 +485,13 @@ export const mpcAndFheTopic: Topic = {
                 <Fragment index={1}>
                   <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      LWE Ciphertext Structure (from Ch 6)
+                      LWE / Ring-LWE (RLWE) Ciphertext Encoding
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Encrypt plaintext <MathFormula tex="m \in \mathbb{Z}_t" /> as <MathFormula tex="ct = (\mathbf{a}, b)" /> where{' '}
-                      <MathFormula tex="b = \langle \mathbf{a}, \mathbf{s} \rangle + e + \Delta m \pmod q" /> and scaling factor{' '}
-                      <MathFormula tex="\Delta = \lfloor q/t \rfloor" /> places <MathFormula tex="m" /> in the <em>MSBs</em> while small error <MathFormula tex="e" /> sits in
-                      the <em>LSBs</em>.
+                      <strong>Ring-LWE (RLWE)</strong> extends Ch 6&apos;s LWE into polynomial rings{' '}
+                      <MathFormula tex="\mathbb{Z}_q[X]/(X^N+1)" />. In <strong>BFV</strong> MSB encoding, encrypt{' '}
+                      <MathFormula tex="m \in \mathbb{Z}_t" /> as <MathFormula tex="b = \langle \mathbf{a}, \mathbf{s} \rangle + e + \Delta m \pmod q" />{' '}
+                      (<MathFormula tex="\Delta = \lfloor q/t \rfloor" /> places <MathFormula tex="m" /> in <em>MSBs</em>, error <MathFormula tex="e" /> in <em>LSBs</em>), whereas <strong>BGV</strong> encodes <MathFormula tex="m + t e" /> in <em>LSBs</em>.
                     </div>
                   </div>
                 </Fragment>
@@ -501,8 +507,7 @@ export const mpcAndFheTopic: Topic = {
                           <strong>Add:</strong> <MathFormula tex="\text{Dec}(ct_1 + ct_2)" /> has error <MathFormula tex="e_1 + e_2" /> (adds linearly—thousands of adds fit easily).
                         </li>
                         <li>
-                          <strong>Multiply:</strong> Cross-terms produce <MathFormula tex="\approx t \cdot (e_1 e_2)" /> plus relinearization key-switching noise—depth{' '}
-                          <MathFormula tex="D" /> blows noise up exponentially unless modulus <MathFormula tex="q" /> grows or noise is refreshed!
+                          <strong>Multiply:</strong> In BGV LSB encoding, cross-terms yield <MathFormula tex="\approx t \cdot (e_1 e_2)" />; in BFV MSB encoding, scaling by <MathFormula tex="t/q" /> gives <MathFormula tex="\approx O(t \cdot \max(e_1, e_2)) + \frac{t}{q} e_1 e_2" /> plus relinearization key-switching noise—depth <MathFormula tex="D" /> explodes unless <MathFormula tex="q" /> grows or noise is refreshed!
                         </li>
                       </ul>
                     </div>
@@ -569,8 +574,8 @@ export const mpcAndFheTopic: Topic = {
                       BFV / BGV (Exact Integers)
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Exact modular arithmetic over <MathFormula tex="\mathbb{Z}_t" />. Supports <strong>SIMD slot packing</strong> (e.g., 4,096–16,384 integers in one RLWE
-                      ciphertext). Great for private SQL equality/sums; bootstrapping is heavy (~0.1–1s).
+                      <strong>Brakerski–Fan–Vercauteren (BFV)</strong> &amp; <strong>Brakerski–Gentry–Vaikuntanathan (BGV)</strong> give exact modular arithmetic over{' '}
+                      <MathFormula tex="\mathbb{Z}_t" /> with <strong>SIMD slot packing</strong> (4,096–16,384 integers in one <strong>Ring-LWE (RLWE)</strong> ciphertext). Great for private SQL; heavy bootstrapping (~0.1–1s).
                     </div>
                   </div>
 
@@ -579,8 +584,7 @@ export const mpcAndFheTopic: Topic = {
                       CKKS (Approximate ML)
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Encodes fixed-point real/complex vectors where noise blends directly into LSB rounding error. Ideal for encrypted dot products &amp; neural nets; needs
-                      rescaling and IND-CPA<MathFormula tex="^D" /> care on shared decryptions.
+                      <strong>Cheon–Kim–Kim–Song (CKKS)</strong> encodes fixed-point real/complex vectors where noise blends into LSB rounding error. Ideal for encrypted dot products &amp; neural nets; needs rescaling and IND-CPA<MathFormula tex="^D" /> care on shared decryptions.
                     </div>
                   </div>
 
@@ -589,8 +593,8 @@ export const mpcAndFheTopic: Topic = {
                       TFHE / CGGI (Fast Bootstrap)
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      <strong>Programmable Bootstrapping</strong> evaluates a 4–8 bit lookup table (ReLU, sign comparison) <em>during</em> blind-rotation noise refresh in
-                      ~10–20 ms per gate—unmatched for arbitrary branching logic.
+                      <strong>Torus FHE (TFHE / Chillotti–Gama–Georgieva–Izabachène, CGGI)</strong> runs{' '}
+                      <strong>Programmable Bootstrapping</strong> to evaluate a 4–8 bit lookup table (ReLU, sign) <em>during</em> noise refresh in ~10–20 ms per gate—unmatched for branching.
                     </div>
                   </div>
                 </div>
@@ -611,7 +615,7 @@ export const mpcAndFheTopic: Topic = {
                 <strong>Why does Programmable Bootstrapping (TFHE) work so fast?</strong> Instead of packing 16,384 values into one huge <MathFormula tex="N = 32768" />{' '}
                 ring ciphertext, TFHE encrypts a single small integer (e.g. 4 bits) in a compact LWE vector and encodes the LWE inner product{' '}
                 <MathFormula tex="b - \langle \mathbf{a}, \mathbf{s} \rangle" /> into the exponent of <MathFormula tex="X^k" /> inside an RLWE test polynomial{' '}
-                <MathFormula tex="T(X)" />. Rotating <MathFormula tex="T(X)" /> homomorphically via CMUX gates both resets noise <em>and</em> evaluates an arbitrary non-linear LUT!
+                <MathFormula tex="T(X)" />. Rotating <MathFormula tex="T(X)" /> homomorphically via Controlled Multiplexer (CMUX) gates both resets noise <em>and</em> evaluates an arbitrary non-linear Lookup Table (LUT)!
               </p>
             </>
           ),
@@ -668,9 +672,9 @@ export const mpcAndFheTopic: Topic = {
                   },
                   {
                     label: 'FHE Bootstrapped Op',
-                    sublabel: 'TFHE / BFV gate w/ noise refresh',
-                    value: 10000000,
-                    displayValue: '~10 ms (10⁷×)',
+                    sublabel: 'Amortized BFV / fast TFHE gate w/ refresh (10⁴×–10⁶×)',
+                    value: 1000000,
+                    displayValue: '~1 ms (10⁶×)',
                     tone: 'danger',
                   },
                 ]}
@@ -698,7 +702,7 @@ export const mpcAndFheTopic: Topic = {
               <Fragment index={2}>
                 <div className="panel-box" style={{ borderLeft: '4px solid var(--warn)', padding: '0.6rem 0.85rem' }}>
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    <strong>Memory Bandwidth Bottleneck:</strong> A single RLWE ciphertext expands a 64-bit integer into ~64 KB–1 MB of NTT polynomials, making modern FHE
+                    <strong>Memory Bandwidth Bottleneck:</strong> A single Ring-LWE (RLWE) ciphertext expands a 64-bit integer into ~64 KB–1 MB of NTT polynomials, making modern FHE
                     heavily <strong>HBM/cache-bandwidth bound</strong> rather than just compute-bound.
                   </div>
                 </div>

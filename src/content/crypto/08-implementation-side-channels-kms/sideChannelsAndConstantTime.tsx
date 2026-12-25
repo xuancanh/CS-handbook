@@ -17,21 +17,21 @@ int insecure_mac_eq(const uint8_t *a, const uint8_t *b, size_t n) {
     return 1;
 }
 
-// 2. CONSTANT-TIME: OpenSSL CRYPTO_memcmp-style XOR accumulator + asm barrier
+// 2. CONSTANT-TIME: boolean equality + asm barrier before mask (note: CRYPTO_memcmp returns 0 on match!)
 static inline uint32_t ct_barrier_u32(uint32_t x) {
     // Prevents Clang/LLVM from folding bitwise masks back into cmov/branches
     __asm__ volatile("" : "+r"(x) : : );
     return x;
 }
 
-int ct_mac_eq(const uint8_t *a, const uint8_t *b, size_t n) {
+int ct_mac_is_equal(const uint8_t *a, const uint8_t *b, size_t n) {
     uint32_t diff = 0;
     for (size_t i = 0; i < n; i++) {
         diff |= (uint32_t)(a[i] ^ b[i]);
     }
-    // Branchless zero-test: mask = 0xFFFFFFFF iff diff == 0, else 0x00000000
+    diff = ct_barrier_u32(diff); // barrier BEFORE mask stops LLVM value-range folding!
     uint32_t is_zero = ct_barrier_u32((uint32_t)((int32_t)(diff - 1) >> 31));
-    return (int)(is_zero & 1U);
+    return (int)(is_zero & 1U);  // 1 = equal, 0 = mismatch (opposite of CRYPTO_memcmp!)
 }
 
 // 3. CONSTANT-TIME SELECT: returns a when mask == 0xFFFFFFFF, b when mask == 0
@@ -463,7 +463,7 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <CodeWalkthrough
-                title="Leaky memcmp vs. Constant-Time CRYPTO_memcmp & Mask Barrier"
+                title="Leaky memcmp vs. Constant-Time Equality & Mask Barrier"
                 filename="ct_compare.c"
                 language="c"
                 code={CT_COMPARISON_CODE}
@@ -483,15 +483,15 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
                       'diff |= (a[i] ^ b[i]) executes the exact same loop iterations and memory reads regardless of where bytes differ. diff == 0 iff every byte matched.',
                   },
                   {
-                    title: 'Branchless Mask & Inline asm Barrier',
-                    lines: [10, 11, 12, 13, 21, 22],
+                    title: 'Pre-Mask asm Barrier & Branchless Zero-Test',
+                    lines: [10, 11, 12, 13, 21, 22, 23],
                     tag: 'Compiler Defense',
                     explanation:
-                      '((int32_t)(diff - 1) >> 31) sets all 32 bits to 1 when diff == 0. Wrapping the mask in __asm__ volatile("" : "+r"(x)) makes LLVM treat x as opaque, blocking value-range branch/PHI folding.',
+                      'Passing diff through ct_barrier_u32(diff) BEFORE ((int32_t)(diff - 1) >> 31) prevents LLVM value-range folding into cmp/cmov (OpenSSL value_barrier pattern). Note: boolean ct_mac_is_equal returns 1 on match, unlike CRYPTO_memcmp() which returns 0 on match!',
                   },
                   {
                     title: 'Branchless Multiplexer ct_select_u32',
-                    lines: [26, 27, 28],
+                    lines: [27, 28, 29],
                     tag: 'Selection',
                     explanation:
                       '(m & a) | (~m & b) selects a or b with zero conditional jumps, provided m is already hardened by ct_barrier_u32.',
@@ -531,11 +531,15 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle C hazard on line 21: in C, signed right-shift of a negative <code>int32_t</code> is
+                Notice a subtle C hazard on line 22: in C, signed right-shift of a negative <code>int32_t</code> is
                 implementation-defined prior to C23 (though arithmetic on GCC/Clang). Production libraries like BoringSSL
-                and libsodium use unsigned bit-twiddling: <code>uint32_t eq = ((diff - 1U) &gt;&gt; 31) &amp; 1U;</code>{' '}
-                (when <code>diff</code> is masked to <code>uint8_t</code> or folded via <code>(diff | -diff) &gt;&gt; 31</code>{' '}
-                using unsigned negation <code>0U - diff</code>), avoiding signed overflow UB completely!
+                and libsodium use unsigned bit-twiddling: since{' '}
+                <code>(diff | (0U - diff)) &gt;&gt; 31</code> computes <code>is_nonzero</code> (<code>0</code> when
+                equal, <code>1</code> when unequal), canonical unsigned <code>is_zero</code> is{' '}
+                <code>1U ^ ((diff | (0U - diff)) &gt;&gt; 31)</code> or{' '}
+                <code>((~diff &amp; (diff - 1U)) &gt;&gt; 31) &amp; 1U</code>—avoiding signed shift UB completely! Also
+                remember OpenSSL <code>CRYPTO_memcmp()</code> returns <code>0</code> on match and non-zero on mismatch
+                (like <code>memcmp</code>), whereas boolean <code>ct_mac_is_equal()</code> returns <code>1</code> on match.
               </p>
             </>
           ),
@@ -814,6 +818,7 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Derivation
                 title="Bellcore Fault Attack on CRT-RSA (Boneh, DeMillo & Lipton, 1997)"
+                revealAllByDefault={false}
                 steps={[
                   {
                     label: 'Normal CRT-RSA Signing Split',
@@ -930,6 +935,7 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Derivation
                 title="dudect Statistical Constant-Time Test (Reparaz, Balasch & Verbauwhede, 2017)"
+                revealAllByDefault={false}
                 steps={[
                   {
                     label: 'Fixed-vs-Random Input Partition',

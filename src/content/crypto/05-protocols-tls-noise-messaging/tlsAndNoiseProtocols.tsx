@@ -75,15 +75,15 @@ function Tls13KeyScheduleSvg() {
       </text>
 
       <rect x="496" y="24" width="320" height="52" rx="7" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.3" />
-      <text x="510" y="44" textAnchor="start" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="510" y="43" textAnchor="start" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         binder_key · c_e_traffic · e_exp_master
       </text>
-      <text x="510" y="61" textAnchor="start" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Bound to Transcript-Hash(ClientHello)
+      <text x="510" y="60" textAnchor="start" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        binder_key: Hash(&quot;&quot;) · c_e/e_exp: Hash(ClientHello)
       </text>
 
       {/* Derive-Secret 1 -> 2 */}
-      <rect x="268" y="92" width="172" height="30" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.2" />
+      <rect x="244" y="92" width="220" height="30" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.2" />
       <text x="354" y="111" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Derive-Secret(..., &quot;derived&quot;, &quot;&quot;)
       </text>
@@ -114,7 +114,7 @@ function Tls13KeyScheduleSvg() {
       </text>
 
       {/* Derive-Secret 2 -> 3 */}
-      <rect x="268" y="206" width="172" height="30" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.2" />
+      <rect x="244" y="206" width="220" height="30" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.2" />
       <text x="354" y="225" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Derive-Secret(..., &quot;derived&quot;, &quot;&quot;)
       </text>
@@ -137,11 +137,11 @@ function Tls13KeyScheduleSvg() {
       </text>
 
       <rect x="496" y="252" width="320" height="52" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.3" />
-      <text x="510" y="272" textAnchor="start" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="510" y="271" textAnchor="start" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         c_ap_traffic · s_ap_traffic · res_master
       </text>
-      <text x="510" y="289" textAnchor="start" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        App data AEAD · Bound to Hash(CH .. SFin)
+      <text x="510" y="288" textAnchor="start" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        c/s_ap: Hash(CH..SFin) · res_master: Hash(CH..CFin)
       </text>
 
       {/* Bottom Legend */}
@@ -389,13 +389,18 @@ export const tls13AndNoiseTopic: Topic = {
         {
           id: 'tls13-three-stage-hkdf-schedule',
           title: 'Inside the TLS 1.3 3-Stage HKDF Key Schedule',
-          subtitle: 'Early -> Handshake -> Master secrets cleanly isolate PSK, ECDHE, and application-data keys',
+          subtitle: 'Early -> Handshake -> Master secrets cleanly isolate Pre-Shared Key (PSK), ECDHE, and application-data keys',
           tag: 'Internals · RFC 8446 §7.1',
           fragments: 1,
           takeaway:
-            'TLS 1.3 chains three HKDF-Extract stages via Derive-Secret("derived", "") so Early, Handshake, and Application traffic keys remain domain-separated and transcript-bound.',
+            'TLS 1.3 chains three HKDF-Extract stages via Derive-Secret("derived", "") so Pre-Shared Key (PSK) Early, Handshake, and Application traffic keys remain domain-separated and transcript-bound.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                Each stage feeds an optional <strong>Pre-Shared Key (PSK)</strong>, ephemeral <code>ECDHE</code>, or
+                zero IKM into <code>HKDF-Extract</code>, keeping resumption keys, handshake encryption, and app traffic
+                strictly isolated.
+              </div>
               <Tls13KeyScheduleSvg />
 
               <Fragment index={1}>
@@ -471,7 +476,8 @@ export const tls13AndNoiseTopic: Topic = {
                         re-execute <code>POST /transfer</code> across servers/POPs!
                       </li>
                       <li>
-                        <strong>No FS:</strong> Protected only by the ticket encryption key (STEK) until 1-RTT completes.
+                        <strong>No FS:</strong> Protected only by the server&apos;s{' '}
+                        <strong>Session Ticket Encryption Key (STEK)</strong> until 1-RTT completes.
                       </li>
                     </ul>
                   </div>

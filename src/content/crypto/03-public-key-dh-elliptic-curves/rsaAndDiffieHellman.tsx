@@ -334,7 +334,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
         },
         {
           id: 'rsa-crt-and-bellcore-fault',
-          title: 'CRT-RSA 4× Speedup & the Bellcore Fault Attack',
+          title: 'CRT-RSA (Chinese Remainder Theorem) 4× Speedup & Bellcore Faults',
           subtitle: 'Splitting private exponentiation mod p and mod q—and how one cosmic-ray bitflip factors N',
           tag: 'Mechanism · CRT-RSA & Faults',
           fragments: 1,
@@ -352,7 +352,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
                     note: 'Private key d is ~k bits long (k = 2048 or 3072). Direct signing s = m^d mod N costs O(k³) bit operations.',
                   },
                   {
-                    label: '2. CRT Precomputation (~4× Faster)',
+                    label: '2. Chinese Remainder Theorem (CRT) Precomputation (~4× Faster)',
                     tex: 'd_p = d \\bmod (p-1),\\; d_q = d \\bmod (q-1),\\; q_{\\text{inv}} = q^{-1} \\bmod p',
                     note: 'Computing s_p = m^{d_p} mod p and s_q = m^{d_q} mod q halves both exponent length (k/2) and modulus size (k/2): 2 · (1/2)³ = 1/4 the work!',
                   },
@@ -385,8 +385,8 @@ export const publicKeyRsaAndDhTopic: Topic = {
                       <div>
                         <strong>Why Re-Verify Before Returning:</strong> Production libraries (OpenSSL, BoringSSL,
                         PKCS#11 HSMs) verify <MathFormula tex="(s)^e \stackrel{?}{\equiv} m \pmod N" /> after Garner’s
-                        recombination—turning an expensive faulted signing check (<MathFormula tex="e = 65537" />, just
-                        17 squarings!) into an absolute barrier against Bellcore key recovery.
+                        recombination—turning a cheap verification check (<MathFormula tex="e = 65537 = 2^{16} + 1" />,
+                        just 16 squarings + 1 multiplication!) into an absolute barrier against Bellcore key recovery.
                       </div>
                     </div>
                   </div>
@@ -608,7 +608,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
             <>
               <p>
                 Notice why verifying <MathFormula tex="(s')^e \equiv m \pmod N" /> works so cheaply: for{' '}
-                <MathFormula tex="e = 65537" />, verification requires only 17 modular squarings/multiplications
+                <MathFormula tex="e = 65537 = 2^{16} + 1" />, verification requires only 16 squarings + 1 multiplication
                 compared to ~3,000 for private-key signing.
               </p>
             </>
@@ -676,13 +676,14 @@ export const publicKeyRsaAndDhTopic: Topic = {
                 <Fragment index={1}>
                   <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      Why 256-Bit ECC Matches 3072-Bit RSA/DH
+                      Why 256-Bit ECC Matches 3072-Bit RSA / FFDHE
                     </div>
                     <div className="kv-list" style={{ fontSize: '0.81rem' }}>
                       <div>
-                        <strong>Finite-Field Index Calculus (GNFS):</strong> Integers in{' '}
-                        <MathFormula tex="\mathbb{Z}_p^*" /> factor into small primes ("factor base"). Collecting smooth
-                        relations yields linear algebra modulo <MathFormula tex="p-1" /> in sub-exponential time{' '}
+                        <strong>General Number Field Sieve (GNFS) Index Calculus:</strong> Integers in{' '}
+                        <MathFormula tex="\mathbb{Z}_p^*" />—including <strong>FFDHE</strong> (Finite Field
+                        Diffie–Hellman Ephemeral)—factor into small primes (&ldquo;factor base&rdquo;). Smooth
+                        relations yield linear algebra mod <MathFormula tex="p-1" /> in sub-exponential time{' '}
                         <MathFormula tex="L_p[1/3, c] = \exp\!\big((c + o(1))(\ln p)^{1/3}(\ln\ln p)^{2/3}\big)" />.
                       </div>
                       <div>

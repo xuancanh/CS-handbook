@@ -154,22 +154,22 @@ function SpongeVsMerkleDamgardSvg() {
       <line x1="356" y1="242" x2="386" y2="242" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#cr2-arr-ok)" />
 
       {/* Final Split State */}
-      <rect x="388" y="214" width="144" height="30" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="460" y="233" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="388" y="214" width="168" height="30" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="472" y="233" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         rate r (1088b) → squeeze
       </text>
-      <rect x="388" y="246" width="144" height="24" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
-      <text x="460" y="262" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="388" y="246" width="168" height="24" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
+      <text x="472" y="262" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         capacity c (512b) HIDDEN
       </text>
 
-      <line x1="532" y1="229" x2="572" y2="229" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#cr2-arr-ok)" />
+      <line x1="556" y1="229" x2="584" y2="229" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#cr2-arr-ok)" />
 
-      <rect x="574" y="214" width="234" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="691" y="235" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="586" y="214" width="222" height="34" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="697" y="235" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Digest = first 256 bits of r
       </text>
-      <text x="691" y="265" textAnchor="middle" fontSize="9.8" fill="var(--text-secondary)">
+      <text x="697" y="265" textAnchor="middle" fontSize="9.8" fill="var(--text-secondary)">
         1344 bits of state (832b r + 512b c) stay unknown!
       </text>
 
@@ -504,7 +504,8 @@ export const hashesMacsAndAeadTopic: Topic = {
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <strong>Keccak-f[1600]</strong> sponge: XORs input into <em>bitrate</em> <MathFormula tex="r" />{' '}
                       and keeps <em>capacity</em> <MathFormula tex="c = 2n" /> hidden. Indifferentiable from a Random
-                      Oracle up to <MathFormula tex="2^{c/2}" /> queries; supports XOFs (<code>SHAKE128/256</code>).
+                      Oracle up to <MathFormula tex="2^{c/2}" /> queries; supports Extendable-Output Functions (XOFs, e.g.{' '}
+                      <code>SHAKE128/256</code>).
                     </div>
                   </div>
                   <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
@@ -678,6 +679,7 @@ export const hashesMacsAndAeadTopic: Topic = {
           title: 'Message Authentication Codes: HMAC (RFC 2104) & Poly1305',
           subtitle: 'Two distinct ways to build an unforgeable tag: nested hash PRFs vs. one-time Carter–Wegman polynomials',
           tag: 'Concept & Mechanism · MACs',
+          fragments: 1,
           takeaway:
             'HMAC wraps a Merkle–Damgård hash in two keyed passes to defeat length-extension; Poly1305 evaluates a polynomial mod (2^130 − 5) with a per-message one-time pad.',
           visual: (
@@ -709,30 +711,36 @@ export const hashesMacsAndAeadTopic: Topic = {
                 </div>
               </div>
 
-              <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                  2. Poly1305 (RFC 8439) — Carter–Wegman One-Time MAC
+              <Fragment index={1}>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    2. Poly1305 (RFC 8439) — Carter–Wegman One-Time MAC
+                  </div>
+                  <MathFormula
+                    tex="\text{Tag} = \left(\left(\sum_{i=1}^{q} c_i \cdot r^{\,q+1-i} \bmod (2^{130}-5)\right) + s\right) \bmod 2^{128}"
+                    display
+                  />
+                  <div className="kv-list" style={{ marginTop: '0.4rem' }}>
+                    <div>
+                      <strong>Block Framing (RFC 8439 §2.5):</strong> Appends a <code>0x01</code> high byte to every
+                      16-byte block (<MathFormula tex="c_i = m_i + 2^{128}" />) so zero-padded prefixes cannot collide.
+                    </div>
+                    <div>
+                      <strong>Key Split (32 bytes):</strong> 16-byte clamped evaluation key <MathFormula tex="r" /> +
+                      16-byte one-time pad <MathFormula tex="s" />, derived <em>fresh per nonce</em> from ChaCha20 block 0.
+                    </div>
+                    <div>
+                      <strong>Information-Theoretic Bound:</strong> For a single message of <MathFormula tex="q" />{' '}
+                      16-byte blocks, two distinct messages collide modulo <MathFormula tex="p = 2^{130}-5" /> with
+                      probability at most <MathFormula tex="8q / 2^{106}" />.
+                    </div>
+                    <div style={{ color: 'var(--danger)' }}>
+                      <strong>Strict Invariant:</strong> Never reuse <MathFormula tex="(r, s)" /> across two messages—subtracting
+                      two tags cancels <MathFormula tex="s" /> and yields a polynomial root for <MathFormula tex="r" />!
+                    </div>
+                  </div>
                 </div>
-                <MathFormula
-                  tex="\text{Tag} = \left(\left(\sum_{i=1}^{q} m_i \cdot r^{\,q+1-i} \bmod (2^{130}-5)\right) + s\right) \bmod 2^{128}"
-                  display
-                />
-                <div className="kv-list" style={{ marginTop: '0.4rem' }}>
-                  <div>
-                    <strong>Key Split (32 bytes):</strong> 16-byte clamped evaluation key <MathFormula tex="r" /> +
-                    16-byte one-time pad <MathFormula tex="s" />, derived <em>fresh per nonce</em> from ChaCha20 block 0.
-                  </div>
-                  <div>
-                    <strong>Information-Theoretic Bound:</strong> For a single message of <MathFormula tex="q" />{' '}
-                    16-byte blocks, two distinct messages collide modulo <MathFormula tex="p = 2^{130}-5" /> with
-                    probability at most <MathFormula tex="8q / 2^{106}" />.
-                  </div>
-                  <div style={{ color: 'var(--danger)' }}>
-                    <strong>Strict Invariant:</strong> Never reuse <MathFormula tex="(r, s)" /> across two messages—subtracting
-                    two tags cancels <MathFormula tex="s" /> and yields a polynomial root for <MathFormula tex="r" />!
-                  </div>
-                </div>
-              </div>
+              </Fragment>
             </div>
           ),
           notes: (
@@ -801,6 +809,12 @@ export const hashesMacsAndAeadTopic: Topic = {
                       </div>
                     </div>
                   </div>
+                  <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', marginTop: '0.45rem' }}>
+                    <strong>Definitions &amp; Theorem:</strong> Legacy <strong>CBC</strong> (Cipher Block Chaining)
+                    leaks padding via MAC-then-Encrypt. Pairing an <code>IND-CPA</code> cipher with a{' '}
+                    <strong>strongly unforgeable MAC (<code>sEUF-CMA</code>)</strong> via Encrypt-then-MAC yields{' '}
+                    <code>IND-CCA2</code> + <strong>INT-CTXT</strong> (Integrity of Ciphertext).
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -818,8 +832,10 @@ export const hashesMacsAndAeadTopic: Topic = {
               <Callout kind="pitfall" title="POODLE (CVE-2014-3566) & TLS 1.3 Cleanup">
                 Even without a distinct error message, SSLv3’s non-deterministic CBC padding allowed MITM attackers to
                 extract HTTP cookies at ~256 requests/byte. Bellare &amp; Namprempre (2000) proved that{' '}
-                <strong>Encrypt-then-MAC</strong> is the unique generic composition yielding{' '}
-                <code>IND-CCA2 + INT-CTXT</code>; TLS 1.3 (RFC 8446) removed CBC and MAC-then-Encrypt entirely.
+                <strong>Encrypt-then-MAC</strong> using an <code>IND-CPA</code> cipher and a{' '}
+                <strong>strongly unforgeable MAC (<code>sEUF-CMA</code>)</strong> is the unique generic composition
+                yielding <code>IND-CCA2 + INT-CTXT</code>; TLS 1.3 (RFC 8446) removed CBC and MAC-then-Encrypt
+                entirely.
               </Callout>
             </>
           ),
@@ -915,7 +931,7 @@ export const hashesMacsAndAeadTopic: Topic = {
                         H: 'AES_K(0x00..00)',
                         J0: 'Nonce (96b) || 0x00000003',
                         'Tag Mask S': 'AES_K(J0)',
-                        GHASH_acc: '((A*H + C1)*H + C2)*H + len(A)||len(C) * H',
+                        GHASH_acc: '((((A * H + C_1) * H + C_2) * H) + (len(A) || len(C))) * H',
                       },
                     },
                     {
@@ -1018,7 +1034,7 @@ export const hashesMacsAndAeadTopic: Topic = {
                     </div>
                   </div>
 
-                  <Callout kind="pitfall" title="Böck et al. (CCS 2016): Nonce-Disrespecting Adversaries">
+                  <Callout kind="pitfall" title="Böck et al. (USENIX WOOT 2016): Nonce-Disrespecting Adversaries">
                     Internet-wide scans in 2016 found 184+ HTTPS servers reusing AES-GCM nonces (often hardcoding random/zero
                     explicit IVs), enabling immediate MITM TLS script injection via Joux’s polynomial attack.
                   </Callout>
@@ -1049,7 +1065,7 @@ export const hashesMacsAndAeadTopic: Topic = {
             {
               label: 'Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS',
               authors: 'Böck, H., Zauner, A., Devlin, S., Somorovsky, J., & Jovanovic, P.',
-              venue: 'USENIX WOOT / ACM CCS',
+              venue: 'USENIX WOOT',
               year: 2016,
             },
             {

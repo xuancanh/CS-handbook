@@ -203,7 +203,7 @@ export function ZkProofAndMpcLab() {
       if (cards.length === 0) return;
       gsap.fromTo(cards, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.24, stagger: 0.05, ease: 'power2.out' });
     },
-    { scope: containerRef, dependencies: [presetId, step] }
+    { scope: containerRef, dependencies: [presetId, step, reducedMotion] }
   );
 
   const selectPreset = (id: PresetId) => {

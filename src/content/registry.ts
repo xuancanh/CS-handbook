@@ -15,6 +15,7 @@ import { computerNetworksSubject } from './net';
 import { mlSystemsForAiSubject } from './ml';
 import { concurrencySubject } from './conc';
 import { cryptographySubject } from './crypto';
+import { computerSecuritySubject } from './sec';
 
 export const SUBJECT_AREAS: SubjectAreaMeta[] = [
   {
@@ -429,16 +430,9 @@ export const SUBJECTS: Subject[] = [
     'iOS/Android app lifecycles, unidirectional UI state, 120 Hz vsync frame budgets, SQLite offline conflict sync, battery wakeups, and keychain enclaves.'
   ),
 
-  // 08 · Security and Privacy (3 — 1 active)
+  // 08 · Security and Privacy (3 — 2 active)
   { ...cryptographySubject, area: 'security-and-privacy' },
-  planned(
-    'computer-security',
-    'Computer Security',
-    'Comp Security',
-    'security-and-privacy',
-    8,
-    'Threat modeling, Passkeys/WebAuthn & OIDC, Zanzibar ReBAC, XSS/SSRF/SQLi, SLSA/Sigstore/XZ supply-chain security, cloud IAM/K8s, and IR forensics.'
-  ),
+  { ...computerSecuritySubject, area: 'security-and-privacy' },
   planned(
     'ethics-and-privacy',
     'Ethics and Privacy',

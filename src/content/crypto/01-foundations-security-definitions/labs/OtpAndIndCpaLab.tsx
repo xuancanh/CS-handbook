@@ -55,7 +55,7 @@ const SCENARIOS: Record<ScenarioId, ScenarioMeta> = {
     hypothesisPrompt:
       'Challenger encrypts blocks deterministically with Enc_k(m) = PRP_k(m) and no IV/nonce. Predict: is this IND-CPA secure?',
     truth: 'broken',
-    truthBadge: 'Broken — Adv_IND-CPA = 1.0 (Leaks Message Equality)',
+    truthBadge: 'Broken — Adv_IND-CPA = 0.5 (Leaks Message Equality)',
     stepNotes: [
       'Step 0 (Predict): In IND-CPA, Adversary A has an encryption oracle before picking challenge pair (m0, m1). Predict whether deterministic Enc_k(m) survives.',
       'Step 1 (Oracle Query): A queries Enc_k(m0 = "PAY $100") during Phase 1 and records the exact 16-byte ciphertext c_ref.',

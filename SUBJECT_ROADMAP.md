@@ -4,7 +4,7 @@ Organized into **10 canonical Computer Science Subject Areas (54 Handbooks)** wh
 
 ---
 
-## Active Subjects Today (8 Complete — 75 Chapters)
+## Active Subjects Today (9 Complete — 83 Chapters)
 
 | Area | Subject | Chapters | Depth vs. Standard Survey |
 |---|---|---:|---|
@@ -15,6 +15,7 @@ Organized into **10 canonical Computer Science Subject Areas (54 Handbooks)** wh
 | **05 · Networks & Distribution** | **Distributed Systems** | 10 | Partial Failure/Idempotency, Clocks/HLC/TrueTime, Quorums/Linearizability/CAP, Broadcast Hierarchy (Total-Order ≡ Consensus), Raft/Paxos, 2PC/Sagas/Spanner/Calvin, Sharding/SWIM/Fencing, Kafka/Dynamo/S3/FDB, Tail Latency & Metastable Failures, Durable Execution/CRDTs/BFT (HotStuff/DAG-BFT), Control Planes/Reconcilers/Chandy–Lamport/OTel & Outage Forensics |
 | **06 · Data Management** | **Databases & Storage Engines** | 10 | 2× standard depth: Slotted Pages/Buffer Pool, B+Trees/B-Link, LSM/Bloom/Parquet, 2PL/MVCC/SSI, WAL/ARIES/Aurora, Vectorized/JIT/Morsel Joins, Optimizer/EXPLAIN/Security, NewSQL (Spanner/CockroachDB/TiDB/FDB/Calvin), Data Warehouses, Lakehouses (Iceberg/Spark/Flink) & AI Vector DBs (HNSW/DiskANN) |
 | **08 · Security & Privacy** | **Cryptography** | 8 | Perfect Secrecy & IND-CPA/CCA2, SHA-3 Sponge/AES-GCM Forbidden Attack/Argon2id, RSA-OAEP & X25519 Montgomery Ladder, Ed25519/ECDSA Sony PS3/CT Merkle Trees, TLS 1.3/Noise/Signal Double Ratchet/MLS, NIST PQC (FIPS 203 ML-KEM/204 ML-DSA/205 SLH-DSA/KyberSlash), zk-SNARKs/STARKs/Shamir MPC/FHE Bootstrapping, Constant-Time/Heartbleed/Lucky 13/`dudect`/KMS & HSM |
+| **08 · Security & Privacy** | **Computer Security** | 8 | STRIDE/BeyondCorp/Confused Deputy, WebAuthn/OAuth 2.1 PKCE/JWT/SPIFFE, Capabilities vs ACLs & Google Zanzibar (Leopard/Zookies), Memory Corruption & Intel CET/ARM PAC+MTE/Dirty Pipe, SOP/CORS/XSS/IMDSv2 SSRF/Smuggling/Log4Shell, Cloud IAM/`seccomp-bpf`/K8s/Firecracker/Nitro, SLSA/Sigstore/SolarWinds/XZ `CVE-2024-3094`, eBPF Falco/PICERL & CaMeL AI Agent Security |
 | **09 · Artificial Intelligence** | **ML & Systems for AI** | 10 | Tensors/Autodiff/AdamW, Transformers/RoPE/GQA/KV-Cache Roofline, FlashAttention-1/2/3 & Triton/CUDA Graphs, FP8/FP4/AWQ/GPTQ/QLoRA, 3D/4D Distributed Training (ZeRO/FSDP/Megatron/Ring), Sparse MoE & DeepSeek MLA/SSMs, vLLM PagedAttention & Disaggregated Serving, Speculative Decoding (EAGLE) & RadixAttention, RLHF/DPO/GRPO & Test-Time Compute, Agentic Infra, MCP, AI Security & Production Evals |
 
 ---
@@ -69,10 +70,8 @@ Organized into **10 canonical Computer Science Subject Areas (54 Handbooks)** wh
   - **Web Development** *(4 Ch)* — Blink/Gecko DOM/layout/compositor, V8 JIT/GC, Core Web Vitals, HTTP caching, CSP, Web Workers.
 - **Tier 2:** *Developer Tools* *(3 Ch)*, *Software Engineering* *(3 Ch)*, *Human–Computer Interaction* *(3 Ch)*, *Mobile Development* *(3 Ch)*.
 
-### 08 · Security and Privacy *(3 Handbooks — 1 Active)*
-- **Active Today:** **Cryptography (8 Ch)** *(IND-CCA AEAD, Curve25519, Ed25519, TLS 1.3 & Signal Double Ratchet, NIST PQC FIPS 203/204/205, zk-SNARKs/STARKs, MPC/FHE, Constant-Time & KMS/HSM)*.
-- **Tier 1:**
-  - **Computer Security** *(8 Ch · P0)* — Threat modeling, Passkeys/WebAuthn & OIDC, Zanzibar ReBAC, Web/AppSec, **Supply Chain (SLSA, Sigstore, XZ Utils)**, cloud IAM/K8s, IR forensics.
+### 08 · Security and Privacy *(3 Handbooks — 2 Active)*
+- **Active Today:** **Cryptography (8 Ch)** *(IND-CCA AEAD, Curve25519, Ed25519, TLS 1.3 & Signal Double Ratchet, NIST PQC FIPS 203/204/205, zk-SNARKs/STARKs, MPC/FHE, Constant-Time & KMS/HSM)*, **Computer Security (8 Ch)** *(Threat modeling, Passkeys/WebAuthn & OAuth 2.1, Capabilities & Google Zanzibar ReBAC, CET/PAC/MTE & Dirty Pipe, SOP/CORS/IMDSv2/Log4Shell, Cloud IAM/K8s/Firecracker, SLSA/Sigstore/XZ Utils, eBPF/PICERL & CaMeL AI Security)*.
 - **Tier 2:** *Ethics and Privacy* *(3 Ch — differential privacy, fairness impossibility, accountability, datacenter energy)*.
 
 ### 09 · Artificial Intelligence *(5 Handbooks — 1 Active)*

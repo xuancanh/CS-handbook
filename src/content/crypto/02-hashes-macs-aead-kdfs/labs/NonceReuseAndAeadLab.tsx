@@ -199,10 +199,10 @@ const PRESETS: Record<PresetId, LabPreset> = {
 };
 
 const STEP_LABELS = [
-  '1. Inspect & Predict',
-  '2. Keystream XOR',
-  '3. GHASH / MAC Algebra',
-  '4. Forge & Verify',
+  '0. Predict',
+  '1. Absorb AAD & Blocks',
+  '2. Recover H',
+  '3. Forge Tag',
 ] as const;
 
 export function NonceReuseAndAeadLab() {
@@ -482,7 +482,7 @@ export function NonceReuseAndAeadLab() {
           <div className="lab-grid-2 aead-lab-anim">
             <div className="panel-box" style={{ padding: '0.7rem 0.85rem', borderColor: cryptoState.sameNonce ? 'var(--warn-border)' : 'var(--ok-border)' }}>
               <div className="panel-box-title" style={{ color: cryptoState.sameNonce ? 'var(--warn)' : 'var(--ok)' }}>
-                Step 2 · Keystream &amp; XOR Analysis
+                Step 1 · Keystream &amp; XOR Analysis
               </div>
               <div className="kv-list mono" style={{ fontSize: '0.75rem' }}>
                 <div><strong>C1 ⊕ C2:</strong> 0x{shortHex(toHex128(cryptoState.xorC))}</div>
@@ -510,7 +510,7 @@ export function NonceReuseAndAeadLab() {
                   className="panel-box-title"
                   style={{ color: cryptoState.recoveredH !== null ? 'var(--danger)' : 'var(--ok)' }}
                 >
-                  Step 3 · {cryptoState.isGcm ? 'GF(2¹²⁸) GHASH Root Recovery' : 'HMAC-SHA256 PRF Resistance'}
+                  Step 2 · {cryptoState.isGcm ? 'GF(2¹²⁸) GHASH Root Recovery' : 'HMAC-SHA256 PRF Resistance'}
                 </div>
                 {cryptoState.isGcm ? (
                   <div className="kv-list mono" style={{ fontSize: '0.75rem' }}>
@@ -557,7 +557,7 @@ export function NonceReuseAndAeadLab() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
               <span className="panel-box-title" style={{ margin: 0, color: cryptoState.forgeryAccepted ? 'var(--danger)' : 'var(--ok)' }}>
-                Step 4 · Receiver Forgery Oracle — Target "{FORGE_TARGETS[forgeTarget].text}"
+                Step 3 · Receiver Forgery Oracle — Target "{FORGE_TARGETS[forgeTarget].text}"
               </span>
               <span
                 className="mono"

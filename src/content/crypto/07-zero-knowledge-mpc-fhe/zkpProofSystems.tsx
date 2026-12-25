@@ -388,6 +388,12 @@ export const zkpProofSystemsTopic: Topic = {
             'R1CS encodes computation as quadratic inner-product gates (aᵢ·z)(bᵢ·z) = (cᵢ·z) where additions are free; Plonkish adds custom selector gates, copy-constraint permutations, and lookup tables.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                <strong>Why compile code to polynomials?</strong> By the <strong>Schwartz–Zippel lemma</strong>, two distinct
+                degree-<MathFormula tex="d" /> polynomials over <MathFormula tex="\mathbb{F}_p" /> agree at most{' '}
+                <MathFormula tex="d/p" /> of the time—letting a verifier check <MathFormula tex="N" /> execution steps
+                at one random point in <MathFormula tex="O(1)/\text{polylog}(N)" />!
+              </div>
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
@@ -409,8 +415,9 @@ export const zkpProofSystemsTopic: Topic = {
                       Plonkish Arithmetization (PLONK / Halo2)
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Arrange execution trace into an <MathFormula tex="N \times k" /> matrix with selector polynomials{' '}
-                      <MathFormula tex="q_L, q_R, q_O, q_M, q_C" />:
+                      Arrange execution trace into an <MathFormula tex="N \times k" /> matrix with{' '}
+                      <strong>Left, Right, Output, Multiplication, and Constant</strong> selector polynomials{' '}
+                      <MathFormula tex="(q_L, q_R, q_O, q_M, q_C)" />:
                       <div style={{ margin: '0.3rem 0' }}>
                         <MathFormula tex="q_L a_i + q_R b_i + q_O c_i + q_M a_i b_i + q_C = 0" />
                       </div>
@@ -476,13 +483,25 @@ export const zkpProofSystemsTopic: Topic = {
         {
           id: 'pcs-kzg-vs-fri-landscape',
           title: 'Polynomial Commitments (KZG vs FRI) & the SNARK/STARK Trade-off Space',
-          subtitle: 'How pairing-based trusted setups yield 192-byte proofs while hash-based FRI delivers transparent post-quantum STARKs',
+          subtitle: 'Succinct Non-Interactive Arguments of Knowledge (SNARKs) vs. Scalable Transparent Arguments of Knowledge (STARKs)',
           tag: 'SOTA · Proof System Landscape',
           fragments: 2,
           takeaway:
-            'KZG uses elliptic-curve pairings and a structured reference string (SRS) for O(1) ~48 B openings (non-quantum-safe); FRI uses Reed–Solomon proximity testing and Merkle hashes for transparent, post-quantum proofs (~40–120 KB).',
+            'KZG (Kate–Zaverucha–Goldberg) uses bilinear pairings and a trusted SRS for O(1) ~48 B openings (non-PQ); FRI (Fast Reed–Solomon IOP of Proximity) uses Merkle hashes for transparent, post-quantum STARKs (~40–120 KB).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div className="panel-box" style={{ padding: '0.55rem 0.8rem', borderLeft: '4px solid var(--accent)' }}>
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  <strong>Core Contract — Polynomial Commitment Scheme (PCS, distinct from Ch 5&apos;s Post-Compromise Security):</strong>{' '}
+                  Commit to a degree-<MathFormula tex="d" /> polynomial <MathFormula tex="P(X)" /> in{' '}
+                  <MathFormula tex="O(1)" /> bytes, then prove <MathFormula tex="P(\zeta) = v" /> without sending all{' '}
+                  <MathFormula tex="d+1" /> coefficients. Stack acronyms:{' '}
+                  <strong>QAP</strong> (<em>Quadratic Arithmetic Program</em>), <strong>IPA</strong> (<em>Inner Product Argument</em>),{' '}
+                  <strong>MSM</strong> (<em>Multi-Scalar Multiplication</em>), <strong>AIR</strong> (<em>Algebraic Intermediate Representation</em>),{' '}
+                  <strong>IOP</strong> (<em>Interactive Oracle Proof</em>), and <strong>FRI</strong> (<em>Fast Reed–Solomon IOP of Proximity</em>).
+                </div>
+              </div>
+
               <ZkpTaxonomySvg />
 
               <Fragment index={1}>
@@ -493,7 +512,7 @@ export const zkpProofSystemsTopic: Topic = {
                   items={[
                     {
                       label: 'Groth16 (BN254)',
-                      sublabel: 'R1CS · Circuit-specific trusted setup',
+                      sublabel: 'R1CS + QAP · Circuit-specific trusted setup',
                       value: 192,
                       displayValue: '~192 B',
                       tone: 'ok',
@@ -507,14 +526,14 @@ export const zkpProofSystemsTopic: Topic = {
                     },
                     {
                       label: 'Halo2 + IPA',
-                      sublabel: 'Plonkish · Transparent ECC',
+                      sublabel: 'Plonkish · Transparent ECC (O(n) MSM)',
                       value: 2560,
                       displayValue: '~2.5 KB',
                       tone: 'purple',
                     },
                     {
                       label: 'zk-STARK + FRI',
-                      sublabel: 'AIR · Transparent + Post-Quantum',
+                      sublabel: 'AIR + Hash IOP · Transparent + Post-Quantum',
                       value: 65536,
                       displayValue: '~64 KB',
                       tone: 'warn',
@@ -525,10 +544,14 @@ export const zkpProofSystemsTopic: Topic = {
 
               <Fragment index={2}>
                 <div className="panel-box" style={{ borderLeft: '4px solid var(--ok)', padding: '0.6rem 0.85rem' }}>
-                  <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-                    <strong>KZG Opening Insight:</strong> Proving <MathFormula tex="P(\zeta) = v" /> reduces to showing{' '}
-                    <MathFormula tex="(X - \zeta) \mid (P(X) - v)" /> via quotient <MathFormula tex="Q(X) = (P(X) - v)/(X - \zeta)" /> and checking one pairing{' '}
-                    <MathFormula tex="e(C_P - [v]G_1, G_2) \stackrel{?}{=} e(C_Q, [\tau - \zeta]G_2)" />. Secret trapdoor <MathFormula tex="\tau" /> must be destroyed (&ldquo;toxic waste&rdquo;) in a multi-party ceremony.
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <strong>Bilinear Pairing Bridge &amp; KZG (Kate–Zaverucha–Goldberg) Opening:</strong> A{' '}
+                    <strong>bilinear pairing</strong> <MathFormula tex="e: \mathbb{G}_1 \times \mathbb{G}_2 \to \mathbb{G}_T" />{' '}
+                    allows <em>one</em> multiplication in the exponent:{' '}
+                    <MathFormula tex="e([a]G_1, [b]G_2) = e(G_1, G_2)^{ab}" />. Proving{' '}
+                    <MathFormula tex="P(\zeta) = v" /> reduces to <MathFormula tex="P(X)-v = Q(X)(X-\zeta)" />, checked via{' '}
+                    <MathFormula tex="e(C_P - [v]G_1, G_2) \stackrel{?}{=} e(C_Q, [\tau - \zeta]G_2)" /> against a secret
+                    trapdoor <MathFormula tex="\tau" /> destroyed (&ldquo;toxic waste&rdquo;) in a ceremony.
                   </div>
                 </div>
               </Fragment>
@@ -559,7 +582,7 @@ export const zkpProofSystemsTopic: Topic = {
             {
               label: 'Scalable, transparent, and post-quantum secure computational integrity (STARK / FRI)',
               authors: 'Ben-Sasson, Bentov, Horesh, Riabzev',
-              venue: 'CRYPTO / IACR ePrint 2018/046',
+              venue: 'IACR ePrint 2018/046',
               year: 2018,
             },
           ],

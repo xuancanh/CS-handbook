@@ -10,8 +10,8 @@ void sign_with_ephemeral_key_bad(const uint8_t *msg, size_t len) {
     memset(secret_key, 0, sizeof(secret_key)); // OPTIMIZED AWAY: never read after!
 }
 
-// 2. SAFE (C/POSIX & C23): explicit_bzero / memset_explicit prevents DSE
-#include <strings.h>
+// 2. SAFE (C/POSIX & C23): explicit_bzero (<string.h> on glibc >= 2.25 / BSD) / memset_explicit
+#include <string.h>
 void sign_with_ephemeral_key_safe(const uint8_t *msg, size_t len) {
     uint8_t secret_key[32];
     derive_ephemeral_key(secret_key);
@@ -69,7 +69,7 @@ function EnvelopeEncryptionKmsSvg() {
         DEK ← 32 B random
       </text>
       <text x="42" y="105" fontSize="9.2" fill="var(--text-muted)">
-        Fresh key per object
+        Data Encryption Key (per-object)
       </text>
 
       {/* Step 2: Local AEAD */}
@@ -180,7 +180,7 @@ function EnvelopeEncryptionKmsSvg() {
         IAM policy &amp; rate limit enforced per call
       </text>
       <text x="554" y="168" fontSize="9.5" fontWeight="700" fill="var(--danger)">
-        KEK bytes NEVER leave HSM silicon!
+        Key Encryption Key (KEK) stays in HSM!
       </text>
 
       {/* Bottom Panel: Stored Envelope Header & Rotation */}
@@ -269,28 +269,31 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
       slides: [
         {
           id: 'envelope-encryption-kms',
-          title: 'Envelope Encryption: DEKs, KMS-Wrapped KEKs & Key Rotation',
+          title: 'Envelope Encryption: Data Encryption Keys (DEKs) & Key Encryption Keys (KEKs)',
           subtitle:
-            'Combining wire-speed local AEAD with centralized HSM key governance—without re-encrypting petabytes on rotation',
+            'Combining wire-speed local AEAD (DEK) with centralized HSM key governance (KEK)—without re-encrypting petabytes on rotation',
           tag: 'Concept & Mechanism · Cloud KMS',
           fragments: 1,
           takeaway:
-            'Envelope encryption keeps bulk AES-256-GCM on the app host under a fresh DEK while KMS wraps only the 32-byte DEK under a non-exportable KEK.',
+            'Envelope encryption keeps bulk AES-256-GCM on the app host under a Data Encryption Key (DEK) while KMS wraps only the 32-byte DEK under a non-exportable Key Encryption Key (KEK).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <EnvelopeEncryptionKmsSvg />
 
               <Fragment index={1}>
                 <div className="lab-grid-2" style={{ alignItems: 'start' }}>
-                  <Callout kind="invariant" title="Why Two Key Tiers Beat Direct KMS Calls">
-                    Sending gigabytes of data over RPC to KMS violates throughput, latency, and blast-radius isolation;
-                    encrypting everything under one static host key fails rotation and auditability. Splitting{' '}
-                    <strong>DEK (data plane)</strong> from <strong>KEK (control plane)</strong> solves both.
+                  <Callout kind="invariant" title="Data Encryption Key (DEK) vs. Key Encryption Key (KEK)">
+                    Sending gigabytes over KMS RPCs (~5–15 ms latency; AWS KMS 5,500–50,000 RPS regional limits) melts
+                    down under traffic spikes, while static host keys fail rotation. Splitting the local{' '}
+                    <strong>Data Encryption Key (DEK)</strong> from the KMS{' '}
+                    <strong>Key Encryption Key (KEK)</strong> (bound via <code>EncryptionContext</code> /{' '}
+                    <code>additionalAuthenticatedData</code> on the unwrap RPC) solves both.
                   </Callout>
-                  <Callout kind="production" title="DEK Caching & AES-GCM Wear-Out Limits">
-                    High-throughput services cache a DEK briefly via KMS Data Key Caching—bounded by both TTL and{' '}
-                    <strong>invocation count</strong> (&lt; 2³² random-nonce invocations per AES-GCM DEK under NIST SP
-                    800-38D to prevent nonce collision).
+                  <Callout kind="production" title="DEK Caching, Nonce Uniqueness & Key Commitment">
+                    Stateless multi-pod fleets sharing a cached DEK cannot safely coordinate 96-bit AES-GCM nonces
+                    (&lt; 2³² random-nonce wear-out limit): derive a per-message subkey via{' '}
+                    <code>HKDF(DEK, rand_256_salt)</code> with <strong>key commitment</strong> (AWS Encryption SDK v2)
+                    or use <code>XChaCha20-Poly1305</code> / <code>AES-GCM-SIV</code>.
                   </Callout>
                 </div>
               </Fragment>
@@ -299,10 +302,12 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>AAD (Additional Authenticated Data)</strong> binds the ciphertext to its context (such
-                as <code>tenant_id || object_path</code>). Without AAD context binding, an attacker with write access to
-                object storage could copy a valid encrypted blob + wrapped DEK from Tenant A into Tenant B&apos;s bucket
-                and trick the service into decrypting it (ciphertext transplantation / confused deputy).
+                Bind context in <strong>two places</strong>: (1) local AEAD <strong>AAD</strong> (<code>tenant_id || object_path</code>)
+                on the payload, and (2) KMS <strong>EncryptionContext</strong> (AWS KMS) /{' '}
+                <code>additionalAuthenticatedData</code> (GCP KMS) on the <code>GenerateDataKey</code> /{' '}
+                <code>Decrypt</code> KEK unwrap RPC itself, enforcing IAM-level confused-deputy checks inside KMS before
+                any plaintext DEK leaves! Key commitment also defeats &ldquo;invisible salamander&rdquo; attacks where
+                one ciphertext decrypts differently under two keys.
               </p>
             </>
           ),
@@ -362,16 +367,19 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
                         <code>C_GetAttributeValue</code> or raw wrap export.
                       </div>
                       <div>
-                        <strong>Execution:</strong> Application calls <code>C_Sign(session, key_handle, digest)</code>;
-                        signature returns over PCIe/network without key bits ever entering host DRAM.
+                        <strong>Execution:</strong> Application calls <code>C_SignInit(session, &amp;mech, key_handle)</code>{' '}
+                        then 5-arg <code>C_Sign(session, in, inLen, sig, &amp;sigLen)</code>; signature returns without
+                        key bits ever entering host DRAM.
                       </div>
                     </div>
                   </div>
 
-                  <Callout kind="pitfall" title="Host Compromise Still Matters">
-                    An HSM stops key <em>exfiltration</em> (cloning your CA key offline like Heartbleed), not{' '}
-                    <em>unauthorized signing</em> if an attacker compromises the app host&apos;s PKCS#11 PIN or API
-                    credentials. Enforce mTLS, rate limits, and quorum approvals on sensitive operations!
+                  <Callout kind="pitfall" title="Host Compromise & FIPS 140-3 Algorithm Boundaries">
+                    An HSM stops key <em>exfiltration</em>, not <em>unauthorized signing</em> if an attacker steals
+                    host PKCS#11 credentials (enforce mTLS and quorum approvals). Also note{' '}
+                    <strong>FIPS 140-3 boundaries</strong>: <code>ChaCha20-Poly1305</code>, <code>BLAKE3</code>, and{' '}
+                    <code>Argon2id</code> are <strong>not FIPS-approved</strong>, forcing AES-GCM, SHA-2/SHA-3,
+                    PBKDF2, and FIPS 186-5 ECDSA/Ed25519 inside FedRAMP/FIPS environments.
                   </Callout>
                 </div>
               </Fragment>
@@ -443,8 +451,11 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
                         <code>compiler_fence(SeqCst)</code>.
                       </div>
                       <div>
-                        Also avoid <code>Vec</code> reallocations copying secrets to old heap blocks: prefer{' '}
-                        <code>SecretBox&lt;T&gt;</code> / fixed arrays.
+                        <strong>Registers, Spills &amp; Core Dumps:</strong> <code>explicit_bzero</code> /{' '}
+                        <code>ZeroizeOnDrop</code> only wipe the addressed buffer—not CPU registers, compiler stack
+                        spills, swap, or core dumps. Harden daemons with <code>mlock()</code> +{' '}
+                        <code>MADV_DONTDUMP</code> / <code>prctl(PR_SET_DUMPABLE, 0)</code> and avoid <code>Vec</code>{' '}
+                        reallocations (use <code>SecretBox&lt;T&gt;</code>).
                       </div>
                     </div>
                   </div>

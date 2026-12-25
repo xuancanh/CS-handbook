@@ -190,13 +190,19 @@ export const asyncE2eeAndMlsTopic: Topic = {
         {
           id: 'x3dh-asynchronous-prekey-bundle',
           title: 'Asynchronous Handshakes: PreKey Bundles & X3DH',
-          subtitle: 'TLS and Noise require both peers online; mobile E2EE must complete a mutually authenticated DH while Bob sleeps',
+          subtitle: 'Extended Triple Diffie–Hellman (X3DH) completes a mutually authenticated handshake while Bob sleeps',
           tag: 'Concept · Signal X3DH',
           fragments: 2,
           takeaway:
-            'X3DH lets Alice derive a mutually authenticated, forward-secret shared key SK for an offline Bob by fetching his server-cached Signed PreKey and One-Time PreKey.',
+            'Extended Triple Diffie–Hellman (X3DH) lets Alice derive a forward-secret key SK for an offline Bob using 3 DHs (when OPK_B is exhausted) or 4 DHs (when OPK_B is present).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                <strong>Extended Triple Diffie–Hellman (X3DH)</strong> combines Bob&apos;s server-hosted PreKey bundle
+                with Alice&apos;s ephemeral key <code>EK_A</code>: it runs <strong>3 DHs</strong> (<code>DH1..DH3</code>)
+                if One-Time PreKeys are exhausted, or <strong>4 DHs</strong> (<code>DH1..DH4</code>) when{' '}
+                <code>OPK_B</code> is present.
+              </div>
               <div className="lab-grid-3">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
@@ -239,9 +245,9 @@ export const asyncE2eeAndMlsTopic: Topic = {
                     display
                   />
                   <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-                    <MathFormula tex="SK = \text{HKDF}(\text{DH}_1 \parallel \text{DH}_2 \parallel \text{DH}_3 \parallel \text{DH}_4)" />
+                    <MathFormula tex="SK = \text{HKDF}(\text{DH}_1 \parallel \text{DH}_2 \parallel \text{DH}_3 \parallel [\text{DH}_4])" />
                     . Alice sends <code>(IK_A, EK_A, OPK_B_id)</code> plus her encrypted first message—when Bob wakes up,
-                    he computes the exact same 4 DHs and deletes <code>OPK_B</code>!
+                    he computes the exact same 4 DHs (or 3 if <code>OPK_B</code> was absent) and deletes <code>OPK_B</code>!
                   </div>
                 </div>
               </Fragment>
@@ -395,8 +401,9 @@ export const asyncE2eeAndMlsTopic: Topic = {
                     3. MLS TreeKEM (RFC 9420)
                   </div>
                   <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                    Places <code>N</code> members at leaves of a binary HPKE Ratchet Tree. Updating a leaf key encrypts
-                    a Commit <code>UpdatePath</code> only to <strong>⌈log₂ N⌉</strong> co-path nodes—giving{' '}
+                    Places <code>N</code> members at leaves of a binary{' '}
+                    <strong>Hybrid Public Key Encryption (HPKE, RFC 9180)</strong> Ratchet Tree. Updating a leaf key
+                    encrypts a Commit <code>UpdatePath</code> only to <strong>⌈log₂ N⌉</strong> co-path nodes—giving{' '}
                     <strong>O(log N)</strong> group PCS + FS!
                   </div>
                 </div>

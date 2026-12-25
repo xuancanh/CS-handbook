@@ -490,15 +490,15 @@ export const secrecyAndSecurityGamesTopic: Topic = {
                   },
                 },
                 {
-                  label: 'Drag "the " @ offset 4',
+                  label: 'Drag " the" @ offset 4',
                   status: 'ok',
-                  summary: 'Offset 4 -> "the " ^ (1d 15 04 0c) = 69 7d 61 2c... Wait: check offset 4 on "user=ali": P1[4..7]=" the" (" " at 4, "the" at 5..7)!',
+                  summary: 'Offset 4: " the" (20 74 68 65) ^ (1d 15 04 0c) = 3d 61 6c 69 ("=ali") — P1 & P2 unravel!',
                   state: {
                     'C1 (hex)': '39 f4 42 1b c3 6c 3d c1',
                     'C2 (hex)': '3f e2 49 0d de 79 39 cd',
                     'C1 ^ C2': '06 16 0b 16 1d 15 04 0c',
-                    'Crib guess': '"the" @ offset 5 (74 68 65)',
-                    'Recovered': '61 6c 69 ("ali" from "alice"!) -> P1 & P2 unravel!',
+                    'Crib guess': '" the" @ offset 4 (20 74 68 65)',
+                    'Recovered': '3d 61 6c 69 ("=ali" from "user=alice"!) -> P1 & P2 unravel!',
                   },
                 },
               ]}

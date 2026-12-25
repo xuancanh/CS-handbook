@@ -22,7 +22,7 @@ def ed25519_sign(sk_seed: bytes, msg: bytes) -> bytes:
     return enc(R) + enc_le32(S)          # 64-byte signature
 
 def ed25519_verify_zip215(pk: bytes, msg: bytes, sig: bytes) -> bool:
-    R, S = decode_pt(sig[:32]), int_le(sig[32:])
+    R, pk_pt, S = decode_pt(sig[:32]), decode_pt(pk), int_le(sig[32:])
     if S >= L or R is None or pk_pt is None:
         return False
     k = int_le(sha512(sig[:32] + pk + msg)) % L
@@ -84,7 +84,7 @@ function EcdsaVsEd25519Svg() {
         Verify: R&apos; = (z·s⁻¹)G + (r·s⁻¹)Q
       </text>
       <text x="214" y="230" textAnchor="middle" fontSize="9.6" fill="var(--text-secondary)">
-        Check R&apos;.x ≡ r (mod n); signature (r, n − s) is also valid (malleable!)
+        Check R&apos;.x ≡ r (mod n); note (r, n − s) is also valid!
       </text>
 
       <rect x="34" y="256" width="360" height="46" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.2" />
@@ -269,15 +269,15 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
         {
           id: 'schnorr-sigma-to-fiat-shamir',
           title: 'From Schnorr Identification to Fiat–Shamir Signatures',
-          subtitle: 'Proving knowledge of discrete log d without leaking d, then removing interaction with a hash',
-          tag: 'Mechanism · Sigma → Signature',
+          subtitle: 'Sigma (Σ) 3-move protocols (Commit → Challenge → Response) collapsed into a non-interactive hash',
+          tag: 'Mechanism · Σ-Protocol → Signature',
           fragments: 1,
           takeaway:
-            'Schnorr identification proves knowledge of d in 3 moves; replacing the verifier challenge c with H(R ‖ Q ‖ m) via Fiat–Shamir turns it into a compact, provably EUF-CMA signature in the Random Oracle Model.',
+            'Schnorr identification is a 3-move Sigma (Σ) proof of knowledge of d; replacing the verifier challenge c with H(R ‖ Q ‖ m) via Fiat–Shamir yields a compact EUF-CMA signature in the Random Oracle Model.',
           visual: (
             <div className="lab-grid-2" style={{ alignItems: 'start' }}>
               <Derivation
-                title="Schnorr 3-Move Protocol → Fiat–Shamir Signature"
+                title="Schnorr 3-Move Sigma (Σ) Protocol → Fiat–Shamir"
                 revealAllByDefault={false}
                 steps={[
                   {
@@ -367,7 +367,7 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
         {
           id: 'ed25519-rfc8032-zip215',
           title: 'Ed25519 (RFC 8032): Twisted Edwards, Deterministic Nonces & ZIP-215',
-          subtitle: 'Complete curve arithmetic, SHA-512 nonce derivation, batch verification, and cofactor edge cases',
+          subtitle: 'Complete curve arithmetic, SHA-512 nonce derivation, batch verification, and Zcash Improvement Proposal 215 (ZIP-215)',
           tag: 'Internals · RFC 8032',
           fragments: 1,
           takeaway:
@@ -409,7 +409,7 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
                       lines: [13, 14, 15, 16, 17, 18, 19],
                       tag: 'ZIP-215',
                       explanation:
-                        'Edwards25519 has order 8*L (an 8-element torsion subgroup E[8]). Uncofactored [S]B == R + [k]A and cofactored [8*S]B == [8]R + [8*k]A disagree on torsion components! ZIP-215 standardizes cofactored checks and strict S < L so distributed nodes never split.',
+                        'Edwards25519 has order 8*L (an 8-element torsion subgroup E[8]). Uncofactored [S]B == R + [k]A and cofactored [8*S]B == [8]R + [8*k]A disagree on torsion components! Zcash Improvement Proposal 215 (ZIP-215) standardizes cofactored checks and strict S < L so distributed nodes never split.',
                     },
                   ]}
                 />
@@ -560,8 +560,8 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
                       </div>
                       <div>
                         <strong>If even 4–8 MSBs of k leak:</strong> Across ~50–100 signatures, the{' '}
-                        <strong>Hidden Number Problem</strong> reduces to lattice shortest-vector (LLL/BKZ) and
-                        recovers <MathFormula tex="d" />!
+                        <strong>Hidden Number Problem</strong> reduces to lattice shortest-vector via LLL/BKZ lattice
+                        basis reduction and recovers <MathFormula tex="d" />!
                       </div>
                     </div>
                   </div>
@@ -569,7 +569,7 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
                   <Callout kind="pitfall" title="Never Reduce k via modulo from a Small RNG">
                     Computing <code>k = rand_256() % n</code> on a curve where <MathFormula tex="n" /> is not close to{' '}
                     <MathFormula tex="2^{256}" /> (or using a 128-bit RNG!) introduces modular bias—which LLL lattice
-                    attacks turn into full key recovery. Use rejection sampling or RFC 6979.
+                    basis reduction turns into full key recovery. Use rejection sampling or RFC 6979.
                   </Callout>
                 </div>
               </Fragment>

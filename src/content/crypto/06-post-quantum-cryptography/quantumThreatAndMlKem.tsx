@@ -28,10 +28,10 @@ void poly_tomsg_ct(uint8_t msg[32], const int16_t a[256]) {
         msg[i] = 0;
         for (int j = 0; j < 8; j++) {
             uint32_t t = (uint32_t)(uint16_t)a[8 * i + j];
-            // round((2 * t) / 3329) mod 2 via 80635 / 2^28 (exact for 0 <= t < 3329)
+            // round((2 * t) / 3329) mod 2 via ceil(2^28 / 3329) = 80636 (0 mismatches; 80635 fails at t = 832)
             t <<= 1;
             t += 1665;
-            t *= 80635;
+            t *= 80636;
             t >>= 28;
             msg[i] |= (uint8_t)((t & 1) << j);
         }
@@ -144,7 +144,7 @@ function LweNoiseLatticeSvg() {
         R_q = Z₃₃₂₉[X] / (X²⁵⁶ + 1)   (q = 3329 = 13·256 + 1)
       </text>
       <text x="454" y="108" fontSize="9.6" fill="var(--text-secondary)">
-        7-layer NTT splits X²⁵⁶ + 1 into 128 degree-2 factors in O(n log n)
+        Structured polynomial ring cuts keys from megabytes to ~1.2 KB
       </text>
 
       {/* Box 2: Matrix-Vector Public Key */}
@@ -168,7 +168,7 @@ function LweNoiseLatticeSvg() {
         s, e ← CBD_η=2 ∈ {'{−2, −1, 0, +1, +2}'}   |   ⌊q/4⌋ = 832
       </text>
       <text x="454" y="297" fontSize="9.6" fill="var(--text-secondary)">
-        Decryption failure prob ≈ 2⁻¹⁶⁴; FO check rejects any tampered c′ ≠ c
+        Decryption failure prob ≈ 2⁻¹⁶⁴ keeps honest decapsulation reliable
       </text>
     </svg>
   );
@@ -486,8 +486,8 @@ export const quantumThreatAndMlKemTopic: Topic = {
                   <Callout kind="invariant" title="Module Rank Tuning Without Redesign">
                     Changing only <MathFormula tex="k \in \{2, 3, 4\}" /> scales security across{' '}
                     <strong>ML-KEM-512</strong> (Cat 1, 800 B pk), <strong>ML-KEM-768</strong> (Cat 3, 1,184 B pk), and{' '}
-                    <strong>ML-KEM-1024</strong> (Cat 5, 1,568 B pk) while reusing the exact same 256-point NTT hardware
-                    and C/Rust kernels.
+                    <strong>ML-KEM-1024</strong> (Cat 5, 1,568 B pk) while reusing the exact same degree-256 polynomial
+                    ring <MathFormula tex="R_q" /> and C/Rust kernels.
                   </Callout>
                 </div>
               </Fragment>
@@ -515,70 +515,82 @@ export const quantumThreatAndMlKemTopic: Topic = {
         },
         {
           id: 'ntt-and-ml-kem-fo',
-          title: 'NTT Speedup & The Fujisaki–Okamoto (FO) IND-CCA2 Transform',
-          subtitle: 'Computing A·s in O(n log n) and sealing K-PKE against chosen-ciphertext reaction attacks',
+          title: 'Number Theoretic Transform (NTT) & Fujisaki–Okamoto (FO) Transform',
+          subtitle: 'FFT over Z_q speeds A·s to O(n log n), while FO re-encryption seals Kyber Public-Key Encryption (K-PKE) against CCA2 attacks',
           tag: 'Mechanism · NTT & FO Derivation',
           fragments: 1,
           takeaway:
-            'ML-KEM runs a 7-layer NTT over Z₃₃₂₉[X]/(X²⁵⁶+1) for fast polynomial products, and uses FO re-encryption + implicit rejection so tampered ciphertexts never leak a decryption-failure oracle.',
+            'ML-KEM uses a 7-layer Number Theoretic Transform (NTT) over Z₃₃₂₉[X]/(X²⁵⁶+1) for O(n log n) polynomial multiplication, and applies the Fujisaki–Okamoto (FO) transform to turn IND-CPA K-PKE into IND-CCA2.',
           visual: (
-            <div className="lab-grid-2" style={{ alignItems: 'start' }}>
-              <Derivation
-                title="FO Transform: IND-CPA K-PKE → IND-CCA2 ML-KEM"
-                revealAllByDefault={false}
-                steps={[
-                  {
-                    label: '1. Underlying IND-CPA PKE (Noisy Regev)',
-                    tex: 'u = A^T r + e_1,\\quad v = t^T r + e_2 + \\lfloor q/2 \\rceil m \\pmod{3329}',
-                    note: 'By itself, K-PKE is only IND-CPA: an attacker who tweaks (u, v) to probe decryption failures recovers secret s!',
-                  },
-                  {
-                    label: '2. Deterministic Coin Generation (Encaps)',
-                    tex: '(K, r) = G(m \\parallel H(ek)),\\quad c = \\text{K-PKE.Enc}(ek, m; r)',
-                    note: 'Encaps hashes fresh 32-byte seed m with H(ek) so coins r are bound deterministically to m and the public key.',
-                  },
-                  {
-                    label: '3. Decrypt & Re-Encrypt Verification (Decaps)',
-                    tex: 'm\' = \\text{K-PKE.Dec}(dk_{\\text{PKE}}, c),\\quad (K\', r\') = G(m\' \\parallel H(ek)),\\quad c\' = \\text{K-PKE.Enc}(ek, m\'; r\')',
-                    note: 'The receiver re-runs encryption from m′ to check whether c could have been honestly generated.',
-                  },
-                  {
-                    label: '4. Constant-Time Implicit Rejection',
-                    tex: 'K_{\\text{out}} = \\begin{cases} K\' & \\text{if } c = c\' \\\\ \\bar{K} = J(z \\parallel c) & \\text{if } c \\neq c\' \\end{cases}',
-                    note: 'If c ≠ c′, ML-KEM never throws a distinguishing error—it silently returns pseudorandom K̄ derived from secret z and c.',
-                  },
-                ]}
-              />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                <strong>Intuition:</strong> The <strong>Number Theoretic Transform (NTT)</strong> is the Fast Fourier
+                Transform (FFT) over finite field <MathFormula tex="\mathbb{Z}_q" /> instead of complex numbers, cutting{' '}
+                <MathFormula tex="O(n^2)" /> schoolbook polynomial multiplication to <MathFormula tex="O(n \log n)" />{' '}
+                pointwise products. Meanwhile, raw <strong>Kyber Public-Key Encryption (K-PKE)</strong> only hides
+                plaintexts against passive attackers (IND-CPA); the <strong>Fujisaki–Okamoto (FO)</strong> transform forces
+                deterministic re-encryption during decapsulation so any forged ciphertext fails silently, stopping
+                chosen-ciphertext reaction attacks.
+              </div>
 
-              <Fragment index={1}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-                  <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      Incomplete 7-Layer NTT in <MathFormula tex="\mathbb{Z}_{3329}[X]/(X^{256}+1)" />
-                    </div>
-                    <div className="kv-list" style={{ fontSize: '0.8rem' }}>
-                      <div>
-                        <strong>Why <MathFormula tex="q = 3329" />?</strong>{' '}
-                        <MathFormula tex="3329 - 1 = 3328 = 13 \times 256" />, so <MathFormula tex="\mathbb{Z}_{3329}^\times" />{' '}
-                        contains primitive 256th roots of unity—but <strong>not</strong> 512th roots!
+              <div className="lab-grid-2" style={{ alignItems: 'start' }}>
+                <Derivation
+                  title="FO Transform: IND-CPA K-PKE → IND-CCA2 ML-KEM"
+                  revealAllByDefault={false}
+                  steps={[
+                    {
+                      label: '1. Underlying IND-CPA K-PKE (Noisy Regev)',
+                      tex: 'u = A^T r + e_1,\\quad v = t^T r + e_2 + \\lfloor q/2 \\rceil m \\pmod{3329}',
+                      note: 'By itself, K-PKE is only IND-CPA: an attacker who tweaks (u, v) to probe decryption failures recovers secret s!',
+                    },
+                    {
+                      label: '2. Deterministic Coin Generation (Encaps)',
+                      tex: '(K, r) = G(m \\parallel H(ek)),\\quad c = \\text{K-PKE.Enc}(ek, m; r)',
+                      note: 'Encaps hashes fresh 32-byte seed m with H(ek) so coins r are bound deterministically to m and the public key.',
+                    },
+                    {
+                      label: '3. Decrypt & Re-Encrypt Verification (Decaps)',
+                      tex: 'm\' = \\text{K-PKE.Dec}(dk_{\\text{PKE}}, c),\\quad (K\', r\') = G(m\' \\parallel H(ek)),\\quad c\' = \\text{K-PKE.Enc}(ek, m\'; r\')',
+                      note: 'The receiver re-runs encryption from m′ to check whether c could have been honestly generated.',
+                    },
+                    {
+                      label: '4. Constant-Time Implicit Rejection',
+                      tex: 'K_{\\text{out}} = \\begin{cases} K\' & \\text{if } c = c\' \\\\ \\bar{K} = J(z \\parallel c) & \\text{if } c \\neq c\' \\end{cases}',
+                      note: 'If c ≠ c′, ML-KEM never throws a distinguishing error—it silently returns pseudorandom K̄ derived from secret z and c.',
+                    },
+                  ]}
+                />
+
+                <Fragment index={1}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+                    <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                      <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                        Incomplete 7-Layer NTT in <MathFormula tex="\mathbb{Z}_{3329}[X]/(X^{256}+1)" />
                       </div>
-                      <div>
-                        <strong>7 Layers Instead of 8:</strong> The NTT factors <MathFormula tex="X^{256}+1" /> into 128
-                        quadratic polynomials <MathFormula tex="X^2 - \zeta^{2i+1}" />. Matrix-vector multiply{' '}
-                        <MathFormula tex="\hat{A}\hat{s}" /> takes 128 tiny 2-coeff schoolbook base muls in{' '}
-                        <MathFormula tex="O(n \log n)" /> overall—making ML-KEM-768 faster than X25519 in CPU cycles!
+                      <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                        <div>
+                          <strong>Why <MathFormula tex="q = 3329" />?</strong>{' '}
+                          <MathFormula tex="3329 - 1 = 3328 = 13 \times 256" />, so <MathFormula tex="\mathbb{Z}_{3329}^\times" />{' '}
+                          contains primitive 256th roots of unity—but <strong>not</strong> 512th roots!
+                        </div>
+                        <div>
+                          <strong>7 Layers Instead of 8:</strong> The NTT factors <MathFormula tex="X^{256}+1" /> into 128
+                          quadratic polynomials <MathFormula tex="X^2 - \zeta^{2i+1}" />. Matrix-vector multiply{' '}
+                          <MathFormula tex="\hat{A}\hat{s}" /> takes 128 tiny 2-coeff schoolbook base muls in{' '}
+                          <MathFormula tex="O(n \log n)" /> overall—making ML-KEM-768 faster than X25519 in CPU cycles!
+                        </div>
                       </div>
                     </div>
+
+                    <Callout kind="pitfall" title="Why Re-Encryption Is Non-Negotiable">
+                      Skip step 3 (<MathFormula tex="c = c'" />) and an active attacker can flip specific ciphertext
+                      coordinates to push noise across <MathFormula tex="\lfloor q/4 \rfloor = 832" />, watch whether a
+                      handshake succeeds, and binary-search your secret vector <MathFormula tex="s" /> (Fluhrer–Gentry /
+                      decryption-failure oracle).
+                    </Callout>
                   </div>
-
-                  <Callout kind="pitfall" title="Why Re-Encryption Is Non-Negotiable">
-                    Skip step 3 (<MathFormula tex="c = c'" />) and an active attacker can flip specific ciphertext
-                    coordinates to push noise across <MathFormula tex="\lfloor q/4 \rfloor = 832" />, watch whether a
-                    handshake succeeds, and binary-search your secret vector <MathFormula tex="s" /> (Fluhrer–Gentry /
-                    decryption-failure oracle).
-                  </Callout>
-                </div>
-              </Fragment>
+                </Fragment>
+              </div>
             </div>
           ),
           notes: (
@@ -636,7 +648,7 @@ export const quantumThreatAndMlKemTopic: Topic = {
                     lines: [21, 22, 23, 24],
                     tag: 'Constant-Time',
                     explanation:
-                      'Multiplying by 80635 and shifting right 28 bits computes ⌊((2t + 1665) · 80635) / 2²⁸⌋—mathematically identical for all 0 ≤ t < 3329, using only fixed-cycle MUL and SHR with zero branches or DIV.',
+                      'Multiplying by ceil(2²⁸ / 3329) = 80636 and shifting right 28 bits computes ⌊((2t + 1665) · 80636) / 2²⁸⌋ with zero mismatches across 0 ≤ t < 3329 (fixing 80635, which fails at t = 832) using only fixed-cycle MUL and SHR.',
                   },
                 ]}
               />
@@ -667,22 +679,27 @@ export const quantumThreatAndMlKemTopic: Topic = {
           notes: (
             <>
               <p>
-                Disclosed in late 2023 by Daniel J. Bernstein, Emre Karabulut, et al., <strong>KyberSlash1</strong> and{' '}
-                <strong>KyberSlash2</strong> affected multiple production Kyber/ML-KEM implementations (including Go,
-                Rust, and C variants depending on compiler target flags such as <code>-Os</code> or ARM Cortex-M without
-                single-cycle dividers). Why does <MathFormula tex="80635 / 2^{28}" /> work? Because{' '}
-                <MathFormula tex="2^{28} / 3329 \approx 80635.148" />, and across the small range{' '}
-                <MathFormula tex="0 \le 2t + 1665 \le 8321" />, the approximation error stays strictly below{' '}
-                <MathFormula tex="1/3329" />.
+                Disclosed in late 2023 by Daniel J. Bernstein, Karthikeyan Bhargavan, Shivam Bhasin, Anupam
+                Chattopadhyay, Tee Kiah Chia, Matthias J. Kannwischer, Franziskus Kiefer, Thales B. Paiva, Prasanna
+                Ravi, and Goutam Tamvada, <strong>KyberSlash1</strong> and <strong>KyberSlash2</strong> affected
+                multiple production Kyber/ML-KEM implementations (including Go, Rust, and C variants depending on
+                compiler target flags such as <code>-Os</code> or ARM Cortex-M without single-cycle dividers). Why does{' '}
+                <MathFormula tex="80636 / 2^{28}" /> work instead of <MathFormula tex="80635 / 2^{28}" />? Because{' '}
+                <MathFormula tex="2^{28} / 3329 \approx 80635.463" />: the floor <MathFormula tex="80635" /> fails
+                specifically at <MathFormula tex="t = 832" /> (<MathFormula tex="2t + 1665 = 3329" />), where{' '}
+                <MathFormula tex="3329 \times 80635 = 268{,}433{,}915 &lt; 2^{28}" /> yields <code>0</code> instead of{' '}
+                <code>1</code>, whereas ceiling <MathFormula tex="80636" /> achieves zero mismatches across all{' '}
+                <MathFormula tex="0 \le t &lt; 3329" />!
               </p>
             </>
           ),
           references: [
             {
               label: 'KyberSlash: Exploiting Secret-Dependent Division Timings in Kyber Implementations',
-              authors: 'Bernstein, D. J., Karabulut, E., et al.',
-              venue: 'IACR Cryptology ePrint / kyberslash.cr.yp.to',
-              year: 2023,
+              authors:
+                'Bernstein, D. J., Bhargavan, K., Bhasin, S., Chattopadhyay, A., Chia, T. K., Kannwischer, M. J., Kiefer, F., Paiva, T. B., Ravi, P., & Tamvada, G.',
+              venue: 'IACR TCHES / kyberslash.cr.yp.to',
+              year: 2024,
             },
           ],
         },

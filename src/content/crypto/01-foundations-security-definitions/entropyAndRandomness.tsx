@@ -200,9 +200,9 @@ int fill_key_bytes(uint8_t *out, size_t len) {
                     <div className="panel-box-title">Intel RDSEED vs. RDRAND</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       <code>RDSEED</code> (NIST SP 800-90B) reads conditioned thermal silicon noise directly to seed
-                      DRBGs; <code>RDRAND</code> (NIST SP 800-90A) stretches seeds via hardware AES-CTR_DRBG. Linux
-                      mixes <code>RDRAND</code>/<code>RDSEED</code> into its pool via XOR/BLAKE2s—never trusting CPU
-                      silicon alone.
+                      <strong>DRBGs</strong> (Deterministic Random Bit Generators); <code>RDRAND</code> (NIST SP
+                      800-90A) stretches seeds via hardware AES-CTR_DRBG. Linux mixes <code>RDRAND</code>/
+                      <code>RDSEED</code> into its pool via XOR/BLAKE2s—never trusting CPU silicon alone.
                     </p>
                   </div>
                 </Fragment>
@@ -210,9 +210,10 @@ int fill_key_bytes(uint8_t *out, size_t len) {
                   <div className="panel-box">
                     <div className="panel-box-title">Why Non-Crypto PRNGs Fail</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-                      <code>rand()</code> (LCG) and Mersenne Twister (<code>MT19937</code>) lack forward/backward
-                      secrecy: observing 624 consecutive 32-bit outputs of <code>MT19937</code> recovers its entire
-                      19,937-bit state via linear algebra over <MathFormula tex="\mathbb{F}_2" />.
+                      <code>rand()</code> (a Linear Congruential Generator, <strong>LCG</strong>) and Mersenne Twister (
+                      <code>MT19937</code>) lack forward/backward secrecy: observing 624 consecutive 32-bit outputs of{' '}
+                      <code>MT19937</code> recovers its entire 19,937-bit state via linear algebra over{' '}
+                      <MathFormula tex="\mathbb{F}_2" />.
                     </p>
                   </div>
                 </Fragment>
@@ -255,6 +256,20 @@ int fill_key_bytes(uint8_t *out, size_t len) {
             'In NIST SP 800-90A Dual_EC_DRBG, knowing e such that P = eQ lets an observer reconstruct the exact next state s_{i+1} = x(eR) from a single 30-byte output.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.6rem 0.85rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
+                  Black-Box Intuition: One-Way Scalar Multiplication <MathFormula tex="s \cdot P" />
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  Treat scalar multiplication <MathFormula tex="s \cdot P" /> in a cyclic curve group (whose geometry we
+                  build in Chapter 3) as a one-way step: multiplying a public point <MathFormula tex="P" /> by a secret
+                  integer <MathFormula tex="s" /> is fast, whereas recovering <MathFormula tex="s" /> from{' '}
+                  <MathFormula tex="(P, s \cdot P)" /> is infeasible. If a standard author secretly sets{' '}
+                  <MathFormula tex="P = e \cdot Q" />, that hidden relation <MathFormula tex="e" /> acts as a trapdoor
+                  linking output <MathFormula tex="s_i \cdot Q" /> directly to the next secret state{' '}
+                  <MathFormula tex="s_{i+1} = x(e \cdot (s_i \cdot Q))" />.
+                </p>
+              </div>
               <DualEcBackdoorSvg />
               <Derivation
                 title="Shumow–Ferguson Trapdoor Equation (CRYPTO 2007)"
