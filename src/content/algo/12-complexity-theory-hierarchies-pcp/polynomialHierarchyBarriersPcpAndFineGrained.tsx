@@ -1136,7 +1136,7 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
                       Reducing from PCPs proves <strong>Set Cover</strong> cannot beat <MathFormula tex="(1 - o(1))\ln n" />,{' '}
                       <strong>Max-Clique</strong> cannot beat <MathFormula tex="n^{1-\varepsilon}" />, and{' '}
                       <strong>Unique Games Conjecture (UGC)</strong> implies our 2-approx for{' '}
-                      <strong>Vertex Cover</strong> (Ch 10) is tight (<MathFormula tex="2 - \varepsilon" /> is hard)!
+                      <strong>Vertex Cover</strong> (Ch 11) is tight (<MathFormula tex="2 - \varepsilon" /> is hard)!
                     </p>
                   </div>
                 </Fragment>
@@ -1208,7 +1208,7 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
                     For a bipartite graph&apos;s 0/1 biadjacency matrix <MathFormula tex="A" />,{' '}
                     <MathFormula tex="\text{perm}(A)" /> counts <strong>perfect matchings</strong>! Deciding if{' '}
                     <MathFormula tex="\text{perm}(A) &gt; 0" /> is in <MathFormula tex="\mathbf{P}" /> (Hopcroft–Karp,
-                    Ch 6), yet <em>counting</em> them is <MathFormula tex="\#\mathbf{P}" />-Complete (Valiant 1979)!
+                    Ch 7), yet <em>counting</em> them is <MathFormula tex="\#\mathbf{P}" />-Complete (Valiant 1979)!
                   </p>
                 </div>
 

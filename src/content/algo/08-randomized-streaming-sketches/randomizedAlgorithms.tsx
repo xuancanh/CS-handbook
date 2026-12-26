@@ -186,28 +186,30 @@ function KargerContractionSvg() {
 const QUICKSELECT_CODE = `import random
 
 def quickselect(arr, lo, hi, k):
-    # Return k-th smallest element in arr[lo..hi]
+    # Return k-th smallest element in arr[lo..hi] (3-way DNF)
     while lo < hi:
-        pivot_idx = random.randint(lo, hi)
-        arr[pivot_idx], arr[hi] = arr[hi], arr[pivot_idx]
-        pivot = arr[hi]
-        store = lo
-        for i in range(lo, hi):
+        pivot = arr[random.randint(lo, hi)]
+        lt, i, gt = lo, lo, hi
+        while i <= gt:
             if arr[i] < pivot:
-                arr[store], arr[i] = arr[i], arr[store]
-                store += 1
-        arr[store], arr[hi] = arr[hi], arr[store]
-        if store == k:
-            return arr[store]
-        elif k < store:
-            hi = store - 1
+                arr[lt], arr[i] = arr[i], arr[lt]
+                lt += 1; i += 1
+            elif arr[i] > pivot:
+                arr[i], arr[gt] = arr[gt], arr[i]
+                gt -= 1
+            else:
+                i += 1
+        if k < lt:
+            hi = lt - 1
+        elif k > gt:
+            lo = gt + 1
         else:
-            lo = store + 1
+            return arr[k]
     return arr[lo]`;
 
 export const randomizedAlgorithmsTopic: Topic = {
   id: 'randomized-las-vegas-monte-carlo',
-  number: '8.1',
+  number: '9.1',
   title: 'Las Vegas, Monte Carlo, Quickselect & Karger Min-Cut',
   summary:
     'Formalize randomized complexity (ZPP, RP, BPP), amplify failure bounds exponentially, prove O(n) expected time for Randomized Quickselect, and derive Karger and Karger–Stein contraction Min-Cut.',
@@ -215,12 +217,12 @@ export const randomizedAlgorithmsTopic: Topic = {
   sections: [
     {
       id: 'las-vegas-monte-carlo-amplification',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Las Vegas vs. Monte Carlo & Failure Amplification',
       depth: 'concept',
       summary:
         'Separate zero-error expected-time algorithms from fixed-budget bounded-error algorithms, and derive exponential probability amplification via repetition and Chernoff bounds.',
-      prerequisites: ['algo-01-amortized (Recurrences & Expected Bounds)'],
+      prerequisites: ['Chapter 2 (algo-01-amortized: Recurrences & Expected Bounds)'],
       terms: [
         'Las Vegas Algorithm',
         'Monte Carlo Algorithm',
@@ -362,7 +364,7 @@ export const randomizedAlgorithmsTopic: Topic = {
           id: 'check-las-vegas-monte-carlo',
           title: 'Diagnostic Check: Amplification & Randomized Classes',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 8.1.1',
+          tag: 'Retrieval Check · Section 9.1.1',
           fragments: 0,
           takeaway:
             'One-sided error algorithms amplify failure exponentially to p^k with only O(log(1/delta)) independent runs.',
@@ -410,12 +412,12 @@ export const randomizedAlgorithmsTopic: Topic = {
     },
     {
       id: 'quickselect-and-karger-mincut',
-      number: '8.1.2',
+      number: '9.1.2',
       title: 'Randomized Quickselect & Karger Edge-Contraction Min-Cut',
       depth: 'mechanism',
       summary:
-        'Prove O(n) expected selection via balanced-pivot phases, and derive Karger O(n^2 log n) and Karger–Stein O(n^2 log^2 n) global minimum-cut bounds.',
-      prerequisites: ['Section 8.1.1 (Las Vegas vs. Monte Carlo & Amplification)'],
+        'Prove O(n) expected selection via balanced-pivot phases, and derive Karger O(n^4 log n) and Karger–Stein O(n^2 log^2 n) constant-prob / O(n^2 log^3 n) w.h.p. global minimum-cut bounds.',
+      prerequisites: ['Section 9.1.1 (Las Vegas vs. Monte Carlo & Amplification)'],
       terms: [
         'Randomized Quickselect',
         'Karger Min-Cut',
@@ -434,31 +436,31 @@ export const randomizedAlgorithmsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <CodeWalkthrough
-                title="Iterative In-Place Randomized Quickselect"
+                title="Iterative In-Place Randomized Quickselect (3-Way DNF)"
                 filename="quickselect.py"
                 language="python"
                 code={QUICKSELECT_CODE}
                 steps={[
                   {
                     title: 'Uniform Random Pivot Selection',
-                    lines: [6, 7],
+                    lines: [6],
                     tag: 'Randomization',
                     explanation:
-                      'Choosing pivot_idx uniformly from [lo..hi] makes every input permutation equally likely—eliminating adversarial O(n^2) sorted-array worst cases.',
+                      'Choosing pivot uniformly from arr[lo..hi] makes every input permutation equally likely—eliminating adversarial O(n^2) sorted-array worst cases.',
                   },
                   {
-                    title: 'Lomuto Partition Around Pivot',
-                    lines: [8, 9, 10, 11, 12, 13],
+                    title: '3-Way Dutch National Flag Partition',
+                    lines: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
                     tag: 'O(hi - lo) Scan',
                     explanation:
-                      'A single linear scan places all elements smaller than pivot into arr[lo..store-1] and swaps pivot into its final sorted rank store.',
+                      'Partitions into < pivot (lo..lt-1), == pivot (lt..gt), and > pivot (gt+1..hi) in one linear scan, preventing Theta(n^2) degradation on duplicate keys (cf. Chapter 3).',
                   },
                   {
-                    title: 'Tail-Recurse on One Side Only',
-                    lines: [14, 15, 16, 17, 18, 19],
+                    title: 'Discard Outer Partitions or Return',
+                    lines: [17, 18, 19, 20, 21, 22],
                     tag: 'O(n) Expected',
                     explanation:
-                      'Unlike Quicksort (which recurses on both halves), Quickselect discards the irrelevant side, keeping expected total comparisons <= 4n.',
+                      'If k lands in [lt..gt], returns arr[k] immediately; otherwise Quickselect recurses on only one outer partition, keeping expected comparisons <= 4n.',
                   },
                 ]}
               />
@@ -487,9 +489,10 @@ export const randomizedAlgorithmsTopic: Topic = {
               <p>
                 Notice why Randomized Quickselect (Hoare’s <code>FIND</code>) beats deterministic Median-of-Medians in
                 practice: zero auxiliary group sorting, tight cache locality, and roughly <MathFormula tex="3.4n" />{' '}
-                expected comparisons (or <MathFormula tex="1.5n" /> with Floyd–Rivest sampling). Production C++{' '}
-                <code>std::nth_element</code> uses Introselect—Quickselect falling back to Median-of-Medians if depth
-                exceeds <MathFormula tex="2 \log_2 n" />.
+                expected comparisons (or <MathFormula tex="1.5n" /> with Floyd–Rivest sampling). Using 3-way Dutch
+                National Flag partitioning avoids the <MathFormula tex="\Theta(n^2)" /> duplicate-key trap of naive
+                2-way Lomuto partitioning, and production C++ <code>std::nth_element</code> pairs this with
+                Introselect—falling back to Median-of-Medians if depth exceeds <MathFormula tex="2 \log_2 n" />.
               </p>
             </>
           ),
@@ -561,12 +564,12 @@ export const randomizedAlgorithmsTopic: Topic = {
         },
         {
           id: 'karger-stein-amplification',
-          title: 'Karger–Stein Recursive Amplification: From O(n^4 log n) to O(n^2 log^2 n)',
+          title: 'Karger–Stein Recursive Amplification: From O(n^4 log n) to O(n^2 log^3 n) w.h.p.',
           subtitle: 'Why flat repetition wastes work at the root—and how branching at n / sqrt(2) cuts runtime nearly quadratically',
           tag: 'Mechanism · Recursive Amplification',
           fragments: 1,
           takeaway:
-            'Most cut-destroying contractions happen when n is small; contracting down to ceil(1 + n/sqrt(2)) preserves survival >= 1/2, enabling binary branching in O(n^2 log^2 n) total time.',
+            'Most cut-destroying contractions happen when n is small; contracting down to ceil(1 + n/sqrt(2)) preserves survival >= 1/2, yielding O(n^2 log^2 n) for constant success or O(n^2 log^3 n) with high probability (failure <= 1/n).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <MetricChart
@@ -576,40 +579,44 @@ export const randomizedAlgorithmsTopic: Topic = {
                   {
                     label: 'Flat Karger (n=200)',
                     sublabel: 'O(n^2) per trial x n^2 ln n trials',
-                    value: 200 * 200 * 200 * 5.3,
+                    value: 200 * 200 * 200 * 200 * 5.3,
                     displayValue: '~8.5 x 10^9 ops',
                     tone: 'danger',
                   },
                   {
                     label: 'Karger–Stein (n=200)',
-                    sublabel: 'O(n^2 log n) tree x O(log n) trees',
-                    value: 200 * 200 * 7.6 * 7.6,
-                    displayValue: '~2.3 x 10^6 ops',
+                    sublabel: 'O(n^2 log n) tree x Theta(log^2 n) trees',
+                    value: 200 * 200 * 7.6 * 7.6 * 7.6,
+                    displayValue: '~1.8 x 10^7 ops',
                     tone: 'ok',
                   },
                   {
                     label: 'Flat Karger (n=1000)',
                     sublabel: 'O(n^4 log n) total',
-                    value: 1000 * 1000 * 1000 * 6.9,
+                    value: 1000 * 1000 * 1000 * 1000 * 6.9,
                     displayValue: '~6.9 x 10^12 ops',
                     tone: 'danger',
                   },
                   {
                     label: 'Karger–Stein (n=1000)',
-                    sublabel: 'O(n^2 log^2 n) total',
-                    value: 1000 * 1000 * 10 * 10,
-                    displayValue: '~1.0 x 10^8 ops',
+                    sublabel: 'O(n^2 log^3 n) w.h.p. (failure <= 1/n)',
+                    value: 1000 * 1000 * 10 * 10 * 10,
+                    displayValue: '~1.0 x 10^9 ops',
                     tone: 'ok',
                   },
                 ]}
-                footnote="Log10 scale: branching only after n drops to ceil(1 + n/sqrt(2)) eliminates redundant early contractions."
+                footnote="Log10 scale: branching only after n drops to ceil(1 + n/sqrt(2)) eliminates redundant early contractions; w.h.p. (<= 1/n) uses Theta(log^2 n) trees."
               />
               <Fragment index={1} focusMode="highlight">
                 <Callout kind="production" title="Karger–Stein vs. Deterministic Stoer–Wagner">
                   Contracting from <MathFormula tex="n" /> to <MathFormula tex="t = \lceil 1 + n/\sqrt{2} \rceil" /> keeps
                   cut survival <MathFormula tex="\ge \frac{t(t-1)}{n(n-1)} \ge \frac{1}{2}" />. Recursing twice from{' '}
                   <MathFormula tex="t" /> obeys <MathFormula tex="T(n) = 2T(n/\sqrt{2}) + O(n^2) = O(n^2 \log n)" /> with
-                  success probability <MathFormula tex="\Omega(1/\log n)" />, beating deterministic Stoer–Wagner{' '}
+                  success probability <MathFormula tex="\Omega(1/\log n)" />. Repeating <MathFormula tex="O(\log n)" />{' '}
+                  trees achieves constant success (<MathFormula tex="1 - 1/e" />) in{' '}
+                  <MathFormula tex="O(n^2 \log^2 n)" />, whereas <MathFormula tex="\Theta(\log^2 n)" /> trees give{' '}
+                  <strong>w.h.p.</strong> (<MathFormula tex="\le 1/n" /> failure) in{' '}
+                  <MathFormula tex="O(n^2 \log^3 n)" />, beating deterministic Stoer–Wagner{' '}
                   <MathFormula tex="O(VE + V^2 \log V)" /> on dense graphs.
                 </Callout>
               </Fragment>
@@ -618,11 +625,15 @@ export const randomizedAlgorithmsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the Master Theorem connection from Chapter 1: in <MathFormula tex="T(n) = 2T(n/\sqrt{2}) + O(n^2)" />,
+                Notice the Master Theorem connection from Chapter 2: in <MathFormula tex="T(n) = 2T(n/\sqrt{2}) + O(n^2)" />,
                 the critical exponent is <MathFormula tex="\log_{\sqrt{2}} 2 = 2" />, matching the{' '}
                 <MathFormula tex="O(n^2)" /> contraction cost at each level and producing{' '}
-                <MathFormula tex="O(n^2 \log n)" /> per recursion tree. Repeating <MathFormula tex="O(\log n)" /> trees
-                gives <MathFormula tex="O(n^2 \log^2 n)" /> with high probability (w.h.p.).
+                <MathFormula tex="O(n^2 \log n)" /> per recursion tree with success probability{' '}
+                <MathFormula tex="\Omega(1/\log n)" />. Repeating <MathFormula tex="O(\log n)" /> trees gives{' '}
+                <strong>constant</strong> success probability (<MathFormula tex="1 - 1/e" />) in{' '}
+                <MathFormula tex="O(n^2 \log^2 n)" />, whereas achieving <strong>high probability (w.h.p., failure{' '}
+                <MathFormula tex="\le 1/n" />)</strong> requires <MathFormula tex="\Theta(\log^2 n)" /> independent
+                trees—taking <MathFormula tex="O(n^2 \log^3 n)" /> total time.
               </p>
             </>
           ),
@@ -640,7 +651,7 @@ export const randomizedAlgorithmsTopic: Topic = {
           id: 'check-karger-contraction',
           title: 'Diagnostic Check: Karger Contraction Survival Invariant',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 8.1.2',
+          tag: 'Retrieval Check · Section 9.1.2',
           fragments: 0,
           takeaway:
             'Bounding minimum vertex degree >= k forces |E| >= kn/2 at every step, keeping cut-destruction risk <= 2/(n-i).',

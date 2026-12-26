@@ -210,7 +210,7 @@ fn kruskal_mst(n: usize, edges: &mut [(i64, usize, usize)]) -> i64 {
 
 export const matroidsAndMstAlgorithmsTopic: Topic = {
   id: 'matroids-and-mst-algorithms',
-  number: '4.2',
+  number: '5.2',
   title: 'Matroid Theory & Minimum Spanning Tree (MST) Algorithms',
   summary:
     'Unify greedy exchange proofs under Matroid axioms (Rado–Edmonds), connect Cut/Cycle invariants to Graphic Matroids, and contrast Kruskal, Prim, and Borůvka parallel contractions.',
@@ -218,12 +218,12 @@ export const matroidsAndMstAlgorithmsTopic: Topic = {
   sections: [
     {
       id: 'matroid-axioms-rado-edmonds',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'Matroid Axioms & the Rado–Edmonds Optimality Theorem',
       depth: 'mechanism',
       summary:
         'Define hereditary and exchange axioms on finite set systems M = (S, I) and prove why weight-sorted greedy is exact if and only if (S, I) forms a matroid.',
-      prerequisites: ['Section 4.1.1 (Exchange Arguments)'],
+      prerequisites: ['Section 5.1.1 (Exchange Arguments)'],
       terms: [
         'Matroid',
         'Hereditary Property',
@@ -356,7 +356,7 @@ export const matroidsAndMstAlgorithmsTopic: Topic = {
           id: 'greedy-check-matroid',
           title: 'Diagnostic Check: Matroid Exchange & Adversarial Weights',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'A hereditary set system fails weighted greedy whenever two independent sets A, B with |A| < |B| admit no x ∈ B \\ A keeping A ∪ {x} independent.',
@@ -403,14 +403,14 @@ export const matroidsAndMstAlgorithmsTopic: Topic = {
     },
     {
       id: 'mst-cut-cycle-kruskal-prim',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'Minimum Spanning Trees (MST): Cut/Cycle Invariants, Kruskal & Prim',
       depth: 'internals',
       summary:
         'Derive Cut and Cycle properties from Graphic Matroids, analyze Kruskal Union–Find vs. Prim heap cache behavior, and compare sparse vs. dense complexity.',
       prerequisites: [
-        'Section 4.2.1 (Graphic Matroids)',
-        'algo-01-amortized (Union–Find Disjoint-Set Union)',
+        'Section 5.2.1 (Graphic Matroids)',
+        'Chapter 2 (algo-01-amortized: Union–Find Disjoint-Set Union)',
       ],
       terms: [
         'Minimum Spanning Tree (MST)',
@@ -501,7 +501,7 @@ export const matroidsAndMstAlgorithmsTopic: Topic = {
                     title: '1. Path-Halving DSU Find',
                     lines: [4, 5, 6, 7, 8, 9, 10],
                     explanation:
-                      'Union-by-rank plus path compression/halving achieves O(α(V)) amortized find/unite (from Ch. 1), keeping connectivity checks practically constant-time.',
+                      'Union-by-rank plus path compression/halving achieves O(α(V)) amortized find/unite (from Ch. 2), keeping connectivity checks practically constant-time.',
                     tag: 'DSU',
                   },
                   {
@@ -562,12 +562,12 @@ export const matroidsAndMstAlgorithmsTopic: Topic = {
     },
     {
       id: 'mst-boruvka-sota-and-lab',
-      number: '4.2.3',
+      number: '5.2.3',
       title: 'Borůvka Parallel Contractions, Linear Bounds & Interactive Lab',
       depth: 'sota',
       summary:
         'Scale MST computation via Borůvka parallel component contractions, understand expected linear-time Karger–Klein–Tarjan MST, verify traces in the Step-0 POE Lab, and pass the final diagnostic check.',
-      prerequisites: ['Section 4.2.2 (Cut/Cycle Properties, Kruskal & Prim)'],
+      prerequisites: ['Section 5.2.2 (Cut/Cycle Properties, Kruskal & Prim)'],
       terms: [
         "Borůvka's Algorithm",
         'Karger–Klein–Tarjan Linear MST',
@@ -681,7 +681,7 @@ export const matroidsAndMstAlgorithmsTopic: Topic = {
           id: 'greedy-check-mst-boruvka',
           title: 'Diagnostic Check: Choosing Between Kruskal, Prim & Borůvka',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.3',
+          tag: 'Retrieval Check · Section 5.2.3',
           fragments: 0,
           takeaway:
             'Array-scan Prim runs in O(V²) for dense graphs, Kruskal runs in O(E log V) with flat-array cache locality on sparse graphs, and Borůvka shrinks components by ≥ 2× per parallel round.',

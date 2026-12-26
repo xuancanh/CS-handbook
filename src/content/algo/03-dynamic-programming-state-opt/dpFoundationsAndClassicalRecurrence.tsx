@@ -222,7 +222,7 @@ function EditDistanceGridSvg() {
 
 export const dpFoundationsTopic: Topic = {
   id: 'dp-foundations-classical-recurrences',
-  number: '3.1',
+  number: '4.1',
   title: 'Optimal Substructure, DAG Formulations & Classical Recurrences',
   summary:
     'Formalize when Dynamic Programming applies, interpret every DP as topological relaxation on a Directed Acyclic Graph, master 0/1 Knapsack rolling arrays, and compress Edit Distance / LCS traceback to linear space via Hirschberg.',
@@ -230,12 +230,12 @@ export const dpFoundationsTopic: Topic = {
   sections: [
     {
       id: 'dp-axioms-and-dag',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Optimal Substructure, Overlap & DAG Shortest/Longest Paths',
       depth: 'concept',
       summary:
         'Separate Dynamic Programming from Divide-and-Conquer, verify optimal substructure against cyclic failures, and unify memoization with topological DAG relaxation.',
-      prerequisites: ['algo-01-amortized'],
+      prerequisites: ['Chapter 2 (algo-01-amortized)', 'Chapter 1 (DAGs)'],
       terms: [
         'Optimal Substructure',
         'Overlapping Subproblems',
@@ -386,7 +386,7 @@ export const dpFoundationsTopic: Topic = {
           id: 'dp-check-substructure',
           title: 'Diagnostic Check: Optimal Substructure & State Cycles',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'Longest simple path fails standard vertex-only DP on cyclic graphs because subproblems are coupled by the forbidden visited-vertex set; DAGs have no cycles so vertex-only state suffices.',
@@ -423,7 +423,7 @@ export const dpFoundationsTopic: Topic = {
           notes: (
             <p>
               Option A identifies the exact failure mode: state insufficiency. Adding a bitmask of visited vertices
-              restores the Markov property at exponential <MathFormula tex="O(n^2 2^n)" /> cost (Section 3.2.1).
+              restores the Markov property at exponential <MathFormula tex="O(n^2 2^n)" /> cost (Section 4.2.1).
             </p>
           ),
         },
@@ -431,12 +431,12 @@ export const dpFoundationsTopic: Topic = {
     },
     {
       id: 'knapsack-lcs-edit-hirschberg',
-      number: '3.1.2',
+      number: '4.1.2',
       title: '0/1 Knapsack, LCS, Edit Distance & Hirschberg Linear Space',
       depth: 'mechanism',
       summary:
         'Compress 2D 0/1 Knapsack into a 1D reverse-scanned rolling array, align sequences via LCS and Levenshtein Edit Distance, and recover full alignments in O(min(n, m)) space with Hirschberg.',
-      prerequisites: ['Section 3.1.1 (Optimal Substructure & State DAGs)'],
+      prerequisites: ['Section 4.1.1 (Optimal Substructure & State DAGs)'],
       terms: [
         '0/1 Knapsack',
         'Rolling Array Optimization',
@@ -647,7 +647,7 @@ export const dpFoundationsTopic: Topic = {
           id: 'dp-check-knapsack-lcs',
           title: 'Diagnostic Check: Rolling-Array Loop Order & Hirschberg Complexity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'Reversing the 1D Knapsack capacity loop avoids reading same-row updates; Hirschberg recovers full Edit Distance traceback in O(nm) time and O(min(n, m)) space.',

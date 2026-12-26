@@ -219,7 +219,7 @@ const MISRA_GRIES_CODE = `def misra_gries(stream, k):
 
 export const streamingSketchesAndLshTopic: Topic = {
   id: 'streaming-sketches-and-lsh',
-  number: '8.2',
+  number: '9.2',
   title: 'Reservoir Sampling, MinHash LSH & Streaming Heavy Hitters',
   summary:
     'Sample uniformly over unbounded streams via Algorithm R and jump Algorithm L, compress sets via MinHash and Locality-Sensitive Hashing (LSH), and track deterministic heavy hitters via Misra–Gries.',
@@ -227,12 +227,12 @@ export const streamingSketchesAndLshTopic: Topic = {
   sections: [
     {
       id: 'reservoir-sampling-r-and-l',
-      number: '8.2.1',
+      number: '9.2.1',
       title: 'Reservoir Sampling: Algorithm R & Jump Algorithm L',
       depth: 'mechanism',
       summary:
         'Draw exact uniform k-element samples from unknown-length data streams in O(k) memory, then eliminate O(N) per-item RNG draws via geometric gap jumping.',
-      prerequisites: ['Section 8.1.1 (Randomized Expectations)'],
+      prerequisites: ['Section 9.1.1 (Randomized Expectations)'],
       terms: ['Reservoir Sampling', 'Algorithm R', 'Algorithm L', 'Random Number Generator (RNG)'],
       slides: [
         {
@@ -368,7 +368,7 @@ export const streamingSketchesAndLshTopic: Topic = {
           id: 'check-reservoir-sampling',
           title: 'Diagnostic Check: Algorithm R vs. Algorithm L',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 8.2.1',
+          tag: 'Retrieval Check · Section 9.2.1',
           fragments: 0,
           takeaway:
             'Algorithm L generates the exact same distribution as Algorithm R while jumping rejected items in O(k(1 + log(N/k))) RNG calls.',
@@ -415,12 +415,12 @@ export const streamingSketchesAndLshTopic: Topic = {
     },
     {
       id: 'minhash-and-lsh',
-      number: '8.2.2',
+      number: '9.2.2',
       title: 'MinHash Jaccard Estimator & Locality-Sensitive Hashing (LSH)',
       depth: 'internals',
       summary:
         'Compress high-dimensional sets into O(k) MinHash signatures with unbiased Jaccard collisions, then use LSH banding to turn O(M^2) similarity search into sublinear bucket lookups.',
-      prerequisites: ['Section 8.1.1 (Tail Bounds)'],
+      prerequisites: ['Section 9.1.1 (Tail Bounds)'],
       terms: ['MinHash', 'Jaccard Similarity', 'Locality-Sensitive Hashing (LSH)', 'S-Curve Banding'],
       slides: [
         {
@@ -546,7 +546,7 @@ export const streamingSketchesAndLshTopic: Topic = {
           id: 'check-minhash-lsh',
           title: 'Diagnostic Check: Tuning Locality-Sensitive Hashing (LSH) Bands (b, r)',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 8.2.2',
+          tag: 'Retrieval Check · Section 9.2.2',
           fragments: 0,
           takeaway:
             'Higher r raises the S-curve cutoff s* ~ (1/b)^(1/r), aggressively filtering out low-Jaccard false positives.',
@@ -594,15 +594,15 @@ export const streamingSketchesAndLshTopic: Topic = {
     },
     {
       id: 'misra-gries-sota-and-lab',
-      number: '8.2.3',
+      number: '9.2.3',
       title: 'Misra–Gries Heavy Hitters, Production Sketches & Interactive Lab',
       depth: 'sota',
       summary:
         'Prove deterministic O(k)-space heavy-hitter tracking via Misra–Gries, contrast deterministic vs. probabilistic production sketches (Count–Min Sketch, HyperLogLog), and run the Step-0 POE Lab.',
       prerequisites: [
-        'Section 8.1.2 (Quickselect & Karger Min-Cut)',
-        'Section 8.2.1 (Reservoir Sampling)',
-        'Section 8.2.2 (MinHash & LSH)',
+        'Section 9.1.2 (Quickselect & Karger Min-Cut)',
+        'Section 9.2.1 (Reservoir Sampling)',
+        'Section 9.2.2 (MinHash & LSH)',
       ],
       terms: ['Misra–Gries Summary', 'Heavy Hitters', 'Count–Min Sketch (CMS)', 'HyperLogLog (HLL)'],
       slides: [
@@ -794,7 +794,7 @@ export const streamingSketchesAndLshTopic: Topic = {
           id: 'randomized-sketch-lab-slide',
           title: 'Interactive Lab: Randomized Algorithms & Streaming Sketches',
           subtitle: 'Predict at Step 0, then trace Karger Min-Cut, Reservoir Sampling, MinHash LSH, and Misra–Gries',
-          tag: 'Interactive Lab · Ch 8',
+          tag: 'Interactive Lab · Ch 9',
           fragments: 0,
           takeaway:
             'Every randomized and streaming algorithm trades exact deterministic memory or worst-case guarantees for mathematically bounded error invariants.',
@@ -829,7 +829,7 @@ export const streamingSketchesAndLshTopic: Topic = {
           id: 'check-sota-streaming-sketches',
           title: 'Diagnostic Check: Misra–Gries vs. Probabilistic Sketches',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 8.2.3',
+          tag: 'Retrieval Check · Section 9.2.3',
           fragments: 0,
           takeaway:
             'Misra–Gries deterministically guarantees zero false negatives for f_x > N/k in O(k) space, underestimating counts by at most N/k.',
@@ -866,7 +866,7 @@ export const streamingSketchesAndLshTopic: Topic = {
           notes: (
             <>
               <p>
-                With Chapter 8 complete, you now control the probabilistic and streaming toolkit: Las Vegas vs. Monte
+                With Chapter 9 complete, you now control the probabilistic and streaming toolkit: Las Vegas vs. Monte
                 Carlo amplification, Quickselect and Karger Min-Cut, Algorithm R/L reservoir sampling, MinHash + LSH
                 sublinear search, and deterministic Misra–Gries vs. CMS/HLL sketches.
               </p>

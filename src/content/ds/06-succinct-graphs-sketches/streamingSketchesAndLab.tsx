@@ -113,7 +113,7 @@ export function QuantileComparisonSvg() {
 
 export const streamingSketchesAndLabTopic: Topic = {
   id: 'streaming-sketches-and-lab',
-  number: '6.2',
+  number: '10.2',
   title: 'Streaming Sketches, Tail Quantiles & Interactive Lab',
   summary:
     'Sublinear streaming summaries: Count-Min Sketch (ε, δ) frequency bounds, HyperLogLog++ harmonic mean and sparse bias correction, KLL vs. DDSketch tail quantiles, and the interactive Rank/Select + HLL++ POE lab.',
@@ -121,12 +121,12 @@ export const streamingSketchesAndLabTopic: Topic = {
   sections: [
     {
       id: 'frequency-and-cardinality-sketches',
-      number: '6.2.1',
+      number: '10.2.1',
       title: 'Frequency & Cardinality: Count-Min Sketch & HyperLogLog++',
       depth: 'internals',
       summary:
         'Derive the Count-Min Sketch (ε, δ) overestimate guarantee via Markov inequality, and engineer billion-key cardinality estimation in ~12 KiB using HyperLogLog++ harmonic mean, 64-bit hashes, and sparse encoding.',
-      prerequisites: ['Ch 2 (ds-02-hashing-filters): Universal hashing, Bloom filters', 'Section 6.1.1 (CLZ / bit operations)'],
+      prerequisites: ['Ch 4 (ds-02-hashing-filters): Universal hashing, Bloom filters', 'Section 10.1.1 (CLZ / bit operations)'],
       terms: [
         'Count-Min Sketch (CMS)',
         'Conservative Update',
@@ -343,7 +343,7 @@ export const streamingSketchesAndLabTopic: Topic = {
           id: 'check-cms-and-hll',
           title: 'Diagnostic Check: Count-Min Sketch & HyperLogLog++',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 10.2.1',
           fragments: 0,
           takeaway:
             'Count-Min Sketch guarantees non-negative overestimates bounded via Markov + min across rows, while HLL++ uses harmonic mean + sparse encoding to stay tiny and outlier-safe.',
@@ -389,12 +389,12 @@ export const streamingSketchesAndLabTopic: Topic = {
     },
     {
       id: 'tail-quantiles-and-lab',
-      number: '6.2.2',
+      number: '10.2.2',
       title: 'Streaming Tail Quantiles (KLL / DDSketch) & Interactive Lab',
       depth: 'sota',
       summary:
         'Contrast additive rank-error compaction (KLL) with relative value-error log buckets (DDSketch) for p99.9 observability tails, then test Rank/Select and HLL++ interactively in the Step-0 POE simulator.',
-      prerequisites: ['Section 6.1.1 (Jacobson Rank/Select)', 'Section 6.2.1 (Count-Min Sketch & HyperLogLog++)'],
+      prerequisites: ['Section 10.1.1 (Jacobson Rank/Select)', 'Section 10.2.1 (Count-Min Sketch & HyperLogLog++)'],
       terms: [
         'KLL Sketch (Karnin–Lang–Liberty)',
         'DDSketch (Relative Value Error)',
@@ -515,7 +515,7 @@ export const streamingSketchesAndLabTopic: Topic = {
           id: 'check-quantiles-synthesis',
           title: 'Diagnostic Check: Tail Quantile Sketches & Synthesis',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 10.2.2',
           fragments: 0,
           takeaway:
             'DDSketch log-exponential buckets merge trivially across pods while guaranteeing ±α relative value error even on heavy-tailed p99.9 latencies.',

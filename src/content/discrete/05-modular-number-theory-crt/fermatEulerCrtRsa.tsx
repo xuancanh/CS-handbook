@@ -320,6 +320,8 @@ export const fermatEulerCrtRsaTopic: Topic = {
         "Euler's Totient φ(n)",
         "Euler's Theorem",
         'Carmichael Number',
+        'Miller–Rabin Primality Test',
+        'Strong Pseudoprime',
       ],
       slides: [
         {
@@ -468,6 +470,80 @@ export const fermatEulerCrtRsaTopic: Topic = {
           terms: ["Euler's Theorem", 'Carmichael Number'],
         },
         {
+          id: 'miller-rabin-primality-testing',
+          title: 'Miller–Rabin Primality Testing: Non-Trivial Square Roots of 1',
+          subtitle: 'Defeating Carmichael composites via repeated-squaring witness chains and the 1/4 error bound',
+          tag: 'Mechanism · Section 5.2.1',
+          fragments: 1,
+          takeaway:
+            'Write n − 1 = 2^s d (d odd); any base a failing a^d ≡ 1 and a^(2^r d) ≡ −1 (mod n) for all 0 ≤ r < s is a composite witness—catching ≥ 3/4 of bases per round.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Derivation
+                title="Miller–Rabin Witness Test &amp; Non-Trivial √1 on Carmichael n = 561"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. Factor Powers of 2 Out of n − 1',
+                    tex: String.raw`n - 1 = 2^s d \quad (d \text{ odd}); \quad \text{e.g. } 560 = 2^4 \cdot 35 \implies s = 4,\; d = 35`,
+                    note: 'For base a ∈ {2, …, n − 2}, compute x = a^d mod n and square up to s − 1 times.',
+                  },
+                  {
+                    label: '2. Prime Invariant (Only ±1 Square to 1)',
+                    tex: String.raw`p \text{ odd prime} \land x^2 \equiv 1 \pmod{p} \implies p \mid (x - 1)(x + 1) \implies x \equiv \pm 1 \pmod{p}`,
+                    note: 'Therefore, if a^(n−1) ≡ 1 (mod p), the chain a^d, a^(2d), …, a^(2^(s−1)d) must start at 1 or hit −1 before 1.',
+                  },
+                  {
+                    label: '3. Catch Carmichael 561 = 3·11·17 with Base a = 2',
+                    tex: String.raw`2^{35} \equiv 263,\; 2^{70} \equiv 166,\; 2^{140} \equiv 67,\; 2^{280} \equiv 1 \pmod{561}`,
+                    note: 'Fermat passes (2^560 ≡ 1), yet 67² ≡ 1 (mod 561) with 67 ≢ ±1! Moreover, gcd(67 − 1, 561) = 33 factors 561.',
+                  },
+                  {
+                    label: '4. Rabin’s Unconditional ≤ 1/4 Error Bound',
+                    tex: String.raw`\Pr_{a \leftarrow \{1,\dots,n-1\}}[\text{strong liar}] \le \frac{1}{4} \implies \Pr[\text{false prime after } k \text{ rounds}] \le 4^{-k}`,
+                    note: 'For every odd composite n > 9, at least 3/4 of bases are Miller–Rabin witnesses; k = 64 rounds bounds error by 2^(−128).',
+                  },
+                ]}
+              />
+              <Fragment index={1}>
+                <Callout kind="production" title="Production Primality Screening: OpenSSL &amp; Deterministic 64-Bit Bases">
+                  During Rivest–Shamir–Adleman (RSA) key generation, OpenSSL (<code>BN_is_prime_ex</code>) first filters
+                  candidates by trial division against small primes, then runs Miller–Rabin rounds (64 random bases for
+                  2048-bit primes). For 64-bit integers (<MathFormula tex="n &lt; 2^{64}" />), testing just the 7
+                  deterministic bases{' '}
+                  <code>&#123;2, 325, 9375, 28178, 450775, 9780504, 1795265022&#125;</code> has zero false positives!
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Unlike Fermat’s test, <strong>there are no Carmichael equivalents for Miller–Rabin</strong>: every odd
+                composite <MathFormula tex="n &gt; 9" /> has at most <MathFormula tex="\varphi(n)/4" /> strong liars
+                (Rabin 1980). Gary Miller (1976) first proved a deterministic polynomial-time bound conditional on the
+                Generalized Riemann Hypothesis (GRH), and Michael Rabin (1980) turned it into the unconditional
+                randomized test used across modern cryptography.
+              </p>
+            </>
+          ),
+          terms: ['Miller–Rabin Primality Test', 'Strong Pseudoprime'],
+          references: [
+            {
+              label: 'Riemann’s Hypothesis and Tests for Primality',
+              authors: 'Miller, G. L.',
+              venue: 'Journal of Computer and System Sciences, 13(3), pp. 300–317',
+              year: 1976,
+            },
+            {
+              label: 'Probabilistic Algorithm for Testing Primality',
+              authors: 'Rabin, M. O.',
+              venue: 'Journal of Number Theory, 12(1), pp. 128–138',
+              year: 1980,
+            },
+          ],
+        },
+        {
           id: 'check-flt-euler-totient',
           title: "Diagnostic Check: Euler's Totient & Exponent Reduction",
           subtitle: 'Predict → Observe → Explain',
@@ -492,8 +568,8 @@ export const fermatEulerCrtRsaTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: 'φ(100) = 40, and since 2025 ≡ 25 (mod 40), 7^2025 ≡ 7^25 ≡ 7 (mod 100) [actually 7⁴ = 2401 ≡ 1 ⇒ 7²⁵ = (7⁴)⁶·7 ≡ 7]',
-                  detail: 'φ(4)·φ(25) = 2·20 = 40; even better, ord₁₀₀(7) = 4 because 7⁴ = 2401 ≡ 1 (mod 100)!',
+                  label: 'φ(100) = 40, and 7^2025 ≡ 7^(2025 mod 40) = 7^25 ≡ 7 (mod 100)',
+                  detail: 'φ(4)·φ(25) = 2·20 = 40; even better, 7⁴ = 2401 ≡ 1 (mod 100) gives 7²⁵ = (7⁴)⁶·7 ≡ 7!',
                 },
                 {
                   id: 'd',
@@ -715,12 +791,12 @@ export const fermatEulerCrtRsaTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'System A has unique solution x ≡ 7 (mod lcm(6, 10) = 30) since 2 | (7 − 1); System B has ZERO solutions since 2 ∤ (4 − 1)',
-                  detail: 'Check parity mod gcd(6, 10) = 2: System A forces odd in both, System B forces odd mod 6 and even mod 10.',
+                  label: 'System A has unique x ≡ 7 (mod 30); System B has ZERO solutions (2 ∤ 3)',
+                  detail: 'Check parity mod gcd(6, 10) = 2: 2 | (7 − 1) lifts modulo lcm(6, 10) = 30, whereas System B forces odd mod 6 and even mod 10.',
                 },
                 {
                   id: 'c',
-                  label: 'System A has unique solution x ≡ 7 (mod 60); System B has unique solution x ≡ 24 (mod 60)',
+                  label: 'System A gives x ≡ 7 (mod 60); System B gives x ≡ 24 (mod 60)',
                   detail: 'Both lift modulo 6 × 10 = 60.',
                 },
                 {
@@ -910,23 +986,23 @@ export const fermatEulerCrtRsaTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The attacker runs Euler’s Theorem on ŝ to recover φ(N) directly; prevented by choosing e = 3',
+                  label: 'Attacker runs Euler’s Theorem on ŝ to recover φ(N) directly; blocked by choosing e = 3',
                   detail: 'Smaller public exponents prevent fault leakage.',
                 },
                 {
                   id: 'b',
-                  label: 'The attacker computes ŝ mod p directly from ŝ; prevented by doubling N from 2048 to 4096 bits',
+                  label: 'Attacker extracts ŝ mod p directly from ŝ; blocked by doubling N from 2048 to 4096 bits',
                   detail: 'Larger moduli stop transient faults from affecting s_p.',
                 },
                 {
                   id: 'c',
-                  label: 'CRT recombination always returns 0 when s_p is corrupted; prevented by returning s_q alone',
+                  label: 'CRT recombination returns 0 whenever s_p is faulty; blocked by returning s_q alone',
                   detail: 'Garner’s formula detects corrupted inputs automatically.',
                 },
                 {
                   id: 'd',
-                  label: 'Since q | (ŝ^e − m) while p ∤ (ŝ^e − m), computing gcd(ŝ^e − m, N) outputs the secret prime q; prevented by verifying ŝ^e ≡ m (mod N) before output',
-                  detail: 'One fast public-exponent check (e = 65537 takes ~17 squarings) catches any fault before leaking ŝ.',
+                  label: 'gcd(ŝ^e − m, N) outputs secret factor q immediately; blocked by verifying ŝ^e ≡ m (mod N)',
+                  detail: 'Since q | (ŝ^e − m) while p ∤ (ŝ^e − m), GCD factors N; one fast e = 65537 check (~17 squarings) catches any fault.',
                 },
               ]}
               correctId="d"

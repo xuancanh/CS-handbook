@@ -217,6 +217,11 @@ export const realtimeChatAndGeoRideTopic: Topic = {
       number: '8.1.1',
       title: 'Case Study 1: Real-Time Chat & Presence — Transport & Capacity',
       depth: 'concept',
+      prerequisites: [
+        'Chapter 1 (Infrastructure Building Blocks)',
+        'Chapter 2 (Little’s Law Concurrency & Memory Sizing)',
+        'Section 3.1.1 (API Protocols)',
+      ],
       summary:
         'Requirements, HTTP polling vs. Server-Sent Events vs. RFC 6455 WebSockets, kernel memory sizing for 5M concurrent sockets, and debunking the 65,535 inbound port myth.',
       terms: ['WebSocket (RFC 6455)', 'Server-Sent Events (SSE)', '4-Tuple Socket', 'Back-of-the-Envelope'],
@@ -341,6 +346,12 @@ export const realtimeChatAndGeoRideTopic: Topic = {
       number: '8.1.2',
       title: 'Sticky WebSocket Routing, Sequencing & Presence Storm Suppression',
       depth: 'mechanism',
+      prerequisites: [
+        'Section 8.1.1 (WebSocket Capacity & 4-Tuple Sockets)',
+        'Section 1.2.2 (Wide-Column Cassandra/ScyllaDB)',
+        'Section 5.1.2 (Partitioned Event Logs)',
+        'Section 7.1.2 (Time-Ordered IDs)',
+      ],
       summary:
         'Cross-gateway message delivery via Redis Pub/Sub vs. Apache Kafka, Cassandra/ScyllaDB per-channel monotonic sequence IDs, heartbeat presence storm suppression, and End-to-End Encryption (E2EE) Messaging Layer Security (MLS).',
       terms: ['Monotonic Sequence ID', 'Redis Pub/Sub', 'Presence Storm', 'Messaging Layer Security (MLS)'],
@@ -667,6 +678,11 @@ ORDER BY seq_id ASC LIMIT 100;`}
       number: '8.1.3',
       title: 'Case Study 2: Geospatial Ride-Hailing — Spatial Indexing & Storage Split',
       depth: 'internals',
+      prerequisites: [
+        'Section 1.2.1 (PostgreSQL OLTP vs. In-Memory KV)',
+        'Section 2.1.2 (Write QPS & Storage Sizing)',
+        'Section 4.1.1 (In-Memory Ephemeral Caching with TTL)',
+      ],
       summary:
         '400k/s Global Positioning System (GPS) write sizing, separating the ephemeral in-RAM driver location index from the persistent Online Transaction Processing (OLTP) trip database, and comparing Geohash, Quadtree, and Uber H3 hexagons.',
       terms: ['Geohash', 'Quadtree', 'Uber H3', 'Ephemeral Spatial Index'],
@@ -782,6 +798,11 @@ ORDER BY seq_id ASC LIMIT 100;`}
       number: '8.1.4',
       title: 'Atomic Dispatch Locking, Surge Windows & Edge-Case Failures',
       depth: 'sota',
+      prerequisites: [
+        'Section 8.1.3 (Spatial Indexing & Ephemeral vs. Trip Storage)',
+        'Section 3.2.1 (Distributed Leases & Optimistic Concurrency)',
+        'Section 6.2.1 (Cell-Based Blast-Radius Isolation)',
+      ],
       summary:
         'Preventing double-booking races with atomic Redis SET NX PX leases + optimistic SQL version fences, OSRM/Valhalla road-network ETA filtering, smoothed H3 surge pricing, and Kalman GPS tunnel filtering.',
       terms: ['Dispatch Lease (SETNX)', 'Contraction Hierarchies', 'Surge Smoothing', 'Map Matching'],

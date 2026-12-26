@@ -338,7 +338,7 @@ function ExpandContractDdlSvg() {
 
 export const boundariesContractsAndSchemasTopic: Topic = {
   id: 'boundaries-contracts-schemas',
-  number: '2.1',
+  number: '3.1',
   title: 'Service Boundaries, API Contracts & Schema Evolution',
   summary:
     'Decompose domains without building a distributed monolith, choose between gRPC/Protobuf, REST, GraphQL, and event backbones, fix deep-pagination cliffs, and evolve wire schemas and database DDL with zero downtime.',
@@ -346,12 +346,12 @@ export const boundariesContractsAndSchemasTopic: Topic = {
   sections: [
     {
       id: 'domain-boundaries-api-styles',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Domain Boundaries, RPC Styles & Pagination Cliffs',
       depth: 'concept',
       summary:
         'Prevent distributed monoliths with Bounded Contexts, compare synchronous RPC (gRPC + Protobuf) vs. REST/GraphQL vs. async event backbones, and replace O(N) OFFSET pagination with O(log N) keyset cursors.',
-      prerequisites: ['Chapter 1 (Capacity Planning, QPS/RPS & Tail-Latency Amplification)'],
+      prerequisites: ['Chapter 2 (Capacity Planning, QPS/RPS & Tail-Latency Amplification)'],
       terms: [
         'Bounded Context',
         'Distributed Monolith',
@@ -409,7 +409,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
                 schema locks.
               </p>
               <p>
-                Recall Ch 1’s Fan-Out Tail Amplification (<MathFormula tex="1 - (1-p)^k" />): turning an in-process
+                Recall Ch 2’s Fan-Out Tail Amplification (<MathFormula tex="1 - (1-p)^k" />): turning an in-process
                 function call (tens of nanoseconds) into a synchronous network RPC (milliseconds + serialization + tail
                 retries) multiplies both latency and outage blast radius unless the boundary isolates failure domains
                 and independent release cadences.
@@ -606,12 +606,12 @@ export const boundariesContractsAndSchemasTopic: Topic = {
     },
     {
       id: 'wire-serialization-compatibility',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Wire Formats, Field Tags & Compatibility Modes',
       depth: 'mechanism',
       summary:
         'Understand how Protocol Buffers (Protobuf) encode field numbers instead of names, derive Backward, Forward, and Full compatibility rules, and verify safe schema rollout orders.',
-      prerequisites: ['Section 2.1.1 (API Protocols)'],
+      prerequisites: ['Section 3.1.1 (API Protocols)'],
       terms: [
         'Protocol Buffers (Protobuf)',
         'Backward Compatibility',
@@ -786,7 +786,7 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           id: 'check-api-pagination-compat',
           title: 'Diagnostic Check: Keyset Pagination & Protobuf Wire Compatibility',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           takeaway:
             'Full-compatible Protobuf evolution requires fresh reserved-safe tag numbers with optional fields, while deep chronological feeds require (timestamp, unique_id) keyset cursors.',
           visual: (
@@ -832,12 +832,12 @@ export const boundariesContractsAndSchemasTopic: Topic = {
     },
     {
       id: 'expand-contract-ddl-internals',
-      number: '2.1.3',
+      number: '3.1.3',
       title: 'Zero-Downtime Database Migrations: Expand–Contract DDL',
       depth: 'internals',
       summary:
         'Eliminate rolling-deploy schema skew and PostgreSQL/MySQL table-lock outages using the 4-phase Expand–Contract Data Definition Language (DDL) pattern, batched backfills, and CONCURRENTLY / NOT VALID lock hygiene.',
-      prerequisites: ['Section 2.1.2 (Compatibility Modes)'],
+      prerequisites: ['Section 3.1.2 (Compatibility Modes)'],
       terms: ['Expand–Contract Migration', 'Data Definition Language (DDL)', 'ACCESS EXCLUSIVE Lock'],
       slides: [
         {

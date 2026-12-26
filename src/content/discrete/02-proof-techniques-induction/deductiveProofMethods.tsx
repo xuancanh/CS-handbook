@@ -908,23 +908,23 @@ paradox(source_of(paradox))  # Halts iff it does NOT halt -> CONTRADICTION!`}
               options={[
                 {
                   id: 'a',
-                  label: 'Yes—Euclid’s proof only works when p₁⋯pₖ + 1 is itself a prime number',
+                  label: 'Yes—Euclid’s proof requires p₁⋯pₖ + 1 itself to be prime',
                   detail: 'Composites like 30,031 require restarting the list without 13.',
                 },
                 {
                   id: 'b',
-                  label: 'Yes—because 59 divides N, 59 must also divide 2·3·5·7·11·13',
+                  label: 'Yes—since 59 divides N, 59 must also divide 2·3·5·7·11·13',
                   detail: 'Every divisor of N + 1 shares a factor with N.',
                 },
                 {
                   id: 'c',
-                  label: 'No—because 30,031 is odd, it forces √30031 to be irrational instead',
+                  label: 'No—because 30,031 is odd, √30031 must be irrational instead',
                   detail: 'Euclid’s proof relies on irrationality of square roots.',
                 },
                 {
                   id: 'd',
-                  label: 'No—every integer > 1 has at least one prime divisor q (here 59), and q cannot be in {2..13} because N mod pᵢ = 1',
-                  detail: '59 and 509 are both missing from {2, 3, 5, 7, 11, 13}, contradicting completeness of that list.',
+                  label: 'No—N has prime factor q = 59 ∉ {2..13} since N mod pᵢ = 1',
+                  detail: 'Every integer > 1 has a prime divisor; 59 and 509 are missing from {2..13}, contradicting completeness of that list.',
                 },
               ]}
               correctId="d"

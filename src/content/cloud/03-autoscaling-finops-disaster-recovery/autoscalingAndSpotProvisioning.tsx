@@ -208,7 +208,7 @@ function CaVsKarpenterSvg() {
 
 export const autoscalingAndNodeProvisioningTopic: Topic = {
   id: 'autoscaling-and-node-provisioning',
-  number: '3.1',
+  number: '8.1',
   title: 'Workload Autoscaling, Karpenter JIT & Spot Fleet Drains',
   summary:
     'Analyze feedback control lag in Horizontal Pod Autoscalers (HPA), in-place Vertical Pod Autoscaler (VPA) resizing, event-driven KEDA queue scaling, Karpenter bin-packing, and 2-minute Spot drains.',
@@ -216,12 +216,16 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
   sections: [
     {
       id: 'workload-autoscaling-hpa-vpa-keda',
-      number: '3.1.1',
+      number: '8.1.1',
       title: 'HPA Feedback Loops, Cold-Start Hysteresis, VPA & KEDA',
       depth: 'concept',
       summary:
         'Understand why CPU-based feedback loops oscillate under cold-start latency, how stabilization windows damp thrashing, and when VPA in-place resize or KEDA queue triggers beat reactive scaling.',
-      prerequisites: ['cloud-02-k8s-control-plane (kube-apiserver, kubelet, cgroups & kube-scheduler)'],
+      prerequisites: [
+        'cloud-02-k8s-control-plane (Ch 6: kube-apiserver, kubelet, cgroups & kube-scheduler)',
+        'cloud-07-serverless-gpu (Ch 5: Cold-Start Hysteresis & Little’s Law)',
+        'cloud-08-iac-obs (Ch 7: Telemetry & SLOs)',
+      ],
       terms: [
         'Horizontal Pod Autoscaler (HPA)',
         'stabilizationWindowSeconds',
@@ -477,7 +481,7 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           id: 'check-hpa-vpa-keda',
           title: 'Diagnostic Check: HPA vs. VPA Oscillation Hazard',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'Never point HPA and VPA Auto mode at the same CPU resource metric; separate concerns (e.g., KEDA/RPS HPA + VPA memory-only or Off/Recommender mode).',
@@ -525,12 +529,12 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
     },
     {
       id: 'node-provisioning-karpenter-spot-pdb',
-      number: '3.1.2',
+      number: '8.1.2',
       title: 'Karpenter JIT Bin-Packing, Spot 2-Minute Drains & PDBs',
       depth: 'mechanism',
       summary:
         'Compare Cluster Autoscaler Node Groups against Karpenter Just-In-Time (JIT) provisioning, trace the 120-second Spot reclaim race with EndpointSlice and ELB draining, and prevent PDB deadlocks.',
-      prerequisites: ['Section 3.1.1 (HPA, VPA & KEDA)'],
+      prerequisites: ['Section 8.1.1 (HPA, VPA & KEDA)'],
       terms: [
         'Cluster Autoscaler (CA)',
         'Karpenter Just-In-Time (JIT)',
@@ -782,7 +786,7 @@ export const autoscalingAndNodeProvisioningTopic: Topic = {
           id: 'check-karpenter-spot-pdb',
           title: 'Diagnostic Check: Spot 2-Minute Drain & EndpointSlice Race',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Pod graceful shutdown runs concurrently with EndpointSlice and load balancer target deregistration; preStop sleep prevents premature socket closure.',

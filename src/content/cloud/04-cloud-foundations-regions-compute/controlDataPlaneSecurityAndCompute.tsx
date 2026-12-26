@@ -29,11 +29,11 @@ function ControlVsDataPlaneSvg() {
 
       {/* Top: Control Plane */}
       <rect x="14" y="10" width="812" height="84" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="30" y="31" fontSize="11.5" fontWeight="700" fill="var(--warn)">
-        Control Plane (CP) — Mutable Configuration, Orchestration &amp; Fleet Placement
+      <text x="30" y="31" fontSize="11.2" fontWeight="700" fill="var(--warn)">
+        Control Plane (CP) — Mutable Config, Orchestration &amp; Placement
       </text>
-      <text x="810" y="31" textAnchor="end" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Low Queries/s · Complex Workflows · Higher Fault Rate
+      <text x="810" y="31" textAnchor="end" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Low QPS · Complex Workflows · Higher Fault Rate
       </text>
 
       {[

@@ -202,7 +202,7 @@ const PRESETS: Record<PresetId, SatPreset> = {
         clauseStates: { C1: 'sat', C2: 'sat' },
         derivationNodes: [
           { title: 'SAT After 1 Decision', detail: 'Witness: {x1=T, x2=F} (symmetrically {x1=F, x2=T}).', tone: 'ok' },
-          { title: 'Key Distinction', detail: 'Two valid models exist; unit propagation alone could not pick one.', tone: 'ok' },
+          { title: 'Key Distinction', detail: 'Two models exist; unit propagation cannot pick one.', tone: 'ok' },
         ],
         summary:
           'SAT (Requires Branching)! Multiple satisfying assignments exist, so the solver had to guess x1 before unit propagation could finish x2.',
@@ -278,7 +278,7 @@ const PRESETS: Record<PresetId, SatPreset> = {
         clauseStates: { C1: 'sat', C2: 'sat', C3: 'sat', C4: 'sat', C5: 'sat' },
         derivationNodes: [
           { title: 'Unique Witness Found', detail: 'Model: {x1=T, x2=F, g=F}.', tone: 'ok' },
-          { title: 'Tseitin Payoff', detail: 'Auxiliary gate var g keeps encoding O(|φ|) and propagation local.', tone: 'ok' },
+          { title: 'Tseitin Payoff', detail: 'Gate var g keeps CNF O(|φ|) and propagation local.', tone: 'ok' },
         ],
         summary:
           'SAT via Unit Propagation! Tseitin gate variables allow SAT solvers to propagate circuit constraints both forward and backward.',

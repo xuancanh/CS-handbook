@@ -140,7 +140,7 @@ static inline Node* find_child_art(Node *n, uint8_t byte) {
 
 export const adaptiveRadixTreeAndLabTopic: Topic = {
   id: 'adaptive-radix-tree-and-lab',
-  number: '3.2',
+  number: '6.2',
   title: 'Adaptive Radix Tree (ART), Internals & Interactive Lab',
   status: 'ready',
   summary:
@@ -148,12 +148,12 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
   sections: [
     {
       id: 'art-node-types-compression-simd',
-      number: '3.2.1',
+      number: '6.2.1',
       title: 'ART Node Types (Node4–Node256), Path Compression & Lazy Expansion',
       depth: 'internals',
       summary:
         'Byte-level radix indexing with dynamic node sizing, Streaming SIMD Extensions 2 (SSE2) Node16 parallel matching, path compression, and tagged-pointer lazy expansion.',
-      prerequisites: ['Section 3.1.2 (Cache-line node sizing & branchless SIMD)'],
+      prerequisites: ['Section 6.1.2 (Cache-line node sizing & branchless SIMD)'],
       terms: [
         'Adaptive Radix Tree (ART)',
         'Node4 / Node16 / Node48 / Node256',
@@ -222,7 +222,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
                       Ordered Prefix &amp; Range Scans (Unlike Hash Tables)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Ch 2&apos;s SwissTable handles point lookups in O(1) via Single Instruction,
+                      Ch 4&apos;s SwissTable handles point lookups in O(1) via Single Instruction,
                       Multiple Data (SIMD) hashing, but destroys lexicographic order. ART keys are
                       partitioned byte-by-byte in big-endian order—enabling fast{' '}
                       <code>WHERE key LIKE &apos;us-east%&apos;</code> and <code>[lo, hi]</code>{' '}
@@ -286,7 +286,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           tag: 'Internals · Node Layouts',
           fragments: 2,
           takeaway:
-            'Node16 reuses Ch 2’s 16-byte SSE2 _mm_cmpeq_epi8 match idiom, while Node48 inserts a 256-byte childIndex indirection table to avoid 2 KiB pointer arrays until 49 children.',
+            'Node16 reuses Ch 4’s 16-byte SSE2 _mm_cmpeq_epi8 match idiom, while Node48 inserts a 256-byte childIndex indirection table to avoid 2 KiB pointer arrays until 49 children.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <ArtNodeSizesSvg />
@@ -297,7 +297,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
                       Node16 Reuses SwissTable&apos;s 16-Byte SSE2 Trick
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Just like SwissTable scans 16 <code>H2</code> tags in Ch 2,{' '}
+                      Just like SwissTable scans 16 <code>H2</code> tags in Ch 4,{' '}
                       <code>Node16</code> loads all 16 sorted byte keys into an XMM register,
                       broadcasts the target byte with <code>_mm_set1_epi8</code>, runs{' '}
                       <code>_mm_cmpeq_epi8</code> + <code>_mm_movemask_epi8</code>, and extracts the
@@ -324,7 +324,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the hardware symmetry between Ch 2 and Ch 3: SSE2 <code>_mm_cmpeq_epi8</code>{' '}
+                Notice the hardware symmetry between Ch 4 and Ch 6: SSE2 <code>_mm_cmpeq_epi8</code>{' '}
                 (16 parallel 8-bit comparisons in one 128-bit register) +{' '}
                 <code>_mm_movemask_epi8</code> + <code>ctz</code> is the universal primitive for
                 16-way in-RAM byte search (and maps cleanly to ARM NEON via <code>vceqq_u8</code> +
@@ -438,7 +438,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           id: 'check-art-nodes-simd',
           title: 'Diagnostic Check: ART Node48, Node16 SIMD & Path Compression',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'Node48 uses a 256-byte childIndex array plus 48 pointers to save 1,408 B over Node256, while optimistic path compression skips long shared prefixes and verifies at the leaf.',
@@ -484,12 +484,12 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
     },
     {
       id: 'sota-art-olc-maple-and-lab',
-      number: '3.2.2',
+      number: '6.2.2',
       title: 'SOTA Concurrent ART (OLC), HOT, Linux Maple Tree & Interactive Lab',
       depth: 'sota',
       summary:
         'Production synchronization via Optimistic Lock Coupling (OLC), Height Optimized Tries (HOT), Linux 6.1’s cache-conscious Maple Tree, and the Step-0 POE interactive ART & In-RAM B-Tree simulator.',
-      prerequisites: ['Section 3.2.1 (ART Node4..256 & path compression)'],
+      prerequisites: ['Section 6.2.1 (ART Node4..256 & path compression)'],
       terms: [
         'Optimistic Lock Coupling (OLC)',
         'Height Optimized Trie (HOT)',
@@ -679,7 +679,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           id: 'check-sota-art-olc-synthesis',
           title: 'Diagnostic Check: ART-OLC, Maple Tree & Cache-Conscious Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'Optimistic Lock Coupling (OLC) avoids reader cache-line invalidations via atomic version validation, while cache-conscious B-trees (like Linux Maple Tree) enable RCU lockless range reads.',

@@ -254,7 +254,7 @@ int dfs_push(int u, int t, int pushed) {
 
 export const maxFlowMinCutAndDinicTopic: Topic = {
   id: 'max-flow-min-cut-and-dinic',
-  number: '6.1',
+  number: '7.1',
   title: 'Flow Conservation, Max-Flow Min-Cut & Dinic’s Algorithm',
   summary:
     'Formalize s–t flow networks and residual back-edges, prove Ford–Fulkerson Max-Flow Min-Cut duality, eliminate capacity-dependent loops with Edmonds–Karp O(V E^2), and accelerate to Dinic blocking flows in O(V^2 E) and O(E sqrt(V)) on unit networks.',
@@ -262,12 +262,12 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
   sections: [
     {
       id: 'flow-conservation-and-duality',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Flow Networks, Residual Graphs & Max-Flow Min-Cut Duality',
       depth: 'concept',
       summary:
         'Model capacity-constrained routing via Kirchhoff conservation, construct residual networks G_f with backward undo edges, and prove strong duality between maximum s–t flow and minimum s–t cut.',
-      prerequisites: ['Chapter 5 (algo-05-shortest-paths): Directed graphs and Breadth-First Search (BFS)'],
+      prerequisites: ['Chapter 6 (algo-05-shortest-paths): Directed graphs and Breadth-First Search (BFS)'],
       terms: ['Residual Graph', 'Augmenting Path', 'Max-Flow Min-Cut Theorem'],
       slides: [
         {
@@ -315,7 +315,7 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly network flow generalizes shortest paths from Chapter 5: instead of routing a single
+                Notice how cleanly network flow generalizes shortest paths from Chapter 6: instead of routing a single
                 unit packet along one path, we route maximum aggregate throughput across parallel, capacity-bounded
                 links simultaneously.
               </p>
@@ -450,7 +450,7 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           id: 'check-residual-min-cut',
           title: 'Diagnostic Check: Residual Back-Edges & Min-Cut Extraction',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           takeaway:
             'After max-flow terminates, vertices reachable from s in G_f form S; edges from S to T are saturated, while T to S edges carry zero flow.',
           visual: (
@@ -497,12 +497,12 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
     },
     {
       id: 'augmenting-paths-and-dinic',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Ford–Fulkerson vs. Edmonds–Karp & Dinic’s Blocking Flows',
       depth: 'mechanism',
       summary:
         'Contrast pseudo-polynomial Ford–Fulkerson with shortest-augmenting-path Edmonds–Karp O(V E^2), then build Dinic’s level graphs, current-arc pointers, and O(E sqrt(V)) unit-capacity bounds.',
-      prerequisites: ['Section 6.1.1 (Residual Graphs & Max-Flow Min-Cut)'],
+      prerequisites: ['Section 7.1.1 (Residual Graphs & Max-Flow Min-Cut)'],
       terms: ['Edmonds–Karp Algorithm', 'Level Graph', 'Blocking Flow', 'Current-Arc Optimization'],
       slides: [
         {
@@ -741,7 +741,7 @@ export const maxFlowMinCutAndDinicTopic: Topic = {
           id: 'check-dinic-level-current-arc',
           title: 'Diagnostic Check: Dinic Level Graph & Current-Arc Pointer',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           takeaway:
             'Without ptr[u], a diamond chain of dead-end paths lets DFS revisit failed edges exponentially or quadratically; ptr[u] locks dead edges out for the whole phase.',
           visual: (

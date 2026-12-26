@@ -255,7 +255,7 @@ function TailLatencyVsDeamortizedSvg() {
 
 export const amortizedPotentialAndDsuTopic: Topic = {
   id: 'amortized-potential-and-dsu',
-  number: '1.2',
+  number: '2.2',
   title: 'Amortized Analysis, Potential Functions & Disjoint-Set Union',
   summary:
     'Master Aggregate, Accounting, and Potential (Phi) proofs for dynamic array resizing and Disjoint-Set Union, then bridge amortized theory to production tail-latency engineering.',
@@ -263,12 +263,12 @@ export const amortizedPotentialAndDsuTopic: Topic = {
   sections: [
     {
       id: 'amortized-methods-and-resizing',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'The Three Amortized Methods & Dynamic Array Resizing',
       depth: 'mechanism',
       summary:
         'Prove O(1) amortized bounds with Aggregate, Accounting, and Potential (Phi) functions, trace dynamic array resizing and shrink thrashing, and derive the golden-ratio reuse bound.',
-      prerequisites: ['Section 1.1.1 (Amortized Cost Models)'],
+      prerequisites: ['Section 2.1.1 (Amortized Cost Models)'],
       terms: [
         'Aggregate Method',
         'Accounting Method',
@@ -514,7 +514,7 @@ export const amortizedPotentialAndDsuTopic: Topic = {
           id: 'check-potential-and-shrinking',
           title: 'Diagnostic Check: Potential Functions & Shrink Thresholds',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'A potential function must cover expensive rebuild costs via negative Delta Phi, which fails if shrink triggers at s = c/2 with zero buffered credits.',
           visual: (
@@ -561,12 +561,12 @@ export const amortizedPotentialAndDsuTopic: Topic = {
     },
     {
       id: 'disjoint-set-union-and-inverse-ackermann',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Disjoint-Set Union (Union–Find): Rank, Path Compression & alpha(n)',
       depth: 'internals',
       summary:
         'Bound forest height with Union-by-Rank, flatten lookup paths with iterative Path Compression, inspect cache-compact C internals, and grasp the inverse Ackermann alpha(n) bound.',
-      prerequisites: ['Section 1.2.1 (Potential Method)'],
+      prerequisites: ['Section 2.2.1 (Potential Method)'],
       terms: [
         'Disjoint-Set Union (DSU)',
         'Union-by-Rank',
@@ -786,7 +786,7 @@ bool dsu_union(Dsu *d, int a, int b) {
           id: 'check-dsu-rank-compression',
           title: 'Diagnostic Check: DSU Rank Invariant & Path Compression',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           takeaway:
             'Path compression flattens child pointers without decrementing root rank, keeping rank[r] a valid upper bound and delivering O(alpha(n)) amortized cost.',
           visual: (
@@ -832,14 +832,14 @@ bool dsu_union(Dsu *d, int a, int b) {
     },
     {
       id: 'production-amortized-and-lab',
-      number: '1.2.3',
+      number: '2.2.3',
       title: 'Production Tail Latency, Interactive Potential Lab & SOTA Frontier',
       depth: 'sota',
       summary:
         'Connect amortized bounds to 99th-percentile (p99) tail-latency spikes and incremental de-amortization, explore the Step-0 POE Potential & DSU Lab, and synthesize the chapter.',
       prerequisites: [
-        'Section 1.2.1 (Potential Method & Dynamic Arrays)',
-        'Section 1.2.2 (Disjoint-Set Union)',
+        'Section 2.2.1 (Potential Method & Dynamic Arrays)',
+        'Section 2.2.2 (Disjoint-Set Union)',
       ],
       terms: ['De-Amortization', 'Incremental Rehashing'],
       slides: [
@@ -943,7 +943,7 @@ bool dsu_union(Dsu *d, int a, int b) {
           id: 'check-sota-amortized-deamortization',
           title: 'Diagnostic Check: Amortized Bounds vs. Real-Time Tail Latency',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.2.3',
+          tag: 'Retrieval Check · Section 2.2.3',
           takeaway:
             'Amortized O(1) bounds aggregate work over m operations but permits O(n) pauses; incremental migration bounds every individual request to worst-case O(1).',
           visual: (
@@ -979,7 +979,7 @@ bool dsu_union(Dsu *d, int a, int b) {
           notes: (
             <>
               <p>
-                With Chapter 1 complete, you now have the full proof toolkit used throughout Chapters 2–10: loop
+                With Chapter 2 complete, you now have the full proof toolkit used throughout Chapters 3–12: loop
                 invariants for correctness, Master Theorem and Akra–Bazzi for divide-and-conquer recurrences, and
                 Potential functions (<MathFormula tex="\Phi_i" />) + de-amortization for stateful algorithms.
               </p>

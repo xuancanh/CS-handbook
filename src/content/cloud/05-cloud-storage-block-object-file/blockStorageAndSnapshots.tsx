@@ -250,10 +250,10 @@ function EbsNitroReplicationSvg() {
         Write ACK only after BOTH rack-isolated AZ-a replicas persist the 4 KiB block
       </text>
       <text x="583" y="195" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Standard EBS (gp3/io2): 1-AZ pinned (~0.25-0.6 ms) · Regional PD / Multi-AZ: 2-AZ sync (~1-2 ms)
+        EBS (gp3/io2): 1-AZ (~0.25-0.6 ms) · Regional PD: 2-AZ sync (~1-2 ms)
       </text>
       <text x="583" y="210" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        Compute VM can die &amp; reattach volume in seconds; cross-AZ attach requires Snapshot/Copy or Regional PD
+        VM crash reattaches in seconds; cross-AZ failover needs Snapshot or Regional PD
       </text>
     </svg>
   );
@@ -541,7 +541,7 @@ export const blockStorageAndSnapshotsTopic: Topic = {
           references: [
             {
               label: 'A Cloud-Optimized Transport Protocol for Elastic and Scalable HPC (SRD)',
-              authors: 'Shalev, L., Ayoub, H., Boryshpolets, N., & Mor, R.',
+              authors: 'Shalev, L., Ayoub, H., Bshara, N., & Sabbag, E.',
               venue: 'IEEE Micro',
               year: 2020,
             },

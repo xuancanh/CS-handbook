@@ -250,7 +250,7 @@ bool spsc_push(struct spsc_ring *q, uint64_t val) {
 
 export const ringsIntrusiveAndBitmapsTopic: Topic = {
   id: 'rings-intrusive-and-bitmaps',
-  number: '1.2',
+  number: '2.2',
   title: 'Ring Buffers, Intrusive Layouts & Compressed Bitmaps',
   summary:
     'Power-of-two ring buffers with alignas(64) isolation against false sharing, Linux container_of intrusive lists vs. slab arenas, Roaring Bitmaps (Array/Bitmap/Run), POPCNT/TZCNT bit-parallelism, and perf stat L1D/LLC diagnostics.',
@@ -258,12 +258,12 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
   sections: [
     {
       id: 'ring-buffers-false-sharing-intrusive',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Power-of-Two Ring Buffers, False Sharing & Intrusive Chunking',
       depth: 'internals',
       summary:
         'Eliminate integer division and MESI coherence ping-pong in SPSC rings via bitmask wrapping and alignas(64) padding, and contrast intrusive container_of pointers against chunked arenas.',
-      prerequisites: ['Topic 1.1 (64-Byte Cache Lines, AoS/SoA, & Growth Amortization)'],
+      prerequisites: ['Topic 2.1 (64-Byte Cache Lines, AoS/SoA, & Growth Amortization)'],
       terms: [
         'Bitmask Wrapping',
         'False Sharing',
@@ -541,7 +541,7 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
           id: 'check-ring-false-sharing-intrusive',
           title: 'Diagnostic Check: SPSC False Sharing & Cache-Line Padding',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           fragments: 0,
           takeaway:
             'Consecutive head and tail fields share one 64-byte cache line, triggering MESI invalidation ping-pong; alignas(64) isolates producer and consumer lines cleanly.',
@@ -587,12 +587,12 @@ export const ringsIntrusiveAndBitmapsTopic: Topic = {
     },
     {
       id: 'roaring-bitmaps-and-perf-diagnostics',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Roaring Bitmaps, POPCNT / TZCNT & perf stat Diagnostics',
       depth: 'sota',
       summary:
         'Compress sparse, dense, and contiguous 32-bit integer sets with Roaring Bitmaps (Array / 65,536-bit Bitmap / Run RLE containers), execute branchless bit-parallel scans via POPCNT and TZCNT, and diagnose L1D/LLC misses with perf stat.',
-      prerequisites: ['Section 1.2.1 (Power-of-Two Rings, Cache-Line Alignment & Chunked Layouts)'],
+      prerequisites: ['Section 2.2.1 (Power-of-Two Rings, Cache-Line Alignment & Chunked Layouts)'],
       terms: [
         'Roaring Bitmap',
         'Array / Bitmap / Run Container',
@@ -846,7 +846,7 @@ perf c2c record -F 60000 --all-user ./bench && perf c2c report --stdio`}</code>
           id: 'check-roaring-popcnt-perf',
           title: 'Diagnostic Check: Roaring Containers & Hardware Bit-Parallelism',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           fragments: 0,
           takeaway:
             'Run containers encode contiguous spans in 2 + 4r bytes, while Bitmap containers leverage word-wide AND + POPCNT and branchless TZCNT + BLSR iteration inside L1D.',

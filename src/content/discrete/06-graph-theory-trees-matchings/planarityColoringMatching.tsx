@@ -201,9 +201,9 @@ function KempeChainSvg() {
     { id: 'v₄', angle: 126, color: 'C4 (Purple)', fill: 'var(--purple-soft)', stroke: 'var(--purple)', txt: 'var(--purple)' },
     { id: 'v₅', angle: 198, color: 'C5 (Red)', fill: 'var(--danger-soft)', stroke: 'var(--danger)', txt: 'var(--danger)' },
   ];
-  const cx = 200;
-  const cy = 122;
-  const rad = 74;
+  const cx = 152;
+  const cy = 128;
+  const rad = 64;
 
   return (
     <svg
@@ -225,7 +225,7 @@ function KempeChainSvg() {
         return (
           <g key={nb.id}>
             <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="var(--border-strong)" strokeWidth="2" />
-            <circle cx={nx} cy={ny} r="17" fill={nb.fill} stroke={nb.stroke} strokeWidth="2" />
+            <circle cx={nx} cy={ny} r="16" fill={nb.fill} stroke={nb.stroke} strokeWidth="2" />
             <text x={nx} y={ny + 4} textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill={nb.txt}>
               {nb.id}
             </text>
@@ -234,24 +234,24 @@ function KempeChainSvg() {
       })}
 
       {/* Center uncolored vertex v */}
-      <circle cx={cx} cy={cy} r="19" fill="var(--bg-subtle)" stroke="var(--text)" strokeWidth="2.2" strokeDasharray="4 2" />
-      <text x={cx} y={cy + 4} textAnchor="middle" fontSize="12" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
+      <circle cx={cx} cy={cy} r="18" fill="var(--bg-subtle)" stroke="var(--text)" strokeWidth="2.2" strokeDasharray="4 2" />
+      <text x={cx} y={cy + 4} textAnchor="middle" fontSize="11.5" fontWeight="800" fontFamily="var(--font-mono)" fill="var(--text)">
         v (?)
       </text>
 
       {/* Kempe chain indicator between v1 (C1) and v3 (C3) */}
       <path
-        d="M 220 50 Q 336 62 292 178"
+        d="M 168 60 Q 294 114 205 174"
         fill="none"
         stroke="var(--accent)"
         strokeWidth="2"
         strokeDasharray="5 3"
       />
-      <rect x="266" y="88" width="114" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="323" y="104" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="264" y="92" width="118" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="323" y="108" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         No C1–C3 path
       </text>
-      <text x="323" y="117" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="323" y="121" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
         (Jordan Curve!)
       </text>
 
@@ -262,27 +262,27 @@ function KempeChainSvg() {
       </text>
 
       <rect x="428" y="46" width="364" height="46" rx="7" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="442" y="65" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
-        6-Color Theorem (Easy): E ≤ 3V − 6 ⇒ ∃v with deg(v) ≤ 5
+      <text x="442" y="65" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        6-Color (Easy): E ≤ 3V − 6 ⇒ ∃v with deg(v) ≤ 5
       </text>
-      <text x="442" y="81" fontSize="9.8" fill="var(--text-secondary)">
+      <text x="442" y="81" fontSize="9.6" fill="var(--text-secondary)">
         Remove v, 6-color G − v by induction, pick 1 free color out of 6!
       </text>
 
       <rect x="428" y="102" width="364" height="46" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="442" y="121" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        5-Color Theorem (Heawood 1890): Kempe C1↔C3 Chain Swap
+      <text x="442" y="121" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        5-Color (Heawood 1890): Kempe C1↔C3 Chain Swap
       </text>
-      <text x="442" y="137" fontSize="9.8" fill="var(--text-secondary)">
-        If C1–C3 path connects v₁ to v₃, it traps v₂ inside; swap C2↔C4 on v₂!
+      <text x="442" y="137" fontSize="9.6" fill="var(--text-secondary)">
+        If C1–C3 path connects v₁ to v₃, it traps v₂; swap C2↔C4 on v₂!
       </text>
 
       <rect x="428" y="158" width="364" height="46" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="442" y="177" fontSize="10.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
-        4-Color Theorem (Appel–Haken 1976 / Coq 2008): χ(G) ≤ 4
+      <text x="442" y="177" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        4-Color (Appel–Haken 1976 / Coq 2008): χ(G) ≤ 4
       </text>
-      <text x="442" y="193" fontSize="9.8" fill="var(--text-secondary)">
-        Single Kempe swaps fail for 4 colors; 633 reducible configs close proof.
+      <text x="442" y="193" fontSize="9.6" fill="var(--text-secondary)">
+        Single Kempe swaps fail; RSST (1997) uses 633 reducible configs.
       </text>
     </svg>
   );
@@ -546,7 +546,7 @@ export const planarityColoringMatchingTopic: Topic = {
                 code={CHAITIN_CODE}
                 steps={[
                   {
-                    title: 'Simplify Degree &lt; k Nodes',
+                    title: 'Simplify Degree < k Nodes',
                     lines: [5, 6, 10, 11],
                     tag: 'Safe Peel',
                     explanation:
@@ -747,14 +747,14 @@ export const planarityColoringMatchingTopic: Topic = {
                     note: 'If |N(S)| < |S| for any subset S ⊆ L, |S| workers cannot injectively match into fewer than |S| tasks.',
                   },
                   {
-                    label: 'Sufficiency via Alternating Breadth-First Search (BFS) Tree from u₀ ∈ L',
-                    tex: String.raw`M \text{ maximum matching, } u_0 \notin V(M) \implies \text{alternating tree } T = (S \subseteq L,\; T_R = N(S) \subseteq R)`,
-                    note: 'Every vertex in T_R must be matched into S (otherwise u₀ → … → w ∈ T_R is a Berge augmenting path, contradicting maximality of M!).',
+                    label: 'Sufficiency via Alternating Breadth-First Search (BFS) Forest from All Unmatched U₀',
+                    tex: String.raw`M \text{ maximum matching, } U_0 = L \setminus V(M) \implies \text{alternating forest } F = (S \subseteq L,\; T_R = N(S) \subseteq R)`,
+                    note: 'Grow alternating BFS simultaneously from all unmatched vertices U₀ = L \\ V(M). Every vertex in T_R = N(S) must be matched into S (otherwise an alternating path from some u₀ ∈ U₀ to w ∈ T_R is a Berge augmenting path, contradicting maximality of M!).',
                   },
                   {
-                    label: 'Violation Witness or Perfect Saturation + König Duality',
-                    tex: String.raw`|S| = 1 + |T_R| > |N(S)| \text{ (Hall violated!)}; \quad \text{and } C = (L \setminus S) \cup T_R \text{ gives } \nu(G) = \tau(G)`,
-                    note: 'If M fails to saturate L, alternating BFS explicitly exhibits a Hall witness S with |N(S)| < |S|, AND a minimum vertex cover C of size |M|!',
+                    label: 'Hall Witness & König Min–Max Cover C = (L \\ S) ∪ T_R',
+                    tex: String.raw`|S| = |U_0| + |T_R| > |N(S)| \text{ when } U_0 \neq \emptyset; \quad C = (L \setminus S) \cup T_R \implies |C| = |L \setminus S| + |T_R| = |M|`,
+                    note: 'Since N(S) = T_R, C covers every edge! Because U₀ ⊆ S, every vertex in L \\ S is matched (outside T_R) and every vertex in T_R is matched into S \\ U₀—so |C| = |M| and ν(G) = τ(G)!',
                   },
                 ]}
               />

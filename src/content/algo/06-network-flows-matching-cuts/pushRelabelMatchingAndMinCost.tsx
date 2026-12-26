@@ -319,7 +319,7 @@ const MCMF_PYTHON_CODE = `def min_cost_max_flow(n, adj, s, t):
 
 export const pushRelabelMatchingAndMinCostTopic: Topic = {
   id: 'push-relabel-matching-and-min-cost',
-  number: '6.2',
+  number: '7.2',
   title: 'Push–Relabel, Bipartite Matching, Min-Cost Flow & SOTA Frontier',
   summary:
     'Replace global path searches with local Push–Relabel height labels, reduce maximum bipartite matching to Hopcroft–Karp O(E sqrt(V)) unit flows, solve Min-Cost Max-Flow via Johnson potentials, and evaluate Dinic interactively.',
@@ -327,12 +327,12 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
   sections: [
     {
       id: 'push-relabel-matching-and-mcmf',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Push–Relabel Preflows, Hopcroft–Karp Matching & Min-Cost Max-Flow',
       depth: 'mechanism',
       summary:
         'Operate locally on excess reservoirs using valid height labels, connect Hopcroft–Karp bipartite matching to unit-capacity blocking flows, and eliminate negative residual edges via Johnson potentials.',
-      prerequisites: ['Section 6.1.2 (Dinic’s Algorithm & Unit Bounds)', 'Chapter 5 (Johnson Reweighting Potentials)'],
+      prerequisites: ['Section 7.1.2 (Dinic’s Algorithm & Unit Bounds)', 'Chapter 6 (Johnson Reweighting Potentials)'],
       terms: ['Push–Relabel', 'Highest-Label Preflow-Push', 'Hopcroft–Karp', 'Min-Cost Max-Flow'],
       slides: [
         {
@@ -602,7 +602,7 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 5’s Johnson reweighting potentials reappear verbatim inside Min-Cost Max-Flow! Each
+                Notice how Chapter 6’s Johnson reweighting potentials reappear verbatim inside Min-Cost Max-Flow! Each
                 augmentation preserves the invariant that <MathFormula tex="G_f" /> contains no negative-cost cycles,
                 guaranteeing optimality of the current flow value at every intermediate step.
               </p>
@@ -627,7 +627,7 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           id: 'check-push-relabel-and-mcmf',
           title: 'Diagnostic Check: Push–Relabel Height Invariant & Johnson Potentials',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           takeaway:
             'Valid Push–Relabel heights satisfy h(u) <= h(v) + 1 on every residual edge, and Johnson potentials update via pi[v] += dist[v] so backward residual edges remain >= 0.',
           visual: (
@@ -673,12 +673,12 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
     },
     {
       id: 'sota-flows-and-dinic-lab',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'Production Flow Modeling, Interactive Dinic Lab & SOTA Frontier',
       depth: 'sota',
       summary:
         'Contrast combinatorial Dinic/HLPP solvers with the O(m^{1+o(1)}) Interior-Point Method breakthrough, model real-world cuts and circulations, and test your intuition in the Step-0 POE Dinic Lab.',
-      prerequisites: ['Section 6.1.2 (Dinic’s Blocking Flows)', 'Section 6.2.1 (Push–Relabel & Matching)'],
+      prerequisites: ['Section 7.1.2 (Dinic’s Blocking Flows)', 'Section 7.2.1 (Push–Relabel & Matching)'],
       terms: ['Almost-Linear Max-Flow', 'Interior-Point Method', 'Project Selection Closure'],
       slides: [
         {
@@ -792,7 +792,7 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
           id: 'check-sota-flow-selection',
           title: 'Diagnostic Check: Algorithm Selection, Unit Bounds & Min-Cut Duals',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           takeaway:
             'Simple unit-capacity bipartite matching hits O(E sqrt(V)) under Dinic/Hopcroft–Karp, whereas dense general graphs favor HLPP and negative-cost routing requires Johnson potentials.',
           visual: (
@@ -830,7 +830,7 @@ export const pushRelabelMatchingAndMinCostTopic: Topic = {
               <p>
                 Notice why Option A is false: even on unit graphs, arbitrary Depth-First Search (DFS) augmenting paths
                 can take <MathFormula tex="\Theta(V \cdot E)" /> time without Breadth-First Search (BFS) layering.
-                With Chapter 6 complete, you can model cuts, matchings, circulations, and minimum-cost routing across
+                With Chapter 7 complete, you can model cuts, matchings, circulations, and minimum-cost routing across
                 both combinatorial and optimization frameworks.
               </p>
             </>

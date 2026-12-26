@@ -101,7 +101,7 @@ function ReliabilityStackSvg() {
 
 export const requirementsAndCapacityBoeTopic: Topic = {
   id: 'requirements-slos-capacity-boe',
-  number: '1.1',
+  number: '2.1',
   title: 'Requirements, Reliability Targets & Back-of-the-Envelope Sizing',
   summary:
     'Translate product requirements into measurable Service Level Indicators (SLIs), Objectives (SLOs), Agreements (SLAs), error-budget burn-rate alerts, Back-of-the-Envelope (BOE) hardware sizing, and USE/RED bottleneck diagnostics.',
@@ -109,10 +109,10 @@ export const requirementsAndCapacityBoeTopic: Topic = {
   sections: [
     {
       id: 'sli-slo-sla-error-budgets',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Requirements, SLIs, SLOs, SLAs & Error Budgets',
       depth: 'concept',
-      prerequisites: [],
+      prerequisites: ['sysd-05-foundations-storage (7-Step Design Framework & Storage Selection)'],
       summary:
         'Separate what a system does (functional requirements) from how reliably and fast it must behave under stress (non-functional requirements), anchored by Service Level Objectives and error budgets.',
       terms: [
@@ -304,7 +304,7 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
     },
     {
       id: 'boe-capacity-and-use-red',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Back-of-the-Envelope Sizing & USE/RED Bottleneck Analysis',
       depth: 'mechanism',
       prerequisites: ['sli-slo-sla-error-budgets'],
@@ -539,7 +539,7 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
           id: 'check-boe-and-burn-rate',
           title: 'Diagnostic Check: Error Budgets & Back-of-the-Envelope Sizing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1',
+          tag: 'Retrieval Check · Section 2.1',
           takeaway:
             'Multiply daily write volume by 3× replication and 10⁵-second conversion for peak sizing, and require both long and short burn-rate windows to avoid stale alerts.',
           visual: (

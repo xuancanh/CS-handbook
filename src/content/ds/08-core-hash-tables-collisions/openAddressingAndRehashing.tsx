@@ -440,7 +440,7 @@ export const openAddressingAndRehashingTopic: Topic = {
                       clusters, yet keys with equal <MathFormula tex="h_1(k)" /> still share identical paths (
                       <strong>Secondary Clustering</strong>). With <MathFormula tex="c_1=0, c_2=1" /> and prime{' '}
                       <code>m</code>, only <MathFormula tex="\lceil m/2 \rceil" /> slots are visited (safe only for{' '}
-                      <MathFormula tex="\alpha &lt; 0.5" />); whereas <strong>triangular probing</strong>{' '}
+                      <MathFormula tex="\alpha < 0.5" />); whereas <strong>triangular probing</strong>{' '}
                       <MathFormula tex="h_1(k) + \frac{i(i+1)}{2} \pmod{2^p}" /> visits <strong>all</strong>{' '}
                       <MathFormula tex="2^p" /> slots!
                     </p>
@@ -471,7 +471,7 @@ export const openAddressingAndRehashingTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Why <MathFormula tex="h_2(k) = 0" /> or <MathFormula tex="\gcd(h_2, m) &gt; 1" /> is fatal:</strong>{' '}
+                  <strong>Why <MathFormula tex="h_2(k) = 0" /> or <MathFormula tex="\gcd(h_2, m) > 1" /> is fatal:</strong>{' '}
                   If <MathFormula tex="h_2(k) = 0" />, the probe sequence stalls forever at <MathFormula tex="h_1(k)" />{' '}
                   in an infinite loop or premature insertion failure! If <MathFormula tex="m = 12" /> and{' '}
                   <MathFormula tex="h_2(k) = 4" />, probing visits only <MathFormula tex="12/\gcd(4,12) = 3" /> slots
@@ -489,11 +489,18 @@ export const openAddressingAndRehashingTopic: Topic = {
           terms: ['Quadratic Probing', 'Secondary Clustering', 'Double Hashing'],
           references: [
             {
-              label: 'Double Hashing Is Optimal (Uniform Hashing Equivalence)',
+              label: 'The analysis of double hashing',
               authors: 'Leo J. Guibas & Endre Szemerédi',
               venue: 'Journal of Computer and System Sciences, 16(2):226–274',
               year: 1978,
-              note: 'Proves double hashing achieves asymptotic probe counts matching random probing.',
+              note: 'Proves double hashing matches uniform probing asymptotically up to α < 0.319 (later extended across α ∈ (0, 1) by Lueker & Molodowitch, 1988).',
+            },
+            {
+              label: 'Uniform hashing is optimal',
+              authors: 'Andrew Chi-Chih Yao',
+              venue: 'Journal of the ACM (JACM)',
+              year: 1985,
+              note: 'Proves no open-addressing probe strategy beats uniform random probing in expected probe count.',
             },
           ],
         },
@@ -871,7 +878,7 @@ export const openAddressingAndRehashingTopic: Topic = {
               />
               <Callout kind="invariant" title="Hysteresis Rule: Expand at α_max, Shrink at α_max / 4">
                 In real open-addressed hash tables (e.g., <MathFormula tex="\alpha_{\max} = 0.75" />), never shrink
-                immediately below <MathFormula tex="0.375" />—wait until <MathFormula tex="\alpha &lt; 0.1875" /> (or{' '}
+                immediately below <MathFormula tex="0.375" />—wait until <MathFormula tex="\alpha < 0.1875" /> (or{' '}
                 <MathFormula tex="m/4" /> capacity), and note many C++/Rust maps (<code>std::unordered_map</code>,{' '}
                 <code>hashbrown</code>) <strong>never auto-shrink on erase</strong> unless you call{' '}
                 <code>shrink_to_fit()</code> explicitly!

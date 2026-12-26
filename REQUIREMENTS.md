@@ -99,19 +99,19 @@ Never force every slide into one static template. Compose the right primitive fo
 
 ## 5. Subject Roadmap (10 Subject Areas · 54 Handbooks)
 
-The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **27 handbooks** (all Priority-1 expanded books + all Tier-1 subjects) are active live today; see [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md):
+The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **27 handbooks (195 chapters)** are live active today with Wave-1 engineering expansions and P0 audit fixes complete; see [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md):
 
 | Area | Active Subject | Blueprint | Status |
 |---|---|---|---|
-| `01 · Mathematics` | Discrete Math (7 ch), Linear Algebra (4→6 P2), Probability & Statistics (5→7 P2), Optimization (3→5 P2), Information Theory (3→5 P2) | `curriculum/discrete-mathematics.md` etc. | Active Live |
-| `02 · Algorithms & Theory` | Data Structures (10 ch), Algorithms (12 ch), Formal Methods (3→5 P2) | `curriculum/data-structures.md`, `algorithms.md`, `formal-methods.md` | Active Live (P1 Done) |
-| `03 · Programming Languages` | PL Semantics (3→5 P2), Compilers (5→7 P2) | `curriculum/programming-language-semantics.md`, `compilers.md` | Active Live |
-| `04 · Systems` | Operating Systems (11 ch), Computer Architecture (10 ch), Concurrency (8 ch), Parallel Computing (3→6 P2) | `curriculum/operating-systems.md` etc. | Active Live (P1 Done) |
-| `05 · Networks & Dist` | Computer Networks (10 ch), Distributed Systems (10 ch), System Design (8 ch), Cloud Computing (8 ch) | `curriculum/computer-networks.md` etc. | Active Live (P1 Done) |
-| `06 · Data Management` | Databases & Storage Engines (10 ch), Information Retrieval (3→6 P2) | `curriculum/databases.md`, `information-retrieval.md` | Active Live |
-| `07 · Software Engineering` | Software Testing (3→6 P2), Performance Engineering (3→6 P2), Web Development (4→7 P2) | `curriculum/software-testing.md` etc. | Active Live |
-| `08 · Security & Privacy` | Cryptography (8 ch), Computer Security (8 ch) | `curriculum/cryptography.md`, `computer-security.md` | Active Live |
-| `09 · Artificial Intelligence` | ML & Systems for AI (12 ch) | `curriculum/ml-systems.md` | Active Live (P1 Done) |
-| `10 · Specialized Computing` | Quantum Computing (4→6 P2) | `curriculum/quantum-computing.md` | Active Live |
+| `01 · Mathematics` | Discrete Math (7 ch), Linear Algebra (4→6 P2), Probability & Statistics (5→7 P2), Optimization (3→5 P2), Information Theory (3→5 P2) | `curriculum/discrete-mathematics.md` etc. | Live · Wave 2 P2 Next |
+| `02 · Algorithms & Theory` | Data Structures (10 ch), Algorithms (12 ch), Formal Methods (3→5 P2) | `curriculum/data-structures.md`, `algorithms.md`, `formal-methods.md` | Live · Audited |
+| `03 · Programming Languages` | PL Semantics (3→5 P2), Compilers (7 ch) | `curriculum/programming-language-semantics.md`, `compilers.md` | Live · Compilers 7ch Done |
+| `04 · Systems` | Operating Systems (11 ch), Computer Architecture (10 ch), Concurrency (8 ch), Parallel Computing (6 ch) | `curriculum/operating-systems.md` etc. | Live · P2 Parallel Done |
+| `05 · Networks & Dist` | Computer Networks (10 ch), Distributed Systems (10 ch), System Design (8 ch), Cloud Computing (8 ch) | `curriculum/computer-networks.md` etc. | Live · Audited & Fixed |
+| `06 · Data Management` | Databases & Storage Engines (10 ch), Information Retrieval (6 ch) | `curriculum/databases.md`, `information-retrieval.md` | Live · P2 IR 6ch Done |
+| `07 · Software Engineering` | Software Testing (6 ch), Performance Engineering (6 ch), Web Development (7 ch) | `curriculum/software-testing.md` etc. | Live · P2 Eng Done |
+| `08 · Security & Privacy` | Cryptography (8 ch), Computer Security (8 ch) | `curriculum/cryptography.md`, `computer-security.md` | Live · Audited |
+| `09 · Artificial Intelligence` | ML & Systems for AI (12 ch) | `curriculum/ml-systems.md` | Live · Audited & Fixed |
+| `10 · Specialized Computing` | Quantum Computing (4→6 P2) | `curriculum/quantum-computing.md` | Live · Wave 2 P2 Next |
 
 All **27 remaining Tier-2 handbooks** are budgeted at **5–7 chapters** (zero 3-chapter stubs) and undergo 6-Stage Full-Spectrum audits before authoring.

@@ -339,18 +339,18 @@ function ErdosSzekeresGridSvg() {
 function CompressionPigeonholeSvg() {
   return (
     <svg
-      viewBox="0 0 820 198"
+      viewBox="0 0 820 214"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
-      aria-label="Lossless compression impossibility via Pigeonhole Principle comparing 2^L L-bit inputs against 2^L - 1 strictly shorter outputs"
+      aria-label="Lossless compression impossibility via Pigeonhole Principle comparing 2^L L-bit inputs against 2^L - 1 strictly shorter outputs, plus variable-length {0,1}^(<=L) conservation"
     >
-      <rect x="14" y="10" width="792" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
+      <rect x="14" y="10" width="792" height="194" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
       <text x="32" y="34" fontSize="12" fontWeight="700" fill="var(--danger)">
         Lossless Compression Impossibility: 2^L Inputs Cannot Inject Into 2^L − 1 Shorter Outputs
       </text>
 
       {/* Left box: Domain */}
-      <rect x="36" y="54" width="236" height="114" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <rect x="36" y="54" width="236" height="130" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="154" y="78" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         All L-bit Files (Domain)
       </text>
@@ -363,18 +363,21 @@ function CompressionPigeonholeSvg() {
       <text x="154" y="142" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
         Lossless requires 1-to-1 (injective)
       </text>
+      <text x="154" y="164" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+        Domain {'{0,1}'}^{'(≤L)'} has 2^(L+1) − 1 files
+      </text>
 
       {/* Middle arrow */}
-      <line x1="276" y1="110" x2="364" y2="110" stroke="var(--danger)" strokeWidth="2.2" strokeDasharray="5 3" />
-      <text x="320" y="96" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <line x1="276" y1="118" x2="364" y2="118" stroke="var(--danger)" strokeWidth="2.2" strokeDasharray="5 3" />
+      <text x="320" y="104" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         compress()
       </text>
-      <text x="320" y="128" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="320" y="136" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--danger)">
         ✗ COLLIDES!
       </text>
 
       {/* Right box: Codomain */}
-      <rect x="368" y="54" width="414" height="114" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <rect x="368" y="54" width="414" height="130" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
       <text x="575" y="78" textAnchor="middle" fontSize="11.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         All Strictly Shorter Codes (&lt; L bits)
       </text>
@@ -384,8 +387,11 @@ function CompressionPigeonholeSvg() {
       <text x="575" y="122" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         e.g., L = 3 ⇒ {`{ε, 0, 1, 00, 01, 10, 11}`} = 7 codes (&lt; 8!)
       </text>
-      <text x="575" y="144" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
-        Even allowing length ≤ L: shrinking 1 file leaves ≤ 2^L − 2 slots for 2^L − 1 files!
+      <text x="575" y="146" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--danger)">
+        Over {'{0,1}'}^{'(≤L)'} (all files of length ≤ L): shrinking 1 file into &lt; L
+      </text>
+      <text x="575" y="161" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--danger)">
+        leaves ≤ 2^L − 2 shorter slots for 2^L − 1 files of length &lt; L!
       </text>
     </svg>
   );
@@ -1054,17 +1060,17 @@ class ModComb:
               options={[
                 {
                   id: 'a',
-                  label: 'Because Shannon entropy equals zero for uniform random strings, so gzip runs slower',
+                  label: 'Because Shannon entropy equals zero for uniform random strings, slowing gzip',
                   detail: 'Entropy governs average bit-length, not worst-case algorithmic runtime.',
                 },
                 {
                   id: 'b',
-                  label: 'There are 2^L distinct L-bit inputs, but only 2^L − 1 binary strings of length strictly less than L—so no injection can map all L-bit inputs to shorter strings',
-                  detail: 'By PHP, at least two distinct L-bit inputs must collide on the same shorter output, breaking lossless decompression.',
+                  label: 'There are 2^L L-bit inputs, but only 2^L − 1 shorter strings (< L bits)',
+                  detail: 'No injection can map 2^L inputs into 2^L − 1 slots; by PHP, two inputs must collide on the same output, breaking lossless decompression.',
                 },
                 {
                   id: 'c',
-                  label: 'Because 1.177√(2^L) collisions happen on average whenever L is an even integer',
+                  label: 'Because 1.177√(2^L) collisions happen on average whenever L is even',
                   detail: 'Birthday collisions apply to random hashes, not deterministic bijections.',
                 },
                 {

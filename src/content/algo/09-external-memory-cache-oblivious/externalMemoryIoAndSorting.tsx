@@ -465,7 +465,7 @@ def replacement_selection_runs(stream, M):
 
 export const externalMemoryIoAndSortingTopic: Topic = {
   id: 'external-memory-io-model-and-sorting',
-  number: '9.1',
+  number: '10.1',
   title: 'The (M, B) External-Memory Model & Multi-Way Sorting',
   summary:
     'Why the unit-cost Random-Access Machine (RAM) model breaks on large datasets, Aggarwal–Vitter (M, B) Input/Output (I/O) lower bounds, Replacement Selection (2M expected runs), k-way External Merge Sort, and OS Page Cache vs. Direct I/O.',
@@ -473,12 +473,12 @@ export const externalMemoryIoAndSortingTopic: Topic = {
   sections: [
     {
       id: 'aggarwal-vitter-io-model',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'The Aggarwal–Vitter (M, B) External-Memory I/O Model',
       depth: 'concept',
       summary:
         'Replacing the flat unit-cost Random-Access Machine (RAM) assumption with block transfers of size B between external storage and an M-item fast memory.',
-      prerequisites: ['algo-01-amortized (Asymptotic bounds & recurrences)'],
+      prerequisites: ['Chapter 2 (algo-01-amortized: Asymptotic bounds & recurrences)'],
       terms: [
         'External-Memory (M, B) Model',
         'Spatial Locality & Block Transfer',
@@ -628,7 +628,7 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           id: 'check-mb-io-bound',
           title: 'Diagnostic Check: External-Memory (M, B) Cost Scaling',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 9.1.1',
+          tag: 'Retrieval Check · Section 10.1.1',
           fragments: 0,
           takeaway:
             'Contiguous block scans scale as Θ(N/B), external sorting scales as Θ((N/B) log_{M/B}(N/B)), and unaligned pointer chasing collapses to Θ(N) I/Os.',
@@ -674,12 +674,12 @@ export const externalMemoryIoAndSortingTopic: Topic = {
     },
     {
       id: 'kway-merge-replacement-direct-io',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'Replacement Selection, k-Way Merge Sort & OS Page Cache vs. Direct I/O',
       depth: 'mechanism',
       summary:
         'Matching the Aggarwal–Vitter sorting bound via k = M/B − 1 multi-way merging, doubling initial runs via Replacement Selection, and bypassing OS page-cache double buffering with O_DIRECT.',
-      prerequisites: ['Section 9.1.1 (Aggarwal–Vitter (M, B) I/O model)'],
+      prerequisites: ['Section 10.1.1 (Aggarwal–Vitter (M, B) I/O model)'],
       terms: [
         'k-Way External Merge Sort',
         'Replacement Selection (Snowplow)',
@@ -935,7 +935,7 @@ export const externalMemoryIoAndSortingTopic: Topic = {
           id: 'check-kway-and-direct-io',
           title: 'Diagnostic Check: Merge Fan-In & Page-Cache Double Buffering',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 9.1.2',
+          tag: 'Retrieval Check · Section 10.1.2',
           fragments: 0,
           takeaway:
             'O_DIRECT eliminates kernel page-cache double-buffering so an M-byte user buffer pool stays within budget and sustains k = Θ(M/B) merge fan-in.',

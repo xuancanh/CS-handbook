@@ -157,7 +157,7 @@ bool cuckoo_insert(uint16_t buckets[][4], size_t bucket_mask, uint64_t key) {
 
 export const probabilisticFiltersTopic: Topic = {
   id: 'probabilistic-filters',
-  number: '2.2',
+  number: '4.2',
   title: 'Probabilistic Membership Filters: Bloom, Cuckoo, XOR & Ribbon',
   summary:
     'Bloom Filters (optimal k & m/n derivation and cache-line blocking), Cuckoo Filters (partial-key XOR kicks and O(1) deletion), and static XOR / Ribbon Filters approaching log₂(1/ε) bits/key in RocksDB SSTables.',
@@ -165,7 +165,7 @@ export const probabilisticFiltersTopic: Topic = {
   sections: [
     {
       id: 'bloom-filters-and-cuckoo-filters',
-      number: '2.2.1',
+      number: '4.2.1',
       title: 'Bloom Filters (Optimal k & m/n) & Cuckoo Filters',
       depth: 'internals',
       summary:
@@ -450,7 +450,7 @@ export const probabilisticFiltersTopic: Topic = {
           id: 'check-bloom-cuckoo-bounds',
           title: 'Diagnostic Check: Bloom Optimality & Cuckoo XOR Buckets',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           fragments: 0,
           takeaway:
             'Optimal Bloom sets k = (m/n) ln 2 to reach 50% bit saturation (1.44 log₂(1/ε) bits/key), while Cuckoo derives i₂ = i₁ ⊕ hash(fp) from the fingerprint alone to support O(1) deletion.',
@@ -496,7 +496,7 @@ export const probabilisticFiltersTopic: Topic = {
     },
     {
       id: 'xor-ribbon-filters-and-lab',
-      number: '2.2.2',
+      number: '4.2.2',
       title: 'XOR Filters, Ribbon Filters (RocksDB SST) & Interactive Lab',
       depth: 'sota',
       summary:
@@ -718,7 +718,7 @@ export const probabilisticFiltersTopic: Topic = {
           id: 'check-xor-ribbon-rocksdb',
           title: 'Diagnostic Check: Static XOR & Ribbon Filters in RocksDB SSTables',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 4.2.2',
           fragments: 0,
           takeaway:
             'Ribbon and XOR filters sacrifice dynamic insert/delete to solve exact GF(2) fingerprint equations over immutable SST keys, beating Bloom’s 1.44× factor down to ~1.03×–1.23×.',

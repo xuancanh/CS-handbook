@@ -209,7 +209,7 @@ function ContractionHierarchiesSvg() {
 
 export const astarAndContractionHierarchiesTopic: Topic = {
   id: 'astar-and-contraction-hierarchies',
-  number: '5.2',
+  number: '6.2',
   title: 'Heuristic Search (A*) & Contraction Hierarchies',
   summary:
     'Goal-directed A-star (A*) search with admissible vs. consistent heuristics, reduced-cost equivalence to Dijkstra, offline Contraction Hierarchies (CH) with witness-search shortcuts, Customizable Route Planning (CRP), and the interactive routing tracer.',
@@ -217,12 +217,12 @@ export const astarAndContractionHierarchiesTopic: Topic = {
   sections: [
     {
       id: 'astar-admissible-and-consistent',
-      number: '5.2.1',
+      number: '6.2.1',
       title: 'A* Search: Admissible vs. Consistent Heuristics',
       depth: 'mechanism',
       summary:
         'Focus Dijkstra toward the target using f(v) = g(v) + h(v), prove why consistency prevents re-expansions via non-negative reduced costs, and diagnose inconsistent-heuristic traps.',
-      prerequisites: ['Section 5.1.2 (Dijkstra)', 'Section 5.1.3 (Potential Reweighting)'],
+      prerequisites: ['Section 6.1.2 (Dijkstra)', 'Section 6.1.3 (Potential Reweighting)'],
       terms: ['A* Search', 'Admissible Heuristic', 'Consistent (Monotone) Heuristic', 'ALT Heuristics'],
       slides: [
         {
@@ -331,7 +331,7 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Observe the unifying mathematical thread across Chapter 5: Johnson&apos;s APSP reweighting uses{' '}
+                Observe the unifying mathematical thread across Chapter 6: Johnson&apos;s APSP reweighting uses{' '}
                 <MathFormula tex="\hat{w}(u, v) = w(u, v) + h(u) - h(v) \ge 0" /> for source potentials, while A* with a
                 consistent heuristic uses <MathFormula tex="w_h(u, v) = w(u, v) + h(v) - h(u) \ge 0" /> for target
                 potentials—both guarantee Dijkstra settles every vertex on its very first pop!
@@ -344,7 +344,7 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           id: 'check-astar-admissible-consistent',
           title: 'Diagnostic Check: Admissible vs. Consistent A* Heuristics',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           takeaway:
             'When h is admissible but inconsistent, target t never pops suboptimally if re-expansions are allowed, whereas blocking re-opens on intermediate nodes breaks optimality.',
           visual: (
@@ -389,14 +389,14 @@ export const astarAndContractionHierarchiesTopic: Topic = {
     },
     {
       id: 'contraction-hierarchies-and-sota-lab',
-      number: '5.2.2',
+      number: '6.2.2',
       title: 'Contraction Hierarchies (CH), Interactive Routing Lab & SOTA Engines',
       depth: 'sota',
       summary:
         'Scale road-network routing to 24M+ intersections using Contraction Hierarchies (CH), compare static CH against Customizable Route Planning (CRP), trace all four algorithms in ShortestPathAstarLab, and complete the chapter check.',
       prerequisites: [
-        'Section 5.1.2 (Dijkstra)',
-        'Section 5.2.1 (A* Admissible vs. Consistent Heuristics)',
+        'Section 6.1.2 (Dijkstra)',
+        'Section 6.2.1 (A* Admissible vs. Consistent Heuristics)',
       ],
       terms: [
         'Contraction Hierarchies (CH)',
@@ -578,7 +578,7 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           id: 'check-contraction-hierarchies-sota',
           title: 'Diagnostic Check: Contraction Hierarchies & Upward Bidirectional Search',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           takeaway:
             'Any shortest path in a contracted graph decomposes into an upward path to a highest-rank apex v* followed by a downward path, both found by climbing ranks from s and t.',
           visual: (
@@ -614,7 +614,7 @@ export const astarAndContractionHierarchiesTopic: Topic = {
           notes: (
             <>
               <p>
-                With Chapter 5 complete, you now hold the full shortest-path progression: from unweighted and 0–1 deque
+                With Chapter 6 complete, you now hold the full shortest-path progression: from unweighted and 0–1 deque
                 BFS in <MathFormula tex="O(V + E)" />, through cache-tuned Dijkstra and Bellman–Ford/Johnson potentials,
                 to goal-directed A* and sub-millisecond Contraction Hierarchies!
               </p>

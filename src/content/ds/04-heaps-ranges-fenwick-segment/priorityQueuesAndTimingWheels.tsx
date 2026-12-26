@@ -262,7 +262,7 @@ void tw_tick(Wheel *w) {
 
 export const priorityQueuesAndTimingWheelsTopic: Topic = {
   id: 'priority-queues-timing-wheels',
-  number: '4.1',
+  number: '8.1',
   title: 'Priority Queues, d-ary Heaps & Hierarchical Timing Wheels',
   summary:
     'Why 4-ary and 8-ary contiguous heaps crush pointer-heavy Fibonacci heaps in hardware caches, and how Hierarchical Timing Wheels expire millions of network timers in O(1) amortized time.',
@@ -270,12 +270,12 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
   sections: [
     {
       id: 'd-ary-heaps-cache-lines',
-      number: '4.1.1',
+      number: '8.1.1',
       title: 'Cache-Friendly d-ary Heaps (d = 4 / 8) vs. Pointer-Based Heaps',
       depth: 'concept',
       summary:
         'Replacing binary heaps and pointer-chasing Fibonacci heaps with cache-line-aligned d-ary array heaps.',
-      prerequisites: ['ds-01-memory-layout', 'ds-03-trees-art'],
+      prerequisites: ['Ch 2 (ds-01-memory-layout)', 'Ch 6 (ds-03-trees-art)', 'Ch 7 (ds-10-heaps-tries-graphs)'],
       terms: ['d-ary Heap', 'Fibonacci Heap', 'Pairing Heap', 'Cache Line Alignment', 'Lazy Deletion'],
       slides: [
         {
@@ -488,7 +488,7 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           id: 'check-heaps-cache-vs-fib',
           title: 'Diagnostic Check: d-ary Heaps vs. Fibonacci Heaps',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'Contiguous d-ary array heaps (d = 4 or 8) win in real RAM because packing children into 64-byte cache lines avoids Fibonacci pointer-chasing misses.',
@@ -531,7 +531,7 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
     },
     {
       id: 'hierarchical-timing-wheels',
-      number: '4.1.2',
+      number: '8.1.2',
       title: 'Hierarchical Timing Wheels: O(1) Timer Expiration in Linux, Netty & Kafka',
       depth: 'internals',
       summary:
@@ -679,7 +679,7 @@ export const priorityQueuesAndTimingWheelsTopic: Topic = {
           id: 'check-timing-wheel-cascade',
           title: 'Diagnostic Check: Hierarchical Timing Wheels',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Timing wheels sacrifice arbitrary sub-tick precision to deliver O(1) insert, O(1) cancel, and amortized O(1) expiration across millions of sockets.',

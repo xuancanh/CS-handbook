@@ -280,7 +280,7 @@ def huffman_sorted(freqs: list[int]) -> int:
 
 export const greedyExchangeAndHuffmanTopic: Topic = {
   id: 'greedy-exchange-and-huffman',
-  number: '4.1',
+  number: '5.1',
   title: 'Greedy Choice, Exchange Arguments & Huffman Coding',
   summary:
     'Formalize when irreversible local choices preserve global optimality via "stays ahead" and exchange proofs, diagnose weighted counterexamples, and construct optimal prefix-free Huffman trees.',
@@ -288,12 +288,12 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
   sections: [
     {
       id: 'greedy-choice-exchange-scheduling',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'Greedy Choice Property, Exchange Arguments & Scheduling',
       depth: 'concept',
       summary:
         'Contrast Dynamic Programming with greedy commitment, prove Earliest Finish Time scheduling via "stays ahead" and exchange, and pinpoint where weights break greedy rules.',
-      prerequisites: ['algo-01-amortized', 'algo-03-dp'],
+      prerequisites: ['Chapter 2 (algo-01-amortized)', 'Chapter 4 (algo-03-dp)'],
       terms: [
         'Greedy Choice Property',
         'Exchange Argument',
@@ -472,7 +472,7 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
           id: 'greedy-check-scheduling',
           title: 'Diagnostic Check: Greedy Scheduling vs. DP Boundaries',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'Interval Partitioning minimizes machines by sorting by Earliest Start Time (EST) to match overlap depth d, whereas Weighted Interval Scheduling breaks EFT and requires O(n log n) DP.',
@@ -518,12 +518,12 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
     },
     {
       id: 'huffman-prefix-coding',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Huffman Prefix-Free Trees & Exchange Optimality',
       depth: 'mechanism',
       summary:
         'Connect prefix-free binary tries to Kraft–McMillan and Shannon entropy, prove Huffman optimality by sibling exchange, and build optimal trees in O(n) when pre-sorted.',
-      prerequisites: ['Section 4.1.1 (Exchange Arguments)'],
+      prerequisites: ['Section 5.1.1 (Exchange Arguments)'],
       terms: [
         'Prefix-Free Code',
         'Weighted External Path Length',
@@ -672,7 +672,7 @@ export const greedyExchangeAndHuffmanTopic: Topic = {
           id: 'greedy-check-huffman',
           title: 'Diagnostic Check: Huffman Exchange & Queue Monotonicity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'Two-queue Huffman runs in O(n) because merged node weights are monotonically non-decreasing, and swapping two lowest-frequency symbols to maximum depth never increases B(T).',

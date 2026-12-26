@@ -218,7 +218,7 @@ function MetastableRetryLoopSvg() {
 
 export const rateLimitingAndOverloadProtectionTopic: Topic = {
   id: 'rate-limiting-overload-protection',
-  number: '4.1',
+  number: '6.1',
   title: 'Rate Limiting Algorithms & Overload Protection',
   summary:
     'Bound tenant bursts with Token Bucket, Leaky Bucket, and O(1) Sliding Window Counters; implement race-free Redis Lua limiters with local fail-open fallbacks; and stop metastable retry storms via Full Jitter, AIMD/CoDel concurrency limits, and priority-based load shedding.',
@@ -226,10 +226,10 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
   sections: [
     {
       id: 'rate-limiting-algorithms-distributed',
-      number: '4.1.1',
+      number: '6.1.1',
       title: 'Rate Limiting: Token Bucket, Sliding Windows & Distributed Redis',
       depth: 'concept',
-      prerequisites: ['sysd-01-capacity', 'sysd-02-api-schemas'],
+      prerequisites: ['sysd-01-capacity', 'sysd-02-api-schemas', 'sysd-06-async-messaging'],
       summary:
         'Compare Token Bucket, Leaky Bucket, Fixed Window 2× bursts, and Sliding Window Counters, then implement atomic distributed rate limiting with fail-open resilience.',
       terms: [
@@ -330,7 +330,7 @@ export const rateLimitingAndOverloadProtectionTopic: Topic = {
                 Without an explicit admission control gate at the edge, an overloaded backend wastes{' '}
                 <strong>Central Processing Unit (CPU)</strong> and database connections on requests that will time out
                 anyway. Returning <code>HTTP 429 Too Many Requests</code> with a <code>Retry-After</code> header costs
-                microseconds and isolates noisy neighbors before queues hit the Chapter 1 saturation cliff.
+                microseconds and isolates noisy neighbors before queues hit the Chapter 2 saturation cliff.
               </p>
               <Callout kind="invariant" title="Two Numbers Beat a Physical Queue">
                 Neither Token Bucket nor GCRA requires a background timer thread ticking every millisecond. Both compute
@@ -523,7 +523,7 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
           id: 'check-rate-limiting-algorithms',
           title: 'Diagnostic Check: Rate Limiter Races, Edge Bursts & Failure Modes',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Use Sliding Window Counter or Token Bucket inside atomic Redis Lua scripts with TTL expiration, and fail open to local per-pod buckets if Redis stalls.',
@@ -568,7 +568,7 @@ def allow_request(rds: redis.Redis, script, local_bucket, tenant_id: str) -> boo
     },
     {
       id: 'retry-storms-overload-load-shedding',
-      number: '4.1.2',
+      number: '6.1.2',
       title: 'Metastable Retry Storms, Backoff Jitter & Adaptive Load Shedding',
       depth: 'mechanism',
       prerequisites: ['rate-limiting-algorithms-distributed'],
@@ -907,7 +907,7 @@ def call_with_budget(fn, budget: RetryBudget, max_attempts: int = 3):
           id: 'check-retry-storms-overload-shedding',
           title: 'Diagnostic Check: Retry Storms, Adaptive Concurrency & Load Shedding',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'Combine Full Jitter + Retry Budgets to stop R^D storms, and use AIMD/CoDel adaptive concurrency with priority-based load shedding to keep CRITICAL_PLUS traffic healthy under overload.',

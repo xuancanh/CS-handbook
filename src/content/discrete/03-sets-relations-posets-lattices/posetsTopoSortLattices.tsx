@@ -329,7 +329,7 @@ function LinearExtensionsSvg() {
         B. Valid Topological Linear Extensions (Total Orders Extending ≤)
       </text>
       <text x="368" y="49" fontSize="9.4" fill="var(--text-muted)">
-        Every edge u → v obeys pos(u) &lt; pos(v); incomparable nodes B, C may appear in either order
+        Every u → v obeys pos(u) &lt; pos(v); incomparable B, C can swap order
       </text>
 
       <rect x="372" y="68" width="414" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
@@ -777,22 +777,22 @@ export const posetsTopoSortLatticesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '2 and 3 are both minimal elements (so there is NO least element ⊥), 12 is the greatest element (⊤), and 2 → 12 is omitted from the Hasse diagram because 2 | 4 | 12 and 2 | 6 | 12',
-                  detail: 'Covering edges retain only 2⋖4, 2⋖6, 3⋖6, 4⋖12, and 6⋖12.',
+                  label: '2 and 3 are minimal (no least ⊥), 12 is ⊤, and 2 → 12 is omitted',
+                  detail: 'Because 2 | 4 | 12 and 2 | 6 | 12, Hasse covering edges retain only 2⋖4, 2⋖6, 3⋖6, 4⋖12, and 6⋖12.',
                 },
                 {
                   id: 'b',
-                  label: '2 is the unique least element because 2 < 3 in standard integer ordering',
+                  label: '2 is the unique least element (⊥) since 2 < 3 in integer ordering',
                   detail: 'Integer magnitude order supersedes divisibility.',
                 },
                 {
                   id: 'c',
-                  label: 'The Hasse diagram includes 2 → 12 as an edge because 2 divides 12 directly',
+                  label: 'Hasse edges include 2 → 12 directly because 2 divides 12 cleanly',
                   detail: 'All divisibility pairs become edges in a Hasse diagram.',
                 },
                 {
                   id: 'd',
-                  label: '(S, |) fails antisymmetry because 4 and 6 both divide 12',
+                  label: '(S, |) fails antisymmetry because 4 and 6 share 12 as a multiple',
                   detail: 'Sharing an upper bound violates antisymmetry.',
                 },
               ]}
@@ -1266,12 +1266,12 @@ export const posetsTopoSortLatticesTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Two elements x, y ∈ L have two incomparable minimal upper bounds c, d (L is NOT a join-semilattice), OR a transfer function is non-monotone (causing oscillation)',
-                  detail: 'Without a unique Join x ⊔ y, branch merges are ambiguous; without monotonicity, facts can drop downward and loop forever.',
+                  label: 'L lacks a unique Join (x ⊔ y), or a transfer function is non-monotone',
+                  detail: 'If two elements x, y ∈ L have incomparable minimal upper bounds c, d (not a join-semilattice), branch merges are ambiguous; without monotonicity, facts can drop and loop forever.',
                 },
                 {
                   id: 'c',
-                  label: 'Because |L| = 1,000 is much larger than h = 4, the solver must visit all 1,000 elements per block',
+                  label: 'Because |L| = 1,000 > h = 4, each block visits all 1,000 states',
                   detail: 'Iteration count scales with |L| rather than chain height h.',
                 },
                 {
@@ -1477,8 +1477,8 @@ export const posetsTopoSortLatticesTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'Because inconsistent tie-breaking (picking 12 vs. 18) violates commutativity/associativity and causes permanent divergence; S must be a Join-Semilattice so every pair {x, y} has a UNIQUE Least Upper Bound x ⊔ y',
-                  detail: 'With a unique LUB x ⊔ y obeying ACI (Associative, Commutative, Idempotent), all replicas deterministically converge to the exact same state regardless of message order or duplicates.',
+                  label: 'Because tie-breaking breaks associativity/commutativity; S must be a Join-Semilattice with unique x ⊔ y',
+                  detail: 'Picking 12 vs. 18 causes permanent divergence; with a unique LUB x ⊔ y obeying ACI (Associative, Commutative, Idempotent), all replicas deterministically converge.',
                 },
               ]}
               correctId="d"

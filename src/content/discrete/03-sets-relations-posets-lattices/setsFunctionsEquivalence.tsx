@@ -729,22 +729,22 @@ export const setsFunctionsEquivalenceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Confirmed: finite IEEE-754 floats are dense enough to establish a bijection with ℝ',
+                  label: 'Confirmed: IEEE-754 floats are dense enough to form a bijection with [0, 1]',
                   detail: 'Approximation implies a 1-to-1 correspondence with real numbers.',
                 },
                 {
                   id: 'b',
-                  label: 'Refuted: Python programs form a countably infinite set (⊆ Σ*, size ℵ₀), whereas [0, 1] is uncountable (size 2^ℵ₀) by Cantor’s diagonalization',
-                  detail: 'Arbitrary finite approximations only cover countable subsets like ℚ; diagonalization produces a real x* absent from any enumeration of programs.',
+                  label: 'Refuted: programs are countable (⊆ Σ*, ℵ₀), while [0, 1] is uncountable',
+                  detail: 'Arbitrary finite approximations only cover countable subsets like ℚ; Cantor’s diagonalization proves |[0, 1]| = 2^ℵ₀ by producing a real x* absent from any program list.',
                 },
                 {
                   id: 'c',
-                  label: 'Refuted: Python programs are strictly larger than ℝ because programs can take arbitrary inputs',
+                  label: 'Refuted: Python programs outnumber [0, 1] because inputs can be unbounded',
                   detail: 'Input spaces make Σ* uncountable.',
                 },
                 {
                   id: 'd',
-                  label: 'Confirmed: by De Morgan’s Law, |P(Σ*)| = |Σ*|',
+                  label: 'Confirmed: by De Morgan’s Law, every infinite power set |P(Σ*)| = |Σ*|',
                   detail: 'Infinite power sets collapse to the same cardinality.',
                 },
               ]}

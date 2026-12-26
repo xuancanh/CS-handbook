@@ -291,7 +291,7 @@ export function CacheLineAosSoaSvg() {
 
 export const contiguousLayoutAndArraysTopic: Topic = {
   id: 'contiguous-layout-and-arrays',
-  number: '1.1',
+  number: '2.1',
   title: 'Contiguous Memory, Cache Lines & Dynamic Arrays',
   summary:
     'Start from CPU 64-byte cache-line physics: spatial/temporal locality, AoS vs. SoA vs. AoSoA SIMD layouts, SBO/SSO inline storage, and dynamic-array growth amortization (2× vs. golden ratio φ).',
@@ -299,12 +299,12 @@ export const contiguousLayoutAndArraysTopic: Topic = {
   sections: [
     {
       id: 'cache-lines-locality-aos-soa',
-      number: '1.1.1',
+      number: '2.1.1',
       title: '64-Byte Cache Lines, Spatial Locality & AoS / SoA / AoSoA',
       depth: 'concept',
       summary:
         'Why CPU caches fetch 64-byte lines rather than single words, why pointer chasing stalls Out-of-Order pipelines, and how SoA and AoSoA pack hot fields for hardware prefetchers and SIMD.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1 (ds-07-linear-basics: Contiguous Arrays & Linked Lists)'],
       terms: [
         'Cache Line (64 B)',
         'Spatial Locality',
@@ -486,7 +486,7 @@ export const contiguousLayoutAndArraysTopic: Topic = {
           id: 'check-aos-soa-cache-lines',
           title: 'Diagnostic Check: Cache-Line Efficiency Across AoS, SoA & AoSoA',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           fragments: 0,
           takeaway:
             'Reading one 4-byte field across 1,024 32-byte AoS records fills 512 cache lines (12.5% useful), whereas SoA fills 64 lines (100% useful) and AoSoA bounds multi-field TLB streams.',
@@ -533,12 +533,12 @@ export const contiguousLayoutAndArraysTopic: Topic = {
     },
     {
       id: 'sbo-sso-and-amortized-growth',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Small Buffer Optimization (SBO/SSO) & Growth Amortization',
       depth: 'mechanism',
       summary:
         'Eliminate small heap allocations via unioned inline buffers (SBO/SSO), prove O(1) amortized vector growth via the potential method, and derive the golden-ratio memory reuse bound.',
-      prerequisites: ['Section 1.1.1 (64-Byte Cache Lines & Contiguous Layouts)'],
+      prerequisites: ['Section 2.1.1 (64-Byte Cache Lines & Contiguous Layouts)'],
       terms: [
         'Small Buffer Optimization (SBO)',
         'Short String Optimization (SSO)',
@@ -769,7 +769,7 @@ export const contiguousLayoutAndArraysTopic: Topic = {
           id: 'check-growth-factor-reuse',
           title: 'Diagnostic Check: Dynamic Array Growth Factor & Allocator Reuse',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           fragments: 0,
           takeaway:
             'Keeping the active buffer live during memcpy means only prior freed chunks 0..k−2 can coalesce, yielding the golden-ratio reuse bound r ≤ φ ≈ 1.618.',

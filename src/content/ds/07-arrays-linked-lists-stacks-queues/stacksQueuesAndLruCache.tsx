@@ -119,12 +119,12 @@ function CircularRingQueueSvg() {
   ];
   return (
     <svg
-      viewBox="0 0 840 198"
+      viewBox="0 0 840 210"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
       role="img"
       aria-label="Circular array queue of capacity 8 showing head at index 4 and tail wrapping past index 7 to index 1 via bitmask & 7"
     >
-      <rect x="12" y="8" width="816" height="182" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <rect x="12" y="8" width="816" height="194" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="26" y="29" fontSize="11.2" fontWeight="700" fill="var(--text)">
         Circular Array Ring Buffer (cap = 8 = 2³, mask = 7): head = 4, tail = 1, size = 5 [A, B, C, D, E]
       </text>
@@ -166,9 +166,12 @@ function CircularRingQueueSvg() {
         );
       })}
 
-      <rect x="26" y="142" width="788" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="420" y="164" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        push_back(X): buf[tail] = X; tail = (tail + 1) &amp; mask;  |  pop_front(): v = buf[head]; head = (head + 1) &amp; mask;  |  push_front(Y): head = (head - 1) &amp; mask; buf[head] = Y;
+      <rect x="26" y="142" width="788" height="48" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="420" y="161" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        push_back(X): buf[tail] = X; tail = (tail + 1) &amp; mask;  |  pop_front(): v = buf[head]; head = (head + 1) &amp; mask;
+      </text>
+      <text x="420" y="179" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        push_front(Y): head = (head - 1) &amp; mask; buf[head] = Y;  |  cap = 2^p =&gt; mask = cap - 1
       </text>
     </svg>
   );

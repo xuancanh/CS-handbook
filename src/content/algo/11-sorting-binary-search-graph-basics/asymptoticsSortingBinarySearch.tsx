@@ -230,10 +230,10 @@ function HeapsortCacheSvg() {
       </text>
       <rect x="446" y="80" width="354" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" />
       <text x="623" y="100" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        idx 0 -&gt; 2 -&gt; 5 -&gt; 11 ... -&gt; 524k (Translation Lookaside Buffer TLB miss!)
+        idx 0 -&gt; 2 -&gt; 5 -&gt; 11 ... -&gt; 524k (TLB miss!)
       </text>
       <text x="446" y="132" fontSize="9.8" fill="var(--text-secondary)">
-        Sift-down doubles index each step, jumping across cold Random-Access Memory (RAM) pages
+        Sift-down doubles index each step across cold RAM pages
       </text>
       <text x="446" y="150" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         True O(1) space &amp; strict worst-case O(n log n) safety net!

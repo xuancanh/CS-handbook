@@ -536,7 +536,7 @@ function HamCycleToTspSvg() {
 
 export const npCompletenessAndReductionsTopic: Topic = {
   id: 'np-completeness-and-reductions',
-  number: '10.1',
+  number: '11.1',
   title: 'P vs. NP, Cook–Levin & Polynomial-Time Reductions',
   summary:
     'Formalizing tractable decision problems (P), efficiently verifiable certificates (NP), the Cook–Levin SAT tableau theorem, and polynomial-time Karp reductions (3-SAT → IS → VC and Hamiltonian Cycle → TSP).',
@@ -544,12 +544,12 @@ export const npCompletenessAndReductionsTopic: Topic = {
   sections: [
     {
       id: 'p-np-and-cook-levin',
-      number: '10.1.1',
+      number: '11.1.1',
       title: 'P, NP, co-NP & The Cook–Levin Theorem',
       depth: 'concept',
       summary:
         'Decision problems vs. polynomial-time verifiers, structural asymmetry between NP and co-NP, and how Cook–Levin compiles any nondeterministic Turing machine computation into Boolean Satisfiability (SAT).',
-      prerequisites: ['algo-01-amortized — Asymptotic worst-case polynomial vs. exponential bounds'],
+      prerequisites: ['Chapter 2 (algo-01-amortized — Asymptotic worst-case polynomial vs. exponential bounds)'],
       terms: [
         'Polynomial Time (P)',
         'Nondeterministic Polynomial Time (NP)',
@@ -723,7 +723,7 @@ export const npCompletenessAndReductionsTopic: Topic = {
           id: 'check-p-np-cook-levin',
           title: 'Diagnostic Check: NP Verifiers, co-NP & Cook–Levin Locality',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 10.1.1',
+          tag: 'Retrieval Check · Section 11.1.1',
           fragments: 0,
           takeaway:
             'Proving a problem is NP-Complete requires both membership in NP (a polynomial-time verifier) and a polynomial-time reduction from an already known NP-Complete problem.',
@@ -768,12 +768,12 @@ export const npCompletenessAndReductionsTopic: Topic = {
     },
     {
       id: 'polynomial-time-karp-reductions',
-      number: '10.1.2',
+      number: '11.1.2',
       title: 'Polynomial-Time Karp Reductions (3-SAT → IS → VC & Ham-Cycle → TSP)',
       depth: 'mechanism',
       summary:
         'Direction discipline for polynomial-time many-one reductions, gadget constructions from 3-SAT to Independent Set and Vertex Cover, and gap amplification from Hamiltonian Cycle to Traveling Salesperson Problem (TSP).',
-      prerequisites: ['Section 10.1.1 (P, NP, Cook–Levin SAT & 3-SAT)'],
+      prerequisites: ['Section 11.1.1 (P, NP, Cook–Levin SAT & 3-SAT)'],
       terms: [
         'Polynomial-Time Karp Reduction (≤_p)',
         'Independent Set (IS)',
@@ -954,7 +954,7 @@ export const npCompletenessAndReductionsTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Once edge costs obey the triangle inequality (<strong>Metric TSP</strong>), shortcutting repeated
                       vertices never increases tour length—unlocking a 2-approximation via Minimum Spanning Tree (MST)
-                      and Christofides’ 1.5-approximation in Topic 10.2.
+                      and Christofides’ 1.5-approximation in Topic 11.2.
                     </p>
                   </div>
                 </Fragment>
@@ -980,7 +980,7 @@ export const npCompletenessAndReductionsTopic: Topic = {
           id: 'check-karp-reductions',
           title: 'Diagnostic Check: Reduction Direction, Complement Duality & Gap TSP',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 10.1.2',
+          tag: 'Retrieval Check · Section 11.1.2',
           fragments: 0,
           takeaway:
             'Proving NP-hardness requires reducing from a known NP-Complete problem to the target problem, and gap reductions show non-metric TSP is inapproximable for any constant factor ρ.',

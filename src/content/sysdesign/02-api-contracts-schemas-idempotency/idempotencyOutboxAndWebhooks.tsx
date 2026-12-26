@@ -115,7 +115,7 @@ function OutboxCdcPipelineSvg() {
 
 export const idempotencyOutboxAndWebhooksTopic: Topic = {
   id: 'idempotency-outbox-webhooks',
-  number: '2.2',
+  number: '3.2',
   title: 'Idempotency State Machines, Transactional Outbox & Webhooks',
   summary:
     'Turn unreliable at-least-once network retries into safe side effects using Stripe-style Idempotency-Key leases, eliminate dual-write split-brain with Transactional Outbox + Debezium CDC, and harden outbound webhooks with HMAC signatures and Dead Letter Queues.',
@@ -123,12 +123,12 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
   sections: [
     {
       id: 'at-least-once-idempotency',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Network Ambiguity & Stripe-Style Idempotency-Key State Machines',
       depth: 'concept',
       summary:
         'See why ambiguous response timeouts make retries mandatory—and dangerous without an atomic Idempotency-Key lease, parameter-hash guard, and response cache.',
-      prerequisites: ['Section 2.1.3 (Zero-Downtime Database Migrations: Expand–Contract DDL)'],
+      prerequisites: ['Section 3.1.3 (Zero-Downtime Database Migrations: Expand–Contract DDL)'],
       terms: ['Idempotency', 'Idempotency-Key', 'Atomic Lease', 'Recovery Point'],
       slides: [
         {
@@ -315,12 +315,12 @@ export const idempotencyOutboxAndWebhooksTopic: Topic = {
     },
     {
       id: 'dual-write-outbox-cdc',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Dual-Write Failures, Transactional Outbox & Debezium CDC',
       depth: 'mechanism',
       summary:
         'Eliminate split-brain between relational databases and message brokers using single-transaction Outbox writes, Write-Ahead Log (WAL) Change Data Capture (CDC), and consumer-side deduplication.',
-      prerequisites: ['Section 2.2.1 (Idempotency-Keys)'],
+      prerequisites: ['Section 3.2.1 (Idempotency-Keys)'],
       terms: [
         'Dual-Write Problem',
         'Transactional Outbox',
@@ -541,7 +541,7 @@ COMMIT;`}
           id: 'check-outbox-idempotency',
           title: 'Diagnostic Check: Idempotency Leases & Transactional Outbox CDC',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           takeaway:
             'In-flight duplicate retries must receive 409 Conflict rather than launching concurrent work, and Outbox + Debezium CDC still requires consumer-side deduplication for at-least-once restarts.',
           visual: (
@@ -577,7 +577,7 @@ COMMIT;`}
           notes: (
             <>
               <p>
-                Option D enforces the two core invariants of Section 2.2: <strong>mutual exclusion on in-flight leases</strong>{' '}
+                Option D enforces the two core invariants of Section 3.2: <strong>mutual exclusion on in-flight leases</strong>{' '}
                 (409 Conflict) and <strong>idempotent consumers</strong> behind at-least-once Outbox + CDC streams.
               </p>
             </>
@@ -587,12 +587,12 @@ COMMIT;`}
     },
     {
       id: 'webhooks-hmac-dlq-and-lab',
-      number: '2.2.3',
+      number: '3.2.3',
       title: 'Resilient Webhooks, HMAC Security, DLQs & Interactive Lab',
       depth: 'sota',
       summary:
         'Secure outbound webhooks against spoofing and replay attacks using timestamped HMAC-SHA256 signatures, isolate poison pills with exponential backoff and Dead Letter Queues (DLQs), survey 2024–2026 SOTA tooling, and validate everything in the interactive POE lab.',
-      prerequisites: ['Section 2.1.3 (Expand–Contract DDL)', 'Section 2.2.2 (Outbox + CDC)'],
+      prerequisites: ['Section 3.1.3 (Expand–Contract DDL)', 'Section 3.2.2 (Outbox + CDC)'],
       terms: [
         'Hash-based Message Authentication Code (HMAC)',
         'Dead Letter Queue (DLQ)',
@@ -737,18 +737,18 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
           notes: (
             <>
               <p>
-                Notice how every SOTA tool here directly automates a Chapter 2 failure mode:
+                Notice how every SOTA tool here directly automates a Chapter 3 failure mode:
               </p>
               <ul>
                 <li>
-                  <strong>Buf / Schema Registry:</strong> Eliminates human error in Section 2.1.2 compatibility checks.
+                  <strong>Buf / Schema Registry:</strong> Eliminates human error in Section 3.1.2 compatibility checks.
                 </li>
                 <li>
-                  <strong>Vitess VReplication / gh-ost:</strong> Automates Section 2.1.3 Expand–Contract + throttled
+                  <strong>Vitess VReplication / gh-ost:</strong> Automates Section 3.1.3 Expand–Contract + throttled
                   backfill at petabyte scale.
                 </li>
                 <li>
-                  <strong>Temporal / Restate:</strong> Turns Section 2.2.1–2.2.2 idempotency leases, timers, retries,
+                  <strong>Temporal / Restate:</strong> Turns Section 3.2.1–3.2.2 idempotency leases, timers, retries,
                   and saga recovery points into first-class runtime primitives.
                 </li>
               </ul>
@@ -794,7 +794,7 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
           id: 'check-webhooks-dlq-evolution',
           title: 'Diagnostic Check: Webhook Security, Poison Pills & Safe Cutover',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.3',
+          tag: 'Retrieval Check · Section 3.2.3',
           takeaway:
             'Verify webhook HMAC signatures over raw timestamped bytes with constant-time compare, isolate failing tenants via per-tenant backoff + DLQs, and never contract columns until v1 drains.',
           visual: (
@@ -830,9 +830,9 @@ def verify_webhook(secret: bytes, header_ts: int, sig_hex: str, raw_body: bytes)
           notes: (
             <>
               <p>
-                With Chapter 2 complete, you now have the full toolkit for designing decoupled domain boundaries,
+                With Chapter 3 complete, you now have the full toolkit for designing decoupled domain boundaries,
                 zero-downtime APIs and database migrations, and crash-safe idempotent event pipelines—preparing directly
-                for <strong>Chapter 3 (Caching, Sharding &amp; Multi-Region Active-Active)</strong>.
+                for <strong>Chapter 4 (Caching, Sharding &amp; Multi-Region Active-Active)</strong>.
               </p>
             </>
           ),

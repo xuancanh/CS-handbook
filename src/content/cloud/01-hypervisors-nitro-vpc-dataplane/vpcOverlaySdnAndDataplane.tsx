@@ -213,7 +213,7 @@ function SotaDataplaneConvergenceSvg() {
 
 export const vpcOverlaySdnAndDataplaneTopic: Topic = {
   id: 'vpc-overlay-sdn-and-dataplane',
-  number: '1.2',
+  number: '2.2',
   title: 'VPC Overlay SDN, ENI Routing & Production Dataplane Traps',
   summary:
     'Decouple tenant overlapping IP topologies from physical fabrics via VXLAN/Geneve encapsulation and IP mapping services, derive MTU overhead and PMTUD blackholes, and eliminate NAT/Transit Gateway hairpins.',
@@ -221,12 +221,12 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
   sections: [
     {
       id: 'vpc-sdn-encapsulation-and-mtu',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'VPC Overlay SDN: Encapsulation, IP Mapping Service & MTU Overhead',
       depth: 'internals',
       summary:
         'Separate physical underlay routing from multi-tenant Virtual Private Cloud (VPC) overlays, inspect VXLAN and Geneve headers bit-by-bit, and derive exact Maximum Transmission Unit (MTU) framing limits.',
-      prerequisites: ['Section 1.1.2 (AWS Nitro, KVM/VFIO & SR-IOV)'],
+      prerequisites: ['Section 2.1.2 (AWS Nitro, KVM/VFIO & SR-IOV)'],
       terms: [
         'VPC Overlay SDN',
         'VXLAN',
@@ -505,7 +505,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
           id: 'check-vpc-encap-mtu',
           title: 'Diagnostic Check: Geneve Encapsulation & PMTUD Blackholes',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Overlay encapsulation consumes ≥ 50 B of outer headers (including inner Ethernet), so a 1,500 B guest frame sent over a 1,500 B link triggers a PMTUD blackhole if ICMP Type 3 Code 4 is filtered.',
           visual: (
@@ -551,12 +551,12 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
     },
     {
       id: 'eni-hairpins-sota-and-nitro-lab',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'SOTA & Production Traps: ENI Routing, NAT/TGW Hairpins & Dataplane Lab',
       depth: 'sota',
       summary:
         'Diagnose Elastic Network Interface (ENI) asymmetric routing drops, Network Address Translation (NAT) and Transit Gateway (TGW) hairpin bills, explore 2024–2026 DPU/SRD/eBPF dataplanes, and run the NitroVpcDataplaneLab.',
-      prerequisites: ['Section 1.2.1 (VPC Overlay SDN & Encapsulation)'],
+      prerequisites: ['Section 2.2.1 (VPC Overlay SDN & Encapsulation)'],
       terms: [
         'Elastic Network Interface (ENI)',
         'NAT Gateway Hairpin',
@@ -710,7 +710,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
                       Inside guest VMs and Kubernetes nodes, <strong>Extended Berkeley Packet Filter (eBPF)</strong> and{' '}
                       <strong>eXpress Data Path (XDP)</strong> (used by Cilium and Katran) replace linear{' '}
                       <code>O(N)</code> <code>iptables</code> service rules with <code>O(1)</code> hash maps directly at
-                      the ENA/NIC driver RX hook (Ch 2!).
+                      the ENA/NIC driver RX hook (Ch 6!).
                     </p>
                   </div>
                 </Fragment>
@@ -730,7 +730,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
                 <li>
                   <strong>eBPF/XDP solves the Guest-OS-to-Pod boundary:</strong> Even with zero VMExit tax on Nitro, a
                   Kubernetes worker node running 5,000 ClusterIP Services inside <code>kube-proxy</code>{' '}
-                  <code>iptables</code> still wastes CPU walking linear rules—which Chapter 2 solves with Cilium eBPF!
+                  <code>iptables</code> still wastes CPU walking linear rules—which Chapter 6 solves with Cilium eBPF!
                 </li>
               </ul>
             </>
@@ -792,7 +792,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
           id: 'check-hairpins-and-dataplane-synthesis',
           title: 'Diagnostic Check: ENI Routing, Hairpin Traps & SOTA Dataplanes',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           takeaway:
             'Gateway Endpoints eliminate S3/DynamoDB NAT hairpins at $0/GB, VPC Peering removes Transit Gateway processing fees for heavy east-west pairs, and SRD avoids TCP ECMP flow polarization.',
           visual: (
@@ -828,8 +828,9 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
           notes: (
             <>
               <p>
-                With bare-metal Nitro virtualization and VPC overlay dataplanes locked in, Chapter 2 moves one layer up
-                to <strong>Kubernetes Control Plane &amp; CNI/CSI Internals</strong> (<code>etcd</code> MVCC quotas,
+                With bare-metal Nitro virtualization and VPC overlay dataplanes locked in, Chapter 3 builds Cloud Storage
+                (EBS, S3 &amp; EFS) atop Nitro NVMe/SRD, while Chapter 6 moves up to{' '}
+                <strong>Kubernetes Control Plane &amp; CNI/CSI Internals</strong> (<code>etcd</code> MVCC quotas,
                 API Server watch caches, scheduler filters, and Cilium eBPF socket bypass).
               </p>
             </>

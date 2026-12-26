@@ -352,7 +352,7 @@ export const hashFunctionsAndChainingTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       A hash function <MathFormula tex="h : U \to \{0, 1, \dots, m-1\}" /> shrinks table capacity{' '}
                       <code>m</code> down to <MathFormula tex="\Theta(n)" />. By the{' '}
-                      <strong>Pigeonhole Principle</strong>, because <MathFormula tex="|U| &gt; m" />, at least{' '}
+                      <strong>Pigeonhole Principle</strong>, because <MathFormula tex="|U| > m" />, at least{' '}
                       <MathFormula tex="\lceil |U|/m \rceil" /> distinct keys share every bucket on average—collisions
                       are mathematically unavoidable.
                     </p>
@@ -869,7 +869,7 @@ export const hashFunctionsAndChainingTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Deletion simply unlinks one node in <MathFormula tex="O(1)" /> after lookup—no tombstones needed!
-                      Tables never panic at <MathFormula tex="\alpha &gt; 1" />, and C++ <code>std::unordered_map</code>{' '}
+                      Tables never panic at <MathFormula tex="\alpha > 1" />, and C++ <code>std::unordered_map</code>{' '}
                       uses chaining specifically to guarantee <strong>pointer/iterator stability</strong> across inserts.
                     </p>
                   </div>

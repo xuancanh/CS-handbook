@@ -358,7 +358,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           references: [
             {
               label: 'A Cloud-Optimized Transport Protocol for Elastic and Scalable HPC (SRD)',
-              authors: 'Shalev, L., Ayoub, H., Boryshpolets, N., & Mor, R.',
+              authors: 'Shalev, L., Ayoub, H., Bshara, N., & Sabbag, E.',
               venue: 'IEEE Micro',
               year: 2020,
             },

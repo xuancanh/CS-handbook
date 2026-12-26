@@ -163,15 +163,15 @@ function ShuffleShardingCellsSvg() {
 
 export const cellsShuffleShardingAndResilienceTopic: Topic = {
   id: 'cells-shuffle-sharding-resilience',
-  number: '4.2',
+  number: '6.2',
   title: 'Bulkheads, Cell-Based Architecture & Shuffle Sharding',
   summary:
-    'Eliminate global single-point-of-failure blast radius via share-nothing Cells and deterministic AWS Shuffle Sharding C(N, K); integrate two-tier Envoy/local fail-open rate limiting and Chaos Game Days; and verify everything in the Chapter 4 interactive POE lab.',
+    'Eliminate global single-point-of-failure blast radius via share-nothing Cells and deterministic AWS Shuffle Sharding C(N, K); integrate two-tier Envoy/local fail-open rate limiting and Chaos Game Days; and verify everything in the Chapter 6 interactive POE lab.',
   status: 'ready',
   sections: [
     {
       id: 'bulkheads-cells-shuffle-sharding',
-      number: '4.2.1',
+      number: '6.2.1',
       title: 'Bulkhead Isolation, Cell Architecture & AWS Shuffle Sharding',
       depth: 'internals',
       prerequisites: ['retry-storms-overload-load-shedding'],
@@ -353,7 +353,7 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           id: 'check-shuffle-sharding-blast-radius',
           title: 'Diagnostic Check: Cell Sizing & Shuffle Sharding Combinatorics',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'Under C(N, K) Shuffle Sharding with client failover across K cells, a poison pill hitting all K cells of one tenant only causes a full outage for 1 / C(N, K) of other tenants.',
@@ -398,12 +398,12 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
     },
     {
       id: 'sota-fail-open-game-days-and-lab',
-      number: '4.2.2',
+      number: '6.2.2',
       title: 'State of the Art: Global/Local Fallbacks, Game Days & Resilience Lab',
       depth: 'sota',
       prerequisites: ['bulkheads-cells-shuffle-sharding'],
       summary:
-        'Combine Envoy two-tier rate limiting with local fail-open fallbacks, validate steady-state invariants via Chaos Engineering and Game Days, and verify overload + blast-radius defenses in the Chapter 4 interactive POE lab.',
+        'Combine Envoy two-tier rate limiting with local fail-open fallbacks, validate steady-state invariants via Chaos Engineering and Game Days, and verify overload + blast-radius defenses in the Chapter 6 interactive POE lab.',
       terms: [
         'Envoy Rate Limit Service (RLS)',
         'Chaos Engineering',
@@ -559,7 +559,7 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           id: 'check-end-to-end-resilience-synthesis',
           title: 'Diagnostic Check: End-to-End Resilience & Cell Blast-Radius Synthesis',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Chapter 4 Synthesis',
+          tag: 'Retrieval Check · Chapter 6 Synthesis',
           fragments: 0,
           takeaway:
             'Resilience at scale layers fail-open distributed rate limits, Full Jitter + Retry Budgets, AIMD/CoDel priority shedding, and C(N, K) Shuffle Sharding verified by Game Days.',
@@ -595,9 +595,11 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           ),
           notes: (
             <p>
-              Congratulations on completing Chapter 4—and the full System Design track! Together, Chapters 1–4 connect
-              capacity math &amp; tail latency, safe API/schema evolution &amp; idempotency, caching &amp; multi-region
-              replication, and blast-radius resilience into one cohesive production architecture.
+              With Chapter 6 complete, you have finished the core building-blocks arc of System Design! Together,
+              Chapters 1–6 connect design framework &amp; storage selection, capacity math &amp; tail latency, safe
+              API/schema evolution &amp; idempotency, caching &amp; multi-region replication, async queues/logs &amp;
+              sagas, and blast-radius resilience—preparing directly for the 8 end-to-end Staff/Principal case studies in
+              Chapters 7–8.
             </p>
           ),
         },

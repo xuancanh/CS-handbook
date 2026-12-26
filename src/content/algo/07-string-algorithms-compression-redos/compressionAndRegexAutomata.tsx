@@ -262,7 +262,7 @@ function RedosBacktrackingTreeSvg() {
 
 export const compressionAndRegexAutomataTopic: Topic = {
   id: 'compression-and-regex-automata',
-  number: '7.2',
+  number: '8.2',
   title: 'LZ77/FSE Compression (zstd) & ReDoS vs. Thompson Automata',
   summary:
     'Trace Lempel–Ziv 77 (LZ77) sliding-window match tokens, Asymmetric Numeral Systems (ANS) / Finite-State Entropy (FSE) inside zstd, catastrophic NFA ReDoS backtracking, and guaranteed linear Thompson/RE2 automata.',
@@ -270,12 +270,12 @@ export const compressionAndRegexAutomataTopic: Topic = {
   sections: [
     {
       id: 'lz77-ans-fse-zstd',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'LZ77 Sliding Windows, Finite-State Entropy (FSE) & zstd Internals',
       depth: 'internals',
       summary:
         'Combine structural string deduplication (LZ77) with single-integer tabled Asymmetric Numeral Systems (tANS / FSE) to break Huffman’s 1-bit-per-symbol barrier at gigabyte-per-second speeds.',
-      prerequisites: ['Section 7.1.1 (String Hashing & Windows)'],
+      prerequisites: ['Section 8.1.1 (String Hashing & Windows)'],
       terms: ['Lempel–Ziv 77 (LZ77)', 'Asymmetric Numeral Systems (ANS)', 'Finite-State Entropy (FSE)', 'Zstandard (zstd)'],
       slides: [
         {
@@ -428,7 +428,7 @@ export const compressionAndRegexAutomataTopic: Topic = {
           id: 'check-lz77-fse-zstd',
           title: 'Diagnostic Check: FSE Fractional Bits & zstd Repeat Offsets',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           takeaway:
             'FSE breaks Huffman’s 1-bit/symbol minimum via a single integer state updated by table lookups, and repcode[0..2] encodes recurring structural strides without full offset bits.',
           visual: (
@@ -475,12 +475,12 @@ export const compressionAndRegexAutomataTopic: Topic = {
     },
     {
       id: 'redos-thompson-dfa-lab',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Catastrophic NFA ReDoS, Thompson/RE2 Linear Scan & Lab',
       depth: 'sota',
       summary:
         'Diagnose O(2^n) Regular Expression Denial of Service (ReDoS) in backtracking Nondeterministic Finite Automaton (NFA) engines, enforce O(n * |P|) guarantees via Thompson state-set simulation and RE2 Lazy DFA caching, and test every algorithm in the Step-0 POE Lab.',
-      prerequisites: ['Section 7.1.1 (Automata Basics)', 'Section 7.2.1 (Compression Pipeline)'],
+      prerequisites: ['Section 8.1.1 (Automata Basics)', 'Section 8.2.1 (Compression Pipeline)'],
       terms: ['ReDoS', 'Thompson NFA', 'Lazy DFA (RE2)'],
       slides: [
         {
@@ -695,7 +695,7 @@ export const compressionAndRegexAutomataTopic: Topic = {
           id: 'check-sota-strings-and-redos',
           title: 'Diagnostic Check: Lazy DFA Cache Eviction & ReDoS Immunity',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           takeaway:
             'RE2 and Rust regex guarantee linear O(n * |P|) worst-case execution even when a Lazy DFA exceeds its state cache budget by flushing or falling back to Thompson NFA.',
           visual: (
@@ -731,7 +731,7 @@ export const compressionAndRegexAutomataTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how every mechanism in Chapter 7—from KMP and Aho–Corasick to SA-IS, Kasai LCP, FSE, and
+                Notice how every mechanism in Chapter 8—from KMP and Aho–Corasick to SA-IS, Kasai LCP, FSE, and
                 Thompson/RE2—shares a single unifying design principle: trade small auxiliary state (borders, failure
                 links, inverse arrays, state integers, or active state-sets) to guarantee linear, single-pass streaming
                 bounds.

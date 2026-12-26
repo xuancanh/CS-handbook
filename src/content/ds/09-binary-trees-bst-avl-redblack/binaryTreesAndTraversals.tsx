@@ -110,11 +110,11 @@ function RootedTreeDepthHeightSvg() {
       </text>
 
       <rect x="446" y="62" width="346" height="54" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="458" y="81" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        struct Node &#123; int64_t key; Node *left; Node *right; &#125;
+      <text x="458" y="81" fontSize="9.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        struct Node &#123; int64_t key; Node *left, *right; &#125;
       </text>
-      <text x="458" y="101" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        24 B payload (+ 8 B optional parent* = 32 B) | 0, 1, or 2 children
+      <text x="458" y="101" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        24 B (+8 B parent* = 32 B) | 0, 1, or 2 children
       </text>
 
       <rect x="446" y="128" width="346" height="52" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
@@ -318,24 +318,24 @@ function EulerTourDfsSvg() {
       <text x="452" y="62" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Pre-order (N-L-R): [4, 2, 1, 3, 6, 5, 7]
       </text>
-      <text x="452" y="81" fontSize="9.2" fill="var(--text-secondary)">
-        Visits parent first: clones tree, serializes prefix Abstract Syntax Tree (AST)
+      <text x="452" y="81" fontSize="9.0" fill="var(--text-secondary)">
+        Parent first: clones tree, serializes Abstract Syntax Tree (AST)
       </text>
 
       <rect x="440" y="102" width="352" height="50" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="452" y="120" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         In-order (L-N-R): [1, 2, 3, 4, 5, 6, 7]
       </text>
-      <text x="452" y="139" fontSize="9.2" fill="var(--text-secondary)">
-        Yields sorted ascending keys on any valid Binary Search Tree (BST)
+      <text x="452" y="139" fontSize="9.0" fill="var(--text-secondary)">
+        Sorted ascending keys on any Binary Search Tree (BST)
       </text>
 
       <rect x="440" y="160" width="352" height="50" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
       <text x="452" y="178" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Post-order (L-R-N): [1, 3, 2, 5, 7, 6, 4]
       </text>
-      <text x="452" y="197" fontSize="9.2" fill="var(--text-secondary)">
-        Children finish before parent: safe free(node), subtree height/eval
+      <text x="452" y="197" fontSize="9.0" fill="var(--text-secondary)">
+        Children finish first: safe free(node), subtree eval
       </text>
     </svg>
   );

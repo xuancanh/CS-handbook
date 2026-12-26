@@ -215,6 +215,12 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
       number: '8.2.1',
       title: 'Case Study 3: Video Upload, Chunking & Transcoding DAG',
       depth: 'concept',
+      prerequisites: [
+        'Section 1.1.2 (CDN & Object Storage Building Blocks)',
+        'Section 1.2.3 (Object Blob Storage)',
+        'Section 2.1.2 (Bandwidth & Storage Sizing)',
+        'Section 5.1.2 (Async Task Pipelines)',
+      ],
       summary:
         'Petabyte-scale egress sizing, pre-signed Simple Storage Service (S3) multipart upload with resumable part ETags, and Group of Pictures (GOP) keyframe-aligned parallel Directed Acyclic Graph (DAG) transcoding.',
       terms: ['S3 Multipart Upload', 'Transcoding DAG', 'GOP Keyframe Alignment', 'Adaptive Bitrate (ABR)'],
@@ -319,6 +325,11 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
       number: '8.2.2',
       title: 'Adaptive Bitrate Streaming (HLS/DASH) & Multi-Tier CDN Edge',
       depth: 'mechanism',
+      prerequisites: [
+        'Section 8.2.1 (Multipart Upload & Transcoding DAG)',
+        'Section 1.1.2 (CDN Edge & Origin Shield)',
+        'Section 4.1.2 (Request Coalescing / Singleflight)',
+      ],
       summary:
         'Client MPEG-4 Part 14 (MP4) / CMAF segment fetching, Megabits per second (Mbps) buffer-based ABR state transitions, Edge Point of Presence (PoP) vs. Origin Shield request coalescing, and per-title encoding.',
       terms: ['HLS (RFC 8216)', 'MPEG-DASH', 'CMAF (.m4s)', 'Origin Shield'],
@@ -461,6 +472,12 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
       number: '8.2.3',
       title: 'Case Study 4: Global Double-Entry Payments Ledger & Idempotency',
       depth: 'internals',
+      prerequisites: [
+        'Section 1.2.1 (ACID Relational OLTP)',
+        'Section 3.2.1 (Idempotency-Key Leases)',
+        'Section 3.2.2 (Transactional Outbox + CDC)',
+        'Section 5.2.1 (Sagas & Avoiding 2PC Over External APIs)',
+      ],
       summary:
         'Why mutable balance columns fail audits, the immutable double-entry invariant (ΣDebits = ΣCredits), integer minor-unit arithmetic (never IEEE-754 float), SQL ledger schema, and decoupling ACID DB transactions from external Payment Service Provider (PSP) HTTP calls.',
       terms: ['Double-Entry Ledger', 'Minor Units (BigInt)', 'Idempotency-Key', 'PSP Decoupling'],
@@ -646,6 +663,11 @@ CREATE TABLE ledger_postings (
       number: '8.2.4',
       title: 'Hot-Account Sub-Ledger Sharding, T+1 Reconciliation & Interactive Lab',
       depth: 'sota',
+      prerequisites: [
+        'Section 8.2.3 (Double-Entry Ledger & PSP Decoupling)',
+        'Section 4.2.2 (Hot-Key Write Sharding)',
+        'Section 6.1.2 (Priority Load Shedding)',
+      ],
       summary:
         'Breaking the single-row Transactions Per Second (TPS) lock wall with K-bucket sub-ledger sharding, Write-Ahead Log (WAL) batching engines (TigerBeetle), T+1 three-way Comma-Separated Values (CSV) / Foreign Exchange (FX) reconciliation, the GeoPaymentsArchitectureLab, and Chapter 8 synthesis check.',
       terms: ['Sub-Ledger Sharding', 'Hot Merchant Contention', 'T+1 Reconciliation', 'TigerBeetle'],

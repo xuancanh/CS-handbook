@@ -277,7 +277,7 @@ uint64_t sum_neighbor_weights(const CsrGraph *g, uint32_t u, const uint32_t *w) 
 
 export const succinctBitvectorsAndGraphsTopic: Topic = {
   id: 'succinct-bitvectors-and-graphs',
-  number: '6.1',
+  number: '10.1',
   title: 'Succinct Bitvectors, Wavelet Trees & Compressed Graphs',
   summary:
     'Information-theoretic Z + o(Z) succinctness, Jacobson two-level Rank/Select with hardware POPCNT, Wavelet Trees for range quantiles and FM-Index, and Compressed Sparse Row (CSR) vs. dynamic Aspen C-trees.',
@@ -285,12 +285,12 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
   sections: [
     {
       id: 'succinct-bounds-and-rank-select',
-      number: '6.1.1',
+      number: '10.1.1',
       title: 'Information-Theoretic Lower Bounds & Jacobson Rank / Select',
       depth: 'concept',
       summary:
         'Why Z = log2(|U|) bits is the hard entropy floor, how Implicit, Succinct (Z + o(Z)), and Compact structures differ, and how Jacobson answers Rank/Select in O(1) with sublinear o(n) metadata.',
-      prerequisites: ['Ch 1 (ds-01-memory-layout): 64 B cache lines, Roaring Bitmaps, POPCNT/TZCNT'],
+      prerequisites: ['Ch 2 (ds-01-memory-layout): 64 B cache lines, Roaring Bitmaps, POPCNT/TZCNT'],
       terms: [
         'Information-Theoretic Lower Bound (Z)',
         'Succinct Data Structure (Z + o(Z))',
@@ -461,7 +461,7 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
           id: 'check-rank-select-overhead',
           title: 'Diagnostic Check: Jacobson Rank / Select & o(n) Space',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 10.1.1',
           fragments: 0,
           takeaway:
             'Two-level R1 superblocks + relative R2 subblocks + hardware POPCNT bound auxiliary storage to o(n) bits while answering rank_1(i) in O(1) time.',
@@ -507,12 +507,12 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
     },
     {
       id: 'wavelet-trees-and-csr-graphs',
-      number: '6.1.2',
+      number: '10.1.2',
       title: 'Wavelet Trees, FM-Index & CSR vs. Dynamic Graphs',
       depth: 'mechanism',
       summary:
         'Lift binary Rank/Select to arbitrary alphabets Σ with Wavelet Trees and the Burrows–Wheeler Transform (BWT) FM-Index, then pack static and streaming graphs with CSR and Aspen C-trees.',
-      prerequisites: ['Section 6.1.1 (Jacobson Rank/Select & o(n) bitvectors)'],
+      prerequisites: ['Section 10.1.1 (Jacobson Rank/Select & o(n) bitvectors)'],
       terms: [
         'Wavelet Tree',
         'Range Quantile Query',
@@ -770,7 +770,7 @@ export const succinctBitvectorsAndGraphsTopic: Topic = {
           id: 'check-wavelet-csr-aspen',
           title: 'Diagnostic Check: Wavelet Trees, CSR & Aspen C-Trees',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 10.1.2',
           fragments: 0,
           takeaway:
             'CSR maximizes static scan bandwidth via contiguous offsets/edges arrays, while Aspen C-trees support concurrent streaming updates and lock-free snapshots.',

@@ -121,8 +121,8 @@ function HandshakingGraphSvg() {
       </text>
 
       <rect x="420" y="158" width="372" height="44" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="434" y="177" fontSize="10.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Representation Cost: Adjacency List O(|V|+|E|) vs Matrix O(|V|²)
+      <text x="434" y="177" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Adjacency List O(|V|+|E|) vs. Matrix O(|V|²)
       </text>
       <text x="434" y="193" fontSize="9.8" fill="var(--text-muted)">
         Directed graphs satisfy ∑ outdeg(v) = ∑ indeg(v) = |E|.
@@ -217,13 +217,13 @@ function IsomorphismTrapSvg() {
 function EulerVsHamiltonSvg() {
   return (
     <svg
-      viewBox="0 0 820 198"
+      viewBox="0 0 820 218"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Side-by-side comparison of Königsberg multigraph failing Eulerian degree parity and a degree-2 cut-vertex graph that is Eulerian but not Hamiltonian"
     >
       {/* Left: Eulerian Circuit Obstruction */}
-      <rect x="12" y="10" width="388" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
+      <rect x="12" y="10" width="388" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
       <text x="28" y="32" fontSize="11.5" fontWeight="700" fill="var(--danger)">
         A. Eulerian Fail: Königsberg (4 Odd Vertices)
       </text>
@@ -249,12 +249,12 @@ function EulerVsHamiltonSvg() {
           </text>
         </g>
       ))}
-      <text x="206" y="180" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Every intermediate visit uses 2 edges (in + out) ⇒ needs ≤ 2 odd nodes
+      <text x="206" y="196" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+        Intermediate visits pair edges (in + out) ⇒ ≤ 2 odd nodes
       </text>
 
       {/* Right: Bowtie Graph (Eulerian YES, Hamiltonian NO) */}
-      <rect x="420" y="10" width="388" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
+      <rect x="420" y="10" width="388" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
       <text x="436" y="32" fontSize="11.5" fontWeight="700" fill="var(--teal)">
         B. Bowtie Graph: Eulerian YES, Hamiltonian NO
       </text>
@@ -294,27 +294,34 @@ function EulerVsHamiltonSvg() {
           </text>
         </g>
       ))}
-      <text x="614" y="180" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        All degrees even (Eulerian!), but cut vertex c blocks simple vertex cycle
+      <text x="614" y="196" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
+        All degrees even (Eulerian), yet cut vertex c blocks cycle
       </text>
     </svg>
   );
 }
 
-const HIERHOLZER_CODE = `def eulerian_circuit(adj: dict[int, list[int]], start: int) -> list[int]:
+const HIERHOLZER_CODE = `def eulerian_circuit(n: int, edges: list[tuple[int, int]], start: int) -> list[int]:
     # Precondition: connected (non-zero degs) & every vertex has even degree
-    stack = [start]
-    circuit: list[int] = []
+    adj: list[list[tuple[int, int]]] = [[] for _ in range(n)]
+    for eid, (u, v) in enumerate(edges):
+        adj[u].append((v, eid))
+        adj[v].append((u, eid))
+    used = [False] * len(edges)
+    idx = [0] * n
+    stack, circuit = [start], []
     while stack:
         u = stack[-1]
-        if adj[u]:
-            v = adj[u].pop()
-            adj[v].remove(u)   # consume undirected edge {u, v} once
+        while idx[u] < len(adj[u]) and used[adj[u][idx[u]][1]]:
+            idx[u] += 1
+        if idx[u] < len(adj[u]):
+            v, eid = adj[u][idx[u]]
+            idx[u] += 1
+            used[eid] = True
             stack.append(v)
         else:
-            # Dead end on current sub-walk => splice vertex into circuit
-            circuit.append(stack.pop())
-    return circuit[::-1]       # reverse post-order = valid Eulerian tour`;
+            circuit.append(stack.pop())  # dead end => splice vertex
+    return circuit[::-1]                 # reverse post-order = valid tour`;
 
 export const graphsEulerTreesTopic: Topic = {
   id: 'graphs-euler-trees',
@@ -515,25 +522,25 @@ export const graphsEulerTreesTopic: Topic = {
                   code={HIERHOLZER_CODE}
                   steps={[
                     {
-                      title: 'Verify Even-Degree Precondition',
-                      lines: [2, 3, 4],
-                      tag: 'Invariant',
+                      title: 'Build Edge-ID Adjacency & Next-Edge Cursor',
+                      lines: [2, 3, 4, 5, 6, 7, 8, 9],
+                      tag: 'O(|V| + |E|) Setup',
                       explanation:
-                        'Every vertex with non-zero degree must lie in one connected component and have even degree; otherwise no closed Eulerian circuit exists.',
+                        'Assign each undirected edge an integer eid so used[eid] marks deletion in O(1), and idx[u] tracks the next unexamined neighbor—avoiding O(deg v) list.remove() scans.',
                     },
                     {
-                      title: 'Walk Greedily Until Closed Sub-Cycle',
-                      lines: [5, 6, 7, 8, 9, 10],
-                      tag: 'Traversal',
+                      title: 'Skip Used Edges & Walk Greedily',
+                      lines: [10, 11, 12, 13, 14, 15, 16, 17, 18],
+                      tag: 'Amortized O(1)',
                       explanation:
-                        'Starting at start, repeatedly follow unused edges. Because every vertex has even degree, any walk can only get stuck back at start!',
+                        'Advance idx[u] monotonically past already-used edges (at most deg(u) total steps across the entire run), mark used[eid] = True, and push v.',
                     },
                     {
                       title: 'Backtrack & Splice Nested Cycles',
-                      lines: [11, 12, 13],
+                      lines: [19, 20, 21],
                       tag: 'Splicing',
                       explanation:
-                        'When u has no remaining incident edges, pop u into circuit. Earlier stack vertices that still have unused edges automatically launch sub-tours spliced cleanly into the sequence.',
+                        'When idx[u] reaches len(adj[u]), pop u into circuit. Earlier stack vertices with remaining unused edges automatically launch sub-tours spliced cleanly into the reverse post-order tour.',
                     },
                   ]}
                 />

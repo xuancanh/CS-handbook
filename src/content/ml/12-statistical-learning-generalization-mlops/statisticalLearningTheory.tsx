@@ -77,7 +77,7 @@ function ErmMemorizerVsGeneralizerSvg() {
         B. Constrained Hypothesis Class H (Linear Separator)
       </text>
       <text x="436" y="50" fontSize="10" fill="var(--text-muted)">
-        Ignores single noisy point so decision boundary matches true distribution D
+        Ignores single noisy point to match true distribution D
       </text>
 
       <rect x="436" y="62" width="214" height="134" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
@@ -235,15 +235,15 @@ function DoubleDescentSynthesisSvg() {
       <text x="138" y="22" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--accent)">
         1. Classical VC U-Curve (p &lt; n)
       </text>
-      <text x="232" y="22" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--danger)">
-        2. Threshold (p = n)
-      </text>
       <text x="518" y="22" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--ok)">
         3. Modern Overparameterized Descent (p ≫ n)
       </text>
 
       {/* Interpolation vertical marker at r = 1.0 -> x = 230.5 */}
-      <line x1="230.5" y1="34" x2="230.5" y2="194" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="4 3" />
+      <line x1="230.5" y1="53" x2="230.5" y2="194" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="4 3" />
+      <text x="232" y="46" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
+        2. Threshold (p = n)
+      </text>
 
       {/* Train curve */}
       <polyline

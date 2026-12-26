@@ -190,7 +190,7 @@ function DrTiersMatrixSvg() {
 
 export const finopsAndDisasterRecoveryTopic: Topic = {
   id: 'finops-and-disaster-recovery',
-  number: '3.2',
+  number: '8.2',
   title: 'Cloud FinOps Economics & Multi-Region Disaster Recovery',
   summary:
     'Optimize commitment amortization (Reserved Instances & Savings Plans), eliminate $0.02/GB cross-AZ and $0.045/GB NAT egress traps, and engineer Multi-Region DR tiers with Game Days.',
@@ -198,12 +198,16 @@ export const finopsAndDisasterRecoveryTopic: Topic = {
   sections: [
     {
       id: 'cloud-finops-commitments-and-egress-taxes',
-      number: '3.2.1',
+      number: '8.2.1',
       title: 'FinOps Commitment Amortization & Cross-AZ Network Taxes',
       depth: 'internals',
       summary:
         'Model On-Demand, Savings Plans, Reserved Instances, and Spot blended rates, derive break-even utilization thresholds, and fix hidden Cross-AZ and NAT Gateway network bills.',
-      prerequisites: ['Section 3.1.2 (Karpenter Bin-Packing & Spot Fleets)'],
+      prerequisites: [
+        'Section 8.1.2 (Karpenter Bin-Packing & Spot Fleets)',
+        'cloud-01-nitro-vpc (Ch 2: NAT Gateways & VPC Endpoints)',
+        'cloud-06-networking-mesh (Ch 4: Transit Gateway & PrivateLink)',
+      ],
       terms: [
         'Financial Operations (FinOps)',
         'Savings Plans (SP)',
@@ -419,7 +423,7 @@ export const finopsAndDisasterRecoveryTopic: Topic = {
           id: 'check-finops-egress-commitment',
           title: 'Diagnostic Check: Eliminating Cross-AZ & NAT Transfer Bills',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           fragments: 0,
           takeaway:
             'PreferClose Topology Aware Routing removes $0.02/GB cross-AZ east-west fees, while a free VPC Gateway Endpoint eliminates $0.045/GB NAT Gateway S3 transfer fees.',
@@ -467,12 +471,17 @@ export const finopsAndDisasterRecoveryTopic: Topic = {
     },
     {
       id: 'disaster-recovery-rpo-rto-gamedays-and-lab',
-      number: '3.2.2',
+      number: '8.2.2',
       title: 'Multi-Region DR (RPO/RTO), Game Days & Interactive Lab',
       depth: 'sota',
       summary:
         'Design Disaster Recovery (DR) architectures across Backup/Restore, Pilot Light, Warm Standby, and Active-Active tiers, enforce control-plane independence, run Game Days, and test scenarios in AutoscalingFinopsDrLab.',
-      prerequisites: ['Sections 3.1.1–3.2.1 (Autoscaling, Karpenter/Spot & Cloud FinOps)'],
+      prerequisites: [
+        'Sections 8.1.1–8.2.1 (Autoscaling, Karpenter/Spot & Cloud FinOps)',
+        'cloud-04-foundations (Ch 1: Regions, AZs & Static Stability)',
+        'cloud-05-storage (Ch 3: Snapshots & Cross-Region Replication)',
+        'cloud-08-iac-obs (Ch 7: IaC & GitOps)',
+      ],
       terms: [
         'Recovery Point Objective (RPO)',
         'Recovery Time Objective (RTO)',
@@ -614,7 +623,7 @@ export const finopsAndDisasterRecoveryTopic: Topic = {
           references: [
             {
               label: 'Static Stability Using Availability Zones',
-              authors: 'MacCárthaigh, C.',
+              authors: 'Weiss, B., & Furr, M.',
               venue: 'Amazon Builders’ Library',
               year: 2019,
             },
@@ -664,7 +673,7 @@ export const finopsAndDisasterRecoveryTopic: Topic = {
           id: 'check-autoscaling-finops-dr-synthesis',
           title: 'Diagnostic Check: Multi-Region Failover & Static Stability Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'Resilient DR never relies on the impaired region’s control plane, cold capacity launches during a regional stampede, or multi-hour DNS TTLs.',
@@ -701,10 +710,10 @@ export const finopsAndDisasterRecoveryTopic: Topic = {
           notes: (
             <>
               <p>
-                With Chapter 3 complete, you can now trace a production workload from bare-metal Nitro PCIe virtualization
-                (Chapter 1), through Kubernetes <code>kube-apiserver</code> / <code>etcd</code> /{' '}
-                <code>kube-scheduler</code> / <code>eBPF</code> CNI (Chapter 2), all the way to resilient autoscaling,
-                FinOps unit economics, and multi-region DR (Chapter 3).
+                With Chapter 8 complete, you can now trace a production workload from bare-metal Nitro PCIe virtualization
+                (Chapter 2), through Kubernetes <code>kube-apiserver</code> / <code>etcd</code> /{' '}
+                <code>kube-scheduler</code> / <code>eBPF</code> CNI (Chapter 6), all the way to resilient autoscaling,
+                FinOps unit economics, and multi-region DR (Chapter 8).
               </p>
             </>
           ),

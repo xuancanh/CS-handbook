@@ -360,8 +360,8 @@ function TerraformVsCrossplaneSvg() {
       </text>
 
       <rect x="444" y="172" width="366" height="36" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="627" y="194" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--warn)">
-        Trade-off: Must guard against unintended auto-delete; Cloud API rate limits
+      <text x="627" y="194" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Trade-off: Guard against auto-delete &amp; Cloud API limits
       </text>
     </svg>
   );
@@ -469,6 +469,10 @@ export const iacAndGitOpsDeliveryTopic: Topic = {
       depth: 'concept',
       summary:
         'Contrast order-dependent imperative scripts with idempotent declarative Infrastructure as Code (IaC), formalize configuration drift, and build deterministic Golden Images with HashiCorp Packer.',
+      prerequisites: [
+        'cloud-04-foundations (Ch 1: Control vs. Data Plane & Compute Isolation)',
+        'cloud-02-k8s-control-plane (Ch 6: Level-Triggered Reconciliation & Admission)',
+      ],
       terms: ['Infrastructure as Code (IaC)', 'Idempotency', 'Configuration Drift', 'Packer Golden Image'],
       slides: [
         {
@@ -623,7 +627,7 @@ packer build -var "git_sha=$GITHUB_SHA" \\
 
 # 3. Read manifest output (ami-09f4c821a77e01b3d) & scan SBOM for critical CVEs
 AMI_ID=$(jq -r '.builds[0].artifact_id' manifest.json | cut -d: -f2)
-trivy image --exit-code 1 --severity CRITICAL "$AMI_ID"
+trivy vm --scanners vuln --exit-code 1 --severity CRITICAL "ami:$AMI_ID"
 
 # 4. Promote AMI ID into Terraform vars via GitOps PR (zero in-place SSH!)
 git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
@@ -647,7 +651,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
                   lines: [11, 12, 13],
                   tag: 'SUPPLY CHAIN',
                   explanation:
-                    'Before any workload can boot the image, CI extracts the AMI ID from Packer manifest.json and blocks promotion if critical Common Vulnerabilities and Exposures (CVEs) exist.',
+                    'Before any workload can boot the image, CI extracts the AMI ID from Packer manifest.json and scans its EBS snapshot via trivy vm (requires ec2:DescribeImages, ebs:ListSnapshotBlocks, and ebs:GetSnapshotBlock IAM permissions; alternatively run trivy rootfs / inside the Packer builder), blocking promotion if critical CVEs exist.',
                 },
                 {
                   title: 'Immutable promotion via Git PR',

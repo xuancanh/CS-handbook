@@ -360,7 +360,7 @@ int64_t range_query(const int64_t *tree, int n, int l, int r) {
 
 export const fenwickSegmentAndRangeTopic: Topic = {
   id: 'fenwick-segment-range-engines',
-  number: '4.2',
+  number: '8.2',
   title: 'Fenwick Trees, Segment Trees, Sparse Tables & Spatial Ranges',
   summary:
     'Bitwise Fenwick Trees (i & -i), bottom-up 2N Iterative and Lazy-Propagation Segment Trees, O(1) idempotent Sparse Tables, and Interval / KD-Trees.',
@@ -368,7 +368,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
   sections: [
     {
       id: 'fenwick-binary-indexed-trees',
-      number: '4.2.1',
+      number: '8.2.1',
       title: 'Fenwick (Binary Indexed) Trees & i & -i LSB Bitwalk',
       depth: 'mechanism',
       summary:
@@ -634,7 +634,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
     },
     {
       id: 'segment-trees-sparse-tables',
-      number: '4.2.2',
+      number: '8.2.2',
       title: 'Iterative & Lazy Segment Trees, Sparse Tables (O(1) RMQ) & Spatial Trees',
       depth: 'internals',
       summary:
@@ -938,7 +938,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           id: 'check-segment-sparse-interval',
           title: 'Diagnostic Check: Sparse Tables vs. Segment & Fenwick Trees',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'Sparse Tables achieve O(1) static queries ONLY for idempotent operators (min, max, gcd); non-idempotent range sums require Fenwick or Segment Trees.',
@@ -981,7 +981,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
     },
     {
       id: 'sota-range-lab-and-synthesis',
-      number: '4.2.3',
+      number: '8.2.3',
       title: 'Hardware-Sympathetic Range Engines & Interactive Lab',
       depth: 'sota',
       summary:
@@ -1079,7 +1079,7 @@ export const fenwickSegmentAndRangeTopic: Topic = {
           id: 'check-range-engines-synthesis',
           title: 'Diagnostic Check: Selecting a Range Data Structure',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.3',
+          tag: 'Retrieval Check · Section 8.2.3',
           fragments: 0,
           takeaway:
             'Range updates combined with non-invertible range queries (such as range-add + range-min) require a Lazy Propagation Segment Tree.',

@@ -751,23 +751,23 @@ export const divisibilityBezoutEuclideanTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '(I) has no solution because 28 is composite; (II) has a unique solution',
+                  label: '(I) has no solution since 28 is composite; (II) has a unique solution',
                   detail: 'Invertibility requires the modulus itself to be prime.',
                 },
                 {
                   id: 'b',
-                  label: 'Both (I) and (II) have unique solutions modulo 28',
+                  label: 'Both (I) and (II) have unique integer solutions modulo 28',
                   detail: 'Every nonzero linear congruence has a unique solution.',
                 },
                 {
                   id: 'c',
-                  label: '(I) has unique solution x ≡ 25 (mod 28); (II) has 4 solutions because gcd(12, 28) = 4',
+                  label: '(I) gives x ≡ 25 (mod 28); (II) has 4 solutions since gcd(12, 28) = 4',
                   detail: 'Every non-coprime gcd produces gcd solutions regardless of the RHS.',
                 },
                 {
                   id: 'd',
-                  label: '(I) has unique solution x ≡ 25 (mod 28) since 9·25 = 225 ≡ 1; (II) has ZERO solutions because gcd(12, 28) = 4 ∤ 10',
-                  detail: 'gcd(9, 28) = 1 guarantees a unique inverse, whereas 4 divides 12y + 28k so 10 is unreachable.',
+                  label: '(I) gives unique x ≡ 25 (mod 28); (II) has ZERO solutions since 4 ∤ 10',
+                  detail: 'gcd(9, 28) = 1 guarantees a unique inverse (9·25 = 225 ≡ 1), whereas gcd(12, 28) = 4 divides 12y + 28k so 10 is unreachable.',
                 },
               ]}
               correctId="d"
@@ -900,22 +900,22 @@ export const divisibilityBezoutEuclideanTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'a * b ≈ 10³⁴ overflows 64 bits (truncating mod 2⁶⁴ before % m), while odd − odd in Binary GCD is always even so ≥ 1 factor of 2 is shifted out',
-                  detail: 'Use (__uint128_t)a * b % m for 64-bit moduli; in Binary GCD, b − a is even and strictly smaller than max(a, b).',
+                  label: 'a * b truncates mod 2⁶⁴ before % m; Binary GCD guarantees odd − odd is even so ≥ 1 bit shifts out',
+                  detail: 'Since 10³⁴ > 2⁶⁴, widen with (__uint128_t)a * b % m; in Binary GCD, b − a is even and shrinks max(a, b).',
                 },
                 {
                   id: 'b',
-                  label: 'No overflow occurs because the final `% m` keeps the result under 60 bits; Binary GCD needs odd − odd to be prime',
+                  label: 'Final % m prevents 64-bit overflow; Binary GCD requires odd − odd to stay prime on every step',
                   detail: 'C evaluates % m lazily using arbitrary precision.',
                 },
                 {
                   id: 'c',
-                  label: 'Overflow only happens if m is even; Binary GCD requires hardware IDIV to compute b − a',
+                  label: 'Overflow occurs only when m is even; Binary GCD needs hardware IDIV to evaluate b − a',
                   detail: 'Parity of m determines 64-bit multiplication width.',
                 },
                 {
                   id: 'd',
-                  label: 'Binary GCD runs in O(n) exponential time on odd inputs because subtracting two odd numbers gives an odd number',
+                  label: 'Binary GCD takes O(n) exponential time on odd inputs because odd − odd stays odd without shifts',
                   detail: 'Odd minus odd remains odd, preventing shifts.',
                 },
               ]}

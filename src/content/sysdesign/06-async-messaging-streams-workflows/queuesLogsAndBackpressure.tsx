@@ -734,7 +734,7 @@ export const queuesLogsAndBackpressureTopic: Topic = {
                 steps={[
                   {
                     label: 'Max Parallelism Invariant (Per Consumer Group)',
-                    tex: 'N_{\\text{active consumers in group}} \\le P \\;\\;\\; (\\text{if } N &gt; P, \\; N - P \\text{ consumers sit idle})',
+                    tex: 'N_{\\text{active consumers in group}} \\le P \\;\\;\\; (\\text{if } N > P, \\; N - P \\text{ consumers sit idle})',
                     note: 'In Kafka, every partition is exclusively assigned to exactly 1 consumer instance within a given Consumer Group to preserve per-partition ordering.',
                   },
                   {

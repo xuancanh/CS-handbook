@@ -246,6 +246,11 @@ export const jobSchedulerAndNewsFeedTopic: Topic = {
       number: '7.2.1',
       title: 'Distributed Job Scheduler: Shard Polling & Fencing Lease Tokens',
       depth: 'mechanism',
+      prerequisites: [
+        'Section 1.2.1 (PostgreSQL OLTP & Indexes)',
+        'Section 3.2.1 (Idempotency-Key Leases)',
+        'Section 4.2.1 (Hash Sharding)',
+      ],
       summary:
         'Sizing a 10M-job distributed cron/delayed scheduler, shard-partitioned SQL schema with SKIP LOCKED, and eliminating split-brain zombie workers via monotonic fencing lease tokens.',
       terms: ['Shard Polling', 'Fencing Token', 'Split-Brain Zombie Worker', 'Worker Heartbeat', 'SKIP LOCKED'],
@@ -430,6 +435,12 @@ CREATE TABLE job_executions (
       number: '7.2.2',
       title: 'Retry Storms, Cron Jitter, Timing Wheels & SOTA Durable Execution',
       depth: 'internals',
+      prerequisites: [
+        'Section 7.2.1 (Shard Polling & Fencing Leases)',
+        'Section 5.1.3 (Dead Letter Queues & Backpressure)',
+        'Section 5.2.2 (Temporal Durable Execution)',
+        'Section 6.1.2 (Full Jitter & Retry Storm Defense)',
+      ],
       summary:
         'Defeating top-of-minute (:00) cron thundering herds and exponential retry storms, scaling from SQL polling to O(1) Hierarchical Timing Wheels, and 2024–2026 Temporal/Restate workflows.',
       terms: ['Cron Jitter', 'Full Jitter Backoff', 'Dead-Letter Queue (DLQ)', 'Timing Wheel', 'Durable Execution'],
@@ -611,6 +622,12 @@ CREATE TABLE job_executions (
       number: '7.2.3',
       title: 'Social News Feed: Push vs. Pull vs. Celebrity Hybrid & Hydration',
       depth: 'mechanism',
+      prerequisites: [
+        'Chapter 2 (Fan-Out Tail Amplification & RAM Sizing)',
+        'Section 3.1.2 (Keyset Cursor Pagination)',
+        'Section 4.1.1 (Look-Aside Caching)',
+        'Section 4.2.2 (Celebrity Hot-Key Mitigation)',
+      ],
       summary:
         'Quantitative sizing for 300M DAU and 200k timeline RPS, Fan-out-on-Write vs. Fan-out-on-Read vs. Celebrity Hybrid math, Redis ZSET ID-only timelines, MGET post hydration, and cursor pagination.',
       terms: ['Fan-out-on-Write (Push)', 'Fan-out-on-Read (Pull)', 'Celebrity Hybrid', 'Redis ZSET', 'Hydration Cache', 'Cursor Pagination'],
@@ -791,6 +808,10 @@ LIMIT 50;`}
       number: '7.2.4',
       title: '2024–2026 SOTA Ranked Feeds, Failure Modes & Interactive Lab',
       depth: 'sota',
+      prerequisites: [
+        'Section 7.2.3 (Hybrid Push/Pull Fan-Out & Hydration)',
+        'Section 5.1.2 (Partitioned Event Logs)',
+      ],
       summary:
         'Modern two-stage ML-ranked feeds (In-Network + Approximate Nearest Neighbor recall), production failure modes (dormant user backfill, unfollow cleanup, viral post stampede), interactive NewsFeedFanoutDesignLab, and chapter synthesis check.',
       terms: ['Approximate Nearest Neighbor (ANN)', 'Machine Learning (ML) Ranker', 'Dormant Backfill', 'Viral Stampede'],

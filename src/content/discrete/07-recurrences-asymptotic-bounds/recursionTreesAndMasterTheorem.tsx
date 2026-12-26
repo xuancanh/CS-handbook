@@ -601,7 +601,7 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
           title: 'Master Theorem: Comparing f(n) Against the Critical Watershed n^(log_b a)',
           subtitle: 'Classifying leaf-heavy (Case 1), balanced polylog (Case 2), and root-heavy (Case 3) divide-and-conquer recurrences',
           tag: 'Internals · Master Theorem',
-          fragments: 3,
+          fragments: 4,
           takeaway:
             'Every standard divide-and-conquer recurrence T(n) = aT(n/b) + f(n) pits its root cost f(n) against the leaf count watershed n^(log_b a): whichever grows faster by a polynomial factor n^ε wins, and a tie multiplies by an extra log n factor.',
           visual: (
@@ -646,6 +646,17 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <Fragment index={4}>
+                <Callout kind="production" title="Strassen O(n^2.807) vs. Cache-Tiled &amp; Tensor-Core GEMM O(n^3)">
+                  Although Strassen’s <MathFormula tex="7T(n/2) + \Theta(n^2) = \Theta(n^{2.807})" /> beats naive{' '}
+                  <MathFormula tex="O(n^3)" /> asymptotically, production Basic Linear Algebra Subprograms (BLAS) and{' '}
+                  <code>cuBLAS</code> run <MathFormula tex="O(n^3)" /> cache-tiled and Tensor-Core General Matrix
+                  Multiply (GEMM) for practical sizes: Strassen’s extra temporary submatrices thrash L1/L2 caches, lose
+                  fused multiply-add (FMA) / Tensor-Core pipeline saturation, and amplify floating-point rounding until{' '}
+                  <MathFormula tex="n \gg 10^4" />—measurable directly via <code>perf stat</code> or NVIDIA{' '}
+                  <code>ncu</code>.
+                </Callout>
+              </Fragment>
             </div>
           ),
           notes: (
@@ -656,7 +667,7 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
                 giving <MathFormula tex="\Theta(1 \cdot \log^1 n) = \Theta(\log n)" />. Don’t mistake{' '}
                 <MathFormula tex="f(n) = 1" /> for Case 1 just because <MathFormula tex="1" /> is small!
               </p>
-              <Callout kind="production" title="Do Floors & Ceilings Break the Master Theorem?">
+              <Callout kind="invariant" title="Do Floors & Ceilings Break the Master Theorem?">
                 In real algorithms like Merge Sort, subproblem sizes are <MathFormula tex="\lfloor n/2 \rfloor" /> and{' '}
                 <MathFormula tex="\lceil n/2 \rceil" />. Because <MathFormula tex="b &gt; 1" /> and{' '}
                 <MathFormula tex="f(n)" /> is polynomially smooth, floors/ceilings shift subproblem sizes by at most{' '}
@@ -796,22 +807,22 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Case 1 applies with ε = 0.01, yielding T(n) = Θ(n)',
+                  label: 'Case 1 applies with ε = 0.01 (polynomial gap holds), yielding T(n) = Θ(n)',
                   detail: 'Wrongly assumes 1/log₂ n shrinks at least as fast as n^(−0.01).',
                 },
                 {
                   id: 'b',
-                  label: 'Case 2 applies with k = 1, yielding T(n) = Θ(n log² n)',
+                  label: 'Case 2 applies with k = 1 (watershed tie holds), yielding T(n) = Θ(n log² n)',
                   detail: 'Confuses division by log₂ n (k = −1) with multiplication by log₂ n (k = +1).',
                 },
                 {
                   id: 'c',
-                  label: 'Case 3 applies because f(n) dominates leaves, yielding T(n) = Θ(n / log n)',
+                  label: 'Case 3 applies with regularity (f(n) dominates), yielding T(n) = Θ(n / log n)',
                   detail: 'f(n) = n / log₂ n is asymptotically smaller than the watershed n, not larger.',
                 },
                 {
                   id: 'd',
-                  label: 'f(n) lacks a polynomial gap n^(−ε) below n, so all 3 classic cases fail; summing level harmonic costs gives Θ(n log log n)',
+                  label: 'No n^(−ε) gap exists so all 3 cases fail; level sums yield Θ(n log log n)',
                   detail: 'Each level i contributes n / (log₂ n − i), summing to n · H_{log₂ n} = Θ(n log log n).',
                 },
               ]}
@@ -849,7 +860,7 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
           title: 'Akra–Bazzi Theorem: Asymmetric Splits & Continuous Integral Accounting',
           subtitle: 'Solving unequal recurrences T(n) = Σ aᵢ T(bᵢ n + hᵢ(n)) + f(n) via Σ aᵢ bᵢᵖ = 1 and ∫₁ⁿ f(u)/u^(p+1) du',
           tag: 'State of the Art · Akra–Bazzi',
-          fragments: 3,
+          fragments: 4,
           takeaway:
             'Akra–Bazzi generalizes the Master Theorem to unequal splits and non-polynomial f(n): solve Σ aᵢ bᵢᵖ = 1 for the critical exponent p, then integrate f(u)/u^(p+1) from 1 to n to sum every tree level continuously.',
           visual: (
@@ -893,6 +904,18 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <Fragment index={4}>
+                <Callout kind="production" title="Parallel Fork-Join Work/Span (T₁, T∞) &amp; Brent’s Theorem">
+                  On multi-core systems (Rayon, Cilk, OpenMP), divide-and-conquer obeys two recurrences simultaneously:
+                  total <strong>Work</strong> <MathFormula tex="T_1(n) = \sum a_i T_1(b_i n) + f(n)" /> and critical-path{' '}
+                  <strong>Span</strong> <MathFormula tex="T_\infty(n) = \max_i T_\infty(b_i n) + f_\infty(n)" />. By
+                  Brent’s Theorem, <MathFormula tex="p" />-core runtime satisfies{' '}
+                  <MathFormula tex="T_p \le T_1 / p + T_\infty" />, while parallelism <MathFormula tex="T_1 / T_\infty" />{' '}
+                  caps useful cores! Setting a sequential cutoff where task-spawn overhead exceeds{' '}
+                  <MathFormula tex="f(n)" /> avoids scheduler thrashing (verify scaling with <code>hyperfine</code> and{' '}
+                  <code>perf stat</code>).
+                </Callout>
+              </Fragment>
             </div>
           ),
           notes: (
@@ -995,22 +1018,22 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'p > 1, so leaf cost n^p dominates and T(n) = Θ(n^p) is superlinear',
+                  label: 'Forces p > 1, so leaf frontier n^p dominates and T(n) = Θ(n^p)',
                   detail: 'Misreads the direction of the monotonic function (1/5)^p + (7/10)^p.',
                 },
                 {
                   id: 'b',
-                  label: 'At p = 1, 1/5 + 7/10 = 0.9 < 1, forcing p < 1; integrating u / u^(p+1) = u^(−p) gives Θ(n^(1−p)), so T(n) = Θ(n)',
-                  detail: 'n^p · Θ(n^(1−p)) simplifies cleanly to Θ(n), proving worst-case linear-time selection!',
+                  label: 'Forces 0 < p < 1 (sum is 0.9 < 1), so integral gives T(n) = Θ(n)',
+                  detail: 'Integrating u / u^(p+1) = u^(−p) yields n^p · Θ(n^(1−p)) = Θ(n), proving worst-case linear-time selection!',
                 },
                 {
                   id: 'c',
-                  label: 'p = 1 because both subproblems shrink linearly, yielding T(n) = Θ(n log n)',
+                  label: 'Forces p = 1 (linear subproblems), so integral gives T(n) = Θ(n log n)',
                   detail: 'p = 1 only happens when b₁ + b₂ = 1 (like 1/3 + 2/3 = 1), whereas 1/5 + 7/10 = 0.9 < 1.',
                 },
                 {
                   id: 'd',
-                  label: 'Akra–Bazzi cannot apply because 1/5 + 7/10 ≠ 1',
+                  label: 'Akra–Bazzi fails because 1/5 + 7/10 ≠ 1 violates split conservation',
                   detail: 'Akra–Bazzi does NOT require b₁ + b₂ = 1; solving Σ aᵢ bᵢ^p = 1 handles arbitrary fractions in (0, 1).',
                 },
               ]}

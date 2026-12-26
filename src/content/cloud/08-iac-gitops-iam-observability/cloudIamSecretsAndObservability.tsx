@@ -78,12 +78,15 @@ function IamEvaluationLatticeSvg() {
       })}
 
       {/* Bottom Concrete Example */}
-      <rect x="24" y="158" width="784" height="52" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="38" y="177" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Worked Evaluation: Developer attaches AdministratorAccess (*:*) to a Lambda Role inside Prod OU
+      <rect x="24" y="154" width="784" height="60" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="38" y="171" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Worked Evaluation: Developer attaches AdministratorAccess (*:*) to a Lambda Role in Prod OU
       </text>
-      <text x="38" y="196" fontSize="9.1" fill="var(--text-secondary)">
-        SCP explicitly denies iam:Delete* and regions ≠ us-east-1 → Effective Privilege = (*:* ∩ Prod OU SCP) = Zero Key Management Service (KMS) delete &amp; zero unauthorized regions!
+      <text x="38" y="188" fontSize="9" fill="var(--text-secondary)">
+        SCP explicitly denies iam:Delete* and regions ≠ us-east-1 → Effective Privilege = (*:* ∩ Prod OU SCP)
+      </text>
+      <text x="38" y="203" fontSize="9" fill="var(--text-secondary)">
+        Result: Zero Key Management Service (KMS) / IAM deletions and zero unauthorized regions.
       </text>
     </svg>
   );
@@ -178,11 +181,11 @@ function KmsEnvelopeEncryptionSvg() {
       <line x1="720" y1="136" x2="668" y2="154" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#kms-arr-ok)" />
 
       <rect x="428" y="156" width="384" height="54" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="620" y="176" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Object / Row Envelope: [Encrypted DEK] + [Nonce] + [AES-GCM Ciphertext + Tag]
+      <text x="620" y="176" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Envelope: [Encrypted DEK] + [Nonce] + [AES-GCM Ciphertext]
       </text>
       <text x="620" y="195" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
-        Decrypt requires valid IAM permission + matching EncryptionContext (prevents ciphertext swap)
+        Decrypt checks IAM + EncryptionContext (stops ciphertext swap)
       </text>
     </svg>
   );

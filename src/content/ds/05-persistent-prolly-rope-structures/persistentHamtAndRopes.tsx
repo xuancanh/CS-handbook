@@ -287,7 +287,7 @@ HamtNode *hamt_clone_insert(const HamtNode *old, uint32_t slot, HamtNode *new_ch
 
 export const persistentHamtAndRopesTopic: Topic = {
   id: 'persistent-hamt-and-ropes',
-  number: '5.1',
+  number: '9.1',
   title: 'Immutability, HAMTs & Persistent Text Buffers',
   summary:
     'O(log n) structural sharing via path copying, Bagwell Hash Array Mapped Tries (HAMTs) with 5-bit POPCNT bitmap compression, and Ropes vs. Piece Tables in modern editors (VS Code & Zed).',
@@ -295,7 +295,7 @@ export const persistentHamtAndRopesTopic: Topic = {
   sections: [
     {
       id: 'path-copying-persistence',
-      number: '5.1.1',
+      number: '9.1.1',
       title: 'Immutability, Structural Sharing & Path Copying',
       depth: 'concept',
       prerequisites: ['ds-01-memory-layout', 'ds-03-trees-art'],
@@ -445,7 +445,7 @@ export const persistentHamtAndRopesTopic: Topic = {
     },
     {
       id: 'bitmapped-tries-and-hamt',
-      number: '5.1.2',
+      number: '9.1.2',
       title: 'Bitmapped Vector Tries & HAMTs (Bagwell 2001)',
       depth: 'mechanism',
       prerequisites: ['ds-01-memory-layout', 'ds-02-hashing-filters'],
@@ -739,7 +739,7 @@ export const persistentHamtAndRopesTopic: Topic = {
           id: 'check-hamt-popcnt',
           title: 'Diagnostic Check: HAMT Bitmap Compression & Path Copying',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 9.1.2',
           fragments: 0,
           takeaway:
             'POPCNT(bitmap & ((1u << slot) - 1)) converts a 5-bit radix slot into a dense compressed-array offset while path copying clones only ancestor nodes.',
@@ -785,7 +785,7 @@ export const persistentHamtAndRopesTopic: Topic = {
     },
     {
       id: 'ropes-and-piece-tables',
-      number: '5.1.3',
+      number: '9.1.3',
       title: 'Ropes & Piece Tables for Large Text Editors (VS Code & Zed)',
       depth: 'internals',
       prerequisites: ['ds-01-memory-layout', 'ds-03-trees-art'],
@@ -898,7 +898,7 @@ export const persistentHamtAndRopesTopic: Topic = {
           id: 'check-rope-piece-tree',
           title: 'Diagnostic Check: Persistent Ropes & Piece Trees',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.3',
+          tag: 'Retrieval Check · Section 9.1.3',
           fragments: 0,
           takeaway:
             'Immutable B-tree Ropes (SumTrees) combine O(log n) edits and monoid line summaries with O(1) persistent snapshots for undo and background threads.',

@@ -216,7 +216,7 @@ function CacheStampedeLeaseSvg() {
 
 export const cachingAndStampedeDefenseTopic: Topic = {
   id: 'caching-and-stampede-defense',
-  number: '3.1',
+  number: '4.1',
   title: 'Caching Topologies, Stampede Defense & Memcache Scaling',
   summary:
     'Choose between Look-Aside, Read/Write-Through, and Write-Behind; eliminate Cache Stampedes with Singleflight coalescing, TTL jitter, and XFetch early recomputation; and scale distributed caches using Facebook Memcache (NSDI 2013) leases, regional pools, and cold-cluster warmup.',
@@ -224,12 +224,12 @@ export const cachingAndStampedeDefenseTopic: Topic = {
   sections: [
     {
       id: 'caching-topologies-coherency',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Caching Topologies & Stale-Write Coherency',
       depth: 'concept',
       summary:
         'Understand where the cache sits relative to application pods and the database, why Look-Aside dominates read-heavy services, and how concurrent read-misses race with database writes.',
-      prerequisites: ['Chapter 1 (RAM working-set sizing)', 'Chapter 2 (ACID DB transactions)'],
+      prerequisites: ['Chapter 2 (RAM working-set sizing)', 'Chapter 3 (ACID DB transactions)'],
       terms: ['Look-Aside', 'Write-Through', 'Write-Behind', 'TTL'],
       slides: [
         {
@@ -361,7 +361,7 @@ export const cachingAndStampedeDefenseTopic: Topic = {
               </p>
               <Callout kind="invariant" title="Read-Miss vs. Write Is Rare—Unless Unprotected">
                 The Reader-A stale set requires a read-miss <em>and</em> a DB write to overlap while Reader A is
-                preempted before <code>SET</code>. Short TTLs bound exposure, and Memcache 64-bit leases (Section 3.1.3)
+                preempted before <code>SET</code>. Short TTLs bound exposure, and Memcache 64-bit leases (Section 4.1.3)
                 eliminate the race completely.
               </Callout>
             </>
@@ -381,12 +381,12 @@ export const cachingAndStampedeDefenseTopic: Topic = {
     },
     {
       id: 'cache-stampede-defense',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'Cache Stampede (Thundering Herd): Singleflight, Jitter & XFetch',
       depth: 'mechanism',
       summary:
         'Prevent synchronized Time-To-Live (TTL) expiry cliffs from flooding your Database (DB) using Singleflight in-process coalescing, uniform TTL jitter, and probabilistic early recomputation (XFetch).',
-      prerequisites: ['Section 3.1.1 (Look-Aside caching)'],
+      prerequisites: ['Section 4.1.1 (Look-Aside caching)'],
       terms: ['Cache Stampede', 'Singleflight', 'TTL Jitter', 'XFetch'],
       slides: [
         {
@@ -407,7 +407,7 @@ export const cachingAndStampedeDefenseTopic: Topic = {
                   <p style={{ margin: 0, fontSize: '0.85rem' }}>
                     As DB CPU hits 100%, query latency stretches from <code>10 ms</code> to <code>2,000 ms</code>—which
                     causes 200× more requests to arrive <em>while</em> recompute is still in flight (Little’s Law{' '}
-                    <code>L = λW</code> from Chapter 1!). Client retries then lock the system into a self-sustaining
+                    <code>L = λW</code> from Chapter 2!). Client retries then lock the system into a self-sustaining
                     overload loop.
                   </p>
                 </div>
@@ -580,12 +580,12 @@ async def get_guarded(cache, key: str, fetch_db, ttl_s: float, beta: float = 1.0
     },
     {
       id: 'facebook-memcache-internals',
-      number: '3.1.3',
+      number: '4.1.3',
       title: 'Facebook Memcache (NSDI 2013): Leases, Regional Pools & Cold Warmup',
       depth: 'internals',
       summary:
         'See how Meta eliminated stale sets and cross-pod thundering herds with 64-bit lease tokens, reduced RAM replication with regional pools, and avoided cold-cluster DB meltdowns.',
-      prerequisites: ['Section 3.1.2 (Cache Stampede & Singleflight)'],
+      prerequisites: ['Section 4.1.2 (Cache Stampede & Singleflight)'],
       terms: ['Memcache Lease', 'Regional Pool', 'Cold Cluster Warmup'],
       slides: [
         {
@@ -713,7 +713,7 @@ async def get_guarded(cache, key: str, fetch_db, ttl_s: float, beta: float = 1.0
           id: 'memcache-check-question',
           title: 'Retrieval Check: Cache Stampede & Memcache Leases',
           subtitle: 'Verify how 64-bit leases defeat both stale-write interleavings and cross-pod thundering herds',
-          tag: 'Check · Topic 3.1',
+          tag: 'Check · Topic 4.1',
           takeaway:
             'Memcache invalidates an outstanding lease token whenever DELETE arrives, rejecting late stale SETs while holding off competing misses during the recompute window.',
           visual: (

@@ -438,7 +438,7 @@ function FstSharedSuffixSvg() {
 
 export const stringMatchingAndSuffixIndexingTopic: Topic = {
   id: 'string-matching-and-suffix-indexing',
-  number: '7.1',
+  number: '8.1',
   title: 'Linear Pattern Matching, Automata & Suffix Indexing',
   summary:
     'Eliminate quadratic string backtracking with Knuth–Morris–Pratt (KMP) prefix borders, Z-boxes, Aho–Corasick multi-pattern automata, linear-time SA-IS Suffix Arrays, Kasai LCP, and minimal Finite-State Transducers.',
@@ -446,12 +446,12 @@ export const stringMatchingAndSuffixIndexingTopic: Topic = {
   sections: [
     {
       id: 'kmp-z-aho-corasick',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Exact Linear Pattern Matching: KMP, Z-Algorithm & Aho–Corasick',
       depth: 'concept',
       summary:
         'Prove O(n + m) single-pass matching via longest proper borders (pi), Longest Common Prefix (LCP) Z-boxes, and Breadth-First Search (BFS) failure links.',
-      prerequisites: ['algo-01-amortized (Amortized Potential Method)'],
+      prerequisites: ['Chapter 2 (algo-01-amortized: Amortized Potential Method)'],
       terms: ['Prefix Function (pi)', 'Z-Algorithm', 'Aho–Corasick Automaton'],
       slides: [
         {
@@ -688,7 +688,7 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           id: 'check-kmp-z-aho-corasick',
           title: 'Diagnostic Check: KMP Potential & Aho–Corasick Output Compression',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           takeaway:
             'KMP bounds mismatch jumps via potential Phi = j, and Aho–Corasick uses compressed dictionary suffix links out(u) so reporting matches costs O(1) per match rather than O(max |P_i|) per text character.',
           visual: (
@@ -735,12 +735,12 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
     },
     {
       id: 'suffix-arrays-sais-fst',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Suffix Arrays (SA-IS), Kasai LCP & Finite-State Transducers',
       depth: 'mechanism',
       summary:
         'Replace pointer-heavy Suffix Trees with 4n-byte Suffix Arrays built in O(n) via Induced Sorting (SA-IS), recover LCP in O(n) via Kasai, and pack static maps into minimal Finite-State Transducers (FST).',
-      prerequisites: ['Section 7.1.1 (Prefix & LCP Concepts)'],
+      prerequisites: ['Section 8.1.1 (Prefix & LCP Concepts)'],
       terms: ['Suffix Array (SA)', 'SA-IS', 'Kasai LCP', 'Finite-State Transducer (FST)'],
       slides: [
         {
@@ -961,7 +961,7 @@ int kmp_count(const char *t, int n, const char *p, int m, const int *pi) {
           id: 'check-suffix-arrays-and-fst',
           title: 'Diagnostic Check: Kasai LCP Invariant & FST Minimization',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           takeaway:
             'Kasai avoids O(n^2) LCP recomputation by guaranteeing LCP[ISA[i+1]] >= max(0, h - 1), and FSTs require sorted input keys to finalize and deduplicate suffix states in a single streaming pass.',
           visual: (

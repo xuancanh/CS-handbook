@@ -821,8 +821,11 @@ export const predicateLogicResolutionTopic: Topic = {
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Solvers like <code>CaDiCaL</code> and <code>Kissat</code> emit{' '}
                     <strong>Deletion Resolution Asymmetric Tautology (DRAT)</strong> logs recording every learned
-                    clause down to <MathFormula tex="\square" />. Independent verified checkers (<code>cake_lpr</code>)
-                    re-verify UNSAT certificates in polynomial time!
+                    clause down to <MathFormula tex="\square" />. Tools like <code>drat-trim</code> elaborate DRAT
+                    into Linear RAT/PR (<code>LRAT</code>/<code>LPR</code>) proofs so verified checkers (
+                    <code>cake_lpr</code>) re-verify UNSAT certificates in time polynomial in{' '}
+                    <strong>certificate length <MathFormula tex="|P|" /></strong> (not formula size{' '}
+                    <MathFormula tex="|\varphi|" />)!
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>

@@ -37,8 +37,8 @@ function EconomicsUtilizationSvg() {
 
       {/* Fixed provisioned bar */}
       <line x1="48" y1="92" x2="386" y2="92" stroke="var(--warn)" strokeWidth="2.2" strokeDasharray="5 3" />
-      <text x="218" y="84" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        Fixed Provisioned Racks (100% CapEx Paid)
+      <text x="54" y="84" textAnchor="start" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Fixed Racks (100% CapEx Paid)
       </text>
 
       {/* Demand curve with spike exceeding capacity */}
@@ -214,11 +214,11 @@ function GlobalTopologySvg() {
 
       {/* Primary Region Frame */}
       <rect x="14" y="12" width="540" height="240" rx="12" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.8" />
-      <text x="30" y="34" fontSize="11.8" fontWeight="700" fill="var(--accent)">
-        Region: us-east-1 (Northern Virginia) — Regional Control Plane &amp; Data Sovereignty Boundary
+      <text x="30" y="34" fontSize="11.4" fontWeight="700" fill="var(--accent)">
+        Region: us-east-1 (N. Virginia) — Control Plane &amp; Data Boundary
       </text>
-      <text x="30" y="50" fontSize="9.5" fill="var(--text-muted)">
-        Availability Zones (AZs) separated &lt; 100 km: independent utility substations, diesel backup, cooling &amp; flood plains
+      <text x="30" y="50" fontSize="9.3" fill="var(--text-muted)">
+        AZs (&lt; 100 km apart): independent power substations, generators, cooling &amp; flood plains
       </text>
 
       {/* AZ-a */}
@@ -231,7 +231,7 @@ function GlobalTopologySvg() {
       </text>
       <rect x="44" y="118" width="126" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="107" y="135" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
-        Power Grid A · Cooling A
+        Grid A · Cooling A
       </text>
       <rect x="44" y="150" width="126" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="107" y="167" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -248,7 +248,7 @@ function GlobalTopologySvg() {
       </text>
       <rect x="220" y="118" width="126" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="283" y="135" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
-        Power Grid B · Cooling B
+        Grid B · Cooling B
       </text>
       <rect x="220" y="150" width="126" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="283" y="167" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -265,7 +265,7 @@ function GlobalTopologySvg() {
       </text>
       <rect x="396" y="118" width="126" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="459" y="135" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
-        Power Grid C · Cooling C
+        Grid C · Cooling C
       </text>
       <rect x="396" y="150" width="126" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="459" y="167" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -274,8 +274,8 @@ function GlobalTopologySvg() {
 
       {/* Metro dark fiber banner */}
       <rect x="30" y="204" width="506" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.3" />
-      <text x="283" y="225" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        Metro Dark Fiber Interconnect: 0.8–1.8 ms Round-Trip Time (RTT) · Enables Synchronous Quorum
+      <text x="283" y="225" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        Metro Dark Fiber: 0.8–1.8 ms Round-Trip Time (RTT) · Sync Quorum
       </text>
 
       {/* Edge POP / Local Zone */}

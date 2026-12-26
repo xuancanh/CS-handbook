@@ -285,7 +285,7 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
           title: 'Asymptotic Families: Big-O, Omega, Theta, Little-o & Little-omega',
           subtitle: 'Abstracting away hardware Central Processing Unit (CPU) constants to classify long-run algorithm scaling',
           tag: 'Concept · Asymptotic Bounds',
-          fragments: 3,
+          fragments: 4,
           takeaway:
             'Big-O, Ω, and Θ correspond to ≤, ≥, and = up to constant factors for large n, while little-o and little-ω enforce strict growth separation where the ratio f(n)/g(n) converges to 0 or ∞.',
           visual: (
@@ -329,6 +329,18 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <Fragment index={4}>
+                <Callout kind="production" title="Constant-Factor Crossover Cliffs: Cache, SIMD &amp; Branch Misprediction">
+                  Big-<MathFormula tex="O" /> hides hardware constants that dominate small/medium{' '}
+                  <MathFormula tex="n" />: <code>std::sort</code> and TimSort switch from{' '}
+                  <MathFormula tex="O(n \log n)" /> Quicksort/Merge Sort to <MathFormula tex="O(n^2)" /> Insertion Sort
+                  below <MathFormula tex="n \approx 16\text{–}32" /> to avoid recursion and branch-misprediction stalls.
+                  Similarly, a contiguous <MathFormula tex="O(n)" /> Single Instruction, Multiple Data (SIMD / AVX2) scan
+                  beats <MathFormula tex="O(\log n)" /> pointer-chasing binary trees for{' '}
+                  <MathFormula tex="n \le 256" />! Verify real crossover <MathFormula tex="n_0" /> empirically via{' '}
+                  <code>hyperfine</code> and <code>perf stat -e cache-misses,branch-misses ./bench</code>.
+                </Callout>
+              </Fragment>
             </div>
           ),
           notes: (
@@ -467,7 +479,7 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'n^(1.01) = O(n · (log₂ n)¹⁰)',
+                  label: 'n^(1.01) = O(n · (log₂ n)¹⁰) AND log₂(n!) = Θ(n log₂ n)',
                   detail: 'Assumes a high power of log n eventually overtakes n^(0.01).',
                 },
                 {
@@ -477,12 +489,12 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: 'log₂(n!) = Θ(n²)',
+                  label: 'n · (log₂ n)¹⁰ = o(n^(1.01)) AND log₂(n!) = Θ(n²)',
                   detail: 'Mistakes Σ_{k=1..n} log k for Σ_{k=1..n} k.',
                 },
                 {
                   id: 'd',
-                  label: '2^(log₂ n) = ω(n)',
+                  label: '2^(log₂ n) = ω(n) AND n · (log₂ n)¹⁰ = Θ(n^(1.01))',
                   detail: 'Forgets that 2^(log₂ n) simplifies identically to n = Θ(n).',
                 },
               ]}
@@ -522,7 +534,7 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
           title: 'Linear Homogeneous Recurrences (LHR) & Characteristic Roots',
           subtitle: 'Turning shift equations aₙ + c₁aₙ₋₁ + … + cₖaₙ₋ₖ = 0 into algebraic root-finding',
           tag: 'Mechanism · Characteristic Roots',
-          fragments: 3,
+          fragments: 4,
           takeaway:
             'Substituting the geometric ansatz aₙ = rⁿ turns any order-k Linear Homogeneous Recurrence (LHR) into a degree-k characteristic polynomial; distinct roots give Σ Aᵢ rᵢⁿ while a root r of multiplicity m spawns (A₀ + A₁n + … + A_{m−1}n^{m−1}) rⁿ.',
           visual: (
@@ -567,6 +579,17 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <Fragment index={4}>
+                <Callout kind="production" title="Retry-Storm Geometric Amplification &amp; Backoff Recurrences">
+                  Under degraded downstream latency, if each failed request with probability{' '}
+                  <MathFormula tex="p" /> triggers <MathFormula tex="r" /> retries, wave-<MathFormula tex="k" /> load
+                  obeys the linear recurrence <MathFormula tex="R_k = (p \cdot r) R_{k-1} + \lambda_0" />! Whenever
+                  characteristic root <MathFormula tex="\rho = p \cdot r \ge 1" />, retries explode exponentially as{' '}
+                  <MathFormula tex="\Theta(\rho^k)" /> into a cascading outage. Adding jittered exponential backoff,
+                  retry budgets, and circuit breaking keeps <MathFormula tex="\rho &lt; 1" />, bounding total load at{' '}
+                  <MathFormula tex="\lambda_0 / (1 - \rho)" />.
+                </Callout>
+              </Fragment>
             </div>
           ),
           notes: (
@@ -577,7 +600,7 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
                 shows that when both <MathFormula tex="P(r_0) = 0" /> and <MathFormula tex="P'(r_0) = 0" />, the sequence{' '}
                 <MathFormula tex="n r_0^n" /> automatically annihilates the linear recurrence operator!
               </p>
-              <Callout kind="production" title="Resonance in Non-Homogeneous Recurrences">
+              <Callout kind="invariant" title="Resonance in Non-Homogeneous Recurrences">
                 Consider <MathFormula tex="a_n = 2a_{n-1} + 2^n" />. The homogeneous root is <MathFormula tex="r = 2" />,
                 which collides with the forcing term <MathFormula tex="2^n" />. Guessing <MathFormula tex="a_n^{(p)} = C \cdot 2^n" />{' '}
                 gives <MathFormula tex="0 = 2^n" />, so you promote the particular guess to{' '}

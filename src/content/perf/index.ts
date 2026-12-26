@@ -1,18 +1,24 @@
 import type { Subject } from '@/types/content';
+import { perfModule04FoundationsAmdahl } from './04-latency-throughput-amdahl-basics';
 import { perfModule01TailHdrOmission } from './01-tail-latency-hdrhistogram-omission';
 import { perfModule02FlameGraphsTma } from './02-flame-graphs-tma-ebpf';
+import { perfModule05AllocGcDiskProf } from './05-allocators-gc-disk-io-profiling';
 import { perfModule03BenchmarksBackpressure } from './03-microbenchmarks-backpressure';
+import { perfModule06LoadCapContProf } from './06-load-testing-capacity-continuous-prof';
 
 export const performanceEngineeringSubject: Subject = {
   id: 'performance-engineering',
   title: 'Performance Engineering',
   shortTitle: 'Perf Eng',
   description:
-    'Tail-Latency Physics, HdrHistogram Logarithmic Bucketing & Coordinated Omission, CPU & Off-CPU Flame Graphs, Top-Down Microarchitecture Analysis (TMA) PMU Counters & eBPF Overhead Budgets, and Pitfall-Free Microbenchmarking, Little’s Law & Production Backpressure.',
+    'Complete 6-chapter Staff/Principal Performance Engineering course: Latency/Throughput Physics, Amdahl/USL & M/M/1 Queueing, HdrHistogram & Coordinated Omission, CPU/Off-CPU Flame Graphs, TMA Counters & eBPF Overhead, Memory Allocators (`jemalloc`/`ptmalloc`/ZGC) & Disk/Page-Fault Profiling, Pitfall-Free Microbenchmarking & Backpressure, and Open-Loop Load Testing, N+2 Capacity Planning & Continuous Fleet Profiling.',
   status: 'active',
   modules: [
-    perfModule01TailHdrOmission,
-    perfModule02FlameGraphsTma,
-    perfModule03BenchmarksBackpressure,
+    { ...perfModule04FoundationsAmdahl, number: 1 },
+    { ...perfModule01TailHdrOmission, number: 2 },
+    { ...perfModule02FlameGraphsTma, number: 3 },
+    { ...perfModule05AllocGcDiskProf, number: 4 },
+    { ...perfModule03BenchmarksBackpressure, number: 5 },
+    { ...perfModule06LoadCapContProf, number: 6 },
   ],
 };

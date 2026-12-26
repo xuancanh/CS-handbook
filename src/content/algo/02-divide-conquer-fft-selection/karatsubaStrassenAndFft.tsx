@@ -509,7 +509,7 @@ function CooleyTukeyButterflySvg() {
 
 export const karatsubaStrassenAndFftTopic: Topic = {
   id: 'algebraic-divide-conquer-and-fft',
-  number: '2.1',
+  number: '3.1',
   title: 'Algebraic Divide & Conquer & Fast Fourier Transform',
   summary:
     'Shrink subproblem branching via algebraic identities—from Karatsuba and Strassen to Cooley–Tukey Fast Fourier Transform (FFT) butterflies, bit-reversal permutations, and exact Number Theoretic Transforms (NTT).',
@@ -517,12 +517,12 @@ export const karatsubaStrassenAndFftTopic: Topic = {
   sections: [
     {
       id: 'divide-conquer-subquadratic-arithmetic',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Sub-Quadratic Multiplication: Karatsuba & Strassen',
       depth: 'concept',
       summary:
         'Reduce the recursive branching factor a in Master Theorem recurrences T(n) = aT(n/b) + f(n) by trading scalar multiplications for cheap linear additions.',
-      prerequisites: ['Chapter 1 (algo-01-amortized): Master Theorem recurrences'],
+      prerequisites: ['Chapter 2 (algo-01-amortized): Master Theorem recurrences'],
       terms: ['Karatsuba Multiplication', "Strassen's Algorithm", 'Crossover Threshold'],
       slides: [
         {
@@ -691,7 +691,7 @@ export const karatsubaStrassenAndFftTopic: Topic = {
           id: 'check-karatsuba-strassen',
           title: 'Diagnostic Check: Sub-Quadratic Crossover & Constant Factors',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
             'Production math kernels switch from Strassen or Karatsuba to cache-blocked schoolbook kernels at a tuned crossover n₀ because extra additions and buffer allocations dominate small subproblems.',
@@ -737,12 +737,12 @@ export const karatsubaStrassenAndFftTopic: Topic = {
     },
     {
       id: 'polynomial-evaluation-and-fft',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Polynomial Multiplication & Cooley–Tukey Fast Fourier Transform',
       depth: 'mechanism',
       summary:
         'Multiply degree-d polynomials in Θ(N log N) by evaluating at complex N-th Roots of Unity via Cooley–Tukey radix-2 butterflies, bit-reversal permutation, and exact finite-field NTT.',
-      prerequisites: ['Section 2.1.1 (Branching-factor reduction)'],
+      prerequisites: ['Section 3.1.1 (Branching-factor reduction)'],
       terms: [
         'Fast Fourier Transform (FFT)',
         'Discrete Fourier Transform (DFT)',
@@ -1026,7 +1026,7 @@ void fft_inplace(cplx *a, int n, int invert) {
           id: 'check-fft-butterfly-ntt',
           title: 'Diagnostic Check: FFT Bit-Reversal & Modular NTT Primes',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           fragments: 0,
           takeaway:
             'In-place Cooley–Tukey requires power-of-two N dividing p − 1 for NTT so that a primitive N-th root of unity exists in Z_p^× and every butterfly pairs bit-reversed leaves cleanly.',

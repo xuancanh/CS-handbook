@@ -979,22 +979,22 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '[x¹⁰](1 − x)⁻³ = C(12, 2) = 66',
+                  label: '[x¹⁰](1 − x)⁻³ = C(12,2) = 66 (unbounded stars-and-bars)',
                   detail: 'Forgets the upper-bound cap xᵢ ≤ 4.',
                 },
                 {
                   id: 'b',
-                  label: '3¹⁰ = 59,049',
+                  label: '3¹⁰ = 59,049 (labeled jobs with no server capacity cap)',
                   detail: 'Treats identical compute jobs as labeled.',
                 },
                 {
                   id: 'c',
-                  label: 'C(10, 4) = 210',
-                  detail: 'Selects 4 jobs out of 10 rather than splitting 10 across 3 capped servers.',
+                  label: '[x¹⁰]((1 − x⁴)/(1 − x))³ = C(12,2) − 3C(8,2) + 3C(4,2) = 0',
+                  detail: 'Uses an off-by-one cap xᵢ ≤ 3 instead of xᵢ ≤ 4.',
                 },
                 {
                   id: 'd',
-                  label: '[x¹⁰]((1 − x⁵)/(1 − x))³ = C(12, 2) − 3·C(7, 2) + 3·C(2, 2) = 66 − 63 + 3 = 6',
+                  label: '[x¹⁰]((1 − x⁵)/(1 − x))³ = C(12,2) − 3C(7,2) + 3C(2,2) = 6',
                   detail: 'Both OGF expansion (1 − x⁵)³(1 − x)⁻³ and IEP over violations xᵢ ≥ 5 agree on 6!',
                 },
               ]}

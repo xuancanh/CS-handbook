@@ -936,19 +936,24 @@ export function GeneralizationAndMlopsDriftLab() {
             <div className="lab-grid-2" style={{ alignItems: 'stretch' }}>
               <div className="panel-box" style={{ padding: '0.55rem' }}>
                 <svg
-                  viewBox="0 0 400 206"
+                  viewBox="0 0 400 212"
                   style={{ width: '100%', height: 'auto', display: 'block' }}
                   role="img"
                   aria-label="Baseline vs Production quantile bin percentages for PSI drift check"
                 >
-                  <text x="200" y="16" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
+                  <text x="200" y="15" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
                     Baseline (20% Quintiles) vs. Production Traffic
                   </text>
-                  <line x1="40" y1="166" x2="386" y2="166" stroke="var(--border-strong)" />
-                  {/* 20% baseline dashed marker */}
-                  <line x1="40" y1={166 - 0.2 * 210} x2="386" y2={166 - 0.2 * 210} stroke="var(--accent)" strokeDasharray="4 3" strokeWidth="1.2" />
-                  <text x="44" y={166 - 0.2 * 210 - 5} fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--accent)">
+                  {/* Baseline legend clear of bars and value labels at all Δμ */}
+                  <line x1="44" y1="29" x2="62" y2="29" stroke="var(--accent)" strokeDasharray="4 3" strokeWidth="1.4" />
+                  <text x="66" y="32" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--accent)">
                     Baseline = 20%
+                  </text>
+                  <line x1="40" y1="170" x2="386" y2="170" stroke="var(--border-strong)" />
+                  {/* 20% baseline dashed marker */}
+                  <line x1="40" y1={170 - 0.2 * 210} x2="386" y2={170 - 0.2 * 210} stroke="var(--accent)" strokeDasharray="4 3" strokeWidth="1.2" />
+                  <text x="36" y={170 - 0.2 * 210 + 3} textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fill="var(--accent)">
+                    20%
                   </text>
 
                   {psiBins.map((b, idx) => {
@@ -957,26 +962,26 @@ export function GeneralizationAndMlopsDriftLab() {
                     const hProd = Math.min(126, b.pProd * 210);
                     return (
                       <g key={b.lbl} className="mlops-lab-anim">
-                        <rect x={gx} y={166 - hBase} width="20" height={hBase} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+                        <rect x={gx} y={170 - hBase} width="20" height={hBase} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
                         <rect
                           x={gx + 23}
-                          y={166 - hProd}
+                          y={170 - hProd}
                           width="20"
                           height={hProd}
                           rx="2"
                           fill={b.pProd > 0.28 || b.pProd < 0.1 ? 'var(--danger-soft)' : 'var(--warn-soft)'}
                           stroke={b.pProd > 0.28 || b.pProd < 0.1 ? 'var(--danger)' : 'var(--warn)'}
                         />
-                        <text x={gx + 33} y={166 - hProd - 5} textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+                        <text x={gx + 33} y={170 - hProd - 5} textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
                           {(b.pProd * 100).toFixed(0)}%
                         </text>
-                        <text x={gx + 21} y="181" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                        <text x={gx + 21} y="185" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                           Q{idx + 1}
                         </text>
                       </g>
                     );
                   })}
-                  <text x="200" y="198" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-faint)">
+                  <text x="200" y="203" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-faint)">
                     Blue = Training Baseline · Amber/Red = Live Production Window
                   </text>
                 </svg>

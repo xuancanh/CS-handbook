@@ -291,6 +291,11 @@ export const urlShortenerAndDynamoKvTopic: Topic = {
       number: '7.1.1',
       title: 'URL Shortener: Capacity Math, HTTP Redirects & Schema',
       depth: 'concept',
+      prerequisites: [
+        'Chapter 1 (7-Step Design Loop & PostgreSQL Storage Selection)',
+        'Chapter 2 (Back-of-the-Envelope QPS/RAM Sizing)',
+        'Section 4.1.2 (Singleflight & Negative Caching)',
+      ],
       summary:
         'Quantitative sizing for 100M monthly writes and 40k peak RPS reads, 301 vs. 302 HTTP redirect trade-offs, Base62 address-space bounds, and negative caching against 404 floods.',
       terms: ['Uniform Resource Locator (URL)', 'Base62', 'HTTP 301 vs 302', 'Negative Caching', 'Singleflight'],
@@ -447,6 +452,7 @@ CREATE INDEX ix_short_urls_expires ON short_urls (expires_at)
       number: '7.1.2',
       title: 'Snowflake 64-Bit ID Internals, NTP Skew & SOTA UUIDv7',
       depth: 'internals',
+      prerequisites: ['Section 7.1.1 (URL Shortener Scale & Schema)', 'Section 1.2.1 (B-Tree Append Locality)'],
       summary:
         'Bit-level dissection of Twitter Snowflake 64-bit IDs, worked encoding trace, Network Time Protocol (NTP) backward clock-step failure modes, and 2024–2026 RFC 9562 UUIDv7 comparison.',
       terms: ['Snowflake ID', 'Network Time Protocol (NTP)', 'UUIDv7 (RFC 9562)', 'B-Tree Locality'],
@@ -552,7 +558,7 @@ CREATE INDEX ix_short_urls_expires ON short_urls (expires_at)
           references: [
             {
               label: 'Announcing Snowflake: Network-Scale ID Generation',
-              authors: 'Mark King et al. (Twitter Engineering)',
+              authors: 'Ryan King et al. (Twitter Engineering)',
               venue: 'Twitter Engineering Blog',
               year: 2010,
               note: 'Original 41+5+5+12 bit layout generating time-ordered 64-bit IDs at 10k+ IDs/s per node.',
@@ -643,8 +649,8 @@ CREATE INDEX ix_short_urls_expires ON short_urls (expires_at)
           ),
           references: [
             {
-              label: 'RFC 9562: Universally Unique Identifiers (UUIDs) — UUIDv7',
-              authors: 'Kyzer R. Davis, Brad G. Peabody, & Pierre L. R.',
+              label: 'RFC 9562: Universally Unique IDentifiers (UUIDs) — UUIDv7',
+              authors: 'Kyzer R. Davis, Brad G. Peabody, & Paul J. Leach',
               venue: 'IETF',
               year: 2024,
               note: 'Standardizes 48-bit Unix-epoch millisecond time-ordered UUIDv7 for B-Tree database locality.',
@@ -706,6 +712,11 @@ CREATE INDEX ix_short_urls_expires ON short_urls (expires_at)
       number: '7.1.3',
       title: 'Dynamo Key-Value Store: Vnodes, Quorum Math & Sloppy Quorums',
       depth: 'mechanism',
+      prerequisites: [
+        'Section 1.2.2 (Key-Value & Wide-Column Storage)',
+        'Section 4.2.1 (Consistent Hashing & Virtual Nodes)',
+        'Section 4.2.3 (Multi-Region Replication & Quorums)',
+      ],
       summary:
         'Consistent hashing with virtual nodes (vnodes), tunable quorum replication (W + R > N), sloppy quorum with hinted handoff, and why availability trades off strict consistency.',
       terms: ['Consistent Hashing', 'Virtual Nodes (vnodes)', 'Quorum (W + R > N)', 'Sloppy Quorum', 'Hinted Handoff'],
@@ -858,6 +869,11 @@ CREATE INDEX ix_short_urls_expires ON short_urls (expires_at)
       number: '7.1.4',
       title: 'Merkle Anti-Entropy, Vector Clocks, LSM Storage & SOTA Consensus',
       depth: 'internals',
+      prerequisites: [
+        'Section 7.1.3 (Dynamo Vnodes & Quorums)',
+        'Section 1.2.1 (LSM-Tree Compaction & Write Amplification)',
+        'Section 4.2.3 (Conflict Resolution: LWW vs. CRDTs)',
+      ],
       summary:
         'Merkle tree background synchronization, Log-Structured Merge-Tree (LSM) SSTables, Vector Clock sibling resolution vs. Last-Write-Wins (LWW), and the modern DynamoDB/ScyllaDB shift to Raft/Paxos.',
       terms: ['Merkle Tree', 'Anti-Entropy', 'Vector Clock', 'Last-Write-Wins (LWW)', 'Log-Structured Merge-Tree (LSM)'],

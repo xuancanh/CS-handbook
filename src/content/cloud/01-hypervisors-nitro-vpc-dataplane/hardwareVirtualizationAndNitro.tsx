@@ -227,7 +227,7 @@ function NitroBoardTopologySvg() {
 
 export const hardwareVirtualizationAndNitroTopic: Topic = {
   id: 'hardware-virtualization-and-nitro',
-  number: '1.1',
+  number: '2.1',
   title: 'Hardware Virtualization, KVM/VFIO & the AWS Nitro Offload',
   summary:
     'Why multi-tenant cloud hosts isolate untrusted guests via hardware virtualization, how software-emulated I/O creates the Hypervisor Tax, and how AWS Nitro + KVM/VFIO + SR-IOV eliminate host-CPU virtualization overhead.',
@@ -235,12 +235,12 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
   sections: [
     {
       id: 'virtualization-isolation-and-hypervisor-tax',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Bare-Metal Virtualization, Multi-Tenancy & the Hypervisor Tax',
       depth: 'concept',
       summary:
         'Contrast shared-kernel OS containers with hardware-assisted Virtual Machines (VMs), then trace why traditional QEMU/virtio I/O emulation burns 15–30% of host CPU cores.',
-      prerequisites: [],
+      prerequisites: ['cloud-04-foundations (Control vs. Data Plane & Compute Isolation Spectrum)'],
       terms: [
         'Hypervisor Tax',
         'VMExit',
@@ -434,7 +434,7 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
           id: 'check-hypervisor-tax',
           title: 'Diagnostic Check: Hardware Virtualization & the Hypervisor Tax',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Hardware CPU/EPT extensions eliminate most compute overhead, leaving host-mediated device I/O (VMExits, host copies, and software SDN) as the dominant Hypervisor Tax.',
           visual: (
@@ -480,12 +480,12 @@ export const hardwareVirtualizationAndNitroTopic: Topic = {
     },
     {
       id: 'aws-nitro-kvm-vfio-and-sriov',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'AWS Nitro Architecture, KVM/VFIO & SR-IOV Virtual Functions',
       depth: 'mechanism',
       summary:
         'Examine the four dedicated AWS Nitro PCIe offload cards, trace how Single Root I/O Virtualization (SR-IOV) and the IOMMU isolate direct guest DMA, and walk through Linux KVM/VFIO device assignment.',
-      prerequisites: ['Section 1.1.1 (Hypervisor Tax & Multi-Tenancy)'],
+      prerequisites: ['Section 2.1.1 (Hypervisor Tax & Multi-Tenancy)'],
       terms: [
         'AWS Nitro System',
         'SR-IOV',
@@ -877,7 +877,7 @@ ioctl(kvm_vm_fd, KVM_IRQFD, &msix_irqfd); // Posted IRQ bypasses VMM!`}
           id: 'check-nitro-vfio-sriov',
           title: 'Diagnostic Check: AWS Nitro, SR-IOV & IOMMU Isolation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'VFIO relies on the hardware IOMMU to map pinned Guest Physical Addresses to Host Physical Addresses per Virtual Function BDF, preventing cross-tenant DMA without VMExits.',
           visual: (

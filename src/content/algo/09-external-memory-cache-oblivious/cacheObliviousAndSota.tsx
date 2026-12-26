@@ -370,7 +370,7 @@ void build_veb(const int *bfs_tree, int root, int h, int *out, int *cursor) {
 
 export const cacheObliviousAndSotaTopic: Topic = {
   id: 'cache-oblivious-algorithms-and-sota',
-  number: '9.2',
+  number: '10.2',
   title: 'Cache-Oblivious Algorithms, Funnel Sort, Static vEB & Production Trade-Offs',
   summary:
     'The Frigo–Leiserson–Prokop–Ramachandran Ideal-Cache model, recursive Z-order matrix transpose (O(N²/B)), cache-oblivious k-Funnel Sort, static van Emde Boas (vEB) trees (O(log_B N)), production engine trade-offs, and the interactive POE lab.',
@@ -378,14 +378,14 @@ export const cacheObliviousAndSotaTopic: Topic = {
   sections: [
     {
       id: 'ideal-cache-and-z-order-transpose',
-      number: '9.2.1',
+      number: '10.2.1',
       title: 'The Ideal-Cache Model (Prokop 1999) & Z-Order Matrix Transpose',
       depth: 'mechanism',
       summary:
         'Designing divide-and-conquer algorithms without (M, B) parameters that match optimal block transfers at every level of the memory hierarchy.',
       prerequisites: [
-        'algo-02-divide-conquer (Divide-and-conquer recurrences)',
-        'Section 9.1.1 (Aggarwal–Vitter (M, B) model)',
+        'Chapter 3 (algo-02-divide-conquer: Divide-and-conquer recurrences)',
+        'Section 10.1.1 (Aggarwal–Vitter (M, B) model)',
       ],
       terms: [
         'Cache-Oblivious Ideal-Cache Model',
@@ -564,7 +564,7 @@ export const cacheObliviousAndSotaTopic: Topic = {
           id: 'check-cache-oblivious-transpose',
           title: 'Diagnostic Check: Cache-Oblivious Transpose & Tall-Cache Threshold',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 9.2.1',
+          tag: 'Retrieval Check · Section 10.2.1',
           fragments: 0,
           takeaway:
             'Recursive 4-quadrant transpose hits base tiles b = Θ(√M) inside cache M and requires Tall Cache M = Ω(B²) so b ≥ Ω(B) amortizes each row’s block transfer.',
@@ -611,12 +611,12 @@ export const cacheObliviousAndSotaTopic: Topic = {
     },
     {
       id: 'funnel-sort-and-veb-layout',
-      number: '9.2.2',
+      number: '10.2.2',
       title: 'Cache-Oblivious k-Funnel Sort & Static van Emde Boas (vEB) Layout',
       depth: 'internals',
       summary:
         'Achieving optimal external-memory sorting and B-tree search I/Os without knowing M or B via recursive √k-mergers and height-halving static tree layouts.',
-      prerequisites: ['Section 9.2.1 (Ideal-Cache model & Tall-Cache assumption)'],
+      prerequisites: ['Section 10.2.1 (Ideal-Cache model & Tall-Cache assumption)'],
       terms: [
         'k-Funnel Sort',
         'Static van Emde Boas (vEB) Layout',
@@ -803,7 +803,7 @@ export const cacheObliviousAndSotaTopic: Topic = {
           id: 'check-funnel-and-veb',
           title: 'Diagnostic Check: Funnel Sort Tall Cache & Static vEB Search',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 9.2.2',
+          tag: 'Retrieval Check · Section 10.2.2',
           fragments: 0,
           takeaway:
             'Static van Emde Boas (vEB) recursive height-halving keeps every ≤ B-node subtree contiguous in memory, reducing search I/Os from O(log₂ N) to O(log_B N).',
@@ -849,14 +849,14 @@ export const cacheObliviousAndSotaTopic: Topic = {
     },
     {
       id: 'production-sota-and-external-io-lab',
-      number: '9.2.3',
+      number: '10.2.3',
       title: 'Production Storage Engines, Cache-Oblivious Trade-Offs & Interactive Lab',
       depth: 'sota',
       summary:
         'When NVMe storage engines choose explicit (M, B) tuning (B-Trees, Log-Structured Merge-trees, O_DIRECT) vs. where cache-oblivious designs excel, followed by the interactive POE lab.',
       prerequisites: [
-        'Section 9.1 (Aggarwal–Vitter (M, B) sorting & O_DIRECT)',
-        'Section 9.2.1–9.2.2 (Ideal-Cache, Z-order transpose, Funnel Sort & static vEB)',
+        'Section 10.1 (Aggarwal–Vitter (M, B) sorting & O_DIRECT)',
+        'Section 10.2.1–10.2.2 (Ideal-Cache, Z-order transpose, Funnel Sort & static vEB)',
       ],
       terms: [
         'Log-Structured Merge-tree (LSM)',
@@ -987,7 +987,7 @@ export const cacheObliviousAndSotaTopic: Topic = {
               Start every preset at <strong>Step 0 (Predict)</strong> and commit a prediction before advancing to{' '}
               <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. Switch between{' '}
               <strong>Mode A ((M, B) Sorting &amp; I/O)</strong> and{' '}
-              <strong>Mode B (Cache-Oblivious &amp; vEB)</strong> to explore every Chapter 9 mechanism.
+              <strong>Mode B (Cache-Oblivious &amp; vEB)</strong> to explore every Chapter 10 mechanism.
             </p>
           ),
         },
@@ -995,7 +995,7 @@ export const cacheObliviousAndSotaTopic: Topic = {
           id: 'check-sota-external-vs-oblivious',
           title: 'Diagnostic Check: Cache-Aware (M, B) vs. Cache-Oblivious Engineering',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 9.2.3',
+          tag: 'Retrieval Check · Section 10.2.3',
           fragments: 0,
           takeaway:
             'Although Funnel Sort and k-way External Merge Sort share the Θ((N/B) log_{M/B}(N/B)) bound, production NVMe sorters favor explicit (M, B) + O_DIRECT for lower constant factors and SIMD control.',

@@ -4,6 +4,7 @@ import {
   CheckQuestion,
   Derivation,
   Fragment,
+  MathFormula,
   MetricChart,
   SequenceDiagram,
 } from '@/primitives';
@@ -250,7 +251,7 @@ function CniIptablesVsEbpfSvg() {
 
 export const schedulingNetworkingStorageTopic: Topic = {
   id: 'scheduling-networking-storage',
-  number: '2.2',
+  number: '6.2',
   title: 'Scheduling, Networking (CNI / eBPF), Storage (CSI) & Interactive Lab',
   summary:
     'Trace kube-scheduler filter/score queues, Container Network Interface (CNI) iptables vs. Cilium eBPF dataplanes, Container Storage Interface (CSI) attach/mount states, and explore live failure scenarios in K8sControlPlaneLab.',
@@ -258,12 +259,12 @@ export const schedulingNetworkingStorageTopic: Topic = {
   sections: [
     {
       id: 'kube-scheduler-framework',
-      number: '2.2.1',
+      number: '6.2.1',
       title: 'kube-scheduler: Dual-Queue Pipeline & Filter/Score Plugins',
       depth: 'mechanism',
       summary:
         'Explore how kube-scheduler orders Pods across activeQ, backoffQ, and unschedulablePods, runs serial Filter/Score/Reserve cycles against an optimistic cache, and binds asynchronously.',
-      prerequisites: ['Topic 2.1 (Control Plane Core & Informers)'],
+      prerequisites: ['Topic 6.1 (Control Plane Core & Informers)'],
       terms: ['Scheduling Cycle', 'Binding Cycle', 'percentageOfNodesToScore', 'Pod Disruption Budget (PDB)'],
       slides: [
         {
@@ -391,12 +392,16 @@ export const schedulingNetworkingStorageTopic: Topic = {
     },
     {
       id: 'cni-ebpf-and-csi-lifecycle',
-      number: '2.2.2',
+      number: '6.2.2',
       title: 'CNI Dataplanes (iptables vs. Cilium eBPF) & CSI Volume Lifecycle',
       depth: 'internals',
       summary:
         'Compare Container Network Interface (CNI) veth + iptables O(N) chains against Cilium extended Berkeley Packet Filter (eBPF) O(1) hash maps, and trace Container Storage Interface (CSI) attach/mount states.',
-      prerequisites: ['Section 2.2.1 (kube-scheduler Framework)'],
+      prerequisites: [
+        'Section 6.2.1 (kube-scheduler Framework)',
+        'cloud-05-storage (Ch 3: EBS Block Storage & AZ Pinning)',
+        'cloud-06-networking-mesh (Ch 4: L4/L7 Load Balancers & eBPF Mesh)',
+      ],
       terms: [
         'Container Network Interface (CNI)',
         'Cilium eBPF',
@@ -533,7 +538,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
                       2. IPVS Hash vs. eBPF Incremental Maps
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <code>IPVS</code> replaces linear packet matching with an $O(1)$ kernel hash table, yet packets
+                      <code>IPVS</code> replaces linear packet matching with an <MathFormula tex="O(1)" /> kernel hash table, yet packets
                       still traverse host <code>netfilter</code> and <code>veth</code> layers. <code>Cilium eBPF</code>{' '}
                       updates only the changed map key in microseconds and bypasses <code>netfilter</code> completely.
                     </p>
@@ -670,7 +675,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
           id: 'check-cni-csi-internals',
           title: 'Diagnostic Check: eBPF Socket Bypass & CSI Multi-Attach Stalls',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'Cilium eBPF resolves ClusterIPs at connect() via O(1) hash maps, while a ReadWriteOnce CSI volume cannot safely re-attach until ControllerUnpublishVolume completes.',
@@ -718,12 +723,12 @@ export const schedulingNetworkingStorageTopic: Topic = {
     },
     {
       id: 'k8s-control-plane-lab-and-sota',
-      number: '2.2.3',
+      number: '6.2.3',
       title: 'Interactive Control-Plane Simulator, Production Cliffs & SOTA',
       depth: 'sota',
       summary:
         'Survey 2024–2026 Kubernetes control-plane State of the Art (SOTA), predict and observe etcd/Watch/eBPF dynamics in K8sControlPlaneLab, and synthesize end-to-end failure diagnostics.',
-      prerequisites: ['Sections 2.1.1–2.2.2 (API Server, etcd, Scheduler, CNI, CSI)'],
+      prerequisites: ['Sections 6.1.1–6.2.2 (API Server, etcd, Scheduler, CNI, CSI)'],
       terms: [
         'ValidatingAdmissionPolicy (CEL)',
         'ConsistentListFromCache',
@@ -780,7 +785,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Together, these production evolutions attack the exact three scaling cliffs covered in Chapter 2:
+                Together, these production evolutions attack the exact three scaling cliffs covered in Chapter 6:
               </p>
               <ul>
                 <li>
@@ -843,7 +848,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
           id: 'check-k8s-control-plane-synthesis',
           title: 'Diagnostic Check: End-to-End Control-Plane Failure Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.3',
+          tag: 'Retrieval Check · Section 6.2.3',
           fragments: 0,
           takeaway:
             'Combining Watch Bookmarks, API Priority and Fairness (APF), and in-process/non-self-blocking admission protects etcd and kube-apiserver against cascading reconnect storms.',
@@ -880,7 +885,7 @@ export const schedulingNetworkingStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how every component in Chapter 2 interacts as one coupled control system: <code>etcd</code>{' '}
+                Notice how every component in Chapter 6 interacts as one coupled control system: <code>etcd</code>{' '}
                 compaction windows affect <code>kube-apiserver</code> watch resumption, webhook latency consumes{' '}
                 <code>APF</code> concurrency seats, and <code>kube-scheduler</code>/<code>CNI</code>/<code>CSI</code>{' '}
                 all depend on healthy watch streams to converge cluster state.

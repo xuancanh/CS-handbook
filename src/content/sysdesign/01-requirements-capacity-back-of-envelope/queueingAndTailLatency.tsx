@@ -272,7 +272,7 @@ function FanOutTailAmplificationSvg() {
 
 export const queueingAndTailLatencyTopic: Topic = {
   id: 'queueing-tail-latency-and-hedging',
-  number: '1.2',
+  number: '2.2',
   title: 'Queueing Physics, Saturation Cliffs & Tail-Latency Engineering',
   summary:
     'Derive Little’s Law (L = λW), analyze the M/M/1 queueing saturation cliff as utilization ρ → 1, quantify parallel Fan-Out Tail Amplification, and deploy Dean & Barroso’s Hedged & Tied Requests in production.',
@@ -280,7 +280,7 @@ export const queueingAndTailLatencyTopic: Topic = {
   sections: [
     {
       id: 'littles-law-and-mm1-cliff',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Little’s Law & the M/M/1 Queueing Saturation Cliff',
       depth: 'mechanism',
       prerequisites: ['boe-capacity-and-use-red'],
@@ -330,7 +330,7 @@ export const queueingAndTailLatencyTopic: Topic = {
                 Proven in full generality by John D. C. Little (1961), <MathFormula tex="L = \lambda W" /> is one of the
                 few laws in computer systems that requires <strong>zero</strong> distributional assumptions—it works for
                 bursty traffic, heavy-tailed Garbage Collection (GC) pauses, and arbitrary scheduling orders as long as
-                the system is stable (<MathFormula tex="\lambda &lt; \mu" />).
+                the system is stable (<MathFormula tex="\lambda < \mu" />).
               </p>
               <Callout kind="production" title="Hidden Danger: Thread Pools & Memory Exhaustion">
                 Because <MathFormula tex="L = \lambda W" />, any slow downstream dependency increases{' '}
@@ -424,7 +424,7 @@ export const queueingAndTailLatencyTopic: Topic = {
           id: 'check-littles-law-mm1',
           title: 'Diagnostic Check: Little’s Law & M/M/1 Utilization Cliff',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Higher response time W inflates concurrency L = λW linearly, while higher utilization ρ inflates M/M/1 latency W hyperbolically via 1 / (1 − ρ).',
           visual: (
@@ -471,7 +471,7 @@ export const queueingAndTailLatencyTopic: Topic = {
     },
     {
       id: 'fanout-tail-and-hedged-requests',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Fan-Out Tail Amplification & Hedged / Tied Requests',
       depth: 'internals',
       prerequisites: ['littles-law-and-mm1-cliff'],
@@ -602,7 +602,7 @@ export const queueingAndTailLatencyTopic: Topic = {
               <ul>
                 <li>
                   <strong>Idempotency required:</strong> Only safe for read-only or idempotent operations (mutations
-                  require idempotency keys, covered in Chapter 2).
+                  require idempotency keys, covered in Chapter 3).
                 </li>
                 <li>
                   <strong>Strictly bounded extra load:</strong> Trigger the hedge at <MathFormula tex="P_{95}" /> or{' '}
@@ -631,7 +631,7 @@ export const queueingAndTailLatencyTopic: Topic = {
     },
     {
       id: 'sota-tail-lab-and-synthesis',
-      number: '1.2.3',
+      number: '2.2.3',
       title: 'SOTA Tail Profiling, Interactive Simulator & Synthesis',
       depth: 'sota',
       prerequisites: ['fanout-tail-and-hedged-requests'],
@@ -678,12 +678,12 @@ export const queueingAndTailLatencyTopic: Topic = {
               <Fragment index={3} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    3. Canary Requests &amp; Ch 2–4 Roadmap
+                    3. Canary Requests &amp; Ch 3–6 Roadmap
                   </div>
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     Send a speculative <strong>canary request</strong> to 1 leaf before fanning out to 1,000 shards so
-                    a poison-pill query fails on 1 node instead of crashing the fleet—bridging directly into Ch 2
-                    (Idempotency), Ch 3 (Multi-Region), and Ch 4 (Adaptive Load Shedding).
+                    a poison-pill query fails on 1 node instead of crashing the fleet—bridging directly into Ch 3
+                    (Idempotency), Ch 4 (Multi-Region), and Ch 6 (Adaptive Load Shedding).
                   </p>
                 </div>
               </Fragment>
@@ -758,7 +758,7 @@ export const queueingAndTailLatencyTopic: Topic = {
           id: 'check-fanout-and-hedging',
           title: 'Diagnostic Check: Fan-Out Amplification & Hedged Request Budgets',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.3',
+          tag: 'Retrieval Check · Section 2.2.3',
           takeaway:
             'Fan-out to k=50 shards turns a 1% leaf stall into ~39.5% slow parent responses; waiting until P95 before issuing a hedged backup trims the tail while capping extra load at ~5%.',
           visual: (

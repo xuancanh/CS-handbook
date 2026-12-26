@@ -498,7 +498,7 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
                 its entire subtrees:
               </p>
               <MathFormula
-                tex="\forall x \in \text{subtree}(u.\text{left}): x.\text{key} &lt; u.\text{key} &lt; \forall y \in \text{subtree}(u.\text{right})"
+                tex="\forall x \in \text{subtree}(u.\text{left}),\; \forall y \in \text{subtree}(u.\text{right}): x.\text{key} < u.\text{key} < y.\text{key}"
                 display
               />
               <Callout kind="invariant" title="Two Equivalent Ways to Validate a BST in O(n)">
@@ -629,11 +629,11 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
           terms: ['Hibbard Deletion', 'Sorted-Input Skew'],
           references: [
             {
-              label: 'The Effect of Asymmetric Deletions on Binary Search Trees',
-              authors: 'Joseph C. Culberson and J. Ian Munro',
-              venue: 'SIAM Journal on Computing, 19(4), pp. 582–592',
+              label: 'Analysis of the standard deletion algorithms in exact fit domain binary search trees',
+              authors: 'Joseph C. Culberson & J. Ian Munro',
+              venue: 'Algorithmica',
               year: 1990,
-              note: 'Proves Hibbard asymmetric delete drifts expected search path toward Theta(sqrt(n)).',
+              note: 'Proves asymmetric Hibbard deletion degrades expected path length toward Theta(sqrt(n)); builds on Culberson’s 1986 Waterloo PhD thesis, "The Effect of Asymmetric Deletions on Binary Search Trees".',
             },
           ],
         },
@@ -758,7 +758,7 @@ export const bstAvlAndRedBlackTreesTopic: Topic = {
                     },
                     {
                       label: 'Exact Worst-Case Height Bound',
-                      tex: 'h &lt; \\log_\\varphi(n + 2) - 1 \\approx 1.4404\\,\\log_2(n + 2) - 0.328',
+                      tex: 'h < \\log_\\varphi(n + 2) - 1 \\approx 1.4404\\,\\log_2(n + 2) - 0.328',
                       note: 'At n = 1,000,000, AVL height is at most ~28 (vs. 20 optimal, or ~39 in a worst-case Red-Black tree).',
                     },
                   ]}

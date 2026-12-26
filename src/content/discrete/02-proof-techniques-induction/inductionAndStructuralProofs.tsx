@@ -144,8 +144,8 @@ function WeakVsStrongSvg() {
 
       {/* Right: Strong Induction */}
       <rect x="420" y="10" width="386" height="186" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="436" y="33" fontSize="11.8" fontWeight="700" fill="var(--ok)">
-        B. Strong Induction: Full Prefix (∀j ∈ [b..k], P(j) ⇒ P(k+1))
+      <text x="436" y="33" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        B. Strong Induction: Prefix ∀j ≤ k ⇒ P(k+1)
       </text>
       <text x="436" y="50" fontSize="9.8" fill="var(--text-muted)">
         IH unlocks ALL earlier values: ⌊n/2⌋, factors a·b, k−3
@@ -593,22 +593,22 @@ export const inductionAndStructuralProofsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Base cases n = 8, 9, 10 (three consecutive values: 8 = 3+5, 9 = 3+3+3, 10 = 5+5)',
-                  detail: 'Then for every k + 1 ≥ 11, lookback k − 2 ≥ 8 falls squarely inside the verified prefix.',
+                  label: 'Base cases n = 8, 9, 10 (three consecutive values)',
+                  detail: '8 = 3+5, 9 = 3+3+3, 10 = 5+5; then for every k + 1 ≥ 11, lookback k − 2 ≥ 8 falls squarely inside the verified prefix.',
                 },
                 {
                   id: 'b',
-                  label: 'Base case n = 8 only (8 = 3 + 5)',
+                  label: 'Base case n = 8 only (single minimal threshold)',
                   detail: 'One base case suffices for Strong Induction because the Inductive Hypothesis (IH) covers all j ≤ k.',
                 },
                 {
                   id: 'c',
-                  label: 'Base cases n = 3 and n = 5',
+                  label: 'Base cases n = 3 and n = 5 (both coin values)',
                   detail: 'Start from the two coin denominations and induct upward.',
                 },
                 {
                   id: 'd',
-                  label: 'Base cases n = 8, 9, 10, 11, 12 (five consecutive values)',
+                  label: 'Base cases n = 8..12 (five consecutive values)',
                   detail: 'You must always match the larger coin denomination (5¢).',
                 },
               ]}
@@ -903,22 +903,22 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
               options={[
                 {
                   id: 'a',
-                  label: 'Because T_L and T_R might share pointers in a cyclic graph rather than a finite tree',
+                  label: 'Because T_L and T_R may share pointers in a cyclic graph instead of a finite tree',
                   detail: 'Structural induction requires pointer-aliasing checks in the base case.',
                 },
                 {
                   id: 'b',
-                  label: 'Because count(Leaf, acc) cannot be computed without knowing the height of the root',
+                  label: 'Because count(Leaf, acc) cannot be evaluated without knowing the full tree height',
                   detail: 'Leaf nodes depend on the global depth parameter.',
                 },
                 {
                   id: 'c',
-                  label: 'Because the inner call passes acc + 1 and the outer call passes count(T_L, acc + 1)—so the IH must hold for arbitrary accumulator values, not just acc = 0',
-                  detail: 'With ∀acc, count(T_L, acc + 1) = size(T_L) + acc + 1, then count(T_R, ...) = size(T_R) + size(T_L) + acc + 1 = size(T) + acc.',
+                  label: 'Because recursive calls pass modified values (acc + 1, subtree sums), not acc = 0',
+                  detail: 'The inner call passes acc + 1 and the outer call passes count(T_L, acc + 1); with ∀acc, count(T_L, acc + 1) = size(T_L) + acc + 1, then count(T_R, ...) = size(T) + acc.',
                 },
                 {
                   id: 'd',
-                  label: 'Because Weak Induction on integers is faster than Structural Induction on trees',
+                  label: 'Because Weak Induction on integers always runs faster than Structural Induction',
                   detail: 'Tree proofs must always be rewritten as Weak Induction over node indices.',
                 },
               ]}
@@ -1108,7 +1108,7 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
               options={[
                 {
                   id: 'a',
-                  label: 'Switch from Weak Induction to Proof by Contradiction on √2',
+                  label: 'Switch from Weak Induction to Proof by Contradiction on the lease',
                   detail: 'Temporal safety invariants cannot be proven inductively.',
                 },
                 {
@@ -1118,13 +1118,13 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
                 },
                 {
                   id: 'c',
-                  label: 'Replace S with a weaker invariant S_weak that allows brief dual-lease overlaps',
+                  label: 'Weaken S to S_weak so brief dual-lease overlaps are permitted',
                   detail: 'Weakening the goal eliminates false-positive counterexamples.',
                 },
                 {
                   id: 'd',
-                  label: 'Strengthen S into an Inductive Invariant Inv = S ∧ B (conjoining ballot/quorum consistency B) so Inv ∧ Next ⇒ Inv′ closes',
-                  detail: 'Inductive Hypothesis Strengthening rules out unreachable artificial states while still implying S.',
+                  label: 'Strengthen S to Inv = S ∧ B (conjoining auxiliary invariant B)',
+                  detail: 'Inductive Hypothesis Strengthening conjoins ballot/quorum consistency B so Inv ∧ Next ⇒ Inv′ closes while still implying S.',
                 },
               ]}
               correctId="d"

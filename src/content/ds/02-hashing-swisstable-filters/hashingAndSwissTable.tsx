@@ -449,7 +449,7 @@ int64_t swiss_find(const int8_t *ctrl, size_t group_mask,
 
 export const hashingAndSwissTableTopic: Topic = {
   id: 'hashing-and-swisstable',
-  number: '2.1',
+  number: '4.1',
   title: 'Hashing, Collision Resolution & SwissTable SIMD Probing',
   summary:
     'Universal hashing guarantees against adversarial HashDoS, keyed SipHash-2-4, Separate Chaining vs. Robin Hood backward-shift probing, and SwissTable H1/H2 16-byte SSE2 control-group lookup.',
@@ -457,7 +457,7 @@ export const hashingAndSwissTableTopic: Topic = {
   sections: [
     {
       id: 'universal-hashing-and-siphash',
-      number: '2.1.1',
+      number: '4.1.1',
       title: 'Universal Hashing, HashDoS & Keyed SipHash-2-4',
       depth: 'concept',
       summary:
@@ -649,7 +649,7 @@ export const hashingAndSwissTableTopic: Topic = {
           id: 'check-universal-hashdos-siphash',
           title: 'Diagnostic Check: Universal Hashing, HashDoS & SipHash-2-4',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'Deterministic hashes let attackers precompute O(n²) collision floods; keyed SipHash-2-4 adds a 128-bit secret key and ARX PRF mixing to preserve O(1) lookups safely.',
@@ -695,7 +695,7 @@ export const hashingAndSwissTableTopic: Topic = {
     },
     {
       id: 'collision-resolution-and-swisstable',
-      number: '2.1.2',
+      number: '4.1.2',
       title: 'Collision Resolution, Robin Hood Hashing & SwissTable Control Bytes',
       depth: 'mechanism',
       summary:
@@ -1071,7 +1071,7 @@ export const hashingAndSwissTableTopic: Topic = {
           id: 'check-swisstable-simd-tombstone',
           title: 'Diagnostic Check: SwissTable H2 Probing & Tombstone Semantics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'SwissTable only dereferences data slots whose H2 tag matches (bits in movemask), and erase() writes EMPTY (0x80) instead of DELETED (0xFE) whenever the group already has an EMPTY slot.',

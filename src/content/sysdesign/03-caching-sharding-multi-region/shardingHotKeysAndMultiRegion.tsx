@@ -260,7 +260,7 @@ function MultiRegionActiveActiveSvg() {
 
 export const shardingHotKeysAndMultiRegionTopic: Topic = {
   id: 'sharding-hot-keys-multi-region',
-  number: '3.2',
+  number: '4.2',
   title: 'Sharding, Hot Partitions & Multi-Region Active-Active',
   summary:
     'Scale storage horizontally with consistent hashing virtual nodes, dodge scatter-gather tail amplification with compound shard keys, survive celebrity hot keys via write-sharding + L1 caches, and run Multi-Region Active-Active safely across CRDTs, Spanner pinning, GDPR residency, and Anycast failovers.',
@@ -268,12 +268,12 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
   sections: [
     {
       id: 'partitioning-consistent-hashing',
-      number: '3.2.1',
+      number: '4.2.1',
       title: 'Consistent Hashing (Vnodes), Range Sharding & Scatter–Gather',
       depth: 'concept',
       summary:
         'See why naive modulo hashing shatters caches during resizes, how Virtual Nodes (vnodes) restore uniform balance, and why cross-shard Scatter–Gather amplifies tail latency.',
-      prerequisites: ['Chapter 1 (Fan-Out Tail Amplification)', 'Section 3.1 (Caching)'],
+      prerequisites: ['Chapter 2 (Fan-Out Tail Amplification)', 'Section 4.1 (Caching)'],
       terms: ['Consistent Hashing', 'Virtual Nodes (vnodes)', 'Range Sharding', 'Scatter–Gather'],
       slides: [
         {
@@ -455,12 +455,12 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
     },
     {
       id: 'celebrity-hot-partitions',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'Taming Celebrity Hot Partitions: Write-Sharding & L1 Read Caches',
       depth: 'mechanism',
       summary:
         'Fix the "Taylor Swift problem" where a single viral entity melts one shard while 99% of the cluster sits idle, using salted write-sharding (key#0..N) and local Level-1 (L1) caches.',
-      prerequisites: ['Section 3.2.1 (Consistent Hashing)'],
+      prerequisites: ['Section 4.2.1 (Consistent Hashing)'],
       terms: ['Hot Partition', 'Write-Sharding', 'L1 Read Cache'],
       slides: [
         {
@@ -515,7 +515,7 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           id: 'sharding-check-question',
           title: 'Retrieval Check: Consistent Hashing & Celebrity Hot Keys',
           subtitle: 'Diagnose why virtual nodes fail on single-key hotspots and select the right mitigation',
-          tag: 'Check · Section 3.2.2',
+          tag: 'Check · Section 4.2.2',
           takeaway:
             'Virtual nodes distribute distinct keys uniformly across shards, not traffic to a single key; combine in-process L1 read caching with salted key#0..N write-sharding.',
           visual: (
@@ -561,12 +561,12 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
     },
     {
       id: 'multi-region-active-active',
-      number: '3.2.3',
+      number: '4.2.3',
       title: 'Multi-Region Active-Active, GDPR Residency & Safe Failover',
       depth: 'sota',
       summary:
         'Reconcile concurrent cross-region writes via Last-Write-Wins (LWW), Conflict-Free Replicated Data Types (CRDTs), or Spanner regional pinning; enforce GDPR data residency; and evacuate regions without triggering a cold-standby collapse.',
-      prerequisites: ['Section 3.1 (Stampede & Leases)', 'Section 3.2.1–3.2.2 (Sharding)'],
+      prerequisites: ['Section 4.1 (Stampede & Leases)', 'Section 4.2.1–4.2.2 (Sharding)'],
       terms: ['Active-Active', 'Last-Write-Wins (LWW)', 'CRDT', 'TrueTime', 'GDPR Pinning', 'BGP Anycast'],
       slides: [
         {
@@ -652,7 +652,7 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
                   {
                     label: '2. 2-Region Active-Active Failover Utilization (N + 1 Rule)',
                     tex: String.raw`\rho_{\text{failover}} = 2 \cdot \rho_0 \;\le\; 0.80 \quad \Longrightarrow \quad \rho_0 \le 0.40 \text{ steady-state}`,
-                    note: 'If two regions each run at 65% CPU (ρ₀ = 0.65), losing one region dumps 130% demand onto the survivor (ρ > 1.0 → queueing collapse from Chapter 1!).',
+                    note: 'If two regions each run at 65% CPU (ρ₀ = 0.65), losing one region dumps 130% demand onto the survivor (ρ > 1.0 → queueing collapse from Chapter 2!).',
                   },
                   {
                     label: '3. Cold-Cache Miss Amplification Surge',
@@ -727,7 +727,7 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           id: 'multi-region-check-question',
           title: 'Retrieval Check: Multi-Region Active-Active & Failover Capacity',
           subtitle: 'Verify why under-provisioned Active-Active regions collapse when Anycast shifts traffic instantaneously',
-          tag: 'Check · Chapter 3 Synthesis',
+          tag: 'Check · Chapter 4 Synthesis',
           takeaway:
             'Evacuating one of two 65%-utilized regions pushes compute to 130% while cold regional caches multiply DB QPS—requiring ≤40% steady utilization, pre-warmed caches, and load shedding.',
           visual: (
@@ -763,7 +763,8 @@ export const shardingHotKeysAndMultiRegionTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 4, we build the final shield for surviving unexpected surges like this: adaptive concurrency
+                In Chapter 5 we decouple traffic bursts with asynchronous queues and partitioned logs, and in Chapter 6
+                we build the final overload shield for surviving unexpected surges like this: adaptive concurrency
                 limits, priority-based load shedding, and AWS-style shuffle-sharded bulkheads that isolate blast radius.
               </p>
             </>

@@ -232,7 +232,7 @@ function DijkstraGreedySettlingSvg() {
 
       <rect x="444" y="174" width="370" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="629" y="194" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        5 + (-3) = 2 &lt; 4, but A was already closed; re-opening risks exp. blowup
+        5 + (-3) = 2 &lt; 4, yet A is closed (re-open =&gt; exp. cost)
       </text>
     </svg>
   );
@@ -343,7 +343,7 @@ function JohnsonPotentialReweightingSvg() {
 
 export const singleSourceAndAllPairsTopic: Topic = {
   id: 'single-source-and-all-pairs',
-  number: '5.1',
+  number: '6.1',
   title: 'Single-Source & All-Pairs Shortest Paths',
   summary:
     'Edge relaxation invariants, unweighted Breadth-First Search (BFS) and 0–1 Double-Ended Queue (Deque) BFS, Dijkstra priority-queue trade-offs, Bellman–Ford negative-cycle detection, Shortest Path Faster Algorithm (SPFA) worst-case pitfalls, and Johnson’s potential reweighting.',
@@ -351,12 +351,12 @@ export const singleSourceAndAllPairsTopic: Topic = {
   sections: [
     {
       id: 'relaxation-bfs-zero-one',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Relaxation Invariants, Breadth-First Search (BFS) & 0–1 Deque BFS',
       depth: 'concept',
       summary:
         'Derive shortest-path optimal substructure and the triangle inequality, then exploit unit or binary edge weights to achieve O(V + E) shortest paths without a heap.',
-      prerequisites: ['Chapter 1 (Loop Invariants)', 'Adjacency-list graph traversal'],
+      prerequisites: ['Chapter 2 (Loop Invariants)', 'Chapter 1 (Adjacency-list graph traversal & BFS)'],
       terms: ['Edge Relaxation', 'Triangle Inequality', '0–1 BFS', 'Double-Ended Queue (Deque)'],
       slides: [
         {
@@ -505,7 +505,7 @@ export const singleSourceAndAllPairsTopic: Topic = {
           id: 'check-zero-one-deque-bfs',
           title: 'Diagnostic Check: 0–1 Deque Breadth-First Search (BFS) Invariant',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           takeaway:
             'A standard First-In, First-Out (FIFO) queue visits nodes by hop count rather than {0, 1} cost; pushing w = 0 edges to the front restores monotonic distance order.',
           visual: (
@@ -551,12 +551,12 @@ export const singleSourceAndAllPairsTopic: Topic = {
     },
     {
       id: 'dijkstra-and-priority-queues',
-      number: '5.1.2',
+      number: '6.1.2',
       title: "Dijkstra's Algorithm & Priority-Queue Trade-Offs",
       depth: 'mechanism',
       summary:
         'Prove why non-negative weights justify greedy permanent settling, compare Binary, d-ary, and Fibonacci heaps, and implement lazy-deletion Dijkstra.',
-      prerequisites: ['Section 5.1.1 (Relaxation Invariants)', 'Chapter 1 (Potential Method)'],
+      prerequisites: ['Section 6.1.1 (Relaxation Invariants)', 'Chapter 2 (Potential Method)'],
       terms: ["Dijkstra's Algorithm", 'd-ary Heap', 'Fibonacci Heap', 'Lazy Deletion'],
       slides: [
         {
@@ -600,7 +600,7 @@ export const singleSourceAndAllPairsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly this connects to Chapter 4 (Greedy Algorithms): Dijkstra is a greedy algorithm whose
+                Notice how cleanly this connects to Chapter 5 (Greedy Algorithms): Dijkstra is a greedy algorithm whose
                 irrevocable choice (&ldquo;lock <MathFormula tex="u" /> in <MathFormula tex="S" />&rdquo;) is valid
                 precisely because edge weights are non-negative.
               </p>
@@ -774,7 +774,7 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           id: 'check-dijkstra-heaps-and-negatives',
           title: 'Diagnostic Check: Dijkstra Heap Complexity & Negative Edges',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           takeaway:
             'Choosing d approx E/V optimizes d-ary heap work on dense graphs without Fibonacci pointer overhead, while any negative edge still requires Bellman–Ford.',
           visual: (
@@ -821,12 +821,12 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
     },
     {
       id: 'bellman-ford-spfa-johnson',
-      number: '5.1.3',
+      number: '6.1.3',
       title: "Bellman–Ford, SPFA Pitfalls & Johnson's Potential Reweighting",
       depth: 'internals',
       summary:
         'Handle negative edge weights and detect negative cycles via Bellman–Ford, dissect Shortest Path Faster Algorithm (SPFA) worst-case bottlenecks, and derive Johnson’s All-Pairs Shortest Paths (APSP) reweighting.',
-      prerequisites: ['Section 5.1.1 (Triangle Inequality)', 'Section 5.1.2 (Dijkstra)'],
+      prerequisites: ['Section 6.1.1 (Triangle Inequality)', 'Section 6.1.2 (Dijkstra)'],
       terms: [
         'Bellman–Ford Algorithm',
         'Shortest Path Faster Algorithm (SPFA)',
@@ -1021,7 +1021,7 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           notes: (
             <>
               <p>
-                Notice how Johnson&apos;s algorithm echoes Chapter 1&apos;s Potential Method (<MathFormula tex="\Phi" />
+                Notice how Johnson&apos;s algorithm echoes Chapter 2&apos;s Potential Method (<MathFormula tex="\Phi" />
                 ): adding a potential difference <MathFormula tex="h(u) - h(v)" /> shifts individual edge costs into a
                 non-negative regime while telescoping cleanly across whole paths. On sparse graphs with negative edges
                 (such as currency-arbitrage / difference-constraint systems), Johnson&apos;s{' '}
@@ -1044,7 +1044,7 @@ pub fn dijkstra(adj: &[Vec<(usize, u64)>], src: usize) -> Vec<u64> {
           id: 'check-bellman-spfa-johnson',
           title: 'Diagnostic Check: Bellman–Ford, SPFA & Johnson Reweighting',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.1.3',
+          tag: 'Retrieval Check · Section 6.1.3',
           takeaway:
             'Johnson’s reweighting w_hat = w + h(u) - h(v) ensures non-negativity via the triangle inequality while telescoping to preserve shortest paths across endpoints.',
           visual: (

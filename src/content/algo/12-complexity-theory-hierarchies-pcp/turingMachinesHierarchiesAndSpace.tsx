@@ -412,7 +412,7 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
       depth: 'concept',
       summary:
         'Machine-independent complexity via Deterministic and Nondeterministic Turing Machines (DTM/NTM), formal TIME(f(n)) and SPACE(f(n)) definitions, and the inclusion chain L ⊆ NL ⊆ P ⊆ NP ⊆ PSPACE ⊆ EXP ⊆ NEXP.',
-      prerequisites: ['algo-10-np-ann (P, NP, and Cook–Levin SAT)'],
+      prerequisites: ['Chapter 11 (algo-10-np-ann: P, NP, and Cook–Levin SAT)'],
       terms: [
         'Deterministic Turing Machine (DTM)',
         'Nondeterministic Turing Machine (NTM)',
@@ -626,7 +626,7 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <p>
               This exact configuration-graph reachability viewpoint is the bridge to Savitch&apos;s Theorem,{' '}
-              <code>TQBF</code>, and Immerman–Szelepcsényi later in Topic 1.
+              <code>TQBF</code>, and Immerman–Szelepcsényi later in Topic 12.1.
             </p>
           ),
         },

@@ -188,7 +188,7 @@ function BfprtGridSvg() {
 
 export const selectionIntroselectAndSotaTopic: Topic = {
   id: 'linear-time-selection-and-internals',
-  number: '2.2',
+  number: '3.2',
   title: 'Linear-Time Selection, Introselect & Production Internals',
   summary:
     'Find exact k-th order statistics in linear time—from Randomized Quickselect and Blum–Floyd–Pratt–Rivest–Tarjan (BFPRT) Median-of-Medians to Musser Introselect and vectorized FFT/NTT pipelines.',
@@ -196,12 +196,12 @@ export const selectionIntroselectAndSotaTopic: Topic = {
   sections: [
     {
       id: 'quickselect-and-median-of-medians',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Order Statistics: Quickselect vs. Median-of-Medians (BFPRT)',
       depth: 'mechanism',
       summary:
         'Why one-sided recursion yields expected O(n) selection, how adversarial inputs force Θ(n²) without pivot guarantees, and how group-of-5 BFPRT proves worst-case O(n).',
-      prerequisites: ['Section 2.1 (Divide & Conquer recurrences)'],
+      prerequisites: ['Section 3.1 (Divide & Conquer recurrences)'],
       terms: [
         'Quickselect',
         'Median-of-Medians (BFPRT)',
@@ -380,7 +380,7 @@ export const selectionIntroselectAndSotaTopic: Topic = {
           id: 'check-bfprt-group-size',
           title: 'Diagnostic Check: BFPRT Group Size & Subproblem Fraction Sum',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'Deterministic O(n) selection requires the sum of recursive subproblem fractions to be strictly less than 1, which fails for group size 3 (1/3 + 2/3 = 1) and succeeds for group size 5 (1/5 + 7/10 = 9/10).',
@@ -426,14 +426,14 @@ export const selectionIntroselectAndSotaTopic: Topic = {
     },
     {
       id: 'production-introselect-simd-and-lab',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Production Introselect, Vectorized FFT & Interactive Lab',
       depth: 'sota',
       summary:
         'Bridge asymptotic theory to real C++/Rust standard libraries (Introselect, Pattern-Defeating Quicksort), cache-oblivious SIMD FFTW codelets, NTT cryptographic pipelines, and the interactive POE lab.',
       prerequisites: [
-        'Section 2.1 (Karatsuba, Strassen, FFT, Bit-Reversal, NTT)',
-        'Section 2.2.1 (Quickselect & BFPRT)',
+        'Section 3.1 (Karatsuba, Strassen, FFT, Bit-Reversal, NTT)',
+        'Section 3.2.1 (Quickselect & BFPRT)',
       ],
       terms: ['Introselect', 'Pattern-Defeating Quicksort (PDQ)'],
       slides: [
@@ -562,7 +562,7 @@ export const selectionIntroselectAndSotaTopic: Topic = {
               Keep the lab at <strong>Step 0 (Predict)</strong> for each preset and lock in your prediction before
               advancing to <strong>Step 1 (Observe Trace)</strong> and <strong>Step 2 (Explain)</strong>. Toggle
               between <strong>Mode A (FFT Bit-Reversal &amp; NTT)</strong> and{' '}
-              <strong>Mode B (Karatsuba, BFPRT &amp; Introselect)</strong> to inspect every mechanism from Chapter 2.
+              <strong>Mode B (Karatsuba, BFPRT &amp; Introselect)</strong> to inspect every mechanism from Chapter 3.
             </p>
           ),
         },
@@ -570,7 +570,7 @@ export const selectionIntroselectAndSotaTopic: Topic = {
           id: 'check-introselect-and-ntt-sota',
           title: 'Diagnostic Check: Production Introselect vs. Pure BFPRT & Exact NTT',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           fragments: 0,
           takeaway:
             'Introselect keeps Quickselect speed for 99.9%+ inputs while guaranteeing O(n) worst-case safety via a logarithmic depth guard, avoiding BFPRT’s ~10× constant-factor penalty on normal workloads.',

@@ -276,7 +276,7 @@ function AkraBazziBalanceSvg() {
 
 export const correctnessAndRecurrencesTopic: Topic = {
   id: 'correctness-and-recurrence-bounds',
-  number: '1.1',
+  number: '2.1',
   title: 'Formal Correctness Proofs & Recurrence Analysis',
   summary:
     'Prove loops terminate with exact outputs using Hoare invariants and variants, then bound divide-and-conquer recurrences with Master Theorem and Akra–Bazzi.',
@@ -284,12 +284,12 @@ export const correctnessAndRecurrencesTopic: Topic = {
   sections: [
     {
       id: 'loop-invariants-and-asymptotics',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Loop Invariants, Termination Variants & Asymptotic Cost Models',
       depth: 'concept',
       summary:
         'Replace hand-waving tests with inductive loop invariants and decreasing integer variants, then distinguish per-operation worst-case bounds from sequence-wide amortized bounds.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1 (algo-11-sorting-graphs-basics): Asymptotics & Binary Search'],
       terms: [
         'Loop Invariant',
         'Total Correctness',
@@ -513,7 +513,7 @@ export const correctnessAndRecurrencesTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Amortized <MathFormula tex="O(1)" /> allows occasional <MathFormula tex="O(n)" /> spikes. In
                       hard real-time loops or strict 99th-percentile (p99) latency budgets, you must pre-reserve or
-                      de-amortize (Section 1.2.3).
+                      de-amortize (Section 2.2.3).
                     </p>
                   </div>
                 </Fragment>
@@ -555,12 +555,12 @@ export const correctnessAndRecurrencesTopic: Topic = {
     },
     {
       id: 'recurrences-master-akra-bazzi',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Solving Recurrences: Recursion Trees, Master Theorem & Akra–Bazzi',
       depth: 'mechanism',
       summary:
         'Compute tight asymptotic bounds for divide-and-conquer algorithms using the three Master Theorem regimes, then generalize to unequal splits via the Akra–Bazzi critical exponent.',
-      prerequisites: ['Section 1.1.1 (Loop Invariants & Asymptotics)'],
+      prerequisites: ['Section 2.1.1 (Loop Invariants & Asymptotics)'],
       terms: ['Master Theorem', 'Akra–Bazzi Theorem', 'Critical Exponent'],
       slides: [
         {
@@ -752,7 +752,7 @@ export const correctnessAndRecurrencesTopic: Topic = {
           id: 'check-recurrences-master-akra',
           title: 'Diagnostic Check: Master Theorem & Akra–Bazzi Bounds',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'When recursive subproblem fractions sum strictly below 1 (with linear combine work), Akra–Bazzi yields p < 1 and a linear Theta(n) total bound.',
           visual: (

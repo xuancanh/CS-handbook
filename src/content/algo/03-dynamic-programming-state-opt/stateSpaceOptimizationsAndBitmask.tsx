@@ -159,7 +159,7 @@ function ChtEnvelopeSvg() {
 
 export const stateOptimizationTopic: Topic = {
   id: 'state-space-optimizations-bitmask-cht',
-  number: '3.2',
+  number: '4.2',
   title: 'Bitmask DP & State-Space Transition Optimizations',
   summary:
     'Encode subset frontiers as bitmasks for Held–Karp TSP and Sum Over Subsets (SOS), then cut quadratic DP transitions down to O(n log n) or O(n) using Divide-and-Conquer DP, Monotone Queues, and the Convex Hull Trick.',
@@ -167,12 +167,12 @@ export const stateOptimizationTopic: Topic = {
   sections: [
     {
       id: 'bitmask-dp-and-subsets',
-      number: '3.2.1',
+      number: '4.2.1',
       title: 'Bitmask Dynamic Programming & Subset Transitions',
       depth: 'mechanism',
       summary:
         'Compress permutation search spaces via (mask, last) states in Held–Karp TSP, enumerate submasks in O(3^n), and compute Sum Over Subsets (SOS) in O(n 2^n).',
-      prerequisites: ['Section 3.1.1 (State DAGs & Markov States)'],
+      prerequisites: ['Section 4.1.1 (State DAGs & Markov States)'],
       terms: [
         'Bitmask DP',
         'Held–Karp TSP',
@@ -332,14 +332,14 @@ pub fn sos_dp(n: usize, f: &mut [i64]) { // f[mask] -> sum_{sub ⊆ mask} f[sub]
     },
     {
       id: 'state-space-optimizations-internals',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'Divide-and-Conquer DP, Monotone Queues & Convex Hull Trick',
       depth: 'internals',
       summary:
         'Exploit Quadrangle Inequality monotonicity, sliding-window monotonic deques, and lower-envelope line geometry to drop O(kn²) or O(n²) DP recurrences to O(kn log n) and O(n).',
       prerequisites: [
-        'Section 3.1.1 (DAG Transitions)',
-        'Section 3.1.2 (2D Table Recurrences)',
+        'Section 4.1.1 (DAG Transitions)',
+        'Section 4.1.2 (2D Table Recurrences)',
       ],
       terms: [
         'Divide-and-Conquer (D&C) DP',
@@ -550,7 +550,7 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
           id: 'dp-check-opt-selection',
           title: 'Diagnostic Check: Selecting the Right DP Optimization',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 4.2.2',
           fragments: 0,
           takeaway:
             'Monotone-Queue DP requires decoupled sliding-window costs; cross-term linear costs (m_j · x_i) break sliding windows and require Convex Hull Trick or Divide-and-Conquer DP.',
@@ -597,14 +597,14 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
     },
     {
       id: 'dp-sota-lab-and-production',
-      number: '3.2.3',
+      number: '4.2.3',
       title: 'Complexity Trade-Offs, Production Engines & Interactive Lab',
       depth: 'sota',
       summary:
         'Compare asymptotic speedups quantitatively, explore how git diff and SIMD bioinformatics aligners apply DP in production, verify traces in the Step-0 POE Lab, and test CHT/D&C edge cases.',
       prerequisites: [
-        'Section 3.2.1 (Bitmask DP)',
-        'Section 3.2.2 (D&C DP, Monotone Queue, Convex Hull Trick)',
+        'Section 4.2.1 (Bitmask DP)',
+        'Section 4.2.2 (D&C DP, Monotone Queue, Convex Hull Trick)',
       ],
       terms: [
         "Myers' O(ND) Diff",
@@ -711,7 +711,7 @@ def max_jump_dp(score: list[int], W: int) -> list[int]:
           id: 'dp-check-cht-and-dnc',
           title: 'Diagnostic Check: Convex Hull Trick Dominance & D&C DP',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.3',
+          tag: 'Retrieval Check · Section 4.2.3',
           fragments: 0,
           takeaway:
             'CHT pops middle line L1 when x_int(L0, L2) ≤ x_int(L0, L1), and switching from monotonic queries to arbitrary query x_i replaces the O(n) deque with binary search or a Li Chao Tree.',
