@@ -318,7 +318,7 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
       summary:
         'Analyze memory-bound finite-difference stencils using operational intensity and working-set sizing, deriving 2D/3D spatial cache tiling and temporal wavefront blocking with halo boundaries to fit sweeps inside L1/L2 caches.',
       prerequisites: [
-        'Chapter 3 (parallel-03-gpu-collectives): Roofline Operational Intensity (FLOP/B)',
+        'Chapter 1 (parallel-04-threads-simd): Cache lines, SIMD vector lanes & memory-bandwidth limits',
         'Topic 4.1 (OpenMP collapse & NUMA first-touch placement)',
       ],
       terms: [
@@ -357,12 +357,15 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
                 <Fragment index={2}>
                   <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Roofline Ceiling (FLOP/B)
+                      Operational Intensity (FLOP/B) &amp; Bandwidth Ceiling
                     </div>
                     <p style={{ fontSize: '0.82rem', margin: 0, color: 'var(--text-secondary)' }}>
-                      Even with ideal L1/L2 reuse (1 read + 1 write = 16 bytes/cell), a 5-point stencil’s Operational Intensity is{' '}
-                      <MathFormula tex="I = 4 / 16 = 0.25\text{ FLOP/B}" />—far below a Central Processing Unit (<code>CPU</code>)
-                      Roofline ridge of ~10 FLOP/B! Tiling first removes the 3× spill; <em>temporal</em> tiling raises{' '}
+                      Define <strong>Operational Intensity</strong> as Floating-Point Operations per Byte moved across DRAM:{' '}
+                      <MathFormula tex="I = \text{FLOPs} / B_{\text{DRAM}}" />. Throughput is bounded by{' '}
+                      <MathFormula tex="\min(\pi_{\text{peak}},\, \beta_{\text{DRAM}} \cdot I)" />. With ideal cache reuse (1
+                      read + 1 write = 16 B/cell), a 5-point stencil achieves only{' '}
+                      <MathFormula tex="I = 4 / 16 = 0.25\text{ FLOP/B}" />—far below a Central Processing Unit (<code>CPU</code>){' '}
+                      compute/bandwidth crossover of ~10 FLOP/B! Spatial tiling removes the 3× spill; <em>temporal</em> tiling raises{' '}
                       <MathFormula tex="I" /> across timesteps.
                     </p>
                   </div>
@@ -439,9 +442,9 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice the exact symmetry with GPU Shared-Memory tiling from Chapter 3: on a CPU, L1/L2 caches are hardware-managed
-              rather than explicit SRAM, so keeping the working set ≤ 50% of L1/L2 leaves room for associativity conflicts,
-              instruction fetches, and prefetch buffers.
+              Unlike explicit programmer-managed scratchpads (explored for GPUs in Chapter 5), CPU L1/L2 caches are
+              hardware-managed via set-associative replacement, so keeping the working set ≤ 50% of L1/L2 leaves room for
+              associativity conflicts, instruction fetches, and prefetch buffers.
             </p>
           ),
           references: [
@@ -600,7 +603,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
         'Contrast Compressed Sparse Row (CSR), ELLPACK, and Blocked CSR (BCSR) memory layouts for Sparse Matrix–Vector Multiply (SpMV), diagnose power-law row-skew stragglers, apply Merrill–Garland Merge-Based SpMV, and evaluate interactively in the POE Lab.',
       prerequisites: [
         'Section 4.1.1 (OpenMP dynamic/guided vs. static limitations)',
-        'Section 4.2.1 (Roofline operational intensity & cache-line locality)',
+        'Section 4.2.1 (Operational intensity & cache-line locality)',
       ],
       terms: [
         'Sparse Matrix–Vector Multiply (SpMV)',
@@ -729,7 +732,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
         },
         {
           id: 'spmv-code-and-staff-sizing',
-          title: 'Production Code & Staff Sizing: Merge-Based SpMV & Roofline Floor',
+          title: 'Production Code & Staff Sizing: Merge-Based SpMV & Bandwidth Floor',
           subtitle: 'Implementing MergePath binary search + carry-out fixup and sizing CSR memory bandwidth',
           tag: 'Staff Application · Section 4.2.2',
           fragments: 1,
@@ -804,7 +807,7 @@ void spmv_merge_csr(int M, int nnz, const int *row_end, const int *col,
                 <Callout kind="production" title="Staff Sizing Math: CSR Bandwidth Floor & NUMA Alignment">
                   For a graph with <MathFormula tex="\text{nnz} = 10^9" />, <MathFormula tex="M = 10^7" />, CSR streams{' '}
                   <MathFormula tex="\ge 12\,\text{nnz} + 4M \approx 12.04\text{ GB}" /> plus indirect <code>x[]</code> cache-line
-                  fetches. On a 380 GB/s dual-socket server, the hard Roofline floor is{' '}
+                  fetches. On a 380 GB/s dual-socket server, the hard DRAM bandwidth floor is{' '}
                   <MathFormula tex="12.04 / 380 \approx 31.7\text{ ms}" />—and only if you first-touched <code>val</code>,{' '}
                   <code>col</code>, and <code>row_end</code> in parallel!
                 </Callout>

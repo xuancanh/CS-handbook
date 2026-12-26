@@ -887,7 +887,7 @@ export const booleanPostingsAndVsmTopic: Topic = {
           notes: (
             <p>
               This exact calculation is why unnormalized raw TF-IDF dot product is vulnerable to SEO keyword stuffing, and
-              why sublinear TF + L2 Cosine (or BM25 saturation in Chapter 2) is mandatory in real retrieval.
+              why sublinear TF + L2 Cosine (or BM25 saturation in Chapter 3) is mandatory in real retrieval.
             </p>
           ),
         },

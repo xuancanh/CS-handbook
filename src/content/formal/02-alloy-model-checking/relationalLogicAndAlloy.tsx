@@ -298,7 +298,7 @@ check GuestCannotUseAdminPerm for 4`;
 
 export const relationalLogicAndAlloyTopic: Topic = {
   id: 'relational-logic-and-alloy',
-  number: '2.1',
+  number: '3.1',
   title: 'Relational Logic, Alloy & Bounded SAT Analysis',
   summary:
     'Model software abstractions uniformly as sets and relations in First-Order Logic (FOL), write sig/fact/pred/assert specifications in Alloy, and compile bounded relational queries into Conjunctive Normal Form (CNF) via Kodkod.',
@@ -306,13 +306,13 @@ export const relationalLogicAndAlloyTopic: Topic = {
   sections: [
     {
       id: 'relational-logic-and-alloy-syntax',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Relational First-Order Logic & Alloy Modeling',
       depth: 'concept',
       summary:
         'Unify sets, scalars, fields, and graphs as tuples of atoms, master Alloy declarations (sig, fact, pred, assert), and detect vacuous specifications.',
       prerequisites: [
-        'Chapter 1 (State-Transition Systems, Invariants vs. Temporal Properties)',
+        'Chapter 2 (State-Transition Systems, Invariants vs. Temporal Properties)',
         'Basic set theory (union, intersection, subsets, relations)',
       ],
       terms: [
@@ -364,7 +364,7 @@ export const relationalLogicAndAlloyTopic: Topic = {
           notes: (
             <>
               <p>
-                TLA+ (Chapter 1) excels at modeling dynamic state traces over time, whereas <strong>Alloy</strong>{' '}
+                TLA+ (Chapter 2) excels at modeling dynamic state traces over time, whereas <strong>Alloy</strong>{' '}
                 shines at verifying rich <em>structural invariants</em>: network topologies, file-system trees,
                 distributed locks, and Role-Based Access Control (RBAC) graphs.
               </p>
@@ -543,7 +543,7 @@ export const relationalLogicAndAlloyTopic: Topic = {
           id: 'check-alloy-modeling-concepts',
           title: 'Diagnostic Check: Alloy Semantics & Vacuous Specs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
             'Over-constrained `fact` blocks shrink the valid instance space to zero, causing `check` to pass vacuously; `run` sanity checks verify satisfiability.',
@@ -591,17 +591,17 @@ export const relationalLogicAndAlloyTopic: Topic = {
     },
     {
       id: 'small-scope-and-kodkod-sat',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'The Small-Scope Hypothesis & Kodkod SAT Compilation',
       depth: 'mechanism',
       summary:
         'Understand the Small-Scope Hypothesis (SSH), trace how Kodkod compiles bounded relational logic into Conjunctive Normal Form (CNF) Boolean matrices, and see how Symmetry-Breaking Predicates (SBP) prune factorial search blowups.',
-      prerequisites: ['Section 2.1.1 (Relational FOL, sig/fact/pred/assert, closures)'],
+      prerequisites: ['Section 3.1.1 (Relational FOL, sig/fact/pred/assert, closures)'],
       terms: [
         'Small-Scope Hypothesis (SSH)',
         'Kodkod',
         'Conjunctive Normal Form (CNF)',
-        'Conflict-Driven Clause Learning (CDCL)',
+        'Boolean Satisfiability (SAT)',
         'Symmetry-Breaking Predicates (SBP)',
       ],
       slides: [
@@ -672,14 +672,14 @@ export const relationalLogicAndAlloyTopic: Topic = {
         {
           id: 'kodkod-cnf-compilation',
           title: 'Kodkod Compilation: Relational Formulas to CNF Boolean Matrices',
-          subtitle: 'How Kodkod lowers sets, joins, and closures into Conjunctive Normal Form (CNF) for Conflict-Driven Clause Learning (CDCL) SAT solvers',
+          subtitle: 'How Kodkod lowers sets, joins, and closures into Conjunctive Normal Form (CNF) for black-box Boolean Satisfiability (SAT) solvers',
           tag: 'Mechanism · Kodkod Engine',
           fragments: 0,
           takeaway:
             'Kodkod encodes each bounded arity-r relation as a k^r Boolean variable tensor, unrolls joins and closures into circuit gates, and emits 3-CNF clauses via Tseitin transformation.',
           visual: (
             <Derivation
-              title="Kodkod Pipeline: From Alloy Relation R to CDCL SAT Clauses"
+              title="Kodkod Pipeline: From Alloy Relation R to 3-CNF SAT Clauses"
               revealAllByDefault={false}
               steps={[
                 {
@@ -700,7 +700,7 @@ export const relationalLogicAndAlloyTopic: Topic = {
                 {
                   label: 'Tseitin Gate Flattening to Linear-Size 3-CNF',
                   tex: 'g \\leftrightarrow (a \\land b) \\;\\equiv\\; (\\neg g \\lor a) \\land (\\neg g \\lor b) \\land (g \\lor \\neg a \\lor \\neg b)',
-                  note: 'Introducing one fresh auxiliary variable g per gate avoids exponential distributive blowup, handing clean 3-CNF clauses to a CDCL SAT solver (e.g., MiniSat, CaDiCaL).',
+                  note: 'Introducing one fresh auxiliary variable g per gate avoids exponential distributive blowup, handing clean 3-CNF clauses to a black-box SAT solver oracle (e.g., MiniSat, CaDiCaL—whose internal Conflict-Driven Clause Learning mechanics we unpack in Chapter 4).',
                 },
               ]}
             />
@@ -721,7 +721,7 @@ export const relationalLogicAndAlloyTopic: Topic = {
               </Callout>
             </>
           ),
-          terms: ['Kodkod', 'Conjunctive Normal Form (CNF)', 'Conflict-Driven Clause Learning (CDCL)'],
+          terms: ['Kodkod', 'Conjunctive Normal Form (CNF)', 'Boolean Satisfiability (SAT)'],
           references: [
             {
               label: 'Kodkod: A Relational Model Finder',
@@ -774,8 +774,9 @@ export const relationalLogicAndAlloyTopic: Topic = {
               <p>
                 Suppose a 6-node distributed protocol fails with a 2-node partition. Without symmetry breaking, if the
                 solver backtracks or enumerates instances, there are <MathFormula tex="\binom{6}{2} \times 4! = 360" />{' '}
-                relabeled variants of the exact same bug. Even when proving UNSAT (no bug in scope 6), a CDCL solver
-                without SBP can re-discover the same conflict under thousands of atom permutations.
+                relabeled variants of the exact same bug. Even when proving UNSAT (no bug in scope 6), a SAT solver
+                without SBP can re-discover the same contradiction under thousands of atom permutations (we unpack
+                internal CDCL implication-graph and 1-UIP clause learning in Chapter 4).
               </p>
               <Callout kind="invariant" title="Soundness of SBP">
                 Symmetry-breaking predicates are added as <em>conjunctive constraints</em> to the SAT problem. Because
@@ -798,7 +799,7 @@ export const relationalLogicAndAlloyTopic: Topic = {
           id: 'check-kodkod-encoding',
           title: 'Diagnostic Check: Kodkod Matrix Encoding & Scope Soundness',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           fragments: 0,
           takeaway:
             'Kodkod encodes each arity-r relation over scope k as k^r SAT variables and guarantees bounded completeness up to k, never unbounded soundness above k.',

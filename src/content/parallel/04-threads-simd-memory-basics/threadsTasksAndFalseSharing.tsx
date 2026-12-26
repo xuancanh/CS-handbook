@@ -1063,7 +1063,7 @@ void run_phased_step(pthread_barrier_t *bar, double *grid) {
                 execution.
               </p>
               <p>
-                In terms of Gunther’s Universal Scalability Law (Chapter 1 of this series), False Sharing injects a large
+                In terms of Gunther’s Universal Scalability Law (Chapter 2 of this series), False Sharing injects a large
                 quadratic coherence penalty <MathFormula tex="\beta &gt; 0" />, causing severe retrograde scaling as you
                 add cores.
               </p>

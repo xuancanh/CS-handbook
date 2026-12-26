@@ -304,7 +304,7 @@ def ic3_prove_safety(Init, Trans, Prop):
 
 export const modelCheckingEnginesAndPdrTopic: Topic = {
   id: 'model-checking-engines-and-pdr',
-  number: '2.2',
+  number: '3.2',
   title: 'Explicit-State, Symbolic OBDD & IC3/PDR Model Checking',
   summary:
     'Contrast explicit Breadth-First Search (BFS) and symmetry reduction in TLC against symbolic Ordered Binary Decision Diagrams (OBDD), Bounded Model Checking (BMC), and unbounded IC3 / Property-Directed Reachability (PDR).',
@@ -312,14 +312,14 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
   sections: [
     {
       id: 'explicit-bfs-symmetry-tlc',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Explicit-State BFS & Symmetry Reduction (TLC)',
       depth: 'mechanism',
       summary:
         'Trace how TLC enumerates reachable states with Breadth-First Search (BFS), fits billions of states into RAM via 64-bit fingerprints, and collapses factorial permutations via Symmetry sets.',
       prerequisites: [
-        'Chapter 1 (TLA+ Init/Next/Invariant specifications)',
-        'Topic 2.1 (Symmetry breaking in finite models)',
+        'Chapter 2 (TLA+ Init/Next/Invariant specifications)',
+        'Topic 3.1 (Symmetry breaking in finite models)',
       ],
       terms: [
         'Breadth-First Search (BFS)',
@@ -559,7 +559,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           id: 'check-explicit-bfs-tlc',
           title: 'Diagnostic Check: Explicit-State BFS & Symmetry Reduction',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'Explicit BFS guarantees minimal-length safety counterexamples and uses 64-bit fingerprints to fit orders of magnitude more states in RAM.',
@@ -607,14 +607,14 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
     },
     {
       id: 'symbolic-obdd-and-ic3-pdr',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Symbolic OBDD Image Computation & IC3/PDR Internals',
       depth: 'internals',
       summary:
         'Represent exponential state sets symbolically as Reduced Ordered Binary Decision Diagrams (ROBDDs), contrast Bounded Model Checking (BMC) against unbounded IC3 / Property-Directed Reachability (PDR), and trace relative inductiveness.',
       prerequisites: [
-        'Section 2.2.1 (Explicit-state BFS and the RAM state-explosion wall)',
-        'Section 2.1.2 (CNF and CDCL SAT solvers)',
+        'Section 3.2.1 (Explicit-state BFS and the RAM state-explosion wall)',
+        'Section 3.1.2 (Kodkod CNF compilation & black-box SAT oracles)',
       ],
       terms: [
         'Ordered Binary Decision Diagram (OBDD)',
@@ -768,7 +768,8 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
               <Callout kind="research" title="Relative Inductiveness Is the Secret Sauce">
                 A clause <MathFormula tex="c" /> is <em>inductive relative to</em> frame <MathFormula tex="F_i" /> when{' '}
                 <MathFormula tex="F_i \land c \land T \implies c'" />. Dropping unnecessary literals from a blocking
-                cube via UNSAT cores yields remarkably compact inductive invariants automatically.
+                cube via UNSAT-core queries to a black-box SAT oracle yields remarkably compact inductive invariants
+                automatically (we unpack CDCL implication graphs and 1-UIP clause learning inside that oracle in Chapter 4).
               </Callout>
             </>
           ),
@@ -798,14 +799,14 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
     },
     {
       id: 'production-sota-and-alloy-lab',
-      number: '2.2.3',
+      number: '3.2.3',
       title: 'Engine Tradeoffs, Production Verification & Interactive Lab',
       depth: 'sota',
       summary:
         'Compare all four verification engines side-by-side, see how AWS and silicon teams deploy Alloy, TLC, and IC3/PDR in production State of the Art (SOTA), experiment in AlloyScopeCheckLab, and test your mastery.',
       prerequisites: [
-        'Section 2.2.1 (Explicit BFS & Symmetry Reduction)',
-        'Section 2.2.2 (OBDD & IC3/PDR Internals)',
+        'Section 3.2.1 (Explicit BFS & Symmetry Reduction)',
+        'Section 3.2.2 (OBDD & IC3/PDR Internals)',
       ],
       terms: ['Bounded Falsification vs. Unbounded Proof', 'Inductive Invariant Synthesis'],
       slides: [
@@ -816,7 +817,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           tag: 'SOTA · Production Bridge',
           fragments: 3,
           takeaway:
-            'Use Alloy/Kodkod for structural/policy graphs, TLC for distributed protocol design, OBDD for small control FSMs, and IC3/PDR (plus SMT in Ch 3) for unbounded safety proofs.',
+            'Use Alloy/Kodkod for structural/policy graphs, TLC for distributed protocol design, OBDD for small control FSMs, and IC3/PDR (plus SMT in Ch 4) for unbounded safety proofs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <EngineLandscapeSvg />
@@ -837,7 +838,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Alloy / Kodkod</strong> models network routing, Chord/Raft topology invariants, and
                       access-control graphs in minutes, while cloud IAM analyzers (like AWS Zelkova) compile policies
-                      to SAT and Satisfiability Modulo Theories (SMT, Ch 3) to reject overly permissive buckets at deploy time.
+                      to SAT and Satisfiability Modulo Theories (SMT, Ch 4) to reject overly permissive buckets at deploy time.
                     </p>
                   </div>
                 </Fragment>
@@ -871,7 +872,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                 </li>
                 <li>
                   When you need an <em>unbounded</em> proof across all execution depths (no scope cliff!), invoke{' '}
-                  <strong>IC3/PDR</strong> (for bit-level/FSM safety) or <strong>SMT/Z3 inductive proofs</strong> (Chapter 3!).
+                  <strong>IC3/PDR</strong> (for bit-level/FSM safety) or <strong>SMT/Z3 inductive proofs</strong> (Chapter 4!).
                 </li>
               </ul>
               <Callout kind="production" title="Portfolio Solvers in Industry">
@@ -925,7 +926,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                 </li>
                 <li>
                   <strong>Unbounded IC3/PDR:</strong> Observe how frame fixed-point convergence{' '}
-                  <code>F2 == F1</code> yields an inductive invariant covering all depths—setting up Chapter 3’s
+                  <code>F2 == F1</code> yields an inductive invariant covering all depths—setting up Chapter 4’s
                   SMT/Z3 inductive proofs!
                 </li>
               </ol>
@@ -936,7 +937,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           id: 'check-obdd-vs-ic3-pdr',
           title: 'Diagnostic Check: OBDDs, BMC & IC3/PDR Fixed-Point Proofs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.3',
+          tag: 'Retrieval Check · Section 3.2.3',
           fragments: 0,
           takeaway:
             'IC3/PDR learns inductive clauses via 1-step SAT queries and terminates with an unbounded proof when adjacent frames match (F[i] == F[i+1]), avoiding both BMC depth limits and OBDD variable-ordering blowup.',
@@ -973,7 +974,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 3, we lift these SAT-based ideas beyond pure Booleans into <strong>SMT (Satisfiability Modulo Theories)</strong>{' '}
+                In Chapter 4, we lift these SAT-based ideas beyond pure Booleans into <strong>SMT (Satisfiability Modulo Theories)</strong>{' '}
                 with <strong>Z3</strong>—handling unbounded integers, bitvectors, arrays, and Hoare-logic crash-safety
                 proofs for real kernels and storage engines!
               </p>

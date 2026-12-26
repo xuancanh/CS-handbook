@@ -495,7 +495,7 @@ def test_checkout_applies_10pct_tax_on_standard_item():
           ),
           notes: (
             <p>
-              Gary Bernhardt’s <strong>Functional Core, Imperative Shell</strong> pairs seamlessly with Chapter 1’s{' '}
+              Gary Bernhardt’s <strong>Functional Core, Imperative Shell</strong> pairs seamlessly with Topic 1.1’s{' '}
               <code>EP</code>, <code>BVA</code>, and <code>Decision Tables</code>: pure cores have zero side effects,
               so every boundary value and decision-table rule can be tested in plain, deterministic, sub-millisecond
               functions without patching system clocks or mocking network sockets.
@@ -571,7 +571,7 @@ clang++ -O2 -fsanitize=undefined,address -fno-sanitize-recover=all`}</code>
                     production repos <em>only</em> if they (1) compile, (2) pass deterministically across repeated runs
                     (filtering flakes), (3) increase line/branch coverage, and (4) survive existing invariants—achieving
                     high acceptance rates in industrial Kotlin/Java repos. Pairing LLM synthesis with{' '}
-                    <code>EP</code>/<code>BVA</code> prompts and mutation gates (Ch 1) is the modern engineering
+                    <code>EP</code>/<code>BVA</code> prompts and mutation gates (Ch 2) is the modern engineering
                     standard.
                   </p>
                 </div>
@@ -586,15 +586,15 @@ clang++ -O2 -fsanitize=undefined,address -fno-sanitize-recover=all`}</code>
               </p>
               <ul>
                 <li>
-                  <strong>Pyramids &amp; Mutation (Module 1):</strong> Measures whether your <code>AAA</code> assertions
+                  <strong>Pyramids &amp; Mutation (Chapter 2):</strong> Measures whether your <code>AAA</code> assertions
                   actually satisfy <strong>Propagation</strong> against boundary mutants.
                 </li>
                 <li>
-                  <strong>Property-Based Testing &amp; Fuzzing (Module 2):</strong> Automates <code>EP</code>/
+                  <strong>Property-Based Testing &amp; Fuzzing (Chapter 4):</strong> Automates <code>EP</code>/
                   <code>BVA</code> edge discovery across randomized inputs and coverage-guided corpora.
                 </li>
                 <li>
-                  <strong>Deterministic Simulation Testing (Module 3):</strong> Scales <strong>Functional Core</strong>{' '}
+                  <strong>Deterministic Simulation Testing (Chapter 5):</strong> Scales <strong>Functional Core</strong>{' '}
                   clock and <code>PRNG</code> injection across entire distributed clusters.
                 </li>
               </ul>

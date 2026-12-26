@@ -292,7 +292,7 @@ function VaryAndShieldSvg() {
 
 export const httpCachingAndCdnShieldingTopic: Topic = {
   id: 'http-caching-and-cdn-shielding',
-  number: '3.1',
+  number: '5.1',
   title: 'HTTP Caching Semantics, Validators & CDN Origin Shielding',
   summary:
     'Master RFC 9111 Hypertext Transfer Protocol (HTTP) cache hierarchies, Cache-Control directives (max-age, s-maxage, immutable, no-cache vs. no-store), Entity Tag (ETag) conditional validation, stale-while-revalidate (SWR), Vary key fragmentation traps, and Content Delivery Network (CDN) Origin Shielding.',
@@ -300,12 +300,12 @@ export const httpCachingAndCdnShieldingTopic: Topic = {
   sections: [
     {
       id: 'http-cache-freshness-directives',
-      number: '3.1.1',
+      number: '5.1.1',
       title: 'HTTP Cache Hierarchy & Cache-Control Freshness',
       depth: 'concept',
       summary:
         'Distinguish private browser caches from shared CDN caches, configure max-age vs. s-maxage, use immutable on fingerprinted bundles, and avoid the no-cache vs. no-store misconception.',
-      prerequisites: ['Chapter 1 (Browser Rendering Pipeline)', 'Chapter 2 (Core Web Vitals: TTFB & LCP)'],
+      prerequisites: ['Chapter 2 (Browser Rendering Pipeline)', 'Chapter 4 (Core Web Vitals: TTFB & LCP)'],
       terms: [
         'Cache-Control',
         'Time To Live (TTL)',
@@ -643,7 +643,7 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
           id: 'check-cache-control-semantics',
           title: 'Diagnostic Check: Cache-Control Directive Semantics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           takeaway:
             'no-cache allows storage with mandatory revalidation, s-maxage overrides max-age only on shared caches, and immutable prevents reload revalidation.',
           visual: (
@@ -690,12 +690,12 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
     },
     {
       id: 'conditional-validation-swr-vary-shielding',
-      number: '3.1.2',
+      number: '5.1.2',
       title: 'Conditional Validation (ETag), SWR, Vary & CDN Origin Shielding',
       depth: 'mechanism',
       summary:
         'Eliminate redundant byte transfers with strong/weak ETags, hide revalidation latency with stale-while-revalidate (SWR), avoid Vary key explosions, and prevent cache stampedes via Origin Shielding.',
-      prerequisites: ['Section 3.1.1 (Cache-Control Directives)'],
+      prerequisites: ['Section 5.1.1 (Cache-Control Directives)'],
       terms: [
         'Entity Tag (ETag)',
         'stale-while-revalidate (SWR)',
@@ -967,7 +967,7 @@ curl -sI -H "Authorization: Bearer ..." https://api.example.com/me
           id: 'check-vary-origin-shield',
           title: 'Diagnostic Check: Vary Fragmentation & Origin Shielding',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           takeaway:
             'High-cardinality Vary headers shatter cache hit ratio; normalizing keys at the Edge and enabling Origin Shield collapsing protects Origin databases from stampedes.',
           visual: (

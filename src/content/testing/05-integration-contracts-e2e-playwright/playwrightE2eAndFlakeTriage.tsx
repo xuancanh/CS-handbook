@@ -380,7 +380,7 @@ export const playwrightE2eAndFlakeTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the striking parallel to Module 3 (Deterministic Simulation Testing): wall-clock{' '}
+                Notice the striking parallel to Chapter 5 (Deterministic Simulation Testing): wall-clock{' '}
                 <code>sleep()</code> is always a guess about execution speed. Reliable browser tests synchronize on{' '}
                 <strong>observable Document Object Model (DOM) state and network readiness</strong>, never arbitrary
                 millisecond timers.

@@ -821,10 +821,10 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
           ),
           notes: (
             <p>
-              With Chapter 5 complete, you now master the full front-to-back production search stack: Query Understanding,
-              SymSpell &amp; Trie/FST Autocomplete, Multi-Stage Retrieval Funnels (L0 &rarr; L1 &rarr; L2), LambdaMART
-              |ΔNDCG| optimization, 2024–2026 Cross-Encoder distillation, counterfactual IPS debiasing, and SLA-safe
-              circuit breaking!
+              With Chapter 5 complete, you master Query Understanding, SymSpell &amp; Trie/FST Autocomplete, Multi-Stage
+              Retrieval Funnels (L0 &rarr; L1 &rarr; L2), LambdaMART |ΔNDCG| optimization, 2024–2026 Cross-Encoder
+              distillation, counterfactual IPS debiasing, and SLA-safe circuit breaking—setting the stage for Chapter
+              6&apos;s Hybrid Dense Vector, RRF, and ColBERT Late-Interaction architectures!
             </p>
           ),
         },

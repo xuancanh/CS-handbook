@@ -125,7 +125,7 @@ function SpectreProcessSvg() {
 
 export const browserSecurityAndIsolationTopic: Topic = {
   id: 'browser-security-and-isolation',
-  number: '4.2',
+  number: '6.2',
   title: 'Browser Security: CSP, Trusted Types & Cross-Origin Isolation',
   summary:
     'Preventing Cross-Site Scripting (XSS) via Content Security Policy (CSP) nonces and strict-dynamic, enforcing DOM sink safety with Trusted Types, and unlocking SharedArrayBuffer via COOP/COEP.',
@@ -133,7 +133,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
   sections: [
     {
       id: 'csp-and-trusted-types',
-      number: '4.2.1',
+      number: '6.2.1',
       title: "Content Security Policy (CSP) 'strict-dynamic' & Trusted Types",
       depth: 'mechanism',
       summary:
@@ -415,7 +415,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
           id: 'check-csp-trusted-types',
           title: 'Diagnostic Check: CSP strict-dynamic & Trusted Types Enforcement',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             "'strict-dynamic' ignores domain allowlists while trusting child scripts of nonced roots; Trusted Types stops raw string DOM XSS sinks before HTML parsing.",
@@ -461,7 +461,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
     },
     {
       id: 'coop-coep-cross-origin-isolation',
-      number: '4.2.2',
+      number: '6.2.2',
       title: 'COOP / COEP Cross-Origin Isolation & Spectre Mitigations',
       depth: 'sota',
       summary:
@@ -683,7 +683,7 @@ export const browserSecurityAndIsolationTopic: Topic = {
           id: 'check-coop-coep-isolation',
           title: 'Diagnostic Check: COOP, COEP & Cross-Origin Isolation Gate',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'Both COOP: same-origin and COEP (require-corp or credentialless) are mandatory to earn window.crossOriginIsolated === true and unlock SharedArrayBuffer.',

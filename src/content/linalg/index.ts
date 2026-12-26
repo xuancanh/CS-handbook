@@ -1,20 +1,24 @@
 import type { Subject } from '@/types/content';
+import { linalgModule05GaussianDeterminants } from './05-linear-systems-gaussian-determinants';
 import { linalgModule01VectorSpacesRank } from './01-vector-spaces-linear-maps';
 import { linalgModule02OrthogonalityQr } from './02-orthogonality-gram-schmidt-qr';
 import { linalgModule03EigenSpectralPsd } from './03-eigenvalues-spectral-psd';
 import { linalgModule04SvdLoraConditioning } from './04-svd-low-rank-lora-conditioning';
+import { linalgModule06MatrixCalcIterative } from './06-matrix-calculus-kronecker-iterative';
 
 export const linearAlgebraSubject: Subject = {
   id: 'linear-algebra',
   title: 'Linear Algebra',
   shortTitle: 'Linear Algebra',
   description:
-    'Vector Spaces, Linear Maps & Fundamental Four Subspaces, Orthogonality, Gram–Schmidt & Householder QR Least Squares, Eigenvalues, Spectral Theorem & Positive Semidefinite Matrices, and SVD, Eckart–Young Low-Rank Approximation, LoRA/KV-Cache Compression & Numerical Conditioning.',
+    'Complete 6-chapter Linear Algebra course: Linear Systems, Gaussian RREF, Partial-Pivoting PA=LU & Determinants, Vector Spaces, Linear Maps & Four Fundamental Subspaces, Orthogonality, Gram–Schmidt & Householder QR, Eigenvalues, Spectral Theorem & PSD Matrices, SVD, Eckart–Young LoRA/KV-Cache Compression & Conditioning, and Matrix Calculus, Kronecker K-FAC/SOAP & Conjugate Gradient / GMRES Krylov Solvers.',
   status: 'active',
   modules: [
-    linalgModule01VectorSpacesRank,
-    linalgModule02OrthogonalityQr,
-    linalgModule03EigenSpectralPsd,
-    linalgModule04SvdLoraConditioning,
+    { ...linalgModule05GaussianDeterminants, number: 1 },
+    { ...linalgModule01VectorSpacesRank, number: 2 },
+    { ...linalgModule02OrthogonalityQr, number: 3 },
+    { ...linalgModule03EigenSpectralPsd, number: 4 },
+    { ...linalgModule04SvdLoraConditioning, number: 5 },
+    { ...linalgModule06MatrixCalcIterative, number: 6 },
   ],
 };

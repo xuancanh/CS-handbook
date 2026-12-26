@@ -6,20 +6,20 @@ An interactive, 6-stage full-spectrum technical slide deck and reference web app
 
 ---
 
-## Live Active Handbooks (**27 Active** Across 10 Subject Areas)
+## Live Active Handbooks (**27 Active · 209 Chapters** Across 10 Subject Areas)
 
-- **`01 · Mathematics` (5 Active):** Discrete Mathematics (7 ch), Linear Algebra (4 ch), Probability & Statistics (5 ch), Optimization (3 ch), Information Theory (3 ch)
-- **`02 · Algorithms & Theory` (3 Active):** Data Structures (10 ch), Algorithms (12 ch), Formal Methods (3 ch)
-- **`03 · Programming Languages` (2 Active):** Programming Language Semantics (3 ch), Compilers (7 ch)
+- **`01 · Mathematics` (5 Active):** Discrete Mathematics (7 ch), Linear Algebra (6 ch), Probability & Statistics (7 ch), Optimization (5 ch), Information Theory (5 ch)
+- **`02 · Algorithms & Theory` (3 Active):** Data Structures (10 ch), Algorithms (12 ch), Formal Methods (5 ch)
+- **`03 · Programming Languages` (2 Active):** Programming Language Semantics (5 ch), Compilers (7 ch)
 - **`04 · Systems` (4 Active):** Computer Architecture (10 ch), Operating Systems (11 ch), Concurrency & Parallel Computing (8 ch), Parallel Computing (6 ch)
 - **`05 · Networks & Distribution` (4 Active):** Computer Networks (10 ch), Distributed Systems (10 ch), System Design (8 ch), Cloud Computing (8 ch)
 - **`06 · Data Management` (2 Active):** Databases & Storage Engines (10 ch), Information Retrieval (6 ch)
 - **`07 · Software Engineering` (3 Active):** Software Testing (6 ch), Performance Engineering (6 ch), Web Development (7 ch)
 - **`08 · Security & Privacy` (2 Active):** Cryptography (8 ch), Computer Security (8 ch)
 - **`09 · Artificial Intelligence` (1 Active):** ML & Systems for AI (12 ch)
-- **`10 · Specialized Computing` (1 Active):** Quantum Computing (4 ch)
+- **`10 · Specialized Computing` (1 Active):** Quantum Computing (6 ch)
 
-See [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) and [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md) for the complete 54-handbook catalog and upcoming Priority-2 expansions.
+See [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) and [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md) for the complete 54-handbook catalog (with all 27 active handbooks meeting full 6-stage depth and zero 3–4 chapter stubs) and upcoming Tier-2 blueprints.
 
 ---
 

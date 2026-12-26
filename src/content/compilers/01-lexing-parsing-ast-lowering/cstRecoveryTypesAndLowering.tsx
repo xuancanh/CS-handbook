@@ -2,7 +2,6 @@ import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
 import {
   CheckQuestion,
-  Derivation,
   Fragment,
   MetricChart,
   StateTrace,
@@ -223,7 +222,7 @@ export function AstToCfgLoweringSvg() {
         eagerly if a is false (side effects!).
       </text>
       <text x="40" y="266" fontSize="9.6" fill="var(--text-secondary)">
-        2. Dataflow &amp; SSA (Ch 2) need explicit edges.
+        2. Dataflow &amp; SSA (Ch 4) need explicit edges.
       </text>
 
       {/* Right: Control-Flow Graph (Basic Blocks) */}
@@ -315,7 +314,7 @@ export function AstToCfgLoweringSvg() {
         BB4 (Join / Merge)
       </text>
       <text x="542" y="275" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        φ-node candidate in Ch 2 SSA!
+        φ-node candidate in Ch 4 SSA!
       </text>
     </svg>
   );
@@ -323,26 +322,25 @@ export function AstToCfgLoweringSvg() {
 
 export const cstRecoveryTypesAndLoweringTopic: Topic = {
   id: 'cst-recovery-types-and-lowering',
-  number: '1.2',
-  title: 'Lossless CSTs, Type Inference & CFG Lowering',
+  number: '2.2',
+  title: 'Lossless CSTs, AST/HIR Desugaring & CFG Lowering',
   summary:
-    'Resilient panic-mode error recovery with Rowan lossless Concrete Syntax Trees, lexical symbol resolution, Bidirectional and Hindley–Milner type inference, lowering ASTs to Typed IR + Control-Flow Graphs, SOTA frontend architectures, and an interactive parser lab.',
+    'Resilient panic-mode error recovery with Rowan lossless Concrete Syntax Trees (CSTs), CST-to-AST/HIR desugaring with span side tables (bridging cleanly to Ch 3 Semantic Analysis & Types), lowering ASTs to Typed IR + Control-Flow Graphs (CFGs), SOTA frontend architectures, and an interactive parser lab.',
   status: 'ready',
   sections: [
     {
       id: 'rowan-csts-and-type-inference',
-      number: '1.2.1',
-      title: 'Error Recovery, Rowan Lossless CSTs & Bidirectional / HM Typing',
+      number: '2.2.1',
+      title: 'Error Recovery, Rowan Lossless CSTs & AST/HIR Desugaring',
       depth: 'internals',
       summary:
-        'Recover cleanly from syntax errors without halting, preserve full source trivia using Rowan Green–Red Concrete Syntax Trees, resolve lexical scopes, and infer principal types via Bidirectional checking and Hindley–Milner unification.',
-      prerequisites: ['Section 1.1.2 (LL(k), Pratt & LR(1)/LALR Parsing)'],
+        'Recover cleanly from syntax errors without halting, preserve full source trivia using Rowan Green–Red Concrete Syntax Trees (CSTs), desugar lossless CSTs into arena-indexed Abstract Syntax Trees (ASTs) / High-Level IR (HIR), and hand off clean syntax spans to Chapter 3 Semantic Analysis.',
+      prerequisites: ['Section 2.1.2 (LL(k), Pratt & LR(1)/LALR Parsing)'],
       terms: [
         'Panic-Mode Recovery',
         'Rowan Green–Red CST',
-        'Bidirectional Type Checking',
-        'Hindley–Milner (HM) Inference',
-        'Robinson Unification & Occurs Check',
+        'CST-to-AST Desugaring',
+        'High-Level IR (HIR)',
       ],
       slides: [
         {
@@ -406,130 +404,65 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
           terms: ['Panic-Mode Recovery', 'Rowan Green–Red CST'],
         },
         {
-          id: 'symbol-resolution-and-bidirectional-typing',
-          title: 'Symbol Resolution & Bidirectional Type Checking',
+          id: 'cst-to-ast-hir-desugaring',
+          title: 'CST → AST / High-Level IR (HIR) Desugaring & Span Preservation',
           subtitle:
-            'Resolving lexical scopes via environment stacks, then alternating Type Synthesis (⇒) and Type Checking (⇐)',
-          tag: 'Internals · Scopes & Local Inference',
+            'Stripping whitespace trivia and grouping parentheses into compact arena nodes while keeping byte spans intact for Chapter 3 Semantic Analysis',
+          tag: 'Internals · Desugaring & Bridge to Ch 3',
           fragments: 0,
           takeaway:
-            'Bidirectional type checking splits rules into Synthesis (infer type bottom-up from an expression) and Checking (push a known expected type top-down into lambdas and literals).',
-          visual: (
-            <Derivation
-              title="Bidirectional Typing Rules: Synthesis (⇒) vs. Checking (⇐)"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Lexical Name Resolution (Scope Lookup)',
-                  tex: '\\frac{(x : \\tau) \\in \\Gamma}{\\Gamma \\vdash x \\Rightarrow \\tau}',
-                  note: 'Symbol resolution walks the lexical scope stack Γ (innermost block → function → module) to bind each identifier use to its unique DefId and declared type τ.',
-                },
-                {
-                  label: 'Function Application Synthesis (⇒)',
-                  tex: '\\frac{\\Gamma \\vdash f \\Rightarrow A \\to B \\qquad \\Gamma \\vdash e \\Leftarrow A}{\\Gamma \\vdash f(e) \\Rightarrow B}',
-                  note: 'Synthesize the callee’s function type A → B, then switch to CHECKING mode (⇐ A) on the argument e—propagating expected types inward!',
-                },
-                {
-                  label: 'Lambda Checking Without Annotations (⇐)',
-                  tex: '\\frac{\\Gamma, x : A \\vdash \\text{body} \\Leftarrow B}{\\Gamma \\vdash (\\lambda x.\\, \\text{body}) \\Leftarrow A \\to B}',
-                  note: 'Because the caller pushed expected type A → B downward, the parameter x needs zero type annotation inside callbacks like items.map(|x| x + 1)!',
-                },
-                {
-                  label: 'Mode Switch via Annotation / Subsumption',
-                  tex: '\\frac{\\Gamma \\vdash e \\Rightarrow \\tau \\quad \\tau = \\sigma}{\\Gamma \\vdash e \\Leftarrow \\sigma} \\qquad \\frac{\\Gamma \\vdash e \\Leftarrow \\tau}{\\Gamma \\vdash (e : \\tau) \\Rightarrow \\tau}',
-                  note: 'Checking falls back to synthesis + equality check, while an explicit type ascription (e : τ) switches from checking back to synthesis.',
-                },
-              ]}
-            />
-          ),
-          notes: (
-            <>
-              <p>
-                Why do modern languages (Rust, TypeScript, Scala, Swift) rely heavily on{' '}
-                <strong>Bidirectional Type Checking</strong> instead of pure bottom-up inference?
-              </p>
-              <ul>
-                <li>
-                  <strong>Predictable error locality:</strong> When a programmer writes{' '}
-                  <code>let x: i32 = &quot;hi&quot;;</code>, checking pushes <code>i32</code> into
-                  the literal and pinpoints the exact offending subexpression rather than failing at
-                  a distant unification site.
-                </li>
-                <li>
-                  <strong>Supports advanced type features:</strong> Higher-rank polymorphism,
-                  subtyping, and Rust trait method dispatch break pure global unification, whereas
-                  bidirectional propagation handles local type flow predictably.
-                </li>
-              </ul>
-            </>
-          ),
-          references: [
-            {
-              label: 'Local Type Inference',
-              authors: 'Pierce, B. C. & Turner, D. N.',
-              venue: 'ACM TOPLAS, 22(1), pp. 1–44',
-              year: 2000,
-              note: 'Formalizes bidirectional type synthesis (⇒) and checking (⇐) with local constraint propagation.',
-            },
-          ],
-          terms: ['Bidirectional Type Checking'],
-        },
-        {
-          id: 'hindley-milner-unification',
-          title: 'Hindley–Milner (HM) Type Inference & Robinson Unification',
-          subtitle:
-            'Inferring most-general polymorphic types with fresh type variables, let-generalization, and the occurs check',
-          tag: 'Internals · Algorithm W / HM',
-          fragments: 0,
-          takeaway:
-            'Hindley–Milner (HM) generates fresh type variables and equates structural shapes via Robinson unification, while the occurs check rejects cyclic infinite types like α = α → β.',
+            'Desugaring distills a lossless Concrete Syntax Tree (CST) into a compact Abstract Syntax Tree (AST) / High-Level Intermediate Representation (HIR) with NodeId-indexed span tables—handing clean syntax to Chapter 3 for scope resolution and formal type checking.',
           visual: (
             <StateTrace
-              title="Hindley–Milner Inference & Unification Trace: fn f x => f(x + 1)"
-              columns={['Inference State', 'Active Binding / Constraint', 'Unifier / Check']}
+              title="Lowering a Lossless Rowan CST into Desugared HIR (for x += 1;)"
+              columns={['Frontend Stage', 'Tree / Arena Representation', 'Diagnostic & Semantic Bridge']}
               steps={[
                 {
-                  label: 'Allocate Fresh Vars',
+                  label: '1. Lossless Rowan CST',
                   status: 'normal',
-                  summary: 'Assign fresh unknown type variables α to parameter f and β to parameter x in context Γ.',
+                  summary:
+                    'Retains every keyword, whitespace, comment, parenthesis, and ERROR token via immutable relative-width Green nodes.',
                   state: {
-                    'Γ (Environment)': '{ f : α,  x : β }',
-                    'Constraint Queue': '(empty)',
-                    'Substitution θ': '{}',
-                    'Occurs Check': 'N/A',
+                    'Node Shape': 'COMPOUND_ASSIGN_EXPR [len=12]',
+                    'Trivia & Punct': 'WS(" "), PLUS_EQ("+="), SEMI(";")',
+                    'Parent / Offsets': 'Computed lazily via Red SyntaxNode',
+                    'Error Handling': 'Missing RHS wrapped as ERROR_NODE',
                   },
                 },
                 {
-                  label: 'Check x + 1',
+                  label: '2. Trivia & Paren Stripping',
                   status: 'normal',
-                  summary: 'Operator (+) requires (Int, Int) → Int; unifies β with Int so x : Int.',
+                  summary:
+                    'AST lowering discards comments, whitespace, and grouping parens while recording each node’s TextRange in a side table.',
                   state: {
-                    'Γ (Environment)': '{ f : α,  x : β }',
-                    'Constraint Queue': 'β ~ Int',
-                    'Substitution θ': '{ β ↦ Int }',
-                    'Occurs Check': 'Int has no vars ✓',
+                    'Node Shape': 'Stmt::AssignOp(Add, Path("x"), Lit(1))',
+                    'Trivia & Punct': 'Dropped from AST; kept in CST for IDE',
+                    'Span Side Table': 'spans[HirId(42)] = ByteRange(18..30)',
+                    'Error Handling': 'ERROR_NODE -> Expr::Missing (no cascade)',
                   },
                 },
                 {
-                  label: 'Infer Call f(x + 1)',
+                  label: '3. HIR Desugaring',
                   status: 'normal',
-                  summary: 'Allocate return variable γ for f(x + 1); unify f’s type α with (Int → γ).',
+                  summary:
+                    'Normalizes surface sugar (for-loops, while, x += 1) into a minimal set of core HIR constructs before semantic passes.',
                   state: {
-                    'Γ (Environment)': '{ f : α,  x : Int }',
-                    'Constraint Queue': 'α ~ (Int → γ)',
-                    'Substitution θ': '{ β ↦ Int, α ↦ (Int → γ) }',
-                    'Occurs Check': 'α ∉ FV(Int → γ) ✓',
+                    'Node Shape': 'HirExpr::Assign(x, Binary(Add, x, 1))',
+                    'Arena Layout': 'Contiguous Vec<HirNode> indexed by HirId(u32)',
+                    'Span Side Table': 'HirId(43) points back to `x += 1` span',
+                    'Syntax Sugar': 'for / while / += reduced to core loop + assign',
                   },
                 },
                 {
-                  label: 'Generalize Principal Type',
+                  label: '4. Bridge to Ch 3 Semantics',
                   status: 'ok',
-                  summary: 'Compose θ over (α → β → γ) and quantify free var γ: ∀γ. (Int → γ) → Int → γ.',
+                  summary:
+                    'Clean, desugared HIR passes to Chapter 3 for lexical symbol tables, formal typing rules, and ABI layout.',
                   state: {
-                    'Γ (Environment)': 'λf. λx. f(x + 1)',
-                    'Principal Type': '∀γ. (Int → γ) → Int → γ',
-                    'Substitution θ': '{ β ↦ Int, α ↦ (Int → γ) }',
-                    'Occurs Check': 'Self-app x(x) rejected (α ∉ FV(α→γ)) ✓',
+                    'Node Shape': 'Typed / Decorated HIR ready for CFG',
+                    'Name Binding': 'Ch 3 resolves "x" -> unique DefId',
+                    'Type Checking': 'Ch 3 verifies types & bidirectional rules',
+                    'Next Step (2.2.2)': 'Flatten Typed HIR into CFG Basic Blocks',
                   },
                 },
               ]}
@@ -538,87 +471,75 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
           notes: (
             <>
               <p>
-                In <strong>Hindley–Milner (HM)</strong> (Algorithm W / J, powering OCaml, Haskell,
-                SML, and Rust&apos;s intra-function inference), type inference computes a{' '}
-                <em>principal type</em>—the single most general type scheme from which all valid
-                concrete types instantiate.
+                Why keep both a <strong>Concrete Syntax Tree (CST)</strong> and a desugared{' '}
+                <strong>Abstract Syntax Tree (AST) / High-Level IR (HIR)</strong>? Because IDEs and
+                compilers pull in opposite directions: formatting and refactoring need every
+                comment and token intact, whereas type checking and optimization want a tiny,
+                uniform tree with zero syntactic sugar.
               </p>
-              <ul>
-                <li>
-                  <strong>Let-Polymorphism:</strong> Only <code>let</code>-bound definitions
-                  generalize free type variables (<code>∀α. α → α</code>), whereas lambda-bound
-                  parameters remain monomorphic inside a function body—keeping HM decidable!
-                </li>
-                <li>
-                  <strong>Why the Occurs Check matters:</strong> Before binding{' '}
-                  <code>α ↦ τ</code>, unification checks whether <code>α ∈ FV(τ)</code>. Without
-                  that check, <code>fn x =&gt; x(x)</code> unifies <code>α = α → β</code>, creating a
-                  cyclic infinite type graph that hangs type-printing or breaks soundness!
-                </li>
-              </ul>
+              <Callout kind="invariant" title="Bridge to Chapter 3 (Semantic Analysis & Type Systems)">
+                Chapter 2 stops cleanly at syntactic structure and desugared HIR nodes. In{' '}
+                <strong>Chapter 3 (Semantic Analysis, Type Systems &amp; ABI Data Layout)</strong>,
+                the compiler decorates these <code>HirId</code> nodes using lexical scope chains,
+                symbol tables, formal typing judgments, and bidirectional checking before Section
+                2.2.2 lowers the resulting Typed IR into Basic-Block Control-Flow Graphs (CFGs)!
+              </Callout>
             </>
           ),
           references: [
             {
-              label: 'A Theory of Type Polymorphism in Programming',
-              authors: 'Milner, R.',
-              venue: 'Journal of Computer and System Sciences, 17(3), pp. 348–375',
-              year: 1978,
-              note: 'Introduces Algorithm W, let-polymorphism, and principal type soundness.',
-            },
-            {
-              label: 'Principal Type-Schemes for Functional Programs',
-              authors: 'Damas, L. & Milner, R.',
-              venue: 'ACM POPL, pp. 207–212',
-              year: 1982,
-              note: 'Proves syntactic completeness of Damas–Milner type inference.',
+              label: 'Engineering a Compiler (3rd Edition)',
+              authors: 'Cooper, K. D. & Torczon, L.',
+              venue: 'Morgan Kaufmann',
+              year: 2022,
+              note: 'Chapter 5 covers AST construction, syntax-directed translation, and intermediate representations.',
             },
           ],
-          terms: ['Hindley–Milner (HM) Inference', 'Robinson Unification & Occurs Check'],
+          terms: ['CST-to-AST Desugaring', 'High-Level IR (HIR)'],
         },
         {
-          id: 'check-rowan-and-hm-typing',
-          title: 'Diagnostic Check: Lossless CSTs, Bidirectional & HM Inference',
+          id: 'check-rowan-and-cst-desugaring',
+          title: 'Diagnostic Check: Rowan Lossless CSTs & AST/HIR Desugaring',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           fragments: 0,
           takeaway:
-            'Green nodes omit parent pointers and absolute offsets so subtrees share across edits; HM unification uses the occurs check to forbid cyclic infinite types like α = α → β.',
+            'Green nodes omit parent pointers and absolute offsets so subtrees share across edits; AST/HIR desugaring strips trivia and sugar while preserving NodeId-indexed byte spans for diagnostics.',
           visual: (
             <CheckQuestion
-              scenario="An IDE edits byte 12 inside a 5,000-line file backed by a Rowan Green–Red CST, while the type checker unifies an expression `f(f)` where `f : α`."
-              prompt="Why can Rowan reuse unchanged Green subtrees after the edit, and why does Hindley–Milner unification reject `f(f)`?"
+              scenario="An Integrated Development Environment (IDE) edits byte 12 inside a 5,000-line file backed by a Rowan Green–Red Concrete Syntax Tree (CST), and then lowers a `for` loop into High-Level IR (HIR)."
+              prompt="Why can Rowan reuse unchanged Green subtrees after the edit, and how does HIR desugaring still report accurate line/column errors after dropping CST trivia?"
               options={[
                 {
                   id: 'a',
-                  label: 'Green nodes store absolute spans and patch diffs; HM rejects non-linear names',
+                  label: 'Green nodes store absolute spans and patch diffs; HIR embeds full comment strings',
                   detail: 'Each Green subtree updates its offset field in place during red cursor traversal.',
                 },
                 {
                   id: 'b',
-                  label: 'Green nodes hold mutable parent links; HM rejects f(f) via let-generalization',
-                  detail: 'Unifying two lambda parameters always fails unless annotated explicitly.',
+                  label: 'Green nodes hold mutable parent links; HIR re-lexes raw UTF-8 on every error',
+                  detail: 'Keeping parent pointers avoids Red cursors while HIR rescans source lines.',
                 },
                 {
                   id: 'c',
-                  label: 'Green nodes store only relative widths; HM occurs check rejects α = α → β',
-                  detail: 'Red cursors compute absolute offsets lazily while unification blocks cyclic types.',
+                  label: 'Green nodes store only relative widths; HIR keeps a NodeId → ByteSpan side table',
+                  detail: 'Red cursors compute absolute offsets lazily while HIR preserves exact error spans.',
                 },
                 {
                   id: 'd',
-                  label: 'Green nodes drop trivia to shrink trees; HM occurs check forces α to become Int',
+                  label: 'Green nodes drop trivia to shrink trees; HIR skips syntactic desugaring for loops',
                   detail: 'Discarding comments lets the parser skip reparsing untouched declarations.',
                 },
               ]}
               correctId="c"
-              explanation="Rowan Green nodes store only relative byte widths and no parent pointers, so unchanged functions remain shared via reference counting even when earlier bytes shift; Red cursors compute absolute offsets lazily on demand. In Hindley–Milner, `f(f)` forces `α = α → β`, which the occurs check (`α ∈ FV(α → β)`) rejects to prevent infinite cyclic types."
+              explanation="Rowan Green nodes store only relative byte widths and no parent pointers, so unchanged functions remain shared via reference counting even when earlier bytes shift; Red cursors compute absolute offsets lazily on demand. When desugaring CST → AST/HIR, the frontend drops whitespace and sugar (like `for` loops) while storing a compact `HirId → ByteSpan` side table so Chapter 3 type errors still point to exact source characters."
             />
           ),
           notes: (
             <p>
-              Combining lossless Green–Red CSTs for IDE editing with local bidirectional +
-              Hindley–Milner inference gives both instant incremental reparsing and minimal
-              boilerplate type annotations.
+              Combining lossless Green–Red CSTs for IDE editing with arena-allocated, span-indexed
+              AST/HIR desugaring gives both instant incremental reparsing and clean, uniform inputs
+              for semantic analysis and CFG lowering.
             </p>
           ),
         },
@@ -626,12 +547,12 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
     },
     {
       id: 'ast-to-ir-cfg-and-sota-frontends',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'AST → Typed IR + CFG Lowering, SOTA Frontends & Interactive Lab',
       depth: 'sota',
       summary:
-        'Lower high-level typed ASTs into explicit Basic Blocks and Control-Flow Graph (CFG) edges, examine State-of-the-Art (SOTA) incremental query frontends and memory layouts, practice Pratt vs. LR(1) in the interactive POE lab, and synthesize Chapter 1.',
-      prerequisites: ['Section 1.2.1 (Rowan Lossless CSTs & Type Inference)'],
+        'Lower high-level typed ASTs into explicit Basic Blocks and Control-Flow Graph (CFG) edges, examine State-of-the-Art (SOTA) incremental query frontends and memory layouts, practice Pratt vs. LR(1) in the interactive POE lab, and synthesize Chapter 2.',
+      prerequisites: ['Section 2.2.1 (Rowan Lossless CSTs & AST/HIR Desugaring)'],
       terms: [
         'Basic Block (BB)',
         'Control-Flow Graph (CFG)',
@@ -647,7 +568,7 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
           tag: 'SOTA · IR & CFG Lowering',
           fragments: 2,
           takeaway:
-            'Lowering converts tree-structured AST control flow into single-entry, single-exit Basic Blocks (BBs) connected by explicit branch/goto terminators—the direct foundation for Ch 2 SSA.',
+            'Lowering converts tree-structured AST control flow into single-entry, single-exit Basic Blocks (BBs) connected by explicit branch/goto terminators—the direct foundation for Ch 4 SSA.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <AstToCfgLoweringSvg />
@@ -673,7 +594,7 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
                       Desugaring <code>for</code> loops, <code>match</code> patterns, and{' '}
                       <code>&amp;&amp;</code>/<code>||</code> through <strong>High-Level IR
                       (HIR)</strong> into a small <strong>Mid-Level Intermediate Representation
-                      (MIR)</strong> CFG means Chapter 2&apos;s Static Single Assignment (SSA)
+                      (MIR)</strong> CFG means Chapter 4&apos;s Static Single Assignment (SSA)
                       passes and borrow/liveness checks only handle ~5 control-flow primitives
                       instead of 40 AST constructs!
                     </p>
@@ -691,8 +612,8 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
                 <code>continue</code>, and short-circuiting <code>||</code> simply by maintaining a
                 stack of current loop header/exit block IDs!
               </p>
-              <Callout kind="invariant" title="Bridge to Chapter 2 (SSA & Dominance)">
-                In Chapter 2, every join point like <code>BB4</code> becomes the target of
+              <Callout kind="invariant" title="Bridge to Chapter 4 (SSA & Dominance)">
+                In Chapter 4, every join point like <code>BB4</code> becomes the target of
                 dominance-frontier computation and <code>φ</code>-node (or block-argument) insertion
                 so every variable has a single static definition.
               </Callout>
@@ -828,10 +749,10 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
           id: 'check-lowering-and-frontend-synthesis',
           title: 'Diagnostic Check: AST → Typed IR + CFG Lowering',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           fragments: 0,
           takeaway:
-            'Short-circuit operators (&&, ||) require explicit conditional branch Basic Blocks during AST-to-CFG lowering, turning nested trees into single-entry, single-exit blocks ready for Ch 2 SSA.',
+            'Short-circuit operators (&&, ||) require explicit conditional branch Basic Blocks during AST-to-CFG lowering, turning nested trees into single-entry, single-exit blocks ready for Ch 4 SSA.',
           visual: (
             <CheckQuestion
               scenario="A language frontend lowers `if (ptr != null && ptr.len > 0) { x = 1; } else { x = 2; }` from a typed AST into Basic Blocks (BBs) of a Control-Flow Graph (CFG)."
@@ -849,7 +770,7 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: 'Hindley-Milner unification forbids bool inside the entry Basic Block',
+                  label: 'CST-to-AST desugaring forbids boolean conditions inside the entry Basic Block',
                   detail: 'Entry blocks only accept integer comparisons before type lowering.',
                 },
                 {
@@ -864,9 +785,10 @@ export const cstRecoveryTypesAndLoweringTopic: Topic = {
           ),
           notes: (
             <p>
-              With your source bytes safely scanned, parsed into a lossless CST/AST, type-checked,
+              With your source bytes safely scanned, parsed into a lossless CST/AST, desugared,
               and lowered into Basic Blocks and CFG edges, you are ready for{' '}
-              <strong>Chapter 2: SSA IR, Dominance Frontiers &amp; Dataflow Optimizations</strong>!
+              <strong>Chapter 3: Semantic Analysis, Type Systems &amp; ABI Data Layout</strong>{' '}
+              (before optimizing SSA IR in Chapter 4)!
             </p>
           ),
         },

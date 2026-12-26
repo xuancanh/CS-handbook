@@ -436,10 +436,11 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
             <>
               <p>
                 Before React 16 Fiber (2017), reconciliation used recursive JavaScript stack calls—once started on a
-                deep 10,000-node tree, it could not pause until finished, blowing the 16.6 ms frame budget. Fiber
-                replaced recursion with a heap-allocated singly linked list (<code>child</code>, <code>sibling</code>,{' '}
-                <code>return</code>), enabling cooperative time-slicing (~5 ms chunks) and concurrent transitions (
-                <code>useTransition</code>).
+                deep 10,000-node tree, it could not pause until finished, blowing the 16.6 ms (1000 ms / 60 Hz) frame
+                budget. Fiber replaced recursion with a heap-allocated singly linked list (<code>child</code>,{' '}
+                <code>sibling</code>, <code>return</code>), enabling cooperative time-slicing (~5 ms chunks) and
+                concurrent transitions (<code>useTransition</code>). Chapter 4 examines VSync frame budgets and
+                main-thread yielding (<code>scheduler.yield()</code>) in full detail.
               </p>
             </>
           ),
@@ -886,7 +887,7 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
                     lines: [8, 9, 10, 11, 12, 13],
                     tag: '2024–2026 Telemetry',
                     explanation:
-                      'The 2024+ Long Animation Frames API attributes frame stalls (>50 ms) directly to specific JS scripts, microtask storms, or synchronous VDOM commits.',
+                      'The 2024+ Long Animation Frames (LoAF) Application Programming Interface (API) flags frame-blocking main-thread work (>50 ms from event/render start to frame presentation) and attributes stalls to specific JavaScript (JS) scripts, microtask storms, or synchronous Virtual DOM (VDOM) commits.',
                   },
                 ]}
               />
@@ -930,8 +931,10 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
               <p>
                 In large production apps, combining <strong>virtualization</strong> (only mounting visible rows),{' '}
                 <strong>React Compiler</strong> or <strong>Fine-Grained Signals</strong> (eliminating subtree diff
-                storms), and <strong>LoAF Real-User Monitoring (RUM)</strong> keeps Interaction to Next Paint (INP) well
-                below the 200 ms Google Core Web Vitals threshold.
+                storms), and <strong>Long Animation Frames (LoAF)</strong> Real-User Monitoring (RUM) keeps Interaction
+                to Next Paint (INP) well below the 200 ms Google Core Web Vitals threshold. (Chapter 4 deep-dives
+                browser VSync frame timing, V8 Hidden Classes/Inline Caches &amp; TurboFan JIT deoptimizations, and{' '}
+                <code>PerformanceObserver</code> + LoAF telemetry.)
               </p>
             </>
           ),
@@ -1029,7 +1032,9 @@ export const stateSyncVdomSignalsCompilerTopic: Topic = {
               <p>
                 Congratulations on completing Chapter 3! You now have an end-to-end mental model spanning V8 Lexical
                 Environments, <code>[[Prototype]]</code>/<code>this</code>, Microtask state machines, Virtual DOM
-                Fiber reconciliation, and 2024–2026 Fine-Grained Signals &amp; React Compiler optimization.
+                Fiber reconciliation, and 2024–2026 Fine-Grained Signals &amp; React Compiler optimization. Next,
+                Chapter 4 deep-dives browser Event Loop VSync frame budgets, V8 Hidden Classes/Inline Caches &amp;
+                Orinoco Garbage Collection, and Core Web Vitals instrumentation with Long Animation Frames (LoAF).
               </p>
             </>
           ),

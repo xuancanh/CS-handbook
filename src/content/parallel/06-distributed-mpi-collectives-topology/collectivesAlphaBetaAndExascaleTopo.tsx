@@ -353,7 +353,7 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
       summary:
         'Derive exact latency (alpha) and bandwidth (beta) cost equations for naive linear trees, Binomial Trees, Bruck allgather, Ring Reduce-Scatter + AllGather, and Rabenseifner recursive halving-doubling, explaining small- vs. large-message crossovers.',
       prerequisites: [
-        'Chapter 3 (parallel-03-gpu-collectives): Ring AllReduce 2(N-1)/N optimality & Double Binary Trees',
+        'Chapter 5 (parallel-03-gpu-collectives): Ring AllReduce 2(N-1)/N optimality & Double Binary Trees',
         'Section 6.1.1: Distributed-memory point-to-point cost over IB / RoCEv2',
       ],
       terms: [
@@ -644,7 +644,7 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
         'Optimize cluster rank placement across Fat-Tree and Dragonfly fabrics, bind GPUs/CPUs to same-root-complex NICs for GPU-Direct RDMA, leverage InfiniBand SHARP in-network reductions, diagnose Weak vs. Strong Scaling cliffs, and run the interactive POE lab.',
       prerequisites: [
         'Section 6.2.1: α–β collective cost model & algorithm crossover',
-        'Chapter 5 (parallel-05-openmp-stencils): Dual-socket NUMA & PCIe locality',
+        'Chapter 4 (parallel-05-openmp-stencils): Dual-socket NUMA & PCIe locality',
       ],
       terms: [
         'Fat-Tree (Clos) vs. Dragonfly Topology',

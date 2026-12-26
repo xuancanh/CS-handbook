@@ -234,7 +234,7 @@ function KktGeometrySvg() {
 
 export const dualityAndKktOptimalityTopic: Topic = {
   id: 'duality-and-kkt-optimality',
-  number: '3.1',
+  number: '4.1',
   title: 'Lagrangian Duality & Karush–Kuhn–Tucker (KKT) Optimality',
   summary:
     'Turn hard constraints into soft dual prices via the Lagrangian, prove weak and strong duality under Slater’s condition, and certify constrained optima with the four Karush–Kuhn–Tucker (KKT) conditions.',
@@ -242,7 +242,7 @@ export const dualityAndKktOptimalityTopic: Topic = {
   sections: [
     {
       id: 'lagrangian-duality-and-slater',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Lagrangian Relaxation, Weak vs. Strong Duality & Slater’s Condition',
       depth: 'concept',
       summary:
@@ -453,7 +453,7 @@ export const dualityAndKktOptimalityTopic: Topic = {
                 Notice the special privilege of linear programs: if all objectives and constraints are affine, weak
                 feasibility (<MathFormula tex="Ax = b, \, Cx \le d" />) alone implies Strong Duality whenever{' '}
                 <MathFormula tex="p^*" /> is finite—no strict interior point is required! That is why LP duality in
-                Chapter 2 always had zero duality gap.
+                Chapter 3 always had zero duality gap.
               </p>
               <Callout kind="invariant" title="Slater Also Guarantees Dual Attainment">
                 Beyond closing the gap (<MathFormula tex="d^* = p^*" />), Slater’s condition ensures there exists at
@@ -482,7 +482,7 @@ export const dualityAndKktOptimalityTopic: Topic = {
           id: 'check-lagrangian-duality-slater',
           title: 'Diagnostic Check: Dual Concavity, Weak Duality & Slater’s Condition',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'The Lagrange dual problem max_{λ ≽ 0} g(λ, ν) is always concave, satisfies d* ≤ p* unconditionally, and closes to d* = p* for convex programs satisfying Slater’s condition.',
@@ -530,7 +530,7 @@ export const dualityAndKktOptimalityTopic: Topic = {
     },
     {
       id: 'kkt-conditions-and-svm-dual',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'Karush–Kuhn–Tucker (KKT) Conditions, Complementary Slackness & Support Vector Machines',
       depth: 'mechanism',
       summary:
@@ -809,7 +809,7 @@ export const dualityAndKktOptimalityTopic: Topic = {
           id: 'check-kkt-complementary-slackness',
           title: 'Diagnostic Check: Active Constraints, Dual Signs & Complementary Slackness',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'In any KKT system, a non-zero multiplier λᵢ* > 0 forces fᵢ(x*) = 0, a strictly inactive constraint fᵢ(x*) < 0 forces λᵢ* = 0, and any negative λᵢ* < 0 disqualifies the candidate branch.',

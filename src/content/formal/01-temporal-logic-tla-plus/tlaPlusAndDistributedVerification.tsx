@@ -324,7 +324,7 @@ function RaftFigure8Svg() {
 
 export const tlaPlusAndDistributedVerificationTopic: Topic = {
   id: 'tla-plus-and-distributed-verification',
-  number: '1.2',
+  number: '2.2',
   title: 'TLA+, Fairness, Stuttering & Production Verification',
   summary:
     'Write Temporal Logic of Actions Plus (TLA+) specifications (Init, Next, Spec), master stuttering invariance and Weak/Strong Fairness, trace TLC model-checker internals, and see how TLA+ catches real Raft, AWS, and Azure Cosmos DB bugs.',
@@ -332,12 +332,12 @@ export const tlaPlusAndDistributedVerificationTopic: Topic = {
   sections: [
     {
       id: 'tla-plus-init-next-stuttering',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'TLA+ Specifications: Init, Next, Stuttering & Spec',
       depth: 'mechanism',
       summary:
         'Encode transition systems as boolean predicates over unprimed and primed variables, and understand why stuttering brackets [Next]_vars are essential for refinement.',
-      prerequisites: ['Section 1.1.2 (Linear Temporal Logic & Computation Tree Logic)'],
+      prerequisites: ['Section 2.1.2 (Linear Temporal Logic & Computation Tree Logic)'],
       terms: [
         'Temporal Logic of Actions Plus (TLA+)',
         'Action Predicate (x vs. x\')',
@@ -581,7 +581,7 @@ def next_rel(s, s_next):
           id: 'check-stuttering-refinement',
           title: 'Diagnostic Check: Stuttering Brackets & Refinement',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           fragments: 0,
           takeaway:
             'Omitting [Next]_vars in favor of []Next breaks stuttering invariance, rejecting concrete implementations whose internal steps leave abstract variables unchanged.',
@@ -628,12 +628,12 @@ def next_rel(s, s_next):
     },
     {
       id: 'fairness-and-tlc-internals',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Weak/Strong Fairness & Explicit-State Model Checking (TLC)',
       depth: 'internals',
       summary:
         'Contrast Weak Fairness (WF) and Strong Fairness (SF) for liveness proofs, and trace how the TLA+ Model Checker (TLC) executes parallel Breadth-First Search (BFS) and Tarjan Strongly Connected Components (SCCs).',
-      prerequisites: ['Section 1.2.1 (TLA+ Init, Next, Stuttering & Spec)'],
+      prerequisites: ['Section 2.2.1 (TLA+ Init, Next, Stuttering & Spec)'],
       terms: [
         'Weak Fairness (WF)',
         'Strong Fairness (SF)',
@@ -852,12 +852,12 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers auto -config MC.cfg 
     },
     {
       id: 'production-tla-lab-and-sota',
-      number: '1.2.3',
+      number: '2.2.3',
       title: 'Industrial Bug-Finding, Interactive Lab & SOTA Verification',
       depth: 'sota',
       summary:
         'Examine real bugs caught by TLA+ in AWS, Azure Cosmos DB, and Raft; explore State of the Art (SOTA) symbolic SMT model checking (Apalache), TLAPS proofs, and DST; and run the interactive TlaStateMachineLab.',
-      prerequisites: ['Section 1.2.2 (Weak/Strong Fairness & TLC Internals)'],
+      prerequisites: ['Section 2.2.2 (Weak/Strong Fairness & TLC Internals)'],
       terms: [
         'Raft Figure 8 Commit Bug',
         'Apalache (Symbolic SMT)',
@@ -999,17 +999,17 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers auto -config MC.cfg 
           notes: (
             <>
               <p>
-                Look at how Chapters 1, 2, and 3 of Formal Methods connect in modern engineering:
+                Look at how Chapters 2, 3, and 4 of Formal Methods connect in modern engineering:
               </p>
               <ul>
                 <li>
-                  <strong>Explicit-state (TLC) vs. Symbolic (Apalache / Chapter 2 IC3):</strong> TLC shines when
+                  <strong>Explicit-state (TLC) vs. Symbolic (Apalache / Chapter 3 IC3):</strong> TLC shines when
                   states are small and control flow branches deeply across 15–35 steps; Apalache shines when data
                   domains are wide or when verifying an <em>inductive invariant</em> in 1 step (<MathFormula tex="k=1" />{' '}
                   satisfiability check).
                 </li>
                 <li>
-                  <strong>Inductive invariant preview (Chapter 3):</strong> Most safety invariants{' '}
+                  <strong>Inductive invariant preview (Chapter 4):</strong> Most safety invariants{' '}
                   <code>Safe</code> are <em>not</em> inductive by themselves (arbitrary unreachable states could satisfy{' '}
                   <code>Safe</code> yet step into <code>¬Safe</code>). You strengthen <code>Safe</code> into an
                   inductive invariant <code>Ind</code> such that <code>Init ⇒ Ind</code>, <code>Ind ∧ [Next]_v ⇒ Ind&apos;</code>,
@@ -1077,7 +1077,7 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers auto -config MC.cfg 
           id: 'check-fairness-stuttering-tlc',
           title: 'Diagnostic Check: Fairness, Stuttering & TLC Counterexamples',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.3',
+          tag: 'Retrieval Check · Section 2.2.3',
           fragments: 0,
           takeaway:
             'Weak Fairness fails whenever a contended action’s enablement flickers FALSE infinitely often; Strong Fairness enforces progress on infinitely-often enabled actions.',
@@ -1088,12 +1088,12 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers auto -config MC.cfg 
               options={[
                 {
                   id: 'a',
-                  label: 'P0_Enter flickers enabled/disabled as P1 holds the lock, so WF is vacuously satisfied; upgrade to SF_vars(P0_Enter) or model a fair queue',
-                  detail: 'WF requires continuous enablement (◇□ ENABLED), whereas Strong Fairness (SF) triggers on □◇ ENABLED.',
+                  label: 'P0_Enter flickers enabled/disabled under P1 contention; upgrade WF to SF_vars(P0_Enter)',
+                  detail: 'WF requires continuous enablement (◇□ ENABLED), whereas Strong Fairness (SF) triggers on □◇ ENABLED (or use a fair queue).',
                 },
                 {
                   id: 'b',
-                  label: 'TLC ignores WF during liveness checking unless SYMMETRY is enabled in MC.cfg',
+                  label: 'TLC ignores WF during Tarjan SCC liveness checks unless SYMMETRY is enabled in MC.cfg',
                   detail: 'TLC evaluates both WF and SF during Tarjan SCC liveness checking regardless of symmetry.',
                 },
                 {

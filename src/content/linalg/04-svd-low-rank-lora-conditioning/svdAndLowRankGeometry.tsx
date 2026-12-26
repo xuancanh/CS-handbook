@@ -366,7 +366,7 @@ function PcaSvdVsCovarianceSvg() {
 
 export const svdAndLowRankGeometryTopic: Topic = {
   id: 'svd-and-low-rank-geometry',
-  number: '4.1',
+  number: '5.1',
   title: 'Singular Value Decomposition (SVD) & Optimal Low-Rank Approximation',
   summary:
     'Unpack every rectangular matrix as rotation–stretch–rotation (UΣVᵀ), derive singular bases from Positive Semidefinite (PSD) Gram matrices, prove Eckart–Young–Mirsky optimality, and connect truncated SVD to Principal Component Analysis (PCA).',
@@ -374,13 +374,13 @@ export const svdAndLowRankGeometryTopic: Topic = {
   sections: [
     {
       id: 'svd-geometry-and-bases',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'Geometric SVD: Rotation–Stretch–Rotation & Orthonormal Bases',
       depth: 'concept',
       summary:
         'See why every m×n matrix A factors as UΣVᵀ—even rectangular or non-diagonalizable ones—and how U and V furnish orthonormal bases for all Four Fundamental Subspaces.',
       prerequisites: [
-        'Chapter 2 (Orthogonality & QR) and Chapter 3 (Spectral Theorem & Positive Semidefinite matrices)',
+        'Chapter 3 (Orthogonality & QR) and Chapter 4 (Spectral Theorem & Positive Semidefinite matrices)',
       ],
       terms: [
         'Singular Value Decomposition (SVD)',
@@ -516,7 +516,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
                 {
                   label: 'Symmetrize via Positive Semidefinite (PSD) Gram Matrix AᵀA',
                   tex: 'A^T A \\in \\mathbb{R}^{n \\times n}, \\quad x^T (A^T A) x = \\|Ax\\|_2^2 \\ge 0 \\implies A^T A = V \\Lambda V^T',
-                  note: 'AᵀA is always symmetric PSD! By the Spectral Theorem (Chapter 3), it has orthonormal eigenvectors v₁,…,vₙ and real eigenvalues λ₁ ≥ … ≥ λₙ ≥ 0.',
+                  note: 'AᵀA is always symmetric PSD! By the Spectral Theorem (Chapter 4), it has orthonormal eigenvectors v₁,…,vₙ and real eigenvalues λ₁ ≥ … ≥ λₙ ≥ 0.',
                 },
                 {
                   label: 'Define Singular Values σᵢ and Active Left Singular Vectors uᵢ',
@@ -526,12 +526,12 @@ export const svdAndLowRankGeometryTopic: Topic = {
                 {
                   label: 'Verify Dual Action and Complete Orthonormal Bases',
                   tex: 'A v_i = \\sigma_i u_i, \\qquad A^T u_i = \\frac{1}{\\sigma_i} A^T A v_i = \\sigma_i v_i',
-                  note: 'Extend {u₁,…,uᵣ} to an orthonormal basis {u₁,…,uₘ} of ℝᵐ via Gram–Schmidt (Chapter 2); the remaining m−r vectors satisfy Aᵀuᵢ = 0.',
+                  note: 'Extend {u₁,…,uᵣ} to an orthonormal basis {u₁,…,uₘ} of ℝᵐ via Gram–Schmidt (Chapter 3); the remaining m−r vectors satisfy Aᵀuᵢ = 0.',
                 },
                 {
                   label: 'Orthonormal Bases for All Four Fundamental Subspaces',
                   tex: '\\mathcal{C}(A) = \\operatorname{Span}(u_1..u_r),\\; \\mathcal{N}(A^T) = \\operatorname{Span}(u_{r+1}..u_m),\\; \\mathcal{C}(A^T) = \\operatorname{Span}(v_1..v_r),\\; \\mathcal{N}(A) = \\operatorname{Span}(v_{r+1}..v_n)',
-                  note: 'Every vector in C(Aᵀ) maps bijectively onto C(A) scaled by σᵢ, while N(A) collapses to 0. SVD upgrades Chapter 1’s oblique bases to orthogonal ones!',
+                  note: 'Every vector in C(Aᵀ) maps bijectively onto C(A) scaled by σᵢ, while N(A) collapses to 0. SVD upgrades Chapter 2’s oblique bases to orthogonal ones!',
                 },
               ]}
             />
@@ -542,7 +542,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
                 Notice an important subtlety: on paper, factoring <MathFormula tex="A^T A" /> proves SVD exists; in{' '}
                 <strong>floating-point numerical software</strong>, we <em>never</em> form <MathFormula tex="A^T A" />{' '}
                 to compute SVD because squaring <MathFormula tex="A" /> squares its condition number{' '}
-                <MathFormula tex="\kappa_2(A^T A) = \kappa_2(A)^2" /> (Section 4.2.1).
+                <MathFormula tex="\kappa_2(A^T A) = \kappa_2(A)^2" /> (Section 5.2.1).
               </p>
               <Callout kind="pitfall" title="Do Not Confuse Signs: SVD Is Unique Up to Paired Sign Flips">
                 For distinct nonzero singular values (<MathFormula tex="\sigma_1 &gt; \sigma_2 &gt; \dots &gt; \sigma_r &gt; 0" />),
@@ -614,7 +614,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Thin SVD connects Chapter 1’s outer-product view (<MathFormula tex="AB = \sum_k a_k b_k^T" />)
+                Notice how Thin SVD connects Chapter 2’s outer-product view (<MathFormula tex="AB = \sum_k a_k b_k^T" />)
                 with orthogonality: unlike arbitrary outer-product factorizations, SVD’s layers{' '}
                 <MathFormula tex="u_i v_i^T" /> have unit Frobenius norm (<MathFormula tex="\|u_i v_i^T\|_F = 1" />),
                 are pairwise orthogonal, and are sorted strictly from most energetic (<MathFormula tex="\sigma_1" />) to
@@ -643,7 +643,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
           id: 'check-svd-geometry-and-bases',
           title: 'Diagnostic Check: Singular Value Decomposition (SVD) Geometry & Subspace Bases',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'Singular values equal √λᵢ(AᵀA), columns of Uᵣ span C(A), and columns of V₀ span N(A) with zero contribution to Ax.',
@@ -692,12 +692,12 @@ export const svdAndLowRankGeometryTopic: Topic = {
     },
     {
       id: 'eckart-young-pseudoinverse-pca',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Eckart–Young–Mirsky Theorem, Pseudoinverse & Principal Component Analysis (PCA)',
       depth: 'mechanism',
       summary:
         'Prove why truncated SVD achieves the global minimum rank-k approximation error in both Spectral and Frobenius norms, construct the Moore–Penrose Pseudoinverse A⁺, and compute PCA via centered SVD.',
-      prerequisites: ['Section 4.1.1 (Geometric SVD & Thin SVD)'],
+      prerequisites: ['Section 5.1.1 (Geometric SVD & Thin SVD)'],
       terms: [
         'Eckart–Young–Mirsky Theorem',
         'Frobenius Norm',
@@ -819,7 +819,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <MathFormula tex="x^+ = A^+ b" /> generalizes Chapter 2’s QR least squares: when{' '}
+                Notice how cleanly <MathFormula tex="x^+ = A^+ b" /> generalizes Chapter 3’s QR least squares: when{' '}
                 <MathFormula tex="A" /> is rank-deficient (<MathFormula tex="r &lt; n" />), normal equations{' '}
                 <MathFormula tex="A^T A x = A^T b" /> have infinitely many least-squares solutions differing by vectors in{' '}
                 <MathFormula tex="\mathcal{N}(A)" />. The pseudoinverse <MathFormula tex="A^+" /> automatically sets the{' '}
@@ -928,7 +928,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
           id: 'check-eckart-young-and-pca',
           title: 'Diagnostic Check: Eckart–Young–Mirsky Error & PCA Variance Retained',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'Rank-k spectral error is σₖ₊₁, Frobenius error is √(∑ᵢ₌ₖ₊₁ʳ σᵢ²), and PCA variance scales with σᵢ² (not σᵢ).',

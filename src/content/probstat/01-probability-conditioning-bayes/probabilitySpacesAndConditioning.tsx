@@ -387,7 +387,7 @@ function ForkVsColliderSvg() {
 
 export const probabilitySpacesConditioningTopic: Topic = {
   id: 'probability-spaces-and-conditioning',
-  number: '1.1',
+  number: '2.1',
   title: 'Probability Spaces, Conditioning & Independence',
   summary:
     'Ground probability rigorously in Kolmogorov’s three axioms on a sample space, derive Union Bounds and Inclusion–Exclusion, formalize conditioning as sample-space restriction and the Law of Total Probability (LOTP), and distinguish marginal vs. conditional independence.',
@@ -395,12 +395,12 @@ export const probabilitySpacesConditioningTopic: Topic = {
   sections: [
     {
       id: 'kolmogorov-axioms-and-spaces',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Kolmogorov Axioms, Sample Spaces & Event Calculus',
       depth: 'concept',
       summary:
         'Define the probability triple (Ω, ℱ, P), understand why countable additivity prevents paradoxes, and derive complements, monotonicity, Inclusion–Exclusion, and Boole’s Union Bound.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1 (probstat-06-comb-rv-basics): Sample Spaces, Counting & Conditioning Trees'],
       terms: [
         'Sample Space (Ω)',
         'Sigma-Algebra (σ-algebra ℱ)',
@@ -564,7 +564,7 @@ export const probabilitySpacesConditioningTopic: Topic = {
           id: 'check-axioms-union-bound',
           title: 'Diagnostic Check: Union Bound vs. Overlap & Complements',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Boole’s Union Bound P(A ∪ B ∪ C) ≤ P(A) + P(B) + P(C) always holds regardless of correlation, while exact union probability requires subtracting overlaps.',
           visual: (
@@ -612,12 +612,12 @@ export const probabilitySpacesConditioningTopic: Topic = {
     },
     {
       id: 'conditioning-and-total-probability',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Conditional Probability, Chain Rule & Law of Total Probability',
       depth: 'mechanism',
       summary:
         'Interpret conditioning P(A | B) as restricting and renormalizing the sample space, chain conditionals via the Multiplication Rule, and marginalize unknown states using the Law of Total Probability (LOTP).',
-      prerequisites: ['Section 1.1.1 (Kolmogorov Axioms)'],
+      prerequisites: ['Section 2.1.1 (Kolmogorov Axioms)'],
       terms: [
         'Conditional Probability P(A | B)',
         'Chain Rule of Probability',
@@ -676,7 +676,7 @@ export const probabilitySpacesConditioningTopic: Topic = {
                 Suppose <MathFormula tex="A" /> = "defendant is innocent" and <MathFormula tex="B" /> = "DNA profile
                 matches". Even if <MathFormula tex="P(B \mid A) = 10^{-6}" /> is tiny, that does NOT mean{' '}
                 <MathFormula tex="P(A \mid B) = 10^{-6}" />! Inverting the conditional requires Bayes’ Theorem and the
-                prior <MathFormula tex="P(A)" /> (Section 1.2.1).
+                prior <MathFormula tex="P(A)" /> (Section 2.2.1).
               </Callout>
             </>
           ),
@@ -753,12 +753,12 @@ export const probabilitySpacesConditioningTopic: Topic = {
     },
     {
       id: 'independence-vs-conditional-independence',
-      number: '1.1.3',
+      number: '2.1.3',
       title: 'Independence, Conditional Independence & Explaining Away',
       depth: 'internals',
       summary:
         'Separate true statistical independence from disjointness, analyze Common Cause (fork) vs. Common Effect (collider) Directed Acyclic Graphs (DAGs), and verify why pairwise independence does not imply mutual independence.',
-      prerequisites: ['Section 1.1.2 (Conditional Probability & LOTP)'],
+      prerequisites: ['Section 2.1.2 (Conditional Probability & LOTP)'],
       terms: [
         'Statistical Independence (A ⊥ B)',
         'Conditional Independence (A ⊥ B | C)',
@@ -900,9 +900,9 @@ def log_posterior_unnormalized(prior_y, feat_probs_given_y, x_vec):
               <p>
                 Notice the algorithmic payoff of separating <strong>pairwise independence</strong> from{' '}
                 <strong>mutual independence</strong>: many randomized algorithms (such as 2-universal hashing in hash
-                tables and Count-Min Sketches, or Chebyshev tail bounds in Chapter 3) ONLY need <em>pairwise</em>{' '}
+                tables and Count-Min Sketches, or Chebyshev tail bounds in Chapter 4) ONLY need <em>pairwise</em>{' '}
                 independence, which requires just <MathFormula tex="2" /> random seeds instead of <MathFormula tex="n" />!
-                Conversely, exponential Chernoff bounds (Chapter 3) require <em>full mutual independence</em>.
+                Conversely, exponential Chernoff bounds (Chapter 4) require <em>full mutual independence</em>.
               </p>
               <Callout kind="production" title="Why Naive Bayes Still Classifies Well Despite Dependent Features">
                 Word occurrences in emails (like <code>"free"</code> and <code>"discount"</code>) are clearly correlated,
@@ -927,7 +927,7 @@ def log_posterior_unnormalized(prior_y, feat_probs_given_y, x_vec):
           id: 'check-conditional-independence',
           title: 'Diagnostic Check: Marginal vs. Conditional Independence',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.1.3',
+          tag: 'Retrieval Check · Section 2.1.3',
           takeaway:
             'Observing a common effect (collider) couples two previously independent causes ("Explaining Away"), whereas observing a common cause (fork) decouples its effects.',
           visual: (

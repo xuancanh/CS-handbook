@@ -197,7 +197,7 @@ function QldpcVsSurfaceSvg() {
 
 export const surfaceCodesQldpcAndFtqcTopic: Topic = {
   id: 'surface-codes-qldpc-ftqc',
-  number: '4.2',
+  number: '5.2',
   title: 'Surface Codes, Threshold Theorem, qLDPC & Magic-State Distillation',
   summary:
     'Scale from Shor’s code to planar 2D Surface Codes with local checkerboard stabilizers, derive the Threshold Theorem exponential suppression law, compare constant-rate qLDPC architectures, resolve the Eastin–Knill T-gate bottleneck via Magic-State Distillation, and explore the interactive SurfaceCodeSyndromeLab.',
@@ -205,7 +205,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
   sections: [
     {
       id: 'surface-codes-and-threshold-theorem',
-      number: '4.2.1',
+      number: '5.2.1',
       title: '2D Planar Surface Codes & the Fault-Tolerance Threshold Theorem',
       depth: 'mechanism',
       summary:
@@ -398,7 +398,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
           id: 'check-surface-code-distance-threshold',
           title: 'Diagnostic Check: Code Distance d & Threshold Scaling',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'Increasing surface code distance by +2 (e.g. d=5 to d=7) multiplies logical suppression by Λ = p_th / p only when physical noise sits below threshold (Λ > 1).',
@@ -437,7 +437,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
               Notice the quadratic hardware price: every step in distance <MathFormula tex="d" /> demands{' '}
               <MathFormula tex="O(d^2)" /> physical qubits to protect a single logical qubit (<MathFormula tex="k = 1" />).
               Breaking that <MathFormula tex="1/d^2" /> rate barrier is the central goal of modern{' '}
-              <strong>qLDPC</strong> research in Section 4.2.2!
+              <strong>qLDPC</strong> research in Section 5.2.2!
             </p>
           ),
           terms: ['Code Distance (d)', 'Error Suppression Factor (Λ)', 'Threshold Theorem'],
@@ -446,7 +446,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
     },
     {
       id: 'qldpc-magic-states-and-syndrome-lab',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'qLDPC Constant-Rate Codes, Magic-State Distillation & Syndrome Lab',
       depth: 'sota',
       summary:
@@ -612,7 +612,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
                       tone: 'accent',
                     },
                   ]}
-                  footnote="Because Clifford gates are native and T gates consume entire 15-to-1 distillation factories, minimizing T-count and T-depth (Ch 1) directly shrinks hardware footprint."
+                  footnote="Because Clifford gates are native and T gates consume entire 15-to-1 distillation factories, minimizing T-count and T-depth (Ch 2) directly shrinks hardware footprint."
                 />
               </Fragment>
             </div>
@@ -620,9 +620,9 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
           notes: (
             <>
               <p>
-                Everything from Chapter 1 through Chapter 4 now locks together: in Chapter 1 we saw why{' '}
-                <code>Clifford + T</code> is universal while Cliffords alone are classically simulable; in Chapter 3 we
-                compiled Shor’s modular exponentiation into discrete <code>CNOT + H + T</code> gates; here in Chapter 4
+                Everything from Chapter 2 through Chapter 5 now locks together: in Chapter 2 we saw why{' '}
+                <code>Clifford + T</code> is universal while Cliffords alone are classically simulable; in Chapter 4 we
+                compiled Shor’s modular exponentiation into discrete <code>CNOT + H + T</code> gates; here in Chapter 5
                 we see why physical hardware splits into two dramatically unequal regimes:
               </p>
               <ul>
@@ -700,7 +700,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
           id: 'check-qldpc-magic-state-distillation',
           title: 'Diagnostic Check: qLDPC Overhead & Magic-State Distillation',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'qLDPC codes overcome the 2D 1/d² rate bound via bounded-weight non-local checks, while Magic-State Distillation overcomes Eastin–Knill by purifying |A⟩ = T|+⟩ states with Clifford circuits.',
@@ -711,22 +711,22 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'qLDPC codes allow transversal T gates directly on all 100 logical qubits, eliminating Magic-State Distillation completely',
+                  label: 'qLDPC codes support transversal T gates directly on all 100 logical qubits, eliminating Magic-State Distillation',
                   detail: 'Violates the Eastin–Knill Theorem: no QEC code supports a universal transversal gate set.',
                 },
                 {
                   id: 'b',
-                  label: '2D Surface Codes achieve constant encoding rate k/n = Θ(1) as distance d grows, matching qLDPC qubit efficiency',
+                  label: '2D Surface Codes achieve constant encoding rate k/n = Θ(1) as distance d grows, matching qLDPC memory efficiency',
                   detail: 'Violates the Bravyi–Poulin–Terhal 2D bound k·d² ≤ O(n): Surface Code rate vanishes as 1/d².',
                 },
                 {
                   id: 'c',
-                  label: 'Magic-State Distillation uses noisy non-Clifford T gates to purify Clifford CNOT gates from error p to p³',
+                  label: 'Magic-State Distillation consumes noisy non-Clifford T gates to purify Clifford CNOT gates from error p to p³',
                   detail: 'Inverted: Clifford gates are already native/cheap; distillation uses Clifford checks to purify noisy |A⟩ = T|+⟩ magic states.',
                 },
                 {
                   id: 'd',
-                  label: 'qLDPC codes compress the 100 logical memory qubits via constant-rate k/n = Θ(1) non-local checks, while 15-to-1 Clifford distillation factories purify |A⟩ = T|+⟩ states from error p to O(p³) to inject T gates',
+                  label: 'qLDPC compresses memory via constant-rate checks, while 15-to-1 Clifford factories purify |A⟩ = T|+⟩ to inject T gates',
                   detail: 'Correct: qLDPC targets memory overhead while Magic-State Distillation supplies non-Clifford T gates around Eastin–Knill.',
                 },
               ]}

@@ -308,7 +308,7 @@ export const nameResolutionAndTypeSystemsTopic: Topic = {
       depth: 'concept',
       summary:
         'How compilers convert raw identifier strings into unique Symbol IDs across nested lexical scopes, shadowing, forward declarations, and cross-file One Definition Rule (ODR) linkage.',
-      prerequisites: ['comp-01-frontend'],
+      prerequisites: ['comp-01-frontend (Chapter 2: Lexing, Parsing & AST Lowering)'],
       terms: [
         'Symbol Table',
         'Lexical Scope & Shadowing',

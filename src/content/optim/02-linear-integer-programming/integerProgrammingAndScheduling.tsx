@@ -464,7 +464,7 @@ function GomoryCutGeometrySvg() {
 
 export const integerProgrammingAndSchedulingTopic: Topic = {
   id: 'integer-programming-and-scheduling',
-  number: '2.2',
+  number: '3.2',
   title: 'Integer Programming, Unimodularity & Branch-and-Bound',
   summary:
     'Integer Linear Programming (ILP) integrality gaps, Totally Unimodular Matrices (TUM) for exact network flow LPs, Branch-and-Bound pruning with Dual Simplex warm-starts, Gomory cutting planes, and cluster scheduling.',
@@ -472,12 +472,12 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
   sections: [
     {
       id: 'ilp-relaxation-and-tum',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Integer Linear Programming (ILP), LP Relaxations & Total Unimodularity',
       depth: 'mechanism',
       summary:
         'Understand why integer constraints trigger NP-hardness and break naive rounding—and why Totally Unimodular Matrices (TUM) make network flows and bipartite matching solve to exact integers via plain Linear Programming.',
-      prerequisites: ['Section 2.1.1 (BFS & Extreme Points)', 'Section 2.1.2 (Simplex & IPM)'],
+      prerequisites: ['Section 3.1.1 (BFS & Extreme Points)', 'Section 3.1.2 (Simplex & IPM)'],
       terms: [
         'Integer Linear Programming (ILP)',
         'Mixed-Integer Linear Programming (MILP)',
@@ -700,7 +700,7 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
                 {
                   label: 'Extract an invertible m × m LP basis A_B',
                   tex: 'x_N = 0, \\qquad A_B x_B = b \\implies x_B = A_B^{-1} b',
-                  note: 'By the Fundamental Equivalence (Section 2.1.1), every extreme point corresponds to an m × m invertible submatrix A_B of [A | I_m].',
+                  note: 'By the Fundamental Equivalence (Section 3.1.1), every extreme point corresponds to an m × m invertible submatrix A_B of [A | I_m].',
                 },
                 {
                   label: 'Apply Cramer’s Rule / Adjugate Matrix Formula',
@@ -732,7 +732,7 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           id: 'check-tum-vs-general-ilp',
           title: 'Diagnostic Check: Total Unimodularity & Exact LP Integrality',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'Directed min-cost flow and 1-to-1 bipartite matching have Totally Unimodular node–arc incidence matrices; adding multi-unit resource capacities (knapsack/bin-packing) breaks TUM and requires MILP.',
@@ -782,12 +782,12 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
     },
     {
       id: 'branch-bound-cutting-planes-scheduling',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Branch-and-Bound, Cutting Planes & Cluster Scheduling',
       depth: 'sota',
       summary:
         'Formulate production Central Processing Unit (CPU) / Graphics Processing Unit (GPU) cluster schedulers as tight MILPs, prune search trees with Branch-and-Bound + Dual Simplex warm-starts, derive Gomory cuts, and explore LpSimplexBranchLab.',
-      prerequisites: ['Section 2.2.1 (ILP, LP Relaxation & TUM)'],
+      prerequisites: ['Section 3.2.1 (ILP, LP Relaxation & TUM)'],
       terms: [
         'Branch-and-Bound',
         'Upper Bound (UB)',
@@ -1123,7 +1123,7 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           title: 'Interactive Lab: Simplex, Klee–Minty, Total Unimodularity & Branch-and-Bound',
           subtitle:
             'Predict–Observe–Explain (POE) across Simplex pivoting, worst-case Klee–Minty boxes, Cramer integrality, and Gomory cuts',
-          tag: 'Interactive Lab · Section 2.2.2',
+          tag: 'Interactive Lab · Section 3.2.2',
           fragments: 0,
           takeaway:
             'Simplex traverses polytope edges while IPM follows the smooth central path; Total Unimodularity keeps LP vertices integral, and Branch-and-Cut slices off fractional corners when TUM fails.',
@@ -1168,7 +1168,7 @@ export const integerProgrammingAndSchedulingTopic: Topic = {
           id: 'check-branch-bound-cutting-planes',
           title: 'Diagnostic Check: Branch-and-Bound Pruning & Gomory Cut Validity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           fragments: 0,
           takeaway:
             'In minimization Branch-and-Bound, any node with LP relaxation LB ≥ global UB is pruned immediately; at active fractional nodes, Gomory cut ∑ f_ij x_j ≥ f_i cuts off the fractional corner without losing any integer solution.',

@@ -320,7 +320,7 @@ def bm25_score(tf: int, df: int, dl: int, avgdl: float, n_docs: int,
 
 export const probabilisticRankingBm25Topic: Topic = {
   id: 'probabilistic-ranking-and-bm25',
-  number: '2.1',
+  number: '3.1',
   title: 'Probabilistic Ranking: From TF-IDF to Okapi BM25',
   summary:
     'Diagnose why raw Term Frequency–Inverse Document Frequency (TF-IDF) fails under keyword stuffing and document-length skew, then derive Okapi Best Matching 25 (BM25) saturation (k₁), pivoted length normalization (b), IDF floors, and multi-field BM25F.',
@@ -328,13 +328,13 @@ export const probabilisticRankingBm25Topic: Topic = {
   sections: [
     {
       id: 'tfidf-flaws-and-probabilistic-foundation',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'TF-IDF Limitations & Probabilistic Eliteness',
       depth: 'concept',
       summary:
-        'Connect inverted index posting lists from Chapter 1 to ranked retrieval: inspect Vector Space TF-IDF, expose unbounded TF and document-length bias, and motivate the Robertson–Sparck Jones (RSJ) eliteness model.',
+        'Connect inverted index posting lists from Chapter 2 to ranked retrieval: inspect Vector Space TF-IDF, expose unbounded TF and document-length bias, and motivate the Robertson–Sparck Jones (RSJ) eliteness model.',
       prerequisites: [
-        'Chapter 1 (ir-01-indexes): Inverted index posting lists storing (docID, tf) pairs',
+        'Chapter 2 (ir-01-indexes): Inverted index posting lists storing (docID, tf) pairs',
       ],
       terms: [
         'Term Frequency–Inverse Document Frequency (TF-IDF)',
@@ -350,7 +350,7 @@ export const probabilisticRankingBm25Topic: Topic = {
           tag: 'Concept · Vector Space Baseline',
           fragments: 2,
           takeaway:
-            'Every lexical ranker combines two core signals from Chapter 1 posting lists: local Term Frequency tf(t, D) and global Inverse Document Frequency IDF(t) = log(N / df(t)).',
+            'Every lexical ranker combines two core signals from Chapter 2 posting lists: local Term Frequency tf(t, D) and global Inverse Document Frequency IDF(t) = log(N / df(t)).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <TfidfVectorSpaceSvg />
@@ -359,7 +359,7 @@ export const probabilisticRankingBm25Topic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Why Boolean Matching Breaks at Scale</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      In Chapter 1, Roaring Bitmaps intersected posting lists for Boolean queries. On 100M web pages,
+                      In Chapter 2, Roaring Bitmaps intersected posting lists for Boolean queries. On 100M web pages,
                       &quot;rust async&quot; matches 500,000 documents—users only read the top 10, requiring a real-valued
                       relevance score per Document Identifier (<code>docID</code>).
                     </p>
@@ -382,7 +382,7 @@ export const probabilisticRankingBm25Topic: Topic = {
           notes: (
             <>
               <p>
-                Notice how seamlessly Chapter 1&apos;s inverted index feeds Chapter 2&apos;s scoring engine: each
+                Notice how seamlessly Chapter 2&apos;s inverted index feeds Chapter 3&apos;s scoring engine: each
                 posting list entry already stores <code>(docID, tf)</code>, while the term dictionary (Finite State
                 Transducer, <code>FST</code>) stores Document Frequency <code>df(t)</code>—the total number of
                 documents containing term <code>t</code>.
@@ -532,7 +532,7 @@ export const probabilisticRankingBm25Topic: Topic = {
           id: 'check-tfidf-flaws',
           title: 'Diagnostic Check: TF-IDF Failure Modes & Eliteness',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
             'Raw TF-IDF rewards unbounded single-term repetition and lacks pivoted length scaling, whereas probabilistic eliteness treats additional occurrences with rapidly diminishing marginal evidence.',
@@ -578,12 +578,12 @@ export const probabilisticRankingBm25Topic: Topic = {
     },
     {
       id: 'okapi-bm25-saturation-and-length-norm',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Okapi BM25: Saturation (k₁), Pivoted Normalization (b) & BM25F',
       depth: 'mechanism',
       summary:
         'Derive the exact Okapi BM25 (Best Matching 25) formula, visualize the k₁ saturation asymptote, implement pivoted length normalization (b) and Lucene’s non-negative IDF floor, and avoid the BM25F multi-field saturation bug.',
-      prerequisites: ['Section 2.1.1 (TF-IDF failure modes, RSJ log-odds, Eliteness)'],
+      prerequisites: ['Section 3.1.1 (TF-IDF failure modes, RSJ log-odds, Eliteness)'],
       terms: [
         'Okapi BM25 (Best Matching 25)',
         'Saturation Parameter k₁',
@@ -623,7 +623,7 @@ export const probabilisticRankingBm25Topic: Topic = {
                 {
                   label: 'Step 4 — Check Global Per-Term Upper Bound (Crucial for WAND!)',
                   tex: '\\text{BM25}(t, D) < \\text{IDF}(t) \\cdot (k_1 + 1) \\quad \\forall\\, D',
-                  note: 'Because TF weight strictly saturates below (k₁ + 1), every term has a tight finite upper bound U_t — enabling dynamic pruning in Topic 2.2!',
+                  note: 'Because TF weight strictly saturates below (k₁ + 1), every term has a tight finite upper bound U_t — enabling dynamic pruning in Topic 3.2!',
                 },
               ]}
             />
@@ -821,7 +821,7 @@ export const probabilisticRankingBm25Topic: Topic = {
           id: 'check-bm25-parameters',
           title: 'Diagnostic Check: BM25 Saturation (k₁), Normalization (b) & BM25F',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           fragments: 0,
           takeaway:
             'Setting b = 0 disables length normalization, k₁ caps per-term TF weight below (k₁ + 1), and BM25F must combine normalized field counts BEFORE applying saturation.',
@@ -858,7 +858,7 @@ export const probabilisticRankingBm25Topic: Topic = {
           notes: (
             <p>
               This exact bounded ceiling <MathFormula tex="\text{IDF}(t) \cdot (k_1 + 1)" /> is the mathematical anchor
-              for Topic 2.2: without a tight per-term ceiling, WAND could never skip posting blocks safely!
+              for Topic 3.2: without a tight per-term ceiling, WAND could never skip posting blocks safely!
             </p>
           ),
         },

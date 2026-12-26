@@ -293,7 +293,7 @@ def audit_loss_hessian(H, lr):
 
 export const spectralTheoremPsdAndMarkovTopic: Topic = {
   id: 'spectral-theorem-psd-and-markov',
-  number: '3.2',
+  number: '4.2',
   title: 'Spectral Theorem, Positive Semidefinite (PSD) Hessians & Markov Chains',
   summary:
     'The Spectral Theorem for real symmetric matrices (A = QΛQᵀ), Positive Semidefinite (PSD) equivalences and Cholesky factorization, Rayleigh Quotients and Machine Learning (ML) loss Hessians, and Stochastic Markov Perron–Frobenius steady states, PageRank, and the Graph Laplacian.',
@@ -301,12 +301,12 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
   sections: [
     {
       id: 'spectral-theorem-real-symmetric',
-      number: '3.2.1',
+      number: '4.2.1',
       title: 'The Spectral Theorem for Real Symmetric Matrices (A = QΛQᵀ)',
       depth: 'mechanism',
       summary:
         'Why real symmetric matrices A = Aᵀ always have real eigenvalues, orthogonal eigenvectors, zero defective blocks, and an orthogonal rank-1 projection decomposition.',
-      prerequisites: ['Section 3.1 (Diagonalization)', 'Chapter 2 (Orthonormal Matrices Q)'],
+      prerequisites: ['Section 4.1 (Diagonalization)', 'Chapter 3 (Orthonormal Matrices Q)'],
       terms: [
         'Spectral Theorem',
         'Real Symmetric Matrix',
@@ -318,7 +318,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'spectral-theorem-orthogonal-principal-axes',
           title: 'The Spectral Theorem: Every Real Symmetric Matrix Factors as A = QΛQᵀ',
           subtitle: 'Symmetry (A = Aᵀ) eliminates complex rotations and defective shears forever—leaving real eigenvalues and an orthonormal eigenbasis Q',
-          tag: 'Mechanism · Section 3.2.1',
+          tag: 'Mechanism · Section 4.2.1',
           fragments: 3,
           takeaway:
             'Every real symmetric matrix A = Aᵀ admits A = QΛQᵀ with real Λ and orthogonal Q (Q⁻¹ = Qᵀ), expressing Ax as independent scaling along n perpendicular principal axes.',
@@ -408,7 +408,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'spectral-theorem-proof-derivation',
           title: 'Worked Derivation: Proving Real Eigenvalues & Orthogonal Eigenvectors',
           subtitle: 'Two short inner-product identities that unlock the entire Spectral Theorem',
-          tag: 'Mechanism · Section 3.2.1',
+          tag: 'Mechanism · Section 4.2.1',
           fragments: 0,
           takeaway:
             'Symmetry A = Aᵀ forces λ = λ̄ (real eigenvalues) and (λ₁ − λ₂)(q₁ᵀq₂) = 0 (orthogonal eigenvectors).',
@@ -457,7 +457,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'check-spectral-theorem',
           title: 'Diagnostic Check: Symmetric Spectral Decomposition A = QΛQᵀ',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           fragments: 0,
           takeaway:
             'Real symmetric matrices A = Aᵀ satisfy A = QΛQᵀ with real eigenvalues, orthonormal eigenvectors (Q⁻¹ = Qᵀ), and geometric multiplicity always equal to algebraic multiplicity.',
@@ -506,12 +506,12 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
     },
     {
       id: 'psd-rayleigh-ml-hessians',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'Positive Semidefinite (PSD) Matrices, Rayleigh Quotients & ML Hessians',
       depth: 'internals',
       summary:
         'Five equivalent characterizations of Positive Semidefinite (PSD) and Positive Definite (PD) matrices, Rayleigh Quotient variational bounds, Cholesky O(n³/3) checks, and Machine Learning (ML) loss Hessian curvature & Gradient Descent (GD) step-size bounds.',
-      prerequisites: ['Section 3.2.1 (Spectral Theorem A = QΛQᵀ)'],
+      prerequisites: ['Section 4.2.1 (Spectral Theorem A = QΛQᵀ)'],
       terms: [
         'Positive Semidefinite (PSD)',
         'Positive Definite (PD)',
@@ -525,7 +525,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'psd-pd-five-equivalences',
           title: 'Positive Semidefinite (PSD) & Positive Definite (PD): Five Equivalent Tests',
           subtitle: 'Connecting quadratic energy xᵀAx ≥ 0, eigenvalue signs λᵢ ≥ 0, Gram matrices BᵀB, Cholesky LLT, and principal minors',
-          tag: 'Internals · Section 3.2.2',
+          tag: 'Internals · Section 4.2.2',
           fragments: 3,
           takeaway:
             'For a symmetric matrix A = Aᵀ, non-negative quadratic energy (xᵀAx ≥ 0), non-negative eigenvalues (λᵢ ≥ 0), and Gram factorization (A = BᵀB) are mathematically identical.',
@@ -616,7 +616,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'rayleigh-quotient-courant-fischer',
           title: 'Rayleigh Quotients & Courant–Fischer Min-Max Theorem',
           subtitle: 'Why maximizing quadratic energy on the unit sphere recovers eigenvalues—powering Principal Component Analysis (PCA)',
-          tag: 'Internals · Section 3.2.2',
+          tag: 'Internals · Section 4.2.2',
           fragments: 2,
           takeaway:
             'The Rayleigh Quotient R_A(x) = (xᵀAx)/(xᵀx) is a convex combination of eigenvalues of A = QΛQᵀ, trapping it tightly inside [λ_min, λ_max].',
@@ -798,7 +798,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'check-psd-rayleigh-hessian',
           title: 'Diagnostic Check: Positive Semidefinite (PSD) Trap & Gradient Descent Step Limit',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 4.2.2',
           fragments: 0,
           takeaway:
             'Positive diagonal entries never guarantee PSD; check det(A) or eigenvalues—and Gradient Descent diverges along q_max whenever η ≥ 2/λ_max.',
@@ -846,12 +846,12 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
     },
     {
       id: 'markov-perron-sota-and-lab',
-      number: '3.2.3',
+      number: '4.2.3',
       title: 'Stochastic Markov Chains, Perron–Frobenius, PageRank & Spectral Lab',
       depth: 'sota',
       summary:
         'Column-stochastic transition matrices, Perron–Frobenius steady states (λ₁ = 1, π > 0), Spectral Gap mixing time, Google PageRank damping, Graph Laplacian spectral clustering, and the interactive EigenSpectralDynamicsLab.',
-      prerequisites: ['Section 3.1 (Diagonalization & Power Iteration)', 'Section 3.2.2 (PSD & Rayleigh Quotient)'],
+      prerequisites: ['Section 4.1 (Diagonalization & Power Iteration)', 'Section 4.2.2 (PSD & Rayleigh Quotient)'],
       terms: [
         'Markov Matrix',
         'Perron–Frobenius Theorem',
@@ -866,7 +866,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'markov-chains-perron-frobenius',
           title: 'Stochastic Markov Chains & Perron–Frobenius Steady States',
           subtitle: 'Why every positive transition matrix P has dominant eigenvalue λ₁ = 1, a unique strictly positive steady state π, and mixing rate |λ₂|ᵏ',
-          tag: 'Mechanism · Section 3.2.3',
+          tag: 'Mechanism · Section 4.2.3',
           fragments: 3,
           takeaway:
             'For any positive (or primitive) column-stochastic matrix P, Perron–Frobenius guarantees λ₁ = 1 is simple with steady state π > 0, and every state converges to π at rate |λ₂|ᵏ.',
@@ -1030,7 +1030,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           notes: (
             <>
               <p>
-                Look at how <strong>both halves of Chapter 3</strong> converge in modern graph algorithms:
+                Look at how <strong>both halves of Chapter 4</strong> converge in modern graph algorithms:
               </p>
               <ul>
                 <li>
@@ -1073,7 +1073,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'eigen-spectral-dynamics-lab',
           title: 'Interactive Lab: Eigenvalues, Spectral Orthogonality, Positive Semidefinite (PSD) Hessians & Markov Steady States',
           subtitle: 'Run Predict–Observe–Explain (POE) at Step 0 to forecast eigenvalues, orthogonal QΛQᵀ vs. defective blocks, Rayleigh ranges, and Markov steady states',
-          tag: 'Interactive Lab · Section 3.2.3',
+          tag: 'Interactive Lab · Section 4.2.3',
           fragments: 0,
           takeaway:
             'Symmetry A = Aᵀ ensures orthogonal QΛQᵀ where eigenvalue signs decide PD bowls vs. saddles, while stochastic P ≥ 0 converges along the simplex to π at rate |λ₂|ᵏ.',
@@ -1117,7 +1117,7 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
           id: 'check-perron-frobenius-spectral-gap',
           title: 'Diagnostic Check: Markov Steady States, Spectral Gap & Graph Laplacians',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.3',
+          tag: 'Retrieval Check · Section 4.2.3',
           fragments: 0,
           takeaway:
             'Column-stochastic P > 0 has unique steady state π at λ₁ = 1 (with non-orthogonal eigenvectors when P ≠ Pᵀ) and mixes at rate |λ₂|ᵏ, whereas undirected Graph Laplacians L = D − W are symmetric PSD.',
@@ -1128,23 +1128,23 @@ export const spectralTheoremPsdAndMarkovTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'P has eigenvalues λ₁ = 1, λ₂ = 0.7, orthogonal eigenvectors, and steady state π = [0.5, 0.5]ᵀ',
-                  detail: 'Since both columns sum to 1, the steady state is always uniform [0.5, 0.5]ᵀ.',
+                  label: 'P has λ₁ = 1 (π = [0.5, 0.5]ᵀ), λ₂ = 0.7, and orthogonal eigenvectors, while L = D − W is indefinite',
+                  detail: 'Since both columns sum to 1, the steady state is uniform [0.5, 0.5]ᵀ and subtracting W yields negative modes.',
                 },
                 {
                   id: 'b',
-                  label: 'P has eigenvalues λ₁ = 1 (π = [2/3, 1/3]ᵀ) and λ₂ = 0.7 (spectral gap 0.3) with NON-orthogonal eigenvectors, whereas L is symmetric PSD (λ_min = 0)',
-                  detail: 'tr(P) = 1.7 forces λ₂ = 0.7, Pπ = π gives 0.1π₁ = 0.2π₂, and L = D − W = Lᵀ has xᵀLx ≥ 0.',
+                  label: 'P has λ₁ = 1 (π = [2/3, 1/3]ᵀ), λ₂ = 0.7, and non-orthogonal eigenvectors, while L is symmetric PSD',
+                  detail: 'tr(P) = 1.7 forces λ₂ = 0.7 (spectral gap 0.3), Pπ = π gives 0.1π₁ = 0.2π₂, and L = D − W = Lᵀ has xᵀLx ≥ 0 with λ_min = 0.',
                 },
                 {
                   id: 'c',
-                  label: 'P is Positive Definite because all entries are > 0, and L is indefinite with negative eigenvalues',
+                  label: 'P is symmetric Positive Definite because all entries > 0, while L = D − W has negative eigenvalues',
                   detail: 'Positive entries guarantee positive eigenvalues, while subtracting W makes L negative.',
                 },
                 {
                   id: 'd',
-                  label: 'P has λ₁ = 1 and λ₂ = −0.7, causing x⁽ᵏ⁾ to oscillate around π = [1/3, 2/3]ᵀ',
-                  detail: 'Positive off-diagonals flip the sign of λ₂ each step.',
+                  label: 'P has λ₁ = 1 (π = [1/3, 2/3]ᵀ) and λ₂ = −0.7 causing oscillation, while L is always invertible PD',
+                  detail: 'Positive off-diagonals flip the sign of λ₂ each step and L has strictly positive eigenvalues.',
                 },
               ]}
               correctId="b"

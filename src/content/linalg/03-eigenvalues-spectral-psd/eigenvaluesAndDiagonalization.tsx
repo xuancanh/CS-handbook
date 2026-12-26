@@ -220,13 +220,13 @@ def power_iteration(A, num_iters=40):
 def pure_qr_eigenvalues(A, num_iters=60):
     Ak = np.array(A, dtype=np.float64)
     for _ in range(num_iters):
-        Q, R = np.linalg.qr(Ak)         # Orthogonal QR factorization (Chapter 2)
+        Q, R = np.linalg.qr(Ak)         # Orthogonal QR factorization (Chapter 3)
         Ak = R @ Q                      # Orthogonal similarity: Q^T Ak Q = R Q
     return np.diag(Ak)                  # Converges to eigenvalues on diagonal!`;
 
 export const eigenvaluesAndDiagonalizationTopic: Topic = {
   id: 'eigenvalues-and-diagonalization',
-  number: '3.1',
+  number: '4.1',
   title: 'Eigenvalues, Characteristic Polynomial & Diagonalization',
   summary:
     'Invariant directions Ax = λx, characteristic polynomial det(A − λI) = 0, trace/determinant spectral identities, complex vs. defective matrices, similarity A = SΛS⁻¹, fast matrix powers Aᵏ = SΛᵏS⁻¹, and why production eigensolvers use Power Iteration and the QR Algorithm instead of polynomial root-finding.',
@@ -234,12 +234,12 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
   sections: [
     {
       id: 'eigenvalues-characteristic-poly',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Eigenvalues, Eigenvectors & Characteristic Polynomial',
       depth: 'concept',
       summary:
         'Why invariant directions turn coupled n×n matrix action into scalar multiplication, how det(A − λI) = 0 locates eigenvalues, and when complex roots or defective blocks break real diagonalization.',
-      prerequisites: ['Chapter 1 (Nullspace, Rank–Nullity, Determinant basics)'],
+      prerequisites: ['Chapter 1 (Determinants) & Chapter 2 (Nullspace, Rank–Nullity)'],
       terms: [
         'Eigenvalue',
         'Eigenvector',
@@ -254,7 +254,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           id: 'eigenvalues-eigenvectors-geometry',
           title: 'Eigenvalues & Eigenvectors: Invariant Lines Under Linear Maps',
           subtitle: 'Every matrix rotates and shears generic vectors—except eigenvectors x ≠ 0 that stay locked on their own 1D line and scale by λ',
-          tag: 'Concept · Section 3.1.1',
+          tag: 'Concept · Section 4.1.1',
           fragments: 2,
           takeaway:
             'An eigenpair (λ, x) satisfies Ax = λx with x ≠ 0, turning matrix multiplication along that ray into simple scalar multiplication by λ.',
@@ -336,7 +336,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           id: 'characteristic-polynomial-derivation',
           title: 'Worked Derivation: From Ax = λx to det(A − λI) = 0 & Eigenspaces',
           subtitle: 'Finding all eigenpairs via singular shifts A − λI and nullspace special solutions',
-          tag: 'Mechanism · Section 3.1.1',
+          tag: 'Mechanism · Section 4.1.1',
           fragments: 0,
           takeaway:
             'A scalar λ is an eigenvalue iff A − λI is singular (det(A − λI) = 0), and its eigenvectors are the nonzero vectors in the eigenspace N(A − λI).',
@@ -372,7 +372,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
             <>
               <p>
                 Notice that subtracting <MathFormula tex="\lambda I" /> changes the <em>diagonal</em> entries only, and
-                solving <MathFormula tex="(A - \lambda_i I)x = 0" /> reuses Chapter 1’s exact Row-Reduced Echelon Form
+                solving <MathFormula tex="(A - \lambda_i I)x = 0" /> reuses Chapter 2’s exact Row-Reduced Echelon Form
                 (RREF) nullspace machinery!
               </p>
               <Callout kind="pitfall" title="Elimination Does NOT Preserve Eigenvalues!">
@@ -399,7 +399,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           id: 'complex-eigenvalues-and-defective-matrices',
           title: 'Two Breakdowns for Real Non-Symmetric Matrices: Complex Roots & Defective Shears',
           subtitle: 'Why real rotations have no real eigenvectors—and why repeated roots can lack enough eigenvectors to span ℝⁿ',
-          tag: 'Internals · Section 3.1.1',
+          tag: 'Internals · Section 4.1.1',
           fragments: 2,
           takeaway:
             'Real non-symmetric matrices can have complex conjugate eigenpairs (rotations) or fewer linearly independent eigenvectors than n (defective matrices where geometric multiplicity < algebraic multiplicity).',
@@ -466,7 +466,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 3.2.1 we will prove the <strong>Spectral Theorem</strong>: when <MathFormula tex="A" /> is{' '}
+                In Section 4.2.1 we will prove the <strong>Spectral Theorem</strong>: when <MathFormula tex="A" /> is{' '}
                 <strong>real symmetric</strong> (<MathFormula tex="A = A^T" />), <em>both</em> failures vanish forever—every
                 eigenvalue is guaranteed real (zero <MathFormula tex="a \pm bi" /> rotations), and{' '}
                 <MathFormula tex="\operatorname{gm}(\lambda) = \operatorname{am}(\lambda)" /> for every root (zero
@@ -495,7 +495,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           id: 'check-eigenvalues-char-poly',
           title: 'Diagnostic Check: Trace, Determinant & Nullspace Eigenvalue',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'Trace equals the sum of eigenvalues, determinant equals their product, and λ = 0 is an eigenvalue iff A is singular (dim N(A) ≥ 1).',
@@ -545,12 +545,12 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
     },
     {
       id: 'diagonalization-powers-qr',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'Diagonalization (A = SΛS⁻¹), Matrix Powers & The QR Algorithm',
       depth: 'mechanism',
       summary:
         'Similarity transformations, decoupling matrix powers Aᵏ = SΛᵏS⁻¹ and Ordinary Differential Equations (ODEs) e^(At), and why numerical libraries avoid polynomials in favor of Power Iteration and the QR Algorithm.',
-      prerequisites: ['Section 3.1.1 (Eigenpairs & Multiplicity)', 'Chapter 2 (QR Factorization)'],
+      prerequisites: ['Section 4.1.1 (Eigenpairs & Multiplicity)', 'Chapter 3 (QR Factorization)'],
       terms: [
         'Diagonalization',
         'Similarity Transformation',
@@ -564,7 +564,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           id: 'diagonalization-similarity-matrix-powers',
           title: 'Similarity & Diagonalization: A = SΛS⁻¹ and Decoupled Dynamics',
           subtitle: 'When A has n linearly independent eigenvectors, changing into the eigenbasis S reduces matrix powers and Differential Equations to scalar arithmetic',
-          tag: 'Mechanism · Section 3.1.2',
+          tag: 'Mechanism · Section 4.1.2',
           fragments: 3,
           takeaway:
             'If S = [v₁ … vₙ] is invertible, A = SΛS⁻¹ gives Aᵏ = SΛᵏS⁻¹ and e^(At) = Se^(Λt)S⁻¹—and every similar matrix M⁻¹AM shares the exact same eigenvalues.',
@@ -652,7 +652,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           id: 'matrix-powers-worked-trace',
           title: 'Worked Trace: Computing Aᵏx⁽⁰⁾ in O(1) Scalar Powers via SΛᵏS⁻¹',
           subtitle: 'Decoupling A = [[4, 1], [2, 3]] on x⁽⁰⁾ = [3, 0]ᵀ into exact eigenmodes 5ᵏ and 2ᵏ',
-          tag: 'Mechanism · Section 3.1.2',
+          tag: 'Mechanism · Section 4.1.2',
           fragments: 0,
           takeaway:
             'Factoring x⁽⁰⁾ = c₁v₁ + c₂v₂ once via S⁻¹x⁽⁰⁾ lets you jump straight to step k by replacing λᵢ with λᵢᵏ.',
@@ -664,7 +664,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
                 {
                   label: '1. Eigenbasis S & S⁻¹',
                   summary:
-                    'Using the eigenpairs from Section 3.1.1 (λ₁ = 5, v₁ = [1, 1]ᵀ and λ₂ = 2, v₂ = [1, −2]ᵀ), assemble S and invert the 2×2 matrix once.',
+                    'Using the eigenpairs from Section 4.1.1 (λ₁ = 5, v₁ = [1, 1]ᵀ and λ₂ = 2, v₂ = [1, −2]ᵀ), assemble S and invert the 2×2 matrix once.',
                   status: 'ok',
                   state: {
                     'Factorization A = SΛS⁻¹': 'S = [[1, 1], [1, −2]], Λ = diag(5, 2), S⁻¹ = (1/3)[[2, 1], [1, −1]]',
@@ -809,7 +809,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
                 In practice, running unshifted <MathFormula tex="QR" /> directly costs <MathFormula tex="O(n^3)" />{' '}
                 <em>per iteration</em>. Production Linear Algebra Package (LAPACK) routines first reduce{' '}
                 <MathFormula tex="A" /> to <strong>upper Hessenberg</strong> (or <strong>tridiagonal</strong> when{' '}
-                <MathFormula tex="A = A^T" />) via Householder reflectors (Chapter 2) in <MathFormula tex="O(n^3)" />{' '}
+                <MathFormula tex="A = A^T" />) via Householder reflectors (Chapter 3) in <MathFormula tex="O(n^3)" />{' '}
                 once, dropping each shifted QR sweep to <MathFormula tex="O(n^2)" /> (or <MathFormula tex="O(n)" /> for
                 symmetric tridiagonal) so all <MathFormula tex="n" /> eigenpairs finish in <MathFormula tex="\sim 10 n^3" />{' '}
                 Floating-Point Operations (FLOPs).
@@ -836,7 +836,7 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
           id: 'check-diagonalization-powers',
           title: 'Diagnostic Check: Similarity, Spectral Radius & Iterative Solvers',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'A^k → 0 iff ρ(A) < 1, orthogonal similarity A_{k+1} = Q_kᵀ A_k Q_k preserves eigenvalues without polynomial ill-conditioning, and Power Iteration converges at rate |λ₂/λ₁|ᵏ.',
@@ -847,23 +847,23 @@ export const eigenvaluesAndDiagonalizationTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'A^k diverges because λ₁ = 0.9 > 0, and QR iteration alters the eigenvalues at each step',
-                  detail: 'Positive eigenvalues make A^k grow, while R_k Q_k shifts the spectrum.',
+                  label: 'A^k diverges because λ₁ = 0.9 > 0, QR shifts eigenvalues each step, and Power Iteration hits λ₄',
+                  detail: 'Positive eigenvalues make A^k grow, while R_k Q_k alters the spectrum and Power Iteration targets −0.1.',
                 },
                 {
                   id: 'b',
-                  label: 'A^k → 0, QR iteration solves det(A − λI) = 0 faster, and Power Iteration converges to λ₄ = −0.1',
+                  label: 'A^k → 0 via ρ(A) < 1, QR solves det(A − λI) = 0 faster, and Power Iteration converges to λ₄ = −0.1',
                   detail: 'QR extracts polynomial roots and Power Iteration converges to the smallest-magnitude mode.',
                 },
                 {
                   id: 'c',
-                  label: 'A^k → 0 only if A is symmetric; otherwise off-diagonal coupling makes A^k blow up',
-                  detail: 'Non-symmetric matrices can grow arbitrarily even when all |λᵢ| < 1.',
+                  label: 'A^k → 0 only when A = Aᵀ, QR preserves det(A) alone, and Power Iteration converges at rate 0.2/0.9',
+                  detail: 'Non-symmetric matrices can blow up even with |λᵢ| < 1, and λ₃/λ₁ governs Power Iteration.',
                 },
                 {
                   id: 'd',
-                  label: 'A^k → 0 because ρ(A) = 0.9 < 1, every A_k has identical eigenvalues via Q_kᵀ A_k Q_k, and Power Iteration converges to v₁ at rate (0.5/0.9)ᵏ',
-                  detail: 'All modes decay as λᵢᵏ → 0, QR is an orthogonal similarity, and |λ₂/λ₁| = 5/9 governs convergence.',
+                  label: 'A^k → 0 since ρ(A) < 1, QR preserves eigenvalues via Q_kᵀA_kQ_k, and Power Iteration hits v₁ at (0.5/0.9)ᵏ',
+                  detail: 'All modes decay as λᵢᵏ → 0 (ρ(A) = 0.9), QR is an orthogonal similarity, and |λ₂/λ₁| = 5/9 governs convergence.',
                 },
               ]}
               correctId="d"

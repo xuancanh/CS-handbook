@@ -375,7 +375,7 @@ function IndicatorDecompositionSvg() {
 
 export const bayesTheoremAndExpectationTopic: Topic = {
   id: 'bayes-theorem-and-expectation',
-  number: '1.2',
+  number: '2.2',
   title: 'Bayes’ Theorem, Base-Rate Fallacy & Linearity of Expectation',
   summary:
     'Invert conditional probabilities with Bayes’ Theorem and Odds Ratios, diagnose the Base-Rate Fallacy in Intrusion Detection Systems (IDS) and spam filters, prove Linearity of Expectation for dependent variables, and explore BayesPosteriorLab.',
@@ -383,12 +383,12 @@ export const bayesTheoremAndExpectationTopic: Topic = {
   sections: [
     {
       id: 'bayes-theorem-and-base-rate-fallacy',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Bayes’ Theorem & The Base-Rate Fallacy in Security Alerts',
       depth: 'mechanism',
       summary:
         'Derive Bayes’ Theorem in probability and Odds-Ratio forms, expose why high-sensitivity detectors produce mostly false alarms on rare events, and implement numerically stable log-odds spam filtering.',
-      prerequisites: ['Section 1.1.2 (Law of Total Probability)'],
+      prerequisites: ['Section 2.1.2 (Law of Total Probability)'],
       terms: [
         'Bayes’ Theorem',
         'Prior, Likelihood & Posterior',
@@ -626,12 +626,12 @@ def predict_spam_probability(tokens, p_spam, spam_counts, ham_counts,
     },
     {
       id: 'random-variables-linearity-of-expectation',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Random Variables, Indicator Tricks & Linearity of Expectation',
       depth: 'internals',
       summary:
         'Define discrete Random Variables and Probability Mass Functions (PMFs), prove Linearity of Expectation E[∑ Xᵢ] = ∑ E[Xᵢ] without any independence assumption, and solve classic dependent counting problems with Indicator Random Variables.',
-      prerequisites: ['Section 1.1.1 (Probability Spaces)'],
+      prerequisites: ['Section 2.1.1 (Probability Spaces)'],
       terms: [
         'Random Variable (X)',
         'Probability Mass Function (PMF)',
@@ -684,7 +684,7 @@ def predict_spam_probability(tokens, p_spam, spam_counts, ham_counts,
                 Notice that <MathFormula tex="E[X]" /> does not have to be a value <MathFormula tex="X" /> can ever
                 actually output (e.g., <MathFormula tex="E[\text{misses}] = 0.50" /> even though misses are integers{' '}
                 <MathFormula tex="0, 1, 2" />), and two very different distributions can share the exact same{' '}
-                <MathFormula tex="E[X]" /> while differing drastically in spread (Variance, Chapter 2).
+                <MathFormula tex="E[X]" /> while differing drastically in spread (Variance, Chapter 3).
               </p>
             </>
           ),
@@ -827,7 +827,7 @@ def predict_spam_probability(tokens, p_spam, spam_counts, ham_counts,
           id: 'check-linearity-dependent',
           title: 'Diagnostic Check: Linearity of Expectation Under Dependence',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           takeaway:
             'Even when pairwise collision indicators share keys and are not mutually independent, E[Collisions] = C(m, 2) / B holds identically by Linearity of Expectation.',
           visual: (
@@ -876,12 +876,12 @@ def predict_spam_probability(tokens, p_spam, spam_counts, ham_counts,
     },
     {
       id: 'bayesian-systems-sota-and-lab',
-      number: '1.2.3',
+      number: '2.2.3',
       title: 'Production Bayesian Triage, Interactive Lab & Synthesis Check',
       depth: 'sota',
       summary:
         'Connect Bayesian conditioning and base-rate arithmetic to Security Operations Center (SOC) alert pipelines, Sequential Probability Ratio Tests (SPRT), and asymmetric decision costs, then test intuition in BayesPosteriorLab.',
-      prerequisites: ['Section 1.2.1 (Bayes’ Theorem)', 'Section 1.2.2 (Linearity of Expectation)'],
+      prerequisites: ['Section 2.2.1 (Bayes’ Theorem)', 'Section 2.2.2 (Linearity of Expectation)'],
       terms: [
         'Security Operations Center (SOC) Triage',
         'Sequential Probability Ratio Test (SPRT)',
@@ -941,7 +941,7 @@ def predict_spam_probability(tokens, p_spam, spam_counts, ham_counts,
           notes: (
             <>
               <p>
-                Notice how Topic 1.2’s two pillars—<strong>Bayes’ Theorem</strong> and{' '}
+                Notice how Topic 2.2’s two pillars—<strong>Bayes’ Theorem</strong> and{' '}
                 <strong>Expectation</strong>—fuse into <em>Bayesian Decision Theory</em>:
               </p>
               <ul>
@@ -1009,7 +1009,7 @@ def predict_spam_probability(tokens, p_spam, spam_counts, ham_counts,
           id: 'check-bayes-base-rate',
           title: 'Diagnostic Check: Bayes’ Theorem & Two-Signal Updating',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.2.3',
+          tag: 'Retrieval Check · Section 2.2.3',
           takeaway:
             'To compute a Bayesian posterior cleanly under low base rates, multiply Prior Odds by each conditionally independent Likelihood Ratio (TPR / FPR) and convert Odds / (1 + Odds).',
           visual: (

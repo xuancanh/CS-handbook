@@ -339,7 +339,7 @@ def fsdp_layer_step(local_param_shard, full_param_buf, grad_buf, local_grad_shar
 
 export const rooflineAndMultiGpuCollectivesTopic: Topic = {
   id: 'roofline-and-multi-gpu-collectives',
-  number: '3.2',
+  number: '5.2',
   title: 'The Roofline Model & Multi-GPU Collectives',
   summary:
     'Quantify compute-bound vs. memory-bound kernels with the Roofline Model across High Bandwidth Memory (HBM3) and PCIe Gen5, climb the slope via SRAM tiling and operator fusion, and scale multi-GPU training with bandwidth-optimal Ring AllReduce, Double Binary Trees, NVLink SHARP (NVLS), and All-to-All Mixture of Experts (MoE) routing.',
@@ -347,12 +347,15 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
   sections: [
     {
       id: 'roofline-model-and-fusion',
-      number: '3.2.1',
+      number: '5.2.1',
       title: 'The Roofline Model: Arithmetic Intensity & HBM3 vs. PCIe Ridge Points',
       depth: 'mechanism',
       summary:
         'Connect Floating-Point Operations per Byte (FLOP/B) Arithmetic Intensity to hardware compute ceilings and memory-bandwidth slopes, contrasting HBM3 (3.35 TB/s) against PCIe Gen5 (64 GB/s) and deriving how SRAM tiling eliminates memory walls.',
-      prerequisites: ['Topic 3.1 (GPU SIMT Execution & 32-Bank Shared Memory)'],
+      prerequisites: [
+        'Topic 5.1 (GPU SIMT Execution & 32-Bank Shared Memory)',
+        'Chapter 4 (parallel-05-openmp-stencils): CPU Stencil Operational Intensity (FLOP/B)',
+      ],
       terms: [
         'Arithmetic Intensity (FLOP/B)',
         'Roofline Ridge Point (I*)',
@@ -558,7 +561,7 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
           id: 'check-roofline-hbm-vs-pcie',
           title: 'Diagnostic Check: Roofline Ceiling & Optimization Choice',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           takeaway:
             'When Arithmetic Intensity I < I* = π_peak / β_mem, performance is capped at β_mem · I regardless of Tensor Core FLOPS; only raising FLOP/B (tiling/fusion) or memory bandwidth improves speed.',
           visual: (
@@ -602,12 +605,12 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
     },
     {
       id: 'multi-gpu-collectives-and-lab',
-      number: '3.2.2',
+      number: '5.2.2',
       title: 'Multi-GPU Collectives: Ring AllReduce, Tree/NVLS & All-to-All MoE',
       depth: 'sota',
       summary:
         'Scale across N GPUs using bandwidth-optimal Ring AllReduce (2(N−1)/N · M), break O(N) latency walls with Double Binary Trees and NVSwitch NVLink SHARP (NVLS) in-network reduction, route Mixture of Experts (MoE) tokens via All-to-All, and verify every model in the interactive POE Lab.',
-      prerequisites: ['Section 3.2.1 (The Roofline Model)'],
+      prerequisites: ['Section 5.2.1 (The Roofline Model)'],
       terms: [
         'Ring AllReduce (Reduce-Scatter + AllGather)',
         'Bandwidth Optimality (2(N−1)/N · M)',
@@ -914,7 +917,7 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
           id: 'check-ring-allreduce-scaling',
           title: 'Diagnostic Check: Ring AllReduce vs. Parameter Server Scaling',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           takeaway:
             'Ring AllReduce sends 2(N−1)/N · M bytes per GPU—asymptotically independent of N (bounded by 2M/B)—whereas a single Parameter Server root must transfer 2(N−1) · M bytes.',
           visual: (

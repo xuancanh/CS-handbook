@@ -109,7 +109,7 @@ function RenderingWaterfallsSvg() {
 
 export const ssrStreamingHydrationAndStateTopic: Topic = {
   id: 'ssr-streaming-hydration-and-state',
-  number: '3.2',
+  number: '5.2',
   title: 'Rendering Architectures (CSR, SSR, Streaming) & State Reconciliation',
   summary:
     'Contrast Client-Side Rendering (CSR), Static Site Generation (SSG) / Incremental Static Regeneration (ISR), Monolithic Server-Side Rendering (SSR), Streaming SSR with Selective Hydration, React Server Components (RSC), and concurrency-safe Optimistic UI state reconciliation.',
@@ -117,12 +117,12 @@ export const ssrStreamingHydrationAndStateTopic: Topic = {
   sections: [
     {
       id: 'csr-ssr-streaming-selective-hydration',
-      number: '3.2.1',
+      number: '5.2.1',
       title: 'CSR vs. SSR vs. Streaming SSR & Selective Hydration',
       depth: 'internals',
       summary:
         'Dissect network/CPU waterfalls across CSR, SSG/ISR, and SSR, inspect React 18+ renderToPipeableStream out-of-order HTML chunk flushing, and compare Hydration Mismatches against React Server Components (RSC) and O(1) Resumability.',
-      prerequisites: ['Topic 3.1 (HTTP Caching & CDN)', 'Chapter 2 (Event Loop, INP & LCP)'],
+      prerequisites: ['Topic 5.1 (HTTP Caching & CDN)', 'Chapter 4 (Event Loop, INP & LCP)'],
       terms: [
         'Client-Side Rendering (CSR)',
         'Server-Side Rendering (SSR)',
@@ -420,7 +420,7 @@ export const ssrStreamingHydrationAndStateTopic: Topic = {
           id: 'check-streaming-hydration',
           title: 'Diagnostic Check: Streaming SSR & Selective Hydration',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           takeaway:
             'Streaming SSR unblocks shell FCP/TTFB immediately and Selective Hydration prioritizes user-clicked <Suspense> boundaries while slow boundaries stream in.',
           visual: (
@@ -467,12 +467,12 @@ export const ssrStreamingHydrationAndStateTopic: Topic = {
     },
     {
       id: 'optimistic-ui-race-reconciliation-sota',
-      number: '3.2.2',
+      number: '5.2.2',
       title: 'Optimistic UI, Stale-Request Races, Lab & Synthesis',
       depth: 'sota',
       summary:
         'Design race-free Optimistic User Interface (UI) mutations with snapshots and rollbacks, cancel stale read/write waterfalls with AbortController and monotonic epochs, experiment in the HttpCacheHydrationLab, and verify mastery.',
-      prerequisites: ['Section 3.1.2 (Caching & Shielding)', 'Section 3.2.1 (Streaming SSR & Hydration)'],
+      prerequisites: ['Section 5.1.2 (Caching & Shielding)', 'Section 5.2.1 (Streaming SSR & Hydration)'],
       terms: [
         'Optimistic UI',
         'AbortController',
@@ -786,7 +786,7 @@ onSettled: () => {
           id: 'check-optimistic-races',
           title: 'Diagnostic Check: Out-of-Order Optimistic Mutations',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           takeaway:
             'Guard concurrent optimistic mutations with cancelQueries, monotonic mutation epochs on rollback, and inflight-gated invalidation.',
           visual: (

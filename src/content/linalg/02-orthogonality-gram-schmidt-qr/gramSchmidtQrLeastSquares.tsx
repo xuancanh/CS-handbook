@@ -249,7 +249,7 @@ def qr_mgs(A):
 
 export const gramSchmidtQrLeastSquaresTopic: Topic = {
   id: 'gram-schmidt-qr-and-least-squares',
-  number: '2.2',
+  number: '3.2',
   title: 'Gram–Schmidt, Householder QR & Least Squares Conditioning',
   summary:
     'QR (Orthogonal–Upper-Triangular) factorization, Classical vs. Modified Gram–Schmidt rounding error, unconditionally orthogonal Householder reflectors, and Least Squares κ(A)² Normal-Equations instability vs. QR.',
@@ -257,12 +257,12 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
   sections: [
     {
       id: 'cgs-mgs-householder-qr',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Classical vs. Modified Gram–Schmidt & Householder QR Factorization',
       depth: 'mechanism',
       summary:
         'Factor A = QR, explain why Classical Gram–Schmidt (CGS) loses orthogonality on ill-conditioned matrices while Modified Gram–Schmidt (MGS) and Householder reflections preserve floating-point precision.',
-      prerequisites: ['Section 2.1.2 (Orthogonal Projectors & Reflector Preview)'],
+      prerequisites: ['Section 3.1.2 (Orthogonal Projectors & Reflector Preview)'],
       terms: [
         'QR (Orthogonal–Upper-Triangular) Factorization',
         'Classical Gram–Schmidt (CGS)',
@@ -315,7 +315,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare Gaussian elimination (<MathFormula tex="PA = LU" /> from Chapter 1) with{' '}
+                Compare Gaussian elimination (<MathFormula tex="PA = LU" /> from Chapters 1–2) with{' '}
                 <strong>QR (Orthogonal–Upper-Triangular)</strong> factorization (<MathFormula tex="A = QR" />):
               </p>
               <ul>
@@ -539,7 +539,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           id: 'check-cgs-mgs-householder-ortho',
           title: 'Diagnostic Check: Orthogonality Loss Across CGS, MGS & Householder QR',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'At κ₂(A) = 10⁸ in IEEE-754 float64, CGS loses orthogonality completely (~10⁰), MGS degrades to ~10⁻⁸, and Householder QR stays near ~10⁻¹⁵.',
@@ -580,7 +580,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
                 <MathFormula tex="\text{Householder} \sim \epsilon" />,{' '}
                 <MathFormula tex="\text{MGS} \sim \epsilon \kappa" />,{' '}
                 <MathFormula tex="\text{CGS} \sim \epsilon \kappa^2" />. You can observe this exact hierarchy live in the
-                <code>QrLeastSquaresLab</code> in Section 2.2.2!
+                <code>QrLeastSquaresLab</code> in Section 3.2.2!
               </p>
             </>
           ),
@@ -589,12 +589,12 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
     },
     {
       id: 'least-squares-conditioning-sota-lab',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Least Squares, Normal Equations vs. QR Conditioning & Interactive Lab',
       depth: 'sota',
       summary:
         'Derive Least Squares via QR (Rx̂ = Qᵀb), expose the κ(A)² Normal-Equations conditioning cliff on the Läuchli matrix, survey blocked LAPACK DGEQRF and Tall–Skinny QR (TSQR), and run QrLeastSquaresLab.',
-      prerequisites: ['Section 2.2.1 (Modified Gram–Schmidt & Householder QR)'],
+      prerequisites: ['Section 3.2.1 (Modified Gram–Schmidt & Householder QR)'],
       terms: [
         'Least Squares',
         'Condition Number κ(A)',
@@ -675,8 +675,9 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
                 In Machine Learning (ML), linear regression <MathFormula tex="\hat{w} = (X^T X)^{-1} X^T y" /> is
                 almost always written in closed form using the Normal Equations. Production libraries like{' '}
                 <code>scipy.linalg.lstsq</code>, <code>np.linalg.lstsq</code>, and Julia&apos;s backslash{' '}
-                <code>A \ b</code> NEVER form <MathFormula tex="X^T X" />—they default to Householder QR (or Singular Value
-                Decomposition (SVD) when <MathFormula tex="A" /> may be rank-deficient).
+                <code>A \ b</code> NEVER form <MathFormula tex="X^T X" />—they default to Householder QR (or
+                column-pivoted QR / Chapter 5’s pseudoinverse factorization when <MathFormula tex="A" /> may be
+                rank-deficient).
               </p>
             </>
           ),
@@ -911,7 +912,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           id: 'qr-least-squares-lab',
           title: 'Interactive Lab: Gram–Schmidt Orthogonality & Normal-Equations vs. QR Conditioning',
           subtitle: 'Run Predict–Observe–Explain (POE) at Step 0 with live IEEE-754 Double Precision (float64) solvers across four Läuchli conditioning regimes',
-          tag: 'Interactive Lab · Section 2.2.2',
+          tag: 'Interactive Lab · Section 3.2.2',
           fragments: 0,
           takeaway:
             'Live float64 execution confirms CGS loses orthogonality at O(ε κ²), Normal Equations collapses once δ² < ε_mach, and Householder QR preserves accuracy across every regime.',
@@ -954,7 +955,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
           id: 'check-normal-eq-vs-qr-cliff',
           title: 'Diagnostic Check: The κ(A)² Conditioning Cliff in Double Precision',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           fragments: 0,
           takeaway:
             'Because IEEE-754 float64 has ε_mach ≈ 2.2 × 10⁻¹⁶, forming AᵀA fails completely once κ₂(A) ≳ 10⁸ (where κ₂(A)² ≳ 1/ε_mach), whereas Householder QR still retains ~8 digits.',
@@ -976,7 +977,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
                 {
                   id: 'c',
                   label: 'Householder QR crashes because R is singular, whereas Cholesky stabilizes AᵀA',
-                  detail: 'Triangular R loses small singular values faster than AᵀA.',
+                  detail: 'Triangular R loses small orthogonal directions faster than AᵀA.',
                 },
                 {
                   id: 'd',
@@ -985,7 +986,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Forming AᵀA squares the condition number: κ₂(AᵀA) = κ₂(A)² = (10⁹)² = 10¹⁸, which exceeds 1/ε_mach ≈ 4.5 × 10¹⁵! Small singular values of order 10⁻⁹ are squared to 10⁻¹⁸ and vanish below float64 rounding noise when added to 1.0, causing Cholesky on AᵀA to fail or output garbage. Householder QR avoids forming AᵀA and keeps relative error near ε_mach · κ₂(A) ≈ 2×10⁻⁷ (~7 accurate digits)."
+              explanation="Forming AᵀA squares the condition number: κ₂(AᵀA) = κ₂(A)² = (10⁹)² = 10¹⁸, which exceeds 1/ε_mach ≈ 4.5 × 10¹⁵! Small column components of order 10⁻⁹ are squared to 10⁻¹⁸ and vanish below float64 rounding noise when added to 1.0, causing Cholesky on AᵀA to fail or output garbage. Householder QR avoids forming AᵀA and keeps relative error near ε_mach · κ₂(A) ≈ 2×10⁻⁷ (~7 accurate digits)."
             />
           ),
           notes: (
@@ -994,7 +995,8 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
                 Remember this single invariant for interviews and production code: <strong>Cholesky on{' '}
                 <MathFormula tex="A^T A" /> costs half the FLOPs of QR, at the price of squaring the condition number{' '}
                 <MathFormula tex="\kappa(A) \to \kappa(A)^2" /></strong>. Whenever conditioning is uncertain—or in{' '}
-                <code>float32</code>/<code>bf16</code>—always prefer QR or SVD!
+                <code>float32</code>/<code>bf16</code>—always prefer Householder QR (or Chapter 5’s Singular Value
+                Decomposition)!
               </p>
             </>
           ),

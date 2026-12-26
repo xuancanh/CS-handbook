@@ -240,7 +240,7 @@ function TailCallStackSvg() {
 
 export const scopingClosuresContinuationsTopic: Topic = {
   id: 'scoping-closures-and-continuations',
-  number: '1.2',
+  number: '2.2',
   title: 'Scoping, Closures, Upvalues & Tail Continuations',
   summary:
     'Contrast Lexical vs. Dynamic scoping, solve the upward Funarg problem with Flat/Linked Closures and Lua/Go/Rust upvalues, trace the CEK machine, and unify Proper Tail Calls (PTC) with Continuation-Passing Style (CPS).',
@@ -248,12 +248,12 @@ export const scopingClosuresContinuationsTopic: Topic = {
   sections: [
     {
       id: 'lexical-vs-dynamic-scoping-funarg',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Lexical vs. Dynamic Scoping & The Funarg Problem',
       depth: 'concept',
       summary:
         'See why Lexical Scoping resolves free variables via birth-site environments while Dynamic Scoping walks the call stack, and understand why returning a closure breaks pure Last-In, First-Out (LIFO) stacks.',
-      prerequisites: ['Section 1.1.2 (λ-Calculus & Free Variables)'],
+      prerequisites: ['Section 2.1.2 (λ-Calculus & Free Variables)'],
       terms: [
         'Lexical (Static) Scoping',
         'Dynamic Scoping',
@@ -423,7 +423,7 @@ print([f(10) for f in funcs_ok])    # Prints [10, 11, 12]`}
           id: 'check-scoping-funarg',
           title: 'Diagnostic Check: Lexical Scoping & Closure Variable Capture',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Lexical scoping binds names at definition time, while capturing a single mutable loop variable by reference causes all closures in the loop to observe the variable’s final value.',
           visual: (
@@ -470,12 +470,12 @@ print([f(10) for f in funcs_ok])    # Prints [10, 11, 12]`}
     },
     {
       id: 'closure-layouts-upvalues-cek',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Closure Memory Layouts: Linked Frames, Flat Closures, Upvalues & CEK',
       depth: 'internals',
       summary:
         'Analyze how production compilers represent closures in RAM: Linked Environment Frames vs. Safe-for-Space Flat Closures, Lua 5.0+ open-to-closed upvalues, Go escape analysis, Rust Fn traits, and the CEK machine.',
-      prerequisites: ['Section 1.2.1 (Lexical Scoping & Upward Funarg)'],
+      prerequisites: ['Section 2.2.1 (Lexical Scoping & Upward Funarg)'],
       terms: [
         'Linked Environment Frame',
         'Flat Closure',
@@ -773,14 +773,14 @@ fn demo() {
     },
     {
       id: 'proper-tail-calls-cps-lab',
-      number: '1.2.3',
+      number: '2.2.3',
       title: 'Proper Tail Calls, CPS Continuations & Closure Frame Lab',
       depth: 'sota',
       summary:
         'Prove why Proper Tail Calls (PTC) guarantee O(1) space via continuation identity, transform recursion into Continuation-Passing Style (CPS), explore stack/heap closure mechanics in the interactive POE Lab, and verify mastery.',
       prerequisites: [
-        'Section 1.2.1 (Lexical Scoping)',
-        'Section 1.2.2 (Closure Layouts & CEK Machine)',
+        'Section 2.2.1 (Lexical Scoping)',
+        'Section 2.2.2 (Closure Layouts & CEK Machine)',
       ],
       terms: [
         'Proper Tail Calls (PTC)',
@@ -974,7 +974,7 @@ fn demo() {
           id: 'check-closures-upvalues-ptc',
           title: 'Diagnostic Check: Closure Layouts, Upvalues & Proper Tail Calls',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.3',
+          tag: 'Retrieval Check · Section 2.2.3',
           takeaway:
             'Flat closures prevent GC space leaks by capturing only free variables, Lua open upvalues avoid heap allocation until scope exit, and Proper Tail Calls require O(1) continuation space.',
           visual: (

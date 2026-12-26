@@ -292,7 +292,7 @@ function ProjectionGeometrySvg() {
 
 export const innerProductsProjectionsTopic: Topic = {
   id: 'inner-products-and-projections',
-  number: '2.1',
+  number: '3.1',
   title: 'Inner Products, Orthogonal Complements & Projection Matrices',
   summary:
     'Euclidean inner products, Cauchy–Schwarz, orthogonal complements across the Four Fundamental Subspaces, orthonormal bases QᵀQ = I, and orthogonal projection matrices P = A(AᵀA)⁻¹Aᵀ.',
@@ -300,12 +300,12 @@ export const innerProductsProjectionsTopic: Topic = {
   sections: [
     {
       id: 'orthogonal-subspaces-complements',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Inner Products, Angles & Orthogonal Subspaces',
       depth: 'concept',
       summary:
         'Connect algebraic dot products to Euclidean length, angles, Cauchy–Schwarz, orthogonal complements V⊥ across the Four Fundamental Subspaces, and length-preserving orthonormal bases.',
-      prerequisites: ['linalg-01-spaces (Four Fundamental Subspaces, Rank–Nullity, PA = LU)'],
+      prerequisites: ['Chapter 2 (linalg-01-spaces: Four Fundamental Subspaces, Rank–Nullity, PA = LU)'],
       terms: [
         'Inner Product',
         'Euclidean (L₂) Norm',
@@ -358,7 +358,7 @@ export const innerProductsProjectionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Chapter 1 worked purely with <em>affine/linear</em> structure (span, pivots, rank) without measuring
+                Chapter 2 worked purely with <em>affine/linear</em> structure (span, pivots, rank) without measuring
                 angles or distances. Adding an <strong>inner product</strong> <MathFormula tex="\langle x, y\rangle = x^T y" />{' '}
                 unlocks geometry: lengths, closest points, and perpendicular decompositions.
               </p>
@@ -456,7 +456,7 @@ export const innerProductsProjectionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the upgrade from Chapter 1: Rank–Nullity told us the <em>dimensions</em> satisfy{' '}
+                Notice the upgrade from Chapter 2: Rank–Nullity told us the <em>dimensions</em> satisfy{' '}
                 <MathFormula tex="r + (n - r) = n" /> and <MathFormula tex="r + (m - r) = m" />. Orthogonality tells us
                 the two subspaces in each pair are not merely disjoint at <MathFormula tex="\{0\}" />—they meet at{' '}
                 <strong>90°</strong> as exact <strong>orthogonal complements</strong>:
@@ -517,7 +517,7 @@ export const innerProductsProjectionsTopic: Topic = {
                   {
                     label: 'Isometry: Length & Inner-Product Preservation',
                     tex: '\\langle Qx, Qy \\rangle = (Qx)^T (Qy) = x^T (Q^T Q) y = x^T y \\implies \\|Qx\\|_2 = \\|x\\|_2',
-                    note: 'Multiplying by Q neither stretches nor shrinks any vector—so κ₂(Q) = σ_max / σ_min = 1!',
+                    note: 'Multiplying by Q neither stretches nor shrinks any vector—so κ₂(Q) = 1!',
                   },
                   {
                     label: 'Instant Coordinate Expansion (Parseval)',
@@ -591,7 +591,7 @@ export const innerProductsProjectionsTopic: Topic = {
           id: 'check-orthogonal-complements-min-norm',
           title: 'Diagnostic Check: Orthogonal Complements & Minimum-Norm Solutions',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
             'In Ax = b, shifting a solution by any z ∈ N(A) leaves Ax unchanged while strictly increasing ||x||₂² by ||z||₂² whenever x ∈ C(Aᵀ).',
@@ -641,12 +641,12 @@ export const innerProductsProjectionsTopic: Topic = {
     },
     {
       id: 'projection-matrices-normal-geometry',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Orthogonal Projection Matrices & Subspace Decomposition',
       depth: 'mechanism',
       summary:
         'Derive P = A(AᵀA)⁻¹Aᵀ from orthogonality of the error e = b − A x̂, prove P² = P and Pᵀ = P invariants, simplify P = QQᵀ for orthonormal bases, and contrast oblique projectors.',
-      prerequisites: ['Section 2.1.1 (Orthogonal Complements & Orthonormal Bases)'],
+      prerequisites: ['Section 3.1.1 (Orthogonal Complements & Orthonormal Bases)'],
       terms: [
         'Projection Matrix',
         'Idempotent Matrix',
@@ -721,7 +721,7 @@ export const innerProductsProjectionsTopic: Topic = {
               </p>
               <Callout kind="invariant" title="Never Invert AᵀA Explicitly in Code">
                 The formula <MathFormula tex="P = A(A^T A)^{-1} A^T" /> is an algebraic blueprint, not an instruction
-                to call <code>inv(A.T @ A)</code>. Section 2.2 replaces <MathFormula tex="(A^T A)^{-1}" /> with{' '}
+                to call <code>inv(A.T @ A)</code>. Section 3.2 replaces <MathFormula tex="(A^T A)^{-1}" /> with{' '}
                 <MathFormula tex="A = QR" />, turning <MathFormula tex="P" /> into <MathFormula tex="Q Q^T" />!
               </Callout>
             </>
@@ -882,7 +882,8 @@ export const innerProductsProjectionsTopic: Topic = {
                     <MathFormula tex="(A^T A)^{-1}" /> <strong>does not exist</strong>! However, the geometric
                     orthogonal projection onto <MathFormula tex="\mathcal{C}(A)" /> still exists and is unique: keep any
                     rank-<MathFormula tex="r" /> orthonormal basis <MathFormula tex="Q \in \mathbb{R}^{m\times r}" /> of{' '}
-                    <MathFormula tex="\mathcal{C}(A)" /> (via pivoted QR or Singular Value Decomposition (SVD)), and set{' '}
+                    <MathFormula tex="\mathcal{C}(A)" /> (for example via Gram–Schmidt on <MathFormula tex="A" />’s{' '}
+                    <MathFormula tex="r" /> independent pivot columns or column-pivoted QR, Topic 3.2), and set{' '}
                     <MathFormula tex="P = Q Q^T" />.
                   </p>
                 </div>
@@ -921,7 +922,7 @@ export const innerProductsProjectionsTopic: Topic = {
                   <MathFormula tex="\det H = -1" /> and <MathFormula tex="\kappa_2(H) = 1" />!).
                 </li>
               </ul>
-              <Callout kind="production" title="Why Topic 2.2 Uses Reflections Instead of Projections">
+              <Callout kind="production" title="Why Topic 3.2 Uses Reflections Instead of Projections">
                 Projecting irreversibly destroys information along <MathFormula tex="u" /> (rank drops), whereas
                 reflecting preserves all length and invertibility—making <MathFormula tex="H = I - 2 u u^T" /> the
                 workhorse of LAPACK QR factorization.
@@ -942,7 +943,7 @@ export const innerProductsProjectionsTopic: Topic = {
           id: 'check-projection-matrix-properties',
           title: 'Diagnostic Check: Orthonormal Projector QQᵀ & Residual Geometry',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           fragments: 0,
           takeaway:
             'For orthonormal Q ∈ ℝ^{4×2}, P = QQᵀ is a symmetric rank-2 projector with trace 2, eigenvalues {1, 1, 0, 0}, and (I − P)b orthogonal to Pb.',

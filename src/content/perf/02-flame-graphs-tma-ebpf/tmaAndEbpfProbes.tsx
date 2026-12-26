@@ -202,7 +202,7 @@ function EbpfArchitectureSvg() {
 
 export const tmaAndEbpfProbesTopic: Topic = {
   id: 'tma-and-ebpf-probes',
-  number: '2.2',
+  number: '3.2',
   title: 'Top-Down Microarchitecture Analysis (TMA) & eBPF Kernel Probes',
   summary:
     'Deconstruct CPU pipeline stalls using Intel’s 4-slot Top-Down Microarchitecture Analysis (TMA) hierarchy, aggregate kernel latency histograms safely via eBPF (biolatency, runqlat, profile), and diagnose realistic bottlenecks in the interactive lab.',
@@ -210,12 +210,12 @@ export const tmaAndEbpfProbesTopic: Topic = {
   sections: [
     {
       id: 'tma-four-slot-pipeline-tree',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Top-Down Microarchitecture Analysis (TMA) 4-Slot Pipeline Tree',
       depth: 'internals',
       summary:
         'Partition every pipeline allocation slot into Retiring, Bad Speculation, Frontend Bound, and Backend Bound, derive exact Performance Monitoring Unit (PMU) counter equations, and avoid IPC illusions.',
-      prerequisites: ['Section 2.1.1 (Performance Monitoring Unit)'],
+      prerequisites: ['Section 3.1.1 (Performance Monitoring Unit)'],
       terms: [
         'Top-Down Microarchitecture Analysis (TMA)',
         'Instructions Per Cycle (IPC)',
@@ -468,7 +468,7 @@ export const tmaAndEbpfProbesTopic: Topic = {
           id: 'check-tma-classification',
           title: 'Diagnostic Check: TMA Classification & Hardware Counters',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           takeaway:
             'Backend Bound = 1 − (Retiring + Bad Speculation + Frontend Bound); Memory Bound dominates when ROB fills waiting on LLC/DRAM misses.',
           visual: (
@@ -515,12 +515,12 @@ export const tmaAndEbpfProbesTopic: Topic = {
     },
     {
       id: 'ebpf-probes-and-tma-lab',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'eBPF Kernel Probes (biolatency, runqlat, profile) & Interactive Lab',
       depth: 'sota',
       summary:
         'Verify how eBPF runs JIT-compiled probes safely inside Linux, measure OS wait time and block I/O with runqlat/biolatency/profile, and triage 4 production scenarios in FlameGraphTmaLab.',
-      prerequisites: ['Section 2.1.2 (On-CPU vs. Off-CPU)', 'Section 2.2.1 (TMA 4-Slot Tree)'],
+      prerequisites: ['Section 3.1.2 (On-CPU vs. Off-CPU)', 'Section 3.2.1 (TMA 4-Slot Tree)'],
       terms: [
         'Extended Berkeley Packet Filter (eBPF)',
         'BPF Compiler Collection (BCC)',
@@ -583,7 +583,7 @@ export const tmaAndEbpfProbesTopic: Topic = {
                 Modern eBPF observability stacks (<code>bpftrace</code>, <code>libbpf</code> CO-RE — Compile Once, Run
                 Everywhere using Kernel BTF type info, and continuous profilers like Parca / Pyroscope) attach directly to
                 stable kernel <strong>tracepoints</strong> or dynamic <strong>kprobes/uprobes</strong>. Because
-                histograms (like Ch 1’s log₂ bucket indices) update atomically inside kernel maps, continuous always-on
+                histograms (like Ch 2’s log₂ bucket indices) update atomically inside kernel maps, continuous always-on
                 fleet profiling typically stays below <code>0.5%</code> CPU overhead.
               </p>
             </>
@@ -631,7 +631,7 @@ int handle_switch(struct task_struct *prev, struct task_struct *next) {
     u64 *tsp = bpf_map_lookup_elem(&q_start, &tid);
     if (tsp) {
         u64 delta_us = (bpf_ktime_get_ns() - *tsp) / 1000;
-        u32 slot = log2_u64(delta_us);       // Ch 1 HdrHistogram log₂ bucket!
+        u32 slot = log2_u64(delta_us);       // Ch 2 HdrHistogram log₂ bucket!
         __sync_fetch_and_add(&runqlat_hist[slot], 1);
         bpf_map_delete_elem(&q_start, &tid);
     }
@@ -737,7 +737,7 @@ int handle_bio_issue(struct request *rq) {
           id: 'check-flame-tma-ebpf-sota',
           title: 'Diagnostic Check: End-to-End Root-Cause Triage (Flame Graph + TMA + eBPF)',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           takeaway:
             'Match the symptom to the right instrument: On-CPU Flame Graph (hot function), TMA (pipeline slot), Off-CPU Flame Graph (futex/I/O sleep), eBPF runqlat (CPU run-queue wait).',
           visual: (
@@ -773,7 +773,7 @@ int handle_bio_issue(struct request *rq) {
           notes: (
             <>
               <p>
-                Notice how cleanly Chapters 1 and 2 unify here: <code>R = W + S</code> is not just a queueing formula—it
+                Notice how cleanly Chapters 2 and 3 unify here: <code>R = W + S</code> is not just a queueing formula—it
                 is your diagnostic map across tools. <code>eBPF runqlat</code> measures scheduler <code>W</code>,{' '}
                 <code>Off-CPU</code> measures sleep/lock/I/O <code>W</code>, <code>On-CPU Flame Graphs</code> locate
                 where <code>S</code> is spent, and <code>TMA</code> explains why <code>S</code> took that many clock

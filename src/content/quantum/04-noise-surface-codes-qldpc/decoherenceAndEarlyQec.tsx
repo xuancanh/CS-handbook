@@ -221,7 +221,7 @@ const SHOR_SYNDROME_PYTHON = `def decode_shor_9_qubit(z_syndromes, x_syndromes):
 
 export const decoherenceAndEarlyQecTopic: Topic = {
   id: 'decoherence-and-early-qec',
-  number: '4.1',
+  number: '5.1',
   title: 'Quantum Noise, Density Matrices & Discrete Error Syndromes',
   summary:
     'Understand physical qubit decoherence (T₁ energy relaxation and T₂ dephasing), represent open-system mixed states via Density Matrices (Tr(ρ²) < 1) and Kraus channels, and see how stabilizer syndrome measurement digitizes continuous noise in 3-qubit and Shor 9-qubit codes.',
@@ -229,7 +229,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
   sections: [
     {
       id: 't1-t2-decoherence-density-matrices',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'Physical Decoherence (T₁, T₂) & Density Matrix Channels',
       depth: 'concept',
       summary:
@@ -419,7 +419,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
           id: 'check-t1-t2-density-matrix',
           title: 'Diagnostic Check: Decoherence Timescales & Density Matrix Purity',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'Dephasing erases off-diagonal entries ρ₀₁ without altering Z-basis populations ρ₀₀, ρ₁₁, dropping purity Tr(ρ²) below 1.',
@@ -467,7 +467,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
     },
     {
       id: 'syndrome-collapse-three-qubit-shor',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Discrete Syndrome Collapse: 3-Qubit & Shor 9-Qubit Codes',
       depth: 'mechanism',
       summary:
@@ -734,7 +734,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
                 Notice an important subtlety: the outer phase stabilizers <MathFormula tex="X_0\cdots X_5" /> are{' '}
                 <em>weight-6</em>, and 3-qubit codes cannot match the 2D planar nearest-neighbor locality of physical
                 hardware. To scale fault-tolerantly on planar chips, we need local checks—which brings us to Surface
-                Codes in Section 4.2.
+                Codes in Section 5.2.
               </p>
             </>
           ),
@@ -758,7 +758,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
           id: 'check-syndrome-discretization-shor',
           title: 'Diagnostic Check: Syndrome Measurement & Shor 9-Qubit Recovery',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'Measuring stabilizers projects continuous noise onto discrete Pauli eigenstates without leaking α or β, and commuting X/Z checks resolve Y = iXZ independently.',
@@ -769,22 +769,22 @@ export const decoherenceAndEarlyQecTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The measurement collapses α and β into |0⟩ or |1⟩, destroying the logical state',
+                  label: 'Ancilla parity measurement collapses α and β into |0⟩ or |1⟩, erasing the encoded logical state',
                   detail: 'Confuses ancilla parity syndrome readout with direct single-qubit Z measurement.',
                 },
                 {
                   id: 'b',
-                  label: 'The code fails because Y₂ is a combined bit-and-phase error (weight 2)',
+                  label: 'Shor’s [[9,1,3]] code fails because Y₂ acts as an uncorrectable weight-2 error on qubit q₂',
                   detail: 'Y₂ acts on only 1 physical qubit; CSS codes decouple X₂ and Z₂ across Z- and X-checks.',
                 },
                 {
                   id: 'c',
-                  label: 'With probability sin²(0.05), both Z₁Z₂ and X₀..X₅ flip to −1, collapsing E onto pure Y₂ which X₂ and Z₀ correct cleanly',
+                  label: 'With probability sin²(0.05), Z₁Z₂ and X₀..X₅ flip to −1, snapping E to Y₂ fixed by X₂ and Z₀',
                   detail: 'Correct: syndrome collapse discretizes the analog rotation into I or Y₂, and decoupled X/Z recovery restores the exact state.',
                 },
                 {
                   id: 'd',
-                  label: 'A residual 0.05-radian phase drift remains uncorrectable after applying X₂ and Z₂',
+                  label: 'A coherent 0.05-radian residual phase drift stays uncorrectable even after applying X₂ and Z₂',
                   detail: 'Misses error discretization: projective syndrome measurement eliminates the off-branch amplitude completely.',
                 },
               ]}

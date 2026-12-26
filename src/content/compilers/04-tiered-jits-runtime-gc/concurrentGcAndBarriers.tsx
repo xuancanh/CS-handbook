@@ -239,7 +239,7 @@ export function ZgcColoredPointerSvg() {
 
 export const concurrentGcAndBarriersTopic: Topic = {
   id: 'comp-04-concurrent-gc',
-  number: '4.2',
+  number: '6.2',
   title: 'Tracing Garbage Collection, Write Barriers & Concurrent Collectors',
   summary:
     'From Tri-Color Marking invariants, generational card tables, and Snapshot-At-The-Beginning (SATB) write barriers to ZGC colored pointers, Shenandoah load barriers, and Reference Counting tradeoffs.',
@@ -247,7 +247,7 @@ export const concurrentGcAndBarriersTopic: Topic = {
   sections: [
     {
       id: 'comp-04-tricolor-and-barriers',
-      number: '4.2.1',
+      number: '6.2.1',
       title: 'Tracing GC, Tri-Color Invariant & Generational Write Barriers',
       depth: 'mechanism',
       summary:
@@ -435,7 +435,7 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
           id: 'check-tricolor-satb-cardtable',
           title: 'Diagnostic Check: Tri-Color SATB & Card-Table Barriers',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'SATB pre-write barriers log the old target before overwrite to uphold the Weak Tri-Color Invariant, while card tables dirty 512B stripes so Minor GC scans only modified old-gen regions.',
@@ -481,12 +481,12 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
     },
     {
       id: 'comp-04-zgc-shenandoah-sota',
-      number: '4.2.2',
+      number: '6.2.2',
       title: 'Concurrent Compaction: ZGC Colored Pointers, Shenandoah & Interactive Lab',
       depth: 'sota',
       summary:
         'Achieve sub-millisecond (< 1 ms) GC pauses even on multi-terabyte heaps using ZGC 64-bit Colored Pointers, self-healing Load Barriers, and Shenandoah Load-Reference Barriers—followed by our interactive JIT & GC lab.',
-      prerequisites: ['Section 4.2.1 (Tri-Color Invariants & Barriers)', 'Virtual memory page tables'],
+      prerequisites: ['Section 6.2.1 (Tri-Color Invariants & Barriers)', 'Virtual memory page tables'],
       terms: [
         'Z Garbage Collector (ZGC)',
         'Colored Pointer',
@@ -776,7 +776,7 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
           id: 'check-zgc-and-gc-synthesis',
           title: 'Diagnostic Check: ZGC Colored Pointers & Concurrent Compaction',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'ZGC embeds color metadata in 64-bit pointers so a single bit-test load barrier catches relocated objects, resolves their new address via the Forwarding Table, and CAS-heals the heap slot in place.',
@@ -814,7 +814,7 @@ void satb_pre_write_barrier(Obj **slot, Obj *new_val) {
             <p>
               With interpreter dispatch, Inline Caches, tiered JITs with OSR/deoptimization, and
               sub-millisecond concurrent GC mastered, you have the complete managed-runtime stack—and
-              are ready for <strong>Chapter 5: AI Compilers, MLIR, XLA, Triton &amp; WebAssembly</strong>!
+              are ready for <strong>Chapter 7: AI Compilers, MLIR, XLA, Triton &amp; WebAssembly</strong>!
             </p>
           ),
         },

@@ -174,7 +174,7 @@ function LoopInductionVsBmcSvg() {
         Loop vanishes! Each obligation is loop-free → decidable in Z3
       </text>
       <text x="597" y="156" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
-        Connects directly to IC3/PDR (Ch 2): both find an inductive invariant I
+        Connects directly to IC3/PDR (Ch 3): both find an inductive invariant I
       </text>
     </svg>
   );
@@ -363,7 +363,7 @@ function AwsZelkovaPipelineSvg() {
 
 export const hoareLogicAndInductiveVerificationTopic: Topic = {
   id: 'hoare-logic-and-inductive-verification',
-  number: '3.2',
+  number: '4.2',
   title: 'Hoare Logic, Weakest Preconditions & Inductive Crash-Safety',
   summary:
     'Bridge program semantics to Z3 SMT queries via Hoare triples {P} c {Q}, Dijkstra’s Weakest Precondition (WP) calculus, inductive loop invariants, Crash Hoare Logic (CHL) for storage systems, and AWS Zelkova cloud policy verification.',
@@ -371,12 +371,12 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
   sections: [
     {
       id: 'hoare-triples-wp-vcgen',
-      number: '3.2.1',
+      number: '4.2.1',
       title: 'Hoare Triples {P} c {Q}, Weakest Preconditions & Loop Invariants',
       depth: 'concept',
       summary:
         'Connect imperative code to SMT solvers using Hoare Triples {P} c {Q}, backward Weakest Precondition (WP) Verification Condition Generation (VCGen), and inductive loop invariants (Initiation, Consecution, Exit).',
-      prerequisites: ['Topic 3.1 (DPLL(T) SMT, Z3 Solver, Int & Array Theories)'],
+      prerequisites: ['Topic 4.1 (DPLL(T) SMT, Z3 Solver, Int & Array Theories)'],
       terms: [
         'Hoare Triple',
         'Partial vs. Total Correctness',
@@ -403,7 +403,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
                     <div className="panel-box-title">1. Partial {'{P} c {Q}'} vs. Total [P] c [Q]</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <strong>Partial correctness</strong> (<MathFormula tex="\{P\}\;c\;\{Q\}" />) requires{' '}
-                      <MathFormula tex="Q" /> <em>if</em> <MathFormula tex="c" /> terminates (analogous to safety in Ch 1).{' '}
+                      <MathFormula tex="Q" /> <em>if</em> <MathFormula tex="c" /> terminates (analogous to safety in Ch 1–2).{' '}
                       <strong>Total correctness</strong> (<MathFormula tex="[P]\;c\;[Q]" />) additionally requires
                       termination via a well-founded <em>ranking variant</em> <MathFormula tex="V \in \mathbb{N}" /> that
                       strictly decreases on every loop iteration.
@@ -590,7 +590,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
                 unreachable state like <code>i = 7, n = 2</code> that satisfies <MathFormula tex="I \land \neg B" />{' '}
                 but violates <MathFormula tex="Q" />. Strengthening <MathFormula tex="I" /> cuts away those spurious
                 unreachable states—the exact same principle behind <strong>IC3/PDR</strong> frame strengthening in
-                Chapter 2!
+                Chapter 3!
               </p>
             </>
           ),
@@ -608,7 +608,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           id: 'check-wp-and-invariants',
           title: 'Diagnostic Check: Weakest Precondition & Inductive Strengthening',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           fragments: 0,
           takeaway:
             'Inductive loop invariants must be strong enough to block unreachable counterexamples at both Consecution and Exit, yet weak enough to hold at Initiation.',
@@ -655,12 +655,12 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
     },
     {
       id: 'inductive-crash-safety-zelkova-sota',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'Inductive Crash-Safety (CHL/FSCQ), AWS Zelkova & Z3 Proof Lab',
       depth: 'sota',
       summary:
         'Apply SMT and inductive invariants to real systems: Crash Hoare Logic (CHL) for power-loss-safe storage in FSCQ, Amazon Web Services (AWS) Zelkova for Identity and Access Management (IAM) policy verification, and the interactive SmtZ3ProofLab.',
-      prerequisites: ['Section 3.2.1 (Hoare Triples, WP, Inductive Invariants)'],
+      prerequisites: ['Section 4.2.1 (Hoare Triples, WP, Inductive Invariants)'],
       terms: [
         'Crash Hoare Logic (CHL)',
         'FSCQ File System',
@@ -844,7 +844,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           id: 'check-crash-safety-zelkova',
           title: 'Diagnostic Check: Crash Hoare Logic & AWS Zelkova Policy Proofs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 4.2.2',
           fragments: 0,
           takeaway:
             'Crash Hoare Logic requires proving recovery from arbitrary subsets of unflushed writes, and AWS Zelkova proves policy subsumption by verifying P_new ∧ ¬P_ref is UNSAT.',
@@ -881,8 +881,9 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Across all three chapters of Formal Methods—Temporal Logic/TLA+ (Ch 1), Alloy &amp; IC3/PDR (Ch 2), and
-                CDCL SAT, DPLL(T)/Z3, Hoare/Crash Logic (Ch 3)—the same unifying principle governs automated reasoning:
+                Across all four foundational chapters of Formal Methods—Logic &amp; Transition Invariants (Ch 1), Temporal
+                Logic/TLA+ (Ch 2), Alloy &amp; IC3/PDR (Ch 3), and CDCL SAT, DPLL(T)/Z3, Hoare/Crash Logic (Ch 4)—the same
+                unifying principle governs automated reasoning:
                 encode correctness as an assertion whose negation is handed to a solver, so <code>UNSAT</code> yields
                 a mathematical proof and <code>SAT</code> yields an actionable counterexample trace!
               </p>

@@ -226,7 +226,7 @@ function CacheLineFalseSharingSvg() {
 
 export const microbenchmarksAndSympathyTopic: Topic = {
   id: 'microbenchmarks-and-sympathy',
-  number: '3.1',
+  number: '5.1',
   title: 'Microbenchmark Rigor & Mechanical Sympathy',
   summary:
     'Defeating Dead-Code Elimination (DCE), constant folding, Just-In-Time (JIT) On-Stack Replacement (OSR), and Turbo Boost drift—then writing hardware-friendly code aligned to 64 B cache lines, branchless Lookup Tables (LUTs), and Transparent Huge Pages (THP).',
@@ -234,7 +234,7 @@ export const microbenchmarksAndSympathyTopic: Topic = {
   sections: [
     {
       id: 'microbenchmark-failure-modes',
-      number: '3.1.1',
+      number: '5.1.1',
       title: 'Microbenchmark Failure Modes: Compilers, JITs & Clocks',
       depth: 'concept',
       summary:
@@ -550,7 +550,7 @@ taskset -c 2 ./target/release/my_bench`}
           id: 'check-microbenchmark-traps',
           title: 'Diagnostic Check: Microbenchmark Failure Modes',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'Always pair black_box on both inputs and outputs with post-warmup steady-state measurement under a locked CPU frequency.',
@@ -595,12 +595,12 @@ taskset -c 2 ./target/release/my_bench`}
     },
     {
       id: 'mechanical-sympathy-hardware',
-      number: '3.1.2',
+      number: '5.1.2',
       title: 'Mechanical Sympathy: Cache Alignment, Huge Pages & Branchless LUTs',
       depth: 'mechanism',
       summary:
         'Aligning hot structs to 64-byte (64 B) cache lines to prevent MESI Read-For-Ownership (RFO) false sharing, replacing unpredictable branches with L1-resident Lookup Tables (LUTs), and expanding TLB reach with Transparent Huge Pages (THP).',
-      prerequisites: ['Section 3.1.1 (Microbenchmark Rigor)'],
+      prerequisites: ['Section 5.1.1 (Microbenchmark Rigor)'],
       terms: [
         'Mechanical Sympathy',
         'False Sharing',
@@ -837,7 +837,7 @@ int hex_val_branchless(uint8_t c) {
           notes: (
             <>
               <p>
-                Notice how this connects directly to Chapter 2’s Top-Down Microarchitecture Analysis (TMA): high{' '}
+                Notice how this connects directly to Chapter 3’s Top-Down Microarchitecture Analysis (TMA): high{' '}
                 <code>dTLB-load-misses</code> and <code>dtlb_load_misses.walk_active</code> show up under{' '}
                 <strong>Backend Bound → Memory Bound</strong> even when your data fits in L3 cache!
               </p>
@@ -873,7 +873,7 @@ cat /sys/kernel/mm/transparent_hugepage/defrag    # defer+madvise avoids sync st
           id: 'check-mechanical-sympathy',
           title: 'Diagnostic Check: Mechanical Sympathy & Hardware Layout',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'Use #[repr(align(64))] to stop false sharing, small L1-resident LUTs for unpredictable branches, and THP=madvise for large random-access arenas.',

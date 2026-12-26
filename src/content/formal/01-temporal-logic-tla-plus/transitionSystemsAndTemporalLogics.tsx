@@ -439,7 +439,7 @@ function CtlVsLtlTreeSvg() {
 
 export const transitionSystemsAndTemporalLogicsTopic: Topic = {
   id: 'transition-systems-and-temporal-logics',
-  number: '1.1',
+  number: '2.1',
   title: 'Transition Systems, Safety/Liveness & Temporal Logics',
   summary:
     'Formalize programs as state-transition systems (S, I, N), decompose specifications into Safety and Liveness (Alpern–Schneider), and master Linear Temporal Logic (LTL) vs. Computation Tree Logic (CTL).',
@@ -447,12 +447,12 @@ export const transitionSystemsAndTemporalLogicsTopic: Topic = {
   sections: [
     {
       id: 'state-transition-safety-liveness',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'State-Transition Systems, Behaviors & Safety vs. Liveness',
       depth: 'concept',
       summary:
         'Why exhaustive state-space exploration catches rare interleavings that testing misses, and how every temporal specification splits cleanly into Safety and Liveness.',
-      prerequisites: [],
+      prerequisites: ['formal-04-logic-transitions (Chapter 1: Propositional & Predicate Logic, Transition Systems & Invariants)'],
       terms: [
         'State-Transition System',
         'Behavior (Trace)',
@@ -643,7 +643,7 @@ export const transitionSystemsAndTemporalLogicsTopic: Topic = {
           id: 'check-safety-vs-liveness',
           title: 'Diagnostic Check: Classifying Safety vs. Liveness',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           fragments: 0,
           takeaway:
             'Any finite-time deadline or invariant is Safety (refutable by a finite prefix); eventual progress without a deadline is Liveness (only refutable by an infinite trace).',
@@ -691,12 +691,12 @@ export const transitionSystemsAndTemporalLogicsTopic: Topic = {
     },
     {
       id: 'ltl-and-ctl-temporal-logics',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Linear Temporal Logic (LTL) vs. Computation Tree Logic (CTL)',
       depth: 'mechanism',
       summary:
         'Master temporal modalities (□, ◇, U, ○, ↝) over infinite traces in LTL, contrast them with branching-time path quantifiers (A, E) in CTL, and identify what each logic can and cannot express.',
-      prerequisites: ['Section 1.1.1 (State-Transition Systems & Safety/Liveness)'],
+      prerequisites: ['Section 2.1.1 (State-Transition Systems & Safety/Liveness)'],
       terms: [
         'Linear Temporal Logic (LTL)',
         'Always (□) & Eventually (◇)',
@@ -1012,7 +1012,7 @@ export const transitionSystemsAndTemporalLogicsTopic: Topic = {
           id: 'check-ltl-vs-ctl',
           title: 'Diagnostic Check: LTL Idioms & CTL Branching',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           fragments: 0,
           takeaway:
             '□◇P means P recurs infinitely often (no permanent stop), ◇□P means P stabilizes forever, and AG EF ready requires CTL’s branching quantifier E.',

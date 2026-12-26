@@ -160,7 +160,7 @@ function Mm1QueueKneeSvg() {
 
       {/* Knee Zone Shading (75% - 100%) */}
       <rect x={left + 0.75 * w} y={top} width={0.25 * w} height={h} fill="var(--danger-soft)" opacity="0.6" />
-      <text x={left + 0.875 * w} y={top + 14} textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--danger)">
+      <text x={left + 0.835 * w} y={top + 28} textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--danger)">
         KNEE (&gt; 75%)
       </text>
 
@@ -184,9 +184,9 @@ function Mm1QueueKneeSvg() {
             {Math.round(c.rho * 100)}%
           </text>
           <text
-            x={c.rho >= 0.9 ? c.x - 12 : c.x}
-            y={Math.max(top + 10, c.y - 8)}
-            textAnchor="middle"
+            x={c.rho >= 0.95 ? c.x - 8 : c.rho >= 0.9 ? c.x - 12 : c.x}
+            y={c.rho >= 0.95 ? c.y + 3 : Math.max(top + 10, c.y - 8)}
+            textAnchor={c.rho >= 0.95 ? 'end' : 'middle'}
             fontSize="8.4"
             fontWeight="700"
             fontFamily="var(--font-mono)"
@@ -212,13 +212,13 @@ function Mm1QueueKneeSvg() {
         },
         {
           title: 'ρ = 80% (Queueing Knee)',
-          body: 'W = 5× S (80% of time spent waiting!). Only 20% burst headroom.',
+          body: 'W = 5× S (80% wait) · Only 20% headroom before cliff.',
           tone: 'warn',
           y: 94,
         },
         {
           title: 'ρ = 95% (Latency Cliff)',
-          body: 'W = 20× S! A tiny +15% load jump quadruples latency (5× → 20×).',
+          body: 'W = 20× S! +15% load quadruples latency (5× → 20×).',
           tone: 'danger',
           y: 144,
         },
@@ -237,7 +237,7 @@ function Mm1QueueKneeSvg() {
           <text x="516" y={c.y + 16} fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
             {c.title}
           </text>
-          <text x="516" y={c.y + 32} fontSize="8.8" fill="var(--text-secondary)">
+          <text x="516" y={c.y + 32} fontSize="8.4" fill="var(--text-secondary)">
             {c.body}
           </text>
         </g>

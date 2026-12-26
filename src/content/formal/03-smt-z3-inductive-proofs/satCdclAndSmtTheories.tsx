@@ -358,7 +358,7 @@ if s_bv.check() == sat:
 
 export const satCdclAndSmtTheoriesTopic: Topic = {
   id: 'sat-cdcl-and-smt-theories',
-  number: '3.1',
+  number: '4.1',
   title: 'CDCL SAT Solvers & DPLL(T) SMT in Z3',
   summary:
     'How modern SAT engines turn exponential backtracking into CDCL with 1-UIP clause learning, how DPLL(T) combines CDCL with EUF, Linear Arithmetic, Bitvectors, and Arrays, and how to model real integer-overflow bugs in Python Z3.',
@@ -366,13 +366,14 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
   sections: [
     {
       id: 'cdcl-sat-dpll-uip',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'From DPLL Backtracking to CDCL SAT & 1-UIP Clause Learning',
       depth: 'mechanism',
       summary:
         'Trace Conjunctive Normal Form (CNF) Boolean Satisfiability (SAT) from Tseitin encoding and Davis–Putnam–Logemann–Loveland (DPLL) unit propagation to Conflict-Driven Clause Learning (CDCL), First Unique Implication Point (1-UIP) cuts, Two-Watched Literals (2WL), and non-chronological backjumping.',
       prerequisites: [
-        'formal-02-alloy-mc (Kodkod SAT compilation, boolean formulas, bounded scopes)',
+        'formal-04-logic-transitions (Chapter 1: Propositional & Predicate Logic)',
+        'formal-02-alloy-mc (Chapter 3: Kodkod SAT compilation, boolean formulas, bounded scopes)',
       ],
       terms: [
         'Boolean Satisfiability (SAT)',
@@ -425,7 +426,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 2, Alloy/Kodkod and Bounded Model Checking (BMC) reduced finite graph and transition queries
+                In Chapter 3, Alloy/Kodkod and Bounded Model Checking (BMC) reduced finite graph and transition queries
                 to <strong>Boolean Satisfiability (SAT)</strong>. Despite SAT being NP-complete in the worst case, modern
                 solvers routinely decide industrial formulas with millions of clauses in seconds.
               </p>
@@ -556,7 +557,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           id: 'check-cdcl-1uip',
           title: 'Diagnostic Check: 1-UIP Clause Learning & Backjumping',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'CDCL backjumps to the highest decision level among the non-asserting literals in the 1-UIP learned clause, immediately unit-propagating the flipped 1-UIP literal.',
@@ -603,12 +604,12 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
     },
     {
       id: 'dpll-t-smt-theories-z3',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'DPLL(T) Satisfiability Modulo Theories & Z3 Solver Architecture',
       depth: 'mechanism',
       summary:
         'Lift Boolean CDCL into Satisfiability Modulo Theories (SMT) via Davis–Putnam–Logemann–Loveland Modulo Theories (DPLL(T)), examine the core theories (EUF, Linear Arithmetic, Bitvectors, Arrays), and verify integer-overflow bugs in Python Z3.',
-      prerequisites: ['Section 3.1.1 (CDCL SAT, 1-UIP clauses, BCP)'],
+      prerequisites: ['Section 4.1.1 (CDCL SAT, 1-UIP clauses, BCP)'],
       terms: [
         'Satisfiability Modulo Theories (SMT)',
         'DPLL(T)',
@@ -649,9 +650,12 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                     <div className="panel-box-title">2. Nelson–Oppen Theory Combination</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Real formulas mix theories, e.g., <MathFormula tex="f(x + 1) \neq f(y) \land x + 1 = y" />. Under{' '}
-                      <strong>Nelson–Oppen</strong>, theories with disjoint signatures (<strong>Equality with
-                      Uninterpreted Functions (EUF)</strong> and arithmetic) communicate solely by exchanging{' '}
-                      <em>interface equalities</em> between shared variables!
+                      <strong>Nelson–Oppen</strong>, signature-disjoint theories (<strong>Equality with Uninterpreted
+                      Functions (EUF)</strong> and arithmetic) communicate via shared-variable{' '}
+                      <em>interface equalities</em>—requiring two hypotheses: <strong>(a) stably-infinite</strong>{' '}
+                      theories (every satisfiable formula has an infinite model, so finite-domain <code>QF_BV</code> needs
+                      polite/shiny extensions) and <strong>(b) convexity</strong> (otherwise non-convex{' '}
+                      <code>QF_LIA</code>/<code>Arrays</code> must exchange disjunctions of equalities / case-split).
                     </p>
                   </div>
                 </Fragment>
@@ -682,6 +686,13 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                   backjump!
                 </li>
               </ul>
+              <Callout kind="invariant" title="Mandatory Nelson–Oppen Hypotheses: Stably-Infinite &amp; Convex">
+                Classical Nelson–Oppen combination is sound and complete only when the component theories are{' '}
+                <strong>(a) stably-infinite</strong> (every satisfiable formula admits an infinite model—why fixed-width{' '}
+                <code>QF_BV</code> requires polite or shiny combination) and <strong>(b) convex</strong> (entailing a
+                disjunction of equalities forces entailing one disjunct—why non-convex <code>QF_LIA</code> and{' '}
+                <code>Arrays</code> must propagate equality disjunctions and case-split inside CDCL).
+              </Callout>
             </>
           ),
           terms: [
@@ -729,8 +740,10 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                       </li>
                       <li>
                         <strong>Linear Real / Integer Arithmetic (LRA / LIA):</strong> Constraints{' '}
-                        <MathFormula tex="\sum c_i x_i \le b" />. LRA uses incremental <strong>Simplex</strong> (poly-time in
-                        practice); LIA adds Gomory cuts &amp; branch-and-bound (NP-complete).
+                        <MathFormula tex="\sum c_i x_i \le b" />. The <code>QF_LRA</code> decision problem is{' '}
+                        <MathFormula tex="\in \mathsf{P}" /> (via Ellipsoid / Interior-Point Methods (IPM)), though
+                        solvers run incremental <strong>Simplex</strong> (worst-case exponential pivoting, fast in
+                        practice); <code>QF_LIA</code> adds Gomory cuts &amp; branch-and-bound (NP-complete).
                       </li>
                     </ul>
                   </div>
@@ -743,8 +756,10 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       <li>
                         <strong>Quantifier-Free Bitvectors (QF_BV):</strong> Exact machine-word semantics modulo{' '}
-                        <MathFormula tex="2^w" /> (signed/unsigned wrap, shifts, masks). Word-level rewrites + bit-blasting
-                        to CDCL SAT.
+                        <MathFormula tex="2^w" /> (signed/unsigned wrap, shifts, masks). Fixed 32/64-bit{' '}
+                        <code>QF_BV</code> is <strong>NP-complete</strong> via word-level rewrites + bit-blasting to
+                        SAT (<code>NEXPTIME</code>-complete only when widths <MathFormula tex="w" /> are binary-encoded
+                        in the input).
                       </li>
                       <li>
                         <strong>Arrays (Read-Over-Write, RoW):</strong> Functional memory{' '}
@@ -757,7 +772,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                 </Fragment>
               </div>
               <MetricChart
-                title="Typical Decision Complexity & Expressiveness Trade-Off Across Theories"
+                title="Decision Complexity & Solver Algorithm Trade-Off Across Theories"
                 defaultScale="linear"
                 allowScaleToggle={false}
                 items={[
@@ -769,10 +784,10 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                     tone: 'ok',
                   },
                   {
-                    label: 'QF_LRA (Real Simplex)',
-                    sublabel: 'Incremental dual Simplex; rational inequalities',
-                    value: 45,
-                    displayValue: 'Simplex · P (typical)',
+                    label: 'QF_LRA (Real Linear Arithmetic)',
+                    sublabel: 'Decision problem in P (Ellipsoid/IPM); SMT uses incremental Simplex',
+                    value: 42,
+                    displayValue: 'P (Simplex: exp worst)',
                     tone: 'teal',
                   },
                   {
@@ -783,14 +798,14 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                     tone: 'warn',
                   },
                   {
-                    label: 'QF_BV (32/64-bit Words)',
-                    sublabel: 'Bit-blasted adders/multipliers + CDCL SAT',
-                    value: 92,
-                    displayValue: 'NEXPTIME (bit-width)',
+                    label: 'QF_BV (Fixed 32/64-bit Words)',
+                    sublabel: 'Word rewrites + bit-blasting to SAT (NEXPTIME iff binary-encoded width)',
+                    value: 88,
+                    displayValue: 'NP-complete',
                     tone: 'danger',
                   },
                 ]}
-                footnote="Non-linear integer arithmetic (NIA, e.g., x*y = z over unbounded ints) is undecidable (Hilbert's 10th Problem)—avoid unbounded multiplication when QF_BV or LIA suffices."
+                footnote="Fixed-width (32/64-bit) or unary-width QF_BV is NP-complete; NEXPTIME-completeness applies only when bit-widths are binary-encoded in the input (Kovásznai, Fröhlich & Biere). Non-linear integer arithmetic (NIA) is undecidable (Hilbert's 10th Problem)."
               />
             </div>
           ),
@@ -804,6 +819,13 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
                   <strong>EUF Abstraction:</strong> When verifying a pipeline or compiler pass, replacing an expensive
                   32-bit ALU or cryptographic hash with an uninterpreted function <MathFormula tex="f" /> avoids
                   bit-blasting while still proving structural equivalence!
+                </li>
+                <li>
+                  <strong>Complexity Nuances (LRA &amp; QF_BV):</strong> Do not conflate algorithm worst-case bounds with
+                  decision complexity: <code>QF_LRA</code> is in <MathFormula tex="\mathsf{P}" /> (via Ellipsoid / IPM),
+                  even though DPLL(T) uses Dual Simplex (exponential worst-case pivoting, incremental in practice).
+                  Likewise, fixed 32/64-bit <code>QF_BV</code> is <strong>NP-complete</strong>; it only jumps to{' '}
+                  <strong>NEXPTIME-complete</strong> when bit-widths are binary-encoded in the input.
                 </li>
                 <li>
                   <strong>LIA vs. QF_BV Trap:</strong> In C/Rust systems code, <code>uint32_t x + 1 &gt; x</code> is{' '}
@@ -910,7 +932,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           id: 'check-smt-theories-z3',
           title: 'Diagnostic Check: DPLL(T) Theory Conflicts & BitVector vs. LIA',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'In Z3, BitVec(32) models modular 2^32 wraparound and signed vs. unsigned operators (`ULT` vs `<`), whereas `Int` assumes unbounded arithmetic with no overflow.',

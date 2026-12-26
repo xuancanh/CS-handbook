@@ -93,7 +93,7 @@ function ConditionEllipsoidSvg() {
 
 export const conditioningLoraAndSvdLabTopic: Topic = {
   id: 'conditioning-lora-and-svd-lab',
-  number: '4.2',
+  number: '5.2',
   title: 'Conditioning, Numerical Stability, LoRA & Low-Rank AI Systems',
   summary:
     'Quantify floating-point sensitivity via the spectral condition number κ₂(A) = σ₁/σᵣ, examine Golub–Kahan bidiagonalization and Tikhonov regularization, analyze Low-Rank Adaptation (LoRA) and DeepSeek Multi-Head Latent Attention (MLA), and explore SvdLowRankConditionLab.',
@@ -101,12 +101,12 @@ export const conditioningLoraAndSvdLabTopic: Topic = {
   sections: [
     {
       id: 'conditioning-and-numerical-svd',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'Condition Number κ₂(A), Perturbation Amplification & Numerical SVD',
       depth: 'internals',
       summary:
         'Connect κ₂(A) = σ₁/σᵣ to IEEE 754 floating-point digit loss, explain why forming AᵀA squares conditioning in Ordinary Least Squares (OLS), and inspect Golub–Kahan SVD and regularization.',
-      prerequisites: ['Section 4.1.2 (Eckart–Young–Mirsky & Pseudoinverse)'],
+      prerequisites: ['Section 5.1.2 (Eckart–Young–Mirsky & Pseudoinverse)'],
       terms: [
         'Condition Number',
         'Ill-Conditioned Matrix',
@@ -328,7 +328,7 @@ U_k = Q @ U_b`}
           id: 'check-conditioning-and-regularization',
           title: 'Diagnostic Check: Condition Number, Digit Loss & Normal-Equations Squaring',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'Normal equations square κ₂(A) into κ₂(AᵀA) = κ₂(A)², doubling decimal digits lost; orthogonal QR or SVD keeps κ₂ linear and Tikhonov damps small σᵢ.',
@@ -376,12 +376,12 @@ U_k = Q @ U_b`}
     },
     {
       id: 'lora-mla-sota-and-lab',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'Low-Rank Adaptation (LoRA), DeepSeek MLA & Interactive SVD/Conditioning Lab',
       depth: 'sota',
       summary:
         'Connect low-rank factorization to Low-Rank Adaptation (LoRA), DeepSeek Multi-Head Latent Attention (MLA) Key–Value (KV) compression, and run the Predict–Observe–Explain (POE) SvdLowRankConditionLab.',
-      prerequisites: ['Section 4.2.1 (Condition Number & Numerical SVD)'],
+      prerequisites: ['Section 5.2.1 (Condition Number & Numerical SVD)'],
       terms: [
         'Low-Rank Adaptation (LoRA)',
         'Multi-Head Latent Attention (MLA)',
@@ -635,7 +635,7 @@ U_k = Q @ U_b`}
           title: 'Interactive Lab: Singular Value Decomposition (SVD), Rank-k Truncation, LoRA & Conditioning',
           subtitle:
             'Run Predict–Observe–Explain (POE) at Step 0 to forecast κ₂(A), rank-1 Eckart–Young–Mirsky error, PCA variance retention, and LoRA parameter savings',
-          tag: 'Interactive Lab · Section 4.2.2',
+          tag: 'Interactive Lab · Section 5.2.2',
           fragments: 0,
           takeaway:
             'The singular spectrum Σ simultaneously governs geometric stretch, optimal rank-k truncation error σₖ₊₁, PCA variance σᵢ², and perturbation amplification κ₂(A) = σ₁/σᵣ.',
@@ -683,7 +683,7 @@ U_k = Q @ U_b`}
           id: 'check-lora-mla-conditioning',
           title: 'Diagnostic Check: LoRA Factorization, MLA Weight Absorption & Rank Bounds',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'LoRA ΔW = BA is rank-bounded by r with 2rd trainable weights and zero inference overhead once merged, while MLA uses associativity to avoid materializing full KV tensors.',

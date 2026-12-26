@@ -166,7 +166,7 @@ function MorphologyStopwordSvg() {
 
 export const textAnalysisAndPostingsTopic: Topic = {
   id: 'text-analysis-and-postings',
-  number: '1.1',
+  number: '2.1',
   title: 'Text Analysis Pipelines & The Inverted Index Core',
   summary:
     'Trace how raw UTF-8 text flows through Unicode ICU normalization, UAX #29 tokenization, Snowball stemming vs. lemmatization, and stopword handling into sorted, delta-encoded inverted posting lists.',
@@ -174,12 +174,12 @@ export const textAnalysisAndPostingsTopic: Topic = {
   sections: [
     {
       id: 'text-analysis-pipelines',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Text Analysis: Unicode ICU, Tokenization & Morphological Reduction',
       depth: 'concept',
       summary:
         'Understand why linear scans fail at scale, how Unicode ICU normalization and tokenization canonicalize text symmetrically, and why naive stopword removal breaks phrases and negation.',
-      prerequisites: [],
+      prerequisites: ['ir-04-boolean-tfidf (Boolean Postings Merge, TF-IDF VSM & Cranfield Evaluation)'],
       terms: [
         'Inverted Index',
         'Unicode ICU Normalization',
@@ -371,7 +371,7 @@ export const textAnalysisAndPostingsTopic: Topic = {
                       Deleting closed-class words (<code>to</code>, <code>be</code>, <code>not</code>, <code>the</code>)
                       collapses <code>&quot;to be or not to be&quot;</code> to an empty query and flips{' '}
                       <code>&quot;not guilty&quot;</code> into <code>&quot;guilty&quot;</code>. With delta compression,
-                      keeping stopwords costs little while <code>BM25</code> and <code>WAND</code> (Ch 2) down-weight
+                      keeping stopwords costs little while <code>BM25</code> and <code>WAND</code> (Ch 3) down-weight
                       and skip them.
                     </p>
                   </div>
@@ -412,7 +412,7 @@ export const textAnalysisAndPostingsTopic: Topic = {
           id: 'ir-check-text-analysis',
           title: 'Diagnostic Check: Text Normalization & Stopword Traps',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           fragments: 0,
           takeaway:
             'Index-time and query-time analyzers must share normalization and stemming, and retaining stopwords protects phrase queries and negation.',
@@ -450,7 +450,7 @@ export const textAnalysisAndPostingsTopic: Topic = {
             <>
               <p>
                 Notice why stopword removal was an artifact of 1990s uncompressed disk indexes: with{' '}
-                <code>PFOR-DELTA</code> / <code>SIMD-BP128</code> compression (Topic 2), a dense posting list averages
+                <code>PFOR-DELTA</code> / <code>SIMD-BP128</code> compression (Topic 2.2), a dense posting list averages
                 just ~1–2 bits per occurrence, making stopword retention cheap and safe.
               </p>
             </>
@@ -460,12 +460,12 @@ export const textAnalysisAndPostingsTopic: Topic = {
     },
     {
       id: 'inverted-index-postings-deltas',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Inverted Index Architecture: Posting Lists, Gap Deltas & VByte',
       depth: 'mechanism',
       summary:
         'Examine the physical layout of a posting list (sorted docIDs, term frequency tf, positional offsets pos) and derive docID gap-delta encoding with Variable-Byte (VByte) trade-offs.',
-      prerequisites: ['Section 1.1.1 (Text Analysis Pipelines)'],
+      prerequisites: ['Section 2.1.1 (Text Analysis Pipelines)'],
       terms: [
         'Posting List',
         'Term Frequency (tf)',
@@ -592,7 +592,7 @@ def phrase_match(term_a: str, term_b: str) -> list[int]:
                 {
                   label: 'VByte Bottleneck: Unpredictable Continuation Branches',
                   tex: '\\text{while } (b \\;\\&\\; \\texttt{0x80}) \\implies \\text{branch mispredicts on mixed } 1\\text{B}/2\\text{B gaps}',
-                  note: 'Data-dependent loops on the 0x80 bit stall modern CPU pipelines (~300M ints/sec), motivating branchless Single Instruction, Multiple Data (SIMD) block packing in Topic 2.',
+                  note: 'Data-dependent loops on the 0x80 bit stall modern CPU pipelines (~300M ints/sec), motivating branchless Single Instruction, Multiple Data (SIMD) block packing in Topic 2.2.',
                 },
               ]}
             />
@@ -625,7 +625,7 @@ def phrase_match(term_a: str, term_b: str) -> list[int]:
           id: 'ir-check-postings-deltas',
           title: 'Diagnostic Check: Posting Lists, Positions & Gap-Deltas',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           fragments: 0,
           takeaway:
             'Sorted docIDs enable O(|A|+|B|) merge intersection and positive gap-deltas, while VByte’s data-dependent continuation branch caps CPU decode throughput.',

@@ -155,7 +155,7 @@ function HdrLogLinearScaleSvg() {
 
 export const hdrHistogramInternalsTopic: Topic = {
   id: 'hdrhistogram-internals-and-lab',
-  number: '1.2',
+  number: '2.2',
   title: 'HdrHistogram Bit-Packed Buckets & Production Tail Measurement',
   summary:
     'Analyze why linear and naive logarithmic histograms fail, derive HdrHistogram’s log-linear sub-bucket precision bounds, inspect branchless CLZ indexing in C, and run the interactive Coordinated Omission Lab.',
@@ -163,12 +163,12 @@ export const hdrHistogramInternalsTopic: Topic = {
   sections: [
     {
       id: 'hdrhistogram-precision-vs-memory',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Why Linear & Naive Log Histograms Fail: Precision vs. Memory',
       depth: 'mechanism',
       summary:
         'Break the dynamic-range vs. memory trilemma using HdrHistogram’s log-linear sub-bucket structure and prove its bounded worst-case relative error.',
-      prerequisites: ['Section 1.1.2 (Coordinated Omission)'],
+      prerequisites: ['Section 2.1.2 (Coordinated Omission)'],
       terms: ['High Dynamic Range Histogram (HdrHistogram)', 'Log-Linear Sub-Buckets', 'Significant Digits'],
       slides: [
         {
@@ -298,7 +298,7 @@ export const hdrHistogramInternalsTopic: Topic = {
           id: 'check-hdr-precision-memory',
           title: 'Diagnostic Check: HdrHistogram Precision & Counter Sizing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Increasing precision by 1 significant digit multiplies HdrHistogram memory by ~8×–10×, while doubling max dynamic range adds only one half-bucket of H = 2^m slots.',
           visual: (
@@ -345,12 +345,12 @@ export const hdrHistogramInternalsTopic: Topic = {
     },
     {
       id: 'hdrhistogram-bitpacking-clz-internals',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'HdrHistogram Bit-Packing, CLZ Indexing & Lock-Free Recording',
       depth: 'internals',
       summary:
         'Trace O(1) value-to-bucket mapping using hardware Count Leading Zeros (CLZ / LZCNT), walk through branchless C indexing & percentile bounds, and analyze lock-free recording.',
-      prerequisites: ['Section 1.2.1 (Log-Linear Sub-Buckets)'],
+      prerequisites: ['Section 2.2.1 (Log-Linear Sub-Buckets)'],
       terms: ['Count Leading Zeros (CLZ)', 'Lowest/Highest Equivalent Value', 'WriterReaderPhaser'],
       slides: [
         {
@@ -584,14 +584,14 @@ int64_t hdr_highest_equivalent(const struct hdr_histogram* h, int64_t v) {
     },
     {
       id: 'production-latency-lab-and-sota',
-      number: '1.2.3',
+      number: '2.2.3',
       title: 'Production Latency Engineering, Lab & SOTA Frontier',
       depth: 'sota',
       summary:
         'Connect HdrHistogram & Coordinated Omission to wrk2, Extended Berkeley Packet Filter (eBPF) kernel probes, Prometheus/OTel Exponential Histograms, and explore the interactive simulator.',
       prerequisites: [
-        'Section 1.1.2 (Coordinated Omission)',
-        'Section 1.2.2 (HdrHistogram Bit-Packing)',
+        'Section 2.1.2 (Coordinated Omission)',
+        'Section 2.2.2 (HdrHistogram Bit-Packing)',
       ],
       terms: [
         'Extended Berkeley Packet Filter (eBPF)',
@@ -630,7 +630,7 @@ wrk2 -t8 -c256 -d60s -R10000 --latency http://127.0.0.1:8080/api
 # k6 open-loop constant-arrival-rate executor (avoids closed-loop Virtual Users):
 # executor: 'constant-arrival-rate', rate: 10000, timeUnit: '1s'
 
-# eBPF kernel log₂ run-queue delay & block I/O histograms (Ch 2):
+# eBPF kernel log₂ run-queue delay & block I/O histograms (Ch 3):
 sudo runqlat-bpfcc 1 5        # CPU scheduler queue wait W!
 sudo biolatency-bpfcc 1 5     # NVMe/block device service time S!`}</code>
                   </pre>
@@ -676,7 +676,7 @@ sudo biolatency-bpfcc 1 5     # NVMe/block device service time S!`}</code>
                 for time-series databases.
               </p>
               <Callout kind="research" title="Observing W vs. S Directly in Kernel Space">
-                In Chapter 2, we pair <code>HdrHistogram</code> percentile discipline with Brendan Gregg’s{' '}
+                In Chapter 3, we pair <code>HdrHistogram</code> percentile discipline with Brendan Gregg’s{' '}
                 <code>eBPF</code> probes: <code>runqlat</code> measures OS scheduler queue wait time <MathFormula tex="W" />{' '}
                 even before your process runs a single instruction, separating CPU starvation from application work{' '}
                 <MathFormula tex="S" />.
@@ -734,7 +734,7 @@ sudo biolatency-bpfcc 1 5     # NVMe/block device service time S!`}</code>
           id: 'check-hdr-and-omission-sota',
           title: 'Diagnostic Check: Coordinated Omission & HdrHistogram Architecture',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.3',
+          tag: 'Retrieval Check · Section 2.2.3',
           takeaway:
             'Never average per-host percentiles; merge compatible HdrHistograms or exponential sketches after eliminating Coordinated Omission.',
           visual: (

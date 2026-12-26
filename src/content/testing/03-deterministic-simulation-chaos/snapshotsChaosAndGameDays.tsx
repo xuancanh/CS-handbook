@@ -249,7 +249,7 @@ def canonicalize_snapshot(payload: dict) -> str:
 
 export const snapshotsChaosAndGameDaysTopic: Topic = {
   id: 'snapshots-chaos-and-game-days',
-  number: '3.2',
+  number: '5.2',
   title: 'Golden Snapshot Testing, Steady-State Chaos & Game Days',
   summary:
     'Deterministic canonicalization and review discipline for Golden Snapshot (Approval) testing, steady-state Chaos Engineering with bounded blast radius, Game Days vs. DST, and the interactive DeterministicSimTestLab.',
@@ -257,12 +257,12 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
   sections: [
     {
       id: 'golden-snapshot-canonical-testing',
-      number: '3.2.1',
+      number: '5.2.1',
       title: 'Golden Snapshot Testing, Canonical Serialization & Brittle-Test Traps',
       depth: 'internals',
       summary:
         'Use Golden Snapshot (Approval) tests effectively for ASTs, SQL plans, and structured payloads by scrubbing volatile entropy, normalizing IEEE 754 floats and locales, and preventing rubber-stamp snapshot bloat.',
-      prerequisites: ['Section 3.1.1–3.1.2 (Non-Determinism & DST)'],
+      prerequisites: ['Section 5.1.1–5.1.2 (Non-Determinism & DST)'],
       terms: [
         'Golden Snapshot Testing',
         'Approval Testing',
@@ -275,7 +275,7 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
           id: 'golden-snapshot-anatomy',
           title: 'Golden Snapshot (Approval) Testing & Deterministic Serialization',
           subtitle: 'Verifying complex Abstract Syntax Trees (ASTs), Document Object Model (DOM) outputs & Structured Query Language (SQL) plans cleanly',
-          tag: 'Internals · Section 3.2.1',
+          tag: 'Internals · Section 5.2.1',
           fragments: 2,
           takeaway:
             'Golden snapshots trade dozens of brittle manual field assertions for one canonical diff—but only protect correctness when snapshots stay compact, scrubbed of volatility, and genuinely reviewed.',
@@ -329,7 +329,7 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
           id: 'snapshot-determinism-internals',
           title: 'Snapshot Non-Determinism Traps: Timestamps, Map Order & Float Formatting',
           subtitle: 'Canonicalizing JavaScript Object Notation (JSON), Institute of Electrical and Electronics Engineers (IEEE) 754 floats & OS locale sorting',
-          tag: 'Internals · Section 3.2.1',
+          tag: 'Internals · Section 5.2.1',
           fragments: 1,
           takeaway:
             'Deterministic golden snapshots require scrubbing volatile timestamps and Universally Unique Identifiers (UUIDs), sorting map/set iteration canonically, and normalizing floating-point and path representations.',
@@ -399,7 +399,7 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
           id: 'check-golden-snapshot-discipline',
           title: 'Diagnostic Check: Fixing Flaky & Blindly Updated Golden Snapshots',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'Scrub volatile identifiers into relation-preserving placeholders, enforce canonical key/set ordering, keep snapshots concise, and pair them with explicit assertions on critical invariants.',
@@ -446,12 +446,12 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
     },
     {
       id: 'chaos-engineering-game-days-and-lab',
-      number: '3.2.2',
+      number: '5.2.2',
       title: 'Steady-State Chaos Engineering, Game Days & Interactive DST Lab',
       depth: 'sota',
       summary:
         'Validate live cloud topology, retry budgets, and on-call telemetry via steady-state Chaos Engineering (Netflix FIT) and bounded Game Days, then step through DeterministicSimTestLab.',
-      prerequisites: ['Section 3.1.2 (DST)', 'Section 3.2.1 (Golden Snapshots)'],
+      prerequisites: ['Section 5.1.2 (DST)', 'Section 5.2.1 (Golden Snapshots)'],
       terms: [
         'Chaos Engineering',
         'Steady-State Hypothesis',
@@ -464,7 +464,7 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
           id: 'chaos-steady-state-blast-radius',
           title: 'Steady-State Chaos Engineering & Blast-Radius Containment',
           subtitle: 'Validating real infrastructure, Service Level Indicators (SLIs), Service Level Agreements (SLAs) & Failure Injection Testing (FIT)',
-          tag: 'SOTA · Section 3.2.2',
+          tag: 'SOTA · Section 5.2.2',
           fragments: 2,
           takeaway:
             'Chaos Engineering is controlled scientific experimentation on live systems: define a measurable steady-state SLI, hypothesize resilience, inject faults at the narrowest blast radius, and enforce automated abort triggers.',
@@ -524,7 +524,7 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
           id: 'dst-vs-jepsen-vs-chaos-gamedays',
           title: 'Verification Continuum: DST vs. Jepsen vs. Chaos Game Days',
           subtitle: 'Covering Domain Name System (DNS), Border Gateway Protocol (BGP), Transport Layer Security (TLS) & human incident runbooks',
-          tag: 'SOTA · Section 3.2.2',
+          tag: 'SOTA · Section 5.2.2',
           fragments: 2,
           takeaway:
             'DST catches deep protocol and storage races pre-merge at 10,000x speed; Jepsen tests unmodified binaries on real kernels; Chaos Game Days validate live cloud dependencies, retry budgets, and on-call humans.',
@@ -662,7 +662,7 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
           id: 'check-chaos-gameday-verification',
           title: 'Diagnostic Check: Choosing Chaos Game Days vs. Unit/DST Scope',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'Pair pre-merge DST (for protocol correctness) with bounded-blast-radius Chaos Engineering Game Days (for live infrastructure, retry budgets, and on-call telemetry).',
@@ -699,9 +699,9 @@ export const snapshotsChaosAndGameDaysTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapters 1, 2, and 3 connect end-to-end: Hermetic Unit/Mutation Tests (Ch. 1) → Property
-                Testing &amp; Coverage-Guided Fuzzing (Ch. 2) → Deterministic Simulation, Canonical Snapshots &amp;
-                Steady-State Chaos (Ch. 3).
+                Notice how Chapters 2, 4, and 5 connect end-to-end: Hermetic Unit/Mutation Tests (Ch. 2) → Property
+                Testing &amp; Coverage-Guided Fuzzing (Ch. 4) → Deterministic Simulation, Canonical Snapshots &amp;
+                Steady-State Chaos (Ch. 5).
               </p>
             </>
           ),

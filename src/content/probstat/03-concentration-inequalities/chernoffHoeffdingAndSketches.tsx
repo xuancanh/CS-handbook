@@ -288,7 +288,7 @@ function BloomAndPacSvg() {
 
 export const chernoffHoeffdingAndSketchesTopic: Topic = {
   id: 'probstat-03-chernoff-hoeffding-sketches',
-  number: '3.2',
+  number: '4.2',
   title: 'Chernoff Bounds, Hoeffding Inequality & Production Systems',
   summary:
     'Derive Multiplicative Chernoff Bounds and Hoeffding’s Inequality (e^(-2nε²)), see when variance-adaptive Chernoff beats variance-blind Hoeffding, power Count-Min Sketch, Bloom filters, and PAC bounds, explore ConcentrationTailLab, and survey SOTA sub-exponential & Median-of-Means bounds.',
@@ -296,12 +296,12 @@ export const chernoffHoeffdingAndSketchesTopic: Topic = {
   sections: [
     {
       id: 'chernoff-and-hoeffding-bounds',
-      number: '3.2.1',
+      number: '4.2.1',
       title: "Multiplicative Chernoff Bounds & Hoeffding's Inequality",
       depth: 'mechanism',
       summary:
         'Specialize the MGF Chernoff method to independent Bernoulli sums (Multiplicative Chernoff) and arbitrary bounded random variables X_i ∈ [a_i, b_i] (Hoeffding’s Inequality).',
-      prerequisites: ['Section 3.1.2 (Moment Generating Functions & Chernoff Tilting)'],
+      prerequisites: ['Section 4.1.2 (Moment Generating Functions & Chernoff Tilting)'],
       terms: [
         'Multiplicative Chernoff Bound',
         "Hoeffding's Lemma",
@@ -469,7 +469,7 @@ export const chernoffHoeffdingAndSketchesTopic: Topic = {
           id: 'check-hoeffding-sample-complexity',
           title: 'Diagnostic Check: Sample Complexity Scaling Under Hoeffding',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           fragments: 0,
           takeaway:
             'Under Hoeffding’s n ≥ ln(2/δ) / (2ε²), halving the error tolerance ε multiplies sample count by 4×, whereas squaring confidence (δ → δ²) only multiplies sample count by 2×.',
@@ -517,12 +517,12 @@ export const chernoffHoeffdingAndSketchesTopic: Topic = {
     },
     {
       id: 'sketches-bloom-pac-systems',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'Count-Min Sketch, Bloom Filters & PAC Sample Complexity',
       depth: 'internals',
       summary:
         'See how real systems combine Markov, Chernoff, Hoeffding, and the Union Bound inside sublinear streaming sketches (Count-Min Sketch), membership filters (Bloom filters), and Probably Approximately Correct (PAC) learning bounds.',
-      prerequisites: ['Section 3.2.1 (Chernoff & Hoeffding Inequalities)'],
+      prerequisites: ['Section 4.2.1 (Chernoff & Hoeffding Inequalities)'],
       terms: [
         'Count-Min Sketch (CMS)',
         'Bloom Filter',
@@ -763,12 +763,12 @@ print("Empirical P(X >= 25):", empirical_exceedance(1000, 0.01, 0.015))`}
     },
     {
       id: 'lab-sota-and-retrieval-check',
-      number: '3.2.3',
+      number: '4.2.3',
       title: 'Interactive Tail Lab, SOTA Concentration & Diagnostic Check',
       depth: 'sota',
       summary:
         'Run Predict–Observe–Explain (POE) experiments in ConcentrationTailLab across moderate-n, rare-event, max-variance, and Union-Bound regimes, then bridge to Bernstein, Azuma–McDiarmid, and Median-of-Means SOTA.',
-      prerequisites: ['Section 3.2.1 (Chernoff & Hoeffding)', 'Section 3.2.2 (Sketches, Bloom & PAC)'],
+      prerequisites: ['Section 4.2.1 (Chernoff & Hoeffding)', 'Section 4.2.2 (Sketches, Bloom & PAC)'],
       terms: [
         "Bernstein's Inequality",
         "McDiarmid's Bounded Differences Inequality",
@@ -902,7 +902,7 @@ print("Empirical P(X >= 25):", empirical_exceedance(1000, 0.01, 0.015))`}
           id: 'check-concentration-synthesis',
           title: 'Diagnostic Check: Selecting Bounds in Production Systems',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.3',
+          tag: 'Retrieval Check · Section 4.2.3',
           fragments: 0,
           takeaway:
             'Count-Min Sketch pairs Markov (pairwise hashing per row) with min-of-d exponential amplification; rare-event bounded sums favor Chernoff/Bernstein; heavy-tailed finite-variance means favor Median-of-Means.',
@@ -939,9 +939,9 @@ print("Empirical P(X >= 25):", empirical_exceedance(1000, 0.01, 0.015))`}
           notes: (
             <>
               <p>
-                With Chapter 3 complete, you now hold the full ladder of probability concentration: Markov (first moment)
+                With Chapter 4 complete, you now hold the full ladder of probability concentration: Markov (first moment)
                 → Chebyshev (second moment &amp; pairwise hashing) → MGF Chernoff &amp; Hoeffding (exponential tails for
-                independent sums) → Bernstein, McDiarmid &amp; Median-of-Means (modern SOTA). Next in Chapter 4, we apply
+                independent sums) → Bernstein, McDiarmid &amp; Median-of-Means (modern SOTA). Next in Chapter 5, we apply
                 these tools to <strong>Markov Chains, Spectral Mixing Times, and Queueing Theory</strong>!
               </p>
             </>

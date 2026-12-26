@@ -208,7 +208,7 @@ def build_decode_lut(codewords: dict[str, str], max_len: int) -> list[tuple[str,
 
 export const prefixCodesAndHuffmanTopic: Topic = {
   id: 'prefix-codes-and-huffman',
-  number: '2.1',
+  number: '3.1',
   title: 'Prefix-Free Codes, Kraft–McMillan & Huffman Optimality',
   summary:
     'From variable-length self-delimiting trees to the Kraft–McMillan length budget, Shannon’s H(X) ≤ L̄ < H(X) + 1 limit, optimal Huffman merges, Canonical Lookup Tables (LUTs), and the 1-bit integer quantization floor.',
@@ -216,11 +216,12 @@ export const prefixCodesAndHuffmanTopic: Topic = {
   sections: [
     {
       id: 'prefix-free-and-kraft-mcmillan',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Prefix-Free Codes, Kraft–McMillan & Shannon Source Coding Bound',
       depth: 'concept',
       summary:
         'Why self-delimiting codes require prefix freedom, why non-prefix uniquely decodable codes gain zero extra length capacity (Kraft–McMillan), and how dyadic distributions nail Shannon’s entropy bound within 1 bit.',
+      prerequisites: ['Chapter 2 (infotheory-01-entropy: Shannon Entropy H(X) & KL Divergence)'],
       terms: [
         'Prefix-Free (Instantaneous) Code',
         'Uniquely Decodable Code',
@@ -384,7 +385,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
         {
           id: 'shannon-source-coding-bound',
           title: 'Shannon Source Coding Theorem: H(X) ≤ L̄* < H(X) + 1',
-          subtitle: 'Connecting Chapter 1 Kullback–Leibler (KL) divergence directly to optimal prefix-free codeword lengths',
+          subtitle: 'Connecting Chapter 2 Kullback–Leibler (KL) divergence directly to optimal prefix-free codeword lengths',
           tag: 'Concept · Entropy Limit',
           fragments: 0,
           takeaway:
@@ -402,7 +403,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
                 {
                   label: 'Compute expected length L̄ as Entropy + KL Divergence + Slack',
                   tex: '\\bar{L} = \\sum_{i=1}^m p_i \\ell_i = \\sum_{i=1}^m p_i \\log_2 \\frac{1}{p_i} + \\sum_{i=1}^m p_i \\log_2 \\frac{p_i}{q_i} + \\log_2 \\frac{1}{Z} = H(X) + D_{\\mathrm{KL}}(P \\| Q) + \\log_2 \\frac{1}{Z}.',
-                  note: 'By Gibbs’ inequality (Chapter 1), D_KL(P ‖ Q) ≥ 0, and Z ≤ 1 implies log₂(1/Z) ≥ 0—proving the universal converse L̄ ≥ H(X)!',
+                  note: 'By Gibbs’ inequality (Chapter 2), D_KL(P ‖ Q) ≥ 0, and Z ≤ 1 implies log₂(1/Z) ≥ 0—proving the universal converse L̄ ≥ H(X)!',
                 },
                 {
                   label: 'Achieve upper bound via Shannon–Fano lengths ℓᵢ = ⌈−log₂ pᵢ⌉',
@@ -420,7 +421,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Step 2 unifies Chapters 1 and 2 into a single identity:{' '}
+                Step 2 unifies Chapters 2 and 3 into a single identity:{' '}
                 <MathFormula tex="\bar{L} - H(X) = D_{\mathrm{KL}}(P \| Q) + \log_2(1/Z)" />. A prefix-free code with
                 integer lengths <MathFormula tex="\ell_i" /> is literally forced to bet on a <strong>dyadic model</strong>{' '}
                 <MathFormula tex="q_i = 2^{-\ell_i}" />!
@@ -431,7 +432,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
                 uniform bytes where <MathFormula tex="H(X) \approx 7.5" /> bits), <MathFormula tex="+1" /> bit is at most
                 a 13% tax; for binary or highly skewed sources (<MathFormula tex="H(X) = 0.1" /> bits), a{' '}
                 <MathFormula tex="+0.9" /> bit rounding floor is a <strong>10× disaster</strong>—which motivates
-                Arithmetic Coding and Asymmetric Numeral Systems (`ANS`) in Topic 2.2!
+                Arithmetic Coding and Asymmetric Numeral Systems (`ANS`) in Topic 3.2!
               </p>
               <Callout kind="invariant" title="Asymptotic Block Limit">
                 Applying a symbol-by-symbol prefix code to <MathFormula tex="n" />-symbol blocks{' '}
@@ -461,7 +462,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           id: 'check-kraft-and-shannon-bound',
           title: 'Diagnostic Check: Kraft–McMillan & Uniquely Decodable Bounds',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           takeaway:
             'Any valid uniquely decodable binary code must obey Σ 2^(−ℓᵢ) ≤ 1 and achieve expected length L̄ ≥ H(X), regardless of whether it is prefix-free.',
           visual: (
@@ -509,12 +510,12 @@ export const prefixCodesAndHuffmanTopic: Topic = {
     },
     {
       id: 'huffman-optimality-and-canonical',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Optimal Huffman Trees, Canonical Lookup Tables (LUTs) & the 1-Bit Floor',
       depth: 'mechanism',
       summary:
         'Derive Huffman’s greedy optimality via the sibling-exchange lemma, engineer Canonical Huffman codes and O(1) Lookup Tables (LUTs) used in DEFLATE and Zstandard (zstd), and quantify the 1-bit integer bottleneck.',
-      prerequisites: ['Section 2.1.1 (Kraft–McMillan & Shannon Bound)'],
+      prerequisites: ['Section 3.1.1 (Kraft–McMillan & Shannon Bound)'],
       terms: [
         'Huffman Coding',
         'Canonical Huffman Code',
@@ -746,7 +747,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Consider a sparse binary flag stream or LZ77 match-type stream where <code>A</code> occurs{' '}
+                Consider a sparse binary flag stream or Lempel–Ziv 1977 (LZ77) match-type stream where <code>A</code> occurs{' '}
                 <MathFormula tex="95\%" /> of the time (<MathFormula tex="-\log_2 0.95 = 0.074" /> bits of information)
                 and <code>B</code> occurs <MathFormula tex="5\%" /> of the time (<MathFormula tex="-\log_2 0.05 = 4.322" />{' '}
                 bits).
@@ -781,7 +782,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           id: 'check-huffman-canonical-redundancy',
           title: 'Diagnostic Check: Huffman Optimality & Canonical Lookup Tables',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           takeaway:
             'Canonical Huffman transmits only bit-lengths L[sym] rather than tree pointers, and its redundancy comes from dyadic rounding 2^(−ℓᵢ) rather than suboptimal tree construction.',
           visual: (
@@ -817,7 +818,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly this sets up Topic 2.2: whenever a data stream has one dominant symbol (such as zeros,
+                Notice how cleanly this sets up Topic 3.2: whenever a data stream has one dominant symbol (such as zeros,
                 spaces, or small LZ77 match-length bins with <MathFormula tex="p &gt; 0.5" />), Huffman hits a hard
                 1-bit wall. Arithmetic Coding and Asymmetric Numeral Systems (ANS) break straight through that wall!
               </p>

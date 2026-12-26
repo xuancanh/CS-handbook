@@ -177,7 +177,7 @@ function UslRegimesSvg() {
 
 export const amdahlGustafsonAndUslTopic: Topic = {
   id: 'amdahl-gustafson-and-usl',
-  number: '1.2',
+  number: '2.2',
   title: 'Amdahl’s Law, Gustafson’s Scaled Speedup & Gunther’s Universal Scalability Law (USL)',
   summary:
     'Contrast fixed-workload limits (Amdahl) against fixed-time scaled workloads (Gustafson), then extend scalability modeling to Gunther’s Universal Scalability Law (USL) with quadratic coherence cliffs and interactive Predict–Observe–Explain (POE) experiments.',
@@ -185,12 +185,12 @@ export const amdahlGustafsonAndUslTopic: Topic = {
   sections: [
     {
       id: 'amdahl-vs-gustafson-scaling',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Amdahl’s Fixed-Size Wall vs. Gustafson’s Scaled Speedup',
       depth: 'mechanism',
       summary:
         'Derive Amdahl’s strong-scaling ceiling 1/s, contrast it with Gustafson’s weak-scaling speedup (1 − s′)P + s′, and learn when each model applies in production systems.',
-      prerequisites: ['Topic 1.1 (Work, Span & Brent’s Scheduling Theorem)'],
+      prerequisites: ['Topic 2.1 (Work, Span & Brent’s Scheduling Theorem)'],
       terms: [
         "Amdahl's Law (Strong Scaling)",
         "Gustafson's Law (Weak Scaling)",
@@ -453,7 +453,7 @@ export const amdahlGustafsonAndUslTopic: Topic = {
               <Callout kind="pitfall" title="Why Real Systems Drop Below Amdahl’s Floor">
                 Look at the top red bar in the chart above: both Amdahl and Gustafson assume adding cores <em>never</em>{' '}
                 makes the serial or parallel work slower. In real multiprocessors, shared locks and cache coherence
-                invalidate that assumption—leading directly to Gunther’s Universal Scalability Law in Section 1.2.2.
+                invalidate that assumption—leading directly to Gunther’s Universal Scalability Law in Section 2.2.2.
               </Callout>
             </>
           ),
@@ -462,7 +462,7 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           id: 'check-amdahl-vs-gustafson',
           title: 'Diagnostic Check: Amdahl Strong Scaling vs. Gustafson Weak Scaling',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Amdahl bounds fixed-workload speedup at 1/(s + (1−s)/P), whereas Gustafson measures scaled speedup s′ + P(1−s′) when parallel work expands with P.',
           visual: (
@@ -507,12 +507,12 @@ export const amdahlGustafsonAndUslTopic: Topic = {
     },
     {
       id: 'gunther-usl-coherence-and-lab',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Gunther’s Universal Scalability Law (USL), Coherence Cliffs & Interactive Lab',
       depth: 'sota',
       summary:
         'Derive Gunther’s Universal Scalability Law C(N) with serialization (α) and pairwise coherence (β), pinpoint the retrograde peak N*, connect β to MESI cache invalidations and Linux perf c2c diagnostics, and run the interactive Step-0 POE Lab.',
-      prerequisites: ['Section 1.2.1 (Amdahl’s Law vs. Gustafson’s Scaled Speedup)'],
+      prerequisites: ['Section 2.2.1 (Amdahl’s Law vs. Gustafson’s Scaled Speedup)'],
       terms: [
         'Universal Scalability Law (USL)',
         'Serialization Coefficient (α)',
@@ -758,7 +758,7 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           id: 'check-usl-retrograde-peak',
           title: 'Diagnostic Check: Gunther’s USL Peak & Retrograde Scaling',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           takeaway:
             'Under Gunther’s USL, throughput peaks at N* = ⌊√((1 − α)/β)⌋; scaling hardware beyond N* causes quadratic coherence βN(N − 1) to reduce aggregate capacity.',
           visual: (

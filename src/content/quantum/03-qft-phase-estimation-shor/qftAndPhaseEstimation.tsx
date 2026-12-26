@@ -302,7 +302,7 @@ function QpeArchitectureSvg() {
 
 export const qftAndPhaseEstimationTopic: Topic = {
   id: 'qft-phase-estimation',
-  number: '3.1',
+  number: '4.1',
   title: 'Quantum Fourier Transform (QFT) & Quantum Phase Estimation (QPE)',
   summary:
     'Map periodicities into amplitude phases via the Quantum Fourier Transform (QFT) in O(n²) gates, then invert it in Quantum Phase Estimation (QPE) to read unitary eigenvalues to m-bit precision.',
@@ -310,12 +310,12 @@ export const qftAndPhaseEstimationTopic: Topic = {
   sections: [
     {
       id: 'qft-roots-of-unity',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Quantum Fourier Transform: Roots of Unity in Amplitude Space',
       depth: 'concept',
       summary:
         'Understand how the Quantum Fourier Transform (QFT) translates the Discrete Fourier Transform (DFT) into a unitary basis change on n qubits, factorizes into unentangled single-qubit rotations, and why measurement restricts classical readout.',
-      prerequisites: ['Chapter 1 (Hadamard & Phase Gates)', 'Chapter 2 (Tensor Products)'],
+      prerequisites: ['Chapter 2 (Hadamard & Phase Gates)', 'Chapter 3 (Tensor Products)'],
       terms: [
         'Quantum Fourier Transform (QFT)',
         'Discrete Fourier Transform (DFT)',
@@ -466,7 +466,7 @@ export const qftAndPhaseEstimationTopic: Topic = {
           id: 'check-qft-basis-readout',
           title: 'Diagnostic Check: QFT Basis States & Readout Constraints',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'QFT maps computational basis states to unentangled equatorial product states, and Born-rule measurement restricts readout to one frequency sample per shot.',
@@ -477,22 +477,22 @@ export const qftAndPhaseEstimationTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'QFT is non-unitary for n > 20 qubits and loses high-frequency bins to normalization',
+                  label: 'QFT becomes non-unitary beyond n > 20 qubits and drops high-frequency bins during norm scaling',
                   detail: 'Only real-valued Hadamard transforms preserve norm at scale.',
                 },
                 {
                   id: 'b',
-                  label: 'QFT entangles every computational basis state |j⟩ into a maximally entangled GHZ state',
+                  label: 'QFT entangles every basis state |j⟩ into a maximally entangled Greenberger–Horne–Zeilinger (GHZ) state',
                   detail: 'Entanglement prevents classical bit-by-bit phase extraction.',
                 },
                 {
                   id: 'c',
-                  label: 'QFT requires 2ⁿ qubits rather than n = log₂ N qubits to represent N = 2⁴⁰ points',
+                  label: 'QFT requires 2⁴⁰ physical qubits rather than n = 40 qubits to encode an N = 2⁴⁰-point audio signal',
                   detail: 'Each frequency bin requires its own dedicated physical wire.',
                 },
                 {
                   id: 'd',
-                  label: 'QFT holds the 2⁴⁰ coefficients in superposition amplitudes; measuring yields only a single random bin k, not all 2⁴⁰ amplitudes',
+                  label: 'QFT stores amplitudes in superposition; one measurement yields only a single random bin k, not all 2⁴⁰',
                   detail: 'Extracting the full spectrum still requires Ω(2⁴⁰) measurements (plus state-prep cost).',
                 },
               ]}
@@ -512,12 +512,12 @@ export const qftAndPhaseEstimationTopic: Topic = {
     },
     {
       id: 'qft-circuit-and-qpe',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'O(n²) QFT Circuit & Quantum Phase Estimation (QPE)',
       depth: 'mechanism',
       summary:
         'Construct the O(n²) QFT gate network from Hadamard and Controlled Phase Rotation (CR_k) gates, prune tiny angles via Coppersmith’s Approximate QFT, and invert QFT in Quantum Phase Estimation (QPE) to extract unitary eigenphases.',
-      prerequisites: ['Section 3.1.1 (QFT Product Factorization)', 'Chapter 2 (Phase Kickback)'],
+      prerequisites: ['Section 4.1.1 (QFT Product Factorization)', 'Chapter 3 (Phase Kickback)'],
       terms: [
         'Controlled Phase Rotation (CR_k)',
         'Approximate QFT',
@@ -793,7 +793,7 @@ export const qftAndPhaseEstimationTopic: Topic = {
           id: 'check-qpe-circuit-precision',
           title: 'Diagnostic Check: Controlled-U^(2^j) & Non-Dyadic Precision',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'QPE uses O(log(1/ε)) extra guard qubits to concentrate sinc² leakage within 2⁻ᵐ, and relies on fast-forwardable U^(2^j) operators.',

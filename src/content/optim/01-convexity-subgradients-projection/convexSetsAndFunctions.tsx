@@ -254,7 +254,7 @@ function FirstSecondOrderSvg() {
 
 export const convexSetsAndFunctionsTopic: Topic = {
   id: 'convex-sets-and-functions',
-  number: '1.1',
+  number: '2.1',
   title: 'Convex Sets, Cones & Smooth Convexity',
   summary:
     'Build the geometric foundation of optimization: affine & convex sets, convex cones, separating hyperplanes, Jensen’s inequality, and first-/second-order Hessian conditions (∇²f ≽ 0).',
@@ -262,12 +262,12 @@ export const convexSetsAndFunctionsTopic: Topic = {
   sections: [
     {
       id: 'affine-convex-cones-hyperplanes',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Affine Sets, Convex Sets, Cones & Separating Hyperplanes',
       depth: 'concept',
       summary:
         'Why convexity eliminates local-minimum traps, and how affine combinations, convex hulls, positive semidefinite cones, and separating hyperplanes structure feasible sets.',
-      prerequisites: [],
+      prerequisites: ['optim-04-gradients-linesearch'],
       terms: [
         'Convex Set',
         'Affine Set',
@@ -530,7 +530,7 @@ export const convexSetsAndFunctionsTopic: Topic = {
           id: 'check-convex-sets-and-cones',
           title: 'Diagnostic Check: Convex Sets, Cones & Hyperplanes',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Convex cones require closure under nonnegative scaling (θ ≥ 0) and addition, and the PSD cone is closed under positive combinations—not arbitrary differences.',
           visual: (
@@ -579,12 +579,12 @@ export const convexSetsAndFunctionsTopic: Topic = {
     },
     {
       id: 'convex-functions-jensen-hessian',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Convex Functions, Jensen’s Inequality & Derivative Tests',
       depth: 'mechanism',
       summary:
         'Connect epigraph geometry to Jensen’s inequality, first-order global tangent lower bounds, and the second-order Hessian positive semidefinite test ∇²f ≽ 0.',
-      prerequisites: ['Section 1.1.1 (Convex Sets & Hyperplanes)'],
+      prerequisites: ['Section 2.1.1 (Convex Sets & Hyperplanes)'],
       terms: [
         'Epigraph',
         'Jensen’s Inequality',
@@ -600,7 +600,7 @@ export const convexSetsAndFunctionsTopic: Topic = {
           tag: 'Mechanism · Epigraph & Jensen',
           fragments: 2,
           takeaway:
-            'A function f is convex iff its epigraph epi(f) is a convex set; finite and expectation Jensen’s inequality f(E[X]) ≤ E[f(X)] powers information theory and variational inference.',
+            'A function f is convex iff its epigraph epi(f) is a convex set; finite and expectation Jensen’s inequality f(E[X]) ≤ E[f(X)] powers information theory and latent-variable log-likelihood bounds.',
           visual: (
             <div className="lab-grid-2">
               <Fragment index={1} focusMode="highlight">
@@ -620,15 +620,16 @@ export const convexSetsAndFunctionsTopic: Topic = {
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    2. Jensen’s Inequality &amp; ML Consequences
+                    2. Jensen’s Inequality &amp; Log-Likelihood Bounds
                   </div>
-                  <MathFormula tex="f(\mathbb{E}[X]) \le \mathbb{E}[f(X)] \quad (\text{and } \log \mathbb{E}[Z] \ge \mathbb{E}[\log Z]\text{ for concave }\log)" display />
+                  <MathFormula tex="f(\mathbb{E}[X]) \le \mathbb{E}[f(X)] \quad (\text{and } \ln \mathbb{E}[Z] \ge \mathbb{E}[\ln Z]\text{ for } Z &gt; 0)" display />
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                    Applying Jensen to <MathFormula tex="-\log" /> proves Gibbs’ inequality:{' '}
-                    <strong>Kullback–Leibler (KL)</strong> divergence{' '}
-                    <MathFormula tex="D_{\mathrm{KL}}(p \,\|\, q) \ge 0" />, and directly yields the{' '}
-                    <strong>Evidence Lower Bound (ELBO)</strong> in <strong>Variational Autoencoders (VAEs)</strong> and
-                    Expectation-Maximization (EM).
+                    For <MathFormula tex="X \in \operatorname{dom} f" /> a.s. (with{' '}
+                    <MathFormula tex="\mathbb{E}[|X|], \mathbb{E}[|f(X)|] &lt; \infty" />), applying Jensen to convex{' '}
+                    <MathFormula tex="-\ln" /> proves <strong>Kullback–Leibler (KL)</strong> divergence{' '}
+                    <MathFormula tex="D_{\mathrm{KL}}(p \,\|\, q) \ge 0" /> and immediately bounds log-likelihoods{' '}
+                    <MathFormula tex="\ln \mathbb{E}_q[p(x, z)/q(z)] \ge \mathbb{E}_q[\ln(p(x, z)/q(z))]" />—the{' '}
+                    <strong>Evidence Lower Bound (ELBO)</strong>, a tractable lower bound on marginal log-likelihood.
                   </p>
                 </div>
               </Fragment>
@@ -637,11 +638,13 @@ export const convexSetsAndFunctionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Check the ELBO derivation in 2 lines using concavity of <MathFormula tex="\log" /> (equivalently
-                convexity of <MathFormula tex="-\log" />):
+                Derive the <strong>Evidence Lower Bound (ELBO)</strong>—a tractable surrogate that lower-bounds an
+                intractable marginal log-likelihood <MathFormula tex="\ln p_\theta(x)" /> over latent variables{' '}
+                <MathFormula tex="z" />—in two lines directly from Jensen’s inequality on{' '}
+                <MathFormula tex="\ln \mathbb{E}[Z]" /> with <MathFormula tex="Z = \frac{p_\theta(x, z)}{q_\phi(z|x)} &gt; 0" />:
               </p>
               <MathFormula
-                tex="\log p_\theta(x) = \log \mathbb{E}_{z \sim q_\phi(z|x)}\!\left[\frac{p_\theta(x, z)}{q_\phi(z|x)}\right] \ge \mathbb{E}_{z \sim q_\phi(z|x)}\!\left[\log \frac{p_\theta(x, z)}{q_\phi(z|x)}\right] = \text{ELBO}(\theta, \phi)."
+                tex="\ln p_\theta(x) = \ln \mathbb{E}_{z \sim q_\phi(z|x)}\!\left[\frac{p_\theta(x, z)}{q_\phi(z|x)}\right] \ge \mathbb{E}_{z \sim q_\phi(z|x)}\!\left[\ln \frac{p_\theta(x, z)}{q_\phi(z|x)}\right] = \text{ELBO}(\theta, \phi)."
                 display
               />
               <Callout kind="pitfall" title="Domain Convexity Trap">
@@ -828,7 +831,7 @@ export const convexSetsAndFunctionsTopic: Topic = {
           id: 'check-hessian-and-strong-convexity',
           title: 'Diagnostic Check: Hessian Test & Strong Convexity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'A twice-differentiable function is convex iff its Hessian eigenvalues are nonnegative everywhere on a convex domain, and μ-strongly convex iff λ_min(∇²f(x)) ≥ μ > 0.',
           visual: (

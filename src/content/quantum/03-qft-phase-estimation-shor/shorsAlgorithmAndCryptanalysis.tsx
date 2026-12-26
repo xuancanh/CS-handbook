@@ -235,7 +235,7 @@ def recover_factors(y: int, Q: int, N: int, a: int):
 
 export const shorsAlgorithmAndCryptanalysisTopic: Topic = {
   id: 'shors-algorithm-cryptanalysis',
-  number: '3.2',
+  number: '4.2',
   title: 'Shor’s Period-Finding Algorithm & Post-Quantum Cryptanalysis',
   summary:
     'Reduce integer factorization and discrete logarithms to modular order finding, extract periods via Quantum Modular Exponentiation + QFT† + Continued Fractions, and evaluate physical fault-tolerant resource costs breaking RSA and ECDLP.',
@@ -243,12 +243,12 @@ export const shorsAlgorithmAndCryptanalysisTopic: Topic = {
   sections: [
     {
       id: 'shor-order-finding',
-      number: '3.2.1',
+      number: '4.2.1',
       title: 'Factoring via Order Finding, ModExp & Continued Fractions',
       depth: 'mechanism',
       summary:
         'Connect classical number theory (Euclidean GCD and Euler/Carmichael order) to Shor’s quantum circuit and Legendre’s Continued Fractions Expansion (CFE) post-processing.',
-      prerequisites: ['Section 3.1.2 (QPE & Inverse QFT)', 'Modular Arithmetic'],
+      prerequisites: ['Section 4.1.2 (QPE & Inverse QFT)', 'Modular Arithmetic'],
       terms: [
         'Greatest Common Divisor (GCD)',
         'Rivest–Shamir–Adleman (RSA)',
@@ -499,7 +499,7 @@ export const shorsAlgorithmAndCryptanalysisTopic: Topic = {
           id: 'check-shor-order-finding',
           title: 'Diagnostic Check: Continued Fractions Bound Q ≥ N² & Coprime Harmonics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           fragments: 0,
           takeaway:
             'Q ≥ N² is mandated by Legendre’s continued-fractions uniqueness criterion |y/Q − s/r| < 1/(2r²), and common divisors gcd(s, r) > 1 are handled via LCM or retries.',
@@ -510,22 +510,22 @@ export const shorsAlgorithmAndCryptanalysisTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'With Q ≈ N and r ≈ N/2, measurement rounding error 1/(2Q) exceeds Legendre’s 1/(2r²) threshold, so s/r is no longer guaranteed to appear as a convergent of y/Q',
+                  label: 'Rounding error 1/(2Q) exceeds Legendre’s 1/(2r²) bound for large r < N, so s/r can miss convergents',
                   detail: 'Unique recovery via continued fractions requires |y/Q − s/r| < 1/(2r²), which holds for all r < N when Q ≥ N².',
                 },
                 {
                   id: 'b',
-                  label: 'The QFT† circuit becomes non-invertible whenever t equals the bit-width n of N',
+                  label: 'The Inverse QFT (QFT†) circuit loses unitarity whenever counting register width t matches bit-width n',
                   detail: 'Inverse QFT is only unitary when the counting register has strictly more qubits than the work register.',
                 },
                 {
                   id: 'c',
-                  label: 'Controlled modular exponentiation U_a^(2^j) fails to commute when t < 2n',
+                  label: 'Controlled modular exponentiation U_a^(2^j) fails to preserve periodicity whenever t is below 2n',
                   detail: 'Modular multiplications only preserve periodicity above 2n qubits.',
                 },
                 {
                   id: 'd',
-                  label: 'Shor’s algorithm requires 2^t > N² solely so Grover’s diffuser can amplify y/Q',
+                  label: 'Shor’s algorithm needs Q ≥ N² solely so a Grover diffuser can amplify peaks of y/Q above background',
                   detail: 'Period finding relies on amplitude amplification across N² states.',
                 },
               ]}
@@ -546,12 +546,12 @@ export const shorsAlgorithmAndCryptanalysisTopic: Topic = {
     },
     {
       id: 'shor-internals-pqc-sota',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'Breaking ECDLP, Fault-Tolerant Resource Budgets & Post-Quantum Cryptography',
       depth: 'sota',
       summary:
         'Contrast Shor’s Abelian discrete-log circuit against Elliptic Curve Cryptography (ECDLP), inspect Gidney–Ekerå fault-tolerant qubit budgets for RSA-2048, experiment with QPE/Shor in the interactive POE lab, and trace NIST’s Post-Quantum Cryptography (PQC) migration.',
-      prerequisites: ['Section 3.2.1 (Shor’s Order Finding)', 'Section 3.1.2 (QPE)'],
+      prerequisites: ['Section 4.2.1 (Shor’s Order Finding)', 'Section 4.1.2 (QPE)'],
       terms: [
         'Elliptic Curve Discrete Logarithm Problem (ECDLP)',
         'Post-Quantum Cryptography (PQC)',
@@ -731,7 +731,7 @@ export const shorsAlgorithmAndCryptanalysisTopic: Topic = {
           id: 'check-shor-sota-pqc',
           title: 'Diagnostic Check: ECDLP vs. RSA Qubit Scaling & PQC Transition',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 4.2.2',
           fragments: 0,
           takeaway:
             'P-256 ECDLP needs fewer logical qubits (~2,330) than RSA-2048 (~4,098+) because curve arithmetic operates on 256-bit coordinates, motivating NIST’s lattice/hash PQC standards.',
@@ -767,8 +767,8 @@ export const shorsAlgorithmAndCryptanalysisTopic: Topic = {
           ),
           notes: (
             <p>
-              With Chapter 3 complete, you have seen how phase interference + QFT unlocks exponential speedups for
-              structured Abelian problems—and why <strong>Quantum Error Correction (QEC)</strong> (Chapter 4) is the
+              With Chapter 4 complete, you have seen how phase interference + QFT unlocks exponential speedups for
+              structured Abelian problems—and why <strong>Quantum Error Correction (QEC)</strong> (Chapter 5) is the
               decisive engineering barrier separating today’s noisy qubits from the ~20 million physical qubits needed
               for Shor at cryptographic scale.
             </p>

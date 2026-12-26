@@ -224,7 +224,7 @@ function GreedySchedulingSvg() {
 
 export const workSpanAndBrentTopic: Topic = {
   id: 'work-span-and-brent',
-  number: '1.1',
+  number: '2.1',
   title: 'Computation DAGs, Work–Span Bounds & Brent’s Scheduling Theorem',
   summary:
     'Model parallel algorithms cleanly without baking in core counts: separate total Work (T₁) from critical-path Span (T∞), derive the Work and Span Laws, and prove Brent’s Theorem for greedy schedulers.',
@@ -232,12 +232,12 @@ export const workSpanAndBrentTopic: Topic = {
   sections: [
     {
       id: 'work-span-parallelism-model',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Task DAGs, Work (T₁), Span (T∞) & Parallelism',
       depth: 'concept',
       summary:
         'Represent any parallel computation as a Directed Acyclic Graph (DAG) of tasks and dependencies, quantify Work (T₁), Span (T∞), and Parallelism (T₁/T∞), and establish the fundamental Work and Span Laws.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1 (parallel-04-threads-simd): OS threads vs. tasks, CPU SIMD lanes & MESI false sharing'],
       terms: [
         'Computation DAG',
         'Work (T₁)',
@@ -402,7 +402,7 @@ export const workSpanAndBrentTopic: Topic = {
               </p>
               <p>
                 An algorithm is called <strong>work-efficient</strong> when its parallel work matches the optimal
-                sequential complexity: <MathFormula tex="T_1(n) = \Theta(T_{\text{seq}}^*(n))" />. In Chapter 2, we
+                sequential complexity: <MathFormula tex="T_1(n) = \Theta(T_{\text{seq}}^*(n))" />. In Chapter 3, we
                 will see how Blelloch’s parallel prefix scan carefully preserves <MathFormula tex="T_1 = \Theta(n)" />{' '}
                 while achieving <MathFormula tex="T_\infty = \Theta(\log n)" />, whereas naive Hillis–Steele scan
                 incurs <MathFormula tex="T_1 = \Theta(n \log n)" />.
@@ -543,7 +543,7 @@ export const workSpanAndBrentTopic: Topic = {
           id: 'check-work-span-bounds',
           title: 'Diagnostic Check: Work Law, Span Law & Parallelism Ceiling',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Whenever P exceeds T₁ / T∞, the Span Law T_P ≥ T∞ dominates and caps achievable speedup at T₁ / T∞.',
           visual: (
@@ -579,7 +579,7 @@ export const workSpanAndBrentTopic: Topic = {
           notes: (
             <p>
               Keep the direction of inequalities crystal clear: <MathFormula tex="\max(T_1/P, T_\infty)" /> is a{' '}
-              <strong>lower bound</strong> on runtime <MathFormula tex="T_P" />, while in Section 1.1.2 Brent’s Theorem
+              <strong>lower bound</strong> on runtime <MathFormula tex="T_P" />, while in Section 2.1.2 Brent’s Theorem
               proves <MathFormula tex="T_1/P + T_\infty" /> is an <strong>upper bound</strong>!
             </p>
           ),
@@ -588,12 +588,12 @@ export const workSpanAndBrentTopic: Topic = {
     },
     {
       id: 'brents-theorem-and-greedy-scheduling',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Brent’s Scheduling Theorem & Greedy Scheduler Bounds',
       depth: 'mechanism',
       summary:
         'Prove Brent’s Theorem (T_P ≤ T₁/P + T∞), extend it to online greedy work-conserving schedulers via Graham’s complete/incomplete step argument, inspect Graham’s scheduling anomaly, and apply task coarsening.',
-      prerequisites: ['Section 1.1.1 (Task DAGs, Work, Span & Parallelism)'],
+      prerequisites: ['Section 2.1.1 (Task DAGs, Work, Span & Parallelism)'],
       terms: [
         "Brent's Scheduling Theorem",
         'Greedy (Work-Conserving) Scheduler',
@@ -750,7 +750,7 @@ export const workSpanAndBrentTopic: Topic = {
               </ol>
               <Callout kind="research" title="From Greedy Theory to Work-Stealing Runtimes">
                 Real runtimes (Cilk, Tokio, Go, Rayon) cannot maintain a single global ready queue without creating an{' '}
-                <MathFormula tex="O(P)" /> lock contention bottleneck. Chapter 2 shows how randomized{' '}
+                <MathFormula tex="O(P)" /> lock contention bottleneck. Chapter 3 shows how randomized{' '}
                 <strong>Chase–Lev work-stealing deques</strong> approximate greedy scheduling with{' '}
                 <MathFormula tex="O(T_1 / P + T_\infty)" /> expected time and tiny synchronization overhead!
               </Callout>
@@ -876,7 +876,7 @@ double par_sum(const double *a, size_t lo, size_t hi) {
           id: 'check-brent-scheduling',
           title: 'Diagnostic Check: Applying Brent’s Scheduling Theorem',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'Brent’s Theorem bounds greedy runtime from above by T_P ≤ T₁/P + T∞ (and tightly by (T₁ − T∞)/P + T∞), guaranteeing near-linear speedup when T₁/P ≫ T∞.',
           visual: (

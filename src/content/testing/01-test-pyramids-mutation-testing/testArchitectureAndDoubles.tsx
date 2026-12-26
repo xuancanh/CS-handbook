@@ -308,7 +308,7 @@ function TestDoublesTaxonomySvg() {
 
 export const testArchitectureAndDoublesTopic: Topic = {
   id: 'test-architecture-and-doubles',
-  number: '1.1',
+  number: '2.1',
   title: 'Test Architecture, Hermetic Isolation & Test Doubles',
   summary:
     'Start from why non-hermetic tests flake in Continuous Integration: build hermetic isolation boundaries, weigh the Test Pyramid against the Testing Trophy, master Meszaros’s Test Doubles taxonomy, and avoid Mock-vs-Reality contract drift.',
@@ -316,12 +316,12 @@ export const testArchitectureAndDoublesTopic: Topic = {
   sections: [
     {
       id: 'hermetic-isolation-and-pyramid',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Hermetic Isolation & The Test Pyramid vs. Testing Trophy',
       depth: 'concept',
       summary:
         'Define what makes a test hermetic, diagnose shared-state flakiness, and compare Cohn’s Test Pyramid with Dodds’ Testing Trophy across latency, fidelity, and maintenance cost.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1 (testing-04-foundations-bva: EP, BVA & Clean AAA Unit Anatomy)'],
       terms: [
         'Hermetic Test',
         'System Under Test (SUT)',
@@ -524,7 +524,7 @@ export const testArchitectureAndDoublesTopic: Topic = {
           id: 'check-hermetic-pyramid',
           title: 'Diagnostic Check: Hermetic Isolation & Pyramid Trade-Offs',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Moving combinatorics into hermetic unit/integration tests and replacing shared staging state with isolated ephemeral resources eliminates CI order-dependence without sacrificing bug detection.',
           visual: (
@@ -568,12 +568,12 @@ export const testArchitectureAndDoublesTopic: Topic = {
     },
     {
       id: 'test-doubles-and-contract-drift',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Test Doubles Taxonomy & Contract Drift Hazards',
       depth: 'mechanism',
       summary:
         'Classify Dummy, Stub, Spy, Mock, and Fake by state vs. interaction verification, trace how Mock-vs-Reality contract drift produces green builds over broken code, and apply Fake-first design rules.',
-      prerequisites: ['Section 1.1.1 (Hermetic Isolation & Pyramid vs. Trophy)'],
+      prerequisites: ['Section 2.1.1 (Hermetic Isolation & Pyramid vs. Trophy)'],
       terms: [
         'Test Double',
         'Fake',
@@ -803,7 +803,7 @@ def test_place_order_resilient():
           id: 'check-test-doubles',
           title: 'Diagnostic Check: Choosing Doubles & Avoiding Contract Drift',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'A Fake backed by a shared contract suite provides realistic stateful semantics for fast hermetic tests without locking callers to private method sequences or drifting silently from production.',
           visual: (

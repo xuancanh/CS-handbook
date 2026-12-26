@@ -322,7 +322,7 @@ function BlochSphereMapSvg() {
         Pure States Live on Surface (||r|| = 1); Mixed States Inside (||r|| &lt; 1)
       </text>
       <text x="589" y="207" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
-        Maximally mixed state I/2 sits at origin r = (0,0,0) (Ch 4 decoherence)
+        Maximally mixed state I/2 sits at origin r = (0,0,0) (Ch 5 decoherence)
       </text>
     </svg>
   );
@@ -330,7 +330,7 @@ function BlochSphereMapSvg() {
 
 export const qubitsAndBlochSphereTopic: Topic = {
   id: 'qubits-and-bloch-sphere',
-  number: '1.1',
+  number: '2.1',
   title: 'Qubits, Dirac Notation, Born Rule & the Bloch Sphere',
   summary:
     'Build the mathematical foundation of single-qubit state spaces: complex probability amplitudes in Dirac bra-ket notation, Born measurement collapse, global vs. relative phase invariance, and the Bloch Sphere parameterization.',
@@ -338,12 +338,12 @@ export const qubitsAndBlochSphereTopic: Topic = {
   sections: [
     {
       id: 'dirac-notation-and-born-rule',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Complex Amplitudes, Dirac Notation & Born Measurement Collapse',
       depth: 'concept',
       summary:
         'Contrast classical probabilistic bits with 2-dimensional complex Hilbert space qubits, master ket/bra inner and outer products, and derive Born-rule measurement collapse across bases.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1 (quantum-05-complex-tensors): Complex amplitudes, Dirac inner products & unitary operators'],
       terms: [
         'Qubit',
         'Hilbert Space (ℂ²)',
@@ -608,7 +608,7 @@ export const qubitsAndBlochSphereTopic: Topic = {
           id: 'check-dirac-born-rule',
           title: 'Diagnostic Check: Complex Interference & Born Measurement',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Relative minus signs in complex amplitudes produce destructive interference when projected onto an orthogonal basis.',
           visual: (
@@ -656,12 +656,12 @@ export const qubitsAndBlochSphereTopic: Topic = {
     },
     {
       id: 'global-vs-relative-phase-bloch-sphere',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Global vs. Relative Phase & the Bloch Sphere Geometry',
       depth: 'mechanism',
       summary:
         'Prove why global phase factors cancel in every measurement basis while relative phase drives interference, derive the 2-angle Bloch Sphere parameterization (θ, φ), and map basis axes.',
-      prerequisites: ['Section 1.1.1 (Dirac Notation & Born Rule)'],
+      prerequisites: ['Section 2.1.1 (Dirac Notation & Born Rule)'],
       terms: ['Global Phase', 'Relative Phase', 'Bloch Sphere', 'Bloch Vector'],
       slides: [
         {
@@ -708,11 +708,11 @@ export const qubitsAndBlochSphereTopic: Topic = {
           notes: (
             <>
               <p>
-                A subtle caveat comes up in <strong>controlled gates</strong> (Chapter 2): a <em>global</em> phase on a
+                A subtle caveat comes up in <strong>controlled gates</strong> (Chapter 3): a <em>global</em> phase on a
                 standalone 1-qubit gate <MathFormula tex="U" /> vs. <MathFormula tex="e^{i\gamma}U" /> is unobservable,
                 yet when you promote <MathFormula tex="U" /> to a 2-qubit controlled-<MathFormula tex="U" /> gate, that
                 overall phase becomes a <strong>relative phase</strong> on the control qubit! That phenomenon (called{' '}
-                <em>phase kickback</em>) powers Quantum Phase Estimation and Shor’s algorithm in Chapter 3.
+                <em>phase kickback</em>) powers Quantum Phase Estimation and Shor’s algorithm in Chapter 4.
               </p>
               <Callout kind="invariant" title="Projective Hilbert Space Ray">
                 Mathematically, a pure single-qubit physical state is not a single vector in{' '}
@@ -869,7 +869,7 @@ export const qubitsAndBlochSphereTopic: Topic = {
               </ul>
               <p>
                 The density matrix <MathFormula tex="\rho = |\psi\rangle\langle\psi|" /> (which generalizes to noisy mixed
-                states inside the sphere in Chapter 4) is literally{' '}
+                states inside the sphere in Chapter 5) is literally{' '}
                 <MathFormula tex="\rho = \frac{1}{2}(I + xX + yY + zZ)" />!
               </p>
             </>
@@ -880,7 +880,7 @@ export const qubitsAndBlochSphereTopic: Topic = {
           id: 'check-bloch-sphere-phase',
           title: 'Diagnostic Check: Global vs. Relative Phase & Bloch Geometry',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'Global phase factors leave the Bloch vector unchanged; relative phase φ = π/2 places an equal superposition on the +Y axis (|+i⟩).',
           visual: (
@@ -890,22 +890,22 @@ export const qubitsAndBlochSphereTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Both sit at the exact same +Y pole |+i⟩ (they differ only by global phase i)',
+                  label: 'Both map to the +Y pole |+i⟩ (differing only by global phase i)',
                   detail: 'Factoring i out of |ψ₁⟩ yields i · (|0⟩ + i|1⟩)/√2 = i|+i⟩.',
                 },
                 {
                   id: 'b',
-                  label: '|ψ₁⟩ sits at −X (|−⟩) and |ψ₂⟩ sits at +Y (|+i⟩)',
+                  label: '|ψ₁⟩ maps to −X (|−⟩) while |ψ₂⟩ maps to +Y (|+i⟩) on the equator',
                   detail: 'The minus sign in |ψ₁⟩ puts it on the negative X axis.',
                 },
                 {
                   id: 'c',
-                  label: '|ψ₁⟩ sits at −Y (|−i⟩) and |ψ₂⟩ sits at +Y (|+i⟩)',
+                  label: '|ψ₁⟩ maps to −Y (|−i⟩) and |ψ₂⟩ maps to +Y (|+i⟩) as antipodal poles',
                   detail: 'They are antipodal states on opposite sides of the Y axis.',
                 },
                 {
                   id: 'd',
-                  label: 'Both sit at +Z (|0⟩) because |α|² = |β|² = 1/2',
+                  label: 'Both map to +Z (|0⟩) since |α|² = |β|² = 1/2 fixes the polar angle',
                   detail: 'Equal probabilities always project onto the Z axis.',
                 },
               ]}

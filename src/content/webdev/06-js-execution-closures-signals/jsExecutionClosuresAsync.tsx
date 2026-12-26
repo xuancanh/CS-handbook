@@ -529,7 +529,7 @@ export const jsExecutionClosuresAsyncTopic: Topic = {
           tag: 'Concept · Memory & Closures',
           fragments: 2,
           takeaway:
-            'A closure pairs a function with a heap reference to its outer Lexical Environment; V8 shares one Context object across sibling closures in the same scope, causing surprising DOM leaks.',
+            'A closure pairs a function with a heap reference to its outer Lexical Environment (materialized in V8 as a heap Context slot array); V8 shares one Context object across sibling closures in the same scope, causing surprising DOM leaks.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <ClosureRetentionLeakSvg />
@@ -608,9 +608,12 @@ export const jsExecutionClosuresAsyncTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why this leak is so insidious in Single-Page Applications (SPAs): even if the user navigates away
-                and the component removes <code>rowEl</code> from the visible document, <code>rowEl</code> retains a
-                parent/child pointer chain to its entire <strong>detached DOM subtree</strong>.
+                In the <strong>V8 JavaScript Engine</strong>, an ECMAScript Lexical Environment Record whose bindings
+                are captured by an inner function is allocated on the heap as a <code>Context</code> object (a
+                fixed-slot array storing those captured variables). Notice why this leak is so insidious in Single-Page
+                Applications (SPAs): even if the user navigates away and the component removes <code>rowEl</code> from
+                the visible document, <code>rowEl</code> retains a parent/child pointer chain to its entire{' '}
+                <strong>detached DOM subtree</strong>.
               </p>
               <Callout kind="pitfall" title="Classic V8 Shared-Context Retention Trap">
                 In V8, two inner closures created in the same outer function share a single heap <code>Context</code>{' '}
@@ -747,7 +750,10 @@ export const jsExecutionClosuresAsyncTopic: Topic = {
               <p>
                 ES6 <code>class</code> syntax is clean syntactic sugar over prototype delegation—methods on{' '}
                 <code>class User</code> live on <code>User.prototype</code>, while instance fields inside{' '}
-                <code>constructor()</code> become own properties on each instance.
+                <code>constructor()</code> become own properties on each instance. (Here, a <strong>Hidden Class</strong>{' '}
+                is V8’s internal shape descriptor mapping property names to fixed memory offsets, and an{' '}
+                <strong>Inline Cache (IC)</strong> remembers that offset at the property-access site; Chapter 4 examines
+                how megamorphic IC misses trigger V8 Just-In-Time (JIT) compiler deoptimizations.)
               </p>
               <Callout kind="production" title="Prototype Pollution Defense">
                 Never index user-controlled keys (e.g., JSON keys from an HTTP payload) onto plain{' '}
@@ -932,8 +938,8 @@ export const jsExecutionClosuresAsyncTopic: Topic = {
       summary:
         'Trace Promise Finite-State Machines, synchronous executors vs. FIFO Microtask Queue drain ahead of Macrotasks, async/await compiler desugaring into resumable continuations, and AbortController race-free fetch cancellation.',
       prerequisites: [
-        'Section 3.1.1 (Execution Contexts & Closures)',
-        'Chapter 2 (Browser Event Loop & Microtasks)',
+        'Section 3.1.1 (Lexical Environments & Closures)',
+        'Section 3.1.2 (Prototype Chain & this Call-Site Binding)',
       ],
       terms: [
         'Promise Finite-State Machine (FSM)',
@@ -1020,6 +1026,16 @@ export const jsExecutionClosuresAsyncTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Self-contained scheduling model:</strong> JavaScript executes one synchronous Call Stack at a
+                time. External events and timers (<code>setTimeout</code>, network I/O, user clicks) wait in the{' '}
+                <strong>Macrotask (Task) Queue</strong>, one task per turn, whereas Promise callbacks (
+                <code>.then</code>/<code>.catch</code>/<code>.finally</code> and <code>queueMicrotask</code>) enter a
+                high-priority <strong>First-In, First-Out (FIFO) Microtask Queue</strong>. Immediately after the Call
+                Stack empties—at the <em>Microtask Checkpoint</em>—the runtime drains <strong>every</strong> queued
+                microtask (including newly enqueued ones) before yielding to the next Macrotask or browser paint
+                (Chapter 4 traces full browser <code>requestAnimationFrame</code> and VSync frame timing).
+              </p>
               <p>
                 Callbacks inverted control of trust (a third-party SDK could call your callback 0 times, 5 times, or
                 synchronously vs. asynchronously—releasing &quot;Zalgo&quot;). Promises guarantee{' '}

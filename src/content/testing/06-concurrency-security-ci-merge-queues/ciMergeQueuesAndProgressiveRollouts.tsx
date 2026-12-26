@@ -157,7 +157,7 @@ function BazelHermeticDagSvg() {
         3. Hermetic Linux Sandbox
       </text>
       <text x="668" y="92" textAnchor="middle" fontSize="8.8" fill="var(--text)">
-        • --sandbox_block_network (no net)
+        • --nosandbox_default_allow_network
       </text>
       <text x="668" y="110" textAnchor="middle" fontSize="8.8" fill="var(--text)">
         • Mounts declared inputs Read-Only
@@ -177,8 +177,9 @@ CHANGED_FILES=$(git diff --name-only origin/main...HEAD)
 IMPACTED_TARGETS=$(bazel query "kind('.*_test', rdeps(//..., set($CHANGED_FILES)))")
 
 # 2. Execute ONLY impacted targets inside strict hermetic sandboxes + Remote Cache
+#    (pair with target-level tags = ["block-network"] where network must be blocked per rule)
 bazel test $IMPACTED_TARGETS \\
-  --sandbox_block_network \\
+  --nosandbox_default_allow_network \\
   --incompatible_strict_action_env \\
   --remote_cache=grpcs://cache.internal.build:443 \\
   --remote_upload_local_results=true
@@ -443,7 +444,7 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
                       lines: [6, 7, 8, 9, 10],
                       tag: 'Soundness',
                       explanation:
-                        '`--sandbox_block_network` and `--incompatible_strict_action_env` forbid undeclared `PATH`, host OS configs, or external internet calls from poisoning Remote Action Cache SHA-256 keys.',
+                        '`--nosandbox_default_allow_network` (and per-target `tags = ["block-network"]`) plus `--incompatible_strict_action_env` forbid undeclared `PATH`, host OS configs, or external internet calls from poisoning Remote Action Cache SHA-256 keys.',
                     },
                     {
                       title: '3. Audit Determinism via Double-Run Cache Hit Check',
@@ -716,7 +717,7 @@ osv-scanner --lockfile=Cargo.lock --lockfile=package-lock.json
                 },
                 {
                   id: 'b',
-                  label: 'Run build/test actions inside strict hermetic Linux sandboxes (`--sandbox_block_network`, `--incompatible_strict_action_env`, read-only declared inputs only) so every input affecting behavior is hashed into the SHA-256 ActionKey',
+                  label: 'Run build/test actions inside strict hermetic Linux sandboxes (`--nosandbox_default_allow_network` / `tags = ["block-network"]`, `--incompatible_strict_action_env`, read-only declared inputs only) so every input affecting behavior is hashed into the SHA-256 ActionKey',
                   detail: 'Eliminates undeclared host/network leaks so identical ActionKeys always yield identical results.',
                 },
                 {

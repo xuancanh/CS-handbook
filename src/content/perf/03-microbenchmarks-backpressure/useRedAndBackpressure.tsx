@@ -100,7 +100,7 @@ function UseVsRedArchitectureSvg() {
 
 export const useRedAndBackpressureTopic: Topic = {
   id: 'use-red-and-backpressure',
-  number: '3.2',
+  number: '5.2',
   title: 'USE/RED Diagnostics & Little’s Law Backpressure',
   summary:
     'Pairing Utilization, Saturation, and Errors (USE) resource checklists with Rate, Errors, and Duration (RED) service metrics—then applying Little’s Law (L = λ·W) to replace unbounded queues and timeouts with bounded concurrency backpressure.',
@@ -108,12 +108,12 @@ export const useRedAndBackpressureTopic: Topic = {
   sections: [
     {
       id: 'use-and-red-diagnostics',
-      number: '3.2.1',
+      number: '5.2.1',
       title: 'Structured Triage: The USE Method vs. The RED Method',
       depth: 'concept',
       summary:
         'Why Utilization alone misses tail-latency cliffs until Saturation spikes, and how RED symptoms map directly onto USE resource checklists.',
-      prerequisites: ['Topic 3.1 (Microbenchmark Rigor & Mechanical Sympathy)'],
+      prerequisites: ['Topic 5.1 (Microbenchmark Rigor & Mechanical Sympathy)'],
       terms: [
         'USE Method (Utilization, Saturation, Errors)',
         'RED Method (Rate, Errors, Duration)',
@@ -274,12 +274,12 @@ export const useRedAndBackpressureTopic: Topic = {
     },
     {
       id: 'littles-law-backpressure',
-      number: '3.2.2',
+      number: '5.2.2',
       title: 'Little’s Law, Queue-Depth Backpressure vs. Unbounded Timeouts',
       depth: 'internals',
       summary:
         'Using Little’s Law (L = λ·W) to size bounded concurrency permits, why unbounded queues + generous timeouts trigger metastable collapse, and how fast-fail shedding + CoDel + AIMD protect goodput.',
-      prerequisites: ['Section 3.2.1 (USE vs. RED & Saturation Knee)'],
+      prerequisites: ['Section 5.2.1 (USE vs. RED & Saturation Knee)'],
       terms: [
         'Little’s Law',
         'Backpressure',
@@ -560,14 +560,14 @@ impl AdaptiveGate {
     },
     {
       id: 'sota-lab-and-adaptive-control',
-      number: '3.2.3',
+      number: '5.2.3',
       title: 'Interactive Lab, SOTA Adaptive Control & Chapter Check',
       depth: 'sota',
       summary:
         'State-of-the-Art (SOTA) statistical microbenchmark harnesses, Linux Pressure Stall Information (PSI) & Envoy adaptive concurrency, the interactive Benchmark & Backpressure Lab, and chapter retrieval checks.',
       prerequisites: [
-        'Section 3.1.2 (Mechanical Sympathy)',
-        'Section 3.2.2 (Little’s Law Backpressure)',
+        'Section 5.1.2 (Mechanical Sympathy)',
+        'Section 5.2.2 (Little’s Law Backpressure)',
       ],
       terms: [
         'Pressure Stall Information (PSI)',
@@ -632,10 +632,10 @@ impl AdaptiveGate {
           notes: (
             <>
               <p>
-                Notice how all three chapters of Performance Engineering unify here: Chapter 1’s{' '}
-                <code>HdrHistogram</code> and open-loop discipline measure true tail latency; Chapter 2’s Flame Graphs,
+                Notice how Chapters 2, 3, and 5 of Performance Engineering unify here: Chapter 2’s{' '}
+                <code>HdrHistogram</code> and open-loop discipline measure true tail latency; Chapter 3’s Flame Graphs,
                 Top-Down Microarchitecture Analysis (TMA), and <code>eBPF</code> locate hardware and kernel bottlenecks;
-                and Chapter 3’s microbenchmark rigor, mechanical sympathy, USE/RED triage, and Little’s Law
+                and Chapter 5’s microbenchmark rigor, mechanical sympathy, USE/RED triage, and Little’s Law
                 backpressure ensure code stays fast and resilient under overload.
               </p>
               <Callout kind="research" title="Reading Linux PSI Directly">
@@ -703,7 +703,7 @@ impl AdaptiveGate {
           id: 'check-littles-law-backpressure',
           title: 'Diagnostic Check: Little’s Law Concurrency Sizing',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 3.2.3',
+          tag: 'Retrieval Check · Section 5.2.3',
           fragments: 0,
           takeaway:
             'Size concurrency caps using L_max = μ · W_max and shed excess immediately in O(1) instead of buffering seconds of zombie work.',
@@ -746,9 +746,9 @@ impl AdaptiveGate {
         },
         {
           id: 'check-use-red-sympathy-synthesis',
-          title: 'Diagnostic Check: Full-Stack Chapter 3 Synthesis',
+          title: 'Diagnostic Check: Full-Stack Chapter 5 Synthesis',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Chapter 3 Synthesis',
+          tag: 'Retrieval Check · Chapter 5 Synthesis',
           fragments: 0,
           takeaway:
             'Correlate RED Duration anomalies with USE Saturation counters, multi-core cache-line profiling, and realistic multi-threaded benchmarks.',

@@ -323,7 +323,7 @@ function MarkovChainDpiSvg() {
 
 export const klDivergenceAndMutualInfoTopic: Topic = {
   id: 'kl-divergence-and-mutual-info',
-  number: '1.2',
+  number: '2.2',
   title: 'KL Divergence, Cross-Entropy Loss & Mutual Information',
   summary:
     'Measure distribution mismatch with Kullback–Leibler (KL) divergence, prove Gibbs’ inequality via Jensen, unify Cross-Entropy loss with MLE, formalize Mutual Information & the Data Processing Inequality, and test live distributions.',
@@ -331,12 +331,12 @@ export const klDivergenceAndMutualInfoTopic: Topic = {
   sections: [
     {
       id: 'kl-divergence-gibbs-crossentropy',
-      number: '1.2.1',
+      number: '2.2.1',
       title: "Kullback–Leibler (KL) Divergence, Gibbs' Inequality & Cross-Entropy",
       depth: 'mechanism',
       summary:
         "Interpret KL divergence as excess compression bits, prove D_KL(P || Q) ≥ 0 via Jensen's inequality, analyze Forward vs. Reverse KL asymmetry, and stabilize Cross-Entropy loss with Log-Sum-Exp.",
-      prerequisites: ['Section 1.1.2 (Joint & Conditional Entropy)'],
+      prerequisites: ['Section 2.1.2 (Joint & Conditional Entropy)'],
       terms: [
         'Kullback–Leibler (KL) Divergence',
         "Gibbs' Inequality",
@@ -610,7 +610,7 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           id: 'check-kl-gibbs-crossentropy',
           title: "Diagnostic Check: KL Divergence, Gibbs' Inequality & Cross-Entropy",
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Cross-Entropy H(P, Q) equals H(P) + D_KL(P || Q) ≥ H(P); assigning Q(x) = 0 where P(x) > 0 drives Forward KL to +∞ while Reverse KL may remain finite.',
           visual: (
@@ -658,12 +658,12 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
     },
     {
       id: 'mutual-information-and-dpi',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Mutual Information I(X; Y) & The Data Processing Inequality',
       depth: 'internals',
       summary:
         'Unify Mutual Information via KL divergence from independence and the Information Diagram, then prove the Data Processing Inequality (DPI) for Markov chains X → Y → Z.',
-      prerequisites: ['Section 1.2.1 (KL Divergence & Gibbs’ Inequality)'],
+      prerequisites: ['Section 2.2.1 (KL Divergence & Gibbs’ Inequality)'],
       terms: ['Mutual Information I(X; Y)', 'Information Diagram', 'Data Processing Inequality (DPI)'],
       slides: [
         {
@@ -795,12 +795,12 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
     },
     {
       id: 'ml-sota-and-entropy-kl-lab',
-      number: '1.2.3',
+      number: '2.2.3',
       title: 'Modern ML Applications, Interactive Lab & Synthesis Check',
       depth: 'sota',
       summary:
         'Connect entropy, KL divergence, and mutual information to Variational Autoencoders (VAE), Reinforcement Learning from Human Feedback (RLHF), Contrastive Noise-Contrastive Estimation (InfoNCE), and Bits Per Byte (BPB), then run the interactive POE lab.',
-      prerequisites: ['Section 1.2.1 (KL Divergence)', 'Section 1.2.2 (Mutual Information & DPI)'],
+      prerequisites: ['Section 2.2.1 (KL Divergence)', 'Section 2.2.2 (Mutual Information & DPI)'],
       terms: [
         'Evidence Lower Bound (ELBO)',
         'Information Bottleneck',
@@ -812,7 +812,7 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           id: 'sota-ml-information-frontier',
           title: 'Information Theory in Modern Machine Learning (ML) & Large Language Models (LLMs)',
           subtitle:
-            'How Variational Autoencoder (VAE) Evidence Lower Bounds (ELBO), Reinforcement Learning from Human Feedback (RLHF), Noise-Contrastive Estimation (InfoNCE), and Bits Per Byte (BPB) operationalize Chapter 1',
+            'How Variational Autoencoder (VAE) Evidence Lower Bounds (ELBO), Reinforcement Learning from Human Feedback (RLHF), Noise-Contrastive Estimation (InfoNCE), and Bits Per Byte (BPB) operationalize Chapter 2',
           tag: 'SOTA · ML & LLM Systems',
           fragments: 3,
           takeaway:
@@ -936,7 +936,7 @@ def stable_cross_entropy_nats(logits: list[float], target_idx: int) -> float:
           id: 'check-mutual-info-dpi',
           title: 'Diagnostic Check: Mutual Information & Data Processing Inequality',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.3',
+          tag: 'Retrieval Check · Section 2.2.3',
           takeaway:
             'In any Markov chain X → Y → Z, deterministic or randomized post-processing Z = g(Y) can never satisfy I(X; Z) > I(X; Y).',
           visual: (

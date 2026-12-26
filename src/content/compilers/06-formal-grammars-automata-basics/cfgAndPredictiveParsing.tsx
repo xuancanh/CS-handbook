@@ -542,7 +542,7 @@ export const cfgAndPredictiveParsingTopic: Topic = {
             <>
               <p>
                 Notice how <code>FOLLOW</code> works like a miniature dataflow analysis (foreshadowing
-                Chapter 2!): you iterate until no set grows. Two rules govern every propagation step:
+                Chapter 4!): you iterate until no set grows. Two rules govern every propagation step:
               </p>
               <ol>
                 <li>
@@ -858,7 +858,7 @@ fn parse_expr(p: &mut Parser) -> Expr {
             <p>
               You now hold the complete formal toolkit behind modern compiler frontends and
               production pattern engines—ready to dive into{' '}
-              <strong>Zero-Copy Lexing, Pratt/LR Parsing, and Typed AST Lowering</strong>!
+              <strong>Chapter 2: Zero-Copy Lexing, Pratt/LR Parsing, and Typed AST Lowering</strong>!
             </p>
           ),
         },

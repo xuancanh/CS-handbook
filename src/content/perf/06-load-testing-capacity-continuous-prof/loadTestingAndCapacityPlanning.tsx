@@ -269,7 +269,7 @@ export const loadTestingAndCapacityPlanningTopic: Topic = {
       depth: 'concept',
       summary:
         'Why naive closed-loop Virtual User (VU) load drivers (ab, default JMeter) pause with the server during stalls—creating Coordinated Omission (CO)—and how open-loop arrival clocks (k6, wrk2) isolate true service time plus queueing delay.',
-      prerequisites: ['perf-03-benchmarks', 'perf-05-alloc-gc-io'],
+      prerequisites: ['perf-05-alloc-gc-io', 'perf-03-benchmarks'],
       terms: [
         'Coordinated Omission (CO)',
         'Closed-Loop Virtual User (VU)',

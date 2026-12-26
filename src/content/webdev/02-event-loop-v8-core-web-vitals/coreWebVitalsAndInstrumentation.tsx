@@ -203,7 +203,7 @@ function InpLifecycleSvg() {
 
 export const coreWebVitalsAndInstrumentationTopic: Topic = {
   id: 'core-web-vitals-and-instrumentation',
-  number: '2.2',
+  number: '4.2',
   title: 'Core Web Vitals (LCP, INP, CLS) & Telemetry',
   summary:
     'Master the three Core Web Vitals—LCP (Largest Contentful Paint), INP (Interaction to Next Paint), and CLS (Cumulative Layout Shift)—instrument them with PerformanceObserver (buffered: true), attribute stalls with Long Animation Frames (LoAF), dispatch reliable RUM beacons without breaking bfcache, and test scenarios in the CoreWebVitalsLab.',
@@ -211,12 +211,12 @@ export const coreWebVitalsAndInstrumentationTopic: Topic = {
   sections: [
     {
       id: 'core-web-vitals-definitions',
-      number: '2.2.1',
+      number: '4.2.1',
       title: 'Core Web Vitals: LCP, INP & CLS Thresholds and Mechanics',
       depth: 'mechanism',
       summary:
         'Connect rendering and Event Loop mechanics to the three user-centric Core Web Vitals evaluated at the 75th percentile (p75) in field telemetry.',
-      prerequisites: ['Section 2.1.1 (Event Loop)', 'Section 2.1.2 (VSync Budgets & Long Tasks)'],
+      prerequisites: ['Section 4.1.1 (Event Loop)', 'Section 4.1.2 (VSync Budgets & Long Tasks)'],
       terms: [
         'Core Web Vitals (CWV)',
         'Largest Contentful Paint (LCP)',
@@ -507,7 +507,7 @@ export const coreWebVitalsAndInstrumentationTopic: Topic = {
           id: 'check-cwv-diagnosis',
           title: 'Diagnostic Check: LCP Sub-Parts & INP vs. FID',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           takeaway:
             'When TTFB and image download finish early yet LCP stays > 3 s, Element Render Delay (main-thread JS/CSS blocking) is the bottleneck.',
           visual: (
@@ -554,12 +554,12 @@ export const coreWebVitalsAndInstrumentationTopic: Topic = {
     },
     {
       id: 'performance-observer-rum-sota',
-      number: '2.2.2',
+      number: '4.2.2',
       title: 'PerformanceObserver, RUM Beacons, LoAF & Interactive Lab',
       depth: 'internals',
       summary:
         'Instrument Core Web Vitals via PerformanceObserver (buffered: true), pinpoint slow INP scripts using Long Animation Frames (LoAF), dispatch RUM beacons safely on visibilitychange without breaking bfcache, and test scenarios in CoreWebVitalsLab.',
-      prerequisites: ['Section 2.2.1 (LCP, INP & CLS Mechanics)'],
+      prerequisites: ['Section 4.2.1 (LCP, INP & CLS Mechanics)'],
       terms: [
         'PerformanceObserver',
         'Real User Monitoring (RUM)',
@@ -807,7 +807,7 @@ document.addEventListener('visibilitychange', flushRum);
           id: 'check-rum-loaf-bfcache',
           title: 'Diagnostic Check: PerformanceObserver, LoAF & bfcache Beacons',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 4.2.2',
           takeaway:
             'Reliable CWV RUM pairs buffered: true observers, LoAF script attribution, and visibilitychange + sendBeacon() without unload listeners.',
           visual: (

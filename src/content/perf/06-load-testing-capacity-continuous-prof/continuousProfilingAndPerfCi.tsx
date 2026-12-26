@@ -377,7 +377,7 @@ strip --strip-debug ./checkout-svc
 # CI pushes checkout-svc.debug keyed by Build-ID to https://debuginfod.internal/
 
 # 3. Run Parca / Pyroscope eBPF agent at 19 Hz with DWARF unwinding & remote symbolization
-parca-agent --sampling-ratio=19 --dwarf-unwinding-pids-enable \\
+parca-agent --profiling-cpu-sampling-frequency=19 --dwarf-unwinding-pids-enable \\
   --remote-store-address=parca.monitoring.svc:7070 \\
   --debuginfod-upstream-servers=https://debuginfod.internal
 
@@ -502,9 +502,9 @@ java -XX:+PreserveFramePointer -XX:+UnlockDiagnosticVMOptions -XX:+DumpPerfMapAt
                   title="Generating Normalized Differential Flame Graphs From Fleet Profiles"
                   filename="diff_flamegraph.sh"
                   language="bash"
-                  code={`# 1. Export collapsed stacks for baseline (v4.17) and canary (v4.18) from Parca/Pyroscope/perf
-parca-debug export --query='cpu:samples{version="v4.17"}' --format=folded > before.folded
-parca-debug export --query='cpu:samples{version="v4.18"}' --format=folded > after.folded
+                  code={`# 1. Collapse perf.data stacks for baseline (v4.17) and canary (v4.18) into folded format
+perf script -i before.perf.data | stackcollapse-perf.pl > before.folded
+perf script -i after.perf.data | stackcollapse-perf.pl > after.folded
 
 # 2. CRITICAL: Pass -n (normalize total sample counts!) so unequal traffic volume doesn't paint all frames red
 difffolded.pl -n before.folded after.folded | flamegraph.pl \\
@@ -515,11 +515,11 @@ awk 'BEGIN{FS=" "} {d=$3-$2; if (d>0) print d, $1}' <(difffolded.pl -n before.fo
   | sort -nr | head -n 5`}
                   steps={[
                     {
-                      title: 'Export Folded Stacks Across Equal Steady Windows',
+                      title: 'Collapse Baseline & Canary Stacks to Folded Format',
                       lines: [1, 3],
                       tag: 'Extract',
                       explanation:
-                        'Pull folded stack lines (`main;authorize_request;validate_acl_rules 4120`) for baseline and canary over matched traffic periods.',
+                        'Convert raw perf.data captures (or pprof via go tool pprof -raw | stackcollapse-go.pl) into folded stack lines (`main;authorize_request;validate_acl_rules 4120`) over matched traffic windows.',
                     },
                     {
                       title: 'Normalize Sample Counts (-n) Before Diffing',

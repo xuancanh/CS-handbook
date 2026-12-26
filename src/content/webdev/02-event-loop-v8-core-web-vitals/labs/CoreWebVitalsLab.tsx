@@ -466,7 +466,7 @@ export function CoreWebVitalsLab() {
   return (
     <CustomLab
       title="Interactive Event Loop, Frame Budget & Core Web Vitals Simulator"
-      badge="POE Simulator · Ch 2"
+      badge="POE Simulator · Ch 4"
       actions={
         <>
           <button

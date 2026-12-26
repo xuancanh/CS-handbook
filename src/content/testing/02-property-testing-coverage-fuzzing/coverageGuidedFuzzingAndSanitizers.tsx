@@ -338,7 +338,7 @@ function SotaContinuousFuzzingSvg() {
 
 export const coverageGuidedFuzzingAndSanitizersTopic: Topic = {
   id: 'coverage-guided-fuzzing-sanitizers',
-  number: '2.2',
+  number: '4.2',
   title: 'Coverage-Guided Fuzzing, Structure-Aware Mutations & Sanitizers',
   summary:
     'Instrument binaries with edge-hit bitmaps (__sanitizer_cov_trace_pc_guard) in AFL++ and libFuzzer, schedule energy toward rare paths, break magic-byte/syntax walls via CmpLog and structure-aware mutators, trap memory/UB bugs with ASan/UBSan, and explore FuzzerCoverageShrinkLab.',
@@ -346,12 +346,12 @@ export const coverageGuidedFuzzingAndSanitizersTopic: Topic = {
   sections: [
     {
       id: 'edge-bitmap-and-power-schedules',
-      number: '2.2.1',
+      number: '4.2.1',
       title: 'Evolutionary Greybox Fuzzing: Edge-Hit Bitmaps & Power Schedules',
       depth: 'mechanism',
       summary:
         'Understand how AFL++ and libFuzzer turn control-flow edges and power-of-2 hit-count buckets into a fast evolutionary search signal.',
-      prerequisites: ['Section 2.1.2 (Why Blind Random PBT Hits the Magic-Constant Wall)'],
+      prerequisites: ['Section 4.1.2 (Why Blind Random PBT Hits the Magic-Constant Wall)'],
       terms: [
         'Coverage-Guided Fuzzing',
         'Edge Coverage',
@@ -593,7 +593,7 @@ int has_new_bits(void) {
           id: 'check-fuzzing-edge-bitmap',
           title: 'Diagnostic Check: Edge Bitmaps & Hit-Count Buckets',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           fragments: 0,
           takeaway:
             'Directional edge hashing cur ^ (prev >> 1) distinguishes A->C from B->C even when all basic blocks are already covered, and hit-count bucketing saves inputs only when crossing a power-of-2 boundary.',
@@ -640,12 +640,12 @@ int has_new_bits(void) {
     },
     {
       id: 'structure-aware-sanitizers-triage',
-      number: '2.2.2',
+      number: '4.2.2',
       title: 'Structure-Aware Fuzzing, Sanitizers (ASan/UBSan) & Crash Triage',
       depth: 'internals',
       summary:
         'Bypass syntax and checksum bottlenecks with Comparison Logging (CmpLog) and typed mutators, detect silent memory and arithmetic bugs using AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan), and minimize corpora/crashes.',
-      prerequisites: ['Section 2.2.1 (Edge-Hit Bitmaps & Power Schedules)'],
+      prerequisites: ['Section 4.2.1 (Edge-Hit Bitmaps & Power Schedules)'],
       terms: [
         'Comparison Logging (CmpLog)',
         'Structure-Aware Fuzzing',
@@ -872,14 +872,14 @@ int has_new_bits(void) {
     },
     {
       id: 'sota-oss-fuzz-and-lab',
-      number: '2.2.3',
+      number: '4.2.3',
       title: 'Continuous Fuzzing (OSS-Fuzz), Hybrid PBT+Fuzzing & Interactive Lab',
       depth: 'sota',
       summary:
         'Connect Property-Based Testing and coverage-guided fuzzing into unified harnesses (FuzzTest, cargo-fuzz + Arbitrary, OSS-Fuzz), then test your intuition in the interactive POE FuzzerCoverageShrinkLab.',
       prerequisites: [
-        'Topic 2.1 (Property-Based Testing & Shrinking)',
-        'Section 2.2.1–2.2.2 (Edge Bitmaps, CmpLog & Sanitizers)',
+        'Topic 4.1 (Property-Based Testing & Shrinking)',
+        'Section 4.2.1–4.2.2 (Edge Bitmaps, CmpLog & Sanitizers)',
       ],
       terms: [
         'Open Source Software Fuzzing (OSS-Fuzz)',
@@ -925,11 +925,11 @@ int has_new_bits(void) {
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      3. Automated Harness Synthesis &amp; Ch 3
+                      3. Automated Harness Synthesis &amp; Ch 5
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <code>OSS-Fuzz-Gen</code> uses LLMs to write initial harnesses vetted by real branch coverage.
-                      Next in <strong>Chapter 3</strong>: what happens when concurrency or distributed clocks make bugs
+                      Next in <strong>Chapter 5</strong>: what happens when concurrency or distributed clocks make bugs
                       unreproducible? Enter <em>Deterministic Simulation Testing</em>!
                     </p>
                   </div>
@@ -940,19 +940,19 @@ int has_new_bits(void) {
           notes: (
             <>
               <p>
-                Notice how Chapters 1, 2, and 3 form a cohesive verification ladder:
+                Notice how Chapters 2, 4, and 5 form a cohesive verification ladder:
               </p>
               <ul>
                 <li>
-                  <strong>Chapter 1 (Hermetic Tests &amp; Mutation Testing):</strong> Verify deterministic logic on known
+                  <strong>Chapter 2 (Hermetic Tests &amp; Mutation Testing):</strong> Verify deterministic logic on known
                   scenarios and ensure assertions are strong enough to kill mutants.
                 </li>
                 <li>
-                  <strong>Chapter 2 (PBT &amp; Coverage-Guided Fuzzing):</strong> Explore huge unexpected input spaces
+                  <strong>Chapter 4 (PBT &amp; Coverage-Guided Fuzzing):</strong> Explore huge unexpected input spaces
                   and state-machine sequences using algebraic invariants, edge-hit bitmaps, and sanitizer traps.
                 </li>
                 <li>
-                  <strong>Chapter 3 (Deterministic Simulation Testing &amp; Chaos):</strong> Virtualize time, network
+                  <strong>Chapter 5 (Deterministic Simulation Testing &amp; Chaos):</strong> Virtualize time, network
                   faults, and task scheduling so distributed systems become 100% seed-replayable under fuzzing!
                 </li>
               </ul>
@@ -1021,7 +1021,7 @@ int has_new_bits(void) {
           id: 'check-fuzzing-sanitizers-sota',
           title: 'Diagnostic Check: Structure-Aware Fuzzing, Sanitizers & Triage',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.3',
+          tag: 'Retrieval Check · Section 4.2.3',
           fragments: 0,
           takeaway:
             'Combine coverage-guided structure-aware generation (Arbitrary / libprotobuf-mutator) with ASan + UBSan (-fno-sanitize-recover=all) and DDMin minimization to catch silent memory/UB bugs in deep semantic paths.',

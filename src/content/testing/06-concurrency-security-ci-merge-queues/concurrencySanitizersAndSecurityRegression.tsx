@@ -274,7 +274,7 @@ const SECURITY_MATRIX_CODE = `import pytest
 @pytest.mark.parametrize("caller,target_tenant,expected_status", [
     ("anon", "tenant_a", 401),
     ("tenant_a_member", "tenant_a", 200),
-    ("tenant_a_member", "tenant_b", 403),   # CVE-2024-1042 IDOR regression
+    ("tenant_a_member", "tenant_b", 403),   # INC-2024-1042 (synthetic IDOR regression)
     ("tenant_a_admin",  "tenant_b", 403),   # Cross-tenant admin boundary
 ])
 def test_invoice_download_isolation(api_client, caller, target_tenant, expected_status):

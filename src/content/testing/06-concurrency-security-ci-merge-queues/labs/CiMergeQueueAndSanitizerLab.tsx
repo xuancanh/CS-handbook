@@ -291,7 +291,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Non-hermetic builds poison the Remote Action Cache: a passing cache entry from one host silently masks failures on another.',
     ],
     stepSummariesOn: [
-      'Inspect the 3-node monorepo DAG with Bazel Hermetic Sandboxing (`--sandbox_block_network`) and content-addressed ActionKeys enabled.',
+      'Inspect the 3-node monorepo DAG with Bazel Hermetic Sandboxing (`--nosandbox_default_allow_network` / `tags = ["block-network"]`) and content-addressed ActionKeys enabled.',
       'Bazel computes `rdeps(//..., //lib:crypto)`: `//lib:crypto` and `//svc:billing` have updated input digests (Cache Miss), while `//svc:docs` has an identical `SHA-256` ActionKey.',
       '//svc:docs resolves instantly from the Remote Action Cache in 0 ms! Only //lib:crypto and //svc:billing execute inside network-isolated sandboxes.',
       'Hermeticity guarantees soundness (no undeclared `/etc` or network reads can poison cache keys), while TIA + Remote Caching slashes CI latency by up to 90%.',
@@ -1007,7 +1007,7 @@ function LabDiagramSvg({
         Sandbox &amp; Cache Contract
       </text>
       <text x="684" y="74" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        {remediationOn ? '• --sandbox_block_network' : '• Host network & /etc open'}
+        {remediationOn ? '• --nosandbox_default_allow_network' : '• Host network & /etc open'}
       </text>
       <text x="684" y="94" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         {remediationOn ? '• Explicit input tree digest' : '• Implicit host env leaks'}

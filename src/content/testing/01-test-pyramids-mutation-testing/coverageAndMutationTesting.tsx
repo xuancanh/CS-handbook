@@ -213,7 +213,7 @@ function MutantSchemataInternalsSvg() {
 
 export const coverageAndMutationTestingTopic: Topic = {
   id: 'coverage-and-mutation-testing',
-  number: '1.2',
+  number: '2.2',
   title: 'Structural Coverage Criteria & Mutation Testing',
   summary:
     'Analyze why Line coverage lies, derive minimal Modified Condition/Decision Coverage (MC/DC) independence sets, and study Mutation Testing—fault operators, equivalent mutants, bytecode schemata, and Google-scale diff scoping.',
@@ -221,12 +221,12 @@ export const coverageAndMutationTestingTopic: Topic = {
   sections: [
     {
       id: 'structural-coverage-line-branch-mcdc',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Structural Coverage: Line, Branch & MC/DC',
       depth: 'mechanism',
       summary:
         'Compare Statement/Line, Branch/Decision, and Modified Condition/Decision Coverage (MC/DC) on the Control Flow Graph (CFG), and derive N + 1 independence-pair test vectors.',
-      prerequisites: ['Section 1.1.2 (Test Doubles Taxonomy & Contract Drift)'],
+      prerequisites: ['Section 2.1.2 (Test Doubles Taxonomy & Contract Drift)'],
       terms: [
         'Control Flow Graph (CFG)',
         'Branch Coverage',
@@ -439,7 +439,7 @@ export const coverageAndMutationTestingTopic: Topic = {
           id: 'check-structural-coverage',
           title: 'Diagnostic Check: Line vs. Branch vs. MC/DC',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'MC/DC requires N + 1 vectors for N non-coupled atomic conditions so every condition independently toggles the decision, catching masked faults invisible to Line and Branch coverage.',
           visual: (
@@ -486,12 +486,12 @@ export const coverageAndMutationTestingTopic: Topic = {
     },
     {
       id: 'mutation-testing-internals-and-lab',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Mutation Testing: Operators, Equivalent Mutants & Production Scaling',
       depth: 'internals',
       summary:
         'Test the test suite itself via AST fault injection (AOR, ROR, COR, SDL), trace bytecode schemata and Trivial Compiler Equivalence (TCE), run the MutationCoverageLab, and see how Google scopes mutation testing to PR diffs.',
-      prerequisites: ['Section 1.2.1 (Line, Branch & MC/DC Coverage)'],
+      prerequisites: ['Section 2.2.1 (Line, Branch & MC/DC Coverage)'],
       terms: [
         'Mutation Testing',
         'Mutant Score',
@@ -740,7 +740,7 @@ def test_rate_limiter_strong():
           id: 'check-mutation-testing',
           title: 'Diagnostic Check: Mutation Score, Equivalent Mutants & Oracle Strength',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           takeaway:
             'Effective Mutation Score excludes confirmed equivalent mutants from the denominator, while surviving non-equivalent mutants pinpoint weak test assertions or missing boundary cases.',
           visual: (
@@ -776,7 +776,7 @@ def test_rate_limiter_strong():
           notes: (
             <p>
               Look at how clean the arithmetic is: <code>Killed = 18 + 2 = 20</code>,{' '}
-              <code>Killable Total = 25 − 2 = 23</code>, so <code>20 / 23 = 86.96% ≈ 87.0%</code>. In Chapter 2, we will
+              <code>Killable Total = 25 − 2 = 23</code>, so <code>20 / 23 = 86.96% ≈ 87.0%</code>. In Chapter 4, we will
               pair strong assertion oracles with automated input generation: Property-Based Testing and Coverage-Guided
               Fuzzing.
             </p>

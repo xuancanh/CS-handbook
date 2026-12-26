@@ -286,7 +286,7 @@ function TypeVsChoiceShrinkingSvg() {
 
 export const propertyTestingAndShrinkingTopic: Topic = {
   id: 'pbt-and-shrinking',
-  number: '2.1',
+  number: '4.1',
   title: 'Property-Based Testing & Counterexample Shrinking',
   summary:
     'Replace brittle hand-picked unit examples with universal algebraic invariants (round-trip, idempotence, model-oracle, metamorphic), compose stateful generators, shrink failures via Hypothesis choice sequences, and pinpoint the random search wall.',
@@ -294,12 +294,12 @@ export const propertyTestingAndShrinkingTopic: Topic = {
   sections: [
     {
       id: 'algebraic-invariants-and-oracles',
-      number: '2.1.1',
+      number: '4.1.1',
       title: 'Algebraic Properties: Beyond Hand-Picked Examples',
       depth: 'concept',
       summary:
         'Separate test input generation from correctness oracles using universally quantified invariants, and avoid tautological test mirrors.',
-      prerequisites: ['Chapter 1 (Hermetic Unit Tests, Test Doubles & Mutation Testing)'],
+      prerequisites: ['Chapter 2 (Hermetic Unit Tests, Test Doubles & Mutation Testing)'],
       terms: [
         'Property-Based Testing (PBT)',
         'Round-Trip Invariant',
@@ -353,7 +353,7 @@ export const propertyTestingAndShrinkingTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Mutation-testing payoff (from Chapter 1):</strong> Hand-written unit tests often achieve 95%
+                  <strong>Mutation-testing payoff (from Chapter 2):</strong> Hand-written unit tests often achieve 95%
                   line coverage yet leave subtle arithmetic or boundary mutants alive. Randomized boundary-biased PBT
                   executes thousands of distinct values per test function, killing edge-condition mutants that static
                   examples miss.
@@ -464,7 +464,7 @@ export const propertyTestingAndShrinkingTopic: Topic = {
           id: 'check-pbt-property-selection',
           title: 'Diagnostic Check: Choosing Non-Tautological Properties',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'A strong property checks an independent inverse, idempotence, or simple reference model—catching bugs without duplicating the production algorithm.',
@@ -512,12 +512,12 @@ export const propertyTestingAndShrinkingTopic: Topic = {
     },
     {
       id: 'generators-choice-shrinking-and-wall',
-      number: '2.1.2',
+      number: '4.1.2',
       title: 'Generators, Choice-Sequence Shrinking & The Random Search Wall',
       depth: 'mechanism',
       summary:
         'Build stateful Key-Value (KV) model tests in Python Hypothesis, compare QuickCheck type-based shrinking against Hypothesis Conjecture choice-sequence shrinking, and derive why uniform PBT stalls on narrow magic-byte branches.',
-      prerequisites: ['Section 2.1.1 (Algebraic Properties & Model-Oracle Testing)'],
+      prerequisites: ['Section 4.1.1 (Algebraic Properties & Model-Oracle Testing)'],
       terms: [
         'Stateful Rule-Based Testing',
         'Type-Based Shrinking',
@@ -820,7 +820,7 @@ TestKv = KvModelCheck.TestCase`}
             <>
               <p>
                 This derivation marks the exact engineering boundary between <strong>Property-Based Testing</strong> and{' '}
-                <strong>Coverage-Guided Fuzzing</strong> (Topic 2.2):
+                <strong>Coverage-Guided Fuzzing</strong> (Topic 4.2):
               </p>
               <ul>
                 <li>
@@ -839,7 +839,7 @@ TestKv = KvModelCheck.TestCase`}
           id: 'check-pbt-shrinking',
           title: 'Diagnostic Check: Type-Based vs. Choice-Sequence Shrinking',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'Choice-sequence shrinking reduces the PRNG draw stream and replays the generator, guaranteeing that .filter() and dependent flatmap() invariants hold on every candidate.',

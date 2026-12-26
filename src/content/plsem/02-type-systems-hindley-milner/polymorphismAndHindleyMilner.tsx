@@ -212,7 +212,7 @@ function ValueRestrictionSvg() {
 
 export const polymorphismAndHindleyMilnerTopic: Topic = {
   id: 'polymorphism-and-hindley-milner',
-  number: '2.2',
+  number: '3.2',
   title: 'Parametric Polymorphism & Hindley–Milner (Algorithm W)',
   summary:
     'Distinguish parametricity from ad-hoc/subtype polymorphism, formalize monotype/polytype stratification, trace Robinson unification + Algorithm W, and enforce the Value Restriction.',
@@ -220,12 +220,12 @@ export const polymorphismAndHindleyMilnerTopic: Topic = {
   sections: [
     {
       id: 'parametric-polymorphism-let-poly',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Parametric Polymorphism, Monotypes vs. Polytypes & Let-Polymorphism',
       depth: 'internals',
       summary:
         'Understand System F parametricity ("Theorems for Free!"), why unrestricted System F inference is undecidable, and how Hindley–Milner (HM) enables complete inference via let-polymorphism.',
-      prerequisites: ['Section 2.1.1 (Soundness)', 'Section 2.1.2 (Subtyping Variance)'],
+      prerequisites: ['Section 3.1.1 (Soundness)', 'Section 3.1.2 (Subtyping Variance)'],
       terms: [
         'Parametric Polymorphism',
         'Parametricity (Theorems for Free)',
@@ -357,7 +357,7 @@ export const polymorphismAndHindleyMilnerTopic: Topic = {
             <>
               <p>
                 Notice the subtle difference between <code>let x = e₁ in e₂</code> and its syntactic sugar in untyped{' '}
-                <MathFormula tex="\lambda" />-calculus <MathFormula tex="(\lambda x.\; e_2)\, e_1" />! In Chapter 1’s
+                <MathFormula tex="\lambda" />-calculus <MathFormula tex="(\lambda x.\; e_2)\, e_1" />! In Chapter 2’s
                 operational semantics they behave identically under Call-by-Value, yet in Hindley–Milner type systems
                 they have <strong>different typing power</strong>: <code>let</code> triggers generalization of{' '}
                 <MathFormula tex="e_1" /> into a polytype <MathFormula tex="\sigma" />, whereas{' '}
@@ -434,7 +434,7 @@ export const polymorphismAndHindleyMilnerTopic: Topic = {
             <>
               <p>
                 Think of <MathFormula tex="\text{ftv}(\Gamma)" /> as the type-level analog of{' '}
-                <strong>free variables in lexical scoping</strong> (Chapter 1): a type variable <MathFormula tex="\alpha" />{' '}
+                <strong>free variables in lexical scoping</strong> (Chapter 2): a type variable <MathFormula tex="\alpha" />{' '}
                 already mentioned in an enclosing <MathFormula tex="\lambda" />-binding belongs to that outer scope, so
                 an inner <code>let</code> is forbidden from quantifying over it!
               </p>
@@ -461,7 +461,7 @@ export const polymorphismAndHindleyMilnerTopic: Topic = {
           id: 'check-parametric-let-poly',
           title: 'Diagnostic Check: Let-Polymorphism & Generalization Scope',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'gen(Γ, τ) excludes ftv(Γ) so variables bound by an outer λ remain monomorphic across inner let-bindings.',
@@ -508,12 +508,12 @@ export const polymorphismAndHindleyMilnerTopic: Topic = {
     },
     {
       id: 'algorithm-w-unification-sota',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Algorithm W, Unification, Occurs Check, Value Restriction & HM Type Lab',
       depth: 'sota',
       summary:
         'Trace Robinson unification and the occurs check, step through Algorithm W’s substitution composition, enforce the Value Restriction for mutable refs, and solve cases in the interactive POE Lab.',
-      prerequisites: ['Section 2.2.1 (Let-Polymorphism & Generalization)'],
+      prerequisites: ['Section 3.2.1 (Let-Polymorphism & Generalization)'],
       terms: [
         'Algorithm W',
         'Robinson Unification',
@@ -843,7 +843,7 @@ export const polymorphismAndHindleyMilnerTopic: Topic = {
           id: 'check-algorithm-w-value-restriction',
           title: 'Diagnostic Check: Unification, Occurs Check & Value Restriction',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           fragments: 0,
           takeaway:
             'The occurs check blocks infinite cyclic substitutions (α ~ α → β), and the Value Restriction blocks generalizing non-value expressions like mutable ref allocations.',
@@ -854,22 +854,22 @@ export const polymorphismAndHindleyMilnerTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '`λx. x x` now type-checks, while `let id = λx. x in (id 1, id true)` fails',
+                  label: '`λx. x x` type-checks cleanly, while `let id = λx. x in (id 1, id true)` fails to unify',
                   detail: 'Disabling the Value Restriction turns off the occurs check for self-application.',
                 },
                 {
                   id: 'b',
-                  label: '`(λf. (f 1, f true)) (λx. x)` now type-checks as Rank-2, while `ref []` fails',
+                  label: '`(λf. (f 1, f true)) (λx. x)` passes as Rank-2, while `let r = ref []` fails to unify',
                   detail: 'Generalizing let-bindings makes λ-bound parameters polymorphic.',
                 },
                 {
                   id: 'c',
-                  label: '`λx. x x` is still rejected by the occurs check, but `let r = ref [] in (r := [1]; hd (!r) ^ "a")` unsoundly compiles and crashes at runtime',
-                  detail: 'Occurs check still forbids α ~ α → β, whereas generalizing non-value `ref []` lets r be instantiated as both Int ref and String ref.',
+                  label: '`λx. x x` still fails the occurs check, while `let r = ref []` unsoundly generalizes',
+                  detail: 'Occurs check still forbids α ~ α → β, whereas generalizing non-value `ref []` lets `r := [1]; hd (!r) ^ "a"` crash at runtime.',
                 },
                 {
                   id: 'd',
-                  label: 'Nothing breaks because Robinson unification guarantees Preservation for mutable cells automatically',
+                  label: 'Nothing breaks because Robinson unification preserves mutable cell types automatically',
                   detail: 'Most General Unifiers preserve store typing without syntactic restrictions.',
                 },
               ]}

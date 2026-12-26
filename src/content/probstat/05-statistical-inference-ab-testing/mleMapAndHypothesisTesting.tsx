@@ -245,7 +245,7 @@ function HypothesisTestingErrorsSvg() {
 
 export const mleMapAndHypothesisTestingTopic: Topic = {
   id: 'probstat-05-mle-map-hypothesis-testing',
-  number: '5.1',
+  number: '6.1',
   title: 'Point Estimation (MLE vs. MAP) & Hypothesis Testing',
   summary:
     'Maximum Likelihood Estimation (MLE) vs. Maximum A Posteriori (MAP) estimation and its L1/L2 regularization duality, followed by Null Hypothesis Significance Testing (NHST), p-values, Type I/II errors, statistical power, Minimum Detectable Effect (MDE) sample sizing, and CUPED variance reduction.',
@@ -253,14 +253,14 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
   sections: [
     {
       id: 'mle-vs-map-estimation',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Maximum Likelihood Estimation (MLE) vs. Maximum A Posteriori (MAP)',
       depth: 'concept',
       summary:
         'Estimate unknown parameters θ from observed independent and identically distributed (i.i.d.) data via Maximum Likelihood Estimation (MLE), then introduce prior beliefs via Maximum A Posteriori (MAP) estimation to unify Bayesian shrinkage with L1/L2 regularization.',
       prerequisites: [
-        'Chapter 1 (Bayes’ Theorem)',
-        'Chapter 2 (Bernoulli & Gaussian Distributions, CLT)',
+        'Chapter 2 (Bayes’ Theorem)',
+        'Chapter 3 (Bernoulli & Gaussian Distributions, CLT)',
       ],
       terms: [
         'Maximum Likelihood Estimation (MLE)',
@@ -453,7 +453,7 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
           id: 'check-mle-vs-map',
           title: 'Diagnostic Check: MLE vs. MAP Shrinkage & Prior Geometry',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'MAP equals penalized MLE with log p(θ) acting as a finite-sample regularizer (L2 for Gaussian, L1 for Laplace, pseudocounts for Beta), vanishing relative to O(n) data likelihood as n → ∞.',
@@ -501,12 +501,12 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
     },
     {
       id: 'hypothesis-testing-power-mde',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Hypothesis Testing: p-Values, Type I/II Errors, Power & CUPED',
       depth: 'mechanism',
       summary:
         'Formulate Null Hypothesis Significance Testing (NHST), interpret p-values without inverse-probability fallacies, compute sample sizes from Minimum Detectable Effect (MDE) and Power (1 − β), and cut required traffic using Controlled-Experiment Using Pre-Experiment Data (CUPED).',
-      prerequisites: ['Section 5.1.1 (MLE & Asymptotic Normality)', 'Chapter 2 (Central Limit Theorem)'],
+      prerequisites: ['Section 6.1.1 (MLE & Asymptotic Normality)', 'Chapter 3 (Central Limit Theorem)'],
       terms: [
         'Null Hypothesis Significance Testing (NHST)',
         'p-Value',
@@ -549,7 +549,7 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Seeing <MathFormula tex="p = 0.03" /> does <strong>NOT</strong> mean "there is a 3% chance{' '}
-                      <MathFormula tex="H_0" /> is true"! By Bayes’ theorem (Chapter 1),{' '}
+                      <MathFormula tex="H_0" /> is true"! By Bayes’ theorem (Chapter 2),{' '}
                       <MathFormula tex="\mathbb{P}(H_0 \mid p \le 0.05)" /> depends heavily on the prior probability{' '}
                       <MathFormula tex="\mathbb{P}(H_1)" /> and statistical power <MathFormula tex="1-\beta" />.
                     </p>
@@ -714,7 +714,7 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
           id: 'check-power-mde-pvalue',
           title: 'Diagnostic Check: Power, MDE Scaling & p-Value Interpretation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'Halving Minimum Detectable Effect (MDE) requires 4× sample size per arm; CUPED reduces variance by (1 − ρ²) using pre-experiment covariates; p-values measure P(data | H₀), never P(H₀ | data).',

@@ -272,7 +272,7 @@ function ChaseLevDequeSvg() {
 
 export const parallelSortingAndWorkStealingTopic: Topic = {
   id: 'parallel-sorting-dags-work-stealing',
-  number: '2.2',
+  number: '3.2',
   title: 'Parallel Sorting, Fork–Join DAGs & Work-Stealing Schedulers',
   summary:
     'Break the sequential-merge bottleneck in parallel sorting, formalize Fork–Join computation DAGs, dissect the Chase–Lev lock-free deque under weak memory, and tune task coarsening cutoffs.',
@@ -280,12 +280,12 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
   sections: [
     {
       id: 'parallel-merge-and-radix-sort',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Parallel Merge Sort, Parallel Merge & Radix / Sample Sort',
       depth: 'mechanism',
       summary:
         'Prove why sequential merge caps Merge Sort parallelism at Θ(log n), drop span to O(log² n) with parallel merge, and eliminate log n merge passes via Parallel Radix and Sample Sort.',
-      prerequisites: ['Section 2.1.2 (Stream Compaction & Binary Split)'],
+      prerequisites: ['Section 3.1.2 (Stream Compaction & Binary Split)'],
       terms: [
         'Parallel Binary-Search Merge',
         'Co-Ranking Merge',
@@ -455,7 +455,7 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
           id: 'check-parallel-sorting',
           title: 'Diagnostic Check: Parallel Merge Sort Span & Radix Scan',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'A sequential root merge traps Merge Sort at Θ(n) span (Θ(log n) parallelism), whereas parallelizing the merge drops span to O(log² n) or O(log³ n).',
@@ -492,7 +492,7 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the Work–Span model from Chapter 1 predicts this exact scaling wall before writing a
+                Notice how cleanly the Work–Span model from Chapter 2 predicts this exact scaling wall before writing a
                 single benchmark!
               </p>
             </>
@@ -502,12 +502,12 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
     },
     {
       id: 'fork-join-dags-and-chase-lev',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Fork–Join DAGs, Chase–Lev Work-Stealing & Task Coarsening',
       depth: 'internals',
       summary:
         'Model parallel executions as Fork–Join DAGs, prove the Blumofe–Leiserson work-stealing bound, trace the Chase–Lev circular deque under weak memory models, and derive task coarsening cutoffs.',
-      prerequisites: ['Chapter 1 (Work & Span)', 'Section 2.2.1 (Recursive Parallel Divide-and-Conquer)'],
+      prerequisites: ['Chapter 2 (Work & Span)', 'Section 3.2.1 (Recursive Parallel Divide-and-Conquer)'],
       terms: [
         'Fork–Join DAG',
         'Work-First Principle',
@@ -841,12 +841,12 @@ Task *ws_steal(Deque *q) {
     },
     {
       id: 'parallel-primitives-sota-and-lab',
-      number: '2.2.3',
+      number: '3.2.3',
       title: 'Production Work-Stealing Runtimes, Interactive Lab & Diagnostics',
       depth: 'sota',
       summary:
         'Compare modern production schedulers (Rust Rayon, Go GMP, Tokio, oneTBB), experiment interactively in ParallelPrefixSortLab, and verify mastery via diagnostic check.',
-      prerequisites: ['Section 2.1 (Blelloch Scan & Compaction)', 'Section 2.2.2 (Chase–Lev & Coarsening)'],
+      prerequisites: ['Topic 3.1 (Blelloch Scan & Compaction)', 'Section 3.2.2 (Chase–Lev & Coarsening)'],
       terms: [
         'Rayon Work-Stealing',
         'Go GMP Scheduler',
@@ -966,7 +966,7 @@ Task *ws_steal(Deque *q) {
         {
           id: 'lab-parallel-prefix-sort',
           title: 'Interactive Trace Lab: Scan, Compaction, Merge & Chase–Lev',
-          subtitle: 'Predict → Observe → Explain (POE) across all four Chapter 2 parallel mechanisms',
+          subtitle: 'Predict → Observe → Explain (POE) across all four Chapter 3 parallel mechanisms',
           tag: 'SOTA · Interactive Lab',
           fragments: 0,
           takeaway:
@@ -1003,7 +1003,7 @@ Task *ws_steal(Deque *q) {
           id: 'check-chase-lev-and-coarsening',
           title: 'Diagnostic Check: Chase–Lev Ordering & Task Coarsening',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.3',
+          tag: 'Retrieval Check · Section 3.2.3',
           fragments: 0,
           takeaway:
             'Chase–Lev uses LIFO owner pop (wait-free except last-item CAS + seq_cst fence) and FIFO thief steal, while coarsening cutoff K keeps T_seq(K) ≫ c_spawn and N/K ≫ P.',
@@ -1040,7 +1040,7 @@ Task *ws_steal(Deque *q) {
           notes: (
             <>
               <p>
-                Every single piece of Chapter 2 ties together here: <strong>Work–Span bounds</strong> tell us when an
+                Every single piece of Chapter 3 ties together here: <strong>Work–Span bounds</strong> tell us when an
                 algorithm scales (Blelloch vs. Hillis–Steele, Parallel Merge vs. Sequential Merge),{' '}
                 <strong>lock-free scan/scatter</strong> eliminates contention in data-parallel kernels, and{' '}
                 <strong>Chase–Lev + coarsening</strong> turns theoretical Fork–Join DAGs into fast production schedules.

@@ -297,7 +297,7 @@ function EvaluationStrategiesSvg() {
 
 export const operationalSemanticsLambdaTopic: Topic = {
   id: 'operational-semantics-and-lambda',
-  number: '1.1',
+  number: '2.1',
   title: 'Operational Semantics & the λ-Calculus',
   summary:
     'Specify programming language execution precisely using Small-Step Structural Operational Semantics (SOS) and Big-Step Natural Semantics, then formalize function abstraction, α-renaming, β-reduction, capture-avoiding substitution, and evaluation order in the λ-calculus.',
@@ -305,12 +305,12 @@ export const operationalSemanticsLambdaTopic: Topic = {
   sections: [
     {
       id: 'small-step-vs-big-step-semantics',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Small-Step vs. Big-Step Operational Semantics',
       depth: 'concept',
       summary:
         'Contrast Operational, Denotational, and Axiomatic semantics, compare Small-Step (SOS) single-transition rules against Big-Step (Natural) evaluation trees, and trace deterministic evaluation contexts.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1: BNF Grammars, Inductive Judgments & Capture-Avoiding Substitution (plsem-04-bnf-substitution)'],
       terms: [
         'Operational Semantics',
         'Small-Step Semantics (SOS)',
@@ -370,7 +370,7 @@ export const operationalSemanticsLambdaTopic: Topic = {
                 <MathFormula tex="\langle e, \sigma \rangle" /> built structurally by induction on the AST.
               </p>
               <Callout kind="production" title="Executable Specs in the Real World">
-                The WebAssembly core specification, Rust’s Miri interpreter (Stacked/Tree Borrows, Ch 3), and formal
+                The WebAssembly core specification, Rust’s Miri interpreter (Stacked/Tree Borrows, Ch 4), and formal
                 reference interpreters (PLT Redex, K-Framework) are written directly as operational semantics rules.
               </Callout>
             </>
@@ -449,7 +449,7 @@ export const operationalSemanticsLambdaTopic: Topic = {
               <p>
                 Think of <strong>Small-Step Semantics</strong> as writing a single-stepping debugger: each rule advances
                 only the single next redex (reducible expression) by one step. That fine granularity is essential when
-                proving type soundness (<strong>Progress &amp; Preservation</strong>, Chapter 2) because a non-terminating
+                proving type soundness (<strong>Progress &amp; Preservation</strong>, Chapter 3) because a non-terminating
                 program must still make valid Progress at every single step without ever getting stuck!
               </p>
             </>
@@ -574,7 +574,7 @@ export const operationalSemanticsLambdaTopic: Topic = {
           id: 'check-small-vs-big-step',
           title: 'Diagnostic Check: Small-Step vs. Big-Step Operational Semantics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Big-step semantics cannot distinguish a divergent loop from a runtime crash (neither produces a finite tree), whereas small-step separates infinite step chains from stuck states.',
           visual: (
@@ -621,12 +621,12 @@ export const operationalSemanticsLambdaTopic: Topic = {
     },
     {
       id: 'lambda-calculus-substitution-evaluation',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'The λ-Calculus, α/β-Reduction & Evaluation Strategies',
       depth: 'mechanism',
       summary:
         'Deconstruct Alonzo Church’s untyped λ-calculus: bound vs. free variables, α-renaming, variable capture bugs, capture-avoiding substitution, and Call-by-Value vs. Call-by-Name vs. Call-by-Need.',
-      prerequisites: ['Section 1.1.1 (Operational Semantics & Evaluation Contexts)'],
+      prerequisites: ['Section 2.1.1 (Operational Semantics & Evaluation Contexts)'],
       terms: [
         'Lambda Calculus (λ-Calculus)',
         'Free Variable',
@@ -867,7 +867,7 @@ export const operationalSemanticsLambdaTopic: Topic = {
           id: 'check-lambda-capture-cbv',
           title: 'Diagnostic Check: Variable Capture & Evaluation Order',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'Capture-avoiding substitution α-renames colliding binders before substituting, while Normal-Order/CBN terminates on unused diverging arguments that crash CBV.',
           visual: (

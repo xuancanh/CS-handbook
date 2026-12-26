@@ -1,0 +1,15 @@
+import type { Module } from '@/types/content';
+import { algebraicEffectsAndGradualTypingTopic } from './algebraicEffectsAndGradualTyping';
+import { stacklessCoroutinesAndResourceSafetyTopic } from './stacklessCoroutinesAndResourceSafety';
+
+export const plsemModule05EffectsCoroutines: Module = {
+  id: 'plsem-05-effects-coroutines',
+  number: 5,
+  title: 'Algebraic Effects, Gradual Typing Soundness & Coroutine Runtimes',
+  subtitle:
+    'Row-polymorphic Algebraic Effect Systems and resumable delimited continuations (Koka evidence passing, OCaml 5 one-shot fibers, WasmFX), Sound Gradual Typing blame contracts and Takikawa’s wrapper tax vs. TypeScript/Python erasure and Hack/Luau VM enforcement, Stackless pinned async state machines vs. Go/Loom stackful coroutines at 10^6 tasks, and Structured Concurrency / Affine AsyncDrop safety.',
+  prerequisites:
+    'Chapters 3–4 (plsem-02-types-hm, plsem-03-dispatch-borrows) — Type Soundness, Hindley–Milner Polymorphism, Dynamic Dispatch, Affine/Linear Ownership & Borrows.',
+  status: 'ready',
+  topics: [algebraicEffectsAndGradualTypingTopic, stacklessCoroutinesAndResourceSafetyTopic],
+};

@@ -993,9 +993,10 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              With Chapters 1–4 complete, you span the entire Information Retrieval lifecycle: crawling &amp; frontier
-              politeness, SimHash/MinHashLSH deduplication, link authority &amp; TrustRank, compressed inverted indexes,
-              Okapi BM25 + Block-Max WAND pruning, Hybrid HNSW + RRF + ColBERT, and NDCG/interleaving evaluation!
+              With Chapters 1–4 complete, you span foundational Boolean/TF-IDF &amp; Cranfield evaluation, compressed
+              inverted indexes, Okapi BM25 + Block-Max WAND pruning, crawling &amp; frontier politeness,
+              SimHash/MinHashLSH deduplication, and link authority &amp; TrustRank—ready for Query Understanding &amp;
+              LambdaMART (Chapter 5) and Hybrid HNSW + RRF + ColBERT (Chapter 6)!
             </p>
           ),
         },

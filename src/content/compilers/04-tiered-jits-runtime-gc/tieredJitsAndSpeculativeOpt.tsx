@@ -250,7 +250,7 @@ export function TieredJitOsrDeoptSvg() {
 
 export const tieredJitsAndSpeculativeOptTopic: Topic = {
   id: 'comp-04-tiered-jits',
-  number: '4.1',
+  number: '6.1',
   title: 'Bytecode Dispatch, Inline Caches & Tiered JIT Compilation',
   summary:
     'From interpreter indirect-branch prediction and dynamic object Hidden Classes to multi-tier Just-In-Time (JIT) pipelines, On-Stack Replacement (OSR), and speculative Deoptimization.',
@@ -258,7 +258,7 @@ export const tieredJitsAndSpeculativeOptTopic: Topic = {
   sections: [
     {
       id: 'comp-04-dispatch-ic',
-      number: '4.1.1',
+      number: '6.1.1',
       title: 'Bytecode Dispatch, Hidden Classes & Inline Caches',
       depth: 'concept',
       summary:
@@ -467,7 +467,7 @@ L_HALT: return pop();`}
           id: 'check-dispatch-and-ic',
           title: 'Diagnostic Check: Bytecode Threading & Inline Caches',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Computed-goto threading eliminates single-site BTB aliasing, while property initialization order determines whether V8 Hidden Classes keep Inline Caches Monomorphic.',
@@ -513,12 +513,12 @@ L_HALT: return pop();`}
     },
     {
       id: 'comp-04-tiered-osr-deopt',
-      number: '4.1.2',
+      number: '6.1.2',
       title: 'Tiered Compilation, OSR & Speculative Deoptimization',
       depth: 'mechanism',
       summary:
         'Scale from instant startup to C-like peak speed with multi-tier JIT pipelines (Ignition -> Sparkplug -> Maglev -> TurboFan; HotSpot C1/C2), On-Stack Replacement (OSR) for hot loops, and exact Deoptimization frame reconstruction.',
-      prerequisites: ['Section 4.1.1 (Inline Caches)', 'Ch 2 SSA IR & Ch 3 Register Allocation'],
+      prerequisites: ['Section 6.1.1 (Inline Caches)', 'Ch 4 SSA IR & Ch 5 Register Allocation'],
       terms: [
         'Tiered Compilation',
         'On-Stack Replacement (OSR)',
@@ -684,7 +684,7 @@ L_HALT: return pop();`}
           id: 'check-tiered-osr-deopt',
           title: 'Diagnostic Check: OSR & Speculative Deoptimization',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'On-Stack Replacement (OSR) enters optimized code mid-loop at a back-edge, while BailoutMetadata preserves exact register-to-bytecode mappings so Deoptimization never loses loop progress.',

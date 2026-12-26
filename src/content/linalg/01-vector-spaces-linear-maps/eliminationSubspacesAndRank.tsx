@@ -302,7 +302,7 @@ function FourRegimesSvg() {
 
 export const eliminationSubspacesAndRankTopic: Topic = {
   id: 'elimination-subspaces-and-rank',
-  number: '1.2',
+  number: '2.2',
   title: 'Gaussian Elimination, Four Fundamental Subspaces & Rank–Nullity',
   summary:
     'Factoring PA = LU with partial pivoting, computing Row-Reduced Echelon Form (RREF) and special solutions, extracting bases for the Four Fundamental Subspaces, proving Rank–Nullity, and bridging to modern numerical rank and LoRA.',
@@ -310,12 +310,12 @@ export const eliminationSubspacesAndRankTopic: Topic = {
   sections: [
     {
       id: 'elimination-lu-rref',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Gaussian Elimination, PA = LU & Row-Reduced Echelon Form (RREF)',
       depth: 'mechanism',
       summary:
         'Encode elimination steps as PA = LU triangular factors, extract complete solutions x = xₚ + xₙ from RREF, and understand why partial pivoting prevents catastrophic cancellation in IEEE 754 floating-point arithmetic.',
-      prerequisites: ['Section 1.1.2 (Matrix Multiplication Views)'],
+      prerequisites: ['Section 2.1.2 (Matrix Multiplication Views)'],
       terms: [
         'Gaussian Elimination',
         'LU Factorization (PA = LU)',
@@ -621,7 +621,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
           id: 'check-lu-and-rref',
           title: 'Diagnostic Check: PA = LU Cost Reuse & Complete Solution Structure',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           fragments: 0,
           takeaway:
             'Factoring PA = LU once costs O(n³), after which each right-hand side solves in O(n²); free columns in RREF yield the exact special solutions spanning N(A).',
@@ -671,12 +671,12 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
     },
     {
       id: 'four-fundamental-subspaces-rank-nullity',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'The Four Fundamental Subspaces & Rank–Nullity Theorem',
       depth: 'internals',
       summary:
         'Partition ℝⁿ and ℝᵐ into orthogonal complements C(Aᵀ) ⊥ N(A) and C(A) ⊥ N(Aᵀ), extract exact bases without falling for the column-space RREF trap, and prove Rank–Nullity.',
-      prerequisites: ['Section 1.2.1 (RREF, Pivots, Free Variables)'],
+      prerequisites: ['Section 2.2.1 (RREF, Pivots, Free Variables)'],
       terms: [
         'Column Space C(A)',
         'Nullspace N(A)',
@@ -754,7 +754,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                 singular or rectangular, restricting <MathFormula tex="A" /> to <MathFormula tex="\mathcal{C}(A^T)" />{' '}
                 gives an invertible <MathFormula tex="r \times r" /> map onto <MathFormula tex="\mathcal{C}(A)" />—which
                 is the geometric foundation of the Moore–Penrose pseudoinverse <MathFormula tex="A^+" /> and Singular
-                Value Decomposition (Chapter 4)!
+                Value Decomposition (Chapter 5)!
               </p>
             </>
           ),
@@ -898,7 +898,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                   <MathFormula tex="A^T A \in \mathbb{R}^{n \times n}" /> is symmetric and invertible, giving the{' '}
                   <strong>left inverse</strong> <MathFormula tex="A_{\text{left}}^{-1} = (A^T A)^{-1} A^T" /> (with{' '}
                   <MathFormula tex="A_{\text{left}}^{-1} A = I_n" />). When <MathFormula tex="b \notin \mathcal{C}(A)" />,
-                  Chapter 2 shows <MathFormula tex="\hat{x} = (A^T A)^{-1} A^T b" /> solves Least Squares!
+                  Chapter 3 shows <MathFormula tex="\hat{x} = (A^T A)^{-1} A^T b" /> solves Least Squares!
                 </li>
                 <li>
                   <strong>Full Row Rank (<MathFormula tex="r = m \le n" />):</strong>{' '}
@@ -931,7 +931,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
           id: 'check-four-subspaces-rank-nullity',
           title: 'Diagnostic Check: Four Subspaces, Pivot Columns & Rank–Nullity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           fragments: 0,
           takeaway:
             'For an m×n matrix of rank r, dimensions are r, n−r, r, and m−r—and a basis for C(A) must be taken from the pivot columns of A, not R.',
@@ -980,12 +980,12 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
     },
     {
       id: 'numerical-rank-sota-and-lab',
-      number: '1.2.3',
+      number: '2.2.3',
       title: 'Numerical Rank, Modern AI Factorizations & Interactive Subspace Lab',
       depth: 'sota',
       summary:
-        'Connect exact algebraic rank to floating-point numerical rank, Low-Rank Adaptation (LoRA), Key–Value (KV) cache compression, and Neural Collapse, then run the Predict–Observe–Explain (POE) SubspaceRankNullityLab.',
-      prerequisites: ['Section 1.2.2 (Four Fundamental Subspaces & Rank–Nullity)'],
+        'Connect exact algebraic rank to floating-point numerical rank, Low-Rank Adaptation (LoRA) outer-product bottlenecks, and Neural Collapse, then run the Predict–Observe–Explain (POE) SubspaceRankNullityLab.',
+      prerequisites: ['Section 2.2.2 (Four Fundamental Subspaces & Rank–Nullity)'],
       terms: [
         'Numerical Rank',
         'Low-Rank Adaptation (LoRA)',
@@ -996,11 +996,11 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
         {
           id: 'numerical-rank-lora-sota',
           title: 'State of the Art: Numerical Rank, Low-Rank Adaptation (LoRA) & Neural Collapse',
-          subtitle: 'Why floating-point rank uses Singular Value Decomposition (SVD) instead of exact Row-Reduced Echelon Form (RREF) pivots—and how rank bottlenecks compress Large Language Models (LLMs)',
+          subtitle: 'Why exact Row-Reduced Echelon Form (RREF) pivots break under 10⁻¹⁶ floating-point noise—and how rank-r outer-product bottlenecks BA compress Large Language Model (LLM) fine-tuning',
           tag: 'SOTA · AI & Numerical Systems',
           fragments: 3,
           takeaway:
-            'Exact RREF rank is unstable under 10⁻¹⁶ floating-point noise; modern systems measure numerical rank via SVD thresholds and exploit rank-r bottlenecks in LoRA and KV-cache compression.',
+            'Exact RREF rank flips discontinuously under 10⁻¹⁶ floating-point noise; modern systems replace exact zero-pivot checks with tolerance-based numerical rank (Chapter 5) and compress weights via rank-r factorization ΔW = BA (LoRA).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <MetricChart
@@ -1045,23 +1045,24 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                       1. Why RREF Breaks on Float Noise
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Perturbing a rank-1 matrix by <MathFormula tex="10^{-15}" /> turns its RREF into full rank!
-                      Production libraries (<code>np.linalg.matrix_rank</code>) compute{' '}
-                      <strong>Singular Value Decomposition (SVD)</strong> and count singular values{' '}
-                      <MathFormula tex="\sigma_i &gt; \max(m, n)\,\epsilon_{\text{mach}}\,\sigma_1" /> (Chapter 4).
+                      Perturbing a rank-1 matrix by <MathFormula tex="10^{-15}" /> creates tiny nonzero pivots in
+                      Row-Reduced Echelon Form (RREF), flipping exact algebraic rank to full rank! Production rank
+                      routines (<code>np.linalg.matrix_rank</code>) apply orthogonal tolerance thresholds (developed via
+                      Singular Value Decomposition in Chapter 5) instead of exact zero checks.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      2. LoRA &amp; Key–Value (KV) Compression
+                      2. LoRA: Column–Row Rank-r Factorization
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>LoRA</strong> (Hu et al., 2022) freezes <MathFormula tex="W_0" /> and learns{' '}
-                      <MathFormula tex="\Delta W = B A" /> of rank <MathFormula tex="r \ll d" />, while DeepSeek’s
-                      Multi-Head Latent Attention (MLA) compresses Key–Value (KV) caches into a low-dimensional latent
-                      subspace!
+                      <MathFormula tex="\Delta W = B A" /> (<MathFormula tex="B \in \mathbb{R}^{d \times r}" />,{' '}
+                      <MathFormula tex="A \in \mathbb{R}^{r \times d}" />). Rank submultiplicativity bounds{' '}
+                      <MathFormula tex="\operatorname{rank}(\Delta W) \le r" />, shrinking trainable weights from{' '}
+                      <MathFormula tex="d^2" /> to <MathFormula tex="2rd" />!
                     </p>
                   </div>
                 </Fragment>
@@ -1084,7 +1085,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
           notes: (
             <>
               <p>
-                Notice how Chapter 1’s exact algebraic concepts—<strong>rank</strong>,{' '}
+                Notice how Chapter 2’s exact algebraic concepts—<strong>rank</strong>,{' '}
                 <strong>outer-product factorization</strong>, and <strong>nullspace</strong>—power modern Large Language
                 Model (LLM) engineering:
               </p>
@@ -1097,8 +1098,8 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                 </li>
                 <li>
                   <strong>Numerical Rank Bridge:</strong> Exact RREF counts nonzero pivots, which is binary (0 vs.{' '}
-                  <MathFormula tex="10^{-16}" />). Chapters 2 and 4 replace row elimination with orthogonal QR and{' '}
-                  <MathFormula tex="U \Sigma V^T" /> (SVD) so rank becomes continuous and noise-robust.
+                  <MathFormula tex="10^{-16}" />). Chapter 3 introduces orthogonal QR factorization, and Chapter 5 develops
+                  tolerance-based numerical rank and optimal low-rank matrix approximation.
                 </li>
               </ul>
             </>
@@ -1117,19 +1118,13 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
               venue: 'Proceedings of the National Academy of Sciences (PNAS), 117(40), pp. 24652–24663',
               year: 2020,
             },
-            {
-              label: 'DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model',
-              authors: 'DeepSeek-AI',
-              venue: 'arXiv:2405.04434 (Multi-Head Latent Attention KV Compression)',
-              year: 2024,
-            },
           ],
         },
         {
           id: 'subspace-rank-nullity-lab',
           title: 'Interactive Lab: Row-Reduced Echelon Form (RREF), Four Fundamental Subspaces & Rank–Nullity',
           subtitle: 'Run Predict–Observe–Explain (POE) at Step 0 to forecast rank, dim N(A), and solvability before revealing RREF and yᵀb witnesses',
-          tag: 'Interactive Lab · Section 1.2.3',
+          tag: 'Interactive Lab · Section 2.2.3',
           fragments: 0,
           takeaway:
             'Inspecting pivots and free columns fixes all four subspace dimensions instantly, while left-nullspace witnesses y ∈ N(Aᵀ) certify whether b ∈ C(A) via yᵀb = 0.',
@@ -1176,7 +1171,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
           id: 'check-rank-nullity-solvability',
           title: 'Diagnostic Check: Left-Nullspace Obstruction & Rank-Deficient Systems',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.3',
+          tag: 'Retrieval Check · Section 2.2.3',
           fragments: 0,
           takeaway:
             'A nontrivial nullspace N(A) never guarantees Ax = b is solvable: if any y ∈ N(Aᵀ) has yᵀb ≠ 0, the system has zero solutions.',

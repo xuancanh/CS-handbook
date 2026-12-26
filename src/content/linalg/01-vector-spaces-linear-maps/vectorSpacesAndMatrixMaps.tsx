@@ -269,7 +269,7 @@ function FourViewsMatmulSvg() {
 
 export const vectorSpacesAndMatrixMapsTopic: Topic = {
   id: 'vector-spaces-and-matrix-maps',
-  number: '1.1',
+  number: '2.1',
   title: 'Vector Spaces, Basis & Matrix Multiplication Views',
   summary:
     'Formal vector space closure, linear independence, minimal bases and dimension invariance, plus decomposing matrix multiplication into column combinations and rank-1 outer products.',
@@ -277,12 +277,12 @@ export const vectorSpacesAndMatrixMapsTopic: Topic = {
   sections: [
     {
       id: 'vector-spaces-basis-dimension',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Vector Spaces, Subspaces, Span & Basis',
       depth: 'concept',
       summary:
         'Verify subspace closure under linear combinations, separate span from linear independence, prove every basis of a space has equal dimension, and connect coordinates to linear maps.',
-      prerequisites: ['High-school algebra and coordinate tuples in ℝ² / ℝ³'],
+      prerequisites: ['Chapter 1 (linalg-05-gaussian-det): Linear systems Ax = b, RREF, and elimination basics'],
       terms: [
         'Vector Space',
         'Subspace',
@@ -453,7 +453,7 @@ export const vectorSpacesAndMatrixMapsTopic: Topic = {
               </ul>
               <Callout kind="pitfall" title="Standard Basis Is Only One Choice Among Infinitely Many">
                 The columns of <MathFormula tex="I_n" /> form the standard basis, but non-orthogonal bases (like wavelets
-                or spline controls) and eigenbases (Chapter 3) represent the exact same space <MathFormula tex="V" />{' '}
+                or spline controls) and eigenbases (Chapter 4) represent the exact same space <MathFormula tex="V" />{' '}
                 with different coordinate tuples <MathFormula tex="c = B^{-1}x" />.
               </Callout>
             </>
@@ -541,7 +541,7 @@ export const vectorSpacesAndMatrixMapsTopic: Topic = {
           id: 'check-subspaces-and-basis',
           title: 'Diagnostic Check: Subspace Axioms, Dimension & Basis Redundancy',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           fragments: 0,
           takeaway:
             'A linear homogeneous constraint aᵀx = 0 cuts one dimension from ℝⁿ, whereas inhomogeneous shifts or nonlinear constraints fail subspace closure.',
@@ -589,12 +589,12 @@ export const vectorSpacesAndMatrixMapsTopic: Topic = {
     },
     {
       id: 'matrix-multiplication-views',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Matrix Multiplication: Column, Row & Outer-Product Composition',
       depth: 'mechanism',
       summary:
         'Decompose matrix multiplication AB into four complementary views—especially column combinations and rank-1 outer-product sums—and bridge outer-product blocking to BLAS GEMM and low-rank ML layers.',
-      prerequisites: ['Section 1.1.1 (Span, Basis, Linear Combinations)'],
+      prerequisites: ['Section 2.1.1 (Span, Basis, Linear Combinations)'],
       terms: [
         'Linear Map',
         'Column Combination View',
@@ -841,7 +841,7 @@ W_approx = U @ V   # U: (4096, 16), V: (16, 4096) -> 99.2% fewer params!`}
                   lines: [8, 9, 10, 11],
                   tag: 'Register Reuse',
                   explanation:
-                    'In GotoBLAS / BLIS / cuBLAS GEMM, an mr × nr block of C stays pinned inside Central Processing Unit (CPU) SIMD (or Graphics Processing Unit, GPU, Tensor Core) registers across the k-loop. Each rank-1 outer product loads mr + nr scalars and performs mr · nr fused multiply-adds—maximizing arithmetic intensity!',
+                    'In GotoBLAS / BLAS-like Library Instantiation Software (BLIS) / CUDA Basic Linear Algebra Subprograms (cuBLAS) GEMM, an mr × nr block of C stays pinned inside Central Processing Unit (CPU) SIMD (or Graphics Processing Unit, GPU, Tensor Core) registers across the k-loop. Each rank-1 outer product loads mr + nr scalars and performs mr · nr fused multiply-adds—maximizing arithmetic intensity!',
                 },
                 {
                   title: '3. Low-Rank Outer-Product Bottleneck in Deep Learning',
@@ -868,10 +868,10 @@ W_approx = U @ V   # U: (4096, 16), V: (16, 4096) -> 99.2% fewer params!`}
                   zero strided misses.
                 </li>
                 <li>
-                  <strong>Multi-Head Attention &amp; Multi-Head Latent Attention (MLA):</strong> In Transformers,{' '}
+                  <strong>Transformer Attention Projections:</strong> In Multi-Head Attention,{' '}
                   <MathFormula tex="Q K^T" /> computes pairwise inner products while each head’s{' '}
                   <MathFormula tex="W_V W_O" /> projection operates through a rank-<MathFormula tex="d_{\text{head}}" />{' '}
-                  bottleneck.
+                  outer-product bottleneck (a foundation for latent compression in Chapter 5).
                 </li>
               </ul>
               <Callout kind="production" title="Associativity Trick: Never Materialize U @ V During Inference">
@@ -900,7 +900,7 @@ W_approx = U @ V   # U: (4096, 16), V: (16, 4096) -> 99.2% fewer params!`}
           id: 'check-matrix-multiplication-views',
           title: 'Diagnostic Check: Outer-Product Rank & Column Space Inclusion',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           fragments: 0,
           takeaway:
             'Factoring M = A B with inner dimension r expresses M as a sum of r rank-1 outer products, bounding rank(M) ≤ r and forcing C(M) ⊆ C(A).',

@@ -236,7 +236,7 @@ impl SimRuntime {
 
 export const flakyCiAndDeterministicSimulationTopic: Topic = {
   id: 'flaky-ci-and-dst',
-  number: '3.1',
+  number: '5.1',
   title: 'Flaky CI, Async Races & Deterministic Simulation Testing (DST)',
   summary:
     'Why wall-clock sleeps and OS thread scheduling create non-reproducible CI flakes, and how Deterministic Simulation Testing (FoundationDB Flow, TigerBeetle VOPR) virtualizes time, PRNG, network, and disk I/O for 100% seed-replayable distributed verification.',
@@ -244,7 +244,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
   sections: [
     {
       id: 'flaky-ci-wall-clock-races',
-      number: '3.1.1',
+      number: '5.1.1',
       title: 'Why CI Flakes: Non-Determinism, Sleeps & Async Races',
       depth: 'concept',
       summary:
@@ -256,7 +256,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           id: 'flaky-ci-heisenbugs',
           title: 'The Flaky Continuous Integration (CI) Tax & Heisenbugs',
           subtitle: 'Why re-running failing pipelines destroys trust and masks real race conditions',
-          tag: 'Concept · Section 3.1.1',
+          tag: 'Concept · Section 5.1.1',
           fragments: 2,
           takeaway:
             'A test that passes 99% of runs is not "99% reliable"—at 100 tests per Pull Request (PR), suite flakiness reaches 63%, training engineers to click Re-run until genuine concurrency bugs ship to production.',
@@ -315,7 +315,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           id: 'async-wall-clock-races',
           title: 'Anatomy of an Async Wall-Clock Race & Time-Coupled Deadlines',
           subtitle: 'How shared CI container CPU throttling breaks Time-to-Live (TTL) & Remote Procedure Call (RPC) timeouts',
-          tag: 'Concept · Section 3.1.1',
+          tag: 'Concept · Section 5.1.1',
           fragments: 2,
           takeaway:
             'Whenever test correctness depends on real wall-clock sleep() racing against background Central Processing Unit (CPU) work, container scheduling jitter will eventually invert the race.',
@@ -408,7 +408,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           id: 'check-flaky-ci-races',
           title: 'Diagnostic Check: Diagnosing & Eliminating Async CI Flakiness',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'Eliminate wall-clock assumptions by synchronizing on explicit causal events (barriers/channels) or virtualizing the clock rather than inflating sleep durations.',
@@ -455,7 +455,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
     },
     {
       id: 'dst-virtual-time-and-faults',
-      number: '3.1.2',
+      number: '5.1.2',
       title: 'Deterministic Simulation Testing (DST): Virtual Time, PRNG & Fault Injection',
       depth: 'mechanism',
       summary:
@@ -475,7 +475,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           id: 'dst-discrete-event-universe',
           title: 'From Physical Reality to a Hermetic Discrete-Event Universe',
           subtitle: 'Deterministic Simulation Testing (DST) turns distributed Heisenbugs into 64-bit reproducible seeds',
-          tag: 'Mechanism · Section 3.1.2',
+          tag: 'Mechanism · Section 5.1.2',
           fragments: 2,
           takeaway:
             'If every node runs inside a single-threaded event loop whose time, Pseudorandom Number Generator (PRNG), network, and disk Input/Output (I/O) are injected abstractions, any multi-node crash reproduces bit-for-bit from one integer seed.',
@@ -535,7 +535,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           id: 'fdb-flow-tigerbeetle-vopr',
           title: 'FoundationDB Flow & TigerBeetle VOPR: Inside the Event Scheduler',
           subtitle: 'Viewstamped Operation Replicator (VOPR), Viewstamped Replication (VSR), Priority Queue (PQ) & Transmission Control Protocol (TCP) simulation',
-          tag: 'Mechanism · Section 3.1.2',
+          tag: 'Mechanism · Section 5.1.2',
           fragments: 1,
           takeaway:
             'A Priority Queue (PQ) keyed by (virtual_timestamp, deterministic_sequence_id) lets virtual time teleport across idle intervals while preserving total deterministic event ordering.',
@@ -609,7 +609,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           id: 'dst-fault-injection-gray-failures',
           title: 'Simulated Fault Injection: Gray Failures, Torn Disk Writes & Time Dilation',
           subtitle: 'Write-Ahead Log (WAL) crashes, I/O Error (EIO) traps, Cyclic Redundancy Check (CRC) validation & Swarm profiles',
-          tag: 'Mechanism · Section 3.1.2',
+          tag: 'Mechanism · Section 5.1.2',
           fragments: 2,
           takeaway:
             'Real outages rarely look like clean process exits—DST injects torn 4 KB disk writes, misdirected sectors, asymmetric partitions, and Swarm-sampled clock dilation to uncover gray-failure corruption.',
@@ -714,7 +714,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           id: 'virtual-time-compression-speedup',
           title: 'Virtual Time Compression & Bug-Discovery Throughput',
           subtitle: 'Why skipping idle timer intervals yields 100x–1,000x faster fault exploration than Docker clusters',
-          tag: 'Mechanism · Section 3.1.2',
+          tag: 'Mechanism · Section 5.1.2',
           fragments: 1,
           takeaway:
             'Because virtual clocks jump directly from event to event without sleeping, 10 simulated minutes of timeouts, elections, and recoveries compress into milliseconds of Central Processing Unit (CPU) execution.',
@@ -798,7 +798,7 @@ export const flakyCiAndDeterministicSimulationTopic: Topic = {
           id: 'check-dst-architecture-determinism',
           title: 'Diagnostic Check: Protecting Bit-Exact Replay in a DST Harness',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'Any unvirtualized source of host entropy—especially randomized hash-map iteration, wall-clock reads, or auxiliary OS threads—breaks bit-exact seed replay.',

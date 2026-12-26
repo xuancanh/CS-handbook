@@ -277,7 +277,7 @@ def reciprocal_rank_fusion(
 
 export const semanticRetrievalAndHybridFusionTopic: Topic = {
   id: 'semantic-retrieval-and-hybrid-fusion',
-  number: '3.1',
+  number: '6.1',
   title: 'Semantic Embeddings, Reranking Funnels & Hybrid Fusion',
   summary:
     'Bridge vocabulary mismatch with dense Bi-Encoders and Hierarchical Navigable Small World (HNSW) Approximate Nearest Neighbor (ANN) search, bound tail latency via multi-stage Cross-Encoder funnels, and fuse lexical BM25 + dense lists cleanly using Reciprocal Rank Fusion (RRF).',
@@ -285,12 +285,15 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
   sections: [
     {
       id: 'vocabulary-mismatch-and-reranking-funnels',
-      number: '3.1.1',
+      number: '6.1.1',
       title: 'Vocabulary Mismatch, Bi-Encoders & Cross-Encoders',
       depth: 'concept',
       summary:
         'Contrast exact-match lexical blind spots with dense embedding tradeoffs, dissect Bi-Encoder O(1) ANN vs. Cross-Encoder O(N) attention, and design multi-stage cascades.',
-      prerequisites: ['ir-02-bm25-wand (Okapi BM25 scoring & Block-Max WAND exact pruning)'],
+      prerequisites: [
+        'ir-02-bm25-wand (Okapi BM25 scoring & Block-Max WAND exact pruning)',
+        'ir-05-crawling-pagerank & ir-06-query-ltr (Chapters 4–5: Link authority, Query Understanding & Multi-Stage LTR Funnels)',
+      ],
       terms: [
         'Vocabulary Mismatch',
         'Bi-Encoder / Dense Retrieval',
@@ -527,7 +530,7 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
           id: 'check-bi-vs-cross-encoder',
           title: 'Diagnostic Check: Bi-Encoder ANN vs. Cross-Encoder Funnels',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Bi-Encoders enable O(1)-style HNSW recall via precomputed vectors, while Cross-Encoders must be scoped to top-K funnel survivors due to O(N) joint attention.',
@@ -573,12 +576,12 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
     },
     {
       id: 'hybrid-retrieval-and-rrf',
-      number: '3.1.2',
+      number: '6.1.2',
       title: 'Hybrid Retrieval & Reciprocal Rank Fusion (RRF)',
       depth: 'mechanism',
       summary:
         'Diagnose score-scale incompatibility between unbounded BM25 and bounded cosine similarity, derive Cormack et al. (2009) Reciprocal Rank Fusion (RRF), and implement rank fusion cleanly.',
-      prerequisites: ['Section 3.1.1 (Hybrid lexical + dense candidate generation)'],
+      prerequisites: ['Section 6.1.1 (Hybrid lexical + dense candidate generation)'],
       terms: [
         'Score-Scale Incompatibility',
         'Reciprocal Rank Fusion (RRF)',
@@ -792,7 +795,7 @@ export const semanticRetrievalAndHybridFusionTopic: Topic = {
           id: 'check-hybrid-rrf',
           title: 'Diagnostic Check: Hybrid Scale Bias & Reciprocal Rank Fusion',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'RRF is invariant to affine score scaling and promotes documents ranked strongly by both BM25 and HNSW over single-retriever outliers.',

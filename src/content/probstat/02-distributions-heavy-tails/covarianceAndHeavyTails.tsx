@@ -303,7 +303,7 @@ function HeavyTailComparisonSvg() {
 
 export const covarianceAndHeavyTailsTopic: Topic = {
   id: 'covariance-and-heavy-tails',
-  number: '2.2',
+  number: '3.2',
   title: 'Variance, Covariance Matrices & Heavy-Tail Power Laws',
   summary:
     'Quantify dispersion and correlated dependencies via Covariance Matrices (Σ ⪰ 0), derive why Pareto power laws with α ≤ 2 exhibit infinite variance, and master tail-latency engineering.',
@@ -311,12 +311,12 @@ export const covarianceAndHeavyTailsTopic: Topic = {
   sections: [
     {
       id: 'variance-and-covariance-matrices',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Variance, Covariance & Covariance Matrices',
       depth: 'mechanism',
       summary:
         'Master the computational variance identity, why positive correlation breaks 1/√N error reduction, and why Covariance Matrices are symmetric Positive Semidefinite (PSD).',
-      prerequisites: ['Section 2.1.3 (Gaussian & CLT)'],
+      prerequisites: ['Section 3.1.3 (Gaussian & CLT)'],
       terms: [
         'Variance',
         'Covariance',
@@ -538,7 +538,7 @@ export const covarianceAndHeavyTailsTopic: Topic = {
           id: 'check-covariance-matrix-portfolio',
           title: 'Diagnostic Check: Correlated Variance & PSD Matrix Validity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'Correlated workloads add 2·Cov(X,Y) to sum variance, and any valid Covariance Matrix must have non-negative diagonal variances and non-negative eigenvalues (wᵀΣw ≥ 0).',
@@ -584,12 +584,12 @@ export const covarianceAndHeavyTailsTopic: Topic = {
     },
     {
       id: 'heavy-tail-pareto-power-laws',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Heavy-Tail & Pareto Power-Law Distributions',
       depth: 'internals',
       summary:
         'Contrast subexponential heavy tails against Gaussian decay, derive the exact α ≤ 2 infinite-variance threshold, and explain extreme 99.9th Percentile Tail Latency (P99.9) and file-size skew.',
-      prerequisites: ['Section 2.1.3 (CLT)', 'Section 2.2.1 (Variance)'],
+      prerequisites: ['Section 3.1.3 (CLT)', 'Section 3.2.1 (Variance)'],
       terms: [
         'Pareto Distribution',
         'Power Law',
@@ -852,12 +852,12 @@ export const covarianceAndHeavyTailsTopic: Topic = {
     },
     {
       id: 'heavy-tail-diagnostics-and-lab',
-      number: '2.2.3',
+      number: '3.2.3',
       title: 'Tail Measurement, SOTA Mitigations & Power-Law Lab',
       depth: 'sota',
       summary:
         'Measure heavy tails accurately with HdrHistogram and the Hill estimator, mitigate tail amplification with hedged requests and Shortest Remaining Processing Time (SRPT), and test moment divergence in PowerLawTailLab.',
-      prerequisites: ['Section 2.2.2 (Heavy-Tail & Pareto Power Laws)'],
+      prerequisites: ['Section 3.2.2 (Heavy-Tail & Pareto Power Laws)'],
       terms: [
         'HdrHistogram',
         'Coordinated Omission',
@@ -929,7 +929,7 @@ export const covarianceAndHeavyTailsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the mathematics of Section 2.2.2 dictates production architecture:
+                Notice how cleanly the mathematics of Section 3.2.2 dictates production architecture:
               </p>
               <ul>
                 <li>
@@ -939,7 +939,7 @@ export const covarianceAndHeavyTailsTopic: Topic = {
                 </li>
                 <li>
                   Why does <strong>Shortest Remaining Processing Time (SRPT)</strong> dominate First-Come First-Served
-                  (FCFS) on Pareto workloads? In FCFS (Chapter 4 <MathFormula tex="M/G/1" /> Pollaczek–Khinchine), waiting
+                  (FCFS) on Pareto workloads? In FCFS (Chapter 5 <MathFormula tex="M/G/1" /> Pollaczek–Khinchine), waiting
                   time scales with <MathFormula tex="\mathbb{E}[S^2]" />, which is <em>infinite</em> when{' '}
                   <MathFormula tex="\alpha \le 2" />! Size-aware scheduling shields short jobs from the infinite-variance
                   tail.
@@ -980,7 +980,7 @@ export const covarianceAndHeavyTailsTopic: Topic = {
           title: 'Interactive Lab: Gaussian vs. Exponential vs. Pareto Heavy Tails',
           subtitle:
             'Run Predict–Observe–Explain (POE) at Step 0 to forecast moment convergence, log–log CCDF slopes, empirical mean drift, and P99.9 / P50 tail skew',
-          tag: 'Interactive Lab · Section 2.2.3',
+          tag: 'Interactive Lab · Section 3.2.3',
           fragments: 0,
           takeaway:
             'On log–log survival axes, light tails plunge super-linearly while Pareto(α) forms a straight line of slope −α—causing sample variance to explode for α ≤ 2 and sample mean to drift forever for α ≤ 1.',
@@ -1019,7 +1019,7 @@ export const covarianceAndHeavyTailsTopic: Topic = {
           id: 'check-heavy-tail-pareto',
           title: 'Diagnostic Check: Pareto Infinite Variance & Tail Diagnostics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.3',
+          tag: 'Retrieval Check · Section 3.2.3',
           fragments: 0,
           takeaway:
             'A Pareto(α = 1.4) workload has finite population mean but infinite variance (α ≤ 2), breaking sample-SD alerting and standard CLT—requiring quantile telemetry and hedged/SRPT mitigations.',
@@ -1030,22 +1030,22 @@ export const covarianceAndHeavyTailsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Both population mean and variance are finite (α > 1), so μ + 3σ alerting captures 99.7% of objects',
+                  label: 'Mean and variance are both finite (α > 1), so Gaussian μ + 3σ alerting captures 99.7% of objects',
                   detail: 'Only α ≤ 1 breaks variance and the Gaussian 3σ rule.',
                 },
                 {
                   id: 'b',
-                  label: 'Population mean is infinite (α < 2), so sample median cannot be computed reliably',
+                  label: 'Population mean is infinite (α < 2), so sample median and P99 quantiles cannot exist reliably',
                   detail: 'Quantiles like P50 and P99 require finite moments to exist.',
                 },
                 {
                   id: 'c',
-                  label: 'Population mean is finite (14 KB), yet theoretical variance is INFINITE (α = 1.4 ≤ 2)—sample σ wanders upward, standard CLT fails, and alerting should track P99/P99.9 quantiles rather than μ + 3σ',
-                  detail: 'E[X] = α x_min / (α−1) = 1.4×4/0.4 = 14 KB < ∞, but α ≤ 2 diverges E[X²]; quantiles always exist for every distribution.',
+                  label: 'Mean is finite (14 KB), yet variance is infinite (α ≤ 2); CLT fails, so alert on P99/P99.9 quantiles',
+                  detail: 'E[X] = α x_min / (α−1) = 1.4×4/0.4 = 14 KB < ∞, but α ≤ 2 diverges E[X²] so sample σ wanders upward and μ + 3σ fails; quantiles always exist.',
                 },
                 {
                   id: 'd',
-                  label: 'The distribution is Exponential because log–log CCDF is linear, so remaining transfer size is memoryless',
+                  label: 'The distribution is Exponential because log–log CCDF is linear, so transfer sizes are memoryless',
                   detail: 'Exponential survival is linear on semi-log (linear x, log y) plots, not log–log plots.',
                 },
               ]}
@@ -1055,7 +1055,7 @@ export const covarianceAndHeavyTailsTopic: Topic = {
           ),
           notes: (
             <p>
-              In Chapter 3, we move from characterizing specific distributions to proving universal distribution-free tail
+              In Chapter 4, we move from characterizing specific distributions to proving universal distribution-free tail
               bounds (<strong>Markov, Chebyshev, Chernoff, and Hoeffding inequalities</strong>) that explain exactly when
               sums concentrate exponentially tightly versus when heavy tails defeat concentration!
             </p>

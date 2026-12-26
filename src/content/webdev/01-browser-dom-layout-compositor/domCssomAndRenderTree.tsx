@@ -270,7 +270,7 @@ function CssomCascadeAndRenderTreeSvg() {
 
 export const domCssomAndRenderTreeTopic: Topic = {
   id: 'dom-cssom-render-tree',
-  number: '1.1',
+  number: '2.1',
   title: 'HTML Tokenization, DOM, CSSOM Cascade & Render Tree',
   summary:
     'Trace how browser engines turn raw network byte streams into a parsed Document Object Model (DOM), block or decouple scripts with async/defer and the preload scanner, resolve Cascading Style Sheets Object Model (CSSOM) rules, and filter visible boxes into the Render Tree.',
@@ -278,12 +278,12 @@ export const domCssomAndRenderTreeTopic: Topic = {
   sections: [
     {
       id: 'html-tokenization-and-dom',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'HTML Tokenization, Parser Blocking & DOM Construction',
       depth: 'concept',
       summary:
         'Understand the WHATWG 5-stage Bytes-to-DOM pipeline, why classic <script> tags pause the main HTML parser, and how the speculative preload scanner keeps network fetches pipelined.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1 (webdev-05-html-css-dom: HTML5, CSS Cascade & DOM Events)'],
       terms: [
         'Document Object Model (DOM)',
         'HTML Tokenizer',
@@ -480,7 +480,7 @@ export const domCssomAndRenderTreeTopic: Topic = {
           id: 'check-html-parser-blocking',
           title: 'Diagnostic Check: HTML Parser Blocking & Speculative Preload',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'A synchronous <script> blocks HTML parsing and must wait for pending CSSOM, whereas defer downloads in parallel and executes in order after parsing completes.',
           visual: (
@@ -527,12 +527,12 @@ export const domCssomAndRenderTreeTopic: Topic = {
     },
     {
       id: 'cssom-cascade-and-render-tree',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'CSSOM Construction, Specificity Cascade & Render Tree',
       depth: 'mechanism',
       summary:
         'See why Cascading Style Sheets (CSS) is render-blocking, how browsers match selectors right-to-left using Specificity tuples and @layer rules, and which DOM nodes survive into the Render Tree.',
-      prerequisites: ['Section 1.1.1 (DOM Construction)'],
+      prerequisites: ['Section 2.1.1 (DOM Construction)'],
       terms: [
         'Cascading Style Sheets Object Model (CSSOM)',
         'CSS Specificity',
@@ -718,7 +718,7 @@ export const domCssomAndRenderTreeTopic: Topic = {
           id: 'check-cssom-render-tree',
           title: 'Diagnostic Check: Render-Blocking CSSOM & display: none vs. visibility: hidden',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'display: none removes nodes from the Render Tree (requiring Layout when shown), whereas visibility: hidden retains geometry in the Render Tree.',
           visual: (

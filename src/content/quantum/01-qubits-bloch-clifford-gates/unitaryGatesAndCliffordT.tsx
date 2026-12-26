@@ -216,7 +216,7 @@ bloch_z = np.real(psi.conj() @ Z @ psi)    # Expectation value <Z> = cos(pi/4)`;
 
 export const unitaryGatesAndCliffordTTopic: Topic = {
   id: 'unitary-gates-and-clifford-t',
-  number: '1.2',
+  number: '2.2',
   title: 'Unitary Gates, Pauli / Hadamard / Phase / T & Clifford + T Universality',
   summary:
     'Connect unitarity (U†U = I) to Bloch Sphere rotations, master the canonical single-qubit gate set (X, Y, Z, H, S, T), and understand why Clifford circuits are classically simulable (Gottesman–Knill) while Clifford + T unlocks universal quantum computation.',
@@ -224,12 +224,12 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
   sections: [
     {
       id: 'unitary-single-qubit-gates',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Unitary Operators, Pauli X/Y/Z, Hadamard H, Phase S & T Gates',
       depth: 'mechanism',
       summary:
         'Prove why probability conservation forces U†U = I, trace Pauli X/Y/Z bit and phase flips, master Hadamard, Phase (S), and T (π/8) rotations, and run them in a Python statevector simulator.',
-      prerequisites: ['Section 1.1.2 (Bloch Sphere & Relative Phase)'],
+      prerequisites: ['Section 2.1.2 (Bloch Sphere & Relative Phase)'],
       terms: [
         'Unitary Operator',
         'Pauli Gates (X, Y, Z)',
@@ -384,7 +384,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
                       <MathFormula tex="XY = iZ,\; YZ = iX,\; ZX = iY" />, while swapping order flips sign:{' '}
                       <MathFormula tex="XZ = -ZX" /> (<MathFormula tex="\{P_j, P_k\} = 2\delta_{jk}I" />). That
                       anticommutation is why you cannot simultaneously know <MathFormula tex="X" /> and{' '}
-                      <MathFormula tex="Z" /> with zero uncertainty—and why Quantum Error Correction (Chapter 4) detects
+                      <MathFormula tex="Z" /> with zero uncertainty—and why Quantum Error Correction (Chapter 5) detects
                       bit flips with <MathFormula tex="Z" />-checks and phase flips with <MathFormula tex="X" />-checks!
                     </p>
                   </div>
@@ -526,7 +526,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
           id: 'check-unitary-gate-identities',
           title: 'Diagnostic Check: Gate Composition & Basis Conjugation',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Conjugating Z by H turns a phase flip into a bit flip (HZH = X), and S maps |+⟩ to |+i⟩.',
           visual: (
@@ -575,12 +575,12 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
     },
     {
       id: 'clifford-t-gottesman-knill-sota',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Clifford + T Universality, Gottesman–Knill & Lab',
       depth: 'sota',
       summary:
         'Separate classically simulable Clifford circuits (Gottesman–Knill theorem) from universal Clifford + T computation (Solovay–Kitaev and Ross–Selinger synthesis), explore BlochGateStateLab, and inspect fault-tolerant State of the Art (SOTA) overheads.',
-      prerequisites: ['Section 1.2.1 (Pauli, Hadamard, Phase S & T Gates)'],
+      prerequisites: ['Section 2.2.1 (Pauli, Hadamard, Phase S & T Gates)'],
       terms: [
         'Clifford Group',
         'Gottesman–Knill Theorem',
@@ -638,7 +638,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
               <p>
                 Notice the huge conceptual payoff here: <strong>superposition and entanglement alone do NOT guarantee
                 quantum speedup</strong>! Multi-qubit Clifford circuits made of <code>H</code>, <code>S</code>, and{' '}
-                <code>CNOT</code> can create massive maximally entangled Bell and GHZ states across thousands of qubits,
+                <code>CNOT</code> can create massive maximally entangled Bell and Greenberger–Horne–Zeilinger (GHZ) states across thousands of qubits,
                 yet Daniel Gottesman (1998) proved they contain zero computational advantage over a classical computer
                 running stabilizer tableau updates.
               </p>
@@ -652,7 +652,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
               </p>
               <Callout kind="research" title="Why Clifford Simulation Powers Quantum Error Correction">
                 Even though Clifford circuits cannot deliver universal speedup, nearly all{' '}
-                <strong>Quantum Error Correction (QEC)</strong> syndrome circuits (Surface Codes, Chapter 4) are pure
+                <strong>Quantum Error Correction (QEC)</strong> syndrome circuits (Surface Codes, Chapter 5) are pure
                 Clifford circuits—meaning researchers can benchmark million-qubit QEC decoders classically using fast CHP
                 / Stim simulators!
               </Callout>
@@ -743,7 +743,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
                 Why do quantum compilers care about discrete sets like <code>Clifford + T</code> instead of executing{' '}
                 <MathFormula tex="R_z(\theta)" /> directly for arbitrary <MathFormula tex="\theta" />? Because analog
                 continuous rotation angles cannot be fault-tolerantly error-corrected directly! In fault-tolerant
-                quantum computing (Chapter 4), logical qubits only support a tiny discrete set of protected gates—such as{' '}
+                quantum computing (Chapter 5), logical qubits only support a tiny discrete set of protected gates—such as{' '}
                 <code>H, S, CNOT</code> plus <code>T</code>—so every continuous rotation in Shor’s or chemistry algorithms
                 must be compiled into a discrete <code>Clifford + T</code> word.
               </p>
@@ -810,7 +810,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
                     2. Fault-Tolerant Quantum Computing (FTQC) Cost Cliff
                   </div>
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', marginBottom: '0.45rem' }}>
-                    Once we encode logical qubits in <strong>Quantum Error Correction (QEC)</strong> codes (Ch 4):
+                    Once we encode logical qubits in <strong>Quantum Error Correction (QEC)</strong> codes (Ch 5):
                   </p>
                   <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.35rem' }}>
                     <div>
@@ -904,7 +904,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
           id: 'check-clifford-t-gottesman-knill',
           title: 'Diagnostic Check: Gottesman–Knill vs. Clifford + T Universality',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           takeaway:
             'Clifford circuits (H, S, CNOT) normalize Pauli operators and simulate in O(n²) classical time; adding non-Clifford T gates creates dense SU(2) rotations outside stabilizer simulation.',
           visual: (
@@ -914,22 +914,22 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Both circuits require O(2⁵⁰⁰) memory because both create 500-qubit entanglement',
+                  label: 'Both circuits demand O(2⁵⁰⁰) classical memory because both generate 500-qubit entanglement',
                   detail: 'Assumes entanglement alone prevents efficient classical simulation.',
                 },
                 {
                   id: 'b',
-                  label: 'Neither circuit is universal, because CNOT + T lacks the Pauli-X gate',
+                  label: 'Neither circuit is universal because the {H, T, CNOT} gate set lacks the Pauli-X bit flip',
                   detail: 'Forgets that X = H·Z·H and Z = T⁴ are already generated by H and T.',
                 },
                 {
                   id: 'c',
-                  label: 'The T-gate circuit is easier to simulate because T is diagonal in the Z-basis',
+                  label: 'The T-gate circuit simulates faster classically because T is diagonal in the Z-basis',
                   detail: 'Assumes diagonal gates never increase classical simulation complexity.',
                 },
                 {
                   id: 'd',
-                  label: 'The {H, S, CNOT} circuit simulates classically in polynomial time (Gottesman–Knill), while adding T breaks stabilizer structure',
+                  label: '{H, S, CNOT} simulates in O(n²) via Gottesman–Knill, while T breaks stabilizer structure',
                   detail: 'Clifford gates map single Paulis to single Paulis in an O(n²) tableau, whereas T maps X to (X+Y)/√2, branching exponentially in T-count.',
                 },
               ]}

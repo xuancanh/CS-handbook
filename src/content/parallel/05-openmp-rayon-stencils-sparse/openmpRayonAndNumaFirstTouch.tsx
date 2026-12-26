@@ -192,8 +192,8 @@ export const openmpRayonAndNumaFirstTouchTopic: Topic = {
       summary:
         'Compare declarative loop parallelism in Open Multi-Processing (OpenMP) against adaptive binary-splitting work-stealing in Rust Rayon, deriving chunk-size trade-offs between scheduling overhead and straggler load imbalance.',
       prerequisites: [
-        'Chapter 1 (parallel-01-work-span): Work T₁, Span T∞, Brent’s Scheduling Theorem',
-        'Chapter 2 (parallel-02-primitives): Chase–Lev work-stealing deques & coarsening',
+        'Chapter 2 (parallel-01-work-span): Work T₁, Span T∞, Brent’s Scheduling Theorem',
+        'Chapter 3 (parallel-02-primitives): Chase–Lev work-stealing deques & coarsening',
       ],
       terms: [
         'Open Multi-Processing (OpenMP)',
@@ -901,8 +901,9 @@ numactl -H
 # 2. Check live per-node resident pages (MiB) of a running solver PID
 numastat -p $(pgrep -n solver_bin)
 
-# 3. Measure cross-socket traffic & Linux automatic NUMA migrations
-perf stat -e LLC-load-misses,numa_migrations ./solver_bin
+# 3. Measure cross-socket node misses & kernel NUMA page migrations
+perf stat -e LLC-load-misses,node-load-misses ./solver_bin
+grep numa_migrations /proc/$(pgrep -n solver_bin)/sched
 
 # 4. Production OpenMP affinity + first-touch launch
 OMP_NUM_THREADS=64 OMP_PLACES=cores OMP_PROC_BIND=close ./solver_bin
@@ -926,7 +927,7 @@ numactl --interleave=all ./legacy_analytics_bin`}
                   },
                   {
                     title: 'Pin OpenMP threads with OMP_PLACES & OMP_PROC_BIND',
-                    lines: [11],
+                    lines: [12],
                     tag: 'Prevention',
                     explanation:
                       'OMP_PROC_BIND=close fills Socket 0 cores before Socket 1 (best when threads < cores/socket); spread distributes evenly across sockets (best for memory-bandwidth kernels using all sockets).',

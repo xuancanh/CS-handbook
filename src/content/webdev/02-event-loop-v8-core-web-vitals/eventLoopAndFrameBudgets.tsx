@@ -186,7 +186,7 @@ function V8ExecutionAndGcSvg() {
 
 export const eventLoopAndFrameBudgetsTopic: Topic = {
   id: 'event-loop-and-frame-budgets',
-  number: '2.1',
+  number: '4.1',
   title: 'Browser Event Loop, Microtasks & Frame Budgets',
   summary:
     'Trace the HTML Event Loop turn across Macrotasks, full Microtask queue drains, and requestAnimationFrame; derive 60 Hz (16.6 ms) and 120 Hz (8.3 ms) VSync budgets; diagnose V8 JIT deoptimizations and Garbage Collection Long Tasks; and yield cleanly via scheduler.yield().',
@@ -194,12 +194,15 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
   sections: [
     {
       id: 'event-loop-task-queues-concept',
-      number: '2.1.1',
+      number: '4.1.1',
       title: 'The Browser Event Loop: Macrotasks, Microtasks & Rendering',
       depth: 'concept',
       summary:
         'Understand why a browser executes exactly one Macrotask per Event Loop turn, drains the entire Microtask queue before entering rendering, and batches visual updates right before VSync.',
-      prerequisites: ['Chapter 1 (DOM, CSSOM, Render Tree, Layout, Paint & Compositor Pipeline)'],
+      prerequisites: [
+        'Chapter 2 (DOM, CSSOM, Render Tree, Layout, Paint & Compositor Pipeline)',
+        'Chapter 3 (JS Execution Contexts, Promises & Microtask Queues)',
+      ],
       terms: [
         'Browser Event Loop',
         'Macrotask (Task Queue)',
@@ -423,7 +426,7 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           id: 'check-event-loop-ordering',
           title: 'Diagnostic Check: Event Loop & Microtask Queue Drain',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           takeaway:
             'The Microtask Checkpoint drains all queued and newly-enqueued microtasks before Rendering (rAF + Paint) or the next Macrotask.',
           visual: (
@@ -470,12 +473,12 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
     },
     {
       id: 'vsync-budgets-long-tasks-v8',
-      number: '2.1.2',
+      number: '4.1.2',
       title: 'VSync Frame Budgets, V8 Long Tasks & Main-Thread Yielding',
       depth: 'mechanism',
       summary:
         'Derive 60 Hz (16.6 ms) and 120 Hz (8.3 ms) frame budgets, trace how V8 speculative JIT deoptimizations and Garbage Collection pauses cause > 50 ms Long Tasks, and compare setTimeout(0) against scheduler.yield().',
-      prerequisites: ['Section 2.1.1 (Browser Event Loop & Microtasks)'],
+      prerequisites: ['Section 4.1.1 (Browser Event Loop & Microtasks)'],
       terms: [
         'VSync Frame Budget',
         'Long Task (> 50 ms)',
@@ -795,7 +798,7 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
           id: 'check-vsync-and-yielding',
           title: 'Diagnostic Check: Frame Budgets & Main-Thread Yielding',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           takeaway:
             'Yielding to input and VSync requires deferring across a Macrotask boundary (e.g., scheduler.yield()), never via Promise microtasks.',
           visual: (
@@ -833,7 +836,7 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
               <p>
                 Notice Option C is another common misconception: <code>async</code>/<code>await</code> is syntactic
                 sugar over Promises on the <strong>same main thread</strong>—it never moves CPU work to a background
-                thread (that requires a Web Worker, covered in Chapter 4).
+                thread (that requires a Web Worker, covered in Chapter 6).
               </p>
             </>
           ),

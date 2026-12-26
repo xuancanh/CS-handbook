@@ -319,7 +319,7 @@ function ImmutableSegmentSvg() {
 
 export const compressionFstAndBitmapsTopic: Topic = {
   id: 'compression-fst-and-bitmaps',
-  number: '1.2',
+  number: '2.2',
   title: 'SIMD Integer Compression, Lucene FSTs & Roaring Bitmaps',
   summary:
     'Scale inverted indexes to hundreds of millions of documents: FOR and PFOR-DELTA outlier patching, branchless SIMD-BP128 bit-packing, RAM-resident Apache Lucene FST term dictionaries, Roaring Bitmap filter intersections, and immutable segment architecture.',
@@ -327,12 +327,12 @@ export const compressionFstAndBitmapsTopic: Topic = {
   sections: [
     {
       id: 'block-compression-fst-roaring',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Block Compression (FOR / PFOR-DELTA / SIMD-BP128), FSTs & Roaring',
       depth: 'internals',
       summary:
         'Replace branchy byte-at-a-time VByte decoding with SIMD-BP128 and PFOR-DELTA blocks, shrink term dictionaries into minimal FSTs, and accelerate filters with Roaring Bitmaps and skip lists.',
-      prerequisites: ['Section 1.1.2 (Gap-Deltas & VByte)'],
+      prerequisites: ['Section 2.1.2 (Gap-Deltas & VByte)'],
       terms: [
         'Frame-of-Reference (FOR)',
         'PFOR-DELTA',
@@ -632,7 +632,7 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
           id: 'ir-check-compression-fst',
           title: 'Diagnostic Check: PFOR-DELTA, Lucene FST & Roaring Crossover',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           fragments: 0,
           takeaway:
             'PFOR-DELTA isolates rare outliers in tail patches, FSTs share prefixes and suffixes with summed outputs, and Roaring switches at 4,096 entries per 65,536-ID chunk.',
@@ -679,12 +679,12 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
     },
     {
       id: 'sota-segments-lab-and-synthesis',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Production Segments (MMap & BKD), Interactive Lab & Synthesis',
       depth: 'sota',
       summary:
         'See how modern search engines assemble immutable segments, OS mmap / Foreign Memory APIs, and BKD trees—then test FSTs, PFOR-DELTA, Roaring Bitmaps, and skip-list intersections hands-on.',
-      prerequisites: ['Section 1.2.1 (Block Compression, FSTs & Roaring)'],
+      prerequisites: ['Section 2.2.1 (Block Compression, FSTs & Roaring)'],
       terms: ['Immutable Segment', 'BKD Tree', 'Memory-Mapped I/O (mmap)'],
       slides: [
         {
@@ -741,7 +741,7 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
           notes: (
             <>
               <p>
-                Notice how every component in Chapter 1 locks together in production:
+                Notice how every component in Chapter 2 locks together in production:
               </p>
               <ul>
                 <li>
@@ -753,9 +753,9 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
                   documents become searchable immediately while large segments merge asynchronously.
                 </li>
                 <li>
-                  <strong>Chapter 2 &amp; 3 Preview:</strong> Once these compressed posting lists and skip tables return
-                  candidate <code>docID</code>s + <code>tf</code>, Chapter 2 ranks them via <strong>Okapi BM25</strong>{' '}
-                  and <strong>Block-Max WAND</strong>, and Chapter 3 fuses them with dense vector <code>HNSW</code>{' '}
+                  <strong>Chapter 3 &amp; 6 Preview:</strong> Once these compressed posting lists and skip tables return
+                  candidate <code>docID</code>s + <code>tf</code>, Chapter 3 ranks them via <strong>Okapi BM25</strong>{' '}
+                  and <strong>Block-Max WAND</strong>, and Chapter 6 fuses them with dense vector <code>HNSW</code>{' '}
                   search!
                 </li>
               </ul>
@@ -811,7 +811,7 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
           id: 'ir-check-sota-architecture',
           title: 'Diagnostic Check: Immutable Segments, Skip Lists & Filter Caches',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           fragments: 0,
           takeaway:
             'Immutable segments handle deletes via .liv bitmaps, while skip metadata lets rare terms leap past compressed SIMD blocks without unpacking.',
@@ -848,7 +848,7 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
           notes: (
             <>
               <p>
-                Every piece of Chapter 1 prepares you for Chapter 2: next, we move from <em>boolean matching</em> and{' '}
+                Every piece of Chapter 2 prepares you for Chapter 3: next, we move from <em>boolean matching</em> and{' '}
                 <em>storage/compression</em> to <strong>scoring and top-K pruning</strong> (TF-IDF pitfalls, Okapi{' '}
                 <code>BM25</code>, and <strong>Block-Max WAND</strong>)!
               </p>

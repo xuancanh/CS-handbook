@@ -209,7 +209,7 @@ function TeamDraftInterleavingSvg() {
 
 export const lateInteractionAndRankingEvalTopic: Topic = {
   id: 'late-interaction-and-ranking-eval',
-  number: '3.2',
+  number: '6.2',
   title: 'Late Interaction (ColBERT) & Offline/Online Ranking Evaluation',
   summary:
     'Bridge Bi-Encoders and Cross-Encoders via ColBERT MaxSim and ColBERTv2 residual compression, evaluate ranked lists with Precision@K, MRR, and graded NDCG@K, defeat click position bias with Team-Draft Interleaving, and synthesize in HybridRrfNdcgLab.',
@@ -217,12 +217,12 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
   sections: [
     {
       id: 'colbert-late-interaction-internals',
-      number: '3.2.1',
+      number: '6.2.1',
       title: 'Late Interaction (ColBERT MaxSim) & Multi-Vector Compression',
       depth: 'internals',
       summary:
         'Dissect ColBERT per-token MaxSim interaction matrices, analyze the 38.4 KB/doc multi-vector storage wall, and apply ColBERTv2 centroid-residual quantization.',
-      prerequisites: ['Section 3.1.1 (Bi-Encoder bottleneck vs. Cross-Encoder joint attention)'],
+      prerequisites: ['Section 6.1.1 (Bi-Encoder bottleneck vs. Cross-Encoder joint attention)'],
       terms: [
         'Contextualized Late Interaction over BERT (ColBERT)',
         'Maximum Similarity (MaxSim)',
@@ -374,7 +374,7 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
           id: 'check-colbert-maxsim',
           title: 'Diagnostic Check: ColBERT Late Interaction & Storage Compression',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'ColBERT computes Σᵢ maxⱼ(qᵢ · dⱼ) over precomputed token embeddings and uses ColBERTv2 centroid + residual bits to cut the 25x multi-vector RAM overhead.',
@@ -410,7 +410,7 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
           ),
           notes: (
             <p>
-              With hybrid retrieval and late interaction architectures mastered, Section 3.2.2 establishes how we
+              With hybrid retrieval and late interaction architectures mastered, Section 6.2.2 establishes how we
               measure ranking quality both offline (<code>Precision@K</code>, <code>MRR</code>, <code>NDCG@K</code>)
               and online (<code>Team-Draft Interleaving</code>).
             </p>
@@ -420,12 +420,12 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
     },
     {
       id: 'evaluation-metrics-interleaving-and-lab',
-      number: '3.2.2',
+      number: '6.2.2',
       title: 'Offline & Online Ranking Evaluation, Interleaving & Lab',
       depth: 'sota',
       summary:
         'Contrast Precision@K, Mean Reciprocal Rank (MRR), and graded NDCG@K, defeat Search Engine Results Page (SERP) position bias with Team-Draft Interleaving, test intuition in HybridRrfNdcgLab, and verify mastery.',
-      prerequisites: ['Sections 3.1.1–3.2.1 (Bi-Encoders, Cross-Encoders, RRF, ColBERT MaxSim)'],
+      prerequisites: ['Sections 6.1.1–6.2.1 (Bi-Encoders, Cross-Encoders, RRF, ColBERT MaxSim)'],
       terms: [
         'Precision at Rank K (Precision@K)',
         'Mean Reciprocal Rank (MRR)',
@@ -630,7 +630,7 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
           id: 'check-eval-and-hybrid-sota',
           title: 'Diagnostic Check: Hybrid Stacks, Late Interaction & Ranking Evaluation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'NDCG@K captures graded rank order where Precision@K ties, and Team-Draft Interleaving eliminates inter-user variance and slot position bias with 10x–100x less traffic.',
@@ -666,8 +666,9 @@ export const lateInteractionAndRankingEvalTopic: Topic = {
           ),
           notes: (
             <p>
-              Across Chapters 1–3, you now have the full modern Information Retrieval stack: compressed inverted indexes,
-              Okapi BM25 + Block-Max WAND exact pruning, Hybrid BM25 + HNSW RRF fusion, ColBERT MaxSim + Cross-Encoder
+              Across Chapters 1–6, you now have the full modern Information Retrieval stack: Boolean/TF-IDF &amp; Cranfield
+              foundations, compressed inverted indexes, Okapi BM25 + Block-Max WAND exact pruning, web-scale crawling &amp;
+              PageRank, query understanding + LambdaMART LTR, Hybrid BM25 + HNSW RRF fusion, ColBERT MaxSim + Cross-Encoder
               reranking funnels, and rigorous offline/online evaluation!
             </p>
           ),

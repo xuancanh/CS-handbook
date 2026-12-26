@@ -660,7 +660,7 @@ export function WasmGuardPagesSvg() {
 
 export const tritonWasmAndGuardPagesTopic: Topic = {
   id: 'comp-05-triton-and-wasm',
-  number: '5.2',
+  number: '7.2',
   title: 'Triton Blocked Tiling & WebAssembly Cranelift Sandboxing',
   summary:
     'Blocked tile Single Program, Multiple Data (SPMD) programming and SRAM bank-conflict swizzling in Triton, alongside WebAssembly (Wasm) structured Control-Flow Graph (CFG) validation and Cranelift virtual-memory guard-page bounds elimination.',
@@ -668,12 +668,12 @@ export const tritonWasmAndGuardPagesTopic: Topic = {
   sections: [
     {
       id: 'comp-05-triton-sram-tiling',
-      number: '5.2.1',
+      number: '7.2.1',
       title: 'Triton Blocked Tiles, Shared-Memory Layout & Bank Conflicts',
       depth: 'internals',
       summary:
         'How Triton raises GPU kernel authoring from per-thread Compute Unified Device Architecture (CUDA) Single Instruction, Multiple Threads (SIMT) indexing to blocked tiles, automatically synthesizing coalesced HBM transfers and 32-bank SRAM swizzling.',
-      prerequisites: ['Section 5.1.2 (Roofline HBM vs. SRAM)', 'GPU warp / shared-memory basics'],
+      prerequisites: ['Section 7.1.2 (Roofline HBM vs. SRAM)', 'GPU warp / shared-memory basics'],
       terms: [
         'Single Program, Multiple Data (SPMD)',
         'Tile-Level Programming',
@@ -841,7 +841,7 @@ def fused_matmul_relu(A_ptr, B_ptr, Bias_ptr, Y_ptr, M, N, K,
           id: 'check-triton-sram-bank-conflicts',
           title: 'Diagnostic Check: Triton Tile Scheduling & SRAM Bank Conflicts',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             '32-bank GPU shared memory serializes column-wise reads across power-of-two row strides onto Bank 0; Triton automatically prevents this via XOR swizzling or padding.',
@@ -877,7 +877,7 @@ def fused_matmul_relu(A_ptr, B_ptr, Bias_ptr, Y_ptr, M, N, K,
           ),
           notes: (
             <p>
-              In the final section (5.2.2), we shift from GPU tensor compilers to portable CPU
+              In the final section (7.2.2), we shift from GPU tensor compilers to portable CPU
               sandboxes—examining how <strong>WebAssembly</strong> and{' '}
               <strong>Wasmtime / Cranelift</strong> achieve linear-time validation and near-native
               memory safety without bounds-check branches, followed by our interactive POE lab!
@@ -888,14 +888,14 @@ def fused_matmul_relu(A_ptr, B_ptr, Bias_ptr, Y_ptr, M, N, K,
     },
     {
       id: 'comp-05-wasm-cranelift-sota',
-      number: '5.2.2',
+      number: '7.2.2',
       title: 'WebAssembly Validation, Cranelift Guard Pages & Interactive Lab',
       depth: 'sota',
       summary:
         'Single-pass structured Control-Flow Graph (CFG) validation in WebAssembly (Wasm), Cranelift virtual-memory guard-page bounds elimination (4 GiB + 2 GiB PROT_NONE), and our interactive MLIR/Triton/XLA/Wasm POE simulator.',
       prerequisites: [
-        'comp-02-ssa-opt (SSA & Dominators)',
-        'Section 5.1 (MLIR & Fusion) + Section 5.2.1 (Triton SRAM)',
+        'comp-02-ssa-opt (Chapter 4: SSA & Dominators)',
+        'Section 7.1 (MLIR & Fusion) + Section 7.2.1 (Triton SRAM)',
       ],
       terms: [
         'WebAssembly (Wasm)',
@@ -1083,7 +1083,7 @@ fn translate_wasm_op(op: WasmOp, builder: &mut FunctionBuilder, ctrl: &mut Contr
           id: 'check-wasm-guard-pages-synthesis',
           title: 'Diagnostic Check: WebAssembly Structured CFG & Cranelift Guard Pages',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           fragments: 0,
           takeaway:
             'Cranelift eliminates fast-path bounds-check branches on 32-bit Wasm heaps by reserving 4 GiB + 2 GiB PROT_NONE virtual memory and catching out-of-bounds traps via SIGSEGV.',
@@ -1119,7 +1119,7 @@ fn translate_wasm_op(op: WasmOp, builder: &mut FunctionBuilder, ctrl: &mut Contr
           ),
           notes: (
             <p>
-              Congratulations on completing <strong>Chapter 5</strong> and the full{' '}
+              Congratulations on completing <strong>Chapter 7</strong> and the full{' '}
               <strong>Compilers</strong> track—from UTF-8 lexers and SSA Dominance Frontiers to
               graph-coloring register allocation, speculative JITs, concurrent GC barriers, MLIR/Triton
               GPU compilers, and WebAssembly sandboxes!

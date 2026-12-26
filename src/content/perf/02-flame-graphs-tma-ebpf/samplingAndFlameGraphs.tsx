@@ -266,7 +266,7 @@ function OnCpuVsOffCpuSvg() {
 
 export const samplingAndFlameGraphsTopic: Topic = {
   id: 'sampling-and-flame-graphs',
-  number: '2.1',
+  number: '3.1',
   title: 'Sampling Profilers, Stack Unwinding & Flame Graphs',
   summary:
     'Why instrumentation distorts hot paths, how statistical sampling works without aliasing, frame-pointer (-fno-omit-frame-pointer) vs. DWARF stack walking, and reading Brendan Gregg’s On-CPU vs. Off-CPU Flame Graphs.',
@@ -274,7 +274,7 @@ export const samplingAndFlameGraphsTopic: Topic = {
   sections: [
     {
       id: 'sampling-vs-instrumentation-unwinding',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Sampling vs. Instrumentation & Frame-Pointer vs. DWARF Unwinding',
       depth: 'concept',
       summary:
@@ -560,7 +560,7 @@ parse_record:
           id: 'check-sampling-and-unwinding',
           title: 'Diagnostic Check: Sampling Aliasing & Stack Unwinding',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           takeaway:
             'Always pair statistical NMI sampling at a non-harmonic rate (99 Hz) with -fno-omit-frame-pointer across both application and shared libraries.',
           visual: (
@@ -608,12 +608,12 @@ parse_record:
     },
     {
       id: 'on-cpu-vs-off-cpu-flame-graphs',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'On-CPU vs. Off-CPU Flame Graphs (Brendan Gregg)',
       depth: 'mechanism',
       summary:
         'Decode folded stack aggregation, avoid the X-axis chronological-time trap, and combine On-CPU PMU profiles with Off-CPU sched_switch tracing to expose futex and I/O waits.',
-      prerequisites: ['Section 2.1.1 (PMU Sampling & Frame Pointers)'],
+      prerequisites: ['Section 3.1.1 (PMU Sampling & Frame Pointers)'],
       terms: [
         'On-CPU Flame Graph',
         'Off-CPU Flame Graph',
@@ -691,7 +691,7 @@ parse_record:
           id: 'on-cpu-vs-off-cpu-blind-spot',
           title: 'The Blind Spot of On-CPU Profiling: Why Idle Threads Vanish',
           subtitle:
-            'Connecting Chapter 1’s Response Time equation (R = W + S) to On-CPU Service Time (S) versus Off-CPU Fast Userspace Mutex (futex) and Input/Output (I/O) Wait Time (W)',
+            'Connecting Chapter 2’s Response Time equation (R = W + S) to On-CPU Service Time (S) versus Off-CPU Fast Userspace Mutex (futex) and Input/Output (I/O) Wait Time (W)',
           tag: 'Mechanism · On-CPU vs. Off-CPU',
           fragments: 2,
           takeaway:
@@ -811,7 +811,7 @@ parse_record:
               </p>
               <Callout kind="production" title="perf sched vs. eBPF Aggregation">
                 Legacy <code>perf record -e sched:sched_switch</code> writes every context switch on a busy 64-core box
-                to disk—easily hundreds of thousands of events per second! In-kernel eBPF aggregation (Section 2.2.2)
+                to disk—easily hundreds of thousands of events per second! In-kernel eBPF aggregation (Section 3.2.2)
                 keeps only the summed nanosecond histogram per unique stack ID in RAM, reducing overhead by 100×.
               </Callout>
             </>
@@ -830,7 +830,7 @@ parse_record:
           id: 'check-on-cpu-vs-off-cpu',
           title: 'Diagnostic Check: Interpreting On-CPU vs. Off-CPU Flame Graphs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           takeaway:
             'Always multiply On-CPU Flame Graph width by actual CPU utilization; low CPU + high latency points to Off-CPU waits.',
           visual: (

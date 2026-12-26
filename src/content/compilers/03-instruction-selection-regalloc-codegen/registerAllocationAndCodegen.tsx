@@ -206,7 +206,7 @@ function InterferenceGraphColorSvg() {
 
 export const registerAllocationAndCodegenTopic: Topic = {
   id: 'register-allocation-and-codegen',
-  number: '3.2',
+  number: '5.2',
   title: 'Register Allocation, ABI Lowering, LTO/BOLT & Codegen',
   summary:
     'Map unbounded virtual registers onto K physical registers via Chaitin–Briggs graph coloring, Linear Scan, and SSA chordal-graph properties; then lower System V AMD64 / AAPCS64 ABIs, ThinLTO, PGO/BOLT binary layout, and DWARF debug tables.',
@@ -214,12 +214,12 @@ export const registerAllocationAndCodegenTopic: Topic = {
   sections: [
     {
       id: 'regalloc-coloring-linear-scan-ssa',
-      number: '3.2.1',
+      number: '5.2.1',
       title: 'Liveness, Chaitin–Briggs Coloring, Linear Scan & SSA Chordal Graphs',
       depth: 'internals',
       summary:
         'Build interference graphs from backward liveness dataflow, execute Chaitin–Briggs Simplify → Spill → Select with conservative coalescing and rematerialization, and compare Linear Scan JIT speed against SSA chordal coloring.',
-      prerequisites: ['Section 3.1.2 (LLVM SelectionDAG, GlobalISel & List Scheduling)'],
+      prerequisites: ['Section 5.1.2 (LLVM SelectionDAG, GlobalISel & List Scheduling)'],
       terms: [
         'Live Range & Interference Graph',
         'Chaitin–Briggs Coloring',
@@ -459,7 +459,7 @@ export const registerAllocationAndCodegenTopic: Topic = {
           id: 'check-regalloc-algorithms',
           title: 'Diagnostic Check: Briggs Optimistic Coloring vs. SSA Chordal Property',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'Briggs optimistic coloring defers spill decisions to Select so shared neighbor colors rescue degree >= K nodes; SSA chordal graphs ensure coloring succeeds whenever max live count <= K.',
@@ -496,7 +496,7 @@ export const registerAllocationAndCodegenTopic: Topic = {
           notes: (
             <p>
               You will test this exact <code>C4</code> diamond preset hands-on in the interactive{' '}
-              <code>GraphColorRegAllocLab</code> at the end of Section 3.2.2!
+              <code>GraphColorRegAllocLab</code> at the end of Section 5.2.2!
             </p>
           ),
         },
@@ -504,12 +504,12 @@ export const registerAllocationAndCodegenTopic: Topic = {
     },
     {
       id: 'abi-thinlto-bolt-dwarf-and-lab',
-      number: '3.2.2',
+      number: '5.2.2',
       title: 'Target ABIs, ThinLTO, PGO/BOLT, DWARF & Graph-Coloring Lab',
       depth: 'sota',
       summary:
         'Lower System V AMD64 / ARM64 AAPCS64 Application Binary Interfaces (ABIs) and Tail-Call Optimization (TCO), scale interprocedural codegen with ThinLTO and PGO/BOLT binary layout, preserve DWARF unwind tables, and master Chaitin–Briggs in the interactive POE lab.',
-      prerequisites: ['Section 3.2.1 (Chaitin–Briggs Coloring, Linear Scan & SSA Chordal Graphs)'],
+      prerequisites: ['Section 5.2.1 (Chaitin–Briggs Coloring, Linear Scan & SSA Chordal Graphs)'],
       terms: [
         'System V AMD64 / AAPCS64 ABI',
         'Tail-Call Optimization (TCO)',
@@ -789,7 +789,7 @@ dispatch_tail:
           id: 'check-backend-abi-lto-synthesis',
           title: 'Diagnostic Check: ABI Lowering, ThinLTO, BOLT & DWARF CFI',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'Variables live across calls rely on callee-saved registers, ThinLTO scales cross-module inlining via summaries, and BOLT updates DWARF/CFI metadata after hot/cold binary reordering.',
@@ -826,8 +826,8 @@ dispatch_tail:
           notes: (
             <p>
               With Instruction Selection, Scheduling, Register Allocation, ABI Lowering, ThinLTO,
-              and BOLT in place, you have the complete AOT native backend needed for Chapter 4
-              (Tiered JITs &amp; Concurrent GC) and Chapter 5 (MLIR/Triton/Wasm).
+              and BOLT in place, you have the complete AOT native backend needed for Chapter 6
+              (Tiered JITs &amp; Concurrent GC) and Chapter 7 (MLIR/Triton/Wasm).
             </p>
           ),
         },

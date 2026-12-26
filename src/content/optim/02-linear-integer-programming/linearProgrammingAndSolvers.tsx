@@ -392,7 +392,7 @@ function InteriorPointCentralPathSvg() {
 
 export const linearProgrammingAndSolversTopic: Topic = {
   id: 'linear-programming-and-solvers',
-  number: '2.1',
+  number: '3.1',
   title: 'Linear Programming, Polytopes & Solver Algorithms',
   summary:
     'Standard-form Linear Programming (LP), Basic Feasible Solutions (BFS) on convex polytopes, the Fundamental Theorem of LP, Revised Simplex pivoting vs. Interior-Point log-barrier central path scaling.',
@@ -400,12 +400,12 @@ export const linearProgrammingAndSolversTopic: Topic = {
   sections: [
     {
       id: 'lp-standard-form-polytopes',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Standard Form, Polytopes & Extreme Points',
       depth: 'concept',
       summary:
         'Convert arbitrary linear programs into standard form Ax = b, x ≥ 0, link geometric extreme points to algebraic Basic Feasible Solutions (BFS), and prove the Fundamental Theorem of Linear Programming.',
-      prerequisites: ['Chapter 1 (Convex sets, halfspaces, separating hyperplanes)'],
+      prerequisites: ['Chapter 2 (optim-01-convexity: Convex sets, halfspaces, separating hyperplanes)'],
       terms: [
         'Linear Programming (LP)',
         'Standard Form',
@@ -523,7 +523,7 @@ export const linearProgrammingAndSolversTopic: Topic = {
                     <MathFormula tex="P = \{x \in \mathbb{R}^n : Ax \le b\}" display />
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       A <strong>polyhedron</strong> is a finite intersection of closed halfspaces—always closed and
-                      convex (Chapter 1). A <strong>polytope</strong> is a bounded polyhedron.
+                      convex (Chapter 2). A <strong>polytope</strong> is a bounded polyhedron.
                     </p>
                   </div>
                 </Fragment>
@@ -668,7 +668,7 @@ export const linearProgrammingAndSolversTopic: Topic = {
           id: 'check-lp-standard-form-bfs',
           title: 'Diagnostic Check: Standard Form & Basic Feasible Solutions',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
             'Splitting one free variable adds one column, adding one slack variable adds one column, and each Basic Feasible Solution (BFS) of m independent rows has at most m nonzero variables.',
@@ -718,12 +718,12 @@ export const linearProgrammingAndSolversTopic: Topic = {
     },
     {
       id: 'simplex-vs-interior-point',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Simplex Pivoting vs. Interior-Point Log-Barrier Methods',
       depth: 'mechanism',
       summary:
         'Master Revised Simplex pricing, minimum-ratio tests, and Bland’s anti-cycling rule—then contrast edge-walking Simplex against polynomial Interior-Point Methods (IPM) along the log-barrier central path.',
-      prerequisites: ['Section 2.1.1 (Standard Form & BFS)'],
+      prerequisites: ['Section 3.1.1 (Standard Form & BFS)'],
       terms: [
         'Simplex Algorithm',
         'Reduced Cost',
@@ -909,7 +909,7 @@ export const linearProgrammingAndSolversTopic: Topic = {
                 <strong>dual optimal solution</strong> (shadow prices)! Increasing the RHS of constraint 1 (
                 <MathFormula tex="b_1 = 4 \to 5" />) increases <MathFormula tex="\max z" /> by{' '}
                 <MathFormula tex="+1" />, which is why <MathFormula tex="\bar{c}_{s_1} = +1" />! We will prove this deep
-                duality theorem in Chapter 3.
+                duality theorem in Chapter 4.
               </p>
             </>
           ),
@@ -1106,7 +1106,7 @@ export const linearProgrammingAndSolversTopic: Topic = {
           id: 'check-simplex-vs-ipm',
           title: 'Diagnostic Check: Simplex Ratio Test & Interior-Point Behavior',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           fragments: 0,
           takeaway:
             'In the Simplex minimum-ratio test x_B(θ) = x_B − θ d, only rows with d_i > 0 shrink toward zero; rows with d_i ≤ 0 grow or stay constant and never restrict step size θ*.',

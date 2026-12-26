@@ -32,9 +32,9 @@ function FrontendPipelineSvg() {
       tone: 'purple' as const,
     },
     {
-      title: '4. Type Checker',
-      sub: 'Scopes + Unification',
-      detail: 'Typed AST (HM / Bidir)',
+      title: '4. Semantic Pass',
+      sub: 'Ch 3: Scopes + Types',
+      detail: 'Decorated AST / HIR',
       x: 504,
       tone: 'warn' as const,
     },
@@ -339,7 +339,7 @@ export function PrattVsLrParseSvg() {
 
 export const lexingAndParsingTopic: Topic = {
   id: 'lexing-and-parsing',
-  number: '1.1',
+  number: '2.1',
   title: 'Zero-Copy Lexing, Scanners & Parsing Paradigms',
   summary:
     'How modern compiler frontends scan UTF-8 bytes without allocation using hand-written loops, DFA tables, and SIMD/SWAR bitmasks, then build syntax trees via LL(k) Recursive Descent + Pratt precedence or LR(1)/LALR(1) shift-reduce tables.',
@@ -347,12 +347,12 @@ export const lexingAndParsingTopic: Topic = {
   sections: [
     {
       id: 'zero-copy-lexers-and-simd-scanning',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Zero-Copy Lexing, Scanners & SIMD String Scanning',
       depth: 'concept',
       summary:
         'Separate lexical scanning from parsing, eliminate per-token heap allocations using (kind, start, len) byte spans, compare hand-written scanners against generated DFA tables, and accelerate scanning with SIMD/SWAR bitmasks.',
-      prerequisites: [],
+      prerequisites: ['comp-06-grammars-automata (Chapter 1: DFAs, CFGs & FIRST/FOLLOW)'],
       terms: [
         'Zero-Copy Token Span',
         'Deterministic Finite Automaton (DFA)',
@@ -642,7 +642,7 @@ const char* scan_string_fast(const char* p, const char* end) {
           id: 'check-lexing-and-simd',
           title: 'Diagnostic Check: Zero-Copy Lexing & Maximal Munch',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           fragments: 0,
           takeaway:
             'Zero-copy lexers emit compact (kind, start, len) spans into an immutable UTF-8 buffer, while maximal munch greedily consumes multi-character operators like >>.',
@@ -688,12 +688,12 @@ const char* scan_string_fast(const char* p, const char* end) {
     },
     {
       id: 'll-pratt-and-lr-shift-reduce',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'LL(k) Recursive Descent, Pratt Precedence & LR(1)/LALR Tables',
       depth: 'mechanism',
       summary:
         'Contrast Left-to-right Leftmost (LL(k)) recursive descent + Pratt Top-Down Operator Precedence against Left-to-right Rightmost (LR(1)/LALR(1)) shift-reduce automata and conflict resolution.',
-      prerequisites: ['Section 1.1.1 (Zero-Copy Lexing & Scanners)'],
+      prerequisites: ['Section 2.1.1 (Zero-Copy Lexing & Scanners)'],
       terms: [
         'LL(k) Recursive Descent',
         'Pratt Top-Down Operator Precedence (TDOP)',
@@ -1022,7 +1022,7 @@ const char* scan_string_fast(const char* p, const char* end) {
           id: 'check-pratt-and-lr-conflicts',
           title: 'Diagnostic Check: Pratt Binding Powers & LR Conflicts',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           fragments: 0,
           takeaway:
             'Right-associative Pratt operators set rbp < lbp so recursive RHS calls accept the same operator; LALR(1) state merging can introduce Reduce-Reduce conflicts absent in canonical LR(1).',

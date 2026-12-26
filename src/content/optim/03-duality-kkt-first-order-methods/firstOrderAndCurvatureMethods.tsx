@@ -170,7 +170,7 @@ function AdamwVsMuonGeometrySvg() {
 
 export const firstOrderAndCurvatureMethodsTopic: Topic = {
   id: 'first-order-and-curvature-methods',
-  number: '3.2',
+  number: '4.2',
   title: 'First-Order Acceleration, Adaptive Preconditioning & Quasi-Newton Curvature',
   summary:
     'Analyze why condition number κ = L/μ governs Gradient Descent zig-zagging, derive Nesterov O(√κ) momentum acceleration, and dissect modern optimizers: AdamW, Muon orthogonalized momentum, and L-BFGS.',
@@ -178,12 +178,12 @@ export const firstOrderAndCurvatureMethodsTopic: Topic = {
   sections: [
     {
       id: 'condition-number-and-momentum',
-      number: '3.2.1',
+      number: '4.2.1',
       title: 'Condition Number κ = L/μ, Zig-Zagging & Momentum Acceleration',
       depth: 'mechanism',
       summary:
         'Connect L-smoothness and μ-strong convexity to Hessian eigenvalue ratios κ = L/μ, prove GD’s O(κ log 1/ε) bound, and see how Nesterov lookahead momentum achieves O(√κ log 1/ε).',
-      prerequisites: ['optim-01-convexity'],
+      prerequisites: ['optim-04-gradients-linesearch', 'optim-01-convexity'],
       terms: [
         'L-Smoothness',
         'μ-Strong Convexity',
@@ -428,7 +428,7 @@ export const firstOrderAndCurvatureMethodsTopic: Topic = {
           id: 'check-condition-number-and-nag',
           title: 'Diagnostic Check: Condition Number κ = L/μ & Nesterov Acceleration',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           fragments: 0,
           takeaway:
             'Increasing κ by 100× multiplies Gradient Descent steps by 100×, whereas Nesterov Accelerated Gradient only scales by √100 = 10×.',
@@ -476,7 +476,7 @@ export const firstOrderAndCurvatureMethodsTopic: Topic = {
     },
     {
       id: 'adamw-muon-and-lbfgs',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'Adaptive Preconditioning (AdamW), Orthogonalized Momentum (Muon) & L-BFGS',
       depth: 'sota',
       summary:
@@ -782,7 +782,7 @@ export const firstOrderAndCurvatureMethodsTopic: Topic = {
           id: 'kkt-gradient-convergence-interactive-lab',
           title: 'Interactive Lab: KKT Duality, Conditioning & Preconditioners',
           subtitle: 'Predict–Observe–Explain (POE) across KKT active sets, duality gaps, κ = 25 zig-zagging, and Muon orthogonalization',
-          tag: 'Interactive Lab · Section 3.2.2',
+          tag: 'Interactive Lab · Section 4.2.2',
           fragments: 0,
           takeaway:
             'Constrained optimality balances gradients inside the active constraint cone (KKT), while unconstrained convergence speed hinges on shrinking effective condition number κ via momentum or spectral preconditioning.',
@@ -823,7 +823,7 @@ export const firstOrderAndCurvatureMethodsTopic: Topic = {
           id: 'check-adamw-muon-lbfgs',
           title: 'Diagnostic Check: AdamW, Muon & L-BFGS Preconditioning',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2.2',
+          tag: 'Retrieval Check · Section 4.2.2',
           fragments: 0,
           takeaway:
             'AdamW scales entries diagonally with decoupled weight decay; Muon orthogonalizes 2D momentum matrices via Newton–Schulz; L-BFGS approximates H⁻¹∇f via m secant pairs in deterministic regimes.',

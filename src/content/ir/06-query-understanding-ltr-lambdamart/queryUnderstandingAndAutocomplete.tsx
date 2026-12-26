@@ -302,7 +302,7 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 2, we saw how Okapi BM25 scores term overlap with term-frequency saturation and document length
+                In Chapter 3, we saw how Okapi BM25 scores term overlap with term-frequency saturation and document length
                 normalization. However, BM25 assumes the query tokens and document tokens speak the{' '}
                 <em>exact same vocabulary</em>. Real users violate this assumption on nearly every complex query:
               </p>

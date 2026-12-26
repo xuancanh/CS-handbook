@@ -187,7 +187,7 @@ function GroverReflectionPlaneSvg() {
 
 export const phaseKickbackAndGroverSearchTopic: Topic = {
   id: 'phase-kickback-grover',
-  number: '2.2',
+  number: '3.2',
   title: 'Phase Kickback, Deutsch–Jozsa & Grover Amplitude Amplification',
   summary:
     'Convert reversible Exclusive-OR (XOR) oracles into phase oracles via Phase Kickback, solve the Deutsch–Jozsa problem in 1 query, and derive Grover’s O(√N) reflection geometry and optimal iteration bound.',
@@ -195,12 +195,12 @@ export const phaseKickbackAndGroverSearchTopic: Topic = {
   sections: [
     {
       id: 'phase-kickback-deutsch-jozsa',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Phase Kickback & Deutsch–Jozsa Interference',
       depth: 'mechanism',
       summary:
         'Use a |−⟩ ancilla target to kick oracle evaluations f(x) into relative phases (-1)^f(x), enabling the Deutsch–Jozsa (DJ) algorithm to distinguish constant vs. balanced functions in 1 single query.',
-      prerequisites: ['Section 2.1.1 (Tensor Products)', 'Chapter 1 (Hadamard Transform)'],
+      prerequisites: ['Section 3.1.1 (Tensor Products)', 'Chapter 2 (Hadamard Transform)'],
       terms: ['Phase Kickback', 'Exclusive-OR (XOR) Oracle', 'Phase Oracle', 'Deutsch–Jozsa (DJ) Algorithm'],
       slides: [
         {
@@ -328,7 +328,7 @@ export const phaseKickbackAndGroverSearchTopic: Topic = {
           id: 'check-phase-kickback-dj',
           title: 'Diagnostic Check: Phase Kickback & Deutsch–Jozsa',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'Phase kickback requires the target ancilla in |−⟩; setting the target to |0⟩ instead destroys phase interference and leaves |0ⁿ⟩ indistinguishable.',
@@ -374,12 +374,12 @@ export const phaseKickbackAndGroverSearchTopic: Topic = {
     },
     {
       id: 'grover-amplitude-amplification-internals',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Grover’s Amplitude Amplification, Reflection Geometry & Optimality',
       depth: 'internals',
       summary:
         'Geometric analysis of Grover search as consecutive reflections in the 2D subspace span(|s⊥⟩, |w⟩), optimal O(√(N/M)) stopping rule, Bennett–Bernstein–Brassard–Vazirani (BBBV) lower bound, and interactive Predict–Observe–Explain (POE) simulation.',
-      prerequisites: ['Section 2.2.1 (Phase Kickback)'],
+      prerequisites: ['Section 3.2.1 (Phase Kickback)'],
       terms: [
         'Grover Diffuser',
         'Inversion About the Mean',
@@ -560,7 +560,7 @@ export const phaseKickbackAndGroverSearchTopic: Topic = {
           id: 'check-grover-amplitude-amplification',
           title: 'Diagnostic Check: Grover Reflection Geometry & Optimality',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           fragments: 0,
           takeaway:
             'Grover’s algorithm rotates by 2θ₀ per iteration—so over-iterating reduces win probability, and BBBV caps unstructured search at Ω(√N).',

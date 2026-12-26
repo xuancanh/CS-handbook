@@ -207,7 +207,7 @@ print("Bob reduced density matrix rho_B:\\n", np.round(rho_bob, 4))
 
 export const entanglementAndTeleportationTopic: Topic = {
   id: 'entanglement-teleportation',
-  number: '2.1',
+  number: '3.1',
   title: 'Tensor Products, Bell States, No-Cloning & Teleportation',
   summary:
     'Scale from single quantum bits (qubits) to 2^n-dimensional tensor product spaces, generate maximally entangled Bell pairs, prove the No-Cloning Theorem, and execute Quantum Teleportation without Faster-Than-Light signaling.',
@@ -215,12 +215,12 @@ export const entanglementAndTeleportationTopic: Topic = {
   sections: [
     {
       id: 'tensor-products-bell-no-cloning',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Tensor Products, Separability, Bell States & No-Cloning',
       depth: 'concept',
       summary:
         'Compose multi-qubit Hilbert spaces via the Kronecker tensor product, distinguish separable product states from maximally entangled Bell states, and prove why unknown quantum states cannot be cloned.',
-      prerequisites: ['Chapter 1 (quantum-01-qubits): Dirac ket vectors, Born rule, Hadamard and Pauli gates'],
+      prerequisites: ['Chapter 2 (quantum-01-qubits): Dirac ket vectors, Born rule, Hadamard and Pauli gates'],
       terms: ['Tensor Product', 'Separable State', 'Entanglement', 'Bell State', 'Controlled-NOT (CNOT)', 'No-Cloning Theorem'],
       slides: [
         {
@@ -451,7 +451,7 @@ export const entanglementAndTeleportationTopic: Topic = {
           id: 'check-bell-no-cloning',
           title: 'Diagnostic Check: Entanglement vs. Quantum Cloning',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
             'CNOT(|ψ⟩|0⟩) produces an entangled Bell-like superposition α|00⟩ + β|11⟩ rather than a separable clone |ψ⟩ ⊗ |ψ⟩.',
@@ -497,12 +497,12 @@ export const entanglementAndTeleportationTopic: Topic = {
     },
     {
       id: 'teleportation-superdense-no-ftl',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Quantum Teleportation, Superdense Coding & No-FTL Signaling',
       depth: 'mechanism',
       summary:
         'Teleport an unknown qubit using 1 pre-shared Einstein–Podolsky–Rosen (EPR) Bell pair plus 2 classical bits, invert the duality into Superdense Coding, and prove why Faster-Than-Light (FTL) signaling remains impossible.',
-      prerequisites: ['Section 2.1.1 (Bell States & No-Cloning Theorem)'],
+      prerequisites: ['Section 3.1.1 (Bell States & No-Cloning Theorem)'],
       terms: ['Quantum Teleportation', 'Superdense Coding', 'Einstein–Podolsky–Rosen (EPR) Pair', 'Faster-Than-Light (FTL) Signaling', 'Reduced Density Matrix'],
       slides: [
         {
@@ -720,7 +720,7 @@ export const entanglementAndTeleportationTopic: Topic = {
           id: 'check-teleportation-ftl',
           title: 'Diagnostic Check: Quantum Teleportation & Causality',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           fragments: 0,
           takeaway:
             'Teleportation cannot transmit information Faster-Than-Light because Bob requires Alice’s 2 classical bits to undo the random Pauli X/Z scrambling.',

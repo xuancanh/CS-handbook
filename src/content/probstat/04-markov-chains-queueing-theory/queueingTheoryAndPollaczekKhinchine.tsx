@@ -222,7 +222,7 @@ function InspectionParadoxSvg() {
 
 export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
   id: 'probstat-04-queueing-theory',
-  number: '4.2',
+  number: '5.2',
   title: "Queueing Theory: Little's Law, M/M/1 & M/G/1 Pollaczek–Khinchine",
   summary:
     "Connect throughput, concurrency, and latency via Little's Law (L = λW), solve M/M/1 birth–death equilibria to expose the 1/(1−ρ) utilization knee, and prove via Pollaczek–Khinchine why service variance C_v² explodes tail and mean queue wait.",
@@ -230,12 +230,12 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
   sections: [
     {
       id: 'littles-law-and-mm1',
-      number: '4.2.1',
+      number: '5.2.1',
       title: "Little's Law (L = λW) & M/M/1 Birth–Death Equilibria",
       depth: 'concept',
       summary:
         'Prove L = λW from pure arrival–departure geometry, derive the Geometric occupancy law of M/M/1 queues, and quantify the 1/(1 − ρ) capacity knee and M/M/c pooling.',
-      prerequisites: ['Section 4.1.1 (CTMCs & Generator Balance πQ = 0)'],
+      prerequisites: ['Section 5.1.1 (CTMCs & Generator Balance πQ = 0)'],
       terms: [
         "Little's Law (L = λW)",
         "Kendall's Notation (A/S/c)",
@@ -350,7 +350,7 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
             <>
               <p>
                 Notice how cleanly the <MathFormula tex="M/M/1" /> queue emerges from two concepts we already mastered:
-                Chapter 2’s Geometric distribution and Section 4.1’s detailed balance! Moreover, by Burke’s Theorem, the
+                Chapter 3’s Geometric distribution and Section 5.1’s detailed balance! Moreover, by Burke’s Theorem, the
                 departure stream of a stable <MathFormula tex="M/M/1" /> queue is also a Poisson(<MathFormula tex="\lambda" />)
                 process, making acyclic networks of <MathFormula tex="M/M/1" /> queues (Jackson networks) product-form
                 solvable!
@@ -453,7 +453,7 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
           id: 'check-littles-law-mm1',
           title: "Diagnostic Check: Little's Law & M/M/1 Utilization Scaling",
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             "Use Little's Law L = λW to translate concurrency limits directly into throughput/latency budgets, and remember queueing delay scales as ρ/(1−ρ), not linearly with ρ.",
@@ -501,14 +501,14 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
     },
     {
       id: 'mg1-pollaczek-khinchine',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'M/G/1 Pollaczek–Khinchine: Why Variance Explodes Latency',
       depth: 'internals',
       summary:
         'Relax exponential service times to any general distribution G, derive residual life via the Inspection Paradox, and prove the Pollaczek–Khinchine (PK) formula.',
       prerequisites: [
-        'Section 4.2.1 (Little’s Law & M/M/1 Birth–Death Queue)',
-        'Chapter 2 (probstat-02-distributions): Variance & Heavy-Tail Distributions',
+        'Section 5.2.1 (Little’s Law & M/M/1 Birth–Death Queue)',
+        'Chapter 3 (probstat-02-distributions): Variance & Heavy-Tail Distributions',
       ],
       terms: [
         'Inspection Paradox (Residual Life)',
@@ -547,7 +547,7 @@ export const queueingTheoryAndPollaczekKhinchineTopic: Topic = {
                       2. Why Heavy Tails Make E[R] Unbounded
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Recall Chapter 2: a Pareto power-law workload with <MathFormula tex="1 &lt; \alpha \le 2" /> has
+                      Recall Chapter 3: a Pareto power-law workload with <MathFormula tex="1 &lt; \alpha \le 2" /> has
                       finite mean <MathFormula tex="E[S]" /> yet <strong>infinite second moment</strong>{' '}
                       <MathFormula tex="E[S^2] = \infty" /> (<MathFormula tex="C_v^2 = \infty" />)! Even at{' '}
                       <MathFormula tex="\rho = 0.10" />, mean residual life <MathFormula tex="E[R] = \infty" />!
@@ -756,7 +756,7 @@ print("M/G/1 (Cv2=6.0): sim=", round(sim_mg1_wait(0.8, 10.0, lambda: 130.0 if ra
           id: 'check-mg1-pollaczek-khinchine',
           title: 'Diagnostic Check: M/G/1 Pollaczek–Khinchine Sensitivity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'Under M/G/1 Pollaczek–Khinchine, keeping mean service time E[S] and load ρ fixed while introducing rare long pauses inflates C_v², exploding queue wait for ALL requests.',
@@ -805,14 +805,14 @@ print("M/G/1 (Cv2=6.0): sim=", round(sim_mg1_wait(0.8, 10.0, lambda: 130.0 if ra
     },
     {
       id: 'lab-sota-markov-queueing',
-      number: '4.2.3',
+      number: '5.2.3',
       title: 'Interactive Lab, SOTA Tail-at-Scale Scheduling & Synthesis Check',
       depth: 'sota',
       summary:
         'Run Predict–Observe–Explain (POE) experiments in MarkovQueueingLab across M/M/1 knees, M/G/1 variance blowups, spectral mixing gaps, and M/M/c pooling, then bridge to Kingman G/G/1, SRPT, and Hedged Requests.',
       prerequisites: [
-        'Section 4.1.2 (Spectral Mixing Gap 1 − λ₂)',
-        'Section 4.2.2 (M/G/1 Pollaczek–Khinchine)',
+        'Section 5.1.2 (Spectral Mixing Gap 1 − λ₂)',
+        'Section 5.2.2 (M/G/1 Pollaczek–Khinchine)',
       ],
       terms: [
         "Kingman's G/G/1 Approximation",
@@ -960,7 +960,7 @@ print("M/G/1 (Cv2=6.0): sim=", round(sim_mg1_wait(0.8, 10.0, lambda: 130.0 if ra
           id: 'check-chapter4-synthesis',
           title: 'Synthesis Check: Diagnosing Queueing & Mixing Failures',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.3',
+          tag: 'Retrieval Check · Section 5.2.3',
           fragments: 0,
           takeaway:
             'When utilization ρ is modest (e.g., 60%) yet FCFS latency is severe, look at service variance C_v², arrival burstiness C_a², or head-of-line blocking—not raw CPU core count.',
@@ -971,7 +971,7 @@ print("M/G/1 (Cv2=6.0): sim=", round(sim_mg1_wait(0.8, 10.0, lambda: 130.0 if ra
               options={[
                 {
                   id: 'a',
-                  label: "Little's Law L = λW has broken because Poisson arrivals fail when W_q > E[S]",
+                  label: "Little's Law L = λW breaks down whenever Poisson arrivals face queue waits W_q > E[S]",
                   detail: 'Switching from FIFO to LIFO restores L = λW and cuts W_q back to 6 ms.',
                 },
                 {
@@ -981,12 +981,12 @@ print("M/G/1 (Cv2=6.0): sim=", round(sim_mg1_wait(0.8, 10.0, lambda: 130.0 if ra
                 },
                 {
                   id: 'c',
-                  label: 'High service-time variance (C_v² = 15) is creating Head-of-Line blocking; isolating slow jobs or using SRPT/shorter chunks slashes W_q without needing ρ < 0.60',
-                  detail: 'PK gives (0.6/0.4)·[(1+15)/2]·4 = 1.5 × 8 × 4 = 48 ms; cutting C_v² → 1 drops W_q 8× to 6 ms!',
+                  label: 'High service variance (C_v² = 15) causes Head-of-Line blocking; isolate slow jobs or use SRPT',
+                  detail: 'PK gives (0.6/0.4)·[(1+15)/2]·4 = 1.5 × 8 × 4 = 48 ms; cutting C_v² → 1 slashes W_q 8× to 6 ms without changing ρ = 0.60.',
                 },
                 {
                   id: 'd',
-                  label: 'Because ρ = 0.60 < 1, mean wait W_q cannot exceed 6 ms under any service distribution',
+                  label: 'Because ρ = 0.60 < 1, mean queue wait W_q cannot exceed 6 ms under any service distribution',
                   detail: 'The telemetry must be measuring network RTT outside the queue.',
                 },
               ]}
@@ -997,11 +997,11 @@ print("M/G/1 (Cv2=6.0): sim=", round(sim_mg1_wait(0.8, 10.0, lambda: 130.0 if ra
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 4! You now connect <strong>Markov Chains &amp; Spectral Mixing</strong>{' '}
+                Congratulations on completing Chapter 5! You now connect <strong>Markov Chains &amp; Spectral Mixing</strong>{' '}
                 (<MathFormula tex="\pi P = \pi" />, <MathFormula tex="\pi Q = 0" />, <MathFormula tex="1 - \lambda_2" />)
                 directly to <strong>Queueing Theory</strong> (<MathFormula tex="L = \lambda W" />,{' '}
                 <MathFormula tex="M/M/1" />, <MathFormula tex="M/G/1" /> Pollaczek–Khinchine, Kingman, SRPT, and
-                Hedged Requests). Next in Chapter 5, we turn to <strong>Statistical Inference &amp; A/B Testing</strong>!
+                Hedged Requests). Next in Chapter 6, we turn to <strong>Statistical Inference &amp; A/B Testing</strong>!
               </p>
             </>
           ),

@@ -381,7 +381,7 @@ function SpectralGapComparisonSvg() {
 
 export const markovChainsAndSpectralMixingTopic: Topic = {
   id: 'probstat-04-markov-spectral',
-  number: '4.1',
+  number: '5.1',
   title: 'Markov Chains, Stationarity & Spectral Mixing Times',
   summary:
     'Model memoryless state transitions in discrete and continuous time (DTMC & CTMC), compute stationary distributions via global and detailed balance (πP = π, πQ = 0), and bound convergence speed using the spectral gap (1 − λ₂).',
@@ -389,14 +389,14 @@ export const markovChainsAndSpectralMixingTopic: Topic = {
   sections: [
     {
       id: 'dtmc-ctmc-stationary',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'Discrete & Continuous-Time Markov Chains and Stationary Balance',
       depth: 'concept',
       summary:
         'Capture memoryless sequential evolution with transition matrices P and generator matrices Q, then solve for equilibrium π via global and detailed balance.',
       prerequisites: [
-        'Chapter 1 (probstat-01-bayes): Conditional Probability & Law of Total Probability',
-        'Chapter 2 (probstat-02-distributions): Exponential Memorylessness & Poisson Processes',
+        'Chapter 2 (probstat-01-bayes): Conditional Probability & Law of Total Probability',
+        'Chapter 3 (probstat-02-distributions): Exponential Memorylessness & Poisson Processes',
       ],
       terms: [
         'Discrete-Time Markov Chain (DTMC)',
@@ -645,12 +645,12 @@ export const markovChainsAndSpectralMixingTopic: Topic = {
     },
     {
       id: 'ergodicity-and-spectral-mixing',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Ergodicity, Spectral Gap (1 − λ₂) & Mixing Time',
       depth: 'mechanism',
       summary:
         'Determine when a Markov chain converges to a unique stationary distribution regardless of initial state, and measure how fast it mixes via the Second-Largest Eigenvalue Modulus (SLEM).',
-      prerequisites: ['Section 4.1.1 (DTMCs, CTMCs & Stationary Balance)'],
+      prerequisites: ['Section 5.1.1 (DTMCs, CTMCs & Stationary Balance)'],
       terms: [
         'Irreducibility',
         'Aperiodicity',
@@ -913,7 +913,7 @@ print("Barbell  tau_mix(0.01):", steps_to_mix(P_barbell, pi))   # -> 194`}
           id: 'check-markov-spectral-mixing',
           title: 'Diagnostic Check: Ergodicity & Spectral Mixing Bottlenecks',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'A tiny spectral gap (1 − λ₂ ≪ 1) causes severe metastability: short-run MCMC traces appear converged within one cluster while grossly misrepresenting the global stationary π.',

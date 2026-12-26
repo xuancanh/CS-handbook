@@ -192,7 +192,7 @@ void FSE_decode_block(uint8_t *dst, size_t n_syms,
 
 export const arithmeticCodingAndAnsTopic: Topic = {
   id: 'arithmetic-coding-and-ans',
-  number: '2.2',
+  number: '3.2',
   title: 'Arithmetic Coding & Asymmetric Numeral Systems (ANS)',
   summary:
     'Break Huffman’s 1-bit integer wall with Arithmetic Range Coding, collapse the interval state into a single integer via Jarek Duda’s Asymmetric Numeral Systems (ANS), compile transitions into Tabled ANS (tANS / zstd FSE) lookup tables, and verify every mechanism in AnsHuffmanCodingLab.',
@@ -200,12 +200,12 @@ export const arithmeticCodingAndAnsTopic: Topic = {
   sections: [
     {
       id: 'arithmetic-and-range-coding',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Arithmetic & Range Coding: Breaking the 1-Bit Barrier',
       depth: 'mechanism',
       summary:
         'Encode an entire sequence as a single sub-interval of [0, 1) whose width equals the joint probability, achieving H(X) + O(1/n) bits/symbol—at the cost of dual-register state and carry propagation.',
-      prerequisites: ['Section 2.1.2 (Huffman Coding & the 1-Bit Floor)'],
+      prerequisites: ['Section 3.1.2 (Huffman Coding & the 1-Bit Floor)'],
       terms: [
         'Arithmetic Coding',
         'Range Coding',
@@ -397,7 +397,7 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           id: 'check-arithmetic-coding-rate',
           title: 'Diagnostic Check: Arithmetic Coding Sub-Bit Precision',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           takeaway:
             'Arithmetic coding encodes a sequence of length n with probabilities p(x_t) into an interval of width ∏ p(x_t), achieving −∑ log₂ p(x_t) + O(1) total bits even when p_max > 0.5.',
           visual: (
@@ -445,12 +445,12 @@ export const arithmeticCodingAndAnsTopic: Topic = {
     },
     {
       id: 'asymmetric-numeral-systems',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Asymmetric Numeral Systems (ANS): rANS & tANS (zstd FSE)',
       depth: 'internals',
       summary:
         'Understand Jarek Duda’s breakthrough: collapse Arithmetic’s 2-register FIFO interval into a 1-register LIFO integer state x, derive the exact rANS bijection, and compile it into branchless tANS / Zstandard Finite State Entropy (FSE) lookup tables.',
-      prerequisites: ['Section 2.2.1 (Arithmetic & Range Coding)'],
+      prerequisites: ['Section 3.2.1 (Arithmetic & Range Coding)'],
       terms: [
         'Asymmetric Numeral Systems (ANS)',
         'Range Asymmetric Numeral Systems (rANS)',
@@ -705,12 +705,12 @@ export const arithmeticCodingAndAnsTopic: Topic = {
     },
     {
       id: 'entropy-coder-sota-and-lab',
-      number: '2.2.3',
+      number: '3.2.3',
       title: 'Production Entropy Coding Trade-Offs, SOTA & Interactive Lab',
       depth: 'sota',
       summary:
         'Synthesize Canonical Huffman, Adaptive Arithmetic/CABAC, SIMD rANS, and zstd FSE (tANS) in modern production pipelines, then test every theorem interactively in AnsHuffmanCodingLab.',
-      prerequisites: ['Section 2.2.2 (Asymmetric Numeral Systems: rANS & tANS)'],
+      prerequisites: ['Section 3.2.2 (Asymmetric Numeral Systems: rANS & tANS)'],
       terms: [
         'Lempel–Ziv 1977 (LZ77)',
         'State of the Art (SOTA)',
@@ -818,7 +818,7 @@ export const arithmeticCodingAndAnsTopic: Topic = {
               year: 2021,
             },
             {
-              label: 'The Use of Asymmetric Numeral Systems (ANS) in Image & Data Compression',
+              label: 'The Use of Asymmetric Numeral Systems as an Accurate Replacement for Huffman Coding',
               authors: 'Duda, J., Tahboub, K., Gadgil, N. J., & Delp, E. J.',
               venue: 'Picture Coding Symposium (PCS)',
               year: 2015,
@@ -835,7 +835,7 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           id: 'ans-huffman-coding-interactive-lab',
           title: 'Interactive Lab: Kraft Budget, Huffman, Arithmetic & tANS',
           subtitle: 'Predict–Observe–Explain (POE) across tree saturation, dyadic KL gaps, interval nesting, and 0-bit tANS transitions',
-          tag: 'Interactive Lab · Section 2.2.3',
+          tag: 'Interactive Lab · Section 3.2.3',
           fragments: 0,
           takeaway:
             'From Kraft’s unit interval budget to Huffman’s dyadic rounding, Arithmetic interval scaling, and tANS state absorption, optimal lossless coding converges on −log₂ p(x_t) bits/symbol.',
@@ -875,7 +875,7 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           id: 'check-ans-vs-huffman-fse',
           title: 'Diagnostic Check: Why Zstandard (zstd) Uses FSE (tANS) Over Huffman & Arithmetic',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.3',
+          tag: 'Retrieval Check · Section 3.2.3',
           takeaway:
             'tANS / FSE achieves fractional-bit entropy like Arithmetic Coding while replacing multiplications and carries with a single L1-cached Lookup Table (LUT), operating LIFO.',
           visual: (
@@ -911,11 +911,11 @@ export const arithmeticCodingAndAnsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 2 closes the loop on lossless source coding: Shannon Entropy <MathFormula tex="H(X)" />{' '}
-                (Chapter 1) isn’t just an abstract bound—Kraft–McMillan explains why prefix codes hit a dyadic ceiling,
+                Notice how Chapter 3 closes the loop on lossless source coding: Shannon Entropy <MathFormula tex="H(X)" />{' '}
+                (Chapter 2) isn’t just an abstract bound—Kraft–McMillan explains why prefix codes hit a dyadic ceiling,
                 Huffman nails the optimal integer tree, Arithmetic Coding breaks into fractional bits, and Asymmetric
                 Numeral Systems (ANS) delivers fractional-bit compression at hardware-friendly table-lookup speed. Next,
-                Chapter 3 flips from <em>removing redundancy</em> (source coding) to <em>adding structured redundancy</em>{' '}
+                Chapter 4 flips from <em>removing redundancy</em> (source coding) to <em>adding structured redundancy</em>{' '}
                 for noisy channels (channel capacity &amp; forward error correction).
               </p>
             </>

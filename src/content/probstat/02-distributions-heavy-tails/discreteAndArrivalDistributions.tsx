@@ -383,7 +383,7 @@ function GaussianAndCltSvg() {
 
 export const discreteAndArrivalDistributionsTopic: Topic = {
   id: 'discrete-and-arrival-distributions',
-  number: '2.1',
+  number: '3.1',
   title: 'Discrete Trials, Poisson Arrivals & Gaussian Limits',
   summary:
     'Build from fixed-horizon Binomial counts and Geometric retry waits to the Poisson Law of Rare Events, Exponential memorylessness, and the Gaussian Central Limit Theorem (CLT).',
@@ -391,7 +391,7 @@ export const discreteAndArrivalDistributionsTopic: Topic = {
   sections: [
     {
       id: 'binomial-and-geometric-trials',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Bernoulli, Binomial & Geometric Retry Distributions',
       depth: 'concept',
       summary:
@@ -548,7 +548,7 @@ export const discreteAndArrivalDistributionsTopic: Topic = {
           id: 'check-binomial-geometric',
           title: 'Diagnostic Check: Binomial Quorum Failures vs. Geometric Retries',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
             'Independent retry counts follow Geometric(p) with memoryless conditional remaining attempts 1/p, while fixed-batch counts follow Binomial(n, p).',
@@ -594,12 +594,12 @@ export const discreteAndArrivalDistributionsTopic: Topic = {
     },
     {
       id: 'poisson-and-exponential-processes',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Poisson Arrivals & Exponential Memorylessness',
       depth: 'mechanism',
       summary:
         'Derive the Poisson Law of Rare Events as np → λ, inspect Superposition and Thinning, and connect discrete Poisson counts to continuous Exponential inter-arrival gaps.',
-      prerequisites: ['Section 2.1.1 (Binomial & Geometric Trials)'],
+      prerequisites: ['Section 3.1.1 (Binomial & Geometric Trials)'],
       terms: [
         'Poisson Distribution',
         'Poisson Process',
@@ -733,7 +733,7 @@ export const discreteAndArrivalDistributionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>competing Exponential clocks</strong> make Markov chains and queueing networks (Chapter 4)
+                Notice why <strong>competing Exponential clocks</strong> make Markov chains and queueing networks (Chapter 5)
                 mathematically tractable:
               </p>
               <ul>
@@ -823,7 +823,7 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
           ),
           notes: (
             <p>
-              This exact loop is the heart of discrete-event queueing simulators (Chapter 4). Notice we never slice{' '}
+              This exact loop is the heart of discrete-event queueing simulators (Chapter 5). Notice we never slice{' '}
               <code>horizon_s</code> into fixed <MathFormula tex="\Delta t" /> buckets—inverse-transform{' '}
               <MathFormula tex="\operatorname{Exp}(\lambda)" /> jumps directly from event to event with zero discretization
               bias.
@@ -843,7 +843,7 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
           id: 'check-exponential-memoryless',
           title: 'Diagnostic Check: Exponential Memorylessness & Competing Clocks',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           fragments: 0,
           takeaway:
             'Independent Exponential clocks sum their rates in competition (min ~ Exp(∑λᵢ)), and elapsed waiting time never shrinks the expected remaining Exponential wait.',
@@ -888,12 +888,12 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
     },
     {
       id: 'gaussian-and-central-limit-theorem',
-      number: '2.1.3',
+      number: '3.1.3',
       title: 'Gaussian Distribution & The Central Limit Theorem (CLT)',
       depth: 'mechanism',
       summary:
         'Understand Normal standardization, super-exponential tail decay exp(−z²/2), why independent finite-variance sums converge to a Gaussian under the Central Limit Theorem (CLT), and when CLT fails.',
-      prerequisites: ['Section 2.1.2 (Poisson & Exponential)'],
+      prerequisites: ['Section 3.1.2 (Poisson & Exponential)'],
       terms: [
         'Gaussian (Normal) Distribution',
         'z-Score Standardization',
@@ -1005,7 +1005,7 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Standard error shrinks as <MathFormula tex="\sigma / \sqrt{n}" />. Halving a confidence interval
-                      width in an A/B test (Chapter 5) or Monte Carlo benchmark requires{' '}
+                      width in an A/B test (Chapter 6) or Monte Carlo benchmark requires{' '}
                       <strong>4× as many independent samples</strong>!
                     </p>
                   </div>
@@ -1064,7 +1064,7 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
           id: 'check-clt-scaling-and-failure',
           title: 'Diagnostic Check: √n Precision Scaling & CLT Prerequisites',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.3',
+          tag: 'Retrieval Check · Section 3.1.3',
           fragments: 0,
           takeaway:
             'Standard error shrinks as σ/√n only when draws are independent and have finite variance σ² < ∞.',
@@ -1075,22 +1075,22 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
               options={[
                 {
                   id: 'a',
-                  label: 'n = 400 samples; fails if the sample median differs from the mean',
+                  label: 'n = 400 samples; fails whenever the sample median differs from the sample mean',
                   detail: 'Standard error shrinks linearly as 1/n.',
                 },
                 {
                   id: 'b',
-                  label: 'n = 1,600 samples (4² × 100); fails if individual read latencies follow a heavy-tailed distribution with σ² = ∞ (or strong positive correlation)',
-                  detail: 'Cutting standard error by 4× requires 4² = 16× samples; CLT requires finite variance and independence.',
+                  label: 'n = 1,600 samples; fails if latencies have infinite variance (σ² = ∞) or correlation',
+                  detail: 'Cutting standard error by 4× requires 4² = 16× samples (4² × 100 = 1,600); CLT requires finite variance and independence.',
                 },
                 {
                   id: 'c',
-                  label: 'n = 200 samples; fails only if the underlying single-read latency is non-Gaussian',
+                  label: 'n = 200 samples; fails only if single-read latency itself is non-Gaussian',
                   detail: 'CLT requires the input distribution itself to be Normal.',
                 },
                 {
                   id: 'd',
-                  label: 'n = 1,600 samples; CLT guarantees convergence to N(μ, σ²/n) even if σ² = ∞',
+                  label: 'n = 1,600 samples; CLT guarantees N(μ, σ²/n) convergence even if σ² = ∞',
                   detail: 'Large enough n always forces a Gaussian limit.',
                 },
               ]}
@@ -1100,9 +1100,9 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
           ),
           notes: (
             <p>
-              Section 2.2 next examines both failure modes of naive <MathFormula tex="\sigma/\sqrt{n}" />: positive
-              covariance across correlated nodes (Section 2.2.1) and infinite variance under Pareto power laws (Section
-              2.2.2).
+              Section 3.2 next examines both failure modes of naive <MathFormula tex="\sigma/\sqrt{n}" />: positive
+              covariance across correlated nodes (Section 3.2.1) and infinite variance under Pareto power laws (Section
+              3.2.2).
             </p>
           ),
         },

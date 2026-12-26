@@ -314,7 +314,7 @@ function ClosedVsOpenLoopSvg() {
 
 export const tailLatencyAndOmissionTopic: Topic = {
   id: 'tail-latency-and-omission',
-  number: '1.1',
+  number: '2.1',
   title: 'Tail Latency, Service vs. Response Time & Coordinated Omission',
   summary:
     'Understand why arithmetic averages hide severe tail regressions, why fan-out amplifies P₉₉, how queueing separates Service Time from Response Time, and how Coordinated Omission breaks closed-loop benchmarks.',
@@ -322,12 +322,12 @@ export const tailLatencyAndOmissionTopic: Topic = {
   sections: [
     {
       id: 'why-averages-lie-tail-amplification',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Why Averages Lie: Tail Distributions & Tail Amplification',
       depth: 'concept',
       summary:
         'Contrast mean and median against P₉₉/P₉₉.₉ on bimodal latency profiles, derive fan-out tail amplification, and distinguish Service Time from Response Time.',
-      prerequisites: [],
+      prerequisites: ['perf-04-foundations-amdahl'],
       terms: [
         'Percentile (P₅₀, P₉₉, P₉₉.₉)',
         'Tail Amplification',
@@ -557,7 +557,7 @@ export const tailLatencyAndOmissionTopic: Topic = {
           id: 'check-tail-and-response-time',
           title: 'Diagnostic Check: Tail Amplification & Service vs. Response Time',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Fan-out multiplies leaf tail probabilities, and server handler timers miss upstream kernel/queue wait time W.',
           visual: (
@@ -604,12 +604,12 @@ export const tailLatencyAndOmissionTopic: Topic = {
     },
     {
       id: 'coordinated-omission-load-generators',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Coordinated Omission: Closed-Loop vs. Open-Loop Load Testing',
       depth: 'mechanism',
       summary:
         'Expose why closed-loop tools like wrk hide 500 ms pauses, contrast them with fixed-rate open-loop wrk2, and inspect intended-start timestamping and CO back-fill.',
-      prerequisites: ['Section 1.1.1 (Tail Distributions, Service vs. Response Time)'],
+      prerequisites: ['Section 2.1.1 (Tail Distributions, Service vs. Response Time)'],
       terms: ['Coordinated Omission (CO)', 'Closed-Loop vs. Open-Loop', 'Intended Start Time'],
       slides: [
         {
@@ -845,7 +845,7 @@ for (int i = 0; i < total_reqs; i++) {
           id: 'check-coordinated-omission',
           title: 'Diagnostic Check: Coordinated Omission & Load-Generator Design',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'Closed-loop benchmarks and `now() - actual_send` timers hide stalls; anchoring to an absolute intended-start schedule or applying CO back-fill preserves tail reality.',
           visual: (

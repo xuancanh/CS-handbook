@@ -358,7 +358,7 @@ export const ephemeralIntegrationAndContractsTopic: Topic = {
       depth: 'concept',
       summary:
         'Expose SQL dialect, constraint, MVCC transaction, and serialization blind spots in mocked repositories; formalize integration fidelity vs. latency bounds; and dissect Testcontainers tmpfs, Ryuk reaping, and per-test database isolation mechanics.',
-      prerequisites: ['Module 1 (Test Doubles & Contract Drift)'],
+      prerequisites: ['Chapter 2 (testing-01-pyramids: Test Doubles & Contract Drift)'],
       terms: [
         'Testcontainers',
         'tmpfs',

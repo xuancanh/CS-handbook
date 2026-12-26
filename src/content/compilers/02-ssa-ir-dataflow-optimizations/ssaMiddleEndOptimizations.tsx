@@ -204,7 +204,7 @@ export function SsaPassPipelineSvg() {
 
 export const ssaMiddleEndOptimizationsTopic: Topic = {
   id: 'ssa-middle-end-optimizations',
-  number: '2.2',
+  number: '4.2',
   title: 'SSA Middle-End Optimizations, Aliasing, Vectorization & Lab',
   summary:
     'Trace how Scalar Replacement of Aggregates (SROA), Sparse Conditional Constant Propagation (SCCP), Global Value Numbering (GVN), Loop-Invariant Code Motion (LICM), Type-Based Alias Analysis (TBAA), and SIMD Vectorization compose, then experiment inside the interactive SsaDominanceOptLab.',
@@ -212,12 +212,12 @@ export const ssaMiddleEndOptimizationsTopic: Topic = {
   sections: [
     {
       id: 'scalar-ssa-passes-and-aliasing',
-      number: '2.2.1',
+      number: '4.2.1',
       title: 'Scalar Middle-End Passes: SROA, SCCP, GVN, LICM & Alias Analysis',
       depth: 'internals',
       summary:
         'Unpack the core scalar optimization passes on SSA IR: Sparse Conditional Constant Propagation (SCCP), Dominator-scoped Global Value Numbering (GVN), Loop-Invariant Code Motion (LICM) speculation rules, and Escape Analysis / SROA + TBAA aliasing.',
-      prerequisites: ['Section 2.1.2 (Dominator Trees & Minimal SSA Form)'],
+      prerequisites: ['Section 4.1.2 (Dominator Trees & Minimal SSA Form)'],
       terms: [
         'Sparse Conditional Constant Propagation (SCCP)',
         'Global Value Numbering (GVN)',
@@ -558,7 +558,7 @@ int sum_with_store(int *i, float *f, int n) {
           id: 'check-scalar-ssa-passes',
           title: 'Diagnostic Check: SCCP, LICM Speculation & TBAA Aliasing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 4.2.1',
           fragments: 0,
           takeaway:
             'LICM cannot hoist a potentially trapping operation (division, unchecked pointer load) out of a loop that may execute zero times unless dominance or safety is proven.',
@@ -595,7 +595,7 @@ int sum_with_store(int *i, float *f, int n) {
           notes: (
             <p>
               Now we advance to the final State-of-the-Art section: SIMD vectorization (Loop + SLP),
-              LLVM <code>MemorySSA</code>, our interactive POE lab, and the Chapter 2 synthesis check.
+              LLVM <code>MemorySSA</code>, our interactive POE lab, and the Chapter 4 synthesis check.
             </p>
           ),
         },
@@ -603,12 +603,12 @@ int sum_with_store(int *i, float *f, int n) {
     },
     {
       id: 'vectorization-memoryssa-and-lab',
-      number: '2.2.2',
+      number: '4.2.2',
       title: 'SIMD Vectorization (SLP & Loop), MemorySSA, SOTA & Interactive Lab',
       depth: 'sota',
       summary:
-        'Pack scalar operations into Single-Instruction Multiple-Data (SIMD) lanes via Loop and Superword-Level Parallelism (SLP) vectorization, scale alias queries via MemorySSA, master Dominance Frontiers and SCCP inside SsaDominanceOptLab, and complete Chapter 2.',
-      prerequisites: ['Section 2.2.1 (SROA, SCCP, GVN, LICM & TBAA)'],
+        'Pack scalar operations into Single-Instruction Multiple-Data (SIMD) lanes via Loop and Superword-Level Parallelism (SLP) vectorization, scale alias queries via MemorySSA, master Dominance Frontiers and SCCP inside SsaDominanceOptLab, and complete Chapter 4.',
+      prerequisites: ['Section 4.2.1 (SROA, SCCP, GVN, LICM & TBAA)'],
       terms: [
         'Loop Vectorization & Dependency Distance',
         'Superword-Level Parallelism (SLP)',
@@ -743,7 +743,7 @@ int sum_with_store(int *i, float *f, int n) {
           id: 'check-ch2-synthesis',
           title: 'Diagnostic Check: Loop/SLP Vectorization, MemorySSA & SSA Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 4.2.2',
           fragments: 0,
           takeaway:
             'Loop Vectorization relies on dependence distance >= W (or independent iterations) and runtime/TBAA alias proofs, while SLP packs isomorphic straight-line scalar ops.',
@@ -780,7 +780,7 @@ int sum_with_store(int *i, float *f, int n) {
           notes: (
             <p>
               With SSA IR constructed, simplified via SCCP/GVN/LICM/SROA, and vectorized, your IR is
-              ready for <strong>Chapter 3: Instruction Selection, Register Allocation &amp; Codegen</strong>,
+              ready for <strong>Chapter 5: Instruction Selection, Register Allocation &amp; Codegen</strong>,
               where virtual SSA registers meet finite physical CPU register files!
             </p>
           ),

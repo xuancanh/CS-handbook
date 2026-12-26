@@ -329,7 +329,7 @@ const WAND_PYTHON_CODE = `def wand_top_k(cursors, k: int):
 
 export const queryExecutionAndWandPruningTopic: Topic = {
   id: 'query-execution-and-dynamic-pruning',
-  number: '2.2',
+  number: '3.2',
   title: 'Top-K Query Execution: TAAT, DAAT & Block-Max WAND',
   summary:
     'Compare Term-at-a-Time (TAAT) accumulator memory cliffs against Document-at-a-Time (DAAT) heap traversal, prove WAND (Weak AND) and Block-Max WAND (BMW) rank-safe pruning, explore Variable-Size BMW (VBMW) & Lucene Impacts, and test predictions in Bm25WandPruningLab.',
@@ -337,14 +337,14 @@ export const queryExecutionAndWandPruningTopic: Topic = {
   sections: [
     {
       id: 'taat-vs-daat-execution-models',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Term-at-a-Time (TAAT) vs. Document-at-a-Time (DAAT)',
       depth: 'mechanism',
       summary:
         'Contrast sequential TAAT accumulator scanning with synchronized DAAT min-heap traversal, quantify per-query RAM cliffs at 100M documents, and trace multi-term DAAT cursor stepping.',
       prerequisites: [
-        'Topic 2.1 (Okapi BM25 non-negative per-term scoring)',
-        'Chapter 1 (FOR/PFOR-DELTA posting blocks and skip pointers)',
+        'Topic 3.1 (Okapi BM25 non-negative per-term scoring)',
+        'Chapter 2 (FOR/PFOR-DELTA posting blocks and skip pointers)',
       ],
       terms: [
         'Term-at-a-Time (TAAT)',
@@ -547,7 +547,7 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           notes: (
             <p>
               Look closely at Step 4: exhaustive DAAT had to decode and evaluate <code>docID=22</code> even though{' '}
-              <code>&quot;index&quot;</code> alone could never beat <MathFormula tex="\theta = 1.9" />. Section 2.2.2
+              <code>&quot;index&quot;</code> alone could never beat <MathFormula tex="\theta = 1.9" />. Section 3.2.2
               introduces WAND and Block-Max WAND to skip those wasted evaluations while guaranteeing 100% identical top-K
               results!
             </p>
@@ -557,7 +557,7 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           id: 'check-taat-vs-daat',
           title: 'Diagnostic Check: TAAT Accumulators vs. DAAT Cursors',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           fragments: 0,
           takeaway:
             'DAAT shrinks per-query memory from O(N) to O(K + |Q|) and establishes a live top-K threshold θ early, enabling safe upper-bound skipping.',
@@ -602,13 +602,13 @@ export const queryExecutionAndWandPruningTopic: Topic = {
     },
     {
       id: 'wand-and-block-max-wand-internals',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'WAND (Weak AND) & Block-Max WAND (BMW) Internals',
       depth: 'internals',
       summary:
         'Prove the WAND pivot safety invariant, walk through the exact WAND cursor-sorting and nextGEQ skipping loop, expose the global upper-bound outlier trap, and derive Block-Max WAND (BMW) skip-metadata pruning.',
       prerequisites: [
-        'Section 2.2.1 (DAAT synchronized cursors and top-K min-heap threshold θ)',
+        'Section 3.2.1 (DAAT synchronized cursors and top-K min-heap threshold θ)',
       ],
       terms: [
         'WAND (Weak AND)',
@@ -763,7 +763,7 @@ export const queryExecutionAndWandPruningTopic: Topic = {
                       2. BMW: Shallow Skip Metadata Guards Decompression
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Recall Chapter 1&apos;s 128-doc <strong>Frame-of-Reference (FOR) / Patched FOR-Delta (PFOR-DELTA)</strong>{' '}
+                      Recall Chapter 2&apos;s 128-doc <strong>Frame-of-Reference (FOR) / Patched FOR-Delta (PFOR-DELTA)</strong>{' '}
                       blocks. <strong>Block-Max WAND (BMW)</strong> stores each block&apos;s local{' '}
                       <code>blockMax</code> in the skip table. If <MathFormula tex="\sum \text{blockMax} \le \theta" />,
                       BMW skips past the block end without decoding a single compressed integer!
@@ -776,7 +776,7 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how neatly Chapter 1 and Chapter 2 interlock: integer compression already packs postings in
+                Notice how neatly Chapter 2 and Chapter 3 interlock: integer compression already packs postings in
                 aligned 128-doc SIMD (Single Instruction, Multiple Data) blocks. Adding one 16-bit/32-bit{' '}
                 <code>blockMax</code> value per 128 postings adds &lt; 1–2% index space overhead while eliminating
                 80–95% of block decompression CPU!
@@ -802,7 +802,7 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           id: 'check-wand-and-bmw',
           title: 'Diagnostic Check: WAND Pivot & Block-Max Skipping',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           fragments: 0,
           takeaway:
             'WAND requires global U sums > θ to trigger pivot alignment; BMW performs a second shallow check using per-block blockMax bounds before paying FOR/PFOR-DELTA decompression cost.',
@@ -847,12 +847,12 @@ export const queryExecutionAndWandPruningTopic: Topic = {
     },
     {
       id: 'vbmw-production-engines-and-lab',
-      number: '2.2.3',
+      number: '3.2.3',
       title: 'SOTA Pruning: VBMW, Lucene Impacts, Tuning Cliffs & Lab',
       depth: 'sota',
       summary:
         'Explore Variable-Size Block-Max WAND (VBMW) and Apache Lucene 8+/9+ Block-Max MaxScore / Impacts, diagnose deep-K and custom-boost pruning cliffs, test your intuition in Bm25WandPruningLab, and verify mastery.',
-      prerequisites: ['Section 2.2.2 (WAND pivot invariant and Block-Max WAND internals)'],
+      prerequisites: ['Section 3.2.2 (WAND pivot invariant and Block-Max WAND internals)'],
       terms: [
         'Variable-Size Block-Max WAND (VBMW)',
         'Lucene Impacts / Block-Max MaxScore',
@@ -980,7 +980,7 @@ export const queryExecutionAndWandPruningTopic: Topic = {
                     </div>
                     <div>
                       <strong>Exact Rank Preservation:</strong> Unlike approximate neural Approximate Nearest Neighbor (ANN)
-                      search (Chapter 3), BMW/MaxScore returns the <strong>100% mathematically identical</strong> top-K
+                      search (Chapter 6), BMW/MaxScore returns the <strong>100% mathematically identical</strong> top-K
                       ranking as exhaustive DAAT, simply skipping blocks proved impossible to beat{' '}
                       <MathFormula tex="\theta" />.
                     </div>
@@ -1036,7 +1036,7 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           id: 'check-sota-pruning-regimes',
           title: 'Diagnostic Check: SOTA Pruning & Production Latency Cliffs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2.3',
+          tag: 'Retrieval Check · Section 3.2.3',
           fragments: 0,
           takeaway:
             'Block-Max MaxScore outperforms WAND on long queries by avoiding per-step cursor sorting, and enabling exact total_hits or deep K collapses dynamic pruning back to exhaustive DAAT.',
@@ -1072,9 +1072,9 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           ),
           notes: (
             <p>
-              With Okapi BM25 scoring and Block-Max WAND exact top-K pruning complete, Chapter 3 expands from lexical
-              matching to dense semantic embeddings, Hybrid BM25 + HNSW Reciprocal Rank Fusion (RRF), ColBERT late
-              interaction, and NDCG@K evaluation!
+              With Okapi BM25 scoring and Block-Max WAND exact top-K pruning complete, you are ready for Web-Scale
+              Crawling &amp; PageRank (Chapter 4), Query Understanding &amp; LambdaMART (Chapter 5), and Hybrid BM25 +
+              HNSW Reciprocal Rank Fusion (RRF), ColBERT late interaction, and NDCG@K evaluation (Chapter 6)!
             </p>
           ),
         },

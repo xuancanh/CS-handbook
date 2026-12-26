@@ -555,7 +555,7 @@ export function HttpCacheHydrationLab() {
   return (
     <CustomLab
       title="Interactive Lab: HTTP Caching, Origin Shielding, Streaming SSR & Optimistic Races"
-      badge="POE Simulator · Ch 3"
+      badge="POE Simulator · Ch 5"
       actions={
         <>
           <button

@@ -313,7 +313,7 @@ const SIMPLEX_PROJECTION_CODE = `def project_probability_simplex(v):
 
 export const subgradientsAndProximalOperatorsTopic: Topic = {
   id: 'subgradients-and-proximal-operators',
-  number: '1.2',
+  number: '2.2',
   title: 'Subgradients, Proximal Operators & Euclidean Projection',
   summary:
     'Extend convexity to non-smooth objectives: subgradients at kinks (|x|), O(1/√k) subgradient descent, proximal operators, L₁ soft-thresholding for sparse Machine Learning (ML) features, Euclidean projection onto the probability simplex, and the interactive ConvexGeometryLab.',
@@ -321,12 +321,12 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
   sections: [
     {
       id: 'subgradients-nonsmooth-optimality',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Subgradients at Non-Smooth Corners & Subgradient Descent',
       depth: 'mechanism',
       summary:
         'Replace missing gradients at kinks like |x| and hinge losses with the subdifferential set ∂f(x), prove global optimality via 0 ∈ ∂f(x*), and analyze O(1/√k) subgradient convergence.',
-      prerequisites: ['Topic 1.1 (First-Order Convexity & Separating Hyperplanes)'],
+      prerequisites: ['Topic 2.1 (First-Order Convexity & Separating Hyperplanes)'],
       terms: [
         'Subgradient',
         'Subdifferential (∂f(x))',
@@ -380,7 +380,7 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the Supporting Hyperplane Theorem (Section 1.1.1) guarantees existence: at any
+                Notice how cleanly the Supporting Hyperplane Theorem (Section 2.1.1) guarantees existence: at any
                 interior point <MathFormula tex="x \in \operatorname{int}(\operatorname{dom} f)" /> of a convex
                 function, <MathFormula tex="(x, f(x))" /> lies on the boundary of the convex epigraph{' '}
                 <MathFormula tex="\operatorname{epi} f" />, so a non-vertical supporting hyperplane exists and its slope
@@ -465,7 +465,7 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
                 Running subgradient steps <MathFormula tex="x_{k+1} = x_k - \alpha_k(\nabla L(x_k) + \lambda \operatorname{sign}(x_k))" />{' '}
                 on an <MathFormula tex="L_1" />-regularized model almost never lands on <MathFormula tex="x_j = 0.0" />{' '}
                 exactly in IEEE 754 floating point—iterates chatter back and forth across the{' '}
-                <MathFormula tex="x_j = 0" /> kink! Section 1.2.2 solves both speed and exact sparsity using{' '}
+                <MathFormula tex="x_j = 0" /> kink! Section 2.2.2 solves both speed and exact sparsity using{' '}
                 <strong>proximal operators</strong>.
               </Callout>
             </>
@@ -557,7 +557,7 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
           id: 'check-subgradient-optimality',
           title: 'Diagnostic Check: Subdifferential & Optimality Certificate',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Compute ∂f(x) at a corner by taking the convex hull (interval) of left and right directional slopes; global optimality holds iff 0 ∈ ∂f(x*).',
           visual: (
@@ -606,12 +606,12 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
     },
     {
       id: 'proximal-operators-euclidean-projection',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Proximal Operators, L₁ Soft-Thresholding & Euclidean Projection',
       depth: 'internals',
       summary:
         'Unify constrained Euclidean projection and composite non-smooth regularization via Moreau’s proximal operator, derive L₁ soft-thresholding for sparse ML features, implement O(n log n) simplex water-filling, and explore the ConvexGeometryLab.',
-      prerequisites: ['Section 1.2.1 (Subgradients & Optimality)'],
+      prerequisites: ['Section 2.2.1 (Subgradients & Optimality)'],
       terms: [
         'Proximal Operator',
         'Euclidean Projection (Π_C)',
@@ -681,7 +681,7 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
               <p>
                 Why does the obtuse-angle condition <MathFormula tex="(v - p^*)^T (y - p^*) \le 0" /> hold for{' '}
                 <MathFormula tex="p^* = \Pi_C(v)" />? Apply the constrained first-order optimality condition from
-                Section 1.1.2 to <MathFormula tex="\phi(x) = \frac{1}{2}\|x - v\|_2^2" /> over <MathFormula tex="C" />:{' '}
+                Section 2.1.2 to <MathFormula tex="\phi(x) = \frac{1}{2}\|x - v\|_2^2" /> over <MathFormula tex="C" />:{' '}
                 <MathFormula tex="\nabla \phi(p^*) = p^* - v" />, so{' '}
                 <MathFormula tex="\nabla \phi(p^*)^T (y - p^*) \ge 0 \iff (v - p^*)^T (y - p^*) \le 0" />!
               </p>
@@ -798,7 +798,7 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
         {
           id: 'simplex-water-filling-and-code',
           title: 'Simplex Projection Π_{Δⁿ}(v): Water-Filling & Exact Algorithm',
-          subtitle: 'Projecting dense logits or portfolio weights onto Δⁿ = {x ≥ 0 : 1ᵀx = 1} via Karush–Kuhn–Tucker (KKT) thresholds',
+          subtitle: 'Projecting dense logits or portfolio weights onto Δⁿ = {x ≥ 0 : 1ᵀx = 1} via the obtuse-angle projection optimality threshold τ',
           tag: 'Internals · Production Algorithm',
           fragments: 0,
           takeaway:
@@ -827,7 +827,7 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
                 {
                   title: 'Compute shift τ and clip negative entries to zero',
                   lines: [14, 15, 16, 17],
-                  tag: 'KKT Projection',
+                  tag: 'Obtuse-Angle Projection',
                   explanation:
                     'Shifting by τ and taking max(v_i − τ, 0) enforces non-negativity, unit sum, and the obtuse-angle variational inequality simultaneously—producing sparse exact-zero probabilities!',
                 },
@@ -837,11 +837,19 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why orthogonal projection onto the affine hyperplane <MathFormula tex="\mathbf{1}^T x = 1" /> alone
-                fails: subtracting <MathFormula tex="\frac{\mathbf{1}^T v - 1}{n}" /> uniformly can push small entries
-                negative! Water-filling raises the threshold <MathFormula tex="\tau" /> only over the{' '}
-                <MathFormula tex="\rho + 1" /> surviving coordinates so that clipped entries stay at{' '}
-                <MathFormula tex="0" /> while the survivors sum to <MathFormula tex="1" />.
+                Why does water-filling take the exact form <MathFormula tex="p_i^* = \max(v_i - \tau, 0)" />? Apply our{' '}
+                <strong>first-order obtuse-angle projection optimality condition</strong>{' '}
+                <MathFormula tex="(v - p^*)^T (y - p^*) \le 0 \;\;\forall y \in \Delta^n" />: setting{' '}
+                <MathFormula tex="\tau = (v - p^*)^T p^*" />, testing every standard basis vertex{' '}
+                <MathFormula tex="y = e_i \in \Delta^n" /> gives <MathFormula tex="v_i - p_i^* \le \tau" /> for all{' '}
+                <MathFormula tex="i" />, with equality <MathFormula tex="v_i - p_i^* = \tau" /> whenever{' '}
+                <MathFormula tex="p_i^* &gt; 0" /> (and <MathFormula tex="p_i^* = 0" /> when{' '}
+                <MathFormula tex="v_i \le \tau" />). Orthogonal projection onto the hyperplane{' '}
+                <MathFormula tex="\mathbf{1}^T x = 1" /> alone fails because subtracting{' '}
+                <MathFormula tex="\frac{\mathbf{1}^T v - 1}{n}" /> uniformly can push small entries negative;
+                water-filling raises <MathFormula tex="\tau" /> only over the <MathFormula tex="\rho + 1" /> surviving
+                coordinates. (In Chapter 4, we will also recover this same threshold <MathFormula tex="\tau" />{' '}
+                algebraically as the Lagrange multiplier in the Karush–Kuhn–Tucker (KKT) optimality conditions.)
               </p>
               <Callout kind="research" title="Sparsemax Attention in Neural Networks">
                 Replacing <MathFormula tex="\operatorname{softmax}(v)" /> with{' '}
@@ -851,7 +859,7 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
               </Callout>
             </>
           ),
-          terms: ['Probability Simplex Projection', 'Karush–Kuhn–Tucker (KKT)'],
+          terms: ['Probability Simplex Projection', 'Obtuse-Angle Projection Criterion', 'Water-Filling Threshold'],
           references: [
             {
               label: 'Efficient Projections onto the l1-Ball for Learning in High Dimensions',
@@ -871,10 +879,10 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
           id: 'convex-geometry-interactive-lab',
           title: 'Interactive Lab: Convexity, Subgradient Fans & Proximal Projection',
           subtitle: 'Predict–Observe–Explain (POE) across Jensen chords, |x| kinks, L₁ soft-thresholding, and simplex projection',
-          tag: 'Interactive Lab · Section 1.2.2',
+          tag: 'Interactive Lab · Section 2.2.2',
           fragments: 0,
           takeaway:
-            'Every geometric test in Chapter 1—Jensen chords, ∇²f ≽ 0, 0 ∈ ∂f(x*), soft-thresholding dead-zones, and obtuse-angle projection—reduces to verifying supporting hyperplanes.',
+            'Every geometric test in Chapter 2—Jensen chords, ∇²f ≽ 0, 0 ∈ ∂f(x*), soft-thresholding dead-zones, and obtuse-angle projection—reduces to verifying supporting hyperplanes.',
           visual: <ConvexGeometryLab />,
           notes: (
             <>
@@ -914,7 +922,7 @@ export const subgradientsAndProximalOperatorsTopic: Topic = {
           id: 'check-proximal-and-projection',
           title: 'Diagnostic Check: Soft-Thresholding & Sparse Feature Selection',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           takeaway:
             'In the Iterative Shrinkage-Thresholding Algorithm (ISTA), the proximal threshold is τ = αλ: every entry with |v_i| ≤ αλ snaps identically to 0.0, while larger entries shrink toward zero by αλ.',
           visual: (

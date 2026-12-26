@@ -269,7 +269,7 @@ export function DominanceFrontierPhiSvg() {
 
 export const dataflowAndSsaConstructionTopic: Topic = {
   id: 'dataflow-lattices-and-ssa',
-  number: '2.1',
+  number: '4.1',
   title: 'Dataflow Lattices, Dominators & Minimal SSA Construction',
   summary:
     'Formulate sound compile-time analyses over finite semilattices with GEN/KILL transfer functions and Reverse Postorder (RPO) worklists, then construct minimal Static Single Assignment (SSA) IR via Dominator Trees, Dominance Frontiers, and Block Arguments.',
@@ -277,12 +277,15 @@ export const dataflowAndSsaConstructionTopic: Topic = {
   sections: [
     {
       id: 'dataflow-lattices-and-worklists',
-      number: '2.1.1',
+      number: '4.1.1',
       title: 'Monotone Dataflow Lattices, GEN/KILL & Fixed-Point Worklists',
       depth: 'concept',
       summary:
         'Abstract all runtime execution paths onto finite meet semilattices, classify Reaching Definitions vs. Live Variables vs. Available Expressions, and prove rapid fixed-point convergence via Reverse Postorder (RPO) worklists.',
-      prerequisites: ['Chapter 1 Section 1.2.2 (Basic Blocks & Control-Flow Graphs)'],
+      prerequisites: [
+        'Chapter 2 Section 2.2.2 (Basic Blocks & Control-Flow Graphs)',
+        'Chapter 3 (comp-07-semantic-types-abi: Typed AST & ABI Layout)',
+      ],
       terms: [
         'Meet Semilattice',
         'GEN / KILL Transfer Functions',
@@ -391,7 +394,7 @@ export const dataflowAndSsaConstructionTopic: Topic = {
                 {
                   label: 'Live Variables (Backward, May ∪, ⊤ = ∅)',
                   tex: '\\text{OUT}[B] = \\bigcup_{S \\in \\text{succ}(B)} \\text{IN}[S], \\qquad \\text{IN}[B] = \\text{USE}[B] \\cup (\\text{OUT}[B] \\setminus \\text{DEF}[B])',
-                  note: 'A variable v is live at a point if SOME future path reads v before redefining it. Drives Dead Code Elimination (DCE) and Ch 3 Register Allocation interference graphs.',
+                  note: 'A variable v is live at a point if SOME future path reads v before redefining it. Drives Dead Code Elimination (DCE) and Ch 5 Register Allocation interference graphs.',
                 },
                 {
                   label: 'Available Expressions (Forward, Must ∩, ⊤ = U)',
@@ -531,7 +534,7 @@ export const dataflowAndSsaConstructionTopic: Topic = {
           id: 'check-dataflow-lattices',
           title: 'Diagnostic Check: Monotone Lattices, Must vs. May & RPO',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'Available Expressions is a Forward Must (∩) analysis initialized to the universal set U (⊤), whereas backward analyses converge fastest in Postorder (reverse RPO).',
@@ -577,12 +580,12 @@ export const dataflowAndSsaConstructionTopic: Topic = {
     },
     {
       id: 'dominance-and-minimal-ssa',
-      number: '2.1.2',
+      number: '4.1.2',
       title: 'SSA vs. Sea of Nodes, Dominance Frontiers & Block Arguments',
       depth: 'mechanism',
       summary:
         'Contrast Static Single Assignment (SSA), Continuation-Passing Style (CPS), and Sea-of-Nodes graphs; compute Dominator Trees and Dominance Frontiers via Cooper–Harvey–Kennedy; and modernize φ-nodes into MLIR/Cranelift block arguments.',
-      prerequisites: ['Section 2.1.1 (Dataflow Lattices & RPO Worklists)'],
+      prerequisites: ['Section 4.1.1 (Dataflow Lattices & RPO Worklists)'],
       terms: [
         'Static Single Assignment (SSA)',
         'Sea of Nodes',
@@ -886,7 +889,7 @@ for b in join_blocks:  # len(preds[b]) >= 2
           id: 'check-dominance-frontiers-ssa',
           title: 'Diagnostic Check: Dominance Frontiers, Minimal φ & Block Arguments',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'In Cooper–Harvey–Kennedy, every join predecessor walks upward until idom(join) to populate DF; block arguments push parallel copies onto branch terminators, and critical edges must be split.',
@@ -922,7 +925,7 @@ for b in join_blocks:  # len(preds[b]) >= 2
           ),
           notes: (
             <p>
-              With CFG blocks converted into minimal SSA form, Topic 2.2 unlocks the powerhouse
+              With CFG blocks converted into minimal SSA form, Topic 4.2 unlocks the powerhouse
               middle-end passes that transform naive IR into tight, vectorized machine-ready code.
             </p>
           ),

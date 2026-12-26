@@ -470,7 +470,7 @@ full avg10=19.80 avg60=9.40 avg300=2.10 total=88412005`}
       depth: 'internals',
       summary:
         'Explain why iostat -xz %util misleads on multi-queue NVMe SSDs, isolate kernel queue wait (Q2D) from hardware latency (D2C) with blktrace and eBPF biolatency, and compare buffered I/O vs. O_DIRECT + io_uring.',
-      prerequisites: ['Section 4.2.1 (VM Faults & PSI)', 'Chapter 2 (eBPF biolatency)'],
+      prerequisites: ['Section 4.2.1 (VM Faults & PSI)', 'Chapter 3 (eBPF biolatency)'],
       terms: [
         'Extended I/O Statistics (iostat -xz)',
         'Average Queue Size (aqu-sz)',
@@ -684,7 +684,7 @@ cat /sys/block/nvme0n1/queue/scheduler /sys/fs/cgroup/app.slice/io.max`}
             <>
               <p>
                 On <code>bcc</code> / <code>bpftrace</code> systems, <code>biolatency</code> runs in-kernel log₂
-                histograms (just like Ch 2), making it safe on production nodes at high IOPS, whereas{' '}
+                histograms (just like Ch 3), making it safe on production nodes at high IOPS, whereas{' '}
                 <code>blktrace</code> streams every block event to disk and should be capped to short windows (
                 <code>-w 5</code>) or a tmpfs buffer.
               </p>
@@ -760,7 +760,7 @@ cat /sys/block/nvme0n1/queue/scheduler /sys/fs/cgroup/app.slice/io.max`}
               <Callout kind="pitfall" title="Unbounded io_uring Depth Still Queues!">
                 <code>io_uring</code> eliminates syscall overhead, NOT hardware physics: submitting 4,096 unthrottled{' '}
                 <code>O_DIRECT</code> reads at once into an NVMe drive simply moves the queue into the NVMe{' '}
-                Submission Queue (`D2C` spikes!). Always pair <code>io_uring</code> with Chapter 3’s bounded
+                Submission Queue (`D2C` spikes!). Always pair <code>io_uring</code> with Chapter 5’s bounded
                 in-flight concurrency limit!
               </Callout>
             </>
@@ -943,7 +943,7 @@ cat /sys/block/nvme0n1/queue/scheduler /sys/fs/cgroup/app.slice/io.max`}
           notes: (
             <>
               <p>
-                Notice how cleanly this unifies Chapter 1’s <code>R = W + S</code> with Chapter 4’s block-layer probes:
+                Notice how cleanly this unifies Chapter 2’s <code>R = W + S</code> with Chapter 4’s block-layer probes:
                 <code>iostat await</code> gives you <code>R</code>, <code>biolatency</code> gives you physical device{' '}
                 <code>S</code> (<code>D2C</code>), and <code>Q2C − D2C</code> isolates OS queue wait <code>W</code> (
                 <code>Q2D</code>)!

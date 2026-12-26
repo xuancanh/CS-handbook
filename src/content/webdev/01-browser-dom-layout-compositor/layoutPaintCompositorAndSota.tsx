@@ -295,7 +295,7 @@ function ContainmentBoundarySvg() {
 
 export const layoutPaintCompositorAndSotaTopic: Topic = {
   id: 'layout-paint-compositor',
-  number: '1.2',
+  number: '2.2',
   title: 'Layout / Reflow, Paint, GPU Compositing & CSS Containment',
   summary:
     'Distinguish Layout (Reflow) from Paint and Graphics Processing Unit (GPU) Compositing, eliminate Forced Synchronous Layout thrashing, and bound rendering cost with CSS Containment and content-visibility.',
@@ -303,12 +303,12 @@ export const layoutPaintCompositorAndSotaTopic: Topic = {
   sections: [
     {
       id: 'layout-paint-compositor-stages',
-      number: '1.2.1',
+      number: '2.2.1',
       title: 'Layout (Reflow) vs. Paint vs. GPU Compositing & Thrashing',
       depth: 'mechanism',
       summary:
         'Map CSS properties to the pipeline stages they invalidate, understand compositor layer promotion and GPU tile rasterization, and diagnose Forced Synchronous Layout (offsetHeight) thrashing.',
-      prerequisites: ['Section 1.1.2 (Render Tree)'],
+      prerequisites: ['Section 2.1.2 (Render Tree)'],
       terms: [
         'Layout (Reflow)',
         'Paint & Rasterization',
@@ -647,7 +647,7 @@ cards.forEach((c, i) => {
           id: 'check-compositor-vs-layout',
           title: 'Diagnostic Check: Compositor-Only Animations vs. Layout Thrashing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 2.2.1',
           takeaway:
             'Reading offsetHeight after a DOM style write triggers Forced Synchronous Layout; animating promoted transform/opacity skips both Layout and Paint.',
           visual: (
@@ -693,12 +693,12 @@ cards.forEach((c, i) => {
     },
     {
       id: 'containment-renderingng-and-pipeline-lab',
-      number: '1.2.2',
+      number: '2.2.2',
       title: 'Internals & SOTA: CSS Containment, content-visibility & Pipeline Lab',
       depth: 'sota',
       summary:
         'Use State of the Art (SOTA) CSS Containment (contain: strict) and content-visibility: auto to bound or skip off-screen Layout and Paint, derive exact frame-budget bounds, and test live scenarios in BrowserRenderPipelineLab.',
-      prerequisites: ['Section 1.2.1 (Layout, Paint & Compositing)'],
+      prerequisites: ['Section 2.2.1 (Layout, Paint & Compositing)'],
       terms: [
         'CSS Containment',
         'content-visibility',
@@ -914,7 +914,7 @@ cards.forEach((c, i) => {
           id: 'check-containment-and-pipeline',
           title: 'Diagnostic Check: contain: strict, content-visibility & RenderingNG',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 2.2.2',
           takeaway:
             'content-visibility: auto skips off-screen Layout and Paint while keeping DOM nodes searchable, and contain-intrinsic-size prevents 0 px collapse and CLS.',
           visual: (
@@ -950,7 +950,7 @@ cards.forEach((c, i) => {
           notes: (
             <>
               <p>
-                In Chapter 2, we will expand directly from the Main Thread frame budget into the{' '}
+                Next, Chapter 3 examines JavaScript Execution Contexts, Closures, Promises, and UI Reactivity (Virtual DOM vs. Fine-Grained Signals), and Chapter 4 expands directly from the Main Thread frame budget into the{' '}
                 <strong>Browser Event Loop</strong> (Macrotasks vs. Microtasks vs. <code>requestAnimationFrame</code>)
                 and <strong>Core Web Vitals</strong> (<code>LCP</code>, <code>INP</code>, <code>CLS</code>)!
               </p>

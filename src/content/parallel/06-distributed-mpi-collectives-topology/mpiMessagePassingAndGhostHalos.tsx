@@ -304,7 +304,7 @@ function DomainDecompSvg() {
       <text x="410" y="169" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Halo / Compute = 4√P / N
       </text>
-      <text x="680" y="186" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
+      <text x="410" y="186" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
         3D Fast Fourier Transforms (P ≤ N²)
       </text>
 
@@ -357,7 +357,7 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
       summary:
         'Contrast shared-memory threads with private-heap Message Passing Interface (MPI) ranks across InfiniBand and RoCEv2, then trace why the Rendezvous RTS/CTS protocol deadlocks naive reciprocal MPI_Send code that passed small-message tests.',
       prerequisites: [
-        'Chapter 5 (parallel-05-openmp-stencils): Shared-memory OpenMP loops & NUMA memory bounds',
+        'Chapter 4 (parallel-05-openmp-stencils): Shared-memory OpenMP loops & NUMA memory bounds',
       ],
       terms: [
         'Message Passing Interface (MPI)',
@@ -607,7 +607,7 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
         'Minimize inter-node halo bandwidth using 2D pencil and 3D block domain decomposition, derive the surface-to-volume ratio across 1D/2D/3D cuts, and overlap MPI_Isend/MPI_Irecv ghost transfers behind interior stencil computation.',
       prerequisites: [
         'Section 6.1.1: Private rank memory & non-blocking Rendezvous handshakes',
-        'Chapter 5 (parallel-05-openmp-stencils): 2D/3D stencil neighborhood & halo cells',
+        'Chapter 4 (parallel-05-openmp-stencils): 2D/3D stencil neighborhood & halo cells',
       ],
       terms: [
         'Domain Decomposition (1D Slab / 2D Pencil / 3D Block)',

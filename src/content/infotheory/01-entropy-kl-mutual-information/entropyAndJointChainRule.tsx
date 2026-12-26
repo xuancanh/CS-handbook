@@ -392,7 +392,7 @@ function JointPmfGridSvg() {
 
 export const entropyAndJointChainRuleTopic: Topic = {
   id: 'entropy-and-joint-chain-rule',
-  number: '1.1',
+  number: '2.1',
   title: 'Surprisal, Shannon Entropy & Joint Chain Rules',
   summary:
     'Quantify information content from first principles: logarithmic surprisal in bits, Shannon entropy H(X), optimal binary guessing trees, joint & conditional entropy, and the entropy chain rule.',
@@ -400,12 +400,12 @@ export const entropyAndJointChainRuleTopic: Topic = {
   sections: [
     {
       id: 'surprisal-and-shannon-entropy',
-      number: '1.1.1',
+      number: '2.1.1',
       title: 'Surprisal & Shannon Entropy: Measuring Information in Bits',
       depth: 'concept',
       summary:
         'Derive surprisal from monotonicity and independent additivity, define Shannon entropy H(X) as expected surprisal, and prove the uniform maximum-entropy bound.',
-      prerequisites: [],
+      prerequisites: ['Chapter 1 (infotheory-04-prob-log-basics: Surprisal, Jensen’s Inequality & AEP)'],
       terms: ['Surprisal (Self-Information)', 'Shannon Entropy H(X)', 'Binary Entropy Function', 'Bit vs. Nat'],
       slides: [
         {
@@ -584,7 +584,7 @@ export const entropyAndJointChainRuleTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the binary guessing tree above previews <strong>Chapter 2 (Source Coding)</strong>: for our
+                Notice how the binary guessing tree above previews <strong>Chapter 3 (Source Coding)</strong>: for our
                 dyadic source <MathFormula tex="P = [1/2, 1/4, 1/8, 1/8]" />, asking "Is it A?" first resolves 50% of
                 trials in 1 question, "Is it B?" resolves 25% in 2 questions, and "Is it C?" resolves the last 25% in 3
                 questions—averaging exactly <MathFormula tex="1.75 = H(X)" /> questions!
@@ -610,7 +610,7 @@ export const entropyAndJointChainRuleTopic: Topic = {
           id: 'check-surprisal-shannon-entropy',
           title: 'Diagnostic Check: Surprisal & Shannon Entropy',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.1',
+          tag: 'Retrieval Check · Section 2.1.1',
           takeaway:
             'Skewed probabilities concentrate mass on short-surprisal symbols, strictly lowering H(X) below the uniform ceiling log₂|𝒳|.',
           visual: (
@@ -657,12 +657,12 @@ export const entropyAndJointChainRuleTopic: Topic = {
     },
     {
       id: 'joint-conditional-chain-rule',
-      number: '1.1.2',
+      number: '2.1.2',
       title: 'Joint Entropy, Conditional Entropy & The Chain Rule',
       depth: 'mechanism',
       summary:
         'Extend Shannon entropy to correlated pairs (X, Y), prove the Entropy Chain Rule H(X, Y) = H(X) + H(Y|X), and understand why conditioning reduces entropy on average.',
-      prerequisites: ['Section 1.1.1 (Surprisal & Shannon Entropy)'],
+      prerequisites: ['Section 2.1.1 (Surprisal & Shannon Entropy)'],
       terms: ['Joint Entropy H(X, Y)', 'Conditional Entropy H(Y|X)', 'Entropy Chain Rule'],
       slides: [
         {
@@ -746,7 +746,7 @@ export const entropyAndJointChainRuleTopic: Topic = {
                 {
                   label: 'Step 4 — Conditioning Reduces Entropy (Information Can’t Hurt on Average)',
                   tex: 'H(Y \\mid X) \\le H(Y) \\quad\\text{and}\\quad H(X, Y) \\le H(X) + H(Y)',
-                  note: 'Equality holds iff X and Y are statistically independent (X ⊥ Y). Notice H(Y) - H(Y|X) = I(X; Y) ≥ 0 (Topic 1.2).',
+                  note: 'Equality holds iff X and Y are statistically independent (X ⊥ Y). Notice H(Y) - H(Y|X) = I(X; Y) ≥ 0 (Topic 2.2).',
                 },
               ]}
             />
@@ -764,7 +764,7 @@ export const entropyAndJointChainRuleTopic: Topic = {
                 <MathFormula tex="H(Y \mid X=1) = 1.00\text{ bit} \gg H(Y)" />!
               </Callout>
               <p>
-                Wait until Topic 1.2 to see the cleanest proof of <MathFormula tex="H(Y \mid X) \le H(Y)" />: their
+                Wait until Topic 2.2 to see the cleanest proof of <MathFormula tex="H(Y \mid X) \le H(Y)" />: their
                 difference <MathFormula tex="H(Y) - H(Y \mid X)" /> equals the Mutual Information{' '}
                 <MathFormula tex="I(X; Y) = D_{KL}(P_{XY} \| P_X \otimes P_Y) \ge 0" /> by Gibbs’ Inequality!
               </p>
@@ -868,7 +868,7 @@ def verify_chain_rule(pairs: list[tuple[str, str]]) -> dict[str, float]:
           id: 'check-conditional-chain-rule',
           title: 'Diagnostic Check: Conditional Entropy & Chain Rule',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1.2',
+          tag: 'Retrieval Check · Section 2.1.2',
           takeaway:
             'H(X, Y) = H(X) + H(Y|X) links joint and conditional uncertainty; H(Y|X) ≤ H(Y) holds in expectation, even if one specific slice X=x is noisier.',
           visual: (

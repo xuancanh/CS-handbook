@@ -294,7 +294,7 @@ function DecoupledLookbackSvg() {
 
 export const prefixScanAndCompactionTopic: Topic = {
   id: 'parallel-scan-and-compaction',
-  number: '2.1',
+  number: '3.1',
   title: 'Parallel Prefix Scan & Stream Compaction',
   summary:
     'Turn sequential loop-carried accumulations into O(log n)-span associative trees with Blelloch scan, and build lock-free parallel filter, split, and single-pass decoupled look-back.',
@@ -302,12 +302,12 @@ export const prefixScanAndCompactionTopic: Topic = {
   sections: [
     {
       id: 'parallel-scan-concept-blelloch',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Data-Parallel Thinking & Blelloch Prefix Scan',
       depth: 'concept',
       summary:
         'Break loop-carried dependencies via associativity, compare Hillis–Steele vs. Blelloch work efficiency, derive exact O(n) work and O(log n) span bounds, and trace in-place up-sweep/down-sweep.',
-      prerequisites: ['Chapter 1 (parallel-01-work-span): Work T₁, Span T∞, Brent’s Scheduling Theorem'],
+      prerequisites: ['Chapter 2 (parallel-01-work-span): Work T₁, Span T∞, Brent’s Scheduling Theorem'],
       terms: [
         'Prefix Scan (Prefix Sum)',
         'Exclusive vs. Inclusive Scan',
@@ -555,7 +555,7 @@ void blelloch_exclusive_scan(int *a, int n) {
                   <strong>Bank Conflicts in Shared Static Random-Access Memory (SRAM):</strong> On a Graphics Processing
                   Unit (GPU), consecutive threads in <code>parallel_for</code> access stride <code>2d</code> addresses.
                   When <code>2d</code> hits multiples of 32 (the number of shared-memory banks), all threads hit Bank 0
-                  simultaneously! Inserting padding <code>idx + (idx &gt;&gt; 5)</code> (explored in Chapter 3) removes
+                  simultaneously! Inserting padding <code>idx + (idx &gt;&gt; 5)</code> (explored in Chapter 5) removes
                   all 32-way bank conflicts.
                 </li>
                 <li>
@@ -700,7 +700,7 @@ void blelloch_exclusive_scan(int *a, int n) {
           id: 'check-blelloch-vs-hillis',
           title: 'Diagnostic Check: Blelloch vs. Hillis–Steele Work-Efficiency',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.1',
+          tag: 'Retrieval Check · Section 3.1.1',
           fragments: 0,
           takeaway:
             'Hillis–Steele does Θ(n log n) work so it loses to sequential code when P < log n, whereas Blelloch does Θ(n) work with Θ(log n) span.',
@@ -748,12 +748,12 @@ void blelloch_exclusive_scan(int *a, int n) {
     },
     {
       id: 'stream-compaction-and-scan-primitives',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Parallel Filter, Stream Compaction & Decoupled Look-Back',
       depth: 'mechanism',
       summary:
         'Eliminate atomic output-counter bottlenecks in parallel filtering via Map–Scan–Scatter, extend compaction to 1-bit radix split and segmented scans, and examine Merrill–Garland single-pass decoupled look-back.',
-      prerequisites: ['Section 2.1.1 (Blelloch Exclusive Scan)'],
+      prerequisites: ['Section 3.1.1 (Blelloch Exclusive Scan)'],
       terms: [
         'Stream Compaction',
         'Parallel Split (Partition)',
@@ -995,7 +995,7 @@ d[i] &= \begin{cases} e[i] & \text{if } b[i] = 0 \\ (i - e[i]) + T_0 & \text{if 
           id: 'check-compaction-and-lookback',
           title: 'Diagnostic Check: Stream Compaction Scatter & Scan Passes',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1.2',
+          tag: 'Retrieval Check · Section 3.1.2',
           fragments: 0,
           takeaway:
             'In Stream Compaction, element i with flag[i] = 1 writes to out[excl_scan(flag)[i]] without atomics, and Decoupled Look-Back cuts global DRAM passes to 1 read + 1 write.',

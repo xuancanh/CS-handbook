@@ -181,7 +181,7 @@ function MgfTiltSvg() {
 
 export const markovChebyshevAndMgfTopic: Topic = {
   id: 'probstat-03-markov-chebyshev-mgf',
-  number: '3.1',
+  number: '4.1',
   title: 'From Markov & Chebyshev to Moment Generating Functions',
   summary:
     'Derive tail guarantees step by step as we supply richer distributional knowledge: Markov’s Inequality (mean only), Chebyshev’s Inequality & the Weak Law of Large Numbers (mean + variance), and Moment Generating Functions (MGFs) for exponential Chernoff tilting.',
@@ -189,14 +189,14 @@ export const markovChebyshevAndMgfTopic: Topic = {
   sections: [
     {
       id: 'markov-chebyshev-wlln',
-      number: '3.1.1',
+      number: '4.1.1',
       title: "Markov's & Chebyshev's Inequalities: Polynomial Tail Bounds",
       depth: 'concept',
       summary:
         'Bound tail probabilities without knowing the full distribution shape—first using only non-negativity and the mean (Markov), then adding variance (Chebyshev) to prove the Weak Law of Large Numbers.',
       prerequisites: [
-        'Chapter 1 (probstat-01-bayes): Expectation & Linearity',
-        'Chapter 2 (probstat-02-distributions): Variance & Heavy-Tail Distributions',
+        'Chapter 2 (probstat-01-bayes): Expectation & Linearity',
+        'Chapter 3 (probstat-02-distributions): Variance & Heavy-Tail Distributions',
       ],
       terms: [
         "Markov's Inequality",
@@ -364,7 +364,7 @@ export const markovChebyshevAndMgfTopic: Topic = {
           id: 'check-markov-chebyshev',
           title: 'Diagnostic Check: Markov vs. Chebyshev in Latency SLAs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'Chebyshev requires finite variance σ² < ∞ (failing on Pareto α ≤ 2) and bounds P(|X − μ| ≥ t) ≤ σ² / t² using distance t = |a − μ| from the mean, beating Markov whenever t is multiple σs out.',
@@ -403,7 +403,7 @@ export const markovChebyshevAndMgfTopic: Topic = {
               <p>
                 Watch the common off-center error in Option A: Chebyshev ALWAYS measures distance{' '}
                 <MathFormula tex="t = |a - \mu|" /> from the <em>mean</em>, never from <MathFormula tex="0" />. And
-                remember from Chapter 2 that a Pareto distribution with <MathFormula tex="\alpha \in (1, 2]" /> has
+                remember from Chapter 3 that a Pareto distribution with <MathFormula tex="\alpha \in (1, 2]" /> has
                 finite mean <MathFormula tex="\mu &lt; \infty" /> (Markov still works!) yet infinite variance{' '}
                 <MathFormula tex="\sigma^2 = \infty" /> (Chebyshev becomes vacuous!).
               </p>
@@ -414,12 +414,12 @@ export const markovChebyshevAndMgfTopic: Topic = {
     },
     {
       id: 'mgf-and-chernoff-method',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'Moment Generating Functions (MGFs) & the Chernoff Tilting Method',
       depth: 'mechanism',
       summary:
         'Lift Markov from linear X and quadratic (X − μ)² to the exponential Moment Generating Function (MGF) M_X(t) = E[e^(tX)], turning sums of independent variables into products and polynomial tails into exponential decay.',
-      prerequisites: ['Section 3.1.1 (Markov & Chebyshev Inequalities)'],
+      prerequisites: ['Section 4.1.1 (Markov & Chebyshev Inequalities)'],
       terms: [
         'Moment Generating Function (MGF)',
         'Cumulant Generating Function (CGF)',
@@ -584,7 +584,7 @@ export const markovChebyshevAndMgfTopic: Topic = {
           id: 'check-mgf-subgaussian',
           title: 'Diagnostic Check: MGF Factorization & Heavy-Tail Failure',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'Chernoff bounds turn independent sums into products of 1D MGFs, yielding exponential decay—but fail whenever tails are heavy enough that M_X(t) = +∞ for all t > 0.',
@@ -660,7 +660,7 @@ export const markovChebyshevAndMgfTopic: Topic = {
                 This distinction shows up constantly in distributed systems: bounded or exponentially light queues admit
                 Chernoff tails, whereas heavy-tailed file-size or RPC bursts (<MathFormula tex="\alpha \in (2, 3)" />)
                 blow up <MathFormula tex="M_X(t)" />—forcing engineers to switch to Chebyshev, truncated estimators, or{' '}
-                <strong>Median-of-Means</strong> (covered in Section 3.2.3).
+                <strong>Median-of-Means</strong> (covered in Section 4.2.3).
               </p>
             </>
           ),

@@ -136,7 +136,7 @@ function SwCachingStrategiesSvg() {
 
 export const workersAndStorageTopic: Topic = {
   id: 'workers-and-client-storage',
-  number: '4.1',
+  number: '6.1',
   title: 'Web Workers, Service Workers & Client-Side Storage',
   summary:
     'Off-main-thread concurrency with Dedicated Web Workers, Transferable zero-copy ownership, and SharedArrayBuffer + Atomics; Service Worker caching strategies; IndexedDB vs. Origin Private File System (OPFS).',
@@ -144,7 +144,7 @@ export const workersAndStorageTopic: Topic = {
   sections: [
     {
       id: 'web-workers-and-ipc',
-      number: '4.1.1',
+      number: '6.1.1',
       title: 'Dedicated Web Workers, Transferables & SharedArrayBuffer',
       depth: 'concept',
       summary:
@@ -433,7 +433,7 @@ export const workersAndStorageTopic: Topic = {
           id: 'check-worker-transfer-vs-sab',
           title: 'Diagnostic Check: Transferable Buffers & SharedArrayBuffer Semantics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Transferable ownership detaches the sender buffer in O(1), while SharedArrayBuffer requires Atomics synchronization and bans synchronous Atomics.wait() on the Main Thread.',
@@ -479,7 +479,7 @@ export const workersAndStorageTopic: Topic = {
     },
     {
       id: 'service-workers-and-storage',
-      number: '4.1.2',
+      number: '6.1.2',
       title: 'Service Workers, Caching Strategies & IndexedDB / OPFS Storage',
       depth: 'mechanism',
       summary:
@@ -647,7 +647,7 @@ export const workersAndStorageTopic: Topic = {
           notes: (
             <>
               <p>
-                Recall from Chapter 3 how HTTP <code>Cache-Control: stale-while-revalidate</code> works at the HTTP
+                Recall from Chapter 5 how HTTP <code>Cache-Control: stale-while-revalidate</code> works at the HTTP
                 cache/CDN layer: a Service Worker implements programmable SWR directly on the client device, giving you
                 explicit control over cache keys, offline error pages, and background update budgets via{' '}
                 <code>event.waitUntil()</code>.
@@ -774,7 +774,7 @@ export const workersAndStorageTopic: Topic = {
           id: 'check-sw-and-opfs',
           title: 'Diagnostic Check: Service Worker Updates & OPFS Sync I/O',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'Coordinate SW upgrades to avoid chunk version skew, and run OPFS FileSystemSyncAccessHandle exclusively inside Dedicated Web Workers.',

@@ -148,7 +148,7 @@ const PRESETS: Record<PresetId, MatrixPreset> = {
       'Inspect A (3×2) with b = [1, 2, 0]ᵀ. Notice x₁ = 1, x₂ = 2 satisfies rows 1–2, yet row 3 demands x₁ + x₂ = 0! Predict the outcome.',
       'RREF of [A | b] reveals 2 pivots in A, zero free columns, and an inconsistent augmented row [0, 0 | -3] (contradiction 0 = -3).',
       'The Four Subspaces of A are identical to Preset 1 (dim N(A) = 0, dim N(Aᵀ) = 1), because A did not change—only b moved outside C(A)!',
-      'No solution (overdetermined)! Left-nullspace vector y = [1, 1, -1]ᵀ proves yᵀb = 3 ≠ 0, certifying b ∉ C(A). Chapter 2 solves this via Least Squares projection.',
+      'No solution (overdetermined)! Left-nullspace vector y = [1, 1, -1]ᵀ proves yᵀb = 3 ≠ 0, certifying b ∉ C(A). Chapter 3 solves this via Least Squares projection.',
     ],
   },
   'rankdef-3x3': {
