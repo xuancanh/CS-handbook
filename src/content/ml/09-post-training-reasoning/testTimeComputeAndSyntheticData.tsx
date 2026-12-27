@@ -295,7 +295,7 @@ function ModelCollapseVsVerifiedSvg() {
 
 export const testTimeComputeAndSyntheticDataTopic: Topic = {
   id: 'test-time-compute-synthetic-data',
-  number: '11.2',
+  number: '12.2',
   title: 'Test-Time Compute Scaling & Synthetic Data Dynamics',
   summary:
     'Shifting AI scaling from pre-training FLOPs to inference-time reasoning tokens (Parallel Best-of-N vs. Sequential Long-CoT), Outcome vs. Process Reward Models, Model Collapse vs. Verified Synthetic Data, and how 16K–64K thinking chains reshape inference clusters.',
@@ -306,13 +306,13 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
     // =========================================================================
     {
       id: 'test-time-compute-and-collapse',
-      number: '11.2.1',
+      number: '12.2.1',
       title: 'Test-Time Compute Scaling, PRMs & Synthetic Data Collapse',
       depth: 'sota',
       summary:
         'Compute-optimal inference scaling (Parallel vs. Sequential), step-level Process Reward Models vs. Outcome Reward Models, recursive Model Collapse vs. Rejection-Sampled Verified Synthetic Data, and inference cluster bottlenecks for reasoning models.',
       prerequisites: [
-        'Topic 11.1 (RLHF, GRPO, RLVR)',
+        'Topic 12.1 (RLHF, GRPO, RLVR)',
         'Ch 4 (KV-Cache Physics), Ch 8 (MLA), Ch 9 (Disaggregated Prefill/Decode) & Ch 10 (Speculative Decoding)',
       ],
       terms: [
@@ -370,7 +370,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
                   <strong>Parallel Scaling (Best-of-<MathFormula tex="N" /> / Majority Voting):</strong> Sample <MathFormula tex="N" /> independent solutions concurrently (great GPU batching and prefix KV sharing!). Aggregate with Majority Voting (Self-Consistency — pick the most frequent final answer) or select the top-scoring trace via a verifier/reward model.
                 </li>
                 <li>
-                  <strong>Sequential Scaling (Long Chain-of-Thought RL):</strong> Train a single policy via RLVR (Section 11.1.3) to emit an extended internal reasoning chain (<code>&lt;think&gt;...&lt;/think&gt;</code>) that decomposes problems, tests edge cases, spots contradictions, and backtracks — leveraging prior context rather than restarting blindly from scratch.
+                  <strong>Sequential Scaling (Long Chain-of-Thought RL):</strong> Train a single policy via RLVR (Section 12.1.3) to emit an extended internal reasoning chain (<code>&lt;think&gt;...&lt;/think&gt;</code>) that decomposes problems, tests edge cases, spots contradictions, and backtracks — leveraging prior context rather than restarting blindly from scratch.
                 </li>
               </ul>
               <Callout kind="invariant" title="Parallel vs. Sequential Trade-Off">
@@ -586,7 +586,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
                 </li>
               </ol>
               <Callout kind="production" title="Canonical 2025–2026 Multi-Stage Reasoning Pipeline & Distillation">
-                Frontier reasoning models close Topics 11.1 and 11.2 in four steps: (1) <strong>Cold-Start SFT</strong> on a few thousand clean long-CoT examples for format stability; (2) large-scale <strong>RLVR (GRPO)</strong> to discover backtracking and deep reasoning; (3) <strong>Rejection-Sampled SFT</strong> mixing verified RL traces with general-domain data; and (4) <strong>General RLHF / Rubric alignment</strong> + <strong>Distillation</strong> of 800K verified traces into 7B–32B models (outperforming RLVR from scratch on small dense checkpoints!).
+                Frontier reasoning models close Topics 12.1 and 12.2 in four steps: (1) <strong>Cold-Start SFT</strong> on a few thousand clean long-CoT examples for format stability; (2) large-scale <strong>RLVR (GRPO)</strong> to discover backtracking and deep reasoning; (3) <strong>Rejection-Sampled SFT</strong> mixing verified RL traces with general-domain data; and (4) <strong>General RLHF / Rubric alignment</strong> + <strong>Distillation</strong> of 800K verified traces into 7B–32B models (outperforming RLVR from scratch on small dense checkpoints!).
               </Callout>
             </>
           ),
@@ -748,7 +748,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
           ),
           notes: (
             <p>
-              With Post-Training, Alignment, Reasoning Scaling, and Inference Economics mastered, Chapter 12 closes the entire AI Systems stack by placing these reasoning LLMs inside <strong>Agentic Infrastructure</strong>: production RAG, MCP tool execution, Firecracker/gVisor sandboxes, prompt-injection security, and online evaluation harnesses.
+              With Post-Training, Alignment, Reasoning Scaling, and Inference Economics mastered, Chapter 13 closes the entire AI Systems stack by placing these reasoning LLMs inside <strong>Agentic Infrastructure</strong>: production RAG, MCP tool execution, Firecracker/gVisor sandboxes, prompt-injection security, and online evaluation harnesses.
             </p>
           ),
         },

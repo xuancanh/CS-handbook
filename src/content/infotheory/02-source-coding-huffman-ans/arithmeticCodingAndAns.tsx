@@ -915,8 +915,10 @@ export const arithmeticCodingAndAnsTopic: Topic = {
                 (Chapter 2) isn’t just an abstract bound—Kraft–McMillan explains why prefix codes hit a dyadic ceiling,
                 Huffman nails the optimal integer tree, Arithmetic Coding breaks into fractional bits, and Asymmetric
                 Numeral Systems (ANS) delivers fractional-bit compression at hardware-friendly table-lookup speed. Next,
-                Chapter 4 flips from <em>removing redundancy</em> (source coding) to <em>adding structured redundancy</em>{' '}
-                for noisy channels (channel capacity &amp; forward error correction).
+                Chapter 4 extends single-symbol i.i.d. coding to correlated streams via Markov entropy rates, universal
+                Lempel–Ziv (LZ77/LZ78), BWT+MTF, and LLM arithmetic compression—before Chapter 5 flips from{' '}
+                <em>removing redundancy</em> (source coding) to <em>adding structured redundancy</em> for noisy channels
+                (channel capacity &amp; forward error correction).
               </p>
             </>
           ),

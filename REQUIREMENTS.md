@@ -99,19 +99,19 @@ Never force every slide into one static template. Compose the right primitive fo
 
 ## 5. Subject Roadmap (10 Subject Areas · 54 Handbooks)
 
-The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **27 handbooks (220 chapters)** are live active today (including Milestone A Wave-1 `P0` expansions across `arch`, `conc`, `parallel`, `db`, `ir`, `crypto`, `sec` + full numbering housekeeping), tracked with **zero artificial chapter-count limits** in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
+The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **27 handbooks (237 chapters · 29/29 `P0` gaps closed)** are live active today (after Milestone A Wave-1 `P0`s + Concurrency deduplication + Milestone B Wave-2 `P0` expansions across Math, Algo/DS/Formal, PL/Compilers, ML & Quantum), tracked with **zero artificial chapter-count limits** in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
 
 | Area | Active Subject | Blueprint | Status |
 |---|---|---|---|
-| `01 · Mathematics` | Discrete Math (7 ch), Linear Algebra (6 ch), Probability & Statistics (7 ch), Optimization (5 ch), Information Theory (5 ch) | `curriculum/discrete-mathematics.md` etc. | Live · Wave-2 P0 Next |
-| `02 · Algorithms & Theory` | Data Structures (10 ch), Algorithms (12 ch), Formal Methods (5 ch) | `curriculum/data-structures.md`, `algorithms.md`, `formal-methods.md` | Live · Wave-2 P0 Next |
-| `03 · Programming Languages` | PL Semantics (5 ch), Compilers (7 ch) | `curriculum/programming-language-semantics.md`, `compilers.md` | Live · Wave-2 P0 Next |
-| `04 · Systems` | Operating Systems (11 ch), Computer Architecture (11 ch), Concurrency (10 ch), Parallel Computing (8 ch) | `curriculum/operating-systems.md` etc. | Live · Wave-1 P0s Done |
+| `01 · Mathematics` | Discrete Math (8 ch), Linear Algebra (7 ch), Probability & Statistics (8 ch), Optimization (7 ch), Information Theory (6 ch) | `curriculum/discrete-mathematics.md` etc. | Live · 29/29 P0s Done |
+| `02 · Algorithms & Theory` | Data Structures (11 ch), Algorithms (14 ch), Formal Methods (7 ch) | `curriculum/data-structures.md`, `algorithms.md`, `formal-methods.md` | Live · 29/29 P0s Done |
+| `03 · Programming Languages` | PL Semantics (7 ch), Compilers (8 ch) | `curriculum/programming-language-semantics.md`, `compilers.md` | Live · 29/29 P0s Done |
+| `04 · Systems` | Operating Systems (11 ch), Computer Architecture (11 ch), Concurrency (9 ch), Parallel Computing (8 ch) | `curriculum/operating-systems.md` etc. | Live · Deduplicated & P0s Done |
 | `05 · Networks & Dist` | Computer Networks (10 ch), Distributed Systems (10 ch), System Design (8 ch), Cloud Computing (8 ch) | `curriculum/computer-networks.md` etc. | Live · Audited & Fixed |
 | `06 · Data Management` | Databases & Storage Engines (11 ch), Information Retrieval (7 ch) | `curriculum/databases.md`, `information-retrieval.md` | Live · Wave-1 P0s Done |
 | `07 · Software Engineering` | Software Testing (6 ch), Performance Engineering (6 ch), Web Development (7 ch) | `curriculum/software-testing.md` etc. | Live · Audited & Fixed |
 | `08 · Security & Privacy` | Cryptography (10 ch), Computer Security (10 ch) | `curriculum/cryptography.md`, `computer-security.md` | Live · Wave-1 P0s Done |
-| `09 · Artificial Intelligence` | ML & Systems for AI (12 ch) | `curriculum/ml-systems.md` | Live · Wave-2 P0 Next |
-| `10 · Specialized Computing` | Quantum Computing (6 ch) | `curriculum/quantum-computing.md` | Live · Wave-2 P0 Next |
+| `09 · Artificial Intelligence` | ML & Systems for AI (13 ch) | `curriculum/ml-systems.md` | Live · Wave-2 P0 Done |
+| `10 · Specialized Computing` | Quantum Computing (9 ch) | `curriculum/quantum-computing.md` | Live · Wave-2 P0s Done |
 
 All **27 remaining Tier-2 handbooks** carry **unconstrained, syllabus-driven scopes** (with zero chapter-count caps or fixed chapter quotas) and undergo 6-Stage Full-Spectrum audits before authoring.

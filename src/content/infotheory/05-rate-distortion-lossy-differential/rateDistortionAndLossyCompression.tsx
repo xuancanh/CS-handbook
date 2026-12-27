@@ -245,7 +245,7 @@ print(f"1D Scalar ECSQ gap = +{scalar_gap_bits:.3f} bits/dim ({10*math.log10(mat
 
 export const rateDistortionAndLossyCompressionTopic: Topic = {
   id: 'rate-distortion-and-lossy-compression',
-  number: '5.2',
+  number: '6.2',
   title: 'Rate–Distortion Theory R(D) & Lossy Media / AI Vector Compression',
   summary:
     'Shannon’s Rate–Distortion function R(D), Gaussian quadratic bound ½ log₂(σ²/D), Reverse Water-Filling across unequal-variance sub-bands, Transform Coding (DCT/MDCT) & perceptual masking, Information Bottleneck, and 2024–2026 LLM Lattice Vector Quantization & KV-Cache compression.',
@@ -253,12 +253,12 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
   sections: [
     {
       id: 'rate-distortion-and-waterfilling',
-      number: '5.2.1',
+      number: '6.2.1',
       title: 'Shannon’s Rate–Distortion R(D) & Reverse Water-Filling',
       depth: 'internals',
       summary:
         'Variational definition of R(D), exact Gaussian quadratic bound ½ log₂(σ²/D) and its 6.02 dB/bit rule, Karush–Kuhn–Tucker (KKT) derivation of Reverse Water-Filling across parallel frequency sub-bands, and the 0.255-bit/dim (1.53 dB) Vector Quantization granular gain.',
-      prerequisites: ['5.1.1', '5.1.2'],
+      prerequisites: ['6.1.1', '6.1.2'],
       terms: [
         'Rate–Distortion Function R(D)',
         'Mean Squared Error (MSE)',
@@ -507,7 +507,7 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           id: 'check-rate-distortion-waterfill',
           title: 'Diagnostic Check: Reverse Water-Filling Bit Allocation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'Reverse Water-Filling sets Dᵢ* = min(θ, σᵢ²): any band with variance σᵢ² ≤ θ receives zero bits, while all active bands retain identical absolute MSE θ.',
@@ -559,12 +559,12 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
     },
     {
       id: 'media-codecs-and-sota-ai-vq',
-      number: '5.2.2',
+      number: '6.2.2',
       title: 'Transform Coding (JPEG/Opus), Information Bottleneck & 2024–2026 LLM Vector Quantization',
       depth: 'sota',
       summary:
         'How DCT in JPEG and MDCT in Opus/AAC turn correlated signals into unequal-variance sub-bands for perceptual Reverse Water-Filling, Information Bottleneck & neural hyperprior codecs, 2024–2026 LLM weight/KV-cache Vector Quantization (QuIP# Lattice VQ, AQLM, KIVI), and RateDistortionWaterfillLab.',
-      prerequisites: ['5.2.1'],
+      prerequisites: ['6.2.1'],
       terms: [
         'Discrete Cosine Transform (DCT)',
         'Modified Discrete Cosine Transform (MDCT)',
@@ -787,7 +787,7 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           id: 'rate-distortion-waterfill-lab',
           title: 'Interactive Lab: Reverse Water-Filling, Differential Scaling & R(D) Frontier',
           subtitle: 'Predict–Observe–Explain (POE) across sub-band water-filling with live MSE budget D slider, differential entropy rescaling, JPEG DCT scalar penalty, and LLM 2-bit E8 Lattice VQ',
-          tag: 'Interactive Lab · Section 5.2.2',
+          tag: 'Interactive Lab · Section 6.2.2',
           fragments: 0,
           takeaway:
             'Reverse Water-Filling allocates bits only to sub-bands above the distortion floor θ, while multi-dimensional VQ closes the +0.255 bits/dim scalar gap toward Shannon’s R(D) curve.',
@@ -830,7 +830,7 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           id: 'check-rate-distortion-sota',
           title: 'Diagnostic Check: LLM 2-Bit Lattice VQ & Rate–Distortion Optimality',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'Orthogonal Hadamard incoherence makes weights isotropic Gaussian without changing differential entropy, enabling multi-dimensional Lattice VQ (like 8D E8) to capture sphere-packing granular gain toward Shannon’s R(D) bound.',
@@ -867,7 +867,7 @@ export const rateDistortionAndLossyCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the unified arc across all of Chapter 5: from differential entropy <MathFormula tex="h(X)" /> and
+                Notice the unified arc across all of Chapter 6: from differential entropy <MathFormula tex="h(X)" /> and
                 Gaussian max-entropy (<MathFormula tex="\frac{1}{2}\ln(2\pi e\sigma^2)" />) in AWGN channels, to
                 Gaussian Rate–Distortion <MathFormula tex="R(D) = \frac{1}{2}\log_2(\sigma^2/D)" />, Reverse
                 Water-Filling in JPEG/Opus, and 8D E8 Lattice VQ in 2024–2026 LLM inference—every single system is

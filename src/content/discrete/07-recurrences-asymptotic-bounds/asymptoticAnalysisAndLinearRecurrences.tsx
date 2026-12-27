@@ -259,7 +259,7 @@ def fib_log_n(n, mod=10**9 + 7):
 
 export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
   id: 'asymptotic-bounds-linear-recurrences',
-  number: '7.1',
+  number: '8.1',
   title: 'Asymptotic Limits, Stirling’s Approximation & Linear Recurrences',
   summary:
     'Formalize asymptotic growth rates (O, Ω, Θ, o, ω) using quantifiers and limits, derive Stirling’s factorial approximation and the Ω(n log n) comparison-sorting lower bound, and solve Linear Homogeneous and Non-Homogeneous Recurrences via characteristic polynomial roots and O(log n) matrix exponentiation.',
@@ -267,7 +267,7 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
   sections: [
     {
       id: 'asymptotic-limits-stirling',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Asymptotic Notation (O, Ω, Θ, o, ω) & Stirling’s Approximation',
       depth: 'concept',
       summary:
@@ -468,7 +468,7 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
           id: 'check-asymptotic-limits-stirling',
           title: 'Diagnostic Check: Asymptotic Limits & Stirling Bounds',
           subtitle: 'Predict → Observe → Explain on strict growth comparisons',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'Always convert exponentials and factorials with logarithms or ratio limits: polylogarithms lose to any n^ε, while log₂(n!) scales as Θ(n log n).',
@@ -515,12 +515,12 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
     },
     {
       id: 'characteristic-polynomial-linear-recurrences',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Characteristic-Polynomial Linear Recurrences',
       depth: 'mechanism',
       summary:
         'Transform constant-coefficient Linear Homogeneous Recurrences (LHR) into characteristic polynomials, handle distinct vs. repeated roots and non-homogeneous forcing terms, and compute Fibonacci F_n in O(log n) steps via matrix exponentiation.',
-      prerequisites: ['Section 7.1.1 (Asymptotics)', 'Basic Polynomial Factoring & 2×2 Matrices'],
+      prerequisites: ['Section 8.1.1 (Asymptotics)', 'Basic Polynomial Factoring & 2×2 Matrices'],
       terms: [
         'Linear Homogeneous Recurrence (LHR)',
         'Characteristic Polynomial',
@@ -736,7 +736,7 @@ export const asymptoticAnalysisAndLinearRecurrencesTopic: Topic = {
           id: 'check-characteristic-polynomial-roots',
           title: 'Diagnostic Check: Repeated Roots & Non-Homogeneous Recurrences',
           subtitle: 'Predict → Observe → Explain on characteristic polynomials',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'A characteristic root r of multiplicity m generates m linearly independent basis terms rⁿ, n·rⁿ, …, n^{m−1}·rⁿ; without the n factors you cannot fit arbitrary initial conditions.',

@@ -140,7 +140,7 @@ static inline Node* find_child_art(Node *n, uint8_t byte) {
 
 export const adaptiveRadixTreeAndLabTopic: Topic = {
   id: 'adaptive-radix-tree-and-lab',
-  number: '6.2',
+  number: '7.2',
   title: 'Adaptive Radix Tree (ART), Internals & Interactive Lab',
   status: 'ready',
   summary:
@@ -148,12 +148,12 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
   sections: [
     {
       id: 'art-node-types-compression-simd',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'ART Node Types (Node4–Node256), Path Compression & Lazy Expansion',
       depth: 'internals',
       summary:
         'Byte-level radix indexing with dynamic node sizing, Streaming SIMD Extensions 2 (SSE2) Node16 parallel matching, path compression, and tagged-pointer lazy expansion.',
-      prerequisites: ['Section 6.1.2 (Cache-line node sizing & branchless SIMD)'],
+      prerequisites: ['Section 7.1.2 (Cache-line node sizing & branchless SIMD)'],
       terms: [
         'Adaptive Radix Tree (ART)',
         'Node4 / Node16 / Node48 / Node256',
@@ -324,7 +324,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the hardware symmetry between Ch 4 and Ch 6: SSE2 <code>_mm_cmpeq_epi8</code>{' '}
+                Notice the hardware symmetry between Ch 4 and Ch 7: SSE2 <code>_mm_cmpeq_epi8</code>{' '}
                 (16 parallel 8-bit comparisons in one 128-bit register) +{' '}
                 <code>_mm_movemask_epi8</code> + <code>ctz</code> is the universal primitive for
                 16-way in-RAM byte search (and maps cleanly to ARM NEON via <code>vceqq_u8</code> +
@@ -438,7 +438,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           id: 'check-art-nodes-simd',
           title: 'Diagnostic Check: ART Node48, Node16 SIMD & Path Compression',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             'Node48 uses a 256-byte childIndex array plus 48 pointers to save 1,408 B over Node256, while optimistic path compression skips long shared prefixes and verifies at the leaf.',
@@ -484,12 +484,12 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
     },
     {
       id: 'sota-art-olc-maple-and-lab',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'SOTA Concurrent ART (OLC), HOT, Linux Maple Tree & Interactive Lab',
       depth: 'sota',
       summary:
         'Production synchronization via Optimistic Lock Coupling (OLC), Height Optimized Tries (HOT), Linux 6.1’s cache-conscious Maple Tree, and the Step-0 POE interactive ART & In-RAM B-Tree simulator.',
-      prerequisites: ['Section 6.2.1 (ART Node4..256 & path compression)'],
+      prerequisites: ['Section 7.2.1 (ART Node4..256 & path compression)'],
       terms: [
         'Optimistic Lock Coupling (OLC)',
         'Height Optimized Trie (HOT)',
@@ -679,7 +679,7 @@ export const adaptiveRadixTreeAndLabTopic: Topic = {
           id: 'check-sota-art-olc-synthesis',
           title: 'Diagnostic Check: ART-OLC, Maple Tree & Cache-Conscious Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           fragments: 0,
           takeaway:
             'Optimistic Lock Coupling (OLC) avoids reader cache-line invalidations via atomic version validation, while cache-conscious B-trees (like Linux Maple Tree) enable RCU lockless range reads.',

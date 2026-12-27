@@ -248,7 +248,7 @@ function CryoControlPipelineSvg() {
 
 export const hardwareModalitiesAndCryocontrolTopic: Topic = {
   id: 'hardware-modalities-cryocontrol',
-  number: '6.2',
+  number: '8.2',
   title: 'Physical Qubit Hardware Modalities & Classical Control Planes',
   summary:
     'Evaluate architectural trade-offs across Superconducting Transmons, Trapped-Ion QCCD systems, Neutral-Atom Rydberg arrays, and Photonic/Silicon Spin qubits; engineer cryogenic microwave I/O and sub-microsecond FPGA syndrome decoders; and validate concepts in NisqHardwareModalitiesLab.',
@@ -256,7 +256,7 @@ export const hardwareModalitiesAndCryocontrolTopic: Topic = {
   sections: [
     {
       id: 'four-hardware-modalities-tradeoffs',
-      number: '6.2.1',
+      number: '8.2.1',
       title: 'Architectural Trade-Offs Across the 4 Leading Physical Qubit Modalities',
       depth: 'internals',
       summary:
@@ -578,7 +578,7 @@ export const hardwareModalitiesAndCryocontrolTopic: Topic = {
           id: 'check-hardware-modality-tradeoffs',
           title: 'Diagnostic Check: Modality Selection & Connectivity Overhead',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           fragments: 0,
           takeaway:
             'Hardware platforms must be matched to code geometry: 2D planar Surface Codes map naturally to fast transmons, while non-local qLDPC and dense routing favor reconfigurable neutral atoms or QCCD ions.',
@@ -624,7 +624,7 @@ export const hardwareModalitiesAndCryocontrolTopic: Topic = {
     },
     {
       id: 'cryocontrol-decoding-staff-lab',
-      number: '6.2.2',
+      number: '8.2.2',
       title: 'Classical FPGA Cryocontrol, Real-Time Decoding & Staff Systems Lab',
       depth: 'sota',
       summary:
@@ -835,7 +835,7 @@ export const hardwareModalitiesAndCryocontrolTopic: Topic = {
           title: 'Interactive Lab: QAOA Barren Plateaus, ZNE & Hardware Control',
           subtitle:
             'Predict–Observe–Explain (POE) Lab exploring variational landscape collapse, Zero-Noise Extrapolation bias–variance, modality SWAP routing, and < 1 μs syndrome decoding',
-          tag: 'Interactive Lab · Chapter 6',
+          tag: 'Interactive Lab · Chapter 8',
           fragments: 0,
           takeaway:
             'Variational trainability collapses exponentially into shot noise on deep unstructured circuits, ZNE trades shot variance for reduced bias, and hardware selection balances gate speed against SWAP routing and FPGA decode latency.',
@@ -878,7 +878,7 @@ export const hardwareModalitiesAndCryocontrolTopic: Topic = {
           id: 'check-cryocontrol-and-staff-synthesis',
           title: 'Diagnostic Check: Real-Time Decoding Latency & Control Planes',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'To execute non-Clifford T gates fault-tolerantly on fast superconducting QEC chips, FPGA decoders must satisfy t_readout + t_decode + t_pulse < t_cycle (< 1 μs) to prevent exponential decoding backlog.',

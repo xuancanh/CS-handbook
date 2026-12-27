@@ -6,10 +6,11 @@
 
 ---
 
-## 1. Executive Summary — All 27 Active Handbooks (`220` Current Chapters after Milestone A)
+## 1. Executive Summary — All 27 Active Handbooks (`237` Current Chapters · `29/29 P0`s Closed after Milestone B)
 
 - **Baseline Verdict Breakdown (Pre-Milestone A, `209` Ch):** `2 Complete` (`net`, `dist`) · `15 Minor Gaps` · `10 Significant Gaps` → `84` gaps identified (`29 P0` · `37 P1` · `18 P2`).
-- **Milestone A Status (`DONE`):** Fixed all **4 structural housekeeping items** (`net`, `os`, `ml`, `ir`) and authored **`11` Wave-1 `P0` missing chapters** (`arch +1`, `conc +2`, `parallel +2`, `db +1`, `ir +1`, `crypto +2`, `sec +2`), growing the live catalog from **`209 → 220` chapters** (`18` `P0` chapters remain for Wave 2 across Math, Algo/DS/Formal, PL/Compilers, ML & Quantum).
+- **Milestone A Status (`DONE`):** Fixed all **4 structural housekeeping items** (`net`, `os`, `ml`, `ir`) and authored **`11` Wave-1 `P0` missing chapters** (`arch +1`, `conc +2`, `parallel +2`, `db +1`, `ir +1`, `crypto +2`, `sec +2`), growing the catalog from `209 → 220` chapters.
+- **Milestone B + Concurrency Dedup Status (`DONE`):** Deduplicated `Concurrency` (`9 ch`) from `Parallel Computing` (`8 ch`) and authored all **`18` remaining Wave-2 `P0` chapters** (`discrete +1`, `linalg +1`, `probstat +1`, `optim +2`, `infotheory +1`, `ds +1`, `algo +2`, `formal +2`, `plsem +2`, `compilers +1`, `ml +1`, `quantum +3`), bringing live coverage to **`237` chapters across `27` active handbooks** with **`0` remaining `P0` gaps (`29/29 P0`s closed)**. (`P1`/`P2` expansion backlog remains below.)
 
 | Area | Active Subject | Cur Ch | Verdict | P0 | P1 | P2 | Top Missing P0 / P1 Chapters |
 |---|---|---:|---|---:|---:|---:|---|
@@ -304,7 +305,7 @@ Missing Chapters: P0=1, P1=1, P2=1
 
 **Sibling Delegations (`Data Structures`):**
 - **On-disk B+Trees, B-Link latching, and LSM-Tree compaction** are intentionally omitted here and owned by `Databases & Storage Engines` (`src/content/db/03-btrees-hash-indexes`, `04-lsm-trees-modern-storage`).
-- **Lock-free concurrent queues/lists/skiplists and Hazard Pointers / EBR** are owned by `Concurrency & Parallel Computing` (`src/content/conc/04-lock-free-smr`).
+- **Lock-free concurrent queues/lists/skiplists and Hazard Pointers / EBR** are owned by `Concurrency` (`src/content/conc/04-lock-free-smr`).
 - **Multi-dimensional spatial structures (`R-trees`, `Quadtrees`, `BVH`, `Voronoi`)** are owned by `Computational Geometry` (planned) and `Computer Graphics` (planned); note that `ds/04` compresses `Interval Trees & KD-Trees` into a single slide (`interval-and-kd-trees`), which is acceptable because `Computational Geometry` owns full spatial indexing.
 
 ---
@@ -430,7 +431,7 @@ Missing Chapters: `P0=2, P1=1, P2=1`
   - Ch 1 (`04-bnf-syntax-substitution-basics`) and Ch 5 (`05-effects-gradual-typing-coroutines`) already deliver strong Basics and 2024–2026 SOTA coverage (macro hygiene, De Bruijn, Tree Borrows `PLDI 2025`, Koka evidence passing, OCaml 5 fibers, Takikawa wrapper tax, `Pin`/`AsyncDrop`). The core structural gap sits in the canonical formal core between Ch 2–4: Denotational/Domain Theory, System F / $\mu$-types / $\exists$-types / Dependent & Refinement Types, and Separation Logic / Iris.
 - **Sibling Delegations:**
   - **Hoare Logic, Weakest Preconditions & Crash Hoare Logic:** Delegated to `Formal Methods` (`src/content/formal/03-smt-z3-inductive-proofs`, `04-logic-proofs-transition-basics`).
-  - **Hardware & Language Memory Models (`SC-DRF`, happens-before, fences, `LDAPR`):** Delegated to `Concurrency & Parallel Computing` (`src/content/conc/02-memory-models-data-races`).
+  - **Hardware & Language Memory Models (`SC-DRF`, happens-before, fences, `LDAPR`):** Delegated to `Concurrency` (`src/content/conc/02-memory-models-data-races`).
 
 ---
 
@@ -582,7 +583,7 @@ Missing Chapters: P0=0, P1=1, P2=1
 
 ---
 
-### Concurrency & Parallel Computing (8 Current Chapters) — Verdict: Significant Gaps
+### Concurrency (Updated to 9 Chapters · Deduplicated from Parallel Computing) — Previous Baseline (8 Chapters): Significant Gaps
 
 **Current Module Sequence (`src/content/conc/index.ts`):**
 - `1: Foundations of Concurrency, Parallelism & Formal Correctness` (`01-foundations-linearizability`)
@@ -603,7 +604,7 @@ Missing Chapters: P0=2, P1=1, P2=0
 | **P1** | After Ch 4 | **Elimination, Wait-Free Design & Durable Linearizability** | 1) Contention collapse at a single CAS hotspot (`Treiber` top) & crash persistence across NVRAM/CXL; 2) Elimination symmetry & **Durable Linearizability** vs. Buffered Durable Linearizability (Izraelevitz et al. DISC 2016); 3) **Elimination Backoff Stack/Tree** (Hendler et al. SPAA 2004), **Multi-Word `K-CAS`** (Harris et al. `MCAS`), and **Fast-Path/Slow-Path Wait-Free Constructions** (Kogan–Petrank, Timnat–Petrank helping); 4) Cache-line thrashing in helping arrays, `clwb`/`sfence` ordering bugs leaving torn durable pointers; 5) Persistent concurrent structures (`SOFT`, `Recipe`) for CXL.mem / persistent pools; 6) Diagnosing `CAS` retry storms vs. elimination hit rates and persistent-memory crash consistency tests. | **Verified Gap:** Ch 1 defines Wait-Free progress and Ch 4 mentions `Wait-Free SPSC` rings, but general wait-free construction techniques (`K-CAS`, fast-path/slow-path helping), elimination backoff arrays, and durable linearizability are absent. **Boundary:** `Storage Systems` [planned] owns block/filesystem durability; `conc` owns in-memory wait-free/durable linearizable data structures. |
 
 **Evidence Notes & Sibling Delegations:**
-- **Internal Overlap (`conc` vs. `parallel`):** `conc` Ch 5 §5.1 (`forkJoinAndChaseLevDeque.tsx`) and Ch 7 (`07-data-parallel-gpu-algorithms`) substantially duplicate `parallel` Ch 2–3 (`01-work-span-amdahl-usl`, `02-parallel-primitives-work-stealing`) and Ch 5 (`03-gpu-simt-roofline-collectives`) on Work/Span, Brent's Theorem, Chase–Lev deques, Blelloch scan, stream compaction, radix sort, Cache-Aware Merge Path, GPU SIMT, 32-bank SMEM padding, and Decoupled Look-Back. Long-term, `conc` should own synchronization, memory models, concurrent structures, transactional memory, async/actor runtimes, and verification (`DPOR`/`TLA+`/`DST`), leaving data-parallel/GPU/HPC/MPI algorithms primarily to `parallel`.
+- **Internal Overlap (`conc` vs. `parallel` — Resolved):** Removed duplicate `07-data-parallel-gpu-algorithms` from `Concurrency` (renaming `Concurrency & Parallel Computing` → `Concurrency`, 9 ch, with Ch 9 = Verification/Sanitizers/DST) so `Parallel Computing` (8 ch) uniquely owns Work–Span/Brent DAGs, Blelloch scan/sort primitives, GPU SIMT/32-bank SMEM/Roofline, and MPI collectives.
 - **Sibling Delegations:**
   - Distributed consensus (`Raft`/`Paxos`), cluster clocks, and `CRDTs` are owned by `Distributed Systems` (10 ch); formal `TLA+`/`Alloy`/`SMT` methodology depth is owned by `Formal Methods` (5 ch).
 
@@ -630,7 +631,7 @@ Missing Chapters: P0=2, P1=2, P2=1
 | **P2** | After Ch 6 | **Parallel Debugging, Determinacy Race Detection & Cluster Performance Profiling** | 1) Why parallel bugs vanish under print debugging & why floating-point sums vary across thread counts; 2) Series-parallel DAG **determinacy-race** definitions (Feng & Leiserson) vs. data-race definitions; 3) `Cilk` / OpenMP determinacy-race checkers, **CUDA `compute-sanitizer`** (`memcheck`/`racecheck`/`initcheck`/`synccheck`), **`Nsight Systems`** multi-GPU stream/NCCL timeline bubble analysis, **`Score-P` / `TAU` / `IPM`** MPI load-imbalance & late-sender attribution; 4) Reproducible deterministic parallel reductions (`ReproBLAS`), GPU synchronization over-barriers, straggler rank amplification; 5) Continuous GPU/cluster telemetry (`DCGM`, `NCCL` inspector, PyTorch/CUDA trace correlation); 6) Triaging a 1,024-rank/GPU job stuck in `MPI_Waitall` or `ncclAllReduce` stragglers. | **Verified Gap:** `06` mentions `OSU` microbenchmarks and Slurm binding in 1 slide, while `04`–`05` have brief CLI notes. Systematic parallel correctness & cluster profiling tools (`compute-sanitizer`, `Nsight Systems`, `Score-P`, determinacy races, reproducible FP reductions) are absent. **Boundary:** `conc` Ch 8 owns `TSan`/`loom`/`TLA+`/`DST`; `perf` (6 ch) owns single-host CPU/off-CPU flamegraphs and TMA; `parallel` owns GPU/MPI/data-parallel profiling & determinacy-race diagnostics. |
 
 **Sibling Delegations:**
-- Lock-free reclamation (`HP`/`EBR`), language memory models (`C++20`/`Rust`/`ARM64 LDAPR`), `STM`/`HTM`, and async `CSP`/Actor/`io_uring` engines are owned by `Concurrency & Parallel Computing` (`conc`).
+- Lock-free reclamation (`HP`/`EBR`), language memory models (`C++20`/`Rust`/`ARM64 LDAPR`), `STM`/`HTM`, and async `CSP`/Actor/`io_uring` engines are owned by `Concurrency` (`conc`).
 - LLM-specific 3D/4D training (`ZeRO`/`FSDP`/pipeline bubbles, `MoE` routing, `FlashAttention-3`) is owned by `ML & Systems for AI` (`ml`).
 
 ---
@@ -741,7 +742,7 @@ Missing Chapters: P0=0, P1=0, P2=0
 
 **Sibling Delegations:**
 - Permissionless PoW/PoS finality, Sybil resistance, gas-metered VMs, L2 rollups, and MEV are delegated to **Blockchain Systems** (Area 05, planned); `dist/09` owns core BFT protocols (`PBFT`, `HotStuff`, `DAG-BFT`).
-- Batch/streaming dataflow engines (`Spark`, `DuckDB`, `Flink` event-time watermarks) are delegated to **Data Engineering** (Area 06, planned), and distributed filesystem/RAID/NVMe internals (`Ceph`, `ZFS`) to **Storage Systems** (Area 04, planned); single-node Erlang/OTP supervision & CSP runtimes are owned by **Concurrency & Parallel Computing** (`src/content/conc/06`).
+- Batch/streaming dataflow engines (`Spark`, `DuckDB`, `Flink` event-time watermarks) are delegated to **Data Engineering** (Area 06, planned), and distributed filesystem/RAID/NVMe internals (`Ceph`, `ZFS`) to **Storage Systems** (Area 04, planned); single-node Erlang/OTP supervision & CSP runtimes are owned by **Concurrency** (`src/content/conc/06-async-actors-csp-backpressure`).
 
 ---
 
@@ -987,7 +988,7 @@ The old baseline (`CURRICULUM_DEPTH_AND_BASICS_AUDIT.md` Sec C, L82) merged Perc
 
 **Sibling Delegations (`Performance Engineering`):**
 - **CPU/GPU Microarchitecture, Roofline, `nsys`/`ncu` & CUDA Graphs:** Owned by `Computer Architecture` (`arch` Ch 7–8), `Parallel Computing` (`parallel` Ch 1, 4–5), and `ML & Systems for AI` (`ml` Ch 2–3).
-- **Cache-Conscious Data Structures (AoS/SoA, SwissTable, ART) & Lock-Free/NUMA Lock Internals:** Owned by `Data Structures` (`ds` Ch 1–3) and `Concurrency & Parallel Computing` (`conc` Ch 3–4).
+- **Cache-Conscious Data Structures (AoS/SoA, SwissTable, ART) & Lock-Free/NUMA Lock Internals:** Owned by `Data Structures` (`ds` Ch 1–3) and `Concurrency` (`conc` Ch 3–6).
 - **SQL Query Plans (`EXPLAIN ANALYZE`), Buffer Pools & Join Execution:** Owned by `Databases & Storage Engines` (`db` Ch 1, 6–7).
 - **TCP/QUIC Protocol Mechanics, Nagle/Delayed ACK & PGO/BOLT Binary Optimization:** Owned by `Computer Networks` (`net` Ch 4–6) and `Compilers` (`compilers` Ch 5).
 

@@ -346,7 +346,7 @@ EventuallyRun == <>(ready /\\ ~waiting)    \\* Liveness checked by TLC!
 
 export const dporTlaPlusAndDstTopic: Topic = {
   id: 'dpor-tla-plus-and-dst',
-  number: '10.2',
+  number: '9.2',
   title: 'Systematic Model Checking, TLA+ & Deterministic Simulation Testing',
   summary:
     'Stateless Model Checking with Dynamic Partial Order Reduction (DPOR), C11 weak-memory checking in Rust loom & shuttle, MIRI Tree Borrows UB detection, TLA+ temporal invariants, Deterministic Simulation Testing (FoundationDB/Turmoil/MadSim/Antithesis), and CI fleet cliffs.',
@@ -354,13 +354,13 @@ export const dporTlaPlusAndDstTopic: Topic = {
   sections: [
     {
       id: 'dpor-stateless-model-checking-and-miri',
-      number: '10.2.1',
+      number: '9.2.1',
       title: 'Stateless Model Checking (DPOR), Loom & MIRI',
       depth: 'internals',
       summary:
         'Pruning commuting schedules via Mazurkiewicz traces (DPOR), modeling C11 reads-from graphs in Rust loom, PCT randomized bounds in shuttle, and MIRI Tree Borrows UB checking.',
       prerequisites: [
-        'Topic 10.1: Vector Clocks, FastTrack, and why stress tests/HB detectors miss bugs',
+        'Topic 9.1: Vector Clocks, FastTrack, and why stress tests/HB detectors miss bugs',
         'Chapter 2: C++20/Rust memory orders (Relaxed, Release, Acquire, SeqCst), mo & rf',
         'Chapter 5: Lock-free stacks and ABA corruption',
       ],
@@ -587,7 +587,7 @@ export const dporTlaPlusAndDstTopic: Topic = {
           id: 'check-dpor-and-weak-memory',
           title: 'Diagnostic Check: Why SC Model Checking Misses Relaxed Bugs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 10.2.1',
+          tag: 'Retrieval Check · Section 9.2.1',
           takeaway:
             'Sequential-Consistency interleaving forbids store/load reordering; catching Relaxed memory-order bugs requires tracking C11 reads-from and modification-order graphs.',
           visual: (
@@ -634,13 +634,13 @@ export const dporTlaPlusAndDstTopic: Topic = {
     },
     {
       id: 'tla-plus-deterministic-simulation-and-sota',
-      number: '10.2.2',
+      number: '9.2.2',
       title: 'TLA+ Temporal Specs, Deterministic Simulation Testing & SOTA',
       depth: 'sota',
       summary:
         'Verifying Safety (□P) and Liveness (◇Q) protocol invariants with TLA+/TLC, virtualizing clocks/RNG/faults with Deterministic Simulation Testing (FoundationDB, Turmoil, MadSim, Antithesis), and CI verification sizing.',
       prerequisites: [
-        'Section 10.2.1: Stateless model checking and DPOR limits',
+        'Section 9.2.1: Stateless model checking and DPOR limits',
         'Chapter 3: Condition variables & spurious/lost wakeups',
         'Chapter 8: Async task cancellation & bounded backpressure',
       ],
@@ -974,7 +974,7 @@ export const dporTlaPlusAndDstTopic: Topic = {
           id: 'check-tla-and-dst-sota',
           title: 'Diagnostic Check: Choosing the Right Verification Architecture',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 10.2.2',
+          tag: 'Retrieval Check · Section 9.2.2',
           takeaway:
             'Deterministic Simulation Testing virtualizes clocks, PRNG, network/disk faults, and task polling under one seed to turn rare multi-node async bugs into instant CI replays.',
           visual: (
@@ -1010,14 +1010,15 @@ export const dporTlaPlusAndDstTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Chapter 10 Capstone Synthesis:</strong> Across Chapters 1–10, you progressed from formal{' '}
+                <strong>Chapter 9 Capstone Synthesis:</strong> Across Chapters 1–9, you progressed from formal{' '}
                 <em>Linearizability</em> and <em>Herlihy’s Consensus Hierarchy</em> (Ch 1), to hardware/language{' '}
                 <em>Memory Models</em> (Ch 2), <em>Scalable Locks</em> (Ch 3),{' '}
                 <em>Transactional Memory &amp; Opacity</em> (Ch 4), <em>Lock-Free SMR</em> (Ch 5),{' '}
-                <em>Concurrent Indexes &amp; OLC</em> (Ch 6), <em>Work-Stealing Runtimes</em> (Ch 7),{' '}
-                <em>Async I/O &amp; Thread-per-Core</em> (Ch 8), <em>Data-Parallel &amp; GPU Warp Algorithms</em> (Ch 9),
-                and now <em>Sanitizers, DPOR, TLA+, and Deterministic Simulation</em> (Ch 10) to verify every invariant in
-                production.
+                <em>Concurrent Indexes &amp; OLC</em> (Ch 6), <em>Concurrent Task Schedulers</em> (Ch 7),{' '}
+                <em>Async I/O &amp; Thread-per-Core</em> (Ch 8), and now{' '}
+                <em>Sanitizers, DPOR, TLA+, and Deterministic Simulation</em> (Ch 9) to verify every invariant in
+                production. (Data-parallel scan/sort, GPU SIMT/Roofline, and MPI collectives continue in the
+                companion <em>Parallel Computing</em> handbook.)
               </p>
             </>
           ),

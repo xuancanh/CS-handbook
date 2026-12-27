@@ -9,6 +9,7 @@ import { mlModule05DistributedTraining } from './05-distributed-training';
 import { mlModule06MoeFrontier } from './06-moe-frontier-architectures';
 import { mlModule07LlmInferenceServing } from './07-llm-inference-serving';
 import { mlModule08SpeculativeCaching } from './08-speculative-decoding-caching';
+import { mlModule13MultimodalDitRecsysServing } from './13-multimodal-dit-recsys-serving';
 import { mlModule09PostTrainingReasoning } from './09-post-training-reasoning';
 import { mlModule10AgenticInfraEvals } from './10-agentic-infra-evals';
 
@@ -17,7 +18,7 @@ export const mlSystemsForAiSubject: Subject = {
   title: 'Machine Learning & Systems for AI',
   shortTitle: 'AI Systems',
   description:
-    'Complete 12-chapter Graduate & Staff/Principal ML & AI Systems course: from Classical ML (Regression, Regularization, Bias–Variance, Trees/Random Forests, XGBoost/LightGBM, SVMs, k-Means/PCA) & Statistical Learning Theory/MLOps (PAC/VC/Double Descent, PR-AUC/Calibration, ASOF Feature Stores, Drift) through Autodiff/AdamW, Transformer/GQA/KV-cache Roofline, FlashAttention-3 & Triton, FP8/FP4/AWQ, 3D/4D Training, MoE & DeepSeek MLA, vLLM PagedAttention & Disaggregated Serving, Speculative Decoding (EAGLE), RLHF/GRPO, and Agentic Infra/MCP/Evals.',
+    'Complete 13-chapter Graduate & Staff/Principal ML & AI Systems course: from Classical ML (Regression, Regularization, Bias–Variance, Trees/Random Forests, XGBoost/LightGBM, SVMs, k-Means/PCA) & Statistical Learning Theory/MLOps (PAC/VC/Double Descent, PR-AUC/Calibration, ASOF Feature Stores, Drift) through Autodiff/AdamW, Transformer/GQA/KV-cache Roofline, FlashAttention-3 & Triton, FP8/FP4/AWQ, 3D/4D Training, MoE & DeepSeek MLA, vLLM PagedAttention & Disaggregated Serving, Speculative Decoding (EAGLE), Multimodal (VLM EPD) / DiT Video (TeaCache/xDiT) & Sparse RecSys (DLRM), RLHF/GRPO, and Agentic Infra/MCP/Evals.',
   status: 'active',
   modules: [
     { ...mlModule11ClassicalMl, number: 1 },
@@ -30,7 +31,8 @@ export const mlSystemsForAiSubject: Subject = {
     { ...mlModule06MoeFrontier, number: 8 },
     { ...mlModule07LlmInferenceServing, number: 9 },
     { ...mlModule08SpeculativeCaching, number: 10 },
-    { ...mlModule09PostTrainingReasoning, number: 11 },
-    { ...mlModule10AgenticInfraEvals, number: 12 },
+    { ...mlModule13MultimodalDitRecsysServing, number: 11 },
+    { ...mlModule09PostTrainingReasoning, number: 12 },
+    { ...mlModule10AgenticInfraEvals, number: 13 },
   ],
 };

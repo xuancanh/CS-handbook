@@ -337,7 +337,7 @@ def verify_sqrt_recurrence(max_exp=16):
 
 export const recursionTreesAndMasterTheoremTopic: Topic = {
   id: 'recursion-trees-master-theorem',
-  number: '7.2',
+  number: '8.2',
   title: 'Recursion Trees, Substitution Proofs, Master Theorem & Akra–Bazzi',
   summary:
     'Decompose divide-and-conquer recurrences visually via Recursion Trees, prove tight bounds rigorously with Strong Induction Substitution and Inductive Hypothesis (IH) strengthening, classify all three Master Theorem cases (plus non-polynomial gaps and regularity traps), generalize to asymmetric splits with Akra–Bazzi, and explore interactively in RecurrenceTreeMasterLab.',
@@ -345,12 +345,12 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
   sections: [
     {
       id: 'recursion-tree-and-substitution',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Recursion-Tree Unrolling & Substitution Induction Proofs',
       depth: 'mechanism',
       summary:
         'Use Recursion Trees to conjecture tight asymptotic bounds from geometric row sums, then prove them rigorously by Strong Induction—including Inductive Hypothesis (IH) strengthening and domain-change substitutions.',
-      prerequisites: ['Section 7.1.1 (Asymptotic Limits)', 'Chapter 2 (Strong Mathematical Induction)'],
+      prerequisites: ['Section 8.1.1 (Asymptotic Limits)', 'Chapter 2 (Strong Mathematical Induction)'],
       terms: [
         'Recursion-Tree Method',
         'Substitution Method',
@@ -537,7 +537,7 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
           id: 'check-substitution-strengthening',
           title: 'Diagnostic Check: Inductive Hypothesis (IH) Strengthening',
           subtitle: 'Predict → Observe → Explain on exact substitution inequalities',
-          tag: 'Retrieval Check · Section 7.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           fragments: 0,
           takeaway:
             'Strengthening an Inductive Hypothesis (IH) by subtracting a lower-order term gives two copies of −d in recursive calls, cancelling positive +O(1) additive slack.',
@@ -583,12 +583,12 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
     },
     {
       id: 'master-theorem-cases-and-traps',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'The Master Theorem: Three Cases, Polylog Extensions & Boundary Traps',
       depth: 'internals',
       summary:
         'Apply the Master Theorem watershed test n^(log_b a) vs. f(n) across all three cases (including polylogarithmic Case 2 and the Case 3 regularity condition), and resolve non-polynomial gaps such as n / log n.',
-      prerequisites: ['Section 7.2.1 (Recursion Trees & Substitution)'],
+      prerequisites: ['Section 8.2.1 (Recursion Trees & Substitution)'],
       terms: [
         'Master Theorem',
         'Critical Watershed Exponent',
@@ -796,7 +796,7 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
           id: 'check-master-theorem-gaps',
           title: 'Diagnostic Check: Master Theorem Cases & Non-Polynomial Gaps',
           subtitle: 'Predict → Observe → Explain on boundary recurrences',
-          tag: 'Retrieval Check · Section 7.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'Always verify a true polynomial factor n^ε between f(n) and n^(log_b a) before applying Case 1 or Case 3; sub-polynomial factors like 1/log n fall outside the classic 3 cases.',
@@ -843,12 +843,12 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
     },
     {
       id: 'akra-bazzi-and-interactive-lab',
-      number: '7.2.3',
+      number: '8.2.3',
       title: 'Akra–Bazzi Integral Intuition & Interactive Recursion-Tree Lab',
       depth: 'sota',
       summary:
         'Unify equal-split Master cases, non-polynomial gaps, and unequal multi-branch recurrences via the Akra–Bazzi critical exponent and integral, then experiment step-by-step in RecurrenceTreeMasterLab.',
-      prerequisites: ['Section 7.2.2 (Master Theorem)', 'Basic Single-Variable Definite Integrals'],
+      prerequisites: ['Section 8.2.2 (Master Theorem)', 'Basic Single-Variable Definite Integrals'],
       terms: [
         'Akra–Bazzi Theorem',
         'Critical Exponent Equation',
@@ -968,7 +968,7 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
           id: 'recurrence-tree-master-lab',
           title: 'Interactive Lab: Recursion-Tree, Master Theorem & Akra–Bazzi Explorer',
           subtitle: 'Predict–Observe–Explain (POE) explorer starting at Step 0 across balanced, leaf-heavy, root-heavy, and unequal splits',
-          tag: 'Interactive Lab · Section 7.2.3',
+          tag: 'Interactive Lab · Section 8.2.3',
           fragments: 0,
           takeaway:
             'Unrolling just three tree levels reveals the geometric row ratio a/b^d (or Akra–Bazzi critical exponent p) that determines whether leaves, levels, or root dominate T(n).',
@@ -1007,7 +1007,7 @@ export const recursionTreesAndMasterTheoremTopic: Topic = {
           id: 'check-akra-bazzi-selection',
           title: 'Diagnostic Check: Akra–Bazzi Exponent & Asymmetric Recurrences',
           subtitle: 'Predict → Observe → Explain on unequal divide-and-conquer splits',
-          tag: 'Retrieval Check · Section 7.2.3',
+          tag: 'Retrieval Check · Section 8.2.3',
           fragments: 0,
           takeaway:
             'Whenever the branching fractions Σ aᵢ bᵢ at p = 1 sum strictly below 1, the critical exponent p is strictly less than 1 and linear root work f(n) = Θ(n) dominates the entire recursion.',

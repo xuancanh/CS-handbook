@@ -531,7 +531,7 @@ export const binaryTreesAndTraversalsTopic: Topic = {
                   is completely filled, and level <MathFormula tex="h" /> is filled contiguously from
                   left to right. Because there are zero gaps, a Complete tree maps bijectively onto
                   a contiguous array (<code>left = 2i + 1</code>, <code>right = 2i + 2</code>), forming
-                  the Binary Heap layout (Chapter 7).
+                  the Binary Heap layout (Chapter 8).
                 </li>
                 <li>
                   <strong>Perfect Binary Tree:</strong> Simultaneously Full and Complete with all{' '}

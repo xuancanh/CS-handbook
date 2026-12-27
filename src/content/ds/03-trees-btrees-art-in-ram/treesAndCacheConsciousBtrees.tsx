@@ -166,7 +166,7 @@ size_t eytzinger_lower_bound(const int64_t *a, size_t n, int64_t key) {
 
 export const treesAndCacheConsciousBtreesTopic: Topic = {
   id: 'trees-and-cache-conscious-btrees',
-  number: '6.1',
+  number: '7.1',
   title: 'Pointer-Chasing BSTs, In-RAM B-Trees & Eytzinger Search',
   status: 'ready',
   summary:
@@ -174,7 +174,7 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
   sections: [
     {
       id: 'pointer-bst-avl-rbt-cache-waste',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Pointer-Based BSTs: AVL vs. Red-Black & Cache Waste',
       depth: 'concept',
       summary:
@@ -367,7 +367,7 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           id: 'check-bst-avl-rbt',
           title: 'Diagnostic Check: AVL vs. Red-Black & Pointer-Chasing Stalls',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           fragments: 0,
           takeaway:
             'Red-Black trees cap rotations at ≤ 2 insert / ≤ 3 delete for faster mutations, yet both AVL and Red-Black trees remain bottlenecked by serial cache misses and 50/50 branch mispredictions.',
@@ -413,12 +413,12 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
     },
     {
       id: 'in-ram-btrees-eytzinger-cmov',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Cache-Conscious B-Trees in RAM & Eytzinger Branchless Search',
       depth: 'mechanism',
       summary:
         'Sizing B-Tree nodes to 64 B–256 B cache lines (Rust BTreeMap, CSB+-Trees) and replacing pointer chasing + mispredicted branches with 1-indexed Eytzinger arrays, cmov, and explicit prefetching.',
-      prerequisites: ['Section 6.1.1 (Pointer-chasing cache stalls & branch penalties)'],
+      prerequisites: ['Section 7.1.1 (Pointer-chasing cache stalls & branch penalties)'],
       terms: [
         'In-RAM B-Tree (BTreeMap)',
         'Cache-Sensitive B+-Tree (CSB+-Tree)',
@@ -643,7 +643,7 @@ export const treesAndCacheConsciousBtreesTopic: Topic = {
           id: 'check-btree-eytzinger',
           title: 'Diagnostic Check: Cache-Conscious B-Trees & Eytzinger Search',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             'Eytzinger BFS layout clusters top tree levels in L1D, eliminates branch mispredictions via cmov/setb, and enables lookahead prefetching at a[16*i].',

@@ -1001,7 +1001,8 @@ print("M/G/1 (Cv2=6.0): sim=", round(sim_mg1_wait(0.8, 10.0, lambda: 130.0 if ra
                 (<MathFormula tex="\pi P = \pi" />, <MathFormula tex="\pi Q = 0" />, <MathFormula tex="1 - \lambda_2" />)
                 directly to <strong>Queueing Theory</strong> (<MathFormula tex="L = \lambda W" />,{' '}
                 <MathFormula tex="M/M/1" />, <MathFormula tex="M/G/1" /> Pollaczek–Khinchine, Kingman, SRPT, and
-                Hedged Requests). Next in Chapter 6, we turn to <strong>Statistical Inference &amp; A/B Testing</strong>!
+                Hedged Requests). Next in Chapter 6, we turn to{' '}
+                <strong>Parametric Estimation Theory, Exponential Families &amp; Generalized Linear Models</strong>!
               </p>
             </>
           ),

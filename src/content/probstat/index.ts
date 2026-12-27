@@ -4,6 +4,7 @@ import { probstatModule01ProbabilityBayes } from './01-probability-conditioning-
 import { probstatModule02DistributionsTails } from './02-distributions-heavy-tails';
 import { probstatModule03ConcentrationBounds } from './03-concentration-inequalities';
 import { probstatModule04MarkovQueueing } from './04-markov-chains-queueing-theory';
+import { probstatModule08EstimationExpFamiliesGlms } from './08-estimation-exp-families-glms';
 import { probstatModule05InferenceSequentialAb } from './05-statistical-inference-ab-testing';
 import { probstatModule07BayesMcmcReg } from './07-bayesian-mcmc-bootstrap-regression';
 
@@ -12,7 +13,7 @@ export const probabilityStatisticsSubject: Subject = {
   title: 'Probability & Statistics',
   shortTitle: 'Probability',
   description:
-    'Complete 7-chapter Probability & Statistics course: Combinatorics, Birthday Paradox, PMF/PDF/CDF & Linearity of Expectation, Axiomatic Probability, Bayes Theorem & Simpson’s Paradox, Discrete/Continuous & Heavy-Tail Pareto Distributions, Chernoff/Hoeffding Concentration Bounds, Markov Chains & M/M/1/M/G/1 Queueing Math, MLE/MAP, CUPED & Sequential A/B Pitfalls, and Conjugate Bayes, HMC/NUTS MCMC, Block Bootstrap & Causal Regression.',
+    'Complete 8-chapter Probability & Statistics course: Combinatorics, Birthday Paradox, PMF/PDF/CDF & Linearity of Expectation, Axiomatic Probability, Bayes Theorem & Simpson’s Paradox, Discrete/Continuous & Heavy-Tail Pareto Distributions, Chernoff/Hoeffding Concentration Bounds, Markov Chains & M/M/1/M/G/1 Queueing Math, Parametric Estimation Theory, Sufficiency/Rao–Blackwell, Exponential Families, Fisher Information/CRLB, Gauss–Markov BLUE & Generalized Linear Models (GLMs/IRLS/Conformal), MLE/MAP, CUPED & Sequential A/B Pitfalls, and Conjugate Bayes, HMC/NUTS MCMC, Block Bootstrap & Causal Regression.',
   status: 'active',
   modules: [
     { ...probstatModule06CombRvBasics, number: 1 },
@@ -20,7 +21,8 @@ export const probabilityStatisticsSubject: Subject = {
     { ...probstatModule02DistributionsTails, number: 3 },
     { ...probstatModule03ConcentrationBounds, number: 4 },
     { ...probstatModule04MarkovQueueing, number: 5 },
-    { ...probstatModule05InferenceSequentialAb, number: 6 },
-    { ...probstatModule07BayesMcmcReg, number: 7 },
+    { ...probstatModule08EstimationExpFamiliesGlms, number: 6 },
+    { ...probstatModule05InferenceSequentialAb, number: 7 },
+    { ...probstatModule07BayesMcmcReg, number: 8 },
   ],
 };

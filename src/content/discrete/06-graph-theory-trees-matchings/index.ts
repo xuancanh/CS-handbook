@@ -4,7 +4,7 @@ import { planarityColoringMatchingTopic } from './planarityColoringMatching';
 
 export const discreteModule06GraphTheoryMatching: Module = {
   id: 'discrete-06-graphs',
-  number: 6,
+  number: 7,
   title: 'Graph Theory, Trees, Planarity, Coloring & Matchings',
   subtitle:
     'Graph isomorphism & Handshaking Lemma, Eulerian (Hierholzer) vs. Hamiltonian (NP-complete) tours, Trees (|E| = |V| − 1, Prüfer bijections & Cayley n^{n−2}), Planarity (V − E + F = 2, K₅ & K₃,₃ Kuratowski obstructions), Chromatic coloring & 4-Color Kempe intuition, Hall’s Marriage Theorem, König duality, and GraphColorMatchingLab.',

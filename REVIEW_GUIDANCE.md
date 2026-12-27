@@ -47,7 +47,7 @@ Every persona explicitly checks for three systemic failure modes:
 | **Compilers** | 7 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; Ch 1–7 aligned & Wave-2 P0 fixes applied |
 | **Operating Systems** | 11 | `PHD_PROFESSOR_AUDIT.md`, `REVIEW_PLANS.md`, `PEDAGOGY_SLIDE_DESIGN_AUDIT.md`, `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md`, `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; Ch 9 Virtualization P0 fixes live |
 | **Computer Architecture** | 10 | Full 4-persona audit + frontier deltas fixed & live |
-| **Concurrency & Parallel Computing** | 8 | Full 4-persona audit P0/P1 fixes applied & live |
+| **Concurrency** | 9 | Full 4-persona audit P0/P1 fixes applied & deduplicated from `Parallel Computing` |
 | **Parallel Computing** | 6 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; Ch 1–6 aligned & Wave-2 P0 fixes applied |
 | **Computer Networks** | 10 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; Ch 8 SDN & L1 live |
 | **Distributed Systems** | 10 | Full 4-persona audit + frontier deltas fixed & live |

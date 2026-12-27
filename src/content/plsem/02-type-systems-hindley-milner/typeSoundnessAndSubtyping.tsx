@@ -467,7 +467,7 @@ function MutableVarianceTrapSvg() {
 
 export const typeSoundnessAndSubtypingTopic: Topic = {
   id: 'type-soundness-and-subtyping',
-  number: '3.1',
+  number: '4.1',
   title: 'Type Soundness, Structural vs. Nominal Types & Subtyping Variance',
   summary:
     'Formalize static type soundness via Progress and Preservation, compare Structural vs. Nominal type equivalence, and derive Subtyping Variance rules that prevent mutable container corruption.',
@@ -475,7 +475,7 @@ export const typeSoundnessAndSubtypingTopic: Topic = {
   sections: [
     {
       id: 'type-soundness-progress-preservation',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Type Systems & Soundness: Progress + Preservation',
       depth: 'concept',
       summary:
@@ -710,7 +710,7 @@ export const typeSoundnessAndSubtypingTopic: Topic = {
           id: 'check-soundness-nominal',
           title: 'Diagnostic Check: Progress, Preservation & Structural vs. Nominal',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           fragments: 0,
           takeaway:
             'Both Progress and Preservation are required for type soundness; breaking Preservation lets a well-typed step produce an ill-typed term that gets stuck later.',
@@ -748,7 +748,7 @@ export const typeSoundnessAndSubtypingTopic: Topic = {
             <p>
               This exact failure mode—Progress holding on initial terms while Preservation fails on mutable heap
               aliases—is precisely what happened in early unsound polymorphic reference systems before Wright’s Value
-              Restriction (Section 3.2.2) and in naive covariant mutable arrays (Section 3.1.2).
+              Restriction (Section 4.2.2) and in naive covariant mutable arrays (Section 4.1.2).
             </p>
           ),
         },
@@ -756,12 +756,12 @@ export const typeSoundnessAndSubtypingTopic: Topic = {
     },
     {
       id: 'subtyping-and-variance',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'Subtyping, Liskov Substitution & Variance',
       depth: 'mechanism',
       summary:
         'Master the subsumption rule, Liskov Substitution Principle (LSP), contravariant function arguments, covariant returns, and why mutable containers must be invariant.',
-      prerequisites: ['Section 3.1.1 (Progress & Preservation)'],
+      prerequisites: ['Section 4.1.1 (Progress & Preservation)'],
       terms: [
         'Subtyping (S <: T)',
         'Subsumption Rule',
@@ -1015,7 +1015,7 @@ fn demo<'short>(s: &'short str) {
           id: 'check-subtyping-variance',
           title: 'Diagnostic Check: Function Subtyping & Container Variance',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           fragments: 0,
           takeaway:
             'Functions are contravariant in arguments and covariant in return types; mutable references/containers supporting both read and write are strictly invariant.',

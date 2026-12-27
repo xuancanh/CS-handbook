@@ -309,7 +309,7 @@ const CHAITIN_CODE = `def chaitin_color(adj: dict[str, set[str]], k: int) -> dic
 
 export const planarityColoringMatchingTopic: Topic = {
   id: 'planarity-coloring-matching',
-  number: '6.2',
+  number: '7.2',
   title: 'Planarity, Graph Coloring & Bipartite Matchings',
   summary:
     'Euler’s V − E + F = 2 planar invariant, Kuratowski K₅/K₃,₃ obstructions, Brooks’ & 4-Color Kempe-chain coloring, Chaitin register allocation, Hall’s Marriage Theorem, König duality, and GraphColorMatchingLab.',
@@ -317,7 +317,7 @@ export const planarityColoringMatchingTopic: Topic = {
   sections: [
     {
       id: 'planar-graphs-euler-kuratowski',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Planar Graphs, Euler’s Formula (V − E + F = 2) & Kuratowski Obstructions',
       depth: 'concept',
       summary:
@@ -334,7 +334,7 @@ export const planarityColoringMatchingTopic: Topic = {
           id: 'planar-euler-formula',
           title: 'Planar Embeddings & Euler’s Formula (V − E + F = 2)',
           subtitle: 'Every connected plane drawing obeys V − E + F = 2, capping planar density at O(V) edges',
-          tag: 'Concept · Section 6.2.1',
+          tag: 'Concept · Section 7.2.1',
           fragments: 2,
           takeaway:
             'Any connected simple planar graph with V ≥ 3 satisfies V − E + F = 2 and therefore E ≤ 3V − 6 (or E ≤ 2V − 4 if triangle-free).',
@@ -397,7 +397,7 @@ export const planarityColoringMatchingTopic: Topic = {
           id: 'kuratowski-k5-k33',
           title: 'Kuratowski’s Theorem: Why K₅ and K₃,₃ Rule All Non-Planarity',
           subtitle: 'Every non-planar graph hides a topological copy of K₅ or K₃,₃ inside its wiring',
-          tag: 'Concept · Section 6.2.1',
+          tag: 'Concept · Section 7.2.1',
           fragments: 2,
           takeaway:
             'K₅ (E = 10 > 3V − 6) and K₃,₃ (E = 9 > 2V − 4) are the exact two minimal forbidden subdivisions (Kuratowski) and minors (Wagner) for planarity.',
@@ -469,7 +469,7 @@ export const planarityColoringMatchingTopic: Topic = {
           id: 'check-planarity-euler',
           title: 'Diagnostic Check: Euler’s Planar Bound on Triangle-Free Graphs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             'In any connected simple planar graph with girth ≥ 4 (triangle-free, including all bipartite graphs), E ≤ 2V − 4.',
@@ -516,7 +516,7 @@ export const planarityColoringMatchingTopic: Topic = {
     },
     {
       id: 'graph-coloring-four-color',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'Graph Coloring, Chromatic Number & the 4-Color Theorem',
       depth: 'mechanism',
       summary:
@@ -533,7 +533,7 @@ export const planarityColoringMatchingTopic: Topic = {
           id: 'chromatic-coloring-brooks',
           title: 'Chromatic Number χ(G), Brooks’ Theorem & Register Allocation',
           subtitle: 'Partition vertices into conflict-free color classes using greedy degree bounds and Chaitin spilling',
-          tag: 'Mechanism · Section 6.2.2',
+          tag: 'Mechanism · Section 7.2.2',
           fragments: 2,
           takeaway:
             'χ(G) ≤ 2 iff G is bipartite (O(|V|+|E|) via BFS); generally χ(G) ≤ Δ(G) + 1, tightened to Δ(G) by Brooks’ Theorem unless G is Kₙ or an odd cycle.',
@@ -633,7 +633,7 @@ export const planarityColoringMatchingTopic: Topic = {
           id: 'four-color-kempe-intuition',
           title: 'Planar Coloring: 6-Color, 5-Color (Kempe Chains) & 4-Color Theorem',
           subtitle: 'How topological Jordan-curve separation shrinks 6 colors to 5—and why 4 required computer proof',
-          tag: 'Mechanism · Section 6.2.2',
+          tag: 'Mechanism · Section 7.2.2',
           fragments: 2,
           takeaway:
             'E ≤ 3V − 6 forces a degree ≤ 5 vertex (instant 6-coloring); Kempe-chain swapping achieves 5-coloring; the 4-Color Theorem reduces all planar graphs to 633 unavoidable configurations.',
@@ -714,7 +714,7 @@ export const planarityColoringMatchingTopic: Topic = {
     },
     {
       id: 'bipartite-matching-hall-konig',
-      number: '6.2.3',
+      number: '7.2.3',
       title: 'Bipartite Matching, Hall’s Marriage Theorem & König Duality',
       depth: 'sota',
       summary:
@@ -731,7 +731,7 @@ export const planarityColoringMatchingTopic: Topic = {
           id: 'halls-marriage-konig',
           title: 'Hall’s Marriage Theorem, Augmenting Paths & König Duality',
           subtitle: 'Neighborhood expansion |N(S)| ≥ |S| is necessary and sufficient to match every node in L',
-          tag: 'State of the Art · Section 6.2.3',
+          tag: 'State of the Art · Section 7.2.3',
           fragments: 2,
           takeaway:
             'In a bipartite graph G = (L ∪ R, E), an L-saturating matching exists iff ∀S ⊆ L, |N(S)| ≥ |S|; more generally, max matching ν(G) equals min vertex cover τ(G).',
@@ -831,7 +831,7 @@ export const planarityColoringMatchingTopic: Topic = {
           id: 'graph-color-matching-lab',
           title: 'Interactive Lab: Graph Coloring, Planar Bounds & Hall Matching',
           subtitle: 'Predict the chromatic number or matching certificate at Step 0, then trace conflicts and augmenting paths',
-          tag: 'Interactive Lab · Section 6.2.3',
+          tag: 'Interactive Lab · Section 7.2.3',
           fragments: 0,
           takeaway:
             'Odd cycles force χ = 3, planar K₄ saturates the tight 4-color bound, Berge augmenting paths escape greedy stalls, and Hall witnesses certify matching bottlenecks via König duality.',
@@ -867,7 +867,7 @@ export const planarityColoringMatchingTopic: Topic = {
           id: 'check-coloring-matching',
           title: 'Diagnostic Check: Hall’s Condition, Regularity & Chromatic Bounds',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.3',
+          tag: 'Retrieval Check · Section 7.2.3',
           fragments: 0,
           takeaway:
             'Every k-regular bipartite graph (k ≥ 1) satisfies Hall’s condition and has a perfect matching, whereas equal degrees on one side alone do not suffice.',

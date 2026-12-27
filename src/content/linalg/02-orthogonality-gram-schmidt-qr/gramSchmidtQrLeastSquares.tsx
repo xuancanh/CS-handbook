@@ -676,7 +676,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
                 almost always written in closed form using the Normal Equations. Production libraries like{' '}
                 <code>scipy.linalg.lstsq</code>, <code>np.linalg.lstsq</code>, and Julia&apos;s backslash{' '}
                 <code>A \ b</code> NEVER form <MathFormula tex="X^T X" />—they default to Householder QR (or
-                column-pivoted QR / Chapter 5’s pseudoinverse factorization when <MathFormula tex="A" /> may be
+                column-pivoted QR / Chapter 6’s pseudoinverse factorization when <MathFormula tex="A" /> may be
                 rank-deficient).
               </p>
             </>
@@ -995,7 +995,7 @@ export const gramSchmidtQrLeastSquaresTopic: Topic = {
                 Remember this single invariant for interviews and production code: <strong>Cholesky on{' '}
                 <MathFormula tex="A^T A" /> costs half the FLOPs of QR, at the price of squaring the condition number{' '}
                 <MathFormula tex="\kappa(A) \to \kappa(A)^2" /></strong>. Whenever conditioning is uncertain—or in{' '}
-                <code>float32</code>/<code>bf16</code>—always prefer Householder QR (or Chapter 5’s Singular Value
+                <code>float32</code>/<code>bf16</code>—always prefer Householder QR (or Chapter 6’s Singular Value
                 Decomposition)!
               </p>
             </>

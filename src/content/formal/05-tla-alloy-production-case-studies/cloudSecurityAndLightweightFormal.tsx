@@ -248,7 +248,7 @@ impl Actor for FencedStorage {
 
 export const cloudSecurityAndLightweightFormalTopic: Topic = {
   id: 'cloud-security-lightweight-formal',
-  number: '5.2',
+  number: '7.2',
   title: 'Cloud Security Policies & Production Lightweight Formal Methods',
   summary:
     'Contrast Alloy relational graph checks for Identity and Access Management (IAM) role cycles against Amazon Web Services (AWS) Zelkova Satisfiability Modulo Theories (SMT) semantic policy diffing, examine real-world Return on Investment (ROI) with TLA+, P, Ivy, and Rust Stateright, and run the interactive FormalProductionCaseLab.',
@@ -256,12 +256,12 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
   sections: [
     {
       id: 'alloy-iam-vs-aws-zelkova',
-      number: '5.2.1',
+      number: '7.2.1',
       title: 'IAM Role Cycles in Alloy vs. AWS Zelkova SMT Policy Diffs',
       depth: 'mechanism',
       summary:
         'Use Alloy transitive closure to catch multi-hop Identity and Access Management (IAM) role delegation cycles and cross-tenant Access Control List (ACL) leaks, then contrast with AWS Zelkova SMT semantic Allow/Deny equivalence checking.',
-      prerequisites: ['Topic 5.1 (State-Machine Invariants & Counterexamples)'],
+      prerequisites: ['Topic 7.1 (State-Machine Invariants & Counterexamples)'],
       terms: [
         'Identity and Access Management (IAM)',
         'Access Control List (ACL)',
@@ -449,7 +449,7 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           id: 'check-alloy-vs-zelkova',
           title: 'Diagnostic Check: Choosing Alloy vs. Zelkova SMT',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             'Use Alloy for bounded relational graph topology (role assumption cycles, cross-tenant trust edges) and Zelkova-style SMT for unbounded string/regex ARNs and BitVec CIDR IP policy equivalence.',
@@ -496,12 +496,12 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
     },
     {
       id: 'industry-roi-p-ivy-stateright',
-      number: '5.2.2',
+      number: '7.2.2',
       title: 'Industry ROI: AWS TLA+ (CACM 2015), P, Ivy & Rust Stateright',
       depth: 'sota',
       summary:
         'Examine real-world Return on Investment (ROI) from Amazon Web Services (AWS) S3/DynamoDB TLA+ adoption and trace 2024-2026 State-of-the-Art (SOTA) tools—P, Ivy, and Rust Stateright—that verify production implementations directly.',
-      prerequisites: ['Section 5.2.1 (Formal Tool Selection)'],
+      prerequisites: ['Section 7.2.1 (Formal Tool Selection)'],
       terms: [
         'Return on Investment (ROI)',
         'Spec-to-Code Drift',
@@ -691,12 +691,12 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
     },
     {
       id: 'production-case-study-lab',
-      number: '5.2.3',
+      number: '7.2.3',
       title: 'Interactive Production Lab & Final Synthesis',
       depth: 'sota',
       summary:
         'Explore all four Staff/Principal production verification traces interactively in FormalProductionCaseLab—Distributed Lock GC pause with/without Fencing Tokens, Raft Leader Read Lease clock-skew overlap, and AWS Zelkova IAM SMT diffs—before completing the final synthesis check.',
-      prerequisites: ['Section 5.1.1–5.2.2 (Consensus, Locks, Alloy, Zelkova & Stateright)'],
+      prerequisites: ['Section 7.1.1–7.2.2 (Consensus, Locks, Alloy, Zelkova & Stateright)'],
       terms: ['Predict-Observe-Explain (POE)', 'Fencing Token', 'Leader Read Lease', 'SMT Policy Diff'],
       slides: [
         {
@@ -774,7 +774,7 @@ export const cloudSecurityAndLightweightFormalTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 5! You now have the complete Formal Methods toolkit—from temporal
+                Congratulations on completing Chapter 7! You now have the complete Formal Methods toolkit—from temporal
                 specifications and bounded relational checks to SMT solvers and Staff-level production case studies.
               </p>
             </>

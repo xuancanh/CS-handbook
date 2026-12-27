@@ -1,7 +1,7 @@
-# Concurrency & Parallel Computing — Graduate & Staff/Principal Curriculum Blueprint
+# Concurrency — Graduate & Staff/Principal Curriculum Blueprint
 
 > **Subject ID:** `concurrency` (`Area 04 · Systems`)  
-> **Design Bar:** Built from first principles for graduate CS students and rusty Staff / Principal engineers. Bridges **formal concurrency semantics** (Linearizability, Herlihy's Consensus Hierarchy, SC-DRF, Opacity), **hardware/language memory models** (C++11/20, Rust, JVM JMM, x86-TSO vs. ARM64/RISC-V), **lock-based, transactional (`STM`/`HTM`), and lock-free synchronization with Safe Memory Reclamation (HP/EBR)**, **concurrent hash tables, Split-Ordered Lists, SkipLists & Optimistic Lock Coupling (`ART-OLC`/`B+Tree-OLC`)**, **modern work-stealing & async runtimes (Go GMP, Tokio, Java Virtual Threads, Seastar/io_uring)**, **data-parallel & GPU warp algorithms**, and **systematic verification / Deterministic Simulation Testing (Loom, ThreadSanitizer, TLA+, MadSim)**. Strict prerequisite closure, small worked interleaving traces, 4-altitude progression (`Concept → Mechanism → Internals → State of the Art`), and 10 bespoke interactive simulators.
+> **Design Bar:** Built from first principles for graduate CS students and rusty Staff / Principal engineers. Bridges **formal concurrency semantics** (Linearizability, Herlihy's Consensus Hierarchy, SC-DRF, Opacity), **hardware/language memory models** (C++11/20, Rust, JVM JMM, x86-TSO vs. ARM64/RISC-V), **lock-based, transactional (`STM`/`HTM`), and lock-free synchronization with Safe Memory Reclamation (HP/EBR)**, **concurrent hash tables, Split-Ordered Lists, SkipLists & Optimistic Lock Coupling (`ART-OLC`/`B+Tree-OLC`)**, **modern work-stealing & async runtimes (Go GMP, Tokio, Java Virtual Threads, Seastar/io_uring)**, and **systematic verification / Deterministic Simulation Testing (Loom, ThreadSanitizer, TLA+, MadSim)**. *(Note: Data-parallel scan/sort, GPU SIMT/Roofline, and MPI collectives live cleanly in the companion `Parallel Computing` handbook [`curriculum/parallel-computing.md`] with zero duplication.)* Strict prerequisite closure, small worked interleaving traces, 4-altitude progression (`Concept → Mechanism → Internals → State of the Art`), and 9 bespoke interactive simulators.
 
 ---
 
@@ -14,10 +14,9 @@ Ch 1: Foundations of Concurrency, Parallelism & Formal Correctness (01-foundatio
         │     ├─▶ Ch 4: Transactional Memory (STM, HTM) & Opacity (09-transactional-memory-stm-htm)
         │     └─▶ Ch 5: Lock-Free Data Structures & Safe Memory Reclamation (04-lock-free-smr)
         │           └─▶ Ch 6: Concurrent Hash Tables, SkipLists & Optimistic Ordered Indexes (10-concurrent-maps-skiplists-olc)
-        ├─▶ Ch 7: Work-Stealing Schedulers & Modern Language Runtimes (05-work-stealing-runtimes)
+        ├─▶ Ch 7: Concurrent Task Schedulers & Language Runtimes (05-work-stealing-runtimes)
         │     └─▶ Ch 8: Asynchronous I/O, Actors, CSP & Reactive Backpressure (06-async-actors-csp-backpressure)
-        ├─▶ Ch 9: Data-Parallel & GPU Parallel Algorithms (07-data-parallel-gpu-algorithms)
-        └─▶ Ch 10: Concurrency Verification, Sanitizers & Testing at Scale (08-verification-sanitizers-dst)
+        └─▶ Ch 9: Concurrency Verification, Sanitizers & Testing at Scale (08-verification-sanitizers-dst)
 ```
 
 ---
@@ -88,7 +87,7 @@ Ch 1: Foundations of Concurrency, Parallelism & Formal Correctness (01-foundatio
   - **Lock-Free SkipLists** (Fraser / Herlihy–Shavit bottom-up linking linearized at Level 0, top-down mark deletion), range-scan linearizability traps under SMR, and **Optimistic Lock Coupling (`OLC`)** versioned nodes (`ART-OLC`, `B+Tree-OLC` — 0 read-side RFOs + `OBSOLETE` bit + EBR) (**Interactive Lab: `ConcurrentIndexLab`**).
   - **`Bw-Tree`** delta-chain CAS & pointer-chasing regressions (Wang et al., SIGMOD 2018), 2024–2026 engines (`Dash`, `folly::ConcurrentHashMap`, Rust `scc::HashMap` / `papaya`, `crossbeam-skiplist`, `LeanStore`/`ART-OLC`), resizing tail stalls, and benchmarking 95/5 vs. 50/50 skew with `perf c2c` HITM attribution.
 
-## Chapter 7: Work-Stealing Schedulers & Modern Language Runtimes
+## Chapter 7: Concurrent Task Schedulers & Language Runtimes
 - **Directory:** `src/content/conc/05-work-stealing-runtimes`
 - **Export:** `concModule05WorkStealing`
 - **Prerequisites:** Chapters 1–5 (locks, deque concurrency, `acq_rel` memory barriers, OS thread scheduling vs. M:N runtime scheduling, Safe Memory Reclamation).
@@ -110,24 +109,13 @@ Ch 1: Foundations of Concurrency, Parallelism & Formal Correctness (01-foundatio
   - **Structured Concurrency** (nurseries / `JoinSet` / Java `StructuredTaskScope` — eliminating leaked detached tasks & orphaned errors); Little's Law & bounded channel **Backpressure** (`try_send` drop/shed vs. async wait vs. deadlock cycles).
   - **Blocking-on-Executor Starvation** (`spawn_blocking` / Rayon offloads), **Thread-per-Core Shared-Nothing** architectures (**Seastar / ScyllaDB / Redpanda / Glommio** — pinning 1 shard/core + `io_uring` + SPSC inter-core message queues to eliminate cross-core cache bouncing and locks).
 
-## Chapter 9: Data-Parallel & GPU Parallel Algorithms
-- **Directory:** `src/content/conc/07-data-parallel-gpu-algorithms`
-- **Export:** `concModule07DataParallelGpu`
-- **Prerequisites:** Chapters 1–7 (Work/Span $T_1, T_\infty$, hardware memory hierarchy, cache lines & synchronization barriers).
-- **Topic 9.1 — Parallel Prefix Sum (Scan), Reduction & Compaction (`Concept` → `Mechanism`):**
-  - Why naive loop-carried data dependencies stall vector/GPU lanes; **Hillis–Steele** ($O(N \log N)$ work, $O(\log N)$ span) vs. **Blelloch Work-Efficient Parallel Scan** ($O(N)$ work up-sweep + down-sweep, $O(\log N)$ span); stream compaction / filter & parallel radix sort via prefix scans.
-  - **Cache-Aware Parallel Merge** & **SIMD / CPU Rayon** (`par_iter` adaptive work-stealing splitting threshold so recursion overhead < work).
-- **Topic 9.2 — GPU SIMT Synchronization, Warp Primitives & Persistent Kernels (`Internals` → `SOTA`):**
-  - SIMT lockstep execution (**Independent Thread Scheduling** post-Volta — why warp deadlock happens if branches diverge across `__syncwarp()`!), 32-bank shared-memory bank conflicts (`stride = 32` stalling, XOR/padding fix `idx + (idx >> 5)`), (**Interactive Lab: `BlellochScanWarpLab`**).
-  - **Warp Shuffle Reductions** (`__shfl_down_sync` keeping reductions in registers), **Block-to-Grid CUB / Thrust** decoupled look-back single-pass scan (Merrill & Garland 2016), **Cooperative Groups**, Persistent Worker-Queue kernels, and profiling bank conflicts / warp stalls via `ncu`.
-
-## Chapter 10: Concurrency Verification, Sanitizers & Testing at Scale
+## Chapter 9: Concurrency Verification, Sanitizers & Testing at Scale
 - **Directory:** `src/content/conc/08-verification-sanitizers-dst`
 - **Export:** `concModule08VerificationDst`
-- **Prerequisites:** Chapters 1–9 (Linearizability, Happens-Before memory orders, AB–BA deadlocks, Transactional Memory Opacity, lock-free ABA & SMR, concurrent indexes, async/runtime bugs).
-- **Topic 10.1 — Dynamic Race Detection, Static Deadlocks & Historic Failures (`Concept` → `Mechanism`):**
+- **Prerequisites:** Chapters 1–8 (Linearizability, Happens-Before memory orders, AB–BA deadlocks, Transactional Memory Opacity, lock-free ABA & SMR, concurrent indexes, async/runtime bugs).
+- **Topic 9.1 — Dynamic Race Detection, Static Deadlocks & Historic Failures (`Concept` → `Mechanism`):**
   - Iconic concurrency disasters: **Therac-25 (1985)** (UI editing race + 8-bit overflow safety collapse), **Knight Capital (2012)** (concurrency/flag reuse + dead-code deployment), **Linux RCU/futex subtle memory-ordering CVEs**.
   - **Vector Clocks & FastTrack (Flanagan & Freund, PLDI 2009)** — optimizing `O(T)` ThreadSanitizer epoch checks vs. happens-before false negatives (unobserved schedules!); static lock-graph cycle detectors (Linux `lockdep`).
-- **Topic 10.2 — Systematic Model Checking, TLA+ & Deterministic Simulation Testing (`Internals` → `SOTA`):**
+- **Topic 9.2 — Systematic Model Checking, TLA+ & Deterministic Simulation Testing (`Internals` → `SOTA`):**
   - **Dynamic Partial Order Reduction (DPOR)** & Stateless Model Checking: **Rust `loom`** & **`shuttle`** exhaustively exploring every valid `C++11/Rust` atomic permutation in unit tests (**Interactive Lab: `ConcurrencyModelCheckLab`**).
   - **Formal Temporal Specs (`TLA+` / PlusCal)** catching multi-step ABA / Lost-Wakeup / Spurious-Signal invariants before code; **Deterministic Simulation Testing (DST)** (`Turmoil` / `MadSim` / Antithesis/FoundationDB virtualizing clocks, RNG, and task scheduling for reproducible 1000× chaos runs); `-fsanitize=thread`, `go test -race`, and `MIRI` (`Tree Borrows` + UB checks).

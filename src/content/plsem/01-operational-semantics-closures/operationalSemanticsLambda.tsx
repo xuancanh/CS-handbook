@@ -370,7 +370,7 @@ export const operationalSemanticsLambdaTopic: Topic = {
                 <MathFormula tex="\langle e, \sigma \rangle" /> built structurally by induction on the AST.
               </p>
               <Callout kind="production" title="Executable Specs in the Real World">
-                The WebAssembly core specification, Rust’s Miri interpreter (Stacked/Tree Borrows, Ch 4), and formal
+                The WebAssembly core specification, Rust’s Miri interpreter (Stacked/Tree Borrows, Ch 6), and formal
                 reference interpreters (PLT Redex, K-Framework) are written directly as operational semantics rules.
               </Callout>
             </>
@@ -449,7 +449,7 @@ export const operationalSemanticsLambdaTopic: Topic = {
               <p>
                 Think of <strong>Small-Step Semantics</strong> as writing a single-stepping debugger: each rule advances
                 only the single next redex (reducible expression) by one step. That fine granularity is essential when
-                proving type soundness (<strong>Progress &amp; Preservation</strong>, Chapter 3) because a non-terminating
+                proving type soundness (<strong>Progress &amp; Preservation</strong>, Chapter 4) because a non-terminating
                 program must still make valid Progress at every single step without ever getting stuck!
               </p>
             </>

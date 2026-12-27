@@ -671,7 +671,7 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
                 Every linear homogeneous recurrence with constant coefficients{' '}
                 <MathFormula tex="a_n = c_1 a_{n-1} + \dots + c_d a_{n-d}" /> yields a rational generating function{' '}
                 <MathFormula tex="A(x) = P(x) / Q(x)" /> where <MathFormula tex="Q(x) = 1 - c_1 x - \dots - c_d x^d" />{' '}
-                is the reversed characteristic polynomial (Chapter 7)!
+                is the reversed characteristic polynomial (Chapter 8)!
               </p>
             </>
           ),
@@ -1007,7 +1007,7 @@ export const inclusionExclusionAndGeneratingFunctionsTopic: Topic = {
               <p>
                 Notice that gorgeous bridge: multiplying out <MathFormula tex="(1 - x^5)^3" /> in the numerator of the
                 OGF <em>is</em> the Inclusion–Exclusion alternating sum in algebraic disguise! With Chapter 4 complete,
-                you are ready for Chapter 5 (Modular Number Theory &amp; Chinese Remainder Theorem) and Chapter 7
+                you are ready for Chapter 5 (Modular Number Theory &amp; Chinese Remainder Theorem) and Chapter 8
                 (Recurrences &amp; Asymptotic Bounds).
               </p>
             </>

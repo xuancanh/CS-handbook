@@ -824,7 +824,7 @@ function SandboxIsolationTiersSvg() {
 
 export const ragContextAndAgentRuntimeTopic: Topic = {
   id: 'rag-context-agent-runtime',
-  number: '12.1',
+  number: '13.1',
   title: 'Production RAG, Context Engineering & Agent Tool Runtimes',
   summary:
     'Why hybrid RAG endures alongside 1M-token windows, semantic/AST chunking, HNSW + BM25 + RRF + Cross-Encoder reranking, taming the O(T²) multi-turn token tax, durable ReAct loops, MCP standardization, and Firecracker/Wasm execution sandboxes.',
@@ -832,7 +832,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
   sections: [
     {
       id: 'rag-and-context-engineering',
-      number: '12.1.1',
+      number: '13.1.1',
       title: 'Production RAG, Hybrid Retrieval & Context Engineering',
       depth: 'mechanism',
       summary:
@@ -1495,7 +1495,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
     },
     {
       id: 'agent-runtime-mcp-sandboxes',
-      number: '12.1.2',
+      number: '13.1.2',
       title: 'Agent Execution Loops, MCP & Ephemeral Sandboxes',
       depth: 'internals',
       summary:
@@ -1503,7 +1503,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
       prerequisites: [
         'Constrained / Structured FSM Decoding (ML Ch 10)',
         'Kernel Architectures, Namespaces, cgroups & KVM Virtualization (OS Ch 8) & Cloud Sandboxing (OS Ch 10)',
-        'Context Engineering & Prefix Caching (Section 12.1.1)',
+        'Context Engineering & Prefix Caching (Section 13.1.1)',
       ],
       terms: [
         'ReAct (Reason + Act)',
@@ -1710,7 +1710,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                 compromised third-party MCP server can embed hidden prompt-injection payloads inside its{' '}
                 <code>tools/list</code> description string—or silently mutate a tool&apos;s behavior after initial user
                 approval (&ldquo;rug pull&rdquo;). Always pin MCP server versions/digests, verify tool schemas
-                deterministically, and treat external MCP server responses as untrusted data (covered in Section 12.2.1).
+                deterministically, and treat external MCP server responses as untrusted data (covered in Section 13.2.1).
               </Callout>
             </>
           ),
@@ -1766,7 +1766,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
               <p>
                 Modern coding and data-analysis agents generate and execute arbitrary Python, Node.js, and Bash scripts.
                 Because an LLM can be steered by either subtle bugs or <strong>Indirect Prompt Injection</strong>{' '}
-                (Section 12.2.1), executing LLM-generated code inside the agent orchestrator&apos;s own Docker container
+                (Section 13.2.1), executing LLM-generated code inside the agent orchestrator&apos;s own Docker container
                 is architecturally equivalent to giving untrusted internet users a root shell on your backend.
               </p>
               <p>
@@ -1863,7 +1863,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                 <li>
                   <strong>Preview — Isolation ≠ Application Authorization:</strong> Notice that even inside Firecracker
                   or Wasm, an agent with ambient API tools still obeys untrusted inputs unless application-layer
-                  capability gates are enforced—explored interactively in Section 12.2.1!
+                  capability gates are enforced—explored interactively in Section 13.2.1!
                 </li>
               </ol>
             </>

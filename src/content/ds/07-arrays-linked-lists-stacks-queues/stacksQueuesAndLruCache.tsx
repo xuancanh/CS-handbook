@@ -766,7 +766,7 @@ export const stacksQueuesAndLruCacheTopic: Topic = {
                       2. Why Back Pruning Beats a O(n log k) Heap
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      A lazy-deletion binary heap (Chapter 7) solves sliding-window maximum in{' '}
+                      A lazy-deletion binary heap (Chapter 8) solves sliding-window maximum in{' '}
                       <code>O(n log k)</code>, whereas the monotonic deque pops each dominated element at most once from
                       the back and expired element at most once from the front—cutting total work to{' '}
                       <code>&le; 2n = O(n)</code>!
@@ -1024,7 +1024,7 @@ export const stacksQueuesAndLruCacheTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Places a tiny 1% LRU admission window in front of a segmented main cache and uses a{' '}
-                      <strong>4-bit Count-Min Sketch</strong> (Chapter 10) to reject one-hit wonders before they evict
+                      <strong>4-bit Count-Min Sketch</strong> (Chapter 11) to reject one-hit wonders before they evict
                       frequently accessed hot keys. Reads buffer promotion events in thread-local ring buffers to avoid
                       mutex contention.
                     </p>

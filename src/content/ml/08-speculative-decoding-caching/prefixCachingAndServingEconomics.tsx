@@ -624,7 +624,7 @@ export const prefixCachingAndServingEconomicsTopic: Topic = {
               <MultiTurnPrefixWasteSvg />
               <div className="lab-banner lab-banner--warn" style={{ padding: '0.52rem 0.85rem' }}>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  <strong style={{ color: 'var(--warn)' }}>Not Just Multi-Turn Chats:</strong> Identical prefixes repeat everywhere in production AI—shared <strong>system prompts &amp; MCP tool schemas</strong> (Model Context Protocol, Ch 12) across sessions, <strong>few-shot examples</strong>, <strong>Tree-of-Thought branches</strong> (multi-path reasoning, Ch 11), and <strong>self-consistency sampling</strong>!
+                  <strong style={{ color: 'var(--warn)' }}>Not Just Multi-Turn Chats:</strong> Identical prefixes repeat everywhere in production AI—shared <strong>system prompts &amp; MCP tool schemas</strong> (Model Context Protocol, Ch 13) across sessions, <strong>few-shot examples</strong>, <strong>Tree-of-Thought branches</strong> (multi-path reasoning, Ch 12), and <strong>self-consistency sampling</strong>!
                 </div>
               </div>
             </div>

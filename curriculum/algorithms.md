@@ -1,8 +1,8 @@
 # Curriculum: Algorithms
 
-> **Area:** 02 · Algorithms and Theory · **Track:** Foundational Sorting/Graphs, Correctness & Amortized Bounds, FFT & Selection, Dynamic Programming, Matroids, Shortest Paths & A*, Max-Flow/Matching, String Compression & ReDoS, Randomized Sketches, External-Memory/Cache-Oblivious, NP-Hardness/Vector ANN & Complexity Theory  
+> **Area:** 02 · Algorithms and Theory · **Track:** Foundational Sorting/Graphs, Correctness & Amortized Bounds, FFT & Selection, Dynamic Programming, Matroids, Shortest Paths & A*, Max-Flow/Matching, String Compression & ReDoS, Randomized Sketches, Online Algorithms & Learning-Augmented Bounds, External-Memory/Cache-Oblivious, NP-Hardness/Vector ANN, LP/Primal-Dual/SDP Rounding & Complexity Theory  
 > **Audience:** Graduate students & Staff/Principal Engineers  
-> **Format:** 12 Chapters · 12 Bespoke Interactive Labs · Slide Mode & Reference Mode
+> **Format:** 14 Chapters · 14 Bespoke Interactive Labs · Slide Mode & Reference Mode
 
 ---
 
@@ -18,9 +18,11 @@ Ch 1 Foundational Sorting, Binary Search & Graph Traversals
         │      └──► Ch 7 Network Flows, Matching & Min-Cost Flow
         ├──► Ch 8 String Matching, Suffix Arrays, zstd & ReDoS
         ├──► Ch 9 Randomized Algorithms & Streaming Sketches
-        └──► Ch 10 External-Memory & Cache-Oblivious Algorithms
-Ch 4..10 ──► Ch 11 NP-Completeness, Approximation & Vector ANN (HNSW / DiskANN)
-               └──► Ch 12 Complexity Theory: Hierarchies, Space, PH, IP, PCP & Fine-Grained
+        │      └──► Ch 10 Online Algorithms, Competitive Analysis & Learning-Augmented Bounds
+        └──► Ch 11 External-Memory & Cache-Oblivious Algorithms
+Ch 4..11 ──► Ch 12 NP-Completeness, Approximation & Vector ANN (HNSW / DiskANN)
+               └──► Ch 13 LP Relaxations, Primal-Dual & Randomized/SDP Rounding
+                      └──► Ch 14 Complexity Theory: Hierarchies, Space, PH, IP, PCP & Fine-Grained
 ```
 
 ---
@@ -36,6 +38,8 @@ Ch 4..10 ──► Ch 11 NP-Completeness, Approximation & Vector ANN (HNSW / Dis
 7. **`06-network-flows-matching-cuts` (`algoModule06NetworkFlows`) [Ch 7]** — Residual networks & Max-Flow Min-Cut theorem, Edmonds–Karp, Dinic's blocking flows ($O(E \sqrt{V})$ unit graphs), Push-Relabel FIFO/highest-label, Hopcroft–Karp bipartite matching & Min-Cost Max-Flow potentials. Lab: `DinicMaxFlowLab`.
 8. **`07-string-algorithms-compression-redos` (`algoModule07StringsComp`) [Ch 8]** — KMP failure function & Z-algorithm, Aho–Corasick multi-pattern automata, Suffix Arrays (`SA-IS`) + Kasai LCP, Finite-State Transducers (`FST`), LZ77/FSE/`zstd` internals, NFA exponential ReDoS vs Thompson DFA linear scan (`RE2`). Lab: `StringMatchAndRedosLab`.
 9. **`08-randomized-streaming-sketches` (`algoModule08Randomized`) [Ch 9]** — Las Vegas vs. Monte Carlo, Randomized Quickselect & Karger's contraction Min-Cut, Reservoir Sampling (`Algorithm R`/`L`), MinHash & Locality-Sensitive Hashing (`LSH`), Misra–Gries heavy hitters. Lab: `RandomizedSketchLab`.
-10. **`09-external-memory-cache-oblivious` (`algoModule09ExternalMemory`) [Ch 10]** — External-Memory ($M, B$) I/O model ($\log_{M/B}(N/B)$), $k$-way Replacement Selection & External Merge Sort, Cache-Oblivious Matrix Transpose ($O(n^2/B)$), Funnel Sort, and static van Emde Boas (`vEB`) tree layouts. Lab: `ExternalMemoryIoLab`.
-11. **`10-np-completeness-approx-ann` (`algoModule10NpAndAnn`) [Ch 11]** — P, NP, Cook–Levin SAT, Karp reductions (`3-SAT -> CLIQUE/VERTEX-COVER/HAM-CYCLE`), Approximation (`2`-approx Vertex Cover, Christofides `1.5`-approx Metric TSP, FPTAS Knapsack), and High-Dimensional Vector ANN (**HNSW** navigable small worlds vs. **DiskANN / Vamana** SSD graphs). Lab: `HnswAndApproxLab`.
-12. **`12-complexity-theory-hierarchies-pcp` (`algoModule12ComplexityTheory`) [Ch 12]** — Formal DTM/NTM `TIME`/`SPACE` classes, Ladner's Theorem, Time & Space Hierarchy Theorems, Savitch's Theorem (`PSPACE = NPSPACE`), `TQBF`, `L`/`NL`/`co-NL` (Immerman–Szelepcsényi), `BPP`/`RP`/`ZPP` (Sipser–Gács–Lautemann), Polynomial Hierarchy (`PH`), Proof Barriers (Relativization, Natural Proofs, Algebrization), `IP = PSPACE`, `PCP` Theorem & Approximation Hardness, `#P`, and Fine-Grained Complexity (`ETH`/`SETH`/`3SUM`/`APSP`). Lab: `ComplexityHierarchyAndPcpLab`.
+10. **`13-online-algorithms-competitive-analysis` (`algoModule13OnlineCompetitive`) [Ch 10]** — Competitive ratio $\rho$, Oblivious vs. Adaptive-Online vs. Adaptive-Offline adversaries, Yao’s Minimax Principle, Ski Rental (deterministic $2$ vs. Karlin randomized $e/(e-1)$), Online Paging (deterministic $k$ vs. Randomized Marking $2H_k$), Graham List Scheduling ($2 - 1/m$), Secretary ($1/e$), Prophet Inequalities ($1/2$), Online Primal-Dual / AdWords ($1 - 1/e$), 2024–2026 Learning-Augmented Algorithms (consistency vs. robustness Pareto frontiers), and cloud spot/load-shedding/CDN bounds. Lab: `OnlineCompetitiveLab`.
+11. **`09-external-memory-cache-oblivious` (`algoModule09ExternalMemory`) [Ch 11]** — External-Memory ($M, B$) I/O model ($\log_{M/B}(N/B)$), $k$-way Replacement Selection & External Merge Sort, Cache-Oblivious Matrix Transpose ($O(n^2/B)$), Funnel Sort, and static van Emde Boas (`vEB`) tree layouts. Lab: `ExternalMemoryIoLab`.
+12. **`10-np-completeness-approx-ann` (`algoModule10NpAndAnn`) [Ch 12]** — P, NP, Cook–Levin SAT, Karp reductions (`3-SAT -> CLIQUE/VERTEX-COVER/HAM-CYCLE`), Approximation (`2`-approx Vertex Cover, Christofides `1.5`-approx Metric TSP, FPTAS Knapsack), and High-Dimensional Vector ANN (**HNSW** navigable small worlds vs. **DiskANN / Vamana** SSD graphs). Lab: `HnswAndApproxLab`.
+13. **`14-lp-relaxations-primal-dual-rounding` (`algoModule14LpRounding`) [Ch 13]** — ILP hardness & fractional LP relaxations, Integrality Gaps (Vertex Cover $2\times$ vs. Held–Karp TSP), Weak/Strong LP Duality & Total Unimodularity (`TUM`), Deterministic Half-Integral Rounding ($2$-approx Weighted Vertex Cover), Randomized Rounding + Chernoff ($O(\log n)$ Set Cover & GW $3/4$-approx MAX-SAT), Primal-Dual Schema (Set Cover / Steiner Forest), Goemans–Williamson $0.878$ SDP Hyperplane Rounding, Sherali–Adams / Sum-of-Squares (`SoS`) hierarchies, `Karlin–Klein–Oveis Gharan` TSP & $m^{1+o(1)}$ flows, and Cloud VM Config-LP packing / dependent placement / routing. Lab: `LpRoundingApproxLab`.
+14. **`12-complexity-theory-hierarchies-pcp` (`algoModule12ComplexityTheory`) [Ch 14]** — Formal DTM/NTM `TIME`/`SPACE` classes, Ladner's Theorem, Time & Space Hierarchy Theorems, Savitch's Theorem (`PSPACE = NPSPACE`), `TQBF`, `L`/`NL`/`co-NL` (Immerman–Szelepcsényi), `BPP`/`RP`/`ZPP` (Sipser–Gács–Lautemann), Polynomial Hierarchy (`PH`), Proof Barriers (Relativization, Natural Proofs, Algebrization), `IP = PSPACE`, `PCP` Theorem & Approximation Hardness, `#P`, and Fine-Grained Complexity (`ETH`/`SETH`/`3SUM`/`APSP`). Lab: `ComplexityHierarchyAndPcpLab`.

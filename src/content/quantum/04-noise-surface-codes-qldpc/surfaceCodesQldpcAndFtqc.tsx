@@ -197,7 +197,7 @@ function QldpcVsSurfaceSvg() {
 
 export const surfaceCodesQldpcAndFtqcTopic: Topic = {
   id: 'surface-codes-qldpc-ftqc',
-  number: '5.2',
+  number: '6.2',
   title: 'Surface Codes, Threshold Theorem, qLDPC & Magic-State Distillation',
   summary:
     'Scale from Shor’s code to planar 2D Surface Codes with local checkerboard stabilizers, derive the Threshold Theorem exponential suppression law, compare constant-rate qLDPC architectures, resolve the Eastin–Knill T-gate bottleneck via Magic-State Distillation, and explore the interactive SurfaceCodeSyndromeLab.',
@@ -205,7 +205,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
   sections: [
     {
       id: 'surface-codes-and-threshold-theorem',
-      number: '5.2.1',
+      number: '6.2.1',
       title: '2D Planar Surface Codes & the Fault-Tolerance Threshold Theorem',
       depth: 'mechanism',
       summary:
@@ -398,7 +398,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
           id: 'check-surface-code-distance-threshold',
           title: 'Diagnostic Check: Code Distance d & Threshold Scaling',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'Increasing surface code distance by +2 (e.g. d=5 to d=7) multiplies logical suppression by Λ = p_th / p only when physical noise sits below threshold (Λ > 1).',
@@ -437,7 +437,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
               Notice the quadratic hardware price: every step in distance <MathFormula tex="d" /> demands{' '}
               <MathFormula tex="O(d^2)" /> physical qubits to protect a single logical qubit (<MathFormula tex="k = 1" />).
               Breaking that <MathFormula tex="1/d^2" /> rate barrier is the central goal of modern{' '}
-              <strong>qLDPC</strong> research in Section 5.2.2!
+              <strong>qLDPC</strong> research in Section 6.2.2!
             </p>
           ),
           terms: ['Code Distance (d)', 'Error Suppression Factor (Λ)', 'Threshold Theorem'],
@@ -446,7 +446,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
     },
     {
       id: 'qldpc-magic-states-and-syndrome-lab',
-      number: '5.2.2',
+      number: '6.2.2',
       title: 'qLDPC Constant-Rate Codes, Magic-State Distillation & Syndrome Lab',
       depth: 'sota',
       summary:
@@ -620,9 +620,10 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
           notes: (
             <>
               <p>
-                Everything from Chapter 2 through Chapter 5 now locks together: in Chapter 2 we saw why{' '}
-                <code>Clifford + T</code> is universal while Cliffords alone are classically simulable; in Chapter 4 we
-                compiled Shor’s modular exponentiation into discrete <code>CNOT + H + T</code> gates; here in Chapter 5
+                Everything from Chapter 2 through Chapter 6 now locks together: in Chapter 2 we saw why{' '}
+                <code>Clifford + T</code> is universal while Cliffords alone are classically simulable; in Chapters 4 and 5
+                we compiled Shor’s modular exponentiation and QSVT chemistry into discrete <code>CNOT + H + T</code>{' '}
+                gates; here in Chapter 6
                 we see why physical hardware splits into two dramatically unequal regimes:
               </p>
               <ul>
@@ -700,7 +701,7 @@ export const surfaceCodesQldpcAndFtqcTopic: Topic = {
           id: 'check-qldpc-magic-state-distillation',
           title: 'Diagnostic Check: qLDPC Overhead & Magic-State Distillation',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 5.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'qLDPC codes overcome the 2D 1/d² rate bound via bounded-weight non-local checks, while Magic-State Distillation overcomes Eastin–Knill by purifying |A⟩ = T|+⟩ states with Clifford circuits.',

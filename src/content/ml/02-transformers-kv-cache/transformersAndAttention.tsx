@@ -1589,7 +1589,7 @@ export const transformersAndAttentionTopic: Topic = {
               <Callout kind="production" title="Effective Context ≠ Advertised Context">
                 Passing a synthetic <em>Needle-in-a-Haystack</em> retrieval check at 128K does not mean a
                 model reasons uniformly across all 128K tokens (the &ldquo;Lost-in-the-Middle&rdquo; /
-                context-rot phenomenon examined in Chapter 12). Furthermore, extending context to 128K
+                context-rot phenomenon examined in Chapter 13). Furthermore, extending context to 128K
                 immediately triggers the <strong>KV-cache memory explosion</strong> analyzed in Topic 4.2!
               </Callout>
             </>
@@ -1977,9 +1977,9 @@ export const transformersAndAttentionTopic: Topic = {
               </div>
               <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.79rem', padding: '0.48rem 0.8rem' }}>
                 <span>
-                  <strong>Systems Bridge to Ch 11:</strong> This <MathFormula tex="\mathsf{TC}^0 \to \mathsf{P}" /> theorem
+                  <strong>Systems Bridge to Ch 12:</strong> This <MathFormula tex="\mathsf{TC}^0 \to \mathsf{P}" /> theorem
                   explains mathematically why single-pass forward inference hits a hard reasoning wall on multi-step
-                  algebra/code verification—and why RLVR reasoning models (Ch 11) must generate long CoT scratchpads at
+                  algebra/code verification—and why RLVR reasoning models (Ch 12) must generate long CoT scratchpads at
                   inference time!
                 </span>
               </div>

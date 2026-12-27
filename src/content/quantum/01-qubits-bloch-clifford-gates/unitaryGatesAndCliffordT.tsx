@@ -384,7 +384,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
                       <MathFormula tex="XY = iZ,\; YZ = iX,\; ZX = iY" />, while swapping order flips sign:{' '}
                       <MathFormula tex="XZ = -ZX" /> (<MathFormula tex="\{P_j, P_k\} = 2\delta_{jk}I" />). That
                       anticommutation is why you cannot simultaneously know <MathFormula tex="X" /> and{' '}
-                      <MathFormula tex="Z" /> with zero uncertainty—and why Quantum Error Correction (Chapter 5) detects
+                      <MathFormula tex="Z" /> with zero uncertainty—and why Quantum Error Correction (Chapter 6) detects
                       bit flips with <MathFormula tex="Z" />-checks and phase flips with <MathFormula tex="X" />-checks!
                     </p>
                   </div>
@@ -652,7 +652,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
               </p>
               <Callout kind="research" title="Why Clifford Simulation Powers Quantum Error Correction">
                 Even though Clifford circuits cannot deliver universal speedup, nearly all{' '}
-                <strong>Quantum Error Correction (QEC)</strong> syndrome circuits (Surface Codes, Chapter 5) are pure
+                <strong>Quantum Error Correction (QEC)</strong> syndrome circuits (Surface Codes, Chapter 6) are pure
                 Clifford circuits—meaning researchers can benchmark million-qubit QEC decoders classically using fast CHP
                 / Stim simulators!
               </Callout>
@@ -743,7 +743,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
                 Why do quantum compilers care about discrete sets like <code>Clifford + T</code> instead of executing{' '}
                 <MathFormula tex="R_z(\theta)" /> directly for arbitrary <MathFormula tex="\theta" />? Because analog
                 continuous rotation angles cannot be fault-tolerantly error-corrected directly! In fault-tolerant
-                quantum computing (Chapter 5), logical qubits only support a tiny discrete set of protected gates—such as{' '}
+                quantum computing (Chapter 6), logical qubits only support a tiny discrete set of protected gates—such as{' '}
                 <code>H, S, CNOT</code> plus <code>T</code>—so every continuous rotation in Shor’s or chemistry algorithms
                 must be compiled into a discrete <code>Clifford + T</code> word.
               </p>
@@ -810,7 +810,7 @@ export const unitaryGatesAndCliffordTTopic: Topic = {
                     2. Fault-Tolerant Quantum Computing (FTQC) Cost Cliff
                   </div>
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', marginBottom: '0.45rem' }}>
-                    Once we encode logical qubits in <strong>Quantum Error Correction (QEC)</strong> codes (Ch 5):
+                    Once we encode logical qubits in <strong>Quantum Error Correction (QEC)</strong> codes (Ch 6):
                   </p>
                   <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.35rem' }}>
                     <div>

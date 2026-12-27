@@ -807,7 +807,7 @@ jeprof --show_bytes --pdf ./my_service jeprof.*.heap > smr_retention.pdf`}
                   lines: [1, 2, 3],
                   tag: 'Model Check + UB',
                   explanation:
-                    'loom (Ch 10) uses Dynamic Partial Order Reduction to test every valid C++11/Rust atomic interleaving (catching rare ABA & missing fences). MIRI verifies pointer provenance and Use-After-Free.',
+                    'loom (Ch 9) uses Dynamic Partial Order Reduction to test every valid C++11/Rust atomic interleaving (catching rare ABA & missing fences). MIRI verifies pointer provenance and Use-After-Free.',
                 },
                 {
                   title: 'C++26 SMR with TSan & ASan sanitizers',

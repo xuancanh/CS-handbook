@@ -166,7 +166,7 @@ function CosineVsWsdSvg() {
 
 export const nonConvexSaddlesAndLlmOptimizersTopic: Topic = {
   id: 'nonconvex-saddles-and-llm-optimizers',
-  number: '5.2',
+  number: '7.2',
   title: 'Non-Convex Saddle Geometry & 2024–2026 Foundation-Model Optimizers',
   summary:
     'From ε-First-Order Stationary Points (FOSP) and polynomial-time strict-saddle escape via Perturbed SGD to the 2024–2026 Large Language Model (LLM) optimization stack: Warmup–Stable–Decay (WSD) schedules, global gradient clipping, AdamW vs. Lion vs. Muon, Zero Redundancy Optimizer Stage 1 (ZeRO-1) capacity sizing, and the interactive SvrgMirrorAndNonConvexLab.',
@@ -174,7 +174,7 @@ export const nonConvexSaddlesAndLlmOptimizersTopic: Topic = {
   sections: [
     {
       id: 'nonconvex-fosp-sosp-strict-saddles',
-      number: '5.2.1',
+      number: '7.2.1',
       title: 'Non-Convex Stationarity, Strict Saddles & Perturbed SGD',
       depth: 'internals',
       summary:
@@ -493,7 +493,7 @@ export const nonConvexSaddlesAndLlmOptimizersTopic: Topic = {
           id: 'check-nonconvex-strict-saddles',
           title: 'Diagnostic Check: Non-Convex Stationarity & Strict Saddles',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             'Under Hessian Lipschitzness and the Strict-Saddle Property, Perturbed SGD escapes negative-curvature saddle ridges in O(polylog(d)) steps to reach an (ε, γ)-SOSP without computing Hessians.',
@@ -542,7 +542,7 @@ export const nonConvexSaddlesAndLlmOptimizersTopic: Topic = {
     },
     {
       id: 'frontier-llm-optimizers-zero1-lab',
-      number: '5.2.2',
+      number: '7.2.2',
       title: '2024–2026 LLM Optimizers, WSD Schedules, ZeRO-1 & Interactive Lab',
       depth: 'sota',
       summary:
@@ -810,7 +810,7 @@ export const nonConvexSaddlesAndLlmOptimizersTopic: Topic = {
           title: 'Interactive Lab: SVRG, Mirror Descent, Strict Saddles & LLM Frontier',
           subtitle:
             'Predict–Observe–Explain (POE) across SVRG noise-floor collapse, KL simplex vs. PGD, strict-saddle escape, and WSD + ZeRO-1 sizing',
-          tag: 'Interactive Lab · Section 5.2.2',
+          tag: 'Interactive Lab · Section 7.2.2',
           fragments: 0,
           takeaway:
             'SVRG anchors kill ERM variance, KL Mirror Descent preserves interior simplex scaling √(ln d), Perturbed SGD escapes strict saddles in polylog(d), and ZeRO-1 + 1× optimizers halve state.',
@@ -852,7 +852,7 @@ export const nonConvexSaddlesAndLlmOptimizersTopic: Topic = {
           id: 'check-frontier-llm-optimizers',
           title: 'Diagnostic Check: 2024–2026 LLM Optimizers, WSD & ZeRO-1',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           fragments: 0,
           takeaway:
             'WSD decouples plateau training from decay horizon, global gradient clipping protects v_t against spikes, and ZeRO-1 + 1×-state optimizers (Lion/Muon) cut memory and checkpoint I/O.',

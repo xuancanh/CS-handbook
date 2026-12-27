@@ -355,7 +355,7 @@ const HEAP_CODE_STEPS = [
 
 export const binaryHeapsAndPriorityQueuesTopic: Topic = {
   id: 'binary-heaps-and-priority-queues',
-  number: '7.1',
+  number: '8.1',
   title: 'Binary Heaps, Floyd Build-Heap & Priority Applications',
   summary:
     'Implicit contiguous-array Binary Heaps (2i+1, 2i+2), sift_up/sift_down invariants, Floyd O(n) bottom-up build_heap proof, Heapsort, Top-K, and Merge-K Sorted Lists.',
@@ -363,7 +363,7 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
   sections: [
     {
       id: 'heap-contract-implicit-array',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Priority Queue Contract & Implicit Complete Binary Tree Array',
       summary:
         'Priority Queue (PQ) Abstract Data Type (ADT), Heap-Order partial order vs. Binary Search Tree total order, Complete Binary Tree shape invariant, and 0-indexed contiguous array layout.',
@@ -545,7 +545,7 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           id: 'check-heap-implicit-array',
           title: 'Diagnostic Check: Implicit Heap Array & Invariants',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'In a 0-indexed Binary Min-Heap of n elements, parent(i) = floor((i-1)/2) and leaves occupy indices floor(n/2) through n-1.',
@@ -591,12 +591,12 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
     },
     {
       id: 'heap-sift-floyd-and-applications',
-      number: '7.1.2',
+      number: '8.1.2',
       title: "Sift-Up, Sift-Down, Floyd's O(n) Build-Heap & Priority Applications",
       summary:
         'Step-by-step push/pop traces, hole-method C implementation, Floyd O(n) geometric-series proof, Heapsort, Streaming Top-K, and Merge-K Sorted Lists.',
       depth: 'mechanism',
-      prerequisites: ['Section 7.1.1 (Binary Heap Implicit Array)'],
+      prerequisites: ['Section 8.1.1 (Binary Heap Implicit Array)'],
       terms: [
         'sift_up',
         'sift_down',
@@ -858,7 +858,7 @@ export const binaryHeapsAndPriorityQueuesTopic: Topic = {
           id: 'check-floyd-topk-mechanism',
           title: 'Diagnostic Check: Floyd Build-Heap & Top-K Heap Selection',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Streaming Top-K largest requires a size-K Min-Heap (evicting the smallest of the top K in O(log K)) while Floyd bottom-up construction prepares initial runs in O(K).',

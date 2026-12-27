@@ -447,7 +447,7 @@ const DSU_CODE_STEPS = [
 
 export const triesGraphsAndDisjointSetTopic: Topic = {
   id: 'tries-graphs-and-disjoint-set',
-  number: '7.2',
+  number: '8.2',
   title: 'Prefix Tries, Graph Representations & Disjoint-Set Union',
   summary:
     'Prefix Tries & Radix Trie edge compression, Adjacency Matrix vs. Adjacency List vs. Edge List trade-offs, Disjoint-Set Union (Union-Find) rank + path compression, and production sizing with interactive POE lab.',
@@ -455,7 +455,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
   sections: [
     {
       id: 'prefix-tries-and-radix-compression',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Prefix Tries, Radix Edge Compression & String/IP Routing',
       summary:
         'O(L) prefix-indexed lookup independent of key count N, node child-array memory traps, Radix (Patricia) edge compression, and Internet Protocol Longest Prefix Match.',
@@ -613,7 +613,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Radix Tries bridge to <strong>Chapter 6</strong>: a Radix Trie
+                Notice how cleanly Radix Tries bridge to <strong>Chapter 7</strong>: a Radix Trie
                 still wastes space if every node holds a 256-entry pointer table for bytes.{' '}
                 <strong>Adaptive Radix Trees (ART)</strong> (Leis et al. 2013) keep Radix path
                 compression while dynamically sizing each node&apos;s fanout across{' '}
@@ -632,7 +632,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           id: 'check-trie-radix-complexity',
           title: 'Diagnostic Check: Prefix Trie vs. Radix Trie & Hash Table',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           fragments: 0,
           takeaway:
             'Radix Tries preserve O(L) prefix-query latency independent of N while collapsing unary chains so total nodes stay <= 2N.',
@@ -679,7 +679,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
     },
     {
       id: 'graph-representations-tradeoffs',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Core Graph Representations: Adjacency Matrix, List & Edge List',
       summary:
         'Space, edge-query, and neighbor-iteration trade-offs across Adjacency Matrix O(V^2), Adjacency List O(V+E), and Edge List O(E) for sparse vs. dense graphs.',
@@ -724,7 +724,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                       <strong>Bellman-Ford</strong> relaxes all edges—both prefer a flat{' '}
                       <strong>Edge List</strong> (<MathFormula tex="O(E)" />). For static read-heavy
                       graphs, flattening <code>Vec&lt;Vec&lt;u32&gt;&gt;</code> into{' '}
-                      <strong>Compressed Sparse Row (CSR)</strong> (Ch 10) eliminates{' '}
+                      <strong>Compressed Sparse Row (CSR)</strong> (Ch 11) eliminates{' '}
                       <MathFormula tex="V" /> separate heap allocations!
                     </p>
                   </div>
@@ -819,7 +819,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           id: 'check-graph-representations',
           title: 'Diagnostic Check: Choosing a Graph Representation',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'Kruskal MST sorts flat edges in O(E log E) (Edge List), while BFS/Dijkstra traverses per-vertex neighbors in O(V+E) (Adjacency List).',
@@ -857,7 +857,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
             <p>
               If the graph is static (road map snapshots loaded once), flattening the Adjacency List
               into a <strong>Compressed Sparse Row (CSR)</strong> array cuts allocator overhead even
-              further—explored in depth in Chapter 10!
+              further—explored in depth in Chapter 11!
             </p>
           ),
         },
@@ -865,12 +865,12 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
     },
     {
       id: 'disjoint-set-union-find',
-      number: '7.2.3',
+      number: '8.2.3',
       title: 'Disjoint-Set Union (Union-Find): Rank & Path Compression',
       summary:
         'Dynamic equivalence classes under find and union, naive O(n) skew chains, Union by Rank/Size, iterative Path Compression, and Tarjan O(alpha(n)) inverse Ackermann bound.',
       depth: 'internals',
-      prerequisites: ['Section 7.2.2 (Graph Connectivity)'],
+      prerequisites: ['Section 8.2.2 (Graph Connectivity)'],
       terms: [
         'Disjoint-Set Union (DSU)',
         'Union by Rank',
@@ -1013,7 +1013,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           id: 'check-dsu-bounds',
           title: 'Diagnostic Check: DSU Rank, Size & Path Compression',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.2.3',
+          tag: 'Retrieval Check · Section 8.2.3',
           fragments: 0,
           takeaway:
             'Attaching the smaller/lower-rank root under the larger/higher-rank root plus iterative path compression keeps find/union at O(alpha(n)) amortized.',
@@ -1060,12 +1060,12 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
     },
     {
       id: 'sota-production-sizing-and-lab',
-      number: '7.2.4',
+      number: '8.2.4',
       title: 'Production Internals, Hardware Walls & Interactive POE Lab',
       summary:
         'Hardware cache-line walls (L1D/LLC misses), 2024-2026 concurrent/wait-free DSU & d-ary heap/ART/CSR bridges, production perf diagnostics, and Step-0 POE Interactive Lab.',
       depth: 'sota',
-      prerequisites: ['Section 7.1.2', 'Section 7.2.1', 'Section 7.2.2', 'Section 7.2.3'],
+      prerequisites: ['Section 8.1.2', 'Section 8.2.1', 'Section 8.2.2', 'Section 8.2.3'],
       terms: [
         'Level-1 Data Cache (L1D)',
         'Last-Level Cache (LLC)',
@@ -1099,9 +1099,9 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                     overflowX: 'auto',
                   }}
                 >
-                  <code>{`// 1. Binary Heap (2 children) -> 4-ary / 8-ary Heap (Ch 8): packs 8 children in 1x 64 B line (2x fewer LLC misses!)
-// 2. Pointer Prefix Trie -> Adaptive Radix Tree (ART, Ch 6): Node4/16/48/256 + SIMD 16-byte compare
-// 3. Vec<Vec<Edge>> -> Compressed Sparse Row (CSR, Ch 10): 2 flat arrays row_ptr[V+1] + col_idx[E]
+                  <code>{`// 1. Binary Heap (2 children) -> 4-ary / 8-ary Heap (Ch 9): packs 8 children in 1x 64 B line (2x fewer LLC misses!)
+// 2. Pointer Prefix Trie -> Adaptive Radix Tree (ART, Ch 7): Node4/16/48/256 + SIMD 16-byte compare
+// 3. Vec<Vec<Edge>> -> Compressed Sparse Row (CSR, Ch 11): 2 flat arrays row_ptr[V+1] + col_idx[E]
 //
 // Measure cache & branch bottlenecks on heapify / trie / BFS benchmarks:
 // perf stat -e cycles,instructions,L1-dcache-load-misses,LLC-load-misses,branch-misses ./bench`}</code>
@@ -1144,25 +1144,25 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how every structure in Chapter 7 evolves cleanly into the specialized
+                Notice how every structure in Chapter 8 evolves cleanly into the specialized
                 SOTA chapters:
               </p>
               <ul>
                 <li>
-                  <strong>Binary Heap → <MathFormula tex="d" />-ary Heap &amp; Timing Wheels (Ch 8):</strong>{' '}
+                  <strong>Binary Heap → <MathFormula tex="d" />-ary Heap &amp; Timing Wheels (Ch 9):</strong>{' '}
                   In a 4-ary or 8-ary heap of 64-bit keys, all children of a node sit inside a
                   single 64-byte cache line—halving tree height (<MathFormula tex="\log_4 n" /> vs.{' '}
                   <MathFormula tex="\log_2 n" />) and reducing <strong>Last-Level Cache (LLC)</strong>{' '}
                   misses during <code>sift_down</code>.
                 </li>
                 <li>
-                  <strong>Prefix/Radix Trie → Adaptive Radix Tree (Ch 6):</strong> Replaces
+                  <strong>Prefix/Radix Trie → Adaptive Radix Tree (Ch 7):</strong> Replaces
                   256-entry arrays with <strong>Single Instruction, Multiple Data (SIMD)</strong>{' '}
                   16-way <code>Node16</code> scans so byte-level tries stay inside{' '}
                   <strong>Level-1 Data Cache (L1D)</strong>.
                 </li>
                 <li>
-                  <strong>Adjacency List → Compressed Sparse Row (Ch 10):</strong> Eliminates{' '}
+                  <strong>Adjacency List → Compressed Sparse Row (Ch 11):</strong> Eliminates{' '}
                   <MathFormula tex="V" /> heap allocations and enables zero-copy memory-mapped
                   graph analytics.
                 </li>
@@ -1217,7 +1217,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
           id: 'check-sota-synthesis-ch7',
           title: 'Diagnostic Check: Hardware Cache Walls & Concurrent SOTA Trade-offs',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.2.4',
+          tag: 'Retrieval Check · Section 8.2.4',
           fragments: 0,
           takeaway:
             'Replacing binary fanout with 4-ary/8-ary heaps reduces LLC misses, ART solves sparse trie memory blowup, CSR removes Adjacency List heap fragmentation, and wait-free CAS DSU scales multi-core connectivity.',
@@ -1255,8 +1255,8 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
             <p>
               You now have the complete foundational toolkit—from implicit array heaps and Floyd&apos;s
               proof through Radix Tries, Graph representations, and DSU—ready for hardware-tuned{' '}
-              <MathFormula tex="d" />-ary heaps, Fenwick/Segment trees (Chapter 8), and CSR graphs
-              (Chapter 10).
+              <MathFormula tex="d" />-ary heaps, Fenwick/Segment trees (Chapter 9), and CSR graphs
+              (Chapter 11).
             </p>
           ),
         },

@@ -325,7 +325,7 @@ const HIERHOLZER_CODE = `def eulerian_circuit(n: int, edges: list[tuple[int, int
 
 export const graphsEulerTreesTopic: Topic = {
   id: 'graphs-euler-trees',
-  number: '6.1',
+  number: '7.1',
   title: 'Graph Foundations, Eulerian/Hamiltonian Tours & Trees',
   summary:
     'Formal graph models, adjacency representations, the Handshaking Lemma, isomorphism invariants, Hierholzer’s Eulerian circuit algorithm, Hamiltonian NP-completeness, Tree |E| = |V| − 1 induction, and Prüfer sequence bijections.',
@@ -333,7 +333,7 @@ export const graphsEulerTreesTopic: Topic = {
   sections: [
     {
       id: 'graph-models-handshaking',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Graph Models, Isomorphism & the Handshaking Lemma',
       depth: 'concept',
       summary:
@@ -350,7 +350,7 @@ export const graphsEulerTreesTopic: Topic = {
           id: 'graph-models-handshaking-lemma',
           title: 'Graph Models, Degrees & the Handshaking Lemma',
           subtitle: 'Every edge contributes two endpoint degrees, forcing an even count of odd-degree vertices',
-          tag: 'Concept · Section 6.1.1',
+          tag: 'Concept · Section 7.1.1',
           fragments: 2,
           takeaway:
             'In any finite graph G = (V, E), ∑_{v ∈ V} deg(v) = 2|E|; consequently, the number of odd-degree vertices is always even.',
@@ -422,7 +422,7 @@ export const graphsEulerTreesTopic: Topic = {
           id: 'graph-isomorphism-invariants',
           title: 'Graph Isomorphism & Structural Invariants',
           subtitle: 'Two drawings are the same graph iff an edge-preserving vertex bijection φ: V₁ → V₂ exists',
-          tag: 'Concept · Section 6.1.1',
+          tag: 'Concept · Section 7.1.1',
           fragments: 2,
           takeaway:
             'Matching |V|, |E|, and degree sequence is necessary but NOT sufficient for isomorphism—disprove with invariants like connectivity or girth.',
@@ -489,7 +489,7 @@ export const graphsEulerTreesTopic: Topic = {
     },
     {
       id: 'eulerian-hamiltonian-tours',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Eulerian Circuits vs. Hamiltonian Cycles',
       depth: 'mechanism',
       summary:
@@ -506,7 +506,7 @@ export const graphsEulerTreesTopic: Topic = {
           id: 'eulerian-circuits-hierholzer',
           title: 'Eulerian Circuits & Hierholzer’s O(|V| + |E|) Algorithm',
           subtitle: 'Traverse every edge exactly once: local degree parity is both necessary and sufficient',
-          tag: 'Mechanism · Section 6.1.2',
+          tag: 'Mechanism · Section 7.1.2',
           fragments: 2,
           takeaway:
             'A connected multigraph has an Eulerian circuit iff every vertex has even degree (and an open Eulerian trail iff 0 or 2 vertices have odd degree).',
@@ -589,7 +589,7 @@ export const graphsEulerTreesTopic: Topic = {
           title: 'Hamiltonian Cycles, Dirac’s Theorem & the P vs. NP Chasm',
           subtitle:
             'Visiting every vertex once flips tractability from linear Polynomial Time (P) to Non-deterministic Polynomial-time Complete (NP-complete)',
-          tag: 'Mechanism · Section 6.1.2',
+          tag: 'Mechanism · Section 7.1.2',
           fragments: 2,
           takeaway:
             'Unlike Eulerian circuits, no local degree-parity characterization exists for Hamiltonian cycles: the decision problem is NP-complete, though Dirac’s bound deg(v) ≥ n/2 suffices.',
@@ -690,7 +690,7 @@ export const graphsEulerTreesTopic: Topic = {
           id: 'check-euler-hamilton',
           title: 'Diagnostic Check: Eulerian vs. Hamiltonian Obstructions',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             'A connected graph with all even degrees is always Eulerian, yet imbalanced bipartite sides |L| ≠ |R| immediately forbid a Hamiltonian cycle.',
@@ -737,7 +737,7 @@ export const graphsEulerTreesTopic: Topic = {
     },
     {
       id: 'trees-prufer-codes',
-      number: '6.1.3',
+      number: '7.1.3',
       title: 'Trees, |E| = |V| − 1 Invariants & Prüfer Bijections',
       depth: 'internals',
       summary:
@@ -754,7 +754,7 @@ export const graphsEulerTreesTopic: Topic = {
           id: 'trees-characterizations',
           title: 'Tree Equivalences & Leaf-Peeling Proof of |E| = |V| − 1',
           subtitle: 'Any two of {connected, acyclic, |E| = |V| − 1} automatically imply the third',
-          tag: 'Internals · Section 6.1.3',
+          tag: 'Internals · Section 7.1.3',
           fragments: 2,
           takeaway:
             'Every finite tree on n ≥ 2 vertices has at least two leaves (degree-1 vertices); peeling a leaf proves |E| = |V| − 1 by induction.',
@@ -836,7 +836,7 @@ export const graphsEulerTreesTopic: Topic = {
           id: 'prufer-codes-cayley',
           title: 'Prüfer Sequence Bijection & Cayley’s Formula (nⁿ⁻²)',
           subtitle: 'Compress any labeled n-node tree into a unique sequence of n − 2 vertex labels',
-          tag: 'Internals · Section 6.1.3',
+          tag: 'Internals · Section 7.1.3',
           fragments: 2,
           takeaway:
             'Prüfer encoding establishes a bijection between labeled trees on {1, …, n} and {1, …, n}^{n−2}, proving Cayley’s Formula |Tₙ| = n^{n−2}; each vertex v appears deg(v) − 1 times.',
@@ -931,7 +931,7 @@ export const graphsEulerTreesTopic: Topic = {
             <>
               <p>
                 Arthur Cayley stated <MathFormula tex="n^{n-2}" /> in 1889; Heinz Prüfer gave this constructive bijective
-                proof in 1918. Notice how it bridges Chapter 4’s <strong>bijective counting</strong> with Chapter 6’s
+                proof in 1918. Notice how it bridges Chapter 4’s <strong>bijective counting</strong> with Chapter 7’s
                 tree invariants!
               </p>
             </>
@@ -955,7 +955,7 @@ export const graphsEulerTreesTopic: Topic = {
           id: 'check-trees-prufer',
           title: 'Diagnostic Check: Prüfer Code Degree Reconstruction',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.3',
+          tag: 'Retrieval Check · Section 7.1.3',
           fragments: 0,
           takeaway:
             'A length-(n − 2) Prüfer sequence fixes every vertex’s degree as deg(v) = 1 + occurrences(v), allowing instant degree-distribution counting.',

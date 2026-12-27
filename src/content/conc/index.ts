@@ -7,15 +7,14 @@ import { concModule04LockFreeSmr } from './04-lock-free-smr';
 import { concModule10ConcurrentIndexes } from './10-concurrent-maps-skiplists-olc';
 import { concModule05WorkStealing } from './05-work-stealing-runtimes';
 import { concModule06AsyncActors } from './06-async-actors-csp-backpressure';
-import { concModule07DataParallelGpu } from './07-data-parallel-gpu-algorithms';
 import { concModule08VerificationDst } from './08-verification-sanitizers-dst';
 
 export const concurrencySubject: Subject = {
   id: 'concurrency',
-  title: 'Concurrency & Parallel Computing',
+  title: 'Concurrency',
   shortTitle: 'Concurrency',
   description:
-    'Complete 10-chapter Graduate & Staff/Principal concurrency course: from Linearizability, Herlihy Consensus Hierarchy & Boehm memory-model foundations through SC-DRF / ARM64 LDAPR, NUMA locks & Flat Combining, Transactional Memory (STM/HTM, Opacity, TL2, TSX/TAA), Lock-Free structures & Hazard Pointers / EBR, Concurrent Hash Tables / Split-Ordered Lists / SkipLists / Optimistic Lock Coupling (OLC), Chase–Lev work-stealing (Go GMP, Tokio, Java Virtual Threads), CSP/Actors & Rust Pin/cancellation safety, Blelloch scan & GPU warp shuffles, and ThreadSanitizer / Loom / TLA+ / Deterministic Simulation Testing.',
+    'Complete 9-chapter Graduate & Staff/Principal concurrency course: Linearizability & Herlihy Consensus Hierarchy, SC-DRF / x86-TSO / ARM64 LDAPR memory models, NUMA locks & Flat Combining, Transactional Memory (STM/HTM, Opacity, TL2, TSX/TAA), Lock-Free structures & Hazard Pointers / EBR, Concurrent Hash Tables / SkipLists / Optimistic Lock Coupling (OLC), Concurrent Task Schedulers & Language Runtimes (Chase–Lev deques, Go GMP, Tokio, Java Virtual Threads), CSP / Actors / Rust Pin & io_uring backpressure, and ThreadSanitizer / Loom / TLA+ / Deterministic Simulation Testing. (Data-parallel scan/sort, GPU SIMT/Roofline, and MPI collectives live in the companion Parallel Computing handbook.)',
   status: 'active',
   modules: [
     { ...concModule01Foundations, number: 1 },
@@ -26,7 +25,6 @@ export const concurrencySubject: Subject = {
     { ...concModule10ConcurrentIndexes, number: 6 },
     { ...concModule05WorkStealing, number: 7 },
     { ...concModule06AsyncActors, number: 8 },
-    { ...concModule07DataParallelGpu, number: 9 },
-    { ...concModule08VerificationDst, number: 10 },
+    { ...concModule08VerificationDst, number: 9 },
   ],
 };

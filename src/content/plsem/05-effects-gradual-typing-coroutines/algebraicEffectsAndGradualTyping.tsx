@@ -324,7 +324,7 @@ function GradualLandscapeSvg() {
 
 export const algebraicEffectsAndGradualTypingTopic: Topic = {
   id: 'algebraic-effects-gradual-typing',
-  number: '5.1',
+  number: '7.1',
   title: 'Algebraic Effect Systems & Gradual Typing Soundness',
   summary:
     'Tracking side effects (Input/Output, Asynchronous execution, Exceptions, State) in row-polymorphic types to eliminate colored-function duplication, compiling handlers via delimited continuations, and evaluating Sound Gradual Typing wrapper taxes against industrial type erasure.',
@@ -332,13 +332,13 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
   sections: [
     {
       id: 'colored-functions-and-effect-handlers',
-      number: '5.1.1',
+      number: '7.1.1',
       title: 'The "Colored Function" Problem & Algebraic Effect Handlers',
       depth: 'concept',
       summary:
         'Why callbacks and async/await split programs into incompatible red/blue worlds, how row-polymorphic Algebraic Effect Systems track side effects in types, and how resumable delimited continuations eliminate monad transformer boilerplate.',
       prerequisites: [
-        'Module 3 (Type Soundness, Parametric Polymorphism & Hindley–Milner Inference)',
+        'Chapter 4 (Type Soundness, Parametric Polymorphism & Hindley–Milner Inference)',
         'Basic familiarity with Promises / async-await or exceptions',
       ],
       terms: [
@@ -456,7 +456,7 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
 
               <Fragment index={1}>
                 <Callout kind="invariant" title="Progress & Preservation with Effects">
-                  Just like Hindley–Milner Progress in Chapter 3, a well-typed closed program with empty top-level row{' '}
+                  Just like Hindley–Milner Progress in Chapter 4, a well-typed closed program with empty top-level row{' '}
                   <code>⊢ e : τ ! ⟨⟩</code> is guaranteed <strong>never to crash with an unhandled effect</strong> at
                   runtime—every <code>perform</code> has a statically proven enclosing handler!
                 </Callout>
@@ -573,7 +573,7 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
           id: 'check-algebraic-effects',
           title: 'Diagnostic Check: Effect Polymorphism & Resumable Handlers',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           fragments: 0,
           takeaway:
             'Effect polymorphism lets a single higher-order function preserve the caller’s effect row ε, and calling `resume(v)` inside a handler delivers `v` back to the exact `perform` suspension point.',
@@ -625,12 +625,12 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
     },
     {
       id: 'effect-handlers-internals-sota',
-      number: '5.1.2',
+      number: '7.1.2',
       title: 'Effect Handler Internals: OCaml 5 Fibers vs. Koka Evidence Passing',
       depth: 'internals',
       summary:
         'Under the hood of production effect handler runtimes: OCaml 5 one-shot segmented stack fibers vs. Koka evidence-passing compilation, tail-resumptive C-call optimization, and 2024–2026 SOTA developments (OxCaml, WasmFX).',
-      prerequisites: ['Section 5.1.1 (Algebraic Effect Handlers)', 'Basic call stack & Application Binary Interface (ABI) frames'],
+      prerequisites: ['Section 7.1.1 (Algebraic Effect Handlers)', 'Basic call stack & Application Binary Interface (ABI) frames'],
       terms: [
         'One-Shot Continuation',
         'Segmented Fiber Stack',
@@ -823,12 +823,12 @@ int koka_ask_tail_resumptive(evv_t* evv) {
     },
     {
       id: 'gradual-typing-soundness-tradeoffs',
-      number: '5.1.3',
+      number: '7.1.3',
       title: 'Gradual Typing Soundness: Contracts, Wrappers & Erasure Trade-Offs',
       depth: 'sota',
       summary:
         'Formalizing the dynamic type (`any` / `Dyn`) via Siek–Taha non-transitive Consistency (~), why Takikawa et al. (POPL 2016) exposed a 10x–100x wrapper cliff in Sound Gradual Typing, and why TypeScript, Python mypy/pyright, Meta Hack, and Roblox Luau diverge on runtime enforcement.',
-      prerequisites: ['Module 3 (Progress & Preservation Soundness, Subtyping Variance)'],
+      prerequisites: ['Chapter 4 (Progress & Preservation Soundness, Subtyping Variance)'],
       terms: [
         'Gradual Typing (GT)',
         'Type Consistency (~)',
@@ -888,7 +888,7 @@ int koka_ask_tail_resumptive(evv_t* evv) {
           notes: (
             <>
               <p>
-                Notice how higher-order function casts directly mirror Chapter 3&apos;s{' '}
+                Notice how higher-order function casts directly mirror Chapter 4&apos;s{' '}
                 <strong>contravariant argument / covariant return</strong> subtyping rule! Because you cannot check all
                 future outputs of a closure <code>f : Dyn → Int</code> eagerly when it crosses a module boundary, a sound
                 system must wrap <code>f</code> in a <em>delayed proxy closure</em>—which flips blame polarity on the
@@ -1059,7 +1059,7 @@ int koka_ask_tail_resumptive(evv_t* evv) {
           id: 'check-gradual-typing',
           title: 'Diagnostic Check: Gradual Typing Blame, Wrapper Tax & Erasure',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.1.3',
+          tag: 'Retrieval Check · Section 7.1.3',
           fragments: 0,
           takeaway:
             'Sound gradual systems enforce boundaries via runtime casts and blame (incurring wrapper overhead at mixed boundaries), whereas erased systems like TypeScript emit zero runtime checks and allow `any` values to violate static types silently.',

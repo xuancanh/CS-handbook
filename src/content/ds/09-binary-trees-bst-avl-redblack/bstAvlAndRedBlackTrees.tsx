@@ -1233,14 +1233,14 @@ struct rb_root_cached { struct rb_root rb_root; struct rb_node *rb_leftmost; };
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      3. Hardware Wall &amp; 2024–2026 SOTA Migration (Ch 6)
+                      3. Hardware Wall &amp; 2024–2026 SOTA Migration (Ch 7)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Every binary tree hop touches a new 64 B cache line with ~50% branch
                       misprediction—stalling at <strong>Last-Level Cache (LLC)</strong> / DRAM
                       latency (~400–900 ns at <MathFormula tex="10^6" /> keys). That is why Linux
                       6.1+ replaced <strong>Virtual Memory Area (VMA)</strong> RBTs with{' '}
-                      <strong>Read-Copy-Update (RCU)</strong> Maple Trees (Chapter 6)!
+                      <strong>Read-Copy-Update (RCU)</strong> Maple Trees (Chapter 7)!
                     </p>
                   </div>
                 </Fragment>
@@ -1251,7 +1251,7 @@ struct rb_root_cached { struct rb_root rb_root; struct rb_node *rb_leftmost; };
             <>
               <p>
                 Notice how every detail of Chapter 5 connects directly to production kernels and
-                Chapter 6:
+                Chapter 7:
               </p>
               <ul>
                 <li>
@@ -1274,7 +1274,7 @@ struct rb_root_cached { struct rb_root rb_root; struct rb_node *rb_leftmost; };
                   <code>10^6</code>-key maps, pointer-chasing 1-key-per-node RBTs waste ~75–87.5% of
                   each 64 B cache line and suffer <strong>Level-1 Data Cache (L1D)</strong> and{' '}
                   <strong>LLC</strong> misses—solved by Rust <code>BTreeMap</code>,{' '}
-                  <code>absl::btree_map</code>, and Adaptive Radix Trees in Chapter 6!
+                  <code>absl::btree_map</code>, and Adaptive Radix Trees in Chapter 7!
                 </li>
               </ul>
               <Callout kind="production" title="C++ std::map Memory & Iterator Sizing">
@@ -1369,7 +1369,8 @@ struct rb_root_cached { struct rb_root rb_root; struct rb_node *rb_leftmost; };
           notes: (
             <p>
               With Binary Trees, Traversals, BSTs, AVL Trees, and Red-Black Trees mastered, you are
-              ready for <strong>Chapter 6</strong>—where cache-conscious in-RAM B-Trees, branchless
+              ready for <strong>Chapter 6</strong> (Skip Lists, Treaps &amp; Splay Trees) and{' '}
+              <strong>Chapter 7</strong>—where cache-conscious in-RAM B-Trees, branchless
               Eytzinger arrays, and Adaptive Radix Trees eliminate pointer-chasing cache misses!
             </p>
           ),

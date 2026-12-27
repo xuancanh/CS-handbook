@@ -203,7 +203,7 @@ function McmcConvergenceDiagnosticsSvg() {
 
 export const bayesianUpdatingMcmcAndVariationalInferenceTopic: Topic = {
   id: 'bayesian-mcmc-and-variational-inference',
-  number: '7.1',
+  number: '8.1',
   title: 'Conjugate Bayesian Updating, MCMC (MH / HMC–NUTS) & Variational Inference',
   summary:
     'Progress from exact Beta–Binomial and Normal–Normal conjugate updates (and small-sample CTR shrinkage) to Markov Chain Monte Carlo (Metropolis–Hastings detailed balance, split-R̂/ESS diagnostics, HMC–NUTS gradient geometry) and Variational Inference (ELBO, reverse-KL variance trade-offs, and 2024–2026 SOTA).',
@@ -211,12 +211,15 @@ export const bayesianUpdatingMcmcAndVariationalInferenceTopic: Topic = {
   sections: [
     {
       id: 'conjugate-bayesian-updating',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Conjugate Bayesian Updating & Small-Sample Shrinkage',
       depth: 'concept',
       summary:
         'Build from Bayes’ rule to closed-form conjugate posteriors (Beta–Binomial and Normal–Normal), hand-trace Click-Through Rate (CTR) shrinkage, and identify exactly when the partition function becomes intractable.',
-      prerequisites: ['Chapter 2 (probstat-01-bayes): Bayes’ Theorem & Conditioning'],
+      prerequisites: [
+        'Chapter 2 (probstat-01-bayes): Bayes’ Theorem & Conditioning',
+        'Chapter 6 (probstat-08-estimation-exp-families-glms): Canonical Exponential Families',
+      ],
       terms: [
         'Conjugate Prior',
         'Beta–Binomial Model',
@@ -278,7 +281,7 @@ export const bayesianUpdatingMcmcAndVariationalInferenceTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the difference between <strong>Maximum A Posteriori (MAP)</strong> point estimation (from Chapter 6)
+                Notice the difference between <strong>Maximum A Posteriori (MAP)</strong> point estimation (from Chapter 7)
                 and <strong>full Bayesian updating</strong>: MAP returns only a single mode, whereas conjugate updating
                 returns the entire posterior distribution—giving exact 95% credible intervals, posterior predictive
                 probabilities, and Thompson Sampling draws for online ranking.
@@ -443,13 +446,13 @@ export const bayesianUpdatingMcmcAndVariationalInferenceTopic: Topic = {
     },
     {
       id: 'mcmc-metropolis-hastings-and-hmc-nuts',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Markov Chain Monte Carlo (MCMC): Metropolis–Hastings, Diagnostics & HMC–NUTS',
       depth: 'mechanism',
       summary:
         'Cancel the intractable partition function via Metropolis–Hastings detailed balance, enforce convergence with burn-in, split-R̂, and Effective Sample Size (ESS), and overcome O(d²) random-walk collapse using Hamiltonian Monte Carlo (HMC) and No-U-Turn Sampler (NUTS).',
       prerequisites: [
-        'Section 7.1.1 (Intractable Partition Function)',
+        'Section 8.1.1 (Intractable Partition Function)',
         'Chapter 5 (probstat-04-markov-queueing): Stationary Distributions & Ergodicity',
       ],
       terms: [
@@ -708,13 +711,13 @@ export const bayesianUpdatingMcmcAndVariationalInferenceTopic: Topic = {
     },
     {
       id: 'variational-inference-sota-and-audit',
-      number: '7.1.3',
+      number: '8.1.3',
       title: 'Variational Inference (ELBO), 2024–2026 SOTA & Executable Python Audit',
       depth: 'internals',
       summary:
         'Derive the Evidence Lower Bound (ELBO) for Variational Inference (VI), analyze why reverse Kullback–Leibler (KL) divergence underestimates variance, examine 2024–2026 State-of-the-Art (SOTA) Pathfinder/Flow VI, audit Beta–Binomial and MH in Python, and test mastery.',
       prerequisites: [
-        'Section 7.1.2 (MCMC & HMC–NUTS)',
+        'Section 8.1.2 (MCMC & HMC–NUTS)',
         'Information Theory / KL Divergence Basics',
       ],
       terms: [
@@ -949,7 +952,7 @@ print(f"MH acc={acc/n_draws:.3f}, lag1_rho={rho1:.3f}, approx_ESS={ess_approx:.1
           id: 'check-bayesian-mcmc-vi',
           title: 'Diagnostic Check: Conjugate Shrinkage, HMC–NUTS & Variational Inference',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.3',
+          tag: 'Retrieval Check · Section 8.1.3',
           fragments: 0,
           takeaway:
             'HMC–NUTS beats random-walk O(d²) scaling using gradients when parameters are continuous, while reverse-KL Variational Inference trades calibrated tail variance for mini-batch speed.',

@@ -741,7 +741,7 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           notes: (
             <p>
               This tiny two-instruction gap is one of the most famous subtle interleavings in lock design—and is an ideal test case for
-              systematic concurrency model checkers like Rust <code>loom</code> (Chapter 10).
+              systematic concurrency model checkers like Rust <code>loom</code> (Chapter 9).
             </p>
           ),
         },

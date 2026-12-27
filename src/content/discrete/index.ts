@@ -6,21 +6,23 @@ import { discreteModule04CombinatoricsGenFunc } from './04-combinatorics-generat
 import { discreteModule05ModularNumberCrt } from './05-modular-number-theory-crt';
 import { discreteModule06GraphTheoryMatching } from './06-graph-theory-trees-matchings';
 import { discreteModule07RecurrencesAsymptotics } from './07-recurrences-asymptotic-bounds';
+import { discreteModule08AlgebraicFields } from './08-algebraic-structures-finite-fields';
 
 export const discreteMathematicsSubject: Subject = {
   id: 'discrete-mathematics',
   title: 'Discrete Mathematics',
   shortTitle: 'Discrete Math',
   description:
-    'Complete 7-chapter Graduate & Staff CS foundations course: Propositional/Predicate Logic & DPLL/CDCL SAT, Induction & Structural Proofs, Sets, Relations, Posets & Lattices, Combinatorics & Generating Functions, Modular Number Theory & CRT/Miller–Rabin, Graph Theory, Trees & Bipartite Matchings, and Asymptotic Bounds, Master Theorem & Akra–Bazzi Recurrences.',
+    'Complete 8-chapter Graduate & Staff CS foundations course: Propositional/Predicate Logic & DPLL/CDCL SAT, Induction & Structural Proofs, Sets, Relations, Posets & Lattices, Combinatorics & Generating Functions, Modular Number Theory & CRT/Miller–Rabin, Algebraic Structures, Polynomial Rings & Finite Fields (𝔽ₚ, 𝔽₂ₖ), Graph Theory, Trees & Bipartite Matchings, and Asymptotic Bounds, Master Theorem & Akra–Bazzi Recurrences.',
   status: 'active',
   modules: [
-    discreteModule01LogicSat,
-    discreteModule02InductionProofs,
-    discreteModule03SetsPosetsLattices,
-    discreteModule04CombinatoricsGenFunc,
-    discreteModule05ModularNumberCrt,
-    discreteModule06GraphTheoryMatching,
-    discreteModule07RecurrencesAsymptotics,
+    { ...discreteModule01LogicSat, number: 1 },
+    { ...discreteModule02InductionProofs, number: 2 },
+    { ...discreteModule03SetsPosetsLattices, number: 3 },
+    { ...discreteModule04CombinatoricsGenFunc, number: 4 },
+    { ...discreteModule05ModularNumberCrt, number: 5 },
+    { ...discreteModule08AlgebraicFields, number: 6 },
+    { ...discreteModule06GraphTheoryMatching, number: 7 },
+    { ...discreteModule07RecurrencesAsymptotics, number: 8 },
   ],
 };

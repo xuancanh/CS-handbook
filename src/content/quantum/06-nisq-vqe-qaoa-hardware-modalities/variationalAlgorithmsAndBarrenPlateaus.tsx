@@ -337,7 +337,7 @@ def qaoa_step(qpu, gamma: float, beta: float, shots: int = 4096) -> tuple[float,
 
 export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
   id: 'variational-algorithms-barren-plateaus',
-  number: '6.1',
+  number: '8.1',
   title: 'Variational Quantum Algorithms (VQE, QAOA) & Barren Plateaus',
   summary:
     'Bridge from fault-tolerant Shor/QPE resource bottlenecks to hybrid quantum-classical NISQ loops: derive VQE Rayleigh–Ritz ground-state bounds and QAOA Max-Cut circuits, analyze exponential Barren Plateaus and O(1/ε²) shot noise, and evaluate modern Quantum Error Mitigation (ZNE & PEC).',
@@ -345,7 +345,7 @@ export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
   sections: [
     {
       id: 'nisq-hybrid-loops-vqe-qaoa',
-      number: '6.1.1',
+      number: '8.1.1',
       title: 'The NISQ Bridge: Hybrid Quantum–Classical Loops, VQE & QAOA',
       depth: 'concept',
       summary:
@@ -378,7 +378,7 @@ export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Factoring 2048-bit RSA with Shor’s algorithm or running deep{' '}
                       <strong>Quantum Phase Estimation (QPE)</strong> requires <MathFormula tex="10^8\text{–}10^{10}" />{' '}
-                      gates and millions of physical qubits under Surface Code error correction (Chapter 5). On today’s{' '}
+                      gates and millions of physical qubits under Surface Code error correction (Chapter 6). On today’s{' '}
                       <MathFormula tex="50\text{–}1{,}000+" /> qubit <strong>NISQ</strong> devices (John Preskill, 2018),
                       two-qubit error rates (<MathFormula tex="p \sim 10^{-3}\text{–}10^{-2}" />) cap reliable circuit
                       depth to a few dozen entangling layers before decoherence erases interference.
@@ -597,7 +597,7 @@ export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
           id: 'check-vqe-qaoa-fundamentals',
           title: 'Diagnostic Check: VQE Energy Bounds & QAOA Operators',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'VQE relies on Rayleigh–Ritz energy upper-bounding via Pauli decomposition, while QAOA alternates diagonal cost phase-separation with non-commuting transverse-field mixing.',
@@ -644,7 +644,7 @@ export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
     },
     {
       id: 'barren-plateaus-shot-noise-qem',
-      number: '6.1.2',
+      number: '8.1.2',
       title: 'Barren Plateaus, Shot-Noise Overhead & Quantum Error Mitigation',
       depth: 'sota',
       summary:
@@ -896,7 +896,7 @@ export const variationalAlgorithmsAndBarrenPlateausTopic: Topic = {
           id: 'check-barren-plateaus-qem',
           title: 'Diagnostic Check: Barren Plateaus, Shot Noise & QEM Limits',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'QEM trades higher classical shot variance for lower expectation bias, whereas Barren Plateaus shrink gradients exponentially in n—so QEM cannot rescue an exponentially flat ansatz.',

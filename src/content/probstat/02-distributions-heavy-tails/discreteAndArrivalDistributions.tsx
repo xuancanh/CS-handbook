@@ -1005,7 +1005,7 @@ def simulate_poisson_thinning(rate_lam: float, miss_prob: float, horizon_s: floa
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Standard error shrinks as <MathFormula tex="\sigma / \sqrt{n}" />. Halving a confidence interval
-                      width in an A/B test (Chapter 6) or Monte Carlo benchmark requires{' '}
+                      width in an A/B test (Chapter 7) or Monte Carlo benchmark requires{' '}
                       <strong>4× as many independent samples</strong>!
                     </p>
                   </div>

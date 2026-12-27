@@ -366,7 +366,7 @@ function PcaSvdVsCovarianceSvg() {
 
 export const svdAndLowRankGeometryTopic: Topic = {
   id: 'svd-and-low-rank-geometry',
-  number: '5.1',
+  number: '6.1',
   title: 'Singular Value Decomposition (SVD) & Optimal Low-Rank Approximation',
   summary:
     'Unpack every rectangular matrix as rotation–stretch–rotation (UΣVᵀ), derive singular bases from Positive Semidefinite (PSD) Gram matrices, prove Eckart–Young–Mirsky optimality, and connect truncated SVD to Principal Component Analysis (PCA).',
@@ -374,7 +374,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
   sections: [
     {
       id: 'svd-geometry-and-bases',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Geometric SVD: Rotation–Stretch–Rotation & Orthonormal Bases',
       depth: 'concept',
       summary:
@@ -542,7 +542,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
                 Notice an important subtlety: on paper, factoring <MathFormula tex="A^T A" /> proves SVD exists; in{' '}
                 <strong>floating-point numerical software</strong>, we <em>never</em> form <MathFormula tex="A^T A" />{' '}
                 to compute SVD because squaring <MathFormula tex="A" /> squares its condition number{' '}
-                <MathFormula tex="\kappa_2(A^T A) = \kappa_2(A)^2" /> (Section 5.2.1).
+                <MathFormula tex="\kappa_2(A^T A) = \kappa_2(A)^2" /> (Section 6.2.1).
               </p>
               <Callout kind="pitfall" title="Do Not Confuse Signs: SVD Is Unique Up to Paired Sign Flips">
                 For distinct nonzero singular values (<MathFormula tex="\sigma_1 &gt; \sigma_2 &gt; \dots &gt; \sigma_r &gt; 0" />),
@@ -643,7 +643,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
           id: 'check-svd-geometry-and-bases',
           title: 'Diagnostic Check: Singular Value Decomposition (SVD) Geometry & Subspace Bases',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Singular values equal √λᵢ(AᵀA), columns of Uᵣ span C(A), and columns of V₀ span N(A) with zero contribution to Ax.',
@@ -692,12 +692,12 @@ export const svdAndLowRankGeometryTopic: Topic = {
     },
     {
       id: 'eckart-young-pseudoinverse-pca',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Eckart–Young–Mirsky Theorem, Pseudoinverse & Principal Component Analysis (PCA)',
       depth: 'mechanism',
       summary:
         'Prove why truncated SVD achieves the global minimum rank-k approximation error in both Spectral and Frobenius norms, construct the Moore–Penrose Pseudoinverse A⁺, and compute PCA via centered SVD.',
-      prerequisites: ['Section 5.1.1 (Geometric SVD & Thin SVD)'],
+      prerequisites: ['Section 6.1.1 (Geometric SVD & Thin SVD)'],
       terms: [
         'Eckart–Young–Mirsky Theorem',
         'Frobenius Norm',
@@ -928,7 +928,7 @@ export const svdAndLowRankGeometryTopic: Topic = {
           id: 'check-eckart-young-and-pca',
           title: 'Diagnostic Check: Eckart–Young–Mirsky Error & PCA Variance Retained',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'Rank-k spectral error is σₖ₊₁, Frobenius error is √(∑ᵢ₌ₖ₊₁ʳ σᵢ²), and PCA variance scales with σᵢ² (not σᵢ).',

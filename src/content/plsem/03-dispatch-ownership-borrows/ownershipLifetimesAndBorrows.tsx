@@ -394,7 +394,7 @@ function StackedBorrowsSvg() {
 
 export const ownershipLifetimesAndBorrowsTopic: Topic = {
   id: 'ownership-lifetimes-and-borrows',
-  number: '4.2',
+  number: '6.2',
   title: 'Substructural Types, Borrow Checking & Aliasing Models',
   summary:
     'From Affine and Linear substructural type rules to Rust’s Aliasing XOR Mutability invariant, Non-Lexical Lifetimes (NLL), Polonius origin dataflow, and Stacked Borrows / Tree Borrows UB detection in Miri.',
@@ -402,12 +402,12 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
   sections: [
     {
       id: 'substructural-types-ownership-sec',
-      number: '4.2.1',
+      number: '6.2.1',
       title: 'Substructural Type Systems: Affine, Linear & Ownership',
       depth: 'concept',
       summary:
         'Dropping Contraction and Weakening in Gentzen sequent calculus to prevent use-after-free and double-free statically without Garbage Collection (GC).',
-      prerequisites: ['Type soundness (Progress & Preservation, Chapter 3)'],
+      prerequisites: ['Type soundness (Progress & Preservation, Chapter 4)'],
       terms: [
         'Substructural Type System',
         'Affine Type',
@@ -507,7 +507,7 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
 
               <Fragment index={2}>
                 <Callout kind="research" title="RustBelt Soundness Proof: Semantic Types + Separation Logic">
-                  Standard syntactic Progress &amp; Preservation (Chapter 3) cannot verify <code>unsafe</code> internals
+                  Standard syntactic Progress &amp; Preservation (Chapter 4) cannot verify <code>unsafe</code> internals
                   like <code>RefCell&lt;T&gt;</code>, <code>Mutex&lt;T&gt;</code>, or <code>Arc&lt;T&gt;</code>. Jung et al.
                   (POPL 2018) built <strong>RustBelt</strong> in Iris (higher-order concurrent separation logic), proving
                   ownership invariants semantically so interior mutability preserves global safety!
@@ -540,7 +540,7 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
           id: 'check-substructural-ownership',
           title: 'Diagnostic Check: Linear vs. Affine Types & Exclusivity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'Affine types permit Weakening (implicit Drop) while forbidding Contraction (duplication); strict Linear types forbid both and require explicit consumption.',
@@ -588,12 +588,12 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
     },
     {
       id: 'nll-and-polonius-sec',
-      number: '4.2.2',
+      number: '6.2.2',
       title: 'Borrow Checker Lifetimes: Lexical → NLL → Polonius',
       depth: 'mechanism',
       summary:
         'How Rust moved from syntactic lexical scopes to Control-Flow Graph (CFG) Non-Lexical Lifetimes (NLL), why NLL rejects Problem Case #3, and how Polonius solves it with origin-loan dataflow.',
-      prerequisites: ['Section 4.2.1 (Aliasing XOR Mutability)', 'Basic Control-Flow Graph (CFG) intuition'],
+      prerequisites: ['Section 6.2.1 (Aliasing XOR Mutability)', 'Basic Control-Flow Graph (CFG) intuition'],
       terms: [
         'Non-Lexical Lifetimes (NLL)',
         'Control-Flow Graph (CFG)',
@@ -763,7 +763,7 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
           id: 'check-nll-polonius',
           title: 'Diagnostic Check: Non-Lexical Lifetimes vs. Polonius',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'NLL fails on Problem Case #3 because an outlives constraint into a caller return lifetime infects the entire function CFG, whereas Polonius restricts loan flow to the specific returning branch.',
@@ -811,12 +811,12 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
     },
     {
       id: 'stacked-tree-borrows-miri-sec',
-      number: '4.2.3',
+      number: '6.2.3',
       title: 'Unsafe Rust, Stacked & Tree Borrows & Miri UB Detection',
       depth: 'sota',
       summary:
         'What happens when raw pointers bypass the borrow checker in unsafe Rust, how Stacked Borrows and Tree Borrows define aliasing Undefined Behavior (UB), and tracing borrows interactively in BorrowCheckerAliasLab.',
-      prerequisites: ['Section 4.2.2 (NLL & Polonius)', 'Raw pointers (*const T, *mut T)'],
+      prerequisites: ['Section 6.2.2 (NLL & Polonius)', 'Raw pointers (*const T, *mut T)'],
       terms: [
         'Undefined Behavior (UB)',
         'Miri (MIR Interpreter)',
@@ -1022,7 +1022,7 @@ export const ownershipLifetimesAndBorrowsTopic: Topic = {
           id: 'check-aliasing-stacked-tree-borrows',
           title: 'Diagnostic Check: Stacked Borrows, Tree Borrows & Miri UB',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.3',
+          tag: 'Retrieval Check · Section 6.2.3',
           fragments: 0,
           takeaway:
             'Deriving a second &mut pops prior raw-pointer tags under Stacked Borrows (causing Miri UB on later use), whereas Tree Borrows’ Reserved state lets two-phase borrows tolerate reads before the first write.',

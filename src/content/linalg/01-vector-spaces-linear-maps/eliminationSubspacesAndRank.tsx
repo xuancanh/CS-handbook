@@ -754,7 +754,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                 singular or rectangular, restricting <MathFormula tex="A" /> to <MathFormula tex="\mathcal{C}(A^T)" />{' '}
                 gives an invertible <MathFormula tex="r \times r" /> map onto <MathFormula tex="\mathcal{C}(A)" />—which
                 is the geometric foundation of the Moore–Penrose pseudoinverse <MathFormula tex="A^+" /> and Singular
-                Value Decomposition (Chapter 5)!
+                Value Decomposition (Chapter 6)!
               </p>
             </>
           ),
@@ -1000,7 +1000,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
           tag: 'SOTA · AI & Numerical Systems',
           fragments: 3,
           takeaway:
-            'Exact RREF rank flips discontinuously under 10⁻¹⁶ floating-point noise; modern systems replace exact zero-pivot checks with tolerance-based numerical rank (Chapter 5) and compress weights via rank-r factorization ΔW = BA (LoRA).',
+            'Exact RREF rank flips discontinuously under 10⁻¹⁶ floating-point noise; modern systems replace exact zero-pivot checks with tolerance-based numerical rank (Chapter 6) and compress weights via rank-r factorization ΔW = BA (LoRA).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <MetricChart
@@ -1048,7 +1048,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                       Perturbing a rank-1 matrix by <MathFormula tex="10^{-15}" /> creates tiny nonzero pivots in
                       Row-Reduced Echelon Form (RREF), flipping exact algebraic rank to full rank! Production rank
                       routines (<code>np.linalg.matrix_rank</code>) apply orthogonal tolerance thresholds (developed via
-                      Singular Value Decomposition in Chapter 5) instead of exact zero checks.
+                      Singular Value Decomposition in Chapter 6) instead of exact zero checks.
                     </p>
                   </div>
                 </Fragment>
@@ -1098,7 +1098,7 @@ x0_piv = (2.0 - 1.0 * x1_piv) / 1.0                 # -> 1.0 (16 digits accurate
                 </li>
                 <li>
                   <strong>Numerical Rank Bridge:</strong> Exact RREF counts nonzero pivots, which is binary (0 vs.{' '}
-                  <MathFormula tex="10^{-16}" />). Chapter 3 introduces orthogonal QR factorization, and Chapter 5 develops
+                  <MathFormula tex="10^{-16}" />). Chapter 3 introduces orthogonal QR factorization, and Chapter 6 develops
                   tolerance-based numerical rank and optimal low-rank matrix approximation.
                 </li>
               </ul>

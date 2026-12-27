@@ -871,7 +871,7 @@ W_approx = U @ V   # U: (4096, 16), V: (16, 4096) -> 99.2% fewer params!`}
                   <strong>Transformer Attention Projections:</strong> In Multi-Head Attention,{' '}
                   <MathFormula tex="Q K^T" /> computes pairwise inner products while each head’s{' '}
                   <MathFormula tex="W_V W_O" /> projection operates through a rank-<MathFormula tex="d_{\text{head}}" />{' '}
-                  outer-product bottleneck (a foundation for latent compression in Chapter 5).
+                  outer-product bottleneck (a foundation for latent compression in Chapter 6).
                 </li>
               </ul>
               <Callout kind="production" title="Associativity Trick: Never Materialize U @ V During Inference">

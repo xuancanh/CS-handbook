@@ -4,12 +4,12 @@ import { dporTlaPlusAndDstTopic } from './dporTlaPlusAndDst';
 
 export const concModule08VerificationDst: Module = {
   id: '08-verification-sanitizers-dst',
-  number: 10,
+  number: 9,
   title: 'Concurrency Verification, Sanitizers & Testing at Scale',
   subtitle:
     'Why stress tests miss rare interleavings: Therac-25, Knight Capital, and kernel CVEs; Fidge–Mattern Vector Clocks, FastTrack O(1) epochs, and Linux lockdep; Dynamic Partial Order Reduction (DPOR) in Rust loom & shuttle, MIRI Tree Borrows, TLA+ temporal invariants, and Deterministic Simulation Testing (FoundationDB, Turmoil, MadSim, Antithesis).',
   prerequisites:
-    'Chapters 1–9 (Linearizability, Happens-Before memory orders, AB–BA deadlocks, Transactional Memory Opacity, lock-free ABA & SMR, concurrent indexes, async cancellation, and scheduler preemption).',
+    'Chapters 1–8 (Linearizability, Happens-Before memory orders, AB–BA deadlocks, Transactional Memory Opacity, lock-free ABA & SMR, concurrent indexes, async cancellation, and scheduler preemption).',
   status: 'ready',
   topics: [dynamicRaceDetectionAndDisastersTopic, dporTlaPlusAndDstTopic],
 };

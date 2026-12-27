@@ -34,7 +34,7 @@ function QuantDecisionFlowSvg() {
       <rect x="618" y="10" width="190" height="76" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
       <text x="713" y="30" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--warn)">Keep BF16/FP32 (&lt;2% FLOP)</text>
       <text x="713" y="48" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">Emb, Head, Norm, Router</text>
-      <text x="713" y="66" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">+ RL graders (Ch 11)</text>
+      <text x="713" y="66" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">+ RL graders (Ch 12)</text>
     </svg>
   );
 }
@@ -1385,7 +1385,7 @@ export const productionLlmQuantizationTopic: Topic = {
                 </li>
                 <li>
                   Keep sensitive layers (Embeddings, <code>lm_head</code>, RMSNorm, and Sparse MoE Gating Routers from Ch
-                  8) in BF16/FP32 (&lt;2% FLOPs), and keep grading/RL reward models (Ch 11) in BF16. Calibrate on
+                  8) in BF16/FP32 (&lt;2% FLOPs), and keep grading/RL reward models (Ch 12) in BF16. Calibrate on
                   production-representative prompts (code, JSON schemas, long contexts), never Wikipedia prose alone.
                 </li>
                 <li>

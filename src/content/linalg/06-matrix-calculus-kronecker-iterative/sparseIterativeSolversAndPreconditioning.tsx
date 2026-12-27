@@ -366,7 +366,7 @@ function PreconditioningClusteringSvg() {
 
 export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
   id: 'sparse-iterative-solvers-preconditioning',
-  number: '6.2',
+  number: '7.2',
   title: 'Large Sparse Linear Systems: CG, GMRES & Preconditioning',
   summary:
     'Understand why O(n²) fill-in breaks direct LU/Cholesky on 10M-unknown systems, derive Conjugate Gradient (CG) √κ(A) convergence, contrast GMRES with Arnoldi restarts, and apply Jacobi, ILU/IC, and Algebraic Multigrid (AMG) preconditioning across CFD, Graphs, PageRank, and Hessian-Free optimization.',
@@ -374,7 +374,7 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
   sections: [
     {
       id: 'sparse-fill-in-and-krylov-subspaces',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Why Dense LU/Cholesky Crashes on 10M Unknowns & Krylov Subspaces',
       depth: 'concept',
       summary:
@@ -538,12 +538,12 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
     },
     {
       id: 'cg-vs-gmres-and-convergence',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'Conjugate Gradient (CG) √κ Convergence vs. GMRES & Arnoldi Restarts',
       depth: 'internals',
       summary:
         'Derive the Conjugate Gradient (CG) √κ(A) Chebyshev bound for Symmetric Positive Definite (SPD) systems and contrast CG’s O(n) 3-term recurrence against Generalized Minimal Residual (GMRES) Arnoldi storage and restarts.',
-      prerequisites: ['Section 6.2.1 (Krylov Polynomials)'],
+      prerequisites: ['Section 7.2.1 (Krylov Polynomials)'],
       terms: [
         'Conjugate Gradient (CG)',
         'A-Orthogonality (A-Conjugacy)',
@@ -709,7 +709,7 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           id: 'check-cg-vs-gmres',
           title: 'Diagnostic Check: Choosing Between CG & GMRES(m) and Scaling with √κ(A)',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           fragments: 0,
           takeaway:
             'CG requires SPD symmetry and converges in O(√κ) iterations with O(n) memory, while GMRES handles non-symmetric systems via Arnoldi Q_k at O(kn) memory (capped via GMRES(m) restarts).',
@@ -757,12 +757,12 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
     },
     {
       id: 'preconditioning-amg-and-cg-lab',
-      number: '6.2.3',
+      number: '7.2.3',
       title: 'Preconditioning (Jacobi, ILU, AMG), Staff Applications & CG/K-FAC Lab',
       depth: 'sota',
       summary:
         'Slashing Krylov iteration counts 100× via Jacobi, Incomplete Cholesky / Incomplete LU (IC/ILU), and Algebraic Multigrid (AMG), examining Staff production systems (CFD, Graph Laplacians, PageRank, Hessian-Free), and running MatrixCalculusAndCgSolverLab.',
-      prerequisites: ['Section 6.2.2 (CG & GMRES)'],
+      prerequisites: ['Section 7.2.2 (CG & GMRES)'],
       terms: [
         'Preconditioned Conjugate Gradient (PCG)',
         'Jacobi Preconditioner',
@@ -969,7 +969,7 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           title: 'Interactive Lab: Matrix Calculus, Kronecker K-FAC & Conjugate Gradient Solver',
           subtitle:
             'Run Predict–Observe–Explain (POE) at Step 0 to forecast Conjugate Gradient (CG) A-conjugate convergence vs. Steepest Descent zig-zagging, Preconditioned CG (PCG) conditioning collapse, and Kronecker K-FAC compression',
-          tag: 'Interactive Lab · Section 6.2.3',
+          tag: 'Interactive Lab · Section 7.2.3',
           fragments: 0,
           takeaway:
             'A-conjugate CG steps eliminate zig-zagging in √κ(A) scaling, preconditioning clusters M⁻¹A to collapse iterations 30×+, and Kronecker K-FAC turns O(d⁴) Fisher matrices into O(d²) matrix products.',
@@ -1014,7 +1014,7 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           id: 'check-preconditioning-and-kfac-synthesis',
           title: 'Diagnostic Check: AMG Preconditioning & Matrix-Free Second-Order Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.3',
+          tag: 'Retrieval Check · Section 7.2.3',
           fragments: 0,
           takeaway:
             'Algebraic Multigrid keeps κ(M⁻¹A) = O(1) across mesh refinement by pairing local high-frequency smoothers with coarse-grid low-frequency solves, avoiding O(n²) fill-in.',
@@ -1051,7 +1051,7 @@ export const sparseIterativeSolversAndPreconditioningTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the two topics of Chapter 6 unite in Hessian-Free optimization: Pearlmutter{' '}
+                Notice how cleanly the two topics of Chapter 7 unite in Hessian-Free optimization: Pearlmutter{' '}
                 <code>HVP</code> provides the <MathFormula tex="O(n)" /> matrix–vector oracle, and{' '}
                 <code>PCG</code> / <code>K-FAC</code> / <code>SOAP</code> provide the curvature preconditioner so
                 iterations stay small without ever building <MathFormula tex="n \times n" /> matrices!

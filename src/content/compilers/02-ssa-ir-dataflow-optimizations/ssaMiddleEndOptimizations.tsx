@@ -780,8 +780,8 @@ int sum_with_store(int *i, float *f, int n) {
           notes: (
             <p>
               With SSA IR constructed, simplified via SCCP/GVN/LICM/SROA, and vectorized, your IR is
-              ready for <strong>Chapter 5: Instruction Selection, Register Allocation &amp; Codegen</strong>,
-              where virtual SSA registers meet finite physical CPU register files!
+              ready for <strong>Chapter 5: Loop Transformations, Dependence Analysis &amp; Polyhedral Compilation</strong>,
+              where canonical loops, dependence vectors, tiling, and polyhedral scheduling optimize cache locality and parallelism!
             </p>
           ),
         },

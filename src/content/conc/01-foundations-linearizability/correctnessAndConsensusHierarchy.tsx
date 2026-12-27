@@ -1197,8 +1197,8 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                       reclaim until OOM (Ch 5).
                     </div>
                     <div>
-                      <strong>Hardware serialization:</strong> Shared-memory bank conflicts serialize parallel GPU
-                      lanes into sequential throughput (Ch 9).
+                      <strong>Shared-state race windows:</strong> Composing multi-key updates without transactional
+                      opacity (Ch 4) or versioned OLC (Ch 6) breaks multi-step invariants.
                     </div>
                   </div>
                 </div>
@@ -1223,12 +1223,12 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                   <strong>Cancellation &amp; Reclamation Cliffs:</strong> In Rust async runtimes,{' '}
                   <code>tokio::select!</code> can drop a future mid-<code>.await</code> (Ch 8), and in Epoch-Based
                   Reclamation (EBR, Ch 5), a single stalled reader pins retired nodes in memory until OOM. On GPUs
-                  (Ch 9), stride-32 shared-memory accesses trigger bank conflicts fixed by index padding{' '}
-                  <code>idx + (idx &gt;&gt; 5)</code>.
+                  (<em>Parallel Computing</em> Ch 7), stride-32 shared-memory accesses trigger bank conflicts fixed by
+                  index padding <code>idx + (idx &gt;&gt; 5)</code>.
                 </li>
                 <li>
                   <strong><code>loom</code> vs. <code>-fsanitize=thread</code> (TSan):</strong> TSan detects data races
-                  only along schedules that actually happen during a test run; Rust’s <code>loom</code> (Ch 10)
+                  only along schedules that actually happen during a test run; Rust’s <code>loom</code> (Ch 9)
                   systematically explores <em>all</em> valid thread interleavings for small unit tests.
                 </li>
                 <li>
@@ -1253,11 +1253,11 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
         {
           id: 'sota-correctness-and-hardware-frontier',
           title: 'State of the Art (2024–2026): Silicon Atomics, SMR & DST',
-          subtitle: 'Where hardware, language runtimes, and verification stand today—and your roadmap through Chapters 2–10',
+          subtitle: 'Where hardware, language runtimes, and verification stand today—and your roadmap through Chapters 2–9',
           tag: 'SOTA · Frontier & Roadmap',
           fragments: 3,
           takeaway:
-            'Modern concurrency pairs ARMv8.1 LSE / x86-64 far atomics with formal weak-memory models (Ch 2), transactional memory & SMR (Ch 4–6), M:N runtimes (Ch 7–8), and DST (Ch 10).',
+            'Modern concurrency pairs ARMv8.1 LSE / x86-64 far atomics with formal weak-memory models (Ch 2), transactional memory & SMR (Ch 4–6), M:N runtimes (Ch 7–8), and DST (Ch 9).',
           visual: (
             <div className="lab-grid-3">
               <Fragment index={1} focusMode="highlight">
@@ -1285,11 +1285,11 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
               <Fragment index={3} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    3. Runtimes, GPUs &amp; DST (Ch 7–10)
+                    3. Runtimes, Async I/O &amp; DST (Ch 7–9)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Modern fleets run work-stealing M:N schedulers (Go GMP, Tokio, Java 24 JEP 491 Virtual Threads),
-                    thread-per-core <code>io_uring</code> engines (Seastar/ScyllaDB), GPU warp primitives, and{' '}
+                    thread-per-core <code>io_uring</code> engines (Seastar/ScyllaDB), and{' '}
                     <strong>Deterministic Simulation Testing (DST)</strong> (<code>MadSim</code>, <code>Turmoil</code>,
                     Antithesis).
                   </p>
@@ -1300,7 +1300,7 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
           notes: (
             <>
               <p>
-                Chapter 1 gave you the formal bedrock—everything in Chapters 2 through 10 builds directly on these
+                Chapter 1 gave you the formal bedrock—everything in Chapters 2 through 9 builds directly on these
                 axioms:
               </p>
               <ul>
@@ -1315,11 +1315,11 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                   (Ch 5), and scale concurrent maps, SkipLists &amp; Optimistic Lock Coupling (Ch 6).
                 </li>
                 <li>
-                  <strong>Chapters 7–9:</strong> Shift from correctness of single objects to scheduling millions of tasks
-                  (work-stealing deques, async state machines, thread-per-core <code>io_uring</code>, GPU warp scans).
+                  <strong>Chapters 7–8:</strong> Shift from correctness of single objects to scheduling millions of tasks
+                  (work-stealing deques, async state machines, and thread-per-core <code>io_uring</code>).
                 </li>
                 <li>
-                  <strong>Chapter 10:</strong> Teaches systematic verification—Vector Clocks (FastTrack), DPOR model
+                  <strong>Chapter 9:</strong> Teaches systematic verification—Vector Clocks (FastTrack), DPOR model
                   checkers (<code>loom</code>/<code>shuttle</code>), <code>TLA+</code>, and Deterministic Simulation Testing.
                 </li>
               </ul>

@@ -511,7 +511,7 @@ const HNSW_SEARCH_CODE = `def search_layer(q, entry, ef, level, graph, dist):
 
 export const approximationAndVectorAnnTopic: Topic = {
   id: 'approximation-and-vector-ann',
-  number: '11.2',
+  number: '12.2',
   title: 'Approximation Algorithms & High-Dimensional Vector ANN (HNSW / DiskANN)',
   summary:
     'Provable polynomial-time approximations for NP-Hard optimization (2-approx Vertex Cover, Christofides 1.5-approx Metric TSP, 0/1 Knapsack FPTAS) and proximity-graph Approximate Nearest Neighbor search (HNSW & DiskANN / Vamana).',
@@ -519,13 +519,13 @@ export const approximationAndVectorAnnTopic: Topic = {
   sections: [
     {
       id: 'approximation-algorithms-ratios',
-      number: '11.2.1',
+      number: '12.2.1',
       title: 'Approximation Ratios: 2-Approx Vertex Cover, Christofides & Knapsack FPTAS',
       depth: 'mechanism',
       summary:
         'Bounding approximation ratios against Optimal Solution Cost (OPT) using matching duals, Minimum Spanning Trees (MSTs) + Minimum-Weight Perfect Matchings (MWPMs), and profit-scaling Dynamic Programming (DP).',
       prerequisites: [
-        'Section 11.1.2 (Vertex Cover & Metric vs. General TSP)',
+        'Section 12.1.2 (Vertex Cover & Metric vs. General TSP)',
         'Chapters 4 & 5 (algo-03-dp & algo-04-greedy-matroids: Knapsack DP & MST)',
       ],
       terms: [
@@ -767,7 +767,7 @@ export const approximationAndVectorAnnTopic: Topic = {
           id: 'check-approximation-algorithms',
           title: 'Diagnostic Check: Matching Duals, Christofides & Knapsack FPTAS',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 11.2.1',
+          tag: 'Retrieval Check · Section 12.2.1',
           fragments: 0,
           takeaway:
             'Every approximation proof pairs a polynomial-time constructive algorithm with a tractable lower or upper bound on OPT (matching size, MST + half-cycle, or profit rounding).',
@@ -812,7 +812,7 @@ export const approximationAndVectorAnnTopic: Topic = {
     },
     {
       id: 'hnsw-proximity-graph-internals',
-      number: '11.2.2',
+      number: '12.2.2',
       title: 'High-Dimensional Vector ANN: HNSW Multi-Layer Navigable Small Worlds',
       depth: 'internals',
       summary:
@@ -974,7 +974,7 @@ export const approximationAndVectorAnnTopic: Topic = {
           id: 'check-hnsw-internals',
           title: 'Diagnostic Check: HNSW Layer Assignment, efSearch & RNG Pruning',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 11.2.2',
+          tag: 'Retrieval Check · Section 12.2.2',
           fragments: 0,
           takeaway:
             'HNSW relies on RNG angular neighbor diversity to avoid clustered local minima and widens search from ef = 1 greedy descent above Layer 0 to efSearch beam search at Layer 0.',
@@ -1019,14 +1019,14 @@ export const approximationAndVectorAnnTopic: Topic = {
     },
     {
       id: 'sota-diskann-and-ann-lab',
-      number: '11.2.3',
+      number: '12.2.3',
       title: 'DiskANN / Vamana SSD Graphs, Production Vector Trade-Offs & Interactive Lab',
       depth: 'sota',
       summary:
         'Scaling billion-vector ANN beyond DRAM budgets using DiskANN / Vamana single-layer SSD graphs, Product Quantization (PQ), and asynchronous NVMe beam search, followed by the interactive POE lab.',
       prerequisites: [
-        'Section 11.2.1 (Approximation bounds)',
-        'Section 11.2.2 (HNSW layers, efSearch & RNG pruning)',
+        'Section 12.2.1 (Approximation bounds)',
+        'Section 12.2.2 (HNSW layers, efSearch & RNG pruning)',
       ],
       terms: [
         'DiskANN / Vamana',
@@ -1115,7 +1115,7 @@ export const approximationAndVectorAnnTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare Chapter 10’s <code>(M, B)</code> I/O model directly with DiskANN: co-locating a node’s vector and
+                Compare Chapter 11’s <code>(M, B)</code> I/O model directly with DiskANN: co-locating a node’s vector and
                 outgoing neighbor IDs inside one <MathFormula tex="B = 4\text{ KiB}" /> block ensures each graph hop
                 consumes <strong>one</strong> NVMe I/O instead of two separate pointer chases!
               </p>
@@ -1149,7 +1149,7 @@ export const approximationAndVectorAnnTopic: Topic = {
           tag: 'Interactive Lab · POE',
           fragments: 0,
           takeaway:
-            'Stepping through matching lower bounds, Christofides odd-vertex matchings, Knapsack scaling, HNSW skip-list beams, RNG diversity pruning, and DiskANN 4 KiB SSD pages unifies Chapter 11.',
+            'Stepping through matching lower bounds, Christofides odd-vertex matchings, Knapsack scaling, HNSW skip-list beams, RNG diversity pruning, and DiskANN 4 KiB SSD pages unifies Chapter 12.',
           visual: <HnswAndApproxLab />,
           notes: (
             <p>
@@ -1164,7 +1164,7 @@ export const approximationAndVectorAnnTopic: Topic = {
           id: 'check-sota-diskann-vs-hnsw',
           title: 'Diagnostic Check: HNSW vs. DiskANN / Vamana Memory & SSD I/O',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 11.2.3',
+          tag: 'Retrieval Check · Section 12.2.3',
           fragments: 0,
           takeaway:
             'DiskANN / Vamana scales billion-vector ANN onto a single NVMe node by ranking hops with RAM PQ codes, collapsing to one α-pruned Vamana layer, and packing vector + neighbors in 4 KiB SSD pages.',

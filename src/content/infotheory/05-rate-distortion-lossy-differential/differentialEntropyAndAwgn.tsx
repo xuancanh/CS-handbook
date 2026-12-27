@@ -284,7 +284,7 @@ print(f"AWGN capacity = {c_awgn:.3f} bits/use (identical in meters or centimeter
 
 export const differentialEntropyAndAwgnTopic: Topic = {
   id: 'differential-entropy-and-awgn',
-  number: '5.1',
+  number: '6.1',
   title: 'Differential Entropy & Continuous Gaussian Channels',
   summary:
     'Extending Shannon entropy from discrete PMFs to continuous PDFs: differential entropy traps (negative values and unit-scale shifts), the KL-based proof that Gaussians maximize entropy for fixed variance, and the continuous AWGN capacity derivation.',
@@ -292,7 +292,7 @@ export const differentialEntropyAndAwgnTopic: Topic = {
   sections: [
     {
       id: 'differential-entropy-foundations',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'From Discrete PMFs to Differential Entropy & Its Traps',
       depth: 'concept',
       summary:
@@ -463,7 +463,7 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           id: 'check-diff-entropy-traps',
           title: 'Diagnostic Check: Negative Differential Entropy & Rescaling Invariance',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Scaling a continuous random variable by a factor a shifts h(aX) by log₂|a| bits (allowing negative differential entropy when support is narrower than 1), whereas Mutual Information I(X; Y) is strictly invariant.',
@@ -511,12 +511,12 @@ export const differentialEntropyAndAwgnTopic: Topic = {
     },
     {
       id: 'gaussian-max-entropy-awgn',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Gaussian Maximum Entropy & Continuous AWGN Capacity',
       depth: 'mechanism',
       summary:
         'Proof via non-negative continuous KL Divergence that the Gaussian distribution uniquely maximizes differential entropy for fixed variance, continuous derivation of Additive White Gaussian Noise (AWGN) channel capacity ½ log₂(1 + P/N), and the 1.53 dB constellation shaping gap.',
-      prerequisites: ['5.1.1'],
+      prerequisites: ['6.1.1'],
       terms: [
         'Maximum Differential Entropy',
         'Additive White Gaussian Noise (AWGN)',
@@ -647,7 +647,7 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the exact duality you will see again in Topic 5.2! The <strong>1.53 dB shaping gain</strong> in
+                Notice the exact duality you will see again in Topic 6.2! The <strong>1.53 dB shaping gain</strong> in
                 AWGN channel coding (<MathFormula tex="\pi e / 6" />, comparing a uniform hypercube constellation
                 against a Gaussian input) is the <em>exact same geometric factor</em> as the{' '}
                 <strong>1.53 dB granular gain</strong> in lossy Rate–Distortion quantization!
@@ -738,7 +738,7 @@ export const differentialEntropyAndAwgnTopic: Topic = {
           id: 'check-gaussian-awgn',
           title: 'Diagnostic Check: Gaussian Max Entropy & AWGN Channel Capacity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'Only Gaussian inputs achieve AWGN capacity ½ log₂(1 + P/N), and changing Analog-to-Digital Converter (ADC) voltage units cancels identically inside I(X; Y) = h(Y) − h(Z).',

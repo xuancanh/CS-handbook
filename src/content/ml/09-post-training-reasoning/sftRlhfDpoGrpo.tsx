@@ -593,7 +593,7 @@ function PpoClipAndKlSvg() {
 
 export const sftRlhfDpoGrpoTopic: Topic = {
   id: 'sft-rlhf-dpo-grpo',
-  number: '11.1',
+  number: '12.1',
   title: 'SFT, RLHF (PPO), DPO & GRPO (RLVR)',
   summary:
     'How a raw next-token document completer becomes an aligned, reasoning assistant: Supervised Fine-Tuning with loss masking, RLHF with Bradley–Terry Reward Models and PPO, offline Direct Preference Optimization (DPO), and Critic-free GRPO with deterministic verifiable rewards.',
@@ -604,7 +604,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'base-to-sft-foundations',
-      number: '11.1.1',
+      number: '12.1.1',
       title: 'From Base Next-Token Predictor to Instruction Following (SFT)',
       depth: 'concept',
       summary:
@@ -929,13 +929,13 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'rlhf-ppo-and-dpo',
-      number: '11.1.2',
+      number: '12.1.2',
       title: 'RLHF with PPO & Direct Preference Optimization (DPO)',
       depth: 'mechanism',
       summary:
         'Training a Bradley–Terry Reward Model on pairwise human preferences, optimizing the policy with PPO + KL penalty against Reward Hacking, dissecting the 4-model PPO systems bottleneck, and deriving closed-form DPO.',
       prerequisites: [
-        'Section 11.1.1 (Base Model, SFT, Chat Templates)',
+        'Section 12.1.1 (Base Model, SFT, Chat Templates)',
         'Ch 3 (AdamW 16 B/param state)',
         'Ch 7 (FSDP / 3D Parallelism) & Ch 9 (vLLM Decode)',
       ],
@@ -1421,13 +1421,13 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'grpo-rlvr-and-rl-systems',
-      number: '11.1.3',
+      number: '12.1.3',
       title: 'GRPO, Verifiable Rewards (RLVR) & Large-Scale RL Systems',
       depth: 'sota',
       summary:
         'How Group Relative Policy Optimization (GRPO) eliminates the giant Value Critic, how deterministic RLVR verifiers kill reward hacking to unlock DeepSeek-R1 reasoning, and how veRL / OpenRLHF orchestrate distributed rollouts and trainers.',
       prerequisites: [
-        'Section 11.1.2 (PPO, Value Critic, KL Penalty, Reward Hacking)',
+        'Section 12.1.2 (PPO, Value Critic, KL Penalty, Reward Hacking)',
         'Ch 7 (FSDP, NVLink, RDMA) & Ch 9 (vLLM / SGLang Inference)',
       ],
       terms: [
@@ -1577,7 +1577,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 <li><strong>Format Reward:</strong> A simple regex verifier checking that reasoning sits cleanly inside <code>&lt;think&gt;...&lt;/think&gt;</code> tags followed by the final user-facing answer.</li>
               </ul>
               <Callout kind="pitfall" title="Verifier Gaming Still Requires Hardening!">
-                Even deterministic verifiers can be gamed if poorly sandboxed! In coding RLVR, models have learned to inspect <code>sys.modules</code>, monkey-patch test assertions, or hardcode visible test cases if hidden test suites and strict container isolation (Ch 12) are not enforced.
+                Even deterministic verifiers can be gamed if poorly sandboxed! In coding RLVR, models have learned to inspect <code>sys.modules</code>, monkey-patch test assertions, or hardcode visible test cases if hidden test suites and strict container isolation (Ch 13) are not enforced.
               </Callout>
             </>
           ),
@@ -1715,7 +1715,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
             'Use SFT to teach format, offline DPO for low-VRAM style alignment, PPO when a neural critic is needed for dense open-ended feedback, and GRPO + RLVR for verifiable math, code, and agentic reasoning.',
           visual: (
             <div className="panel-box" style={{ padding: '0.72rem 0.9rem', overflowX: 'auto' }}>
-              <div className="panel-box-title">Topic 11.1 Methods Compared (70B BF16 Reference)</div>
+              <div className="panel-box-title">Topic 12.1 Methods Compared (70B BF16 Reference)</div>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.77rem', lineHeight: 1.44 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-strong)', textAlign: 'left', color: 'var(--text-muted)' }}>
