@@ -887,7 +887,7 @@ ethtool -L eth0 combined 16 && ethtool -G eth0 rx 4096 tx 4096`;
 
 export const productionForensicsPlaybookTopic: Topic = {
   id: 'production-forensics-low-latency',
-  number: '8.2',
+  number: '9.2',
   title: 'Staff/Principal Network Forensics & Ultra-Low-Latency Tuning',
   summary:
     'The Staff/Principal Linux network observability playbook (ss -ti, TCP two-queue listen internals, tcpdump/BPF, mtr pitfalls, ethtool -S, softnet_stat, nstat, modern kfree_skb/pwru/Hubble), interactive 4-incident triage lab, BDP/sysctl tuning, HFT kernel bypass, precision PTP clock sync, and iconic Internet outage postmortems.',
@@ -895,14 +895,14 @@ export const productionForensicsPlaybookTopic: Topic = {
   sections: [
     {
       id: 'production-telemetry-toolkit',
-      number: '8.2.1',
+      number: '9.2.1',
       title: 'The Production Telemetry Toolkit: ss, Listen Queues, tcpdump, mtr, Drop Counters & eBPF Observability',
       depth: 'internals',
       summary:
         'How to isolate app-limited, receiver-limited, network-limited, listen-queue, and kernel-drop bottlenecks in seconds using Linux socket statistics, BPF packet capture, hardware/MIB counters, and modern 2024–2026 eBPF tracing (kfree_skb/pwru/Hubble).',
       prerequisites: [
-        'Chapters 3–7 (IP TTL/ICMP, TCP cwnd/rwnd/RTO/flags, BBR/CUBIC, NIC rings)',
-        'Section 8.1.1 (Linux RX NAPI/ksoftirqd) & 8.1.2 (nf_conntrack)',
+        'Chapters 3–8 (IP TTL/ICMP, TCP cwnd/rwnd/RTO/flags, BBR/CUBIC, NIC rings, SDN)',
+        'Section 9.1.1 (Linux RX NAPI/ksoftirqd) & 9.1.2 (nf_conntrack)',
       ],
       terms: [
         'ss -ti',
@@ -1122,7 +1122,7 @@ export const productionForensicsPlaybookTopic: Topic = {
                   lines: [3],
                   tag: 'cBPF Filter',
                   explanation:
-                    'libpcap compiles this expression into classic BPF (cBPF)—the original 2-register packet-filter bytecode that preceded modern 64-bit eBPF (Ch. 7 & 8.1)—executed inside the kernel BEFORE copying packets to user space so tcpdump reports "0 packets dropped by kernel".',
+                    'libpcap compiles this expression into classic BPF (cBPF)—the original 2-register packet-filter bytecode that preceded modern 64-bit eBPF (Ch. 7 & 9.1)—executed inside the kernel BEFORE copying packets to user space so tcpdump reports "0 packets dropped by kernel".',
                 },
                 {
                   title: '3-Way Handshake & Flags ([S], [S.], [P.])',
@@ -1574,7 +1574,7 @@ export const productionForensicsPlaybookTopic: Topic = {
           id: 'check-telemetry-triage',
           title: 'Retrieval Check — Reading mtr & ss -ti Together',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check 8.2.1',
+          tag: 'Check 9.2.1',
           visual: (
             <CheckQuestion
               scenario="A cross-region replication stream between US-East and EU-West (RTT = 80 ms) is stuck at 6.5 Mbps on a 10 Gbps link. An engineer runs `mtr` and sees 45% packet loss at Hop 5 and 0.0% loss at Hop 11 (destination). Meanwhile, `ss -ti` on the sender shows: `cwnd:140 retrans:0/0 busy:5000ms rwnd_limited:4910ms(98.2%) sndbuf_limited:0ms(0.0%)`."
@@ -1617,14 +1617,14 @@ export const productionForensicsPlaybookTopic: Topic = {
     },
     {
       id: 'incident-triage-and-ultra-low-latency',
-      number: '8.2.2',
+      number: '9.2.2',
       title: 'Live Incident Forensics Lab, Kernel Tuning, HFT Bypass & Precision Time',
       depth: 'sota',
       summary:
         'Hands-on triage of 4 classic production outages, principled Linux sysctl & RSS/NUMA tuning, HFT microsecond kernel bypass (AF_XDP/DPDK/OpenOnload), and precision clock sync (NTP/Chrony vs. PTP IEEE 1588 hardware timestamping).',
       prerequisites: [
-        'Section 8.2.1 (ss -ti, TCP listen queues, tcpdump, mtr, ethtool -S, nstat)',
-        'Chapters 1–7 (full networking stack)',
+        'Section 9.2.1 (ss -ti, TCP listen queues, tcpdump, mtr, ethtool -S, nstat)',
+        'Chapters 1–8 (full networking stack)',
       ],
       terms: [
         'SO_BUSY_POLL',
@@ -2099,14 +2099,14 @@ export const productionForensicsPlaybookTopic: Topic = {
     },
     {
       id: 'debugging-synthesis-and-internet-outages',
-      number: '8.2.3',
+      number: '9.2.3',
       title: 'End-to-End Debugging Synthesis & Iconic Internet Outage Postmortems',
       depth: 'sota',
       summary:
-        'A unified 30-second debugging decision tree spanning Chapters 1–8, forensic postmortems of iconic BGP/DDoS Internet outages (Meta, Cloudflare, Rogers, Optus, Mirai/Dyn, Verizon/DQE/Allegheny), and a full-stack synthesis check bridging into Chapter 9.',
+        'A unified 30-second debugging decision tree spanning Chapters 1–9, forensic postmortems of iconic BGP/DDoS Internet outages (Meta, Cloudflare, Rogers, Optus, Mirai/Dyn, Verizon/DQE/Allegheny), and a full-stack synthesis check bridging into Chapter 10.',
       prerequisites: [
-        'Sections 8.1.1–8.2.2',
-        'Chapters 1–7 (BGP, DNS, Anycast, Clos fabrics, TCP/UDP)',
+        'Sections 9.1.1–9.2.2',
+        'Chapters 1–8 (BGP, DNS, Anycast, Clos fabrics, TCP/UDP, SDN)',
       ],
       terms: [
         'Network Debugging Decision Tree',
@@ -2120,8 +2120,8 @@ export const productionForensicsPlaybookTopic: Topic = {
         {
           id: 'staff-network-debugging-decision-tree',
           title: 'End-to-End Staff Network Debugging Decision Tree',
-          subtitle: 'A unified 30-second synthesis spanning Chapters 1–8 of Computer Networks',
-          tag: 'Ch. 1–8 Synthesis',
+          subtitle: 'A unified 30-second synthesis spanning Chapters 1–9 of Computer Networks',
+          tag: 'Ch. 1–9 Synthesis',
           fragments: 2,
           takeaway:
             'Every production network mystery yields rapidly to disciplined layering: classify symptom → run the 30-second telemetry command → prove the exact dropping or throttling layer before changing a single knob.',
@@ -2141,8 +2141,8 @@ export const productionForensicsPlaybookTopic: Topic = {
                 <Fragment index={2}>
                   <div className="lab-banner" style={{ fontSize: '0.79rem', padding: '0.45rem 0.65rem' }}>
                     <div>
-                      <strong>Staff Golden Rule #2 — Think Across Layers (→ Next: Ch. 9):</strong> Mastered L1–L7 host &amp;
-                      fabric forensics across <strong>Chapters 1–8</strong>; next in <strong>Chapter 9</strong> we extend
+                      <strong>Staff Golden Rule #2 — Think Across Layers (→ Next: Ch. 10):</strong> Mastered L1–L7 host &amp;
+                      fabric forensics across <strong>Chapters 1–9</strong>; next in <strong>Chapter 10</strong> we extend
                       these tools to <strong>RPC, WebRTC, CDN Edge &amp; 5G/LEO/SRv6</strong>!
                     </div>
                   </div>
@@ -2153,7 +2153,7 @@ export const productionForensicsPlaybookTopic: Topic = {
           notes: (
             <>
               <p>
-                This decision tree ties together every abstraction built across <strong>Chapters 1 through 8</strong>:
+                This decision tree ties together every abstraction built across <strong>Chapters 1 through 9</strong>:
               </p>
               <ul>
                 <li>
@@ -2170,11 +2170,11 @@ export const productionForensicsPlaybookTopic: Topic = {
                   <code>ss -ti</code>, <code>nstat</code>).
                 </li>
                 <li>
-                  <strong>L7, Fabric &amp; Security (Ch. 6–8):</strong> DNS/TLS/QUIC HoL, ECMP elephant collisions,
-                  VXLAN overhead, <code>nf_conntrack</code> exhaustion, XDP DDoS scrubbing, SPIFFE mTLS, and PTP clock sync.
+                  <strong>L7, Fabric, SDN &amp; Security (Ch. 6–9):</strong> DNS/TLS/QUIC HoL, ECMP elephant collisions,
+                  VXLAN overhead, OpenFlow/P4 programmable pipelines, <code>nf_conntrack</code> exhaustion, XDP DDoS scrubbing, SPIFFE mTLS, and PTP clock sync.
                 </li>
                 <li>
-                  <strong>Forward Handoff → Chapter 9 (<code>RPC, WebRTC, CDN Edge &amp; 5G/LEO/SRv6</code>):</strong>{' '}
+                  <strong>Forward Handoff → Chapter 10 (<code>RPC, WebRTC, CDN Edge &amp; 5G/LEO/SRv6</code>):</strong>{' '}
                   Apply these exact observability and transport invariants to gRPC/Protobuf, WebRTC ICE/TURN/SRTP,
                   global CDN edge architectures, 5G core &amp; LEO satellite routing, and SRv6 traffic engineering!
                 </li>
@@ -2359,9 +2359,9 @@ export const productionForensicsPlaybookTopic: Topic = {
                 </li>
               </ul>
               <Callout kind="production" title="Cross-Chapter Synthesis: Every Outage Maps to a Fundamental Mechanism">
-                Notice how all iconic outages reduce directly to principles mastered across Chapters 1–8: BGP
+                Notice how all iconic outages reduce directly to principles mastered across Chapters 1–9: BGP
                 Longest-Prefix Match &amp; RPKI ROV (Chapter 3), Authoritative DNS &amp; Anycast (Chapter 6), Clos
-                control-plane hygiene (Chapter 7), and XDP DDoS scrubbing + Static Stability (Chapter 8).
+                control-plane hygiene (Chapter 7), SDN static stability (Chapter 8), and XDP DDoS scrubbing (Chapter 9).
               </Callout>
             </>
           ),
@@ -2384,8 +2384,8 @@ export const productionForensicsPlaybookTopic: Topic = {
         {
           id: 'check-capstone-forensics-hft',
           title: 'Synthesis Retrieval Check — Production Outage & Latency Architecture',
-          subtitle: 'Predict → Observe → Explain (Chapters 1–8 Full-Stack Synthesis)',
-          tag: 'Check 8.2.3',
+          subtitle: 'Predict → Observe → Explain (Chapters 1–9 Full-Stack Synthesis)',
+          tag: 'Check 9.2.3',
           visual: (
             <CheckQuestion
               scenario="A high-throughput Kubernetes API gateway behind a WireGuard site-to-site tunnel suffers two simultaneous issues: (1) p99 latency on 4 KB JSON responses spikes to 30 s timeouts while 100 B healthchecks pass in 2 ms, and (2) during a 15 Mpps UDP flood against port 51820, `ksoftirqd` hits 100% CPU even after adding `iptables -A INPUT -p udp --dport 51820 -j DROP`."
@@ -2418,11 +2418,11 @@ export const productionForensicsPlaybookTopic: Topic = {
           ),
           notes: (
             <p>
-              You have now completed <strong>Chapters 1–8</strong> of Computer Networks! From a single voltage pulse on
+              You have now completed <strong>Chapters 1–9</strong> of Computer Networks! From a single voltage pulse on
               fiber and BDP math in Chapter 1, all the way to XDP 100 Gbps scrubbing, WireGuard kernel cryptography, HFT
-              microsecond kernel bypass, PTP hardware time sync, and live Linux production forensics in Chapter 8, every
+              microsecond kernel bypass, PTP hardware time sync, and live Linux production forensics in Chapter 9, every
               production failure mode reduces cleanly to first-principles invariants. Next up:{' '}
-              <strong>Chapter 9 — RPC, WebRTC, CDN Edge &amp; 5G/LEO/SRv6</strong>!
+              <strong>Chapter 10 — RPC, WebRTC, CDN Edge &amp; 5G/LEO/SRv6</strong>!
             </p>
           ),
         },

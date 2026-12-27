@@ -67,7 +67,7 @@ function SingleGpuMemoryWallSvg() {
         stroke="var(--border)"
       />
       <text x="24" y="28" fontSize="11.5" fontWeight="700" fill="var(--text)">
-        Static Mixed-Precision Training State (16 Bytes / Parameter — Ch 1 AdamW Derivation)
+        Static Mixed-Precision Training State (16 Bytes / Parameter — Ch 3 AdamW Derivation)
       </text>
       <text x="796" y="28" textAnchor="end" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         2B BF16 Weights + 2B BF16 Grads + 12B FP32 Opt (Master, m, v)
@@ -374,7 +374,7 @@ const COLLECTIVES: Record<CollectiveId, CollectiveSpec> = {
     id: 'alltoall',
     name: 'All-to-All',
     formula: 'Personalized transpose (Rank i sends chunk j → Rank j) · Vol: (N−1)/N · Ψ',
-    usedIn: 'Mixture-of-Experts (MoE) token dispatch/combine (Ch 6), Ulysses sequence-to-head switch',
+    usedIn: 'Mixture-of-Experts (MoE) token dispatch/combine (Ch 8), Ulysses sequence-to-head switch',
     summary:
       'Distributed matrix transpose: each rank sends a distinct slice to every other rank. Stress-tests switch bisection bandwidth (aggregate capacity across a 50/50 cluster cut).',
     before: [
@@ -917,7 +917,7 @@ function HsdpTopologySvg() {
 
 export const collectivesAndZeroFsdpTopic: Topic = {
   id: 'collectives-and-zero-fsdp',
-  number: '5.1',
+  number: '7.1',
   title: 'GPU Collectives & Data Parallelism (DDP, ZeRO, FSDP)',
   summary:
     'Why frontier LLM training shatters single-GPU VRAM, the 9–18× NVLink-to-InfiniBand bandwidth cliff, NCCL collective primitives, Ring AllReduce bandwidth optimality, DDP gradient bucketing, DeepSpeed ZeRO Stages 1–3, PyTorch FSDP2, and Hybrid Sharded Data Parallel (HSDP).',
@@ -925,14 +925,14 @@ export const collectivesAndZeroFsdpTopic: Topic = {
   sections: [
     {
       id: 'memory-wall-bandwidth-cliff-collectives',
-      number: '5.1.1',
+      number: '7.1.1',
       title: 'Memory Wall, Interconnect Cliff & GPU Collectives',
       depth: 'concept',
       summary:
         'First-principles hardware physics behind distributed training: static memory math, intra-node NVLink vs. inter-node InfiniBand/RoCEv2, collective communication primitives, and the Ring AllReduce bandwidth optimality proof.',
       prerequisites: [
-        'ML Ch 1 (AdamW 16 B/param mixed-precision static state, backprop, activation checkpointing)',
-        'ML Ch 2–4 (Transformer layers, BF16/FP8 bytes, H100 80 GB HBM3)',
+        'ML Ch 3 (AdamW 16 B/param mixed-precision static state, backprop, activation checkpointing)',
+        'ML Ch 4–6 (Transformer layers, BF16/FP8 bytes, H100 80 GB HBM3)',
       ],
       terms: [
         'NVLink / NVSwitch',
@@ -964,7 +964,7 @@ export const collectivesAndZeroFsdpTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">Wall 1 · Memory Capacity (14× Over HBM3)</div>
                     <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      From Ch 1, mixed-precision AdamW requires{' '}
+                      From Ch 3, mixed-precision AdamW requires{' '}
                       <span className="mono">2 + 2 + 12 = 16 B/param</span>. A 70B model consumes{' '}
                       <strong>140 GB weights + 140 GB grads + 840 GB optimizer = 1,120 GB</strong>—before any forward activations!
                     </div>
@@ -987,7 +987,7 @@ export const collectivesAndZeroFsdpTopic: Topic = {
           notes: (
             <>
               <p>
-                Chapters 1–4 squeezed maximum efficiency out of a single GPU via mixed precision (BF16/FP8),
+                Chapters 3–6 squeezed maximum efficiency out of a single GPU via mixed precision (BF16/FP8),
                 FlashAttention SRAM tiling, and activation checkpointing. Yet frontier models break a single GPU
                 along two independent walls:
               </p>
@@ -1152,7 +1152,7 @@ export const collectivesAndZeroFsdpTopic: Topic = {
                 </li>
                 <li>
                   <strong>All-to-All:</strong> Every rank sends a distinct chunk to every other rank (a distributed
-                  matrix transpose). Used heavily in Mixture-of-Experts (Chapter 6) to route tokens to remote experts.
+                  matrix transpose). Used heavily in Mixture-of-Experts (Chapter 8) to route tokens to remote experts.
                 </li>
               </ul>
               <Callout kind="production" title="Why Decomposing AllReduce Matters">
@@ -1297,13 +1297,13 @@ export const collectivesAndZeroFsdpTopic: Topic = {
     },
     {
       id: 'ddp-zero-fsdp-hsdp',
-      number: '5.1.2',
+      number: '7.1.2',
       title: 'Data Parallelism: DDP, DeepSpeed ZeRO & PyTorch FSDP2',
       depth: 'mechanism',
       summary:
         'How Distributed Data Parallel overlaps bucketed AllReduces with backprop, how DeepSpeed ZeRO Stages 1/2/3 eliminate 16Ψ memory redundancy step-by-step, PyTorch FSDP2 per-parameter streaming, and 2D Hybrid Sharded Data Parallel (HSDP).',
       prerequisites: [
-        'Section 5.1.1 (NVLink vs. IB cliff, AllGather, ReduceScatter, AllReduce = RS + AG, 2Ψ Ring AllReduce)',
+        'Section 7.1.1 (NVLink vs. IB cliff, AllGather, ReduceScatter, AllReduce = RS + AG, 2Ψ Ring AllReduce)',
       ],
       terms: [
         'Distributed Data Parallel (DDP)',
@@ -1621,7 +1621,7 @@ export const collectivesAndZeroFsdpTopic: Topic = {
             <>
               <p>
                 <strong>Hybrid Sharded Data Parallel (HSDP)</strong>—also known as <strong>ZeRO++ / 2D FSDP</strong>—
-                directly applies the bandwidth-cliff principle from Section 5.1.1. Instead of forming one flat FSDP
+                directly applies the bandwidth-cliff principle from Section 7.1.1. Instead of forming one flat FSDP
                 sharding group across all 512 GPUs (which forces every layer’s forward and backward weight{' '}
                 <code>AllGather</code> across slow inter-node InfiniBand), HSDP arranges GPUs into a 2D device mesh{' '}
                 <code>(N_rep, N_shard)</code>:
@@ -1642,7 +1642,7 @@ export const collectivesAndZeroFsdpTopic: Topic = {
                 A 70B model needs 1,120 GB of static state, so 8 GPUs (640 GB total) cannot hold one full replica. You
                 can set <code>N_shard = 16</code> or <code>32</code>, OR—even better for giant models with long
                 contexts where <em>activations</em> also explode—introduce <strong>Tensor Parallelism (TP)</strong> and{' '}
-                <strong>Pipeline Parallelism (PP)</strong> in Topic 5.2!
+                <strong>Pipeline Parallelism (PP)</strong> in Topic 7.2!
               </Callout>
             </>
           ),

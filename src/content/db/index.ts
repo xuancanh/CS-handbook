@@ -1,5 +1,6 @@
 import type { Subject } from '@/types/content';
 import { dbModule01Foundations } from './01-foundations';
+import { dbModule11RelationalModelingSql } from './11-relational-modeling-sql-windows-temporal';
 import { dbModule02StorageBufferPool } from './02-storage-buffer-pool';
 import { dbModule03BtreesHashIndexes } from './03-btrees-hash-indexes';
 import { dbModule04LsmColumnar } from './04-lsm-trees-modern-storage';
@@ -15,18 +16,19 @@ export const databasesStorageEnginesSubject: Subject = {
   title: 'Databases & Storage Engines',
   shortTitle: 'Databases',
   description:
-    'Complete 10-chapter Graduate & Staff/Principal databases course: from flat-file failure modes and slotted pages/buffer pools through B+Trees & B-Link latches, LSM-Trees/Bloom filters/Parquet, 2PL/MVCC/SSI, WAL/ARIES/Aurora, Vectorized/JIT execution, Query Optimization/EXPLAIN, NewSQL (Spanner/CockroachDB/TiDB/FDB/Calvin), and Cloud Data Warehouses, Lakehouses (Iceberg/Spark/Flink) & AI Vector Indexes.',
+    'Complete 11-chapter Graduate & Staff/Principal databases course: from flat-file failure modes, relational modeling/calculi/4NF-5NF/SQL windows/bitemporal schemas, and slotted pages/buffer pools through B+Trees & B-Link latches, LSM-Trees/Bloom filters/Parquet, 2PL/MVCC/SSI, WAL/ARIES/Aurora, Vectorized/JIT execution, Query Optimization/EXPLAIN, NewSQL (Spanner/CockroachDB/TiDB/FDB/Calvin), and Cloud Data Warehouses, Lakehouses (Iceberg/Spark/Flink) & AI Vector Indexes.',
   status: 'active',
   modules: [
-    dbModule01Foundations,
-    dbModule02StorageBufferPool,
-    dbModule03BtreesHashIndexes,
-    dbModule04LsmColumnar,
-    dbModule05TransactionsIsolation,
-    dbModule06LoggingRecovery,
-    dbModule07QueryExecution,
-    dbModule08OptimizationProduction,
-    dbModule09DistributedNewSql,
-    dbModule10WarehousesLakehouse,
+    { ...dbModule01Foundations, number: 1 },
+    { ...dbModule11RelationalModelingSql, number: 2 },
+    { ...dbModule02StorageBufferPool, number: 3 },
+    { ...dbModule03BtreesHashIndexes, number: 4 },
+    { ...dbModule04LsmColumnar, number: 5 },
+    { ...dbModule05TransactionsIsolation, number: 6 },
+    { ...dbModule06LoggingRecovery, number: 7 },
+    { ...dbModule07QueryExecution, number: 8 },
+    { ...dbModule08OptimizationProduction, number: 9 },
+    { ...dbModule09DistributedNewSql, number: 10 },
+    { ...dbModule10WarehousesLakehouse, number: 11 },
   ],
 };

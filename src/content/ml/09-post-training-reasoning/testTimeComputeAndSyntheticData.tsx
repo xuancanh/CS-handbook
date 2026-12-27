@@ -295,7 +295,7 @@ function ModelCollapseVsVerifiedSvg() {
 
 export const testTimeComputeAndSyntheticDataTopic: Topic = {
   id: 'test-time-compute-synthetic-data',
-  number: '9.2',
+  number: '11.2',
   title: 'Test-Time Compute Scaling & Synthetic Data Dynamics',
   summary:
     'Shifting AI scaling from pre-training FLOPs to inference-time reasoning tokens (Parallel Best-of-N vs. Sequential Long-CoT), Outcome vs. Process Reward Models, Model Collapse vs. Verified Synthetic Data, and how 16K–64K thinking chains reshape inference clusters.',
@@ -306,14 +306,14 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
     // =========================================================================
     {
       id: 'test-time-compute-and-collapse',
-      number: '9.2.1',
+      number: '11.2.1',
       title: 'Test-Time Compute Scaling, PRMs & Synthetic Data Collapse',
       depth: 'sota',
       summary:
         'Compute-optimal inference scaling (Parallel vs. Sequential), step-level Process Reward Models vs. Outcome Reward Models, recursive Model Collapse vs. Rejection-Sampled Verified Synthetic Data, and inference cluster bottlenecks for reasoning models.',
       prerequisites: [
-        'Topic 9.1 (RLHF, GRPO, RLVR)',
-        'Ch 2 (KV-Cache Physics), Ch 6 (MLA), Ch 7 (Disaggregated Prefill/Decode) & Ch 8 (Speculative Decoding)',
+        'Topic 11.1 (RLHF, GRPO, RLVR)',
+        'Ch 4 (KV-Cache Physics), Ch 8 (MLA), Ch 9 (Disaggregated Prefill/Decode) & Ch 10 (Speculative Decoding)',
       ],
       terms: [
         'Test-Time Compute Scaling',
@@ -360,7 +360,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
           notes: (
             <>
               <p>
-                For five years after Chinchilla (Ch 2), AI scaling meant one thing: more parameters <MathFormula tex="N" /> and more pre-training tokens <MathFormula tex="D" />. As high-quality public web text becomes scarce, <strong>Test-Time Compute Scaling</strong> (Snell et al., 2024; OpenAI o1; DeepSeek-R1) unlocks a second orthogonal scaling axis: spending extra compute <em>per query at inference time</em>.
+                For five years after Chinchilla (Ch 4), AI scaling meant one thing: more parameters <MathFormula tex="N" /> and more pre-training tokens <MathFormula tex="D" />. As high-quality public web text becomes scarce, <strong>Test-Time Compute Scaling</strong> (Snell et al., 2024; OpenAI o1; DeepSeek-R1) unlocks a second orthogonal scaling axis: spending extra compute <em>per query at inference time</em>.
               </p>
               <p>
                 The two fundamental modes complement each other:
@@ -370,7 +370,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
                   <strong>Parallel Scaling (Best-of-<MathFormula tex="N" /> / Majority Voting):</strong> Sample <MathFormula tex="N" /> independent solutions concurrently (great GPU batching and prefix KV sharing!). Aggregate with Majority Voting (Self-Consistency — pick the most frequent final answer) or select the top-scoring trace via a verifier/reward model.
                 </li>
                 <li>
-                  <strong>Sequential Scaling (Long Chain-of-Thought RL):</strong> Train a single policy via RLVR (Section 9.1.3) to emit an extended internal reasoning chain (<code>&lt;think&gt;...&lt;/think&gt;</code>) that decomposes problems, tests edge cases, spots contradictions, and backtracks — leveraging prior context rather than restarting blindly from scratch.
+                  <strong>Sequential Scaling (Long Chain-of-Thought RL):</strong> Train a single policy via RLVR (Section 11.1.3) to emit an extended internal reasoning chain (<code>&lt;think&gt;...&lt;/think&gt;</code>) that decomposes problems, tests edge cases, spots contradictions, and backtracks — leveraging prior context rather than restarting blindly from scratch.
                 </li>
               </ul>
               <Callout kind="invariant" title="Parallel vs. Sequential Trade-Off">
@@ -586,7 +586,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
                 </li>
               </ol>
               <Callout kind="production" title="Canonical 2025–2026 Multi-Stage Reasoning Pipeline & Distillation">
-                Frontier reasoning models close Topics 9.1 and 9.2 in four steps: (1) <strong>Cold-Start SFT</strong> on a few thousand clean long-CoT examples for format stability; (2) large-scale <strong>RLVR (GRPO)</strong> to discover backtracking and deep reasoning; (3) <strong>Rejection-Sampled SFT</strong> mixing verified RL traces with general-domain data; and (4) <strong>General RLHF / Rubric alignment</strong> + <strong>Distillation</strong> of 800K verified traces into 7B–32B models (outperforming RLVR from scratch on small dense checkpoints!).
+                Frontier reasoning models close Topics 11.1 and 11.2 in four steps: (1) <strong>Cold-Start SFT</strong> on a few thousand clean long-CoT examples for format stability; (2) large-scale <strong>RLVR (GRPO)</strong> to discover backtracking and deep reasoning; (3) <strong>Rejection-Sampled SFT</strong> mixing verified RL traces with general-domain data; and (4) <strong>General RLHF / Rubric alignment</strong> + <strong>Distillation</strong> of 800K verified traces into 7B–32B models (outperforming RLVR from scratch on small dense checkpoints!).
               </Callout>
             </>
           ),
@@ -644,7 +644,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
                   },
                   {
                     label: 'Standard KV / Request',
-                    sublabel: '1,280 tok × 320 KiB/tok (Ch 2) ≈ 0.39 GiB (70B GQA-8)',
+                    sublabel: '1,280 tok × 320 KiB/tok (Ch 4) ≈ 0.39 GiB (70B GQA-8)',
                     value: 390,
                     displayValue: '0.39 GiB',
                     tone: 'ok',
@@ -663,7 +663,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>1. Disaggregated Pool Flip (Ch 7)</div>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>1. Disaggregated Pool Flip (Ch 9)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       Chat fleets run ~35% Prefill / 65% Decode GPUs. Long-CoT flips workloads to <strong>~10% Prefill / ~90% Decode GPUs</strong> — otherwise Decode queues explode while Prefill GPUs idle!
                     </div>
@@ -671,15 +671,15 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>2. KV-Cache Compression (Ch 4 &amp; 6)</div>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>2. KV-Cache Compression (Ch 6 &amp; 8)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      32K-token thinking traces crush batch size <MathFormula tex="B" />. <strong>DeepSeek MLA (Ch 6)</strong> and <strong>FP8 KV quantization (Ch 4)</strong> become essential to fit high-concurrency Decode batches in HBM.
+                      32K-token thinking traces crush batch size <MathFormula tex="B" />. <strong>DeepSeek MLA (Ch 8)</strong> and <strong>FP8 KV quantization (Ch 6)</strong> become essential to fit high-concurrency Decode batches in HBM.
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>3. Speculative Decoding &amp; UX (Ch 8)</div>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>3. Speculative Decoding &amp; UX (Ch 10)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       At 60 tok/s, 12K thinking tokens take <strong>200 seconds</strong>! Lossless <strong>EAGLE / MTP speculative decoding</strong> cuts wall-clock thinking latency 2–3× while streaming live <code>&lt;think&gt;</code> progress prevents timeouts.
                     </div>
@@ -691,17 +691,17 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
           notes: (
             <>
               <p>
-                Everything you built across Chapters 2, 4, 6, 7, and 8 converges right here in production serving for reasoning models:
+                Everything you built across Chapters 4, 6, 8, 9, and 10 converges right here in production serving for reasoning models:
               </p>
               <ul>
                 <li>
-                  <strong>Compute-to-Memory Inversion:</strong> Because a 1,000-token prompt triggers 16,000–64,000 sequential autoregressive decode tokens, total request cost is overwhelmingly <strong>HBM-bandwidth-bound Decode</strong> (Ch 2 Roofline). Prefill compute becomes a rounding error!
+                  <strong>Compute-to-Memory Inversion:</strong> Because a 1,000-token prompt triggers 16,000–64,000 sequential autoregressive decode tokens, total request cost is overwhelmingly <strong>HBM-bandwidth-bound Decode</strong> (Ch 4 Roofline). Prefill compute becomes a rounding error!
                 </li>
                 <li>
-                  <strong>KV-Cache Preemption Storms:</strong> Under vLLM PagedAttention (Ch 7), if 64 users simultaneously embark on 32K thinking chains, KV blocks fill HBM rapidly, forcing costly recomputation/swap preemptions unless admission control accounts for expected CoT length and uses MLA or FP8 KV cache.
+                  <strong>KV-Cache Preemption Storms:</strong> Under vLLM PagedAttention (Ch 9), if 64 users simultaneously embark on 32K thinking chains, KV blocks fill HBM rapidly, forcing costly recomputation/swap preemptions unless admission control accounts for expected CoT length and uses MLA or FP8 KV cache.
                 </li>
                 <li>
-                  <strong>Speculative Decoding Payoff:</strong> Chain-of-thought reasoning contains high local predictability (algebraic steps, boilerplate self-checks like <code>&quot;Let me verify this step...&quot;</code>), giving EAGLE-2/3 and Multi-Token Prediction (Ch 6 &amp; Ch 8) high acceptance lengths and 2–3× end-to-end latency reductions with zero mathematical distortion!
+                  <strong>Speculative Decoding Payoff:</strong> Chain-of-thought reasoning contains high local predictability (algebraic steps, boilerplate self-checks like <code>&quot;Let me verify this step...&quot;</code>), giving EAGLE-2/3 and Multi-Token Prediction (Ch 8 &amp; Ch 10) high acceptance lengths and 2–3× end-to-end latency reductions with zero mathematical distortion!
                 </li>
               </ul>
               <Callout kind="production" title="Thinking Budget Controls in Production APIs">
@@ -734,7 +734,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
                 {
                   id: 'c',
                   label: '1) Speculative decoding must be disabled across the Decode pool because draft rejections alter exact reasoning accuracy; 2) Training purely on unfiltered production logs boosts tail diversity via implicit self-consistency and larger synthetic sample counts.',
-                  detail: 'Speculative decoding rejection sampling is mathematically lossless (Ch 8), and unfiltered recursion erases tails.',
+                  detail: 'Speculative decoding rejection sampling is mathematically lossless (Ch 10), and unfiltered recursion erases tails.',
                 },
                 {
                   id: 'd',
@@ -748,7 +748,7 @@ export const testTimeComputeAndSyntheticDataTopic: Topic = {
           ),
           notes: (
             <p>
-              With Post-Training, Alignment, Reasoning Scaling, and Inference Economics mastered, Chapter 10 closes the entire AI Systems stack by placing these reasoning LLMs inside <strong>Agentic Infrastructure</strong>: production RAG, MCP tool execution, Firecracker/gVisor sandboxes, prompt-injection security, and online evaluation harnesses.
+              With Post-Training, Alignment, Reasoning Scaling, and Inference Economics mastered, Chapter 12 closes the entire AI Systems stack by placing these reasoning LLMs inside <strong>Agentic Infrastructure</strong>: production RAG, MCP tool execution, Firecracker/gVisor sandboxes, prompt-injection security, and online evaluation harnesses.
             </p>
           ),
         },

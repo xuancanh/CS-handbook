@@ -741,7 +741,7 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           notes: (
             <p>
               This tiny two-instruction gap is one of the most famous subtle interleavings in lock design—and is an ideal test case for
-              systematic concurrency model checkers like Rust <code>loom</code> (Chapter 8).
+              systematic concurrency model checkers like Rust <code>loom</code> (Chapter 10).
             </p>
           ),
         },
@@ -921,7 +921,7 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
                 </li>
                 <li>
                   <strong>RCU (Read-Copy-Update)</strong> (McKenney): Writers publish a new version pointer atomically and defer freeing
-                  the old version until a grace period finishes—generalized in Chapter 4 (Safe Memory Reclamation).
+                  the old version until a grace period finishes—generalized in Chapter 5 (Safe Memory Reclamation).
                 </li>
               </ul>
             </>
@@ -1040,8 +1040,8 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
               <Callout kind="research" title="Composable Alternative: Software & Hardware Transactional Memory (STM / HTM) & Opacity">
                 Unlike locks, <strong>Transactional Memory</strong> (HTM: Herlihy &amp; Moss 1993; STM: Shavit &amp; Touitou 1995) composes atomic blocks declaratively without explicit lock ordering. Correctness requires <strong>Opacity</strong> (Guerraoui &amp; Kapalka 2008): even aborted/in-flight transactions must never observe an inconsistent memory snapshot (avoiding divide-by-zero or infinite loops before abort).
               </Callout>
-              <Callout kind="production" title="Forward Preview (Ch 5–6): Blocking Mutexes in M:N & Async Runtimes">
-                In user-space task runtimes, never hold an OS-blocking mutex across a suspension point: in Rust Tokio (Ch 6), holding <code>std::sync::MutexGuard</code> across <code>.await</code> can deadlock the worker thread (drop sync guards first, or use <code>tokio::sync::Mutex</code> only when guards span <code>.await</code>). Similarly, on JVM 21 virtual threads (Ch 5), blocking inside <code>synchronized</code> pinned the carrier thread until JDK 24 JEP 491 fixed monitor unmounting.
+              <Callout kind="production" title="Forward Preview (Ch 7–8): Blocking Mutexes in M:N & Async Runtimes">
+                In user-space task runtimes, never hold an OS-blocking mutex across a suspension point: in Rust Tokio (Ch 8), holding <code>std::sync::MutexGuard</code> across <code>.await</code> can deadlock the worker thread (drop sync guards first, or use <code>tokio::sync::Mutex</code> only when guards span <code>.await</code>). Similarly, on JVM 21 virtual threads (Ch 7), blocking inside <code>synchronized</code> pinned the carrier thread until JDK 24 JEP 491 fixed monitor unmounting.
               </Callout>
             </>
           ),
@@ -1170,8 +1170,8 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           ),
           notes: (
             <>
-              <Callout kind="pitfall" title="Diagnostic Checklist Before Choosing Lock-Free (Chapter 4)">
-                Before rewriting a contended component into lock-free CAS queues or Hazard Pointers (Chapter 4), run{' '}
+              <Callout kind="pitfall" title="Diagnostic Checklist Before Choosing Lock-Free (Chapter 5)">
+                Before rewriting a contended component into lock-free CAS queues or Hazard Pointers (Chapter 5), run{' '}
                 <code>perf c2c</code> and <code>perf lock contention</code>: 80%+ of production lock bottlenecks dissolve via{' '}
                 <strong>64 B cache-line padding + 16–64-way sharding + Left–Right/RCU reads</strong> without sacrificing lock invariants.
               </Callout>
@@ -1218,7 +1218,8 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           notes: (
             <p>
               With this chapter complete, we know the physical limits of lock-based design—and when even padded sharding, MCS/CNA,
-              or Flat Combining is not enough (e.g., non-blocking progress under thread stalls or preemption). Chapter 4 steps into{' '}
+              or Flat Combining is not enough (e.g., non-blocking progress under thread stalls or preemption). Chapter 4 introduces{' '}
+              <strong>Transactional Memory (STM, HTM) &amp; Opacity</strong> for composable multi-key updates, and Chapter 5 steps into{' '}
               <strong>Lock-Free Data Structures &amp; Safe Memory Reclamation (SMR)</strong>.
             </p>
           ),

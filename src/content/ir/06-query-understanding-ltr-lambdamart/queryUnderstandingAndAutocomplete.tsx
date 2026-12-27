@@ -237,7 +237,7 @@ def autocomplete(root: TrieNode, prefix: str) -> list[str]:
 
 export const queryUnderstandingAndAutocompleteTopic: Topic = {
   id: 'query-understanding-and-autocomplete',
-  number: '5.1',
+  number: '6.1',
   title: 'Query Understanding, Spelling Correction & Prefix Autocomplete',
   summary:
     'Transform messy user keystrokes into high-precision search intents: unit/acronym normalization, Named Entity Recognition (NER), query expansion via PRF/RM3 and LLM HyDE, SymSpell vs. BK-Tree spelling correction, and sub-50 ms p99 Weighted Prefix Trie / FST autocomplete.',
@@ -245,7 +245,7 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
   sections: [
     {
       id: 'query-understanding-normalization-expansion',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Query Understanding: Normalization, NER, Intent & Expansion',
       depth: 'concept',
       summary:
@@ -490,7 +490,9 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       <strong>HyDE</strong> prompts an LLM to hallucinate a hypothetical answer passage, encodes it with
-                      a bi-encoder, and searches dense HNSW. <strong>Production catch:</strong> live 7B–70B LLM decoding
+                      a bi-encoder, and searches a dense Hierarchical Navigable Small World (HNSW) vector graph—a
+                      multi-layer proximity graph index for sub-linear Approximate Nearest Neighbor lookup (covered in
+                      Chapter 7). <strong>Production catch:</strong> live 7B–70B LLM decoding
                       adds 150–400 ms—so 2024–2026 systems run HyDE/Query2Doc <em>offline</em> for head/torso query
                       caches or distill into 100M-param encoder-decoders (&lt;8 ms).
                     </p>
@@ -534,7 +536,7 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
           id: 'check-qu-normalization-expansion',
           title: 'Diagnostic Check: Query Understanding & Expansion Trade-Offs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Normalize units/acronyms and extract structured filters deterministically; reserve heavy LLM HyDE/rewrites for offline head caches or intent-gated semantic fallbacks.',
@@ -579,11 +581,12 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
     },
     {
       id: 'spelling-correction-and-autocomplete',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Spelling Correction & Sub-50ms Prefix Autocomplete',
       depth: 'mechanism',
       summary:
         'Edit-distance foundations (Damerau–Levenshtein vs. Soundex/Metaphone), Peter Norvig’s Noisy Channel P(w)P(q|w), fast candidate generation via Burkhard–Keller Trees (BK-Trees) vs. Symmetric Delete Spelling Correction (SymSpell), and sub-50 ms p99 Weighted Prefix Tries / Finite-State Transducers (FST) with exponential popularity decay.',
+      prerequisites: ['Section 6.1.1 (Query Understanding, NER & Expansion)'],
       terms: [
         'Damerau–Levenshtein Distance',
         'Noisy Channel Model',
@@ -867,7 +870,7 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
           id: 'check-spelling-and-autocomplete',
           title: 'Diagnostic Check: SymSpell, Noisy Channel & Autocomplete p99',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'Materialized Top-K Trie/FST nodes keep 1-character prefix latency O(|p|), while SymSpell + Damerau–Levenshtein + corpus prior P(w) corrects adjacent transpositions without runtime alphabet blow-up.',
@@ -903,7 +906,7 @@ export const queryUnderstandingAndAutocompleteTopic: Topic = {
           ),
           notes: (
             <p>
-              With Query Understanding, Spelling Correction, and Prefix Autocomplete solidified, Topic 5.2 dives into the
+              With Query Understanding, Spelling Correction, and Prefix Autocomplete solidified, Topic 6.2 dives into the
               multi-stage retrieval funnel and Gradient Boosted Decision Tree Learning-to-Rank (LambdaMART).
             </p>
           ),

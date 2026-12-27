@@ -112,7 +112,6 @@ export interface Subject {
   description: string;
   status: 'active' | 'planned';
   area?: SubjectAreaId;
-  plannedChapters?: number;
   modules: Module[];
 }
 

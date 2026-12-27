@@ -1538,7 +1538,7 @@ export const framingEthernetArpTopic: Topic = {
                       <strong>2. Cloud Virtual Switches:</strong> AWS Nitro &amp; Cilium/eBPF
                       (hypervisor/kernel virtual networks, Ch 7–8) never flood ARP—they synthesize
                       verified replies from the central <strong>control plane</strong> directory.<br />
-                      <strong>3. End-to-End TLS (Ch 8):</strong> Encrypts application traffic even
+                      <strong>3. End-to-End TLS (Ch 6):</strong> Encrypts application traffic even
                       on hostile Wi-Fi LANs!
                     </div>
                   </div>

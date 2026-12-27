@@ -613,7 +613,7 @@ function RingAttentionSvg() {
       {/* Overlap bars */}
       <rect x="24" y="156" width="456" height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x="252" y="167" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        Compute: FlashAttention(Q_i, K_curr, V_curr) + Online Softmax Rescale (Ch 3)
+        Compute: FlashAttention(Q_i, K_curr, V_curr) + Online Softmax Rescale (Ch 5)
       </text>
       <rect x="24" y="177" width="456" height="16" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" />
       <text x="252" y="188" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
@@ -896,7 +896,7 @@ function AsyncCheckpointSvg() {
 
 export const tensorPipelineContextParallelismTopic: Topic = {
   id: 'tensor-pipeline-context-parallelism',
-  number: '5.2',
+  number: '7.2',
   title: 'Tensor, Pipeline, Sequence & Context Parallelism + Elastic Fault Tolerance',
   summary:
     'Splitting individual Transformer matrices (Megatron-LM TP + Sequence Parallelism), depthwise pipeline schedules (GPipe → 1F1B → Interleaved → Zero-Bubble), interactive 3D/4D memory planner, million-token Ring Attention, the 16,384-GPU Llama 3 405B 4D blueprint, and fleet-scale fault tolerance.',
@@ -904,14 +904,14 @@ export const tensorPipelineContextParallelismTopic: Topic = {
   sections: [
     {
       id: 'tensor-sequence-pipeline-internals',
-      number: '5.2.1',
+      number: '7.2.1',
       title: 'Tensor, Sequence & Pipeline Parallelism Internals',
       depth: 'internals',
       summary:
         'How Megatron-LM partitions GEMMs with only 2 AllReduces/layer, how Sequence Parallelism eliminates replicated activation memory for free, how 1F1B and Zero-Bubble schedules slash pipeline memory and idle time, plus an interactive H100 3D/4D planner.',
       prerequisites: [
-        'Topic 5.1 (NVLink vs. IB cliff, AllReduce = ReduceScatter + AllGather, ZeRO-1/2/3 & FSDP)',
-        'ML Ch 2–3 (Transformer MLP, Multi-Head/GQA Attention, RMSNorm, FlashAttention)',
+        'Topic 7.1 (NVLink vs. IB cliff, AllReduce = ReduceScatter + AllGather, ZeRO-1/2/3 & FSDP)',
+        'ML Ch 4–5 (Transformer MLP, Multi-Head/GQA Attention, RMSNorm, FlashAttention)',
       ],
       terms: [
         'Tensor Parallelism (TP)',
@@ -1052,7 +1052,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
               <p>
                 <strong>Sequence Parallelism (SP)</strong> (Korthikanti et al., MLSys 2023) is always enabled alongside
                 Megatron-LM Tensor Parallelism in modern production stacks (Megatron-Core, TorchTitan). Look at the
-                elegance of the identity from Section 5.1.1:
+                elegance of the identity from Section 7.1.1:
               </p>
               <p>
                 In vanilla TP, every GPU finishes the Row-Parallel GEMM with a partial activation tensor of shape{' '}
@@ -1077,7 +1077,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
               <Callout kind="invariant" title="SP vs. Context Parallelism (CP) — Don’t Confuse Them!">
                 <strong>Sequence Parallelism (SP)</strong> shards only the <em>non-attention, non-GEMM</em> ops
                 (RMSNorm/Dropout) inside the <code>TP ≤ 8</code> NVLink group—attention still gathers the full sequence
-                on every TP rank. <strong>Context Parallelism (CP)</strong> (Section 5.2.2) shards <em>attention itself</em>{' '}
+                on every TP rank. <strong>Context Parallelism (CP)</strong> (Section 7.2.2) shards <em>attention itself</em>{' '}
                 across nodes for 128K–1M+ token sequences!
               </Callout>
             </>
@@ -1119,11 +1119,11 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                   </span>
                 </div>
                 <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
-                  <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>Zero-Bubble &amp; DualPipe (Ch 6)</div>
+                  <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>Zero-Bubble &amp; DualPipe (Ch 8)</div>
                   <span style={{ color: 'var(--text-secondary)' }}>
                     Backward splits into <strong>B</strong> (<MathFormula tex="\partial L/\partial X" />) &amp;{' '}
                     <strong>W</strong> (<MathFormula tex="\partial L/\partial W" />) to fill bubbles. DeepSeek-V3{' '}
-                    <strong>DualPipe</strong> (Ch 6) runs bidirectional pipelines to overlap MoE All-to-All!
+                    <strong>DualPipe</strong> (Ch 8) runs bidirectional pipelines to overlap MoE All-to-All!
                   </span>
                 </div>
               </div>
@@ -1299,14 +1299,14 @@ export const tensorPipelineContextParallelismTopic: Topic = {
     },
     {
       id: 'context-4d-llama3-fault-tolerance',
-      number: '5.2.2',
+      number: '7.2.2',
       title: 'Context Parallelism, 4D 16K-GPU Topology & Fleet Fault Tolerance',
       depth: 'sota',
       summary:
         'Scaling to 1M-token contexts via Ring Attention & Zig-Zag load balancing, mapping 4D parallelism onto 16,384 GPUs (Meta Llama 3 405B), real fleet failure telemetry (419 interruptions in 54 days), and asynchronous checkpointing + elastic recovery.',
       prerequisites: [
-        'Section 5.2.1 (TP, SP, PP, 1F1B, NVLink vs. IB cliff)',
-        'ML Ch 3 (FlashAttention online softmax tiling)',
+        'Section 7.2.1 (TP, SP, PP, 1F1B, NVLink vs. IB cliff)',
+        'ML Ch 5 (FlashAttention online softmax tiling)',
       ],
       terms: [
         'Context Parallelism (CP)',
@@ -1360,7 +1360,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
           notes: (
             <>
               <p>
-                Remember from Section 5.2.1 that <strong>Sequence Parallelism (SP)</strong> still gathers the entire
+                Remember from Section 7.2.1 that <strong>Sequence Parallelism (SP)</strong> still gathers the entire
                 sequence before Attention. When extending context lengths to <strong>128K–1,000,000 tokens</strong>,
                 even FlashAttention on one TP=8 node hits two walls: (1) KV activations across all layers exceed 80 GiB
                 HBM, and (2) quadratic attention FLOPs stall the pipeline.
@@ -1557,7 +1557,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                 </table>
               </div>
               <Callout kind="invariant" title="Adding the 5th Axis: Expert Parallelism (EP)">
-                In Mixture-of-Experts models (Chapter 6), <strong>Expert Parallelism (EP)</strong> shards FFN experts across GPUs using{' '}
+                In Mixture-of-Experts models (Chapter 8), <strong>Expert Parallelism (EP)</strong> shards FFN experts across GPUs using{' '}
                 <code>All-to-All</code> token dispatch/combine—completing the 5D parallelism stack (DP × TP × PP × CP × EP).
               </Callout>
             </div>
@@ -1571,7 +1571,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                 <li><strong>Memory capacity bottleneck:</strong> ZeRO-1/2/3, HSDP, or PP.</li>
                 <li><strong>Per-layer GEMM &amp; activation explosion:</strong> TP + SP (inside NVLink).</li>
                 <li><strong>Long-context (128K–1M+) KV/attention explosion:</strong> CP (Ring, Ulysses, or AllGather-CP).</li>
-                <li><strong>Sparse MoE parameter scaling:</strong> EP (Chapter 6).</li>
+                <li><strong>Sparse MoE parameter scaling:</strong> EP (Chapter 8).</li>
               </ul>
             </>
           ),
@@ -1638,11 +1638,11 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                     </div>
                   </div>
                   <div className="panel-box">
-                    <div className="panel-box-title">4. TorchTitan FSDP2 FP8 AllGather &amp; DualPipe (Ch 6)</div>
+                    <div className="panel-box-title">4. TorchTitan FSDP2 FP8 AllGather &amp; DualPipe (Ch 8)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <strong>FSDP2 FP8 AllGather</strong> casts sharded weights to 1-byte FP8 before{' '}
                       <code>AllGather</code>, cutting FSDP weight traffic in half (<code>2Ψ_BF16 → 1Ψ_FP8</code>).{' '}
-                      <strong>DualPipe</strong> (DeepSeek-V3, Ch 6) pairs bidirectional forward/backward chunks to hide
+                      <strong>DualPipe</strong> (DeepSeek-V3, Ch 8) pairs bidirectional forward/backward chunks to hide
                       MoE All-to-All completely!
                     </div>
                   </div>
@@ -1653,7 +1653,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
           notes: (
             <>
               <p>
-                Chapters 5’s core physics (matching communication frequency to fabric bandwidth) stays invariant from
+                Chapters 7’s core physics (matching communication frequency to fabric bandwidth) stays invariant from
                 Hopper to Blackwell—the physical boundaries simply shift upward:
               </p>
               <ul>
@@ -1910,7 +1910,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
           notes: (
             <>
               <p>
-                Everything in Chapter 5 converges in this single design review:
+                Everything in Chapter 7 converges in this single design review:
               </p>
               <ul>
                 <li>

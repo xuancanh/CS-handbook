@@ -1556,7 +1556,7 @@ export const ipCidrAndNatTopic: Topic = {
                 <strong>PLPMTUD (RFC 4821 / RFC 8899)</strong>, which probes packet sizes using
                 Layer-4 transport acknowledgments (ACKs, Ch 4) without trusting ICMP.
               </Callout>
-              <Callout kind="production" title="Reading traceroute / mtr Like a Staff Engineer (Preview of Ch 8)">
+              <Callout kind="production" title="Reading traceroute / mtr Like a Staff Engineer (Preview of Ch 9)">
                 Core routers generate ICMP <code>Time Exceeded</code> on their slow control-plane
                 CPU and aggressively rate-limit it. Seeing 40% loss or 120 ms latency at Hop 4 while
                 Hops 5–10 show 0% loss and 18 ms means Hop 4 is merely deprioritizing ICMP replies —

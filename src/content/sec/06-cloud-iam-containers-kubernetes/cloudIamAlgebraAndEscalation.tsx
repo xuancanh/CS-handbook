@@ -160,7 +160,7 @@ function IamEvalPrecedenceSvg() {
 
 export const cloudIamAlgebraAndEscalationTopic: Topic = {
   id: 'cloud-iam-algebra-and-escalation',
-  number: '6.1',
+  number: '7.1',
   title: 'Cloud IAM Policy Algebra & Privilege Escalation',
   summary:
     'Master Cloud Identity and Access Management (IAM) primitives (ARNs, STS short-lived tokens), the exact policy intersection precedence, iam:PassRole privilege escalation, and cross-account Confused Deputy defense.',
@@ -168,7 +168,7 @@ export const cloudIamAlgebraAndEscalationTopic: Topic = {
   sections: [
     {
       id: 'cloud-iam-policy-algebra',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'IAM Evaluation Precedence, iam:PassRole & Cross-Account Confused Deputies',
       depth: 'mechanism',
       summary:
@@ -490,7 +490,7 @@ export const cloudIamAlgebraAndEscalationTopic: Topic = {
           id: 'check-cloud-iam-algebra',
           title: 'Diagnostic Check: Cloud IAM Evaluation Algebra & PassRole',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1',
+          tag: 'Retrieval Check · Section 7.1',
           takeaway:
             'Effective IAM access is the intersection of SCP, Permissions Boundary, Session Policy, and Identity/Resource Allows, minus any Explicit Deny.',
           visual: (

@@ -402,7 +402,7 @@ export const workSpanAndBrentTopic: Topic = {
               </p>
               <p>
                 An algorithm is called <strong>work-efficient</strong> when its parallel work matches the optimal
-                sequential complexity: <MathFormula tex="T_1(n) = \Theta(T_{\text{seq}}^*(n))" />. In Chapter 3, we
+                sequential complexity: <MathFormula tex="T_1(n) = \Theta(T_{\text{seq}}^*(n))" />. In Chapter 4, we
                 will see how Blelloch’s parallel prefix scan carefully preserves <MathFormula tex="T_1 = \Theta(n)" />{' '}
                 while achieving <MathFormula tex="T_\infty = \Theta(\log n)" />, whereas naive Hillis–Steele scan
                 incurs <MathFormula tex="T_1 = \Theta(n \log n)" />.
@@ -750,7 +750,7 @@ export const workSpanAndBrentTopic: Topic = {
               </ol>
               <Callout kind="research" title="From Greedy Theory to Work-Stealing Runtimes">
                 Real runtimes (Cilk, Tokio, Go, Rayon) cannot maintain a single global ready queue without creating an{' '}
-                <MathFormula tex="O(P)" /> lock contention bottleneck. Chapter 3 shows how randomized{' '}
+                <MathFormula tex="O(P)" /> lock contention bottleneck. Chapter 4 shows how randomized{' '}
                 <strong>Chase–Lev work-stealing deques</strong> approximate greedy scheduling with{' '}
                 <MathFormula tex="O(T_1 / P + T_\infty)" /> expected time and tiny synchronization overhead!
               </Callout>

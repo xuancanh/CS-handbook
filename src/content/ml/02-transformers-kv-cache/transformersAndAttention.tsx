@@ -219,7 +219,7 @@ function RnnVsTransformerSvg() {
         O(1) Path Length · Saturates GPU Matrix Units (Tensor Cores)
       </text>
       <text x="615" y="185" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
-        Tradeoff: O(S²) pairwise score matrix (tiled in on-chip SRAM in Ch 3)
+        Tradeoff: O(S²) pairwise score matrix (tiled in on-chip SRAM in Ch 5)
       </text>
     </svg>
   );
@@ -780,7 +780,7 @@ function MhaMqaGqaSvg() {
 
 export const transformersAndAttentionTopic: Topic = {
   id: 'tokenization-self-attention',
-  number: '2.1',
+  number: '4.1',
   title: 'Tokenization, Self-Attention & Modern Transformer Blocks',
   summary:
     'From raw text to BPE subword IDs, why Transformers replaced sequential RNNs, Scaled Dot-Product Attention worked by hand, Causal Masking, Multi-Head Attention, RoPE, Grouped-Query Attention (GQA), and Chinchilla vs. Inference-Optimal Scaling.',
@@ -788,13 +788,13 @@ export const transformersAndAttentionTopic: Topic = {
   sections: [
     {
       id: 'tokenization-self-attention-foundations',
-      number: '2.1.1',
+      number: '4.1.1',
       title: 'Subword Tokenization, Self-Attention & Transformer Blocks',
       depth: 'concept',
       summary:
         'Build the complete forward pass of a modern Decoder-Only Transformer from first principles: BPE tokenization, why RNNs stalled GPUs, exact Scaled Dot-Product Attention arithmetic, causal masking, Multi-Head Attention, and the Pre-RMSNorm + SwiGLU block.',
       prerequisites: [
-        'ML Chapter 1: Tensors, GEMM (2MNK FLOPs), Softmax, Cross-Entropy, Residual Connections, RMSNorm',
+        'ML Chapter 3: Tensors, GEMM (2MNK FLOPs), Softmax, Cross-Entropy, Residual Connections, RMSNorm',
       ],
       terms: [
         'Token',
@@ -991,14 +991,14 @@ export const transformersAndAttentionTopic: Topic = {
                 <MathFormula tex="O(S^2)" /> pairwise comparisons across sequence length{' '}
                 <MathFormula tex="S" /> — a tradeoff that unlocked internet-scale pre-training on GPUs and
                 TPUs, and directly motivates the KV-cache and FlashAttention systems engineering in Chapters
-                2 and 3.
+                4 and 5.
               </p>
               <Callout kind="invariant" title="Hardware Lottery Principle">
                 Transformers won not only because of modeling accuracy, but because their core operation —
                 batched dense <code className="mono">GEMM</code> — maps directly onto GPU Tensor Cores
                 (dedicated matrix-multiply execution units) and TPU systolic arrays (2D grids of streaming
                 multiply-accumulate ALUs) at &gt;50% hardware utilization during training. Notice that modern
-                State Space Models (SSMs like Mamba in Chapter 6) try to reclaim RNN-like{' '}
+                State Space Models (SSMs like Mamba in Chapter 8) try to reclaim RNN-like{' '}
                 <MathFormula tex="O(S)" /> inference cost while using parallel prefix-scans during training.
               </Callout>
             </>
@@ -1200,13 +1200,13 @@ export const transformersAndAttentionTopic: Topic = {
                 gradients. Frameworks either use a large finite negative sentinel (e.g.,{' '}
                 <code className="mono">-1e9</code> in FP32 or <code className="mono">torch.finfo(dtype).min</code>)
                 or pack variable-length sequences without padding using FlashAttention{' '}
-                <code className="mono">varlen</code> cumulative sequence-length offsets (Chapter 3).
+                <code className="mono">varlen</code> cumulative sequence-length offsets (Chapter 5).
               </Callout>
               <Callout kind="invariant" title="Causal Mask Enables KV-Caching!">
                 Look closely at row 1 (<code className="mono">The</code>) and row 2 (<code className="mono">cat</code>)
                 in the causal matrix: because they can NEVER attend to tokens arriving after them, their
                 Key and Value vectors are <strong>100% immutable</strong> once computed. That exact
-                invariance is what makes KV-caching mathematically lossless in Topic 2.2!
+                invariance is what makes KV-caching mathematically lossless in Topic 4.2!
               </Callout>
             </>
           ),
@@ -1260,7 +1260,7 @@ export const transformersAndAttentionTopic: Topic = {
               <Fragment index={3}>
                 <div className="lab-banner lab-banner--ok" style={{ fontSize: '0.8rem', padding: '0.5rem 0.8rem' }}>
                   <span>
-                    <strong>Parameter Accounting (Quick Staff Check):</strong> In a standard layer with width <code className="mono">d</code>, Attention weights (<code className="mono">W_Q, W_K, W_V, W_O</code>) take <code className="mono">4d²</code> params (or <code className="mono">&lt; 4d²</code> when K/V heads are shared in Topic 2.1.2), while SwiGLU FFN (3 matrices of <code className="mono">d × 8d/3</code>) takes <code className="mono">8d²</code> params → <strong className="mono">≈ 12 L d²</strong> total non-embedding parameters!
+                    <strong>Parameter Accounting (Quick Staff Check):</strong> In a standard layer with width <code className="mono">d</code>, Attention weights (<code className="mono">W_Q, W_K, W_V, W_O</code>) take <code className="mono">4d²</code> params (or <code className="mono">&lt; 4d²</code> when K/V heads are shared in Topic 4.1.2), while SwiGLU FFN (3 matrices of <code className="mono">d × 8d/3</code>) takes <code className="mono">8d²</code> params → <strong className="mono">≈ 12 L d²</strong> total non-embedding parameters!
                   </span>
                 </div>
               </Fragment>
@@ -1285,7 +1285,7 @@ export const transformersAndAttentionTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Pre-RMSNorm:</strong> Places RMSNorm (Chapter 1) on the branch input rather than
+                  <strong>Pre-RMSNorm:</strong> Places RMSNorm (Chapter 3) on the branch input rather than
                   the main residual path, preserving a direct identity gradient path from layer{' '}
                   <MathFormula tex="L" /> back to layer <MathFormula tex="1" />.
                 </li>
@@ -1332,7 +1332,7 @@ export const transformersAndAttentionTopic: Topic = {
           id: 'check-tokenization-attention',
           title: 'Retrieval Check: Debugging a Broken Self-Attention Kernel',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check 2.1.1',
+          tag: 'Check 4.1.1',
           takeaway:
             'Omitting 1/√d_k leaves dot-product variance at d_k, driving softmax into saturated one-hot corners where gradients vanish to ~0.',
           visual: (
@@ -1378,13 +1378,13 @@ export const transformersAndAttentionTopic: Topic = {
     },
     {
       id: 'positional-gqa-scaling',
-      number: '2.1.2',
+      number: '4.1.2',
       title: 'RoPE, Grouped-Query Attention (GQA) & Scaling Laws',
       depth: 'mechanism',
       summary:
         'How modern Transformers encode relative token order with RoPE and extend context to 128K+, how GQA slashes KV-cache memory 8× without losing accuracy, and why modern LLMs intentionally violate Chinchilla compute-optimal ratios.',
       prerequisites: [
-        'Section 2.1.1: Scaled Dot-Product Attention, Multi-Head Attention, Decoder-Only Block',
+        'Section 4.1.1: Scaled Dot-Product Attention, Multi-Head Attention, Decoder-Only Block',
       ],
       terms: [
         'Permutation Equivariance',
@@ -1447,7 +1447,7 @@ export const transformersAndAttentionTopic: Topic = {
                       Modern Standard: RoPE (Su et al., 2021)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Re-injected at <strong>every attention layer</strong> by rotating <code className="mono">Q, K</code> pairs directly. Preserves vector norms, encodes exact relative offset <code className="mono">(m − n)</code>, and integrates cleanly with cached past keys (Topic 2.2) and tiled attention kernels (Ch 3)!
+                      Re-injected at <strong>every attention layer</strong> by rotating <code className="mono">Q, K</code> pairs directly. Preserves vector norms, encodes exact relative offset <code className="mono">(m − n)</code>, and integrates cleanly with cached past keys (Topic 4.2) and tiled attention kernels (Ch 5)!
                     </div>
                   </div>
                 </div>
@@ -1479,7 +1479,7 @@ export const transformersAndAttentionTopic: Topic = {
                 <strong>after</strong> applying <MathFormula tex="R(n\theta)" />. When a new token arrives
                 at step <MathFormula tex="m" />, we rotate only <MathFormula tex="q_m" /> by{' '}
                 <MathFormula tex="R(m\theta)" /> and immediately take dot products with all cached keys —
-                zero re-rotation of past tokens! (Notice in Chapter 6 how DeepSeek MLA must carefully
+                zero re-rotation of past tokens! (Notice in Chapter 8 how DeepSeek MLA must carefully
                 decouple RoPE dimensions to compress KV caches via low-rank projection.)
               </Callout>
             </>
@@ -1589,8 +1589,8 @@ export const transformersAndAttentionTopic: Topic = {
               <Callout kind="production" title="Effective Context ≠ Advertised Context">
                 Passing a synthetic <em>Needle-in-a-Haystack</em> retrieval check at 128K does not mean a
                 model reasons uniformly across all 128K tokens (the &ldquo;Lost-in-the-Middle&rdquo; /
-                context-rot phenomenon examined in Chapter 10). Furthermore, extending context to 128K
-                immediately triggers the <strong>KV-cache memory explosion</strong> analyzed in Topic 2.2!
+                context-rot phenomenon examined in Chapter 12). Furthermore, extending context to 128K
+                immediately triggers the <strong>KV-cache memory explosion</strong> analyzed in Topic 4.2!
               </Callout>
             </>
           ),
@@ -1676,7 +1676,7 @@ export const transformersAndAttentionTopic: Topic = {
               <Callout kind="production" title="Why Llama-3 Chose n_kv = 8 (8-GPU HGX/DGX Example vs. Rack-Scale Pods)">
                 Choosing <code className="mono">n_kv = 8</code> is a deliberate systems co-design example
                 tailored to 8-GPU HGX/DGX nodes: under 8-way Tensor Parallelism (<code className="mono">TP ≤ 8</code>,
-                Chapter 5), <code className="mono">n_kv = 8</code> assigns exactly <strong>1 full KV head per GPU</strong>{' '}
+                Chapter 7), <code className="mono">n_kv = 8</code> assigns exactly <strong>1 full KV head per GPU</strong>{' '}
                 with zero redundant KV replication across NVLink (whereas MQA with <code className="mono">n_kv = 1</code>{' '}
                 forces every TP rank to replicate the single KV head). Larger rack-scale domains like
                 NVIDIA GB200 NVL72 or TPU pods exceed <code className="mono">TP = 8</code> by pairing
@@ -1868,7 +1868,7 @@ export const transformersAndAttentionTopic: Topic = {
                 <strong>Where does <MathFormula tex="C \approx 6ND" /> come from?</strong> Every dense
                 matrix multiplication <MathFormula tex="Y = X W" /> uses <code className="mono">2</code>{' '}
                 FLOPs per weight per token in the forward pass (1 multiply + 1 add). In the backward pass
-                (Chapter 1), each linear layer executes two GEMMs of equal cost: one to compute input
+                (Chapter 3), each linear layer executes two GEMMs of equal cost: one to compute input
                 activation gradients (<MathFormula tex="\nabla_X = \nabla_Y W^T" />,{' '}
                 <code className="mono">2</code> FLOPs/param) and one to compute weight gradients (
                 <MathFormula tex="\nabla_W = X^T \nabla_Y" />, <code className="mono">2</code>{' '}
@@ -1888,7 +1888,7 @@ export const transformersAndAttentionTopic: Topic = {
               <Callout kind="research" title="When Does Over-Training Finally Saturate?">
                 Llama 3’s technical report confirmed that even at 15 trillion tokens (~1,875 tokens/param),
                 Llama-3 8B’s validation loss was still decreasing log-linearly without hard saturation —
-                though higher-order effects like quantization degradation (Chapter 4) eventually worsen in
+                though higher-order effects like quantization degradation (Chapter 6) eventually worsen in
                 heavily over-trained small models because every weight bit packs higher information density.
               </Callout>
             </>
@@ -1950,7 +1950,7 @@ export const transformersAndAttentionTopic: Topic = {
                       asymmetric exponential kernel! Query <MathFormula tex="q_i" /> interpolates values{' '}
                       <MathFormula tex="v_j" /> weighted by exponentiated key similarity—explaining in-context retrieval
                       and why swapping softmax for alternative kernels <MathFormula tex="\phi(q)^\top \phi(k)" /> yields linear
-                      attention (Ch 6).
+                      attention (Ch 8).
                     </p>
                   </div>
                 </Fragment>
@@ -1977,9 +1977,9 @@ export const transformersAndAttentionTopic: Topic = {
               </div>
               <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.79rem', padding: '0.48rem 0.8rem' }}>
                 <span>
-                  <strong>Systems Bridge to Ch 9:</strong> This <MathFormula tex="\mathsf{TC}^0 \to \mathsf{P}" /> theorem
+                  <strong>Systems Bridge to Ch 11:</strong> This <MathFormula tex="\mathsf{TC}^0 \to \mathsf{P}" /> theorem
                   explains mathematically why single-pass forward inference hits a hard reasoning wall on multi-step
-                  algebra/code verification—and why RLVR reasoning models (Ch 9) must generate long CoT scratchpads at
+                  algebra/code verification—and why RLVR reasoning models (Ch 11) must generate long CoT scratchpads at
                   inference time!
                 </span>
               </div>
@@ -2025,7 +2025,7 @@ export const transformersAndAttentionTopic: Topic = {
           id: 'check-rope-gqa-chinchilla',
           title: 'Retrieval Check: Architecting a High-Volume Production LLM',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check 2.1.2',
+          tag: 'Check 4.1.2',
           takeaway:
             'Inference-optimal over-training shrinks N to cut serving weight costs, while GQA cuts KV-cache RAM and decode HBM traffic by n_q / n_kv.',
           visual: (

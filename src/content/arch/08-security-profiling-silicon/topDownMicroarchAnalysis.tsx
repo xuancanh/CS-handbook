@@ -542,7 +542,7 @@ function BoltPropellerLayoutSvg() {
 
 export const topDownMicroarchAnalysisTopic: Topic = {
   id: 'top-down-microarch-analysis',
-  number: '8.2',
+  number: '9.2',
   title: 'Top-Down Microarchitecture Analysis (TMA)',
   summary:
     'Why raw IPC misleads performance engineers, pipeline-slot anatomy and worked TMA math, Yasin’s 4-bucket hierarchy (ISPASS 2014), PMU mechanics, interactive wrong-bucket triage, and warehouse-scale BOLT/Propeller optimization.',
@@ -550,7 +550,7 @@ export const topDownMicroarchAnalysisTopic: Topic = {
   sections: [
     {
       id: 'tma-methodology-and-triage',
-      number: '8.2.1',
+      number: '9.2.1',
       title: 'TMA Theory, Pipeline Slot Math & Hardware PMUs',
       depth: 'mechanism',
       summary:
@@ -559,7 +559,7 @@ export const topDownMicroarchAnalysisTopic: Topic = {
         'Arch Ch. 3 (Branch Prediction & Speculative Flush Penalties)',
         'Arch Ch. 4 (Superscalar Issue Width, OOO/ROB & Execution Ports)',
         'Arch Ch. 5 (Caches, Hardware Prefetchers & TLB Reach)',
-        'Arch Ch. 7 (SIMD Vectorization & Execution Throughput)',
+        'Arch Ch. 8 (SIMD Vectorization & Execution Throughput)',
       ],
       terms: [
         'Top-Down Microarchitecture Analysis',
@@ -928,13 +928,13 @@ export const topDownMicroarchAnalysisTopic: Topic = {
     },
     {
       id: 'tma-triage-and-binary-optimization',
-      number: '8.2.2',
+      number: '9.2.2',
       title: 'Interactive Triage & Fleet Binary Optimization (AutoFDO, BOLT & Propeller)',
       depth: 'sota',
       summary:
         'Hands-on multi-workload TMA triage (including wrong-bucket Amdahl experiments and a live counter calculator) plus how Meta BOLT and Google Propeller reclaim 8–15% of warehouse-scale datacenter CPUs.',
       prerequisites: [
-        'Arch Ch. 8.2.1 (TMA Pipeline Slot Math, Level-2 Sub-Buckets & PMU Mechanics)',
+        'Arch Ch. 9.2.1 (TMA Pipeline Slot Math, Level-2 Sub-Buckets & PMU Mechanics)',
       ],
       terms: [
         'TMA triage',

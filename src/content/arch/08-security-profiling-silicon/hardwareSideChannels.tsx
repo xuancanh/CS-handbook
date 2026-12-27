@@ -447,7 +447,7 @@ uint64_t modexp_constant_time(uint64_t base, uint64_t secret_exp, uint64_t mod) 
 
 export const hardwareSideChannelsTopic: Topic = {
   id: 'hardware-side-channels',
-  number: '8.1',
+  number: '9.1',
   title: 'Microarchitectural Side Channels & Constant-Time Defense',
   summary:
     'Why page tables and hypervisors fail to isolate shared cache timing state, mechanics of Flush+Reload and cross-VM Prime+Probe, Intel CAT hardware partitioning, and constant-time cryptographic engineering.',
@@ -455,7 +455,7 @@ export const hardwareSideChannelsTopic: Topic = {
   sections: [
     {
       id: 'cache-side-channels-and-constant-time',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Cache & Microarchitectural Side Channels (Flush+Reload & Prime+Probe)',
       depth: 'internals',
       summary:
@@ -803,13 +803,13 @@ export const hardwareSideChannelsTopic: Topic = {
     },
     {
       id: 'hardware-cat-and-constant-time',
-      number: '8.1.2',
+      number: '9.1.2',
       title: 'Hardware CAT Partitioning, Constant-Time Crypto & CI Verification',
       depth: 'internals',
       summary:
         'Isolating LLC ways with Intel CAT/resctrl, eliminating secret-dependent branches and table lookups via constant-time & bit-sliced cryptography, and auditing the full microarchitectural attack surface in CI.',
       prerequisites: [
-        'Arch Ch. 8.1.1 (Flush+Reload, Prime+Probe & LLC Set/Slice Mapping)',
+        'Arch Ch. 9.1.1 (Flush+Reload, Prime+Probe & LLC Set/Slice Mapping)',
         'Arch Ch. 5 (Set-Associative Ways & Cache Replacement Policies)',
       ],
       terms: [

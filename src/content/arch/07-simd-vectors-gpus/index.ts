@@ -5,7 +5,7 @@ import { tensorCoresAndRooflineTopic } from './tensorCoresAndRoofline';
 
 export const archModule07SimdGpus: Module = {
   id: '07-simd-vectors-gpus',
-  number: 7,
+  number: 8,
   title: 'Data-Level Parallelism: SIMD, Vectors & GPU Architecture',
   subtitle:
     'Packed SIMD, auto-vectorization & VLA ISAs (SVE/RVV), AVX-512 downclocking & simdjson, GPU SIMT warps, SM occupancy, coalescing & 32-bank SMEM conflicts, AI number formats, TPU systolic arrays, Tensor Cores, Roofline modeling & FlashAttention.',

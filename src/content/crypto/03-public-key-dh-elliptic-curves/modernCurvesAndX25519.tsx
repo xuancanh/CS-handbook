@@ -349,7 +349,7 @@ export const modernCurvesX25519Topic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Compiler hazard warning (Ch 8):</strong> Modern optimizing compilers (Clang/GCC) can sometimes
+                <strong>Compiler hazard warning (Ch 10):</strong> Modern optimizing compilers (Clang/GCC) can sometimes
                 recognize <code>0ULL - swap</code> patterns and emit conditional move (<code>cmov</code>) or even branch
                 instructions on 1-bit variables. Production libraries (<code>libsodium</code>, <code>BoringSSL</code>,{' '}
                 <code>dalek-cryptography/subtle</code>) add compiler memory barriers or inspect generated assembly with{' '}

@@ -391,7 +391,7 @@ saxpy_rvv:
 
 export const simdAndVectorsTopic: Topic = {
   id: 'simd-and-vectors',
-  number: '7.1',
+  number: '8.1',
   title: 'SIMD & Vector-Length-Agnostic ISAs',
   summary:
     'From Flynn’s taxonomy and fixed-width packed SIMD (SSE/AVX2/AVX-512/NEON) to Vector-Length-Agnostic ISAs (ARM SVE/SVE2 & RISC-V RVV), AVX-512 frequency downclocking physics, and production branchless vectorization (simdjson, columnar DBs, HFT).',
@@ -399,7 +399,7 @@ export const simdAndVectorsTopic: Topic = {
   sections: [
     {
       id: 'simd-and-vla-isas',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Packed SIMD, Compiler Auto-Vectorization & VLA ISAs',
       depth: 'mechanism',
       summary:
@@ -760,13 +760,13 @@ export const simdAndVectorsTopic: Topic = {
     },
     {
       id: 'simd-pitfalls-and-bit-parallel',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'SIMD Microarchitectural Pitfalls & Bit-Parallel Systems (simdjson)',
       depth: 'internals',
       summary:
         'Why AVX-512 current spikes trigger turbo license downclocking and HFT tail jitter, why SoA crushes AoS for cache-line bandwidth, and how simdjson uses GF(2) carryless multiplication to parse JSON at >2.5 GB/s per core.',
       prerequisites: [
-        'Section 7.1.1 (Packed SIMD & Auto-Vectorization)',
+        'Section 8.1.1 (Packed SIMD & Auto-Vectorization)',
         'Chapter 3 (Branch Misprediction Penalties)',
         'Chapter 5 (64-Byte Cache Lines & Spatial Locality)',
       ],
@@ -1002,7 +1002,7 @@ export const simdAndVectorsTopic: Topic = {
           terms: ['ARM SVE', 'RISC-V RVV', 'VLA', 'predication', 'strip-mining'],
           notes: (
             <p>
-              Also remember the x86-64 corollary from Slide 7.1.2.1: when optimizing server microservices on
+              Also remember the x86-64 corollary from Slide 8.1.2.1: when optimizing server microservices on
               older Intel Xeon generations (Skylake-SP/Cascade Lake), selectively using AVX-512 for tiny sporadic
               routines can hurt aggregate QPS due to L2 frequency throttling — profile IPC <em>and</em> effective
               core frequency (<code>ΔAPERF / ΔMPERF</code>) before enabling <code>-mavx512f</code> globally.

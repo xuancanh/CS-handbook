@@ -1574,7 +1574,7 @@ export const closAndLoadBalancingTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Elastic proxies (<strong>Envoy</strong>, <strong>NGINX</strong>,{' '}
                       <strong>HAProxy</strong>) terminate TLS/QUIC, inspect HTTP/gRPC
-                      headers (Ch 9), enforce auth/retries, and balance per-request.
+                      headers (Ch 10), enforce auth/retries, and balance per-request.
                     </p>
                   </div>
                 </Fragment>

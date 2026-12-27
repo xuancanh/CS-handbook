@@ -968,7 +968,7 @@ function PostgresVsInnoDbLookupSvg() {
 
 export const pagesAndSlottedLayoutsTopic: Topic = {
   id: 'pages-and-slotted-layouts',
-  number: '2.1',
+  number: '3.1',
   title: 'Disk Pages, Heap Files & Record Layouts',
   summary:
     'Why block storage forces fixed-size 4–16 KiB database pages, how Heap Files and Free Space Maps organize tables, how Slotted Pages keep external RIDs stable across compaction, physical tuple internals & TOAST overflow, and NSM vs. DSM vs. PAX/Parquet layouts.',
@@ -976,7 +976,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
   sections: [
     {
       id: 'disk-pages-slotted-layout',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'Fixed-Size Pages, Heap Files & The Slotted Page',
       depth: 'concept',
       summary:
@@ -1173,7 +1173,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                 <li>
                   <strong>Page Header (low bytes, e.g., 24 B in PostgreSQL):</strong> Stores page checksum,{' '}
                   <code>page_lsn</code> — the <strong>Log Sequence Number (LSN)</strong> of the last Write-Ahead
-                  Log (WAL) record that modified this page (for crash recovery, covered in Chapter 6),{' '}
+                  Log (WAL) record that modified this page (for crash recovery, covered in Chapter 7),{' '}
                   <code>lower</code> (byte offset of the end of the slot array), and <code>upper</code> (byte
                   offset of the start of tuple data).
                 </li>
@@ -1315,7 +1315,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                 </li>
                 <li>
                   <strong>PostgreSQL MVCC &amp; HOT (Heap-Only Tuple) Updates:</strong> Because PostgreSQL keeps
-                  old row versions alive for concurrent readers (Chapter 5 MVCC), <em>every</em>{' '}
+                  old row versions alive for concurrent readers (Chapter 6 MVCC), <em>every</em>{' '}
                   <code>UPDATE</code> appends a brand-new tuple. Normally that would force every secondary index
                   to add a pointer to the new <code>ctid</code> (write amplification!). If the new version fits on
                   the <strong>same heap page</strong> and no indexed column changed, PostgreSQL performs a{' '}
@@ -1416,7 +1416,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
               <ul>
                 <li>
                   <strong>Tuple Header:</strong> Visibility metadata (transaction IDs for concurrency, covered in
-                  Chapter 5), attribute count, and flags indicating whether a NULL bitmap or variable-length
+                  Chapter 6), attribute count, and flags indicating whether a NULL bitmap or variable-length
                   columns are present. In PostgreSQL, every heap tuple carries a <strong>23-byte</strong> header
                   (padded to 24 bytes for 8-byte alignment).
                 </li>
@@ -1501,12 +1501,12 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
     },
     {
       id: 'storage-layouts-nsm-dsm-pax',
-      number: '2.1.2',
+      number: '3.1.2',
       title: 'Interactive Slotted Page Lab & Row vs. Column vs. PAX Layouts',
       depth: 'mechanism',
       summary:
         'Experiment hands-on with slotted-page compaction, quantify byte-access differences between Row (NSM), Column (DSM), and PAX/Parquet hybrid layouts, and compare PostgreSQL vs. InnoDB physical pages.',
-      prerequisites: ['Section 2.1.1 (Pages, Heap Files, Slotted Pages, Tuples)'],
+      prerequisites: ['Section 3.1.1 (Pages, Heap Files, Slotted Pages, Tuples)'],
       terms: [
         'NSM',
         'row store',
@@ -1547,7 +1547,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                   <code>&quot;Charlie&quot; → (page 7, slot 2)</code> required <strong>0 index writes</strong>.
                 </li>
                 <li>
-                  In Topic 2.2, we&apos;ll unlock the companion <strong>Buffer Pool Eviction</strong> simulator
+                  In Topic 3.2, we&apos;ll unlock the companion <strong>Buffer Pool Eviction</strong> simulator
                   to test how these 8 KiB pages get cached and evicted in RAM!
                 </li>
               </ol>
@@ -1834,7 +1834,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                       }}
                     >
                       <strong>Trade-off:</strong> Fast PK range scans &amp; safe <strong>page splits</strong>{' '}
-                      (dividing a full sorted page into two, Ch 3) — but random UUID PKs fragment pages!
+                      (dividing a full sorted page into two, Ch 4) — but random UUID PKs fragment pages!
                     </div>
                   </div>
                 </Fragment>
@@ -1860,7 +1860,7 @@ export const pagesAndSlottedLayoutsTopic: Topic = {
                 <li>
                   <strong>MySQL InnoDB (Index-Organized / Clustered):</strong> There is no separate heap file!
                   The table rows themselves live directly inside the leaf pages of the Primary Key B+Tree (we
-                  explore B+Trees in depth in Chapter 3), kept sorted by Primary Key. Each 16 KiB page begins with
+                  explore B+Trees in depth in Chapter 4), kept sorted by Primary Key. Each 16 KiB page begins with
                   a 38-byte <strong>FIL Header</strong> (file-level metadata: checksum, LSN, prev/next page links),
                   ends with an 8-byte <strong>FIL Trailer</strong> (torn-page check), and uses a sparse{' '}
                   <strong>Page Directory</strong> (pointing to every 4–8th sorted record) for fast in-page binary

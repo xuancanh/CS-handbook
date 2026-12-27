@@ -452,7 +452,7 @@ function DraftEvolutionSvg() {
       {[
         { y: 46, title: 'Tokenizer Lock-In', desc: 'Draft & Target MUST share identical BPE vocabulary IDs.' },
         { y: 82, title: 'Dual KV-Cache & Memory Pool', desc: 'PagedAttention must allocate, page & rollback TWO separate caches.' },
-        { y: 118, title: 'Checkpoint Maintenance Tax', desc: 'Every fine-tune (SFT/RLHF, Ch 9) of 70B drifts from 1B → α drops!' },
+        { y: 118, title: 'Checkpoint Maintenance Tax', desc: 'Every fine-tune (SFT/RLHF, Ch 11) of 70B drifts from 1B → α drops!' },
         { y: 154, title: 'High Sequential Draft Cost', desc: 'Full 16–24 layer draft forward passes cost 5–8 ms/step.' },
       ].map((item) => (
         <g key={item.title}>
@@ -604,7 +604,7 @@ function MedusaVsEagleSvg() {
 
 export const speculativeDecodingTopic: Topic = {
   id: 'speculative-decoding',
-  number: '8.1',
+  number: '10.1',
   title: 'Speculative Decoding (Exact Lossless Speedup)',
   summary:
     'Turning HBM-bandwidth-bound 1-token autoregressive decode into parallel multi-token verification with mathematically exact Modified Rejection Sampling, batch-size Roofline economics, tree attention masks, and SOTA Medusa/EAGLE/MTP/Prompt-Lookup architectures.',
@@ -612,15 +612,15 @@ export const speculativeDecodingTopic: Topic = {
   sections: [
     {
       id: 'speculative-foundations',
-      number: '8.1.1',
+      number: '10.1.1',
       title: 'The Autoregressive Wall, Draft-Then-Verify & Exact Rejection Sampling',
       depth: 'concept',
       summary:
         'Why small-batch decode strands >95% of GPU Tensor Cores, how Draft-Then-Verify turns HBM reads into parallel verification, why naive matching breaks temperature sampling, and the 4-line proof that Modified Rejection Sampling is 100% lossless.',
       prerequisites: [
-        'Autoregressive decode loop (Ch 2)',
-        'HBM bandwidth-bound GEMV vs. compute-bound GEMM Roofline (Ch 2)',
-        'KV-cache causal invariance (Ch 2)',
+        'Autoregressive decode loop (Ch 4)',
+        'HBM bandwidth-bound GEMV vs. compute-bound GEMM Roofline (Ch 4)',
+        'KV-cache causal invariance (Ch 4)',
       ],
       terms: [
         'Speculative Decoding',
@@ -649,7 +649,7 @@ export const speculativeDecodingTopic: Topic = {
                       1. The Sequential Dependency Trap
                     </div>
                     <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      In Chapter 2 we proved <span className="mono">B=1</span> decode is a <strong>GEMV</strong> (arithmetic intensity ≈ 1 FLOP/Byte). You must stream all 140 GB of a 70B BF16 model across HBM just to emit <strong>one token</strong>—because you don&apos;t know token <span className="mono">t+2</span> until <span className="mono">t+1</span> finishes.
+                      In Chapter 4 we proved <span className="mono">B=1</span> decode is a <strong>GEMV</strong> (arithmetic intensity ≈ 1 FLOP/Byte). You must stream all 140 GB of a 70B BF16 model across HBM just to emit <strong>one token</strong>—because you don&apos;t know token <span className="mono">t+2</span> until <span className="mono">t+1</span> finishes.
                     </div>
                   </div>
                 </Fragment>
@@ -669,7 +669,7 @@ export const speculativeDecodingTopic: Topic = {
           notes: (
             <>
               <p>
-                Recall the Roofline law from Chapter 2: an NVIDIA H100 SXM5 delivers <strong>989 TFLOPS</strong> of dense BF16 peak compute and <strong>3.35 TB/s</strong> of HBM3 memory bandwidth, giving a theoretical ridge point of <strong>~295 FLOPs/Byte</strong>. In real LLM serving, sustained Tensor Core GEMM utilization sits at <strong>~420–500 TFLOPS</strong> (~42–50% of peak, alongside KV-cache HBM reads), which pulls the empirical BF16 compute knee down to <strong>~150–160 active tokens</strong>. Streaming a 70B-parameter BF16 model (<code>140 GB</code> of weights) from HBM takes a hard physical floor of <code>140 GB / 3.35 TB/s = 41.8 ms</code> per forward pass (or ~21 ms split across 2× H100s via Tensor Parallelism).
+                Recall the Roofline law from Chapter 4: an NVIDIA H100 SXM5 delivers <strong>989 TFLOPS</strong> of dense BF16 peak compute and <strong>3.35 TB/s</strong> of HBM3 memory bandwidth, giving a theoretical ridge point of <strong>~295 FLOPs/Byte</strong>. In real LLM serving, sustained Tensor Core GEMM utilization sits at <strong>~420–500 TFLOPS</strong> (~42–50% of peak, alongside KV-cache HBM reads), which pulls the empirical BF16 compute knee down to <strong>~150–160 active tokens</strong>. Streaming a 70B-parameter BF16 model (<code>140 GB</code> of weights) from HBM takes a hard physical floor of <code>140 GB / 3.35 TB/s = 41.8 ms</code> per forward pass (or ~21 ms split across 2× H100s via Tensor Parallelism).
               </p>
               <p>
                 Crucially, computing the matrix multiplies for <strong>1 token</strong> requires only <code>140 GFLOPs</code> (~0.14–0.33 ms on H100 Tensor Cores), while computing <strong>8 tokens simultaneously</strong> requires <code>1.12 TFLOPs</code> (~1.1–2.6 ms). Both are completely hidden inside the 41.8 ms HBM transfer!
@@ -678,7 +678,7 @@ export const speculativeDecodingTopic: Topic = {
                 Whenever total active tokens <code>B · (γ + 1)</code> stays well below the GPU&apos;s Roofline ridge point, evaluating <code>γ + 1</code> tokens in parallel costs virtually the same wall-clock latency as evaluating 1 token.
               </Callout>
               <p>
-                In Chapter 7 we filled those idle Tensor Core slots horizontally across <em>different users</em> (Continuous Batching). Speculative decoding fills them <em>vertically along time</em> for the <strong>same user</strong>, slashing per-user TPOT (Time Per Output Token) even at <code>B = 1</code>!
+                In Chapter 9 we filled those idle Tensor Core slots horizontally across <em>different users</em> (Continuous Batching). Speculative decoding fills them <em>vertically along time</em> for the <strong>same user</strong>, slashing per-user TPOT (Time Per Output Token) even at <code>B = 1</code>!
               </p>
             </>
           ),
@@ -1004,15 +1004,15 @@ d₁="if" is accepted. At position 2 (d₂=" x"): Target p(" x") = 0.30, Draft q
     },
     {
       id: 'speculative-mechanism',
-      number: '8.1.2',
+      number: '10.1.2',
       title: 'Expected Speedup Math, Batch-Size Crossover & Tree Verification',
       depth: 'mechanism',
       summary:
         'Deriving expected tokens per step, diagnosing why speculative decoding helps at B=1..8 yet hurts throughput at B=64..128, verifying branching token trees via SpecInfer tree attention masks, and experimenting live in the SpeculativeDecodingLab.',
       prerequisites: [
-        'Modified Rejection Sampling (8.1.1)',
-        'H100 Roofline ridge point & batch arithmetic intensity (Ch 2)',
-        'Causal attention mask & RoPE positions (Ch 2)',
+        'Modified Rejection Sampling (10.1.1)',
+        'H100 Roofline ridge point & batch arithmetic intensity (Ch 4)',
+        'Causal attention mask & RoPE positions (Ch 4)',
       ],
       terms: [
         'Acceptance Rate (α)',
@@ -1270,14 +1270,14 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
     },
     {
       id: 'speculative-sota',
-      number: '8.1.3',
+      number: '10.1.3',
       title: 'SOTA Drafting: Medusa, EAGLE-1/2/3, DeepSeek MTP & Prompt-Lookup',
       depth: 'sota',
       summary:
         'Moving beyond brittle separate draft models to parallel MLP heads (Medusa), autoregressive feature-space dynamic trees (EAGLE-1/2/3), native pre-trained Multi-Token Prediction (DeepSeek-V3 MTP), and zero-VRAM Prompt-Lookup N-gram speculation.',
       prerequisites: [
-        'Draft-Then-Verify & Tree Attention Masks (8.1.1–8.1.2)',
-        'Transformer hidden states & LM head projection (Ch 2)',
+        'Draft-Then-Verify & Tree Attention Masks (10.1.1–10.1.2)',
+        'Transformer hidden states & LM head projection (Ch 4)',
       ],
       terms: [
         'Medusa',
@@ -1335,7 +1335,7 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
           notes: (
             <>
               <p>
-                Suppose your ML team ships a fine-tuned 70B reasoning model (or a 671B MoE like DeepSeek-V3). Often <strong>no compatible 1B sibling model exists</strong> with the exact same 128K BPE tokenizer! Even when one exists (e.g., Llama-3.2 1B drafting for Llama-3.1 70B), post-training Supervised Fine-Tuning (SFT) and Reinforcement Learning from Human Feedback (RLHF, covered in Chapter 9) shift the 70B model&apos;s phrasing, causing Draft&apos;s acceptance rate <code>α</code> to decay unless you continually re-distill the draft model.
+                Suppose your ML team ships a fine-tuned 70B reasoning model (or a 671B MoE like DeepSeek-V3). Often <strong>no compatible 1B sibling model exists</strong> with the exact same 128K BPE tokenizer! Even when one exists (e.g., Llama-3.2 1B drafting for Llama-3.1 70B), post-training Supervised Fine-Tuning (SFT) and Reinforcement Learning from Human Feedback (RLHF, covered in Chapter 11) shift the 70B model&apos;s phrasing, causing Draft&apos;s acceptance rate <code>α</code> to decay unless you continually re-distill the draft model.
               </p>
               <Callout kind="production" title="Hidden Engine Complexity of Dual Models">
                 Running two separate Transformers inside vLLM/SGLang requires coordinating two distinct KV-cache page tables, two Tensor-Parallel sharding plans (a 1B model has too few heads to shard across TP=8 efficiently!), and two sets of CUDA Graphs. Lightweight single-layer heads sidestep nearly all of that complexity.
@@ -1413,7 +1413,7 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
         {
           id: 'ml-08-mtp-and-prompt-lookup',
           title: 'Native Multi-Token Prediction (DeepSeek-V3 MTP) & Prompt-Lookup',
-          subtitle: 'Built-in pre-trained draft heads and zero-parameter N-gram matching for code edits & RAG (Ch 10)',
+          subtitle: 'Built-in pre-trained draft heads and zero-parameter N-gram matching for code edits & RAG (Ch 12)',
           tag: 'Frontier Systems',
           fragments: 2,
           takeaway:
@@ -1497,10 +1497,10 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
           notes: (
             <>
               <p>
-                <strong>DeepSeek-V3 MTP (2024):</strong> As introduced in Chapter 6, DeepSeek-V3 adds a sequential Multi-Token Prediction module during pre-training so the model plans further ahead (improving base benchmark accuracy). At serving time, instead of discarding the MTP module, engines like SGLang and vLLM repurpose it directly as a built-in EAGLE-like draft head—delivering ~1.8× TPOT speedup out of the box with 85–90% acceptance on 1 step (and higher when chaining MTP steps!).
+                <strong>DeepSeek-V3 MTP (2024):</strong> As introduced in Chapter 8, DeepSeek-V3 adds a sequential Multi-Token Prediction module during pre-training so the model plans further ahead (improving base benchmark accuracy). At serving time, instead of discarding the MTP module, engines like SGLang and vLLM repurpose it directly as a built-in EAGLE-like draft head—delivering ~1.8× TPOT speedup out of the box with 85–90% acceptance on 1 step (and higher when chaining MTP steps!).
               </p>
               <p>
-                <strong>Prompt-Lookup Decoding (Saxena 2023) &amp; Suffix-Tree N-Gram Drafting:</strong> Think about what happens in an IDE coding agent (&quot;refactor this 300-line file to add error handling&quot;) or an enterprise <strong>RAG</strong> pipeline (<em>Retrieval-Augmented Generation</em>, Ch 10—injecting retrieved documents into the prompt and asking &quot;extract all invoice dates as JSON&quot;). <strong>70–90% of the output tokens literally already exist in the prompt!</strong>
+                <strong>Prompt-Lookup Decoding (Saxena 2023) &amp; Suffix-Tree N-Gram Drafting:</strong> Think about what happens in an IDE coding agent (&quot;refactor this 300-line file to add error handling&quot;) or an enterprise <strong>RAG</strong> pipeline (<em>Retrieval-Augmented Generation</em>, Ch 12—injecting retrieved documents into the prompt and asking &quot;extract all invoice dates as JSON&quot;). <strong>70–90% of the output tokens literally already exist in the prompt!</strong>
               </p>
               <Callout kind="production" title="Fast Apply / Speculative Edits in Coding IDEs">
                 Production IDE copilots (like Cursor&apos;s Fast Apply) combine Prompt-Lookup / N-gram speculation with verbatim file context to stream entire 500-line code edits at <strong>500–1,000+ tokens/sec</strong> on large models—because Target accepts 8–16 unchanged lines in a single 40 ms verification pass, slowing down ONLY at the few modified lines!

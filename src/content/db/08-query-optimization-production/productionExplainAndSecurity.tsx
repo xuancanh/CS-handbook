@@ -410,30 +410,30 @@ Planning Time: 0.48 ms
 Execution Time: 1621.84 ms`;
 
 /* =========================
-   Topic 8.2 Definition
+   Topic 9.2 Definition
    ========================= */
 
 export const productionExplainAndSecurityTopic: Topic = {
   id: 'production-explain-aqe-security',
-  number: '8.2',
+  number: '9.2',
   title: 'Production EXPLAIN, Adaptive Execution & DB Security',
   summary:
     'Mastering PostgreSQL EXPLAIN (ANALYZE, BUFFERS), scan-selection I/O crossovers, parameter sniffing plan regressions, Adaptive Query Execution (AQE), PgBouncer connection pooling at scale, and defense-in-depth database security (SQLi AST separation, Row-Level Security, and KMS envelope encryption).',
   status: 'ready',
   sections: [
     /* -------------------------
-       Section 8.2.1 — Internals
+       Section 9.2.1 — Internals
        ------------------------- */
     {
       id: 'reading-explain-and-plan-regressions',
-      number: '8.2.1',
+      number: '9.2.1',
       title: 'Reading EXPLAIN (ANALYZE, BUFFERS) & Plan Regressions',
       depth: 'internals',
       summary:
         'Line-by-line dissection of real PostgreSQL EXPLAIN (ANALYZE, BUFFERS) plans, the loops multiplier trap, Heap Fetches & Visibility Maps, Seq vs. Bitmap vs. Index Scan crossover math, and parameter sniffing.',
       prerequisites: [
-        'Topic 8.1: Cardinality estimation, cost models, and join ordering',
-        'Chapters 2–5: Buffer pool hits/misses, B+Tree leaf pointers (TIDs), MVCC snapshots, and VACUUM',
+        'Topic 9.1: Cardinality estimation, cost models, and join ordering',
+        'Chapters 3–6: Buffer pool hits/misses, B+Tree leaf pointers (TIDs), MVCC snapshots, and VACUUM',
       ],
       terms: [
         'EXPLAIN (ANALYZE, BUFFERS)',
@@ -661,7 +661,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                     2. temp read / temp written &gt; 0
                   </div>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0 0 0.35rem' }}>
-                    <strong>Symptom:</strong> <code>Sort Method: external merge Disk: 420MB</code> or <code>Batches: 16</code> in Hash Join (Grace Hash spill, Ch. 7).
+                    <strong>Symptom:</strong> <code>Sort Method: external merge Disk: 420MB</code> or <code>Batches: 16</code> in Hash Join (Grace Hash spill, Ch. 8).
                   </p>
                   <p style={{ fontSize: '0.8rem', color: 'var(--ok)', margin: 0 }}>
                     <strong>Fix:</strong> Increase session-scoped <code>SET LOCAL work_mem = &apos;128MB&apos;</code>, project fewer columns (avoid <code>SELECT *</code>), or add an index matching <code>ORDER BY</code>.
@@ -675,7 +675,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                     3. High Heap Fetches on Index-Only Scan
                   </div>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0 0 0.35rem' }}>
-                    <strong>Symptom:</strong> Covering index exists (Ch. 3), yet <code>Heap Fetches: 84200</code> turns an Index-Only Scan into random heap I/O.
+                    <strong>Symptom:</strong> Covering index exists (Ch. 4), yet <code>Heap Fetches: 84200</code> turns an Index-Only Scan into random heap I/O.
                   </p>
                   <p style={{ fontSize: '0.8rem', color: 'var(--ok)', margin: 0 }}>
                     <strong>Fix:</strong> Pages lack the all-visible bit in the Visibility Map → lower <code>autovacuum_vacuum_scale_factor</code> (e.g., <code>0.02</code>) on hot tables.
@@ -1037,18 +1037,18 @@ export const productionExplainAndSecurityTopic: Topic = {
     },
 
     /* -------------------------
-       Section 8.2.2 — SOTA
+       Section 9.2.2 — SOTA
        ------------------------- */
     {
       id: 'adaptive-execution-pooling-security',
-      number: '8.2.2',
+      number: '9.2.2',
       title: 'Adaptive Execution, Connection Pooling & DB Security',
       depth: 'sota',
       summary:
         'Modern fleet-scale resilience and security capstone: Adaptive Query Execution (AQE) switching plans mid-flight, PgBouncer transaction pooling & MVCC contention, SQLi AST separation, Row-Level Security (RLS) pitfalls, and KMS envelope encryption.',
       prerequisites: [
-        'Section 8.2.1: EXPLAIN diagnostics, cardinality blowups, and prepared statement caches',
-        'Chapters 5–7: MVCC snapshots & VACUUM, WAL durability, and physical join execution',
+        'Section 9.2.1: EXPLAIN diagnostics, cardinality blowups, and prepared statement caches',
+        'Chapters 6–8: MVCC snapshots & VACUUM, WAL durability, and physical join execution',
       ],
       terms: [
         'Adaptive Query Execution (AQE)',
@@ -1213,7 +1213,7 @@ export const productionExplainAndSecurityTopic: Topic = {
                 shared memory&apos;s <code>ProcArray</code>.
               </p>
               <p>
-                Every MVCC transaction snapshot (Chapter 5) must inspect active transaction IDs (XIDs) via{' '}
+                Every MVCC transaction snapshot (Chapter 6) must inspect active transaction IDs (XIDs) via{' '}
                 <code>ProcArray</code>. Even after PostgreSQL 14&apos;s snapshot scalability improvements, running
                 thousands of active/idle backends causes severe OS scheduler contention, L1/L2 cache thrashing, and
                 LWLock stalls. Placing <strong>PgBouncer</strong> (or AWS RDS Proxy / Odyssey / Supavisor) in front
@@ -1465,8 +1465,8 @@ export const productionExplainAndSecurityTopic: Topic = {
             <>
               <p>
                 <strong>Don&apos;t forget WAL and temporary spill files!</strong> A common compliance failure is
-                encrypting primary heap tables while leaving WAL archives (Chapter 6) or <code>pgsql_tmp</code>{' '}
-                external-sort spill files (Chapter 7) unencrypted on ephemeral NVMe scratch disks. Full
+                encrypting primary heap tables while leaving WAL archives (Chapter 7) or <code>pgsql_tmp</code>{' '}
+                external-sort spill files (Chapter 8) unencrypted on ephemeral NVMe scratch disks. Full
                 storage-layer envelope encryption (such as AWS RDS/Aurora KMS encryption, dm-crypt/LUKS with KMS,
                 or Transparent Data Encryption) encrypts heap pages, indexes, WAL segments, temp files, and
                 off-host backups under the DEK/KEK hierarchy.
@@ -1488,7 +1488,7 @@ export const productionExplainAndSecurityTopic: Topic = {
         },
         {
           id: 'check-8-2-2-capstone',
-          title: 'Chapter 8 Capstone Check: Multi-Layer Production Incident',
+          title: 'Chapter 9 Capstone Check: Multi-Layer Production Incident',
           subtitle:
             'Synthesize PgBouncer pooling, Row-Level Security, and prepared-statement plan regressions to solve a Sev-1 SaaS outage.',
           tag: 'Capstone Check',
@@ -1525,11 +1525,11 @@ export const productionExplainAndSecurityTopic: Topic = {
           notes: (
             <p>
               Notice how this single Sev-1 incident ties together the entire single-node database stack: physical
-              pages &amp; random vs. sequential I/O (Chapters 2–3), MVCC snapshots &amp; VACUUM (Chapter 5), join
-              &amp; scan execution (Chapter 7), and statistics, generic plans, <code>ProcArray</code> / PgBouncer
-              pooling, and RLS security (Chapter 8). With single-node storage, transactions, and query optimization
-              mastered, you are ready for <strong>Chapter 9 (Distributed Databases &amp; NewSQL)</strong> and{' '}
-              <strong>Chapter 10 (Data Warehouses, Lakehouses &amp; Vector Databases)</strong>!
+              pages &amp; random vs. sequential I/O (Chapters 3–4), MVCC snapshots &amp; VACUUM (Chapter 6), join
+              &amp; scan execution (Chapter 8), and statistics, generic plans, <code>ProcArray</code> / PgBouncer
+              pooling, and RLS security (Chapter 9). With single-node storage, transactions, and query optimization
+              mastered, you are ready for <strong>Chapter 10 (Distributed Databases &amp; NewSQL)</strong> and{' '}
+              <strong>Chapter 11 (Data Warehouses, Lakehouses &amp; Vector Databases)</strong>!
             </p>
           ),
         },

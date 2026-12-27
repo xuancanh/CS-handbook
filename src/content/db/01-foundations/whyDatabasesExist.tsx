@@ -76,7 +76,7 @@ function DbmsFourPillarsSvg() {
       viewBox="0 0 780 342"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
-      aria-label="The four core pillars of a Database Management System (Chapters 2 through 8) plus scale-out extensions for Distributed NewSQL (Chapter 9) and Warehouses, Lakehouses, and AI Vector Indexes (Chapter 10)"
+      aria-label="The four core pillars of a Database Management System (Chapters 3 through 9, plus SQL and Modeling in Chapter 2) and scale-out extensions for Distributed NewSQL (Chapter 10) and Warehouses, Lakehouses, and AI Vector Indexes (Chapter 11)"
     >
       {/* Top: Applications */}
       <rect x="190" y="8" width="400" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
@@ -94,7 +94,7 @@ function DbmsFourPillarsSvg() {
       {/* Outer DBMS Shell */}
       <rect x="20" y="76" width="740" height="196" rx="12" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
       <text x="38" y="96" fontSize="11" fontWeight="700" letterSpacing="0.05em" fill="var(--accent)">
-        DATABASE MANAGEMENT SYSTEM (SINGLE-NODE CORE: CH 2–8 · SCALE-OUT &amp; ANALYTICS: CH 9–10)
+        DATABASE MANAGEMENT SYSTEM (SQL &amp; STORAGE CORE: CH 2–9 · SCALE-OUT &amp; ANALYTICS: CH 10–11)
       </text>
 
       {/* Pillar 1: Query Processor */}
@@ -109,7 +109,7 @@ function DbmsFourPillarsSvg() {
         into the fastest plan
       </text>
       <text x="118" y="182" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--accent)">
-        Chapters 7–8
+        Chapters 2, 8–9
       </text>
 
       {/* Pillar 2: Transaction Manager */}
@@ -124,7 +124,7 @@ function DbmsFourPillarsSvg() {
         WAL crash recovery
       </text>
       <text x="299" y="182" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--purple)">
-        Chapters 5–6
+        Chapters 6–7
       </text>
 
       {/* Pillar 3: Index Engine */}
@@ -139,7 +139,7 @@ function DbmsFourPillarsSvg() {
         (Root → Branch → Leaf)
       </text>
       <text x="480" y="182" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--ok)">
-        Chapters 3–4
+        Chapters 4–5
       </text>
 
       {/* Pillar 4: Storage & Buffer Pool */}
@@ -154,13 +154,13 @@ function DbmsFourPillarsSvg() {
         &amp; hot RAM page cache
       </text>
       <text x="661" y="182" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="600" fill="var(--warn)">
-        Chapter 2
+        Chapter 3
       </text>
 
-      {/* Scale-Out & Analytics Strip (Chapters 9–10) */}
+      {/* Scale-Out & Analytics Strip (Chapters 10–11) */}
       <rect x="34" y="208" width="350" height="52" rx="8" fill="var(--teal-soft)" stroke="var(--teal-border)" strokeWidth="1.5" />
       <text x="48" y="227" fontSize="11" fontWeight="700" fill="var(--teal)">
-        Ch 9: Distributed DBs &amp; NewSQL
+        Ch 10: Distributed DBs &amp; NewSQL
       </text>
       <text x="48" y="244" fontSize="10" fill="var(--text-secondary)">
         Sharding, Raft/Paxos replication &amp; global txns (Spanner, CockroachDB, TiDB)
@@ -168,7 +168,7 @@ function DbmsFourPillarsSvg() {
 
       <rect x="396" y="208" width="350" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="410" y="227" fontSize="11" fontWeight="700" fill="var(--text)">
-        Ch 10: Warehouses, Lakehouses &amp; Vector DBs
+        Ch 11: Warehouses, Lakehouses &amp; Vector DBs
       </text>
       <text x="410" y="244" fontSize="10" fill="var(--text-secondary)">
         Cloud OLAP, Apache Iceberg, Spark/Flink &amp; HNSW AI vector search
@@ -346,43 +346,47 @@ export const whyDatabasesExistTopic: Topic = {
         },
         {
           id: 'four-core-pillars',
-          title: 'Enter the DBMS: Four Core Pillars & the 10-Chapter Roadmap',
+          title: 'Enter the DBMS: Four Core Pillars & the 11-Chapter Roadmap',
           subtitle: 'Instead of every app reinventing pages, indexes, locks, and crash recovery, a DBMS provides all four — then scales them across clusters and cloud warehouses.',
           tag: 'Mental Model',
-          takeaway: 'Every DBMS builds on four single-node pillars — Storage & Buffer Pool (Ch 2), Indexes (Ch 3–4), Transactions & WAL (Ch 5–6), Query Processing (Ch 7–8) — then scales out via NewSQL (Ch 9) and Warehouses/Lakehouses/Vector DBs (Ch 10).',
+          takeaway: 'Every DBMS builds on four single-node pillars — Storage & Buffer Pool (Ch 3), Indexes (Ch 4–5), Transactions & WAL (Ch 6–7), Relational SQL & Query Processing (Ch 2, 8–9) — then scales out via NewSQL (Ch 10) and Warehouses/Lakehouses/Vector DBs (Ch 11).',
           visual: <DbmsFourPillarsSvg />,
           terms: ['DBMS', 'Query Processor', 'Transaction Manager', 'Index Engine', 'Buffer Pool', 'Page (8 KiB)', 'Data Independence'],
           notes: (
             <>
               <p>
                 Notice how cleanly the four core pillars map to the flat-file failures we just observed — and how
-                Chapters 9–10 extend them beyond one server:
+                Chapters 10–11 extend them beyond one server:
               </p>
               <ol>
                 <li>
-                  <strong>Storage &amp; Buffer Pool (Chapter 2):</strong> Splits tables into fixed-size{' '}
+                  <strong>Relational Modeling &amp; SQL Mastery (Chapter 2):</strong> Translates ER/EER models,
+                  calculi, 4NF/5NF, window functions, recursion, and bitemporal constraints into clean declarative schemas.
+                </li>
+                <li>
+                  <strong>Storage &amp; Buffer Pool (Chapter 3):</strong> Splits tables into fixed-size{' '}
                   <strong>8 KiB disk pages (blocks)</strong> so updating one row never rewrites an entire file,
                   and keeps frequently used pages hot inside an in-RAM <strong>Buffer Pool</strong>.
                 </li>
                 <li>
-                  <strong>Index Engine (Chapters 3–4):</strong> Maintains sorted tree lookup structures
+                  <strong>Index Engine (Chapters 4–5):</strong> Maintains sorted tree lookup structures
                   (<strong>Root → Internal branches → Leaf pages</strong>) — like a textbook index — so point
                   lookups jump straight to the matching page in O(log N) instead of scanning millions of rows.
                 </li>
                 <li>
-                  <strong>Transaction Manager &amp; WAL (Chapters 5–6):</strong> Coordinates concurrent writers
+                  <strong>Transaction Manager &amp; WAL (Chapters 6–7):</strong> Coordinates concurrent writers
                   with fine-grained locks/versions and records every change in a durable{' '}
                   <strong>Write-Ahead Log (WAL)</strong> so crashes never leave half-finished updates behind.
                 </li>
                 <li>
-                  <strong>Query Processor (Chapters 7–8):</strong> Accepts a declarative request (<em>what</em>{' '}
+                  <strong>Query Processor (Chapters 8–9):</strong> Accepts a declarative request (<em>what</em>{' '}
                   you want) and automatically chooses an efficient execution plan (<em>how</em> to compute it).
                 </li>
                 <li>
-                  <strong>Scale-Out &amp; Analytics (Chapters 9–10):</strong> Replicates and shards transactions
-                  across machines in <strong>Distributed DBs &amp; NewSQL (Ch 9)</strong>, and separates storage
+                  <strong>Scale-Out &amp; Analytics (Chapters 10–11):</strong> Replicates and shards transactions
+                  across machines in <strong>Distributed DBs &amp; NewSQL (Ch 10)</strong>, and separates storage
                   from compute for petabyte-scale <strong>Cloud Data Warehouses, Lakehouses &amp; AI Vector
-                  Indexes (Ch 10)</strong>.
+                  Indexes (Ch 11)</strong>.
                 </li>
               </ol>
               <Callout kind="invariant" title="Data Independence: Ask What, Not How">
@@ -413,7 +417,7 @@ export const whyDatabasesExistTopic: Topic = {
         {
           id: 'acid-transaction-contract',
           title: 'The Transaction Contract: ACID in Plain Engineering English',
-          subtitle: 'A Transaction wraps multiple steps between BEGIN and COMMIT/ROLLBACK into one indivisible promise enforced by Chapters 5–6.',
+          subtitle: 'A Transaction wraps multiple steps between BEGIN and COMMIT/ROLLBACK into one indivisible promise enforced by Chapters 6–7.',
           tag: 'Core Contract',
           fragments: 3,
           takeaway: 'ACID turns fragile multi-step mutations into an all-or-nothing (Atomicity), invariant-preserving (Consistency), conflict-free (Isolation), crash-proof (Durability) unit of work.',
@@ -456,7 +460,7 @@ export const whyDatabasesExistTopic: Topic = {
                       executes a clean <strong>ROLLBACK</strong> (undoing uncommitted changes).
                     </p>
                     <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--danger)' }}>
-                      Prevents half-finished transfers · Ch 6
+                      Prevents half-finished transfers · Ch 7
                     </div>
                   </div>
                 </Fragment>
@@ -471,7 +475,7 @@ export const whyDatabasesExistTopic: Topic = {
                       (types, unique keys, foreign keys, <code>balance &gt;= 0</code>) and total bank money ($800).
                     </p>
                     <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--accent)' }}>
-                      DB constraints + app invariants · Ch 1 &amp; 5
+                      DB constraints + app invariants · Ch 1–2 &amp; 6
                     </div>
                   </div>
                 </Fragment>
@@ -486,7 +490,7 @@ export const whyDatabasesExistTopic: Topic = {
                       <strong>uncommitted</strong> intermediate edits or clobber one another with a Lost Update.
                     </p>
                     <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--purple)' }}>
-                      Fine-grained row locks &amp; MVCC · Ch 5
+                      Fine-grained row locks &amp; MVCC · Ch 6
                     </div>
                   </div>
                 </Fragment>
@@ -502,7 +506,7 @@ export const whyDatabasesExistTopic: Topic = {
                       reboot.
                     </p>
                     <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--ok)' }}>
-                      WAL + fsync() before COMMIT ack · Ch 6
+                      WAL + fsync() before COMMIT ack · Ch 7
                     </div>
                   </div>
                 </Fragment>
@@ -526,9 +530,9 @@ export const whyDatabasesExistTopic: Topic = {
                 writing a valid transaction (e.g., remembering to include both the debit and the credit).
               </Callout>
               <p>
-                In <strong>Chapter 5</strong> we unpack real-world Isolation levels (Read Committed, Snapshot
+                In <strong>Chapter 6</strong> we unpack real-world Isolation levels (Read Committed, Snapshot
                 Isolation, Serializable) and why default production databases rarely run full serializability
-                without explicit configuration. In <strong>Chapter 6</strong> we build the exact{' '}
+                without explicit configuration. In <strong>Chapter 7</strong> we build the exact{' '}
                 <strong>Write-Ahead Log (WAL)</strong> and ARIES recovery algorithm that implement Atomicity and
                 Durability under arbitrary power failures.
               </p>
@@ -579,7 +583,7 @@ export const whyDatabasesExistTopic: Topic = {
                   },
                   {
                     label: 'Datacenter Network Round-Trip',
-                    sublabel: 'Talking to a replica or cloud object store (Ch 9–10)',
+                    sublabel: 'Talking to a replica or cloud object store (Ch 10–11)',
                     value: 250000,
                     displayValue: '~250 µs',
                     tone: 'purple',
@@ -648,15 +652,15 @@ export const whyDatabasesExistTopic: Topic = {
                 the application crashes, the OS still flushes them — but if the machine loses power or kernel-panics,
                 those "written" bytes evaporate. To guarantee true ACID Durability, databases must issue{' '}
                 <code>fsync()</code> (or <code>fdatasync()</code>) to force the OS and drive controller to commit
-                bytes to persistent media before acknowledging <code>COMMIT</code> (covered in depth in Ch 2 &amp;
-                Ch 6).
+                bytes to persistent media before acknowledging <code>COMMIT</code> (covered in depth in Ch 3 &amp;
+                Ch 7).
               </Callout>
-              <Callout kind="invariant" title="Why Every Future Chapter (Ch 2–10) Cares About These Numbers">
-                Every mechanism across Chapters 2–10 traces straight back to this latency hierarchy: caching hot
-                8 KiB pages in a Buffer Pool (Ch 2), wide shallow B+Trees needing only 3–4 reads for 100M rows
-                (Ch 3), turning random writes into sequential appends via LSM-Trees &amp; WAL (Ch 4 &amp; Ch 6),
-                overlapping network RTTs (`~250 µs`) in distributed consensus/NewSQL (Ch 9), and pruning petabyte
-                columnar files on cloud object storage &amp; vector indexes (Ch 10).
+              <Callout kind="invariant" title="Why Every Future Chapter (Ch 2–11) Cares About These Numbers">
+                Every mechanism across Chapters 3–11 traces straight back to this latency hierarchy: caching hot
+                8 KiB pages in a Buffer Pool (Ch 3), wide shallow B+Trees needing only 3–4 reads for 100M rows
+                (Ch 4), turning random writes into sequential appends via LSM-Trees &amp; WAL (Ch 5 &amp; Ch 7),
+                overlapping network RTTs (`~250 µs`) in distributed consensus/NewSQL (Ch 10), and pruning petabyte
+                columnar files on cloud object storage &amp; vector indexes (Ch 11).
               </Callout>
             </>
           ),

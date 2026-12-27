@@ -941,29 +941,29 @@ function GeoPartitioningSvg() {
 }
 
 /* =========================
-   Topic 9.1 Definition
+   Topic 10.1 Definition
    ========================= */
 
 export const shardingAndDisaggregatedSqlTopic: Topic = {
   id: 'sharding-disaggregated-distributed-sql',
-  number: '9.1',
+  number: '10.1',
   title: 'Scaling Beyond One Node: Sharding, Disaggregated Storage & Distributed Queries',
   summary:
     'Why single-node databases hit physical write/RAM/blast-radius walls, the three distributed database topologies (Read Replicas, Shared-Nothing Sharding, Disaggregated Cloud Storage), Range vs. Hash partitioning, self-contained primers on Consensus (Paxos/Raft) and Two-Phase Commit (2PC), co-located vs. broadcast vs. shuffle joins, geo-partitioning, and closed-timestamp follower reads.',
   status: 'ready',
   sections: [
     /* -------------------------
-       Section 9.1.1 — Concept
+       Section 10.1.1 — Concept
        ------------------------- */
     {
       id: 'sharding-topologies-consensus-2pc',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'Vertical Ceilings, Distributed Topologies, Partitioning & Consensus/2PC',
       depth: 'concept',
       summary:
         'What breaks when one node is no longer enough, Read Replicas vs. Shared-Nothing vs. Disaggregated Compute/Storage, Range vs. Hash sharding hotspots, and first-principles introductions to Quorum Consensus (Paxos/Raft) and Two-Phase Commit (2PC).',
       prerequisites: [
-        'Chapters 5–6: ACID transactions, 2PL/MVCC, Write-Ahead Logging (WAL), and cloud-native storage intro',
+        'Chapters 6–7: ACID transactions, 2PL/MVCC, Write-Ahead Logging (WAL), and cloud-native storage intro',
       ],
       terms: [
         'vertical scaling ceiling',
@@ -1004,7 +1004,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                 items={[
                   {
                     label: 'Local RAM Buffer Pool Hit',
-                    sublabel: 'Chapter 2 in-memory page lookup',
+                    sublabel: 'Chapter 3 in-memory page lookup',
                     value: 0.0001,
                     displayValue: '100 ns',
                     tone: 'ok',
@@ -1097,7 +1097,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Single-Writer Serialization:</strong> Even with group commit (Chapter 6), every
+                  <strong>Single-Writer Serialization:</strong> Even with group commit (Chapter 7), every
                   mutating transaction funnels through one primary’s WAL stream, checkpoint bandwidth, and
                   buffer-pool lock contention.
                 </li>
@@ -1158,7 +1158,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       In <strong>Amazon Aurora</strong> (Verbitski et al., SIGMOD 2017), <strong>AlloyDB</strong>,
                       and <strong>Neon</strong> (Copy-on-Write S3 page branching), compute ships <em>only redo log records</em> to a shared multi-AZ
-                      storage layer (Ch. 6). Adding a 10 TB replica or instant CoW branch takes seconds!
+                      storage layer (Ch. 7). Adding a 10 TB replica or instant CoW branch takes seconds!
                     </div>
                   </div>
                 </div>
@@ -1485,7 +1485,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                 <strong>Dwork–Lynch–Stockmeyer (DLS, JACM 1988) Partial Synchrony</strong> once network delay
                 stabilizes after <MathFormula tex="\text{GST}" />.
               </Callout>
-              <Callout kind="invariant" title="Bridge to Chapter 6 (WAL)">
+              <Callout kind="invariant" title="Bridge to Chapter 7 (WAL)">
                 A consensus group turns a single fragile machine’s Write-Ahead Log into a{' '}
                 <strong>Replicated State Machine</strong>: instead of committing on 1 local NVMe <code>fsync</code>,
                 the leader commits only after <MathFormula tex="\lfloor N/2 \rfloor + 1" /> replicas fsync the
@@ -1585,7 +1585,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <p>
                 Notice why we carefully distinguish <strong>Linearizability</strong> (single-object real-time
                 consistency, provided by a Raft/Paxos group for one shard) from <strong>Serializability</strong>{' '}
-                (multi-object transaction isolation, Chapter 5). When Topic 9.2 introduces Google Spanner’s{' '}
+                (multi-object transaction isolation, Chapter 6). When Topic 10.2 introduces Google Spanner’s{' '}
                 <strong>External Consistency (Strict Serializability)</strong>, it is literally the combination
                 of <em>both</em>: Serializability across arbitrary SQL tables + Linearizability across real-time
                 causality!
@@ -1623,7 +1623,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           id: 'distributed-txn-problem-2pc',
           title: 'The Distributed Transaction Problem & 2PC Blocking',
           subtitle:
-            'Single-node 2PL/MVCC (Ch. 5) and ARIES WAL (Ch. 6) break the instant one SQL transaction spans two independent machines.',
+            'Single-node 2PL/MVCC (Ch. 6) and ARIES WAL (Ch. 7) break the instant one SQL transaction spans two independent machines.',
           tag: 'Atomicity Across Shards',
           fragments: 1,
           takeaway:
@@ -1706,7 +1706,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                     Even if Shard A asks Shard B and learns <em>“We BOTH voted YES!”</em>, they STILL cannot tell
                     two scenarios apart: (1) Coordinator logged <code>COMMIT</code> and told another observer before
                     dying (so they MUST commit), vs. (2) Coordinator timed out before logging <code>COMMIT</code> (so
-                    it decided to abort). Running <strong>2PC on top of Consensus Groups</strong> (Topic 9.2) cures
+                    it decided to abort). Running <strong>2PC on top of Consensus Groups</strong> (Topic 10.2) cures
                     this because a surviving replica always has the Coordinator’s durable decision!
                   </div>
                 </div>
@@ -1716,7 +1716,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           notes: (
             <>
               <p>
-                On a single machine (Chapters 5–6), atomicity is straightforward: a single WAL{' '}
+                On a single machine (Chapters 6–7), atomicity is straightforward: a single WAL{' '}
                 <code>COMMIT</code> record atomically flips every change made by transaction <MathFormula tex="T" />{' '}
                 from uncommitted to durable. Once <MathFormula tex="T" /> updates row <code>A</code> on Shard A
                 and row <code>B</code> on Shard B, there is no shared disk and no shared memory—Shard A could
@@ -2006,7 +2006,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           notes: (
             <>
               <p>
-                Before jumping into native NewSQL engines in Topic 9.2, Staff Engineers must master both{' '}
+                Before jumping into native NewSQL engines in Topic 10.2, Staff Engineers must master both{' '}
                 <strong>fencing</strong> and the real-world <strong>cloud / Kubernetes failure modes</strong> that trip
                 up production HA clusters:
               </p>
@@ -2135,7 +2135,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="Even knowing that BOTH shards voted YES does not resolve the ambiguity! The Coordinator may have timed out on one of the replies and written ABORT to its WAL, OR it may have written COMMIT to its WAL and already replied success to an external client before crashing (eliminating A, C, and D). Therefore, classic single-node 2PC forces Shard A and Shard B to stay BLOCKED holding locks until the Coordinator recovers. Replicating the Coordinator as a Raft/Paxos quorum (Topic 9.2) eliminates this blocking window."
+              explanation="Even knowing that BOTH shards voted YES does not resolve the ambiguity! The Coordinator may have timed out on one of the replies and written ABORT to its WAL, OR it may have written COMMIT to its WAL and already replied success to an external client before crashing (eliminating A, C, and D). Therefore, classic single-node 2PC forces Shard A and Shard B to stay BLOCKED holding locks until the Coordinator recovers. Replicating the Coordinator as a Raft/Paxos quorum (Topic 10.2) eliminates this blocking window."
             />
           ),
           notes: (
@@ -2153,18 +2153,18 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
     },
 
     /* -------------------------
-       Section 9.1.2 — Mechanism
+       Section 10.1.2 — Mechanism
        ------------------------- */
     {
       id: 'distributed-queries-geo-partitioning',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'Distributed Query Execution, Geo-Partitioning & Follower Reads',
       depth: 'mechanism',
       summary:
         'How distributed SQL planners execute joins and predicates across nodes (Partition Pruning, Co-located Shards, Broadcast vs. Shuffle Joins), how row-level Geo-Partitioning defeats speed-of-light latency and satisfies GDPR, and how Closed Timestamps enable <2 ms Stale Follower Reads.',
       prerequisites: [
-        'Section 9.1.1: Shared-Nothing sharding, Range vs. Hash partitioning, Multi-Raft consensus',
-        'Chapter 7: Hash Join, Sort-Merge Join, Semi-Join',
+        'Section 10.1.1: Shared-Nothing sharding, Range vs. Hash partitioning, Multi-Raft consensus',
+        'Chapter 8: Hash Join, Sort-Merge Join, Semi-Join',
       ],
       terms: [
         'partition pruning',
@@ -2208,7 +2208,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                       In multi-tenant SaaS (Citus, Vitess, Spanner <strong>Interleaved Tables</strong>), sharding{' '}
                       <code>users</code>, <code>orders</code>, and <code>line_items</code> on the exact same{' '}
                       <code>tenant_id</code> guarantees matching rows live on the same machine — allowing local
-                      Chapter 7 Hash/Index Joins and even <strong>single-shard ACID transactions</strong> (0 2PC!).
+                      Chapter 8 Hash/Index Joins and even <strong>single-shard ACID transactions</strong> (0 2PC!).
                     </div>
                   </div>
                 </div>
@@ -2227,7 +2227,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 8, the single-node query optimizer minimized disk page I/O and CPU cycles. In a
+                In Chapter 9, the single-node query optimizer minimized disk page I/O and CPU cycles. In a
                 distributed database, <strong>network bytes and network round-trips</strong> dominate the cost
                 model. Two schema-and-planner techniques eliminate network traffic entirely for OLTP workloads:
               </p>
@@ -2305,7 +2305,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner">
                   <span style={{ fontSize: '0.82rem' }}>
-                    <strong>Connection to Chapter 8 (Cardinality Estimation):</strong> Just like single-node Nested
+                    <strong>Connection to Chapter 9 (Cardinality Estimation):</strong> Just like single-node Nested
                     Loop vs. Hash Join, if the distributed optimizer underestimates <MathFormula tex="|R|" /> as 5 MB
                     when it is actually 5 GB, choosing a <strong>Broadcast Join</strong> blasts 75 GB across the
                     network and OOM-kills every worker node!
@@ -2340,7 +2340,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                   sends each row to its target worker. Roughly <MathFormula tex="1/P" /> of rows happen to stay
                   local; the remaining <MathFormula tex="(P - 1)/P" /> cross the wire. Total network bytes:{' '}
                   <MathFormula tex="\frac{P - 1}{P}(|R| + |S|)" />. Once shuffled, all matching keys reside on the
-                  same node and execute a standard local Grace Hash Join (Chapter 7).
+                  same node and execute a standard local Grace Hash Join (Chapter 8).
                 </li>
                 <li>
                   <strong>Distributed Lookup Join (Index Join):</strong> When the outer side produces only a
@@ -2352,7 +2352,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
               <Callout kind="pitfall" title="Shuffle Skew (The Straggler Partition)">
                 If 30% of all <code>orders</code> rows have <code>product_id = NULL</code> or belong to one viral
                 SKU, a Shuffle Join hashes all 30% to a single worker node, causing disk spill and a 20× slowdown
-                while 15 other workers sit idle. Production engines detect skew at runtime (AQE, Chapter 8) and
+                while 15 other workers sit idle. Production engines detect skew at runtime (AQE, Chapter 9) and
                 split/salt hot keys.
               </Callout>
             </>
@@ -2435,7 +2435,7 @@ export const shardingAndDisaggregatedSqlTopic: Topic = {
                   no broken foreign keys). Every Leaseholder continuously emits a <strong>Closed Timestamp</strong>{' '}
                   <MathFormula tex="t_{\text{closed}}" /> (typically 3 seconds behind current time) and promises
                   to reject any future write whose timestamp is <MathFormula tex="\le t_{\text{closed}}" />.
-                  Because MVCC keeps older versions (Chapter 5), a non-voting replica (Raft Learner) in Tokyo
+                  Because MVCC keeps older versions (Chapter 6), a non-voting replica (Raft Learner) in Tokyo
                   that has applied the Raft log through <MathFormula tex="t_{\text{closed}}" /> knows with 100%
                   mathematical certainty that it holds the complete truth as of <MathFormula tex="t_{\text{closed}}" />—and
                   answers global queries in 1–2 ms!

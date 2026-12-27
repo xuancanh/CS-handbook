@@ -289,10 +289,10 @@ function getSteps(scenario: ScenarioId, fencePolicy: FencePolicy): DequeStep[] {
       ownerLocal: 'b = 15, cap = 8',
       thiefAction: 'Finishes steal on old_arr[2], OR retries & loads new_arr(acquire)',
       thiefLocal: 'old_arr retired to SMR!',
-      fenceNote: 'NEVER free(old_arr) immediately → retire via EBR/HP or keep garbage list (Ch 4)',
+      fenceNote: 'NEVER free(old_arr) immediately → retire via EBR/HP or keep garbage list (Ch 5)',
       bannerTone: 'lab-banner--ok',
       explanation:
-        'Owner publishes new_arr with release semantics, writes T14 at slot 6 (14 & 7), and advances bottom to 15. Because an idle Thief could still be reading old_arr[2], Chase–Lev MUST NOT free(old_arr) immediately — production runtimes either retire old arrays via Epoch SMR (Ch 4) or keep a linked garbage list until join.',
+        'Owner publishes new_arr with release semantics, writes T14 at slot 6 (14 & 7), and advances bottom to 15. Because an idle Thief could still be reading old_arr[2], Chase–Lev MUST NOT free(old_arr) immediately — production runtimes either retire old arrays via Epoch SMR (Ch 5) or keep a linked garbage list until join.',
       highlightOwner: true,
       highlightThief: true,
     },

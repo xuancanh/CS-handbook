@@ -889,7 +889,7 @@ function StatelessVsStatefulSvg() {
 
 export const networkSecurityAndDdosTopic: Topic = {
   id: 'network-security-ddos-wireguard',
-  number: '8.1',
+  number: '9.1',
   title: 'Packet Attacks, DDoS Defense, Zero Trust & WireGuard',
   summary:
     'Network threat models (off-path, on-path, active MITM), layer-by-layer DDoS taxonomy (UDP amplification, BCP 38/uRPF, RTBH & BGP FlowSpec, SYN floods, HTTP/2 Rapid Reset & CONTINUATION Flood), Linux packet RX (NAPI/ksoftirqd) & 100 Gbps eBPF/XDP scrubbing, stateless vs. stateful firewalls & nf_conntrack Little\'s Law, SPIFFE/SPIRE Zero-Trust mTLS, and WireGuard kernel internals.',
@@ -897,7 +897,7 @@ export const networkSecurityAndDdosTopic: Topic = {
   sections: [
     {
       id: 'ddos-taxonomy-and-xdp-scrubbing',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Threat Models, DDoS Taxonomy, HTTP/2 Floods, Linux RX & XDP Scrubbing',
       depth: 'mechanism',
       summary:
@@ -976,7 +976,7 @@ export const networkSecurityAndDdosTopic: Topic = {
           notes: (
             <>
               <p>
-                Before dissecting individual attacks, anchor two foundational mental models that recur throughout Chapter 8:
+                Before dissecting individual attacks, anchor two foundational mental models that recur throughout Chapter 9:
               </p>
               <ol>
                 <li>
@@ -1733,7 +1733,7 @@ export const networkSecurityAndDdosTopic: Topic = {
           id: 'check-ddos-xdp',
           title: 'Retrieval Check — High-Mpps UDP Flood Collapse',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check 8.1.1',
+          tag: 'Check 9.1.1',
           visual: (
             <CheckQuestion
               scenario="A 100 Gbps Linux edge server (16 cores) is hit by a 25 Mpps flood of 64-byte forged UDP packets (~13 Gbps — only 13% of link capacity). Operators add `iptables -A INPUT -p udp --dport 9999 -j DROP`, yet all 16 cores stay pinned at 100% ksoftirqd CPU and legitimate HTTPS requests time out."
@@ -1778,13 +1778,13 @@ export const networkSecurityAndDdosTopic: Topic = {
     },
     {
       id: 'stateful-firewalls-zero-trust-wireguard',
-      number: '8.1.2',
+      number: '9.1.2',
       title: 'Stateful Firewalls (nf_conntrack), Zero-Trust mTLS & WireGuard Internals',
       depth: 'internals',
       summary:
         'Why Linux nf_conntrack silently breaks high-churn Kubernetes clusters, how SPIFFE/SPIRE replaces IP allowlists with short-lived mTLS identities, and how WireGuard achieves 4,000-line kernel VPN security with Noise_IKpsk2 and stateless cookies.',
       prerequisites: [
-        'Section 8.1.1 (DDoS state exhaustion, XDP)',
+        'Section 9.1.1 (DDoS state exhaustion, XDP)',
         'Chapters 3, 6 & 7 (NAT, TLS 1.3 ECDHE, Kubernetes/Cilium)',
       ],
       terms: [
@@ -2420,7 +2420,7 @@ export const networkSecurityAndDdosTopic: Topic = {
           id: 'check-conntrack-wireguard-zerotrust',
           title: 'Retrieval Check — Stateful Exhaustion vs. Stateless Protocol Design',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check 8.1.2',
+          tag: 'Check 9.1.2',
           visual: (
             <CheckQuestion
               scenario="An attacker obtains a WireGuard VPN gateway's static public key and launches a 500 kpps flood of WireGuard Handshake Initiation packets with randomly spoofed source IPs (each containing a valid MAC1) to exhaust the gateway's CPU doing Curve25519 Diffie-Hellman scalar multiplications."
@@ -2454,7 +2454,7 @@ export const networkSecurityAndDdosTopic: Topic = {
           notes: (
             <p>
               Notice how the exact same systems principle recurs across Chapter 4 (TCP SYN Cookies), Chapter 6 (QUIC{' '}
-              <code>Retry</code> tokens), and Chapter 8 (WireGuard Cookie Replies):{' '}
+              <code>Retry</code> tokens), and Chapter 9 (WireGuard Cookie Replies):{' '}
               <strong>never allocate state or burn asymmetric public-key CPU for an unverified source IP</strong>. Push
               proof-of-return-routability back to the client using a stateless HMAC token keyed by a rotating server
               secret.

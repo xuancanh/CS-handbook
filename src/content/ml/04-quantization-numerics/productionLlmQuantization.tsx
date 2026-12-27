@@ -34,7 +34,7 @@ function QuantDecisionFlowSvg() {
       <rect x="618" y="10" width="190" height="76" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
       <text x="713" y="30" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--warn)">Keep BF16/FP32 (&lt;2% FLOP)</text>
       <text x="713" y="48" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">Emb, Head, Norm, Router</text>
-      <text x="713" y="66" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">+ RL graders (Ch 9)</text>
+      <text x="713" y="66" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">+ RL graders (Ch 11)</text>
     </svg>
   );
 }
@@ -520,7 +520,7 @@ function Nf4QuantileSvg() {
 
 export const productionLlmQuantizationTopic: Topic = {
   id: 'production-llm-quantization',
-  number: '4.2',
+  number: '6.2',
   title: 'Production Weight, Activation, KV Quantization & QLoRA',
   summary:
     'Weight-only W4A16 (GPTQ, AWQ, Marlin fused kernels), W8A8 SmoothQuant outlier migration, DeepSeek-V3 fine-grained block-wise FP8 training defeating Hopper WGMMA truncation, KV-cache quantization (FP8 & KIVI), QLoRA NF4 fine-tuning, and Blackwell native NVFP4.',
@@ -528,14 +528,14 @@ export const productionLlmQuantizationTopic: Topic = {
   sections: [
     {
       id: 'w4a16-and-smoothquant',
-      number: '4.2.1',
+      number: '6.2.1',
       title: 'Weight-Only W4A16 (GPTQ, AWQ, Marlin) & W8A8 SmoothQuant',
       depth: 'internals',
       summary:
         'Dissect the production quantization algorithms powering vLLM, SGLang, and TensorRT-LLM: fused register-level INT4 dequantization, Hessian error compensation (GPTQ), activation-aware channel scaling (AWQ), and outlier migration (SmoothQuant).',
       prerequisites: [
-        'Topic 4.1 (Affine quantization, per-group g=128, emergent activation outliers)',
-        'ML Chapter 2 & 3 (HBM bandwidth-bound decode Roofline, on-chip GPU registers/SRAM, Tensor Cores)',
+        'Topic 6.1 (Affine quantization, per-group g=128, emergent activation outliers)',
+        'ML Chapter 4 & 5 (HBM bandwidth-bound decode Roofline, on-chip GPU registers/SRAM, Tensor Cores)',
       ],
       terms: [
         'WxAy Notation (W4A16 / W8A8 / W4A4)',
@@ -849,7 +849,7 @@ export const productionLlmQuantizationTopic: Topic = {
                 batch sizes (<code>B = 128+</code>) or long prefill prompts, the GPU becomes{' '}
                 <strong>compute-bound</strong>—where FP16 Tensor Cores hit their ceiling. To unlock <code>2×</code> peak
                 compute on INT8 Tensor Cores (<code>W8A8</code>), we must quantize <em>activations</em> <code>X</code>{' '}
-                too—which Topic 4.1 proved breaks on emergent <code>68×</code> channel outliers!
+                too—which Topic 6.1 proved breaks on emergent <code>68×</code> channel outliers!
               </p>
               <p>
                 <strong>SmoothQuant</strong> (Xiao et al., ICML 2023) noticed an extraordinary asymmetry: activations{' '}
@@ -946,14 +946,14 @@ export const productionLlmQuantizationTopic: Topic = {
     },
     {
       id: 'sota-fp8-kv-qlora-nvfp4',
-      number: '4.2.2',
+      number: '6.2.2',
       title: 'DeepSeek-V3 FP8, KV-Cache Quantization, QLoRA & Blackwell NVFP4',
       depth: 'sota',
       summary:
         'Explore the 2024–2026 frontier: DeepSeek-V3’s fine-grained block-wise FP8 training defeating Hopper WGMMA truncation, KV-cache FP8 & KIVI asymmetric quantization, QLoRA NF4 fine-tuning, and Blackwell native NVFP4.',
       prerequisites: [
-        'Section 4.2.1 (W4A16, W8A8, SmoothQuant, emergent channel outliers)',
-        'ML Chapter 2 & 3 (KV-cache 128K memory cliff, Hopper WGMMA Tensor Cores)',
+        'Section 6.2.1 (W4A16, W8A8, SmoothQuant, emergent channel outliers)',
+        'ML Chapter 4 & 5 (KV-cache 128K memory cliff, Hopper WGMMA Tensor Cores)',
       ],
       terms: [
         'DeepSeek-V3 Fine-Grained Block-Wise FP8',
@@ -994,7 +994,7 @@ export const productionLlmQuantizationTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <strong>Online</strong> per-tile <code>max(|x|)/448</code> avoids <strong>Delayed Scaling</strong>{' '}
                       <code>amax_history</code> lag spikes; sensitive ops (<strong>Embeddings, Output Head, MoE Routers
-                      [Ch 6], Norms, Attn</strong>) stay BF16/FP32 (&lt;5% FLOPs), paired with 8-bit/FP8 optimizer states
+                      [Ch 8], Norms, Attn</strong>) stay BF16/FP32 (&lt;5% FLOPs), paired with 8-bit/FP8 optimizer states
                       (<code>bitsandbytes</code>/TorchAO). Blackwell <strong>FP4 training</strong> adds{' '}
                       <strong>stochastic rounding</strong> + <strong>Random Hadamard Transforms (RHT)</strong>!
                     </p>
@@ -1068,7 +1068,7 @@ export const productionLlmQuantizationTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">Production Default: FP8 E4M3 KV-Cache</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Recall Ch 2’s KV formula: for Llama-3 70B (GQA 8:1) at <code>S = 128K</code>, BF16 KV takes{' '}
+                      Recall Ch 4’s KV formula: for Llama-3 70B (GQA 8:1) at <code>S = 128K</code>, BF16 KV takes{' '}
                       <strong>40 GiB per request</strong>. Passing <code>--kv-cache-dtype fp8</code> in vLLM / SGLang
                       cuts it to <strong>20 GiB</strong>—doubling concurrency &amp; decode attention speed with{' '}
                       <strong>&lt;0.1% PPL hit</strong>!
@@ -1092,7 +1092,7 @@ export const productionLlmQuantizationTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 2, we proved that at long contexts (<code>32K–128K</code> tokens) or large serving batches,
+                In Chapter 4, we proved that at long contexts (<code>32K–128K</code> tokens) or large serving batches,
                 the <strong>KV-cache</strong>—not the model weights—dominates both GPU HBM capacity and decode memory
                 bandwidth. Quantizing the KV-cache shrinks <em>both</em> capacity and per-token attention bandwidth
                 linearly!
@@ -1117,7 +1117,7 @@ export const productionLlmQuantizationTopic: Topic = {
                 </li>
               </ul>
               <Callout kind="production" title="Watch RoPE + Per-Channel Key Quantization">
-                Because Rotary Positional Embeddings (RoPE, Ch 2) rotate pairs of Key channels by token-position angle{' '}
+                Because Rotary Positional Embeddings (RoPE, Ch 4) rotate pairs of Key channels by token-position angle{' '}
                 <code>θ_t</code>, applying KIVI-style per-channel Key quantization works best when grouped cleanly in
                 small token chunks (e.g., <code>g = 32–64</code>) or quantized <em>before</em> RoPE rotation in custom
                 kernels, keeping recent local window tokens (<code>R</code>) in FP16 so local syntax stays sharp.
@@ -1151,7 +1151,7 @@ export const productionLlmQuantizationTopic: Topic = {
                   defaultScale="linear"
                   allowScaleToggle={false}
                   items={[
-                    { label: 'Full BF16 + AdamW', sublabel: '16 B/param (Ch 1)', value: 780, displayValue: '>780 GB', tone: 'danger' },
+                    { label: 'Full BF16 + AdamW', sublabel: '16 B/param (Ch 3)', value: 780, displayValue: '>780 GB', tone: 'danger' },
                     { label: 'BF16 Base + LoRA', sublabel: 'Frozen 16-bit W + adapters', value: 145, displayValue: '~145 GB', tone: 'warn' },
                     { label: 'QLoRA (NF4 + DQ)', sublabel: '4-bit base + BF16 LoRA!', value: 41, displayValue: '~41 GB', tone: 'ok' },
                   ]}
@@ -1196,7 +1196,7 @@ export const productionLlmQuantizationTopic: Topic = {
           notes: (
             <>
               <p>
-                From Chapter 1’s <strong>16 bytes/param rule</strong>, full fine-tuning a 65B model with AdamW requires{' '}
+                From Chapter 3’s <strong>16 bytes/param rule</strong>, full fine-tuning a 65B model with AdamW requires{' '}
                 <code>&gt;780 GB</code> of GPU memory (at least two 8×80 GB H100 nodes!). First,{' '}
                 <strong>LoRA (Low-Rank Adaptation, Hu et al., ICLR 2022)</strong> eliminates &gt;99% of AdamW optimizer
                 state by freezing the huge pretrained matrix <code>W ∈ ℝ^(d×k)</code> and injecting two tiny trainable
@@ -1385,7 +1385,7 @@ export const productionLlmQuantizationTopic: Topic = {
                 </li>
                 <li>
                   Keep sensitive layers (Embeddings, <code>lm_head</code>, RMSNorm, and Sparse MoE Gating Routers from Ch
-                  6) in BF16/FP32 (&lt;2% FLOPs), and keep grading/RL reward models (Ch 9) in BF16. Calibrate on
+                  8) in BF16/FP32 (&lt;2% FLOPs), and keep grading/RL reward models (Ch 11) in BF16. Calibrate on
                   production-representative prompts (code, JSON schemas, long contexts), never Wikipedia prose alone.
                 </li>
                 <li>
@@ -1443,12 +1443,12 @@ export const productionLlmQuantizationTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 4! You now command the entire low-precision AI stack—from IEEE/OCP
+                Congratulations on completing Chapter 6! You now command the entire low-precision AI stack—from IEEE/OCP
                 bitfields (<code>BF16</code>, <code>FP8 E4M3/E5M2</code>, <code>MXFP4/NVFP4</code>) and affine math, to
                 emergent outlier physics (<code>LLM.int8()</code>, <code>SmoothQuant</code>), weight-only compression (
                 <code>GPTQ</code>, <code>AWQ</code>, <code>Marlin</code>), <code>DeepSeek-V3</code> FP8 training,{' '}
                 <code>KIVI</code> KV-cache quantization, and <code>QLoRA NF4</code> fine-tuning. Next in{' '}
-                <strong>Chapter 5</strong>, we tackle what happens when even quantized weights and states exceed a single
+                <strong>Chapter 7</strong>, we tackle what happens when even quantized weights and states exceed a single
                 GPU: <strong>Distributed Training &amp; 3D/4D Parallelism</strong>!
               </p>
             </>

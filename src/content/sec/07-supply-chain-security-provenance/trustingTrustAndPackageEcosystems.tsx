@@ -154,7 +154,7 @@ function TrustingTrustDdcSvg() {
 
 export const trustingTrustAndPackageEcosystemsTopic: Topic = {
   id: 'trusting-trust-and-package-ecosystems',
-  number: '7.1',
+  number: '8.1',
   title: 'Trusting Trust & Package Ecosystem Attacks',
   summary:
     'Trace software supply-chain trust from Ken Thompson’s 1984 compiler backdoor and Diverse Double-Compiling (DDC) to Dependency Confusion, typosquatting, install-hook RCE, lockfile integrity hashes, and ephemeral CI/CD OIDC federation.',
@@ -162,7 +162,7 @@ export const trustingTrustAndPackageEcosystemsTopic: Topic = {
   sections: [
     {
       id: 'trusting-trust-dependency-confusion-oidc',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Trusting Trust, Dependency Confusion & Ephemeral CI/CD OIDC',
       depth: 'concept',
       summary:
@@ -378,7 +378,7 @@ export const trustingTrustAndPackageEcosystemsTopic: Topic = {
           id: 'check-trusting-trust-and-ecosystems',
           title: 'Retrieval Check · Dependency Confusion & Toolchain Trust',
           subtitle: 'Diagnose why unscoped registry resolution fails and which architectural control stops it',
-          tag: 'Check · Section 7.1',
+          tag: 'Check · Section 8.1',
           takeaway:
             'Dependency Confusion exploits public-over-private version precedence; scoped private routing plus lockfile SRI hashes and --ignore-scripts neutralize it.',
           visual: (

@@ -85,8 +85,9 @@
 *Prerequisites: Chapters 1–7 (now that every OS subsystem is understood).*
 
 - **Topic 8.1: Kernel Architectures & Protection Domains** — Software modularity vs. hardware protection, Monolithic vs. Microkernel vs. Exokernel vs. Kernel-Bypass, TCB & IOMMU analysis, Copy vs. Page-Remap TLB shootdown crossover math, Rust-for-Linux, eBPF, seL4, IX & Demikernel.
-- **Topic 8.2: Hardware Virtualization & MicroVMs** — Popek & Goldberg, Intel VT-x / EPT 2D page walks, virtio/VFIO, KVM + Firecracker, Confidential Compute (SEV-SNP, TDX).
+- **Topic 8.2: Hardware Virtualization & MicroVMs** — Consolidated 2-slide architectural overview & bridge to Chapter 9: Type 1 vs. Type 2 vs. KVM + Firecracker MicroVMs vs. OS Containers (trust boundaries, TCB, start latency, per-tenant overhead) + handoff diagnostic into Chapter 9's deep hypervisor internals.
 - **Topic 8.3: Namespaces, cgroup v2 & Container Security** — Linux namespaces, cgroup v2 unified hierarchy, CPU throttling & memory pressure, seccomp & defense-in-depth.
+- **Topic 8.4: Container Storage (OverlayFS) & eBPF Networking (Cilium)** — OCI image layers, OverlayFS copy-up & whiteouts, `veth`/bridge/`iptables` scaling limits, and Cilium eBPF datapaths (`XDP`/`tc`/`sockmap`).
 
 ---
 
@@ -101,6 +102,15 @@
 ## Chapter 10: Production Observability, eBPF & Performance Methodology *(Staff / Principal Engineering)*
 *Prerequisites: Chapters 1–9 (now that every OS subsystem and hypervisor boundary can be instrumented, profiled, and debugged in production).*
 
-- **Topic 9.1: Performance Methodology, PMU Counters & Latency Decomposition** — Brendan Gregg's USE method, On-CPU vs. Runnable vs. Blocked wall-clock decomposition, Linux PSI (`/proc/pressure/{cpu,memory,io}`), hardware PMU counters (IPC, LLC misses, dTLB walk cycles), and queueing knees (Little's Law).
-- **Topic 9.2: Dynamic Tracing & eBPF Internals** — `kprobes`/`fentry`, static kernel tracepoints (`sched_switch`, `mm_page_alloc`), `uprobes`, eBPF bytecode verifier + JIT + lock-free ring buffer (`BPF_MAP_TYPE_RINGBUF`), and CO-RE / BTF portable observability.
-- **Topic 9.3: Kernel Forensics, Sanitizers & Production Failure Modes** — Decoding kernel Oops / panic traces, `kdump`/`crash`, `ftrace`, Lockdep/KASAN/KCSAN, and diagnosing OOM kills, soft/hard lockups, RCU CPU stalls, and cross-NUMA latency cliffs.
+- **Topic 10.1: Performance Methodology, PMU Counters & Latency Decomposition** — Brendan Gregg's USE method, On-CPU vs. Runnable vs. Blocked wall-clock decomposition, Linux PSI (`/proc/pressure/{cpu,memory,io}`), hardware PMU counters (IPC, LLC misses, dTLB walk cycles), and queueing knees (Little's Law).
+- **Topic 10.2: Dynamic Tracing & eBPF Internals** — `kprobes`/`fentry`, static kernel tracepoints (`sched_switch`, `mm_page_alloc`), `uprobes`, eBPF bytecode verifier + JIT + lock-free ring buffer (`BPF_MAP_TYPE_RINGBUF`), and CO-RE / BTF portable observability.
+- **Topic 10.3: Kernel Forensics, Sanitizers & Production Failure Modes** — Decoding kernel Oops / panic traces, `kdump`/`crash`, `ftrace`, Lockdep/KASAN/KCSAN, and diagnosing OOM kills, soft/hard lockups, RCU CPU stalls, and cross-NUMA latency cliffs.
+
+---
+
+## Chapter 11: Heterogeneous OS, Sandboxing & Fleet Integrity *(Modern OS Frontier)*
+*Prerequisites: Chapters 1–10 (User/Kernel mode, ELF/dynamic linking, Scheduling, Virtual Memory/NUMA, Concurrency, VFS/LSMs, Traps/Syscalls/io_uring, Architectures/Containers, Hardware Virtualization/VT-x/EPT, Observability/eBPF).*
+
+- **Topic 11.1: Kernel Extension Safety, BPF LSM & 4-Tier Cloud Sandboxing** — Ring-0 blast radius (CrowdStrike postmortem), BPF LSM, Rust-for-Linux, Landlock & `seccomp-unotify`, and the 4-tier cloud isolation spectrum (Containers, gVisor, Firecracker MicroVMs, WASI 0.2 SFI).
+- **Topic 11.2: OS Management of GPUs, Accelerators & CXL Tiered Memory** — PCIe BARs/DRM command queues, Linux HMM unified virtual memory, GPUDirect P2P DMA, MIG/MPS/Kubernetes DRA multi-tenancy, and `CXL.mem` tiered memory with DAMON.
+- **Topic 11.3: Verified Boot, Immutable OSs & Cross-OS Rosetta Stone (Linux / NT / XNU)** — UEFI Secure Boot, TPM 2.0 & `dm-verity`, XZ Utils (`CVE-2024-3094`) `STT_GNU_IFUNC` forensics, and architectural mapping across Linux, Windows NT (`IRP`/`IOCP`, VBS/HVCI), and macOS XNU (`Mach`/`BSD`/`kqueue`, PAC/PPL/SPTM).

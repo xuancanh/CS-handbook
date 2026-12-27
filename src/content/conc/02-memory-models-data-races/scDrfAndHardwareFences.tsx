@@ -1257,7 +1257,7 @@ export const scDrfAndHardwareFencesTopic: Topic = {
                   lines: [1, 2, 3],
                   tag: 'Dynamic HB Check',
                   explanation:
-                    'Instruments every memory access with Happens-Before vector clocks (FastTrack algorithm, covered in Ch 8). Immediately reports unsynchronized conflicting accesses—with ~5–15× CPU and ~5× RAM overhead in CI.',
+                    'Instruments every memory access with Happens-Before vector clocks (FastTrack algorithm, covered in Ch 10). Immediately reports unsynchronized conflicting accesses—with ~5–15× CPU and ~5× RAM overhead in CI.',
                 },
                 {
                   title: 'objdump Emitted-Instruction Audit',

@@ -184,7 +184,7 @@ function EbrOomCliffSvg() {
 
 export const safeMemoryReclamationSotaTopic: Topic = {
   id: 'safe-memory-reclamation-sota',
-  number: '4.2',
+  number: '5.2',
   title: 'Safe Memory Reclamation (SMR), FAA Rings & Production Verification',
   summary:
     'Solving the load-to-dereference reclamation paradox: Hazard Pointers (Michael 2004 / C++26), 3-Epoch Reclamation (Fraser 2004 / crossbeam-epoch), IBR/DEBRA+ hybrids, Fetch-and-Add LCRQ rings, and live perf/loom/jemalloc diagnostics.',
@@ -192,13 +192,13 @@ export const safeMemoryReclamationSotaTopic: Topic = {
   sections: [
     {
       id: 'smr-hazard-pointers-and-ebr',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'Safe Memory Reclamation: Hazard Pointers, EBR & Hybrids',
       depth: 'internals',
       summary:
         'Formalizing the load-to-dereference UAF race, Hazard Pointer seq_cst validation, why 3 epochs suffice in EBR, and the read-fence vs. bounded-garbage trade-off.',
       prerequisites: [
-        'Topic 4.1: Treiber Stack, Harris List, ABA hazard, and why DWCAS alone does not prevent Use-After-Free',
+        'Topic 5.1: Treiber Stack, Harris List, ABA hazard, and why DWCAS alone does not prevent Use-After-Free',
         'Chapter 2: x86-TSO store-buffer reordering (SB litmus test) and memory_order_seq_cst fences',
       ],
       terms: [
@@ -569,7 +569,7 @@ void retire(Node* node) {
           id: 'check-hp-fence-and-ebr-oom',
           title: 'Diagnostic Check: The Missing Store-Load Fence in Hazard Pointers',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           takeaway:
             'Without a seq_cst store-load barrier between publishing hp[tid] = p and re-loading head, x86-TSO store buffers let both threads miss each other—causing Use-After-Free.',
           visual: (
@@ -616,13 +616,13 @@ void retire(Node* node) {
     },
     {
       id: 'lcrq-allocator-cliffs-and-diagnostics',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'FAA Rings (LCRQ), Allocator Cliffs & Production Verification',
       depth: 'sota',
       summary:
         'Scaling past contended CAS with Fetch-and-Add LCRQ / FAAArrayQueue, debugging stalled-EBR OOM and jemalloc/tcache ABA cliffs, C++26 SMR, and live perf c2c / loom / MIRI verification.',
       prerequisites: [
-        'Section 4.2.1: Hazard Pointers, EBR, and SMR trade-offs',
+        'Section 5.2.1: Hazard Pointers, EBR, and SMR trade-offs',
       ],
       terms: [
         'LCRQ (Linked-list Concurrent Ring Queue)',
@@ -686,7 +686,7 @@ void retire(Node* node) {
                 Notice how <code>LCRQ</code> and <code>FAAArrayQueue</code> sit right at the intersection of Chapter 1
                 (Consensus Hierarchy: remember pure <code>Fetch-and-Add</code> only has <code>CN = 2</code>, so wait-free
                 MPMC queues still combine <code>FAA</code> for contention-free slot indexing with <code>CAS</code> on
-                each individual slot to handle stalled producers!) and Chapter 4’s SMR (retired ring segments are freed
+                each individual slot to handle stalled producers!) and Chapter 5’s SMR (retired ring segments are freed
                 via Hazard Pointers or EBR).
               </p>
               <Callout kind="research" title="Wait-Free Queues in SOTA (Yang & Mellor-Crummey PPoPP 2016)">
@@ -807,7 +807,7 @@ jeprof --show_bytes --pdf ./my_service jeprof.*.heap > smr_retention.pdf`}
                   lines: [1, 2, 3],
                   tag: 'Model Check + UB',
                   explanation:
-                    'loom (Ch 8) uses Dynamic Partial Order Reduction to test every valid C++11/Rust atomic interleaving (catching rare ABA & missing fences). MIRI verifies pointer provenance and Use-After-Free.',
+                    'loom (Ch 10) uses Dynamic Partial Order Reduction to test every valid C++11/Rust atomic interleaving (catching rare ABA & missing fences). MIRI verifies pointer provenance and Use-After-Free.',
                 },
                 {
                   title: 'C++26 SMR with TSan & ASan sanitizers',
@@ -846,12 +846,12 @@ jeprof --show_bytes --pdf ./my_service jeprof.*.heap > smr_retention.pdf`}
                 </li>
                 <li>
                   <strong>Rust Ecosystem:</strong> <code>crossbeam-epoch</code> remains the workhorse for lock-free
-                  maps/queues (<code>crossbeam-skiplist</code>, <code>scc</code>), while newer reclaimers like{' '}
-                  <code>seize</code> (used in <code>papaya</code> concurrent hash tables) adopt hybrid batch-based
+                  maps/queues (<code>crossbeam-skiplist</code>, <code>scc</code>, Ch 6), while newer reclaimers like{' '}
+                  <code>seize</code> (used in <code>papaya</code> concurrent hash tables, Ch 6) adopt hybrid batch-based
                   reclamation to reduce stalled-thread memory bloat.
                 </li>
                 <li>
-                  <strong>Lock-Free Resizable Hash Tables (Split-Ordered Lists):</strong> Shalev &amp; Shavit (JACM 2006)
+                  <strong>Lock-Free Resizable Hash Tables (Split-Ordered Lists, Ch 6):</strong> Shalev &amp; Shavit (JACM 2006)
                   build resizable lock-free hash maps on top of Harris’s sorted linked list using bit-reversed keys and
                   sentinel bucket nodes—allowing lock-free table doubling without moving existing nodes.
                 </li>
@@ -886,9 +886,9 @@ jeprof --show_bytes --pdf ./my_service jeprof.*.heap > smr_retention.pdf`}
         },
         {
           id: 'check-chapter4-synthesis',
-          title: 'Chapter 4 Synthesis Check: 3 AM Lock-Free Production Incident',
+          title: 'Chapter 5 Synthesis Check: 3 AM Lock-Free Production Incident',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           takeaway:
             'Pinned EBR guards held across slow/blocking paths freeze epoch advancement and cause unbounded RSS growth; isolate guards to non-blocking critical sections or switch to HP/IBR.',
           visual: (

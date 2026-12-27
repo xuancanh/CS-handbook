@@ -1767,7 +1767,7 @@ export const dataRepresentationAndLogicTopic: Topic = {
 
               <div className="panel-box" style={{ padding: '0.55rem 0.75rem', overflowX: 'auto' }}>
                 <div className="panel-box-title" style={{ marginBottom: '0.35rem' }}>
-                  Reference Mode Matrix: Precision Formats Across Systems &amp; AI Silicon (Ch. 7 &amp; Ch. 9 Preview)
+                  Reference Mode Matrix: Precision Formats Across Systems &amp; AI Silicon (Ch. 8 &amp; Ch. 10 Preview)
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.74rem' }}>
                   <thead>
@@ -1841,13 +1841,13 @@ export const dataRepresentationAndLogicTopic: Topic = {
                   the opposite sign — which equals <code>carry-into-MSB XOR carry-out-of-MSB</code>.
                 </li>
               </ul>
-              <Callout kind="production" title="Why Brain Float (BF16) and FP8 Transformed AI Hardware (Ch. 7 & 9)">
+              <Callout kind="production" title="Why Brain Float (BF16) and FP8 Transformed AI Hardware (Ch. 8 & 10)">
                 IEEE <code>FP16</code> has only 5 exponent bits (max <code>65,504</code>), so gradients underflow or
                 overflow during neural-network training. Google Brain’s <strong>BF16</strong> keeps FP32’s full{' '}
                 <strong>8-bit exponent</strong> while trimming mantissa bits to 7 — making{' '}
                 <code>FP32 → BF16</code> conversion a trivial truncation (plus rounding) and shrinking multiplier area by
                 ~4×! Modern GPUs (NVIDIA Hopper/Blackwell) push further to <strong>FP8</strong> (<code>E4M3</code> for
-                weights/activations, <code>E5M2</code> for wider-range gradients) and 4-bit microscaled formats (Ch. 9).
+                weights/activations, <code>E5M2</code> for wider-range gradients) and 4-bit microscaled formats (Ch. 10).
               </Callout>
             </>
           ),

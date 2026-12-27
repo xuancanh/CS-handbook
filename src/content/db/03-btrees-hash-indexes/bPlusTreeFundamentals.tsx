@@ -682,7 +682,7 @@ function HotAndCoveringSvg() {
 
 export const bPlusTreeFundamentalsTopic: Topic = {
   id: 'bplus-tree-fundamentals',
-  number: '3.1',
+  number: '4.1',
   title: 'B+Tree Fundamentals & Worked Operations',
   summary:
     'Why Binary Search Trees collapse on disk, how high-fanout B+Trees locate 125M+ rows in 3 page reads, worked splits/deletes, interactive order-4 simulator, clustered vs. heap physical layouts, covering indexes, HOT, and composite index prefixes.',
@@ -690,14 +690,14 @@ export const bPlusTreeFundamentalsTopic: Topic = {
   sections: [
     {
       id: 'bplus-tree-concept-and-math',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Why Disk Needs B+Trees: Fanout, Structure & Operations',
       depth: 'concept',
       summary:
         'From Binary Search Tree I/O failure to B+Tree architecture, exact fanout & buffer-pool residency math, worked order-4 search/split/delete traces, and why production engines defer merges.',
       prerequisites: [
-        'Chapter 1: Relational tables, primary keys & foreign keys',
-        'Chapter 2: Fixed-size disk pages (4–16 KiB), RID (page_id, slot_num), buffer pool frames',
+        'Chapters 1–2: Relational tables, primary keys & foreign keys',
+        'Chapter 3: Fixed-size disk pages (4–16 KiB), RID (page_id, slot_num), buffer pool frames',
       ],
       terms: [
         'index',
@@ -732,7 +732,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                   defaultScale="log"
                   items={[
                     {
-                      label: 'Unsorted Heap Scan (Ch. 2)',
+                      label: 'Unsorted Heap Scan (Ch. 3)',
                       sublabel: 'Sequential scan of all 2.5M pages',
                       value: 2500000,
                       displayValue: '2,500,000 pages',
@@ -768,7 +768,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 2 we stored table rows inside unsorted <strong>heap pages</strong>, where each row is
+                In Chapter 3 we stored table rows inside unsorted <strong>heap pages</strong>, where each row is
                 located by a physical <strong>RID</strong> <code>(page_id, slot_num)</code>. Without an auxiliary
                 lookup structure, answering <code>SELECT * FROM users WHERE id = 84729103</code> forces a full
                 table scan across millions of disk pages.
@@ -888,7 +888,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
               </ol>
               <Callout kind="production" title="SQL Naming Quirks">
                 PostgreSQL’s <code>CREATE INDEX ... USING btree</code> is actually a Lehman–Yao{' '}
-                <strong>B+Tree</strong> (specifically a B-Link tree, covered in Topic 3.2). SQLite uses a B+Tree for
+                <strong>B+Tree</strong> (specifically a B-Link tree, covered in Topic 4.2). SQLite uses a B+Tree for
                 standard <code>rowid</code> tables (rows stored exclusively in leaves), while using classic B-Tree
                 internal payload storage for index B-trees and <code>WITHOUT ROWID</code> tables.
               </Callout>
@@ -952,7 +952,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                 Even more important is the <strong>memory skew between internal pages and leaf pages</strong>. In a
                 height-3 tree with <MathFormula tex="F = 500" />, internal nodes account for only{' '}
                 <MathFormula tex="501 / 250{,}501 \approx 0.2\%" /> of the index’s pages. Because every single
-                query traverses the root and Level 2, the buffer pool’s replacement policy (Chapter 2: Clock /
+                query traverses the root and Level 2, the buffer pool’s replacement policy (Chapter 3: Clock /
                 LRU-K) keeps those 3.91 MiB permanently hot in RAM.
               </p>
               <Callout kind="pitfall" title="Wide Keys Kill Fanout Exponentially">
@@ -1173,7 +1173,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                 <li>
                   <strong>Concurrency complexity:</strong> Merging requires acquiring exclusive latches on the
                   underflowing leaf, its sibling, <em>and</em> the parent page simultaneously — risking deadlocks
-                  against top-down searches (Topic 3.2).
+                  against top-down searches (Topic 4.2).
                 </li>
               </ol>
               <p>
@@ -1239,7 +1239,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
           notes: (
             <p>
               Always keep indexed search keys narrow! Even when strings are unavoidable, modern engines apply{' '}
-              <strong>suffix truncation</strong> inside internal nodes (Topic 3.2.3) to keep separator keys as
+              <strong>suffix truncation</strong> inside internal nodes (Topic 4.2.3) to keep separator keys as
               short as possible, though random high-entropy strings (like hashes or Base64 tokens) defeat prefix
               sharing.
             </p>
@@ -1249,12 +1249,12 @@ export const bPlusTreeFundamentalsTopic: Topic = {
     },
     {
       id: 'bplus-tree-lab-and-layouts',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'Interactive B+Tree Lab, Physical Layouts & Access Paths',
       depth: 'mechanism',
       summary:
         'Hands-on order-4 B+Tree simulator (splits, search, lazy deletion), clustered (InnoDB) vs. heap + TID (PostgreSQL) layouts, UUIDv4 vs. UUIDv7, covering indexes, HOT, composite prefixes, and page internals / bulk loading / online builds.',
-      prerequisites: ['Section 3.1.1: B+Tree fanout, leaf splits, root splits, sibling links'],
+      prerequisites: ['Section 4.1.1: B+Tree fanout, leaf splits, root splits, sibling links'],
       terms: [
         'clustered index',
         'unclustered index',
@@ -1307,9 +1307,9 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                   without immediately borrowing or merging sibling pages.
                 </li>
               </ol>
-              <Callout kind="production" title="Coming Up in Section 3.2.2">
+              <Callout kind="production" title="Coming Up in Section 4.2.2">
                 Once we introduce physical page latches and the Lehman–Yao B-Link concurrency protocol in Section
-                3.2.2, we will unlock this simulator’s <strong>B-Link High Key</strong> mode to interactively test
+                4.2.2, we will unlock this simulator’s <strong>B-Link High Key</strong> mode to interactively test
                 uncommitted half-splits and horizontal right-chasing!
               </Callout>
             </>
@@ -1399,7 +1399,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                 While monotonic <code>BIGINT</code> or <code>UUIDv7</code> keys eliminate random leaf splits and
                 keep buffer-pool hit rates near 100%, extreme multi-core insert rates (tens of thousands of
                 concurrent inserts/sec into one table) funnel every writer onto the single{' '}
-                <strong>rightmost leaf page</strong>, creating exclusive page-latch contention (Section 3.2.2).
+                <strong>rightmost leaf page</strong>, creating exclusive page-latch contention (Section 4.2.2).
                 Engines mitigate this with rightmost-page insertion fastpaths (InnoDB/PostgreSQL); at massive scale,
                 architects spread the hot edge via <strong>hash partitioning</strong> or a small shard-prefix byte
                 before the monotonic timestamp.
@@ -1444,7 +1444,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">PostgreSQL HOT (Write Win)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Because PostgreSQL preserves old row versions for concurrent readers (<em>MVCC</em>, Ch. 5),
+                      Because PostgreSQL preserves old row versions for concurrent readers (<em>MVCC</em>, Ch. 6),
                       an <code>UPDATE</code> writes a new tuple version at a new TID. With <strong>HOT</strong>, if
                       no indexed column changed and the same heap page has reserved space (
                       <code>fillfactor &lt; 100</code> = % filled on insert), PostgreSQL chains{' '}
@@ -1636,7 +1636,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
           id: 'page-internals-bulk-online-builds',
           title: 'Page Internals: Duplicates, Bulk Loading & Online Index Builds',
           subtitle:
-            'Bridging Ch. 2 slotted pages to B+Tree binary search, tie-breaking duplicate keys, building indexes bottom-up, and deploying them online.',
+            'Bridging Ch. 3 slotted pages to B+Tree binary search, tie-breaking duplicate keys, building indexes bottom-up, and deploying them online.',
           tag: 'Production Engineering',
           fragments: 3,
           takeaway:
@@ -1668,7 +1668,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                       <div>("active", TID₁) &lt; ("active", TID₂)</div>
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Each B+Tree page is a <strong>Ch. 2 slotted page</strong> whose slot offsets stay sorted for
+                      Each B+Tree page is a <strong>Ch. 3 slotted page</strong> whose slot offsets stay sorted for
                       binary search (~9 steps for F=500). Engines append a hidden <code>TID</code> (PG) or{' '}
                       <code>PK</code> (InnoDB) tie-breaker so <em>every</em> entry is strictly unique!
                     </div>
@@ -1759,7 +1759,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
               </p>
               <ol>
                 <li>
-                  <strong>Inside a B+Tree page &amp; Duplicate Keys:</strong> Just like Chapter 2’s slotted heap
+                  <strong>Inside a B+Tree page &amp; Duplicate Keys:</strong> Just like Chapter 3’s slotted heap
                   page, a B+Tree page stores a compact array of 2-byte line pointers (slot offsets) at the top of
                   the page pointing to variable-length key payloads packed from the bottom up. Keeping the slot
                   array in sorted key order lets the CPU run binary search in{' '}
@@ -1772,7 +1772,7 @@ export const bPlusTreeFundamentalsTopic: Topic = {
                 <li>
                   <strong>Bottom-Up Bulk Loading:</strong> When you run <code>CREATE INDEX</code> on an existing
                   100M-row table, neither PostgreSQL nor InnoDB inserts rows one-by-one from the root. Instead they
-                  extract all <code>(key, RID)</code> pairs, perform an external merge sort (Chapter 7), and stream
+                  extract all <code>(key, RID)</code> pairs, perform an external merge sort (Chapter 8), and stream
                   sorted leaf pages sequentially onto disk at default 90% fill (leaving 10% headroom for future
                   inserts), building parent routing pages bottom-up in a single pass.
                 </li>

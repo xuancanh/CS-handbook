@@ -1427,7 +1427,7 @@ export const dramAndCacheOptimizationTopic: Topic = {
                   tag: '4–8× Speedup',
                   lines: [19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30],
                   explanation:
-                    'Struct of Arrays packs 8 contiguous 8-byte doubles into every single 64-byte cache line (100% utilization!). The L2 stream prefetcher runs at peak speed, 8× fewer lines cross the bus, and compilers auto-vectorize 8 additions per instruction using AVX-512 SIMD (vaddpd, Ch. 7). This is why DuckDB, ClickHouse, Apache Arrow, and ECS (Entity Component System) game engines store columns, not rows!',
+                    'Struct of Arrays packs 8 contiguous 8-byte doubles into every single 64-byte cache line (100% utilization!). The L2 stream prefetcher runs at peak speed, 8× fewer lines cross the bus, and compilers auto-vectorize 8 additions per instruction using AVX-512 SIMD (vaddpd, Ch. 8). This is why DuckDB, ClickHouse, Apache Arrow, and ECS (Entity Component System) game engines store columns, not rows!',
                 },
                 {
                   title: 'Hot/Cold Struct Splitting: Best of Both Worlds for OLTP Objects',
@@ -1444,7 +1444,7 @@ export const dramAndCacheOptimizationTopic: Topic = {
             <>
               <p>
                 Notice two key terms bridged to upcoming chapters: <strong>AVX-512</strong> is
-                x86-64’s 512-bit SIMD vector extension (covered in Chapter 7) whose{' '}
+                x86-64’s 512-bit SIMD vector extension (covered in Chapter 8) whose{' '}
                 <code>vaddpd</code> instruction adds 8 packed <code>double</code>s in a single
                 clock — impossible without contiguous SoA arrays! And{' '}
                 <strong>ECS (Entity Component System)</strong> is the dominant high-performance game
@@ -1484,7 +1484,7 @@ export const dramAndCacheOptimizationTopic: Topic = {
             <>
               <p>
                 Two definitions bridge cache optimization directly to the{' '}
-                <strong>Roofline performance model</strong> (Chapter 7): a{' '}
+                <strong>Roofline performance model</strong> (Chapter 8): a{' '}
                 <strong>FLOP</strong> is one Floating-Point Operation (multiply or add), and{' '}
                 <strong>Operational Intensity</strong> (also called <em>Arithmetic Intensity</em>)
                 is the ratio of compute work to off-chip memory traffic:{' '}

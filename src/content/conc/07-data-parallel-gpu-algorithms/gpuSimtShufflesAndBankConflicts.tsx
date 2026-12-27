@@ -261,7 +261,7 @@ function DecoupledLookbackSvg() {
 
 export const gpuSimtShufflesAndBankConflictsTopic: Topic = {
   id: 'gpu-simt-shuffles-bank-conflicts',
-  number: '7.2',
+  number: '9.2',
   title: 'GPU SIMT Synchronization, Warp Primitives & Persistent Kernels',
   summary:
     'GPU SM warp scheduling, Volta+ Independent Thread Scheduling deadlocks, 32-bank shared-memory conflict padding, warp shuffle register reductions, Merrill–Garland single-pass decoupled look-back, Cooperative Groups, and Nsight Compute (ncu) profiling.',
@@ -269,7 +269,7 @@ export const gpuSimtShufflesAndBankConflictsTopic: Topic = {
   sections: [
     {
       id: 'gpu-simt-its-and-banks',
-      number: '7.2.1',
+      number: '9.2.1',
       title: 'GPU SIMT Execution, Independent Thread Scheduling & 32-Bank Shared Memory',
       depth: 'internals',
       summary:
@@ -506,7 +506,7 @@ export const gpuSimtShufflesAndBankConflictsTopic: Topic = {
           id: 'check-simt-bank-conflicts',
           title: 'Concept Check: 32-Bank Shared-Memory Contention',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.1',
+          tag: 'Retrieval Check · Section 9.2.1',
           takeaway:
             'Distinct 4-byte addresses differing by multiples of 32 words all land in the exact same shared-memory bank, serializing warp throughput.',
           visual: (
@@ -552,7 +552,7 @@ export const gpuSimtShufflesAndBankConflictsTopic: Topic = {
     },
     {
       id: 'warp-shuffles-decoupled-lookback-sota',
-      number: '7.2.2',
+      number: '9.2.2',
       title: 'Warp Shuffles, Decoupled Look-Back, Cooperative Groups & ncu Profiling',
       depth: 'sota',
       summary:
@@ -854,7 +854,7 @@ ncu --set full --launch-count 1 -o scan_profile ./build/bench_scan`}
           id: 'check-sota-gpu-algorithms',
           title: 'Concept Check: Decoupled Look-Back & Single-Pass HBM Traffic',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.2',
+          tag: 'Retrieval Check · Section 9.2.2',
           takeaway:
             'Decoupled Look-Back saturates peak HBM bandwidth (~2N bytes) in one kernel launch using X/A/P tile status flags and monotonic Fetch-and-Add tile IDs.',
           visual: (
@@ -890,8 +890,8 @@ ncu --set full --launch-count 1 -o scan_profile ./build/bench_scan`}
           notes: (
             <>
               <p>
-                <strong>Synthesis of Chapters 1–7:</strong> Notice how Chapter 7 ties together every foundational thread of
-                the curriculum: <em>Work/Span &amp; Brent’s Theorem</em> (Ch 5) explain why Blelloch beats Hillis–Steele;{' '}
+                <strong>Synthesis of Chapters 1–9:</strong> Notice how Chapter 9 ties together every foundational thread of
+                the curriculum: <em>Work/Span &amp; Brent’s Theorem</em> (Ch 7) explain why Blelloch beats Hillis–Steele;{' '}
                 <em>Release/Acquire fences</em> (Ch 2) make Decoupled Look-Back’s <code>X → A → P</code> status flags
                 race-free; and <em>Hardware memory banks &amp; SIMT lockstep</em> bridge algorithm theory to silicon
                 throughput!

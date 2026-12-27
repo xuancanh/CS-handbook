@@ -7,7 +7,7 @@ This document captures the canonical requirements established during the design 
 ## 1. Audience & Technical Bar
 
 - **Target Readers & 6-Stage Full-Spectrum Mandate:** Graduate CS students and Staff / Principal engineers who want both a rapid production lookup reference and deep first-principles mastery. Every subject (existing and future) MUST provide unbroken **6-Stage Full-Spectrum Coverage**: **(1) Basics & First-Principles Intuition → (2) Foundations & Formal Theory → (3) Core Mechanisms & Internals → (4) Advanced Concepts & Deep Trade-Offs → (5) Latest Developments & 2024–2026 SOTA → (6) Real-Life Production Applications for Staff/Principal Engineers**. Graduate/Staff depth never justifies skipping Basics/Formal Theory or compressing major subfields into 2 slides.
-- **No Fluff, No Artificial Caps:** Plain, direct engineering prose. No word-count limits, no reading-time limits, and no arbitrary slide-count caps.
+- **No Fluff, No Artificial Chapter or Size Caps:** Plain, direct engineering prose. Zero chapter-count floors or ceilings, zero word-count limits, zero reading-time limits, and zero arbitrary slide-count caps — chapter count follows only what complete canonical coverage requires.
 - **Three Distinct Layers of Truth:**
   1. **Established principles** (hardware/theoretical invariants that endure across decades).
   2. **Current production implementations** (Linux 6.x, modern x86-64/ARM64/GPU silicon, Kubernetes, PostgreSQL, Kafka, Spanner, CockroachDB, Snowflake, Iceberg, Flink, etc.).
@@ -26,7 +26,7 @@ This document captures the canonical requirements established during the design 
 
 ### Strict Prerequisite Closure & Foundation-First Depth (Zero Jargon Leaks)
 - **Golden Rule:** *No slide may use a technical term, acronym, or mechanism that has not been introduced earlier in the curriculum.*
-- **Clean Chapter 1 Ramp & Minimum Comprehensive Depth Floor:** Every subject’s Chapter 1 starts strictly from Basics & First Principles (zero premature kernel/hardware internals or undefined acronyms). Core CS & engineering handbooks must budget **6–12 chapters** (matching `OS 11`, `Arch 10`, `DB 10`, `Dist 10`, `ML 12`, `Algo 12`, `Net 10`, `DS 10`, `Conc 8`, `Crypto 8`, `Sec 8`, `Cloud 8`, `SysDesign 8`), and math/theory/focused handbooks must budget **5–7 chapters** — never shipping a 3-chapter stub or compressing major subfields (e.g., SDN, Virtualization, Complexity Theory, Classical ML) into 2 slides inside a catch-all chapter. See [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md).
+- **Clean Chapter 1 Ramp & Zero Chapter-Count Restrictions:** Every subject’s Chapter 1 starts strictly from Basics & First Principles (zero premature kernel/hardware internals or undefined acronyms). There are **no chapter-count floors or ceilings**: every handbook takes as many chapters as needed to teach its full canonical syllabus cleanly without compressing major subfields (e.g., SDN, Virtualization, Complexity Theory, Classical ML) into 2 slides inside a catch-all chapter. See [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md) and [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md).
 - **Strong Theoretical Foundation Before Internals:** Never rush foundational `Concept` / opening `Mechanism` sections into 1–2 slides or jump straight into interactive calculators/kernel structs before defining the core objects. Every foundational section must build intuition step-by-step (typically **4–6 focused slides**):
   1. Concrete motivating problem / worked example showing why simpler approaches break.
   2. Explicit definition of every fundamental concept/object (e.g., Segment, Page, Frame, Page Table, TLB; Critical Section, Deadlock 4 Conditions, Condition Variable; Inode, Flash Erase Block; Direct-Mapped vs. Set-Associative Cache; Consensus Agreement/Validity/Termination).
@@ -99,19 +99,19 @@ Never force every slide into one static template. Compose the right primitive fo
 
 ## 5. Subject Roadmap (10 Subject Areas · 54 Handbooks)
 
-The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). All **27 Tier-1 & flagship handbooks (209 chapters)** are live active today with Milestone 1 + Milestone 2 full-spectrum expansions, 4-Persona audits, and P0 remediations complete (zero 3–4 ch stubs anywhere); see [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md):
+The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **27 handbooks (220 chapters)** are live active today (including Milestone A Wave-1 `P0` expansions across `arch`, `conc`, `parallel`, `db`, `ir`, `crypto`, `sec` + full numbering housekeeping), tracked with **zero artificial chapter-count limits** in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
 
 | Area | Active Subject | Blueprint | Status |
 |---|---|---|---|
-| `01 · Mathematics` | Discrete Math (7 ch), Linear Algebra (6 ch), Probability & Statistics (7 ch), Optimization (5 ch), Information Theory (5 ch) | `curriculum/discrete-mathematics.md` etc. | Live · Audited & Fixed |
-| `02 · Algorithms & Theory` | Data Structures (10 ch), Algorithms (12 ch), Formal Methods (5 ch) | `curriculum/data-structures.md`, `algorithms.md`, `formal-methods.md` | Live · Audited & Fixed |
-| `03 · Programming Languages` | PL Semantics (5 ch), Compilers (7 ch) | `curriculum/programming-language-semantics.md`, `compilers.md` | Live · Audited & Fixed |
-| `04 · Systems` | Operating Systems (11 ch), Computer Architecture (10 ch), Concurrency (8 ch), Parallel Computing (6 ch) | `curriculum/operating-systems.md` etc. | Live · Audited & Fixed |
+| `01 · Mathematics` | Discrete Math (7 ch), Linear Algebra (6 ch), Probability & Statistics (7 ch), Optimization (5 ch), Information Theory (5 ch) | `curriculum/discrete-mathematics.md` etc. | Live · Wave-2 P0 Next |
+| `02 · Algorithms & Theory` | Data Structures (10 ch), Algorithms (12 ch), Formal Methods (5 ch) | `curriculum/data-structures.md`, `algorithms.md`, `formal-methods.md` | Live · Wave-2 P0 Next |
+| `03 · Programming Languages` | PL Semantics (5 ch), Compilers (7 ch) | `curriculum/programming-language-semantics.md`, `compilers.md` | Live · Wave-2 P0 Next |
+| `04 · Systems` | Operating Systems (11 ch), Computer Architecture (11 ch), Concurrency (10 ch), Parallel Computing (8 ch) | `curriculum/operating-systems.md` etc. | Live · Wave-1 P0s Done |
 | `05 · Networks & Dist` | Computer Networks (10 ch), Distributed Systems (10 ch), System Design (8 ch), Cloud Computing (8 ch) | `curriculum/computer-networks.md` etc. | Live · Audited & Fixed |
-| `06 · Data Management` | Databases & Storage Engines (10 ch), Information Retrieval (6 ch) | `curriculum/databases.md`, `information-retrieval.md` | Live · Audited & Fixed |
+| `06 · Data Management` | Databases & Storage Engines (11 ch), Information Retrieval (7 ch) | `curriculum/databases.md`, `information-retrieval.md` | Live · Wave-1 P0s Done |
 | `07 · Software Engineering` | Software Testing (6 ch), Performance Engineering (6 ch), Web Development (7 ch) | `curriculum/software-testing.md` etc. | Live · Audited & Fixed |
-| `08 · Security & Privacy` | Cryptography (8 ch), Computer Security (8 ch) | `curriculum/cryptography.md`, `computer-security.md` | Live · Audited & Fixed |
-| `09 · Artificial Intelligence` | ML & Systems for AI (12 ch) | `curriculum/ml-systems.md` | Live · Audited & Fixed |
-| `10 · Specialized Computing` | Quantum Computing (6 ch) | `curriculum/quantum-computing.md` | Live · Audited & Fixed |
+| `08 · Security & Privacy` | Cryptography (10 ch), Computer Security (10 ch) | `curriculum/cryptography.md`, `computer-security.md` | Live · Wave-1 P0s Done |
+| `09 · Artificial Intelligence` | ML & Systems for AI (12 ch) | `curriculum/ml-systems.md` | Live · Wave-2 P0 Next |
+| `10 · Specialized Computing` | Quantum Computing (6 ch) | `curriculum/quantum-computing.md` | Live · Wave-2 P0 Next |
 
-All **27 remaining Tier-2 handbooks** are budgeted at **5–7 chapters** (zero 3-chapter stubs) and undergo 6-Stage Full-Spectrum audits before authoring.
+All **27 remaining Tier-2 handbooks** carry **unconstrained, syllabus-driven scopes** (with zero chapter-count caps or fixed chapter quotas) and undergo 6-Stage Full-Spectrum audits before authoring.

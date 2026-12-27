@@ -9,7 +9,7 @@ import {
 } from '@/primitives';
 
 /* ============================================================
-   Section 7.1.1 SVGs: Relational Algebra & Operator Trees
+   Section 8.1.1 SVGs: Relational Algebra & Operator Trees
    ============================================================ */
 
 function SqlCompilationPipelineSvg() {
@@ -141,7 +141,7 @@ function SqlCompilationPipelineSvg() {
         strokeWidth="1.5"
       />
       <text x="515" y="67" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
-        3. Physical Plan (Ch. 7)
+        3. Physical Plan (Ch. 8)
       </text>
       <text x="515" y="88" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
         HashAggregate
@@ -173,7 +173,7 @@ function SqlCompilationPipelineSvg() {
         strokeWidth="1.4"
       />
       <text x="712" y="67" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">
-        4. Storage (Ch. 2–6)
+        4. Storage (Ch. 3–7)
       </text>
       <text x="712" y="90" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Buffer Pool (B frames)
@@ -191,7 +191,7 @@ function SqlCompilationPipelineSvg() {
       {/* Bottom Scope Bar */}
       <rect x="26" y="172" width="768" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="410" y="188" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        <tspan fontWeight="700" fill="var(--accent)">Chapter 7 Focus:</tspan> How physical operators execute relational algebra over CPU caches &amp; Buffer Pool B (Optimizer plan search follows in Chapter 8).
+        <tspan fontWeight="700" fill="var(--accent)">Chapter 8 Focus:</tspan> How physical operators execute relational algebra over CPU caches &amp; Buffer Pool B (Optimizer plan search follows in Chapter 9).
       </text>
     </svg>
   );
@@ -532,7 +532,7 @@ function PipelinesAndBreakersSvg() {
 }
 
 /* ============================================================
-   Section 7.1.2 SVGs: Execution Engine Models
+   Section 8.1.2 SVGs: Execution Engine Models
    ============================================================ */
 
 function VolcanoVsMaterializationSvg() {
@@ -926,29 +926,29 @@ bool filter_next(Operator *self, Tuple *out) {
 }`;
 
 /* ============================================================
-   Topic 7.1 Export
+   Topic 8.1 Export
    ============================================================ */
 
 export const algebraAndExecutionModelsTopic: Topic = {
   id: 'algebra-and-execution-models',
-  number: '7.1',
+  number: '8.1',
   title: 'Relational Algebra & Query Execution Models',
   summary:
     'How declarative SQL compiles into relational algebra operator trees, streaming vs. blocking pipeline breakers, and the evolution from Volcano tuple-at-a-time iterators to vectorized SIMD engines and LLVM JIT code generation.',
   status: 'ready',
   sections: [
     /* ----------------------------------------------------------
-       Section 7.1.1 — Concept
+       Section 8.1.1 — Concept
        ---------------------------------------------------------- */
     {
       id: 'relational-algebra-pipelines',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Relational Algebra, Operator Trees & Pipeline Breakers',
       depth: 'concept',
       summary:
         'Build the mathematical and architectural bridge from declarative SQL to executable operator trees: the five core relational operators, a worked two-table trace, logical vs. physical plans, and streaming vs. blocking pipeline breakers.',
       prerequisites: [
-        'Chapters 1–6 (Tables, tuples, pages, buffer pool budget B, B+Trees, LSM-Trees, columnar storage, MVCC, WAL)',
+        'Chapters 1–7 (Tables, tuples, SQL windows/joins, pages, buffer pool budget B, B+Trees, LSM-Trees, columnar storage, MVCC, WAL)',
       ],
       terms: [
         'declarative query',
@@ -1021,7 +1021,7 @@ export const algebraAndExecutionModelsTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapters 1–6 we built the entire lower half of a database management system: fixed-size pages,
+                In Chapters 1–7 we built the SQL layer and the entire lower half of a database management system: fixed-size pages,
                 buffer pool frames (<MathFormula tex="B" /> frames in RAM), B+Tree and LSM indexes, columnar layouts,
                 MVCC transactions, and crash-safe WAL recovery. Now we cross into the <strong>Query Processing</strong>{' '}
                 layer: how does a SQL string become fast machine operations over those pages?
@@ -1152,7 +1152,7 @@ export const algebraAndExecutionModelsTopic: Topic = {
                 <li>
                   <strong>Selection (<MathFormula tex="\sigma_p(R)" />):</strong> Horizontal slice — discards rows that
                   fail predicate <MathFormula tex="p" />. Applying <MathFormula tex="\sigma" /> as early as possible
-                  shrinks every downstream operator&apos;s workload (<em>predicate pushdown</em>, covered in Chapter 8).
+                  shrinks every downstream operator&apos;s workload (<em>predicate pushdown</em>, covered in Chapter 9).
                 </li>
                 <li>
                   <strong>Projection (<MathFormula tex="\pi_{a_1,\dots,a_k}(R)" />):</strong> Vertical slice — drops
@@ -1456,7 +1456,7 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
               If an engine has a B+Tree index on <code>created_at</code>, it can walk the index leaf pages backward in
               descending order, test <code>amt &gt; 100</code> on each row, and stop after 10 matches — turning Query B
               back into a streaming plan! Recognizing when an index eliminates a pipeline breaker is a core skill for
-              Chapter 8&apos;s query tuning.
+              Chapter 9&apos;s query tuning.
             </p>
           ),
         },
@@ -1464,17 +1464,17 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
     },
 
     /* ----------------------------------------------------------
-       Section 7.1.2 — Mechanism
+       Section 8.1.2 — Mechanism
        ---------------------------------------------------------- */
     {
       id: 'query-execution-models',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Execution Models: Volcano, Materialization, Vectorization & JIT',
       depth: 'mechanism',
       summary:
         'How a query engine actually moves data between physical operators on modern CPUs: the classic Volcano pull iterator, full materialization, cache-resident SIMD vectorization (MonetDB/X100, DuckDB, Velox), and data-centric LLVM JIT compilation (HyPer, Umbra).',
       prerequisites: [
-        'Section 7.1.1 (Relational algebra, operator trees, streaming vs. blocking pipeline breakers)',
+        'Section 8.1.1 (Relational algebra, operator trees, streaming vs. blocking pipeline breakers)',
       ],
       terms: [
         'Volcano model',
@@ -1744,7 +1744,7 @@ Query B: SELECT oid, amt FROM Orders WHERE amt > 100 ORDER BY created_at DESC LI
                 DuckDB (Raasveldt &amp; Mühleisen, SIGMOD 2019) uses <code>STANDARD_VECTOR_SIZE = 2048</code> and
                 compressed vector formats (Constant, Dictionary, Sequence) to evaluate filters without decompressing.
                 Note: DuckDB originally used pull-based vectorization in 2019, then evolved in 2021+ to{' '}
-                <strong>push-based vectorized pipelines</strong> for Morsel-Driven Parallelism (Section 7.2.3). Meanwhile
+                <strong>push-based vectorized pipelines</strong> for Morsel-Driven Parallelism (Section 8.2.3). Meanwhile
                 Apache Spark&apos;s Whole-Stage Codegen generates JVM bytecode (Janino), whereas Databricks Photon is a
                 C++ vectorized engine.
               </Callout>

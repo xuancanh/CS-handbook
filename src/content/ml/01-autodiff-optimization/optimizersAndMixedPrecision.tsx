@@ -483,7 +483,7 @@ function FloatFormatBitfieldExplorer() {
             <span className="mono" style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--purple)' }}>1/8/10</span>
           </div>
           <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
-            TF32 = 19-bit Tensor Core compute; 8-bit/4-bit (FP8/FP4) covered in Ch. 4.
+            TF32 = 19-bit Tensor Core compute; 8-bit/4-bit (FP8/FP4) covered in Ch. 6.
           </div>
         </div>
       </div>
@@ -605,7 +605,7 @@ function TrainingStabilitySvg() {
 
 export const optimizersAndMixedPrecisionTopic: Topic = {
   id: 'optimizers-and-mixed-precision',
-  number: '1.2',
+  number: '3.2',
   title: 'Loss Landscapes, Optimizers & Mixed-Precision Training',
   summary:
     'From classification loss and deep gradient stability to AdamW, the exact 16-byte-per-parameter memory formula, FP16 vs. BF16 bitfields, loss scaling, and production training stability.',
@@ -613,12 +613,12 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
   sections: [
     {
       id: 'loss-residuals-optimizers',
-      number: '1.2.1',
+      number: '3.2.1',
       title: 'Cross-Entropy, Residual Highways & Modern Optimizers',
       depth: 'mechanism',
       summary:
         'How models score predictions (Softmax, Cross-Entropy, Perplexity), keep gradients alive across 100+ layers (Residuals, LayerNorm/RMSNorm), and navigate steep loss landscapes (SGD → Momentum → AdamW).',
-      prerequisites: ['Section 1.1.1 (GEMM, DAGs, Chain Rule backpropagation)'],
+      prerequisites: ['Section 3.1.1 (GEMM, DAGs, Chain Rule backpropagation)'],
       terms: [
         'Logits',
         'Softmax',
@@ -698,7 +698,7 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
               </p>
               <Callout kind="pitfall" title="Safe Softmax Subtract-Max Invariant">
                 If a single logit reaches <code>z = 90</code> in 32-bit float (or just <code>z = 12</code> in 16-bit
-                half-precision float, FP16—covered in §1.2.2!), computing <code>exp(z)</code> directly overflows to{' '}
+                half-precision float, FP16—covered in §3.2.2!), computing <code>exp(z)</code> directly overflows to{' '}
                 <code>+Inf</code> and produces <code>Inf / Inf = NaN</code>. Because{' '}
                 <MathFormula tex="\frac{e^{z_i - m}}{\sum_j e^{z_j - m}} = \frac{e^{z_i}}{\sum_j e^{z_j}}" /> for any
                 constant <code>m</code>, every production Softmax subtracts <code>m = max(z)</code> first so the largest
@@ -981,7 +981,7 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
               </p>
               <Callout kind="invariant" title="The Hidden Memory Bill of AdamW">
                 Notice the systems consequence of AdamW: for <em>every single weight</em> in the model, the optimizer
-                must store two extra persistent FP32 tensors—<code>mₜ</code> and <code>vₜ</code>. In Section 1.2.2 we
+                must store two extra persistent FP32 tensors—<code>mₜ</code> and <code>vₜ</code>. In Section 3.2.2 we
                 derive the exact 16-byte-per-parameter memory cost this creates!
               </Callout>
             </>
@@ -1323,7 +1323,7 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
           id: 'optimizers-check-question',
           title: 'Diagnostic Check: Residual Flow & Optimizer Dynamics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.1',
+          tag: 'Retrieval Check · Section 3.2.1',
           takeaway:
             'Residual shortcuts prevent multiplicative gradient vanishing, while AdamW prevents adaptive 1/√vₜ scaling from distorting weight decay.',
           visual: (
@@ -1371,12 +1371,12 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
     },
     {
       id: 'mixed-precision-memory-stability',
-      number: '1.2.2',
+      number: '3.2.2',
       title: 'Mixed-Precision Formats, Optimizer Memory & Training Stability',
       depth: 'internals',
       summary:
         'Derive the exact 16-byte-per-parameter AdamW VRAM formula, inspect IEEE 754 FP32/FP16/BF16 bitfields, trace the FP16 loss-scaling underflow trap, and master production training stability.',
-      prerequisites: ['Section 1.2.1 (AdamW first/second moments, Softmax, Residual/Norm blocks)'],
+      prerequisites: ['Section 3.2.1 (AdamW first/second moments, Softmax, Residual/Norm blocks)'],
       terms: [
         '16 Bytes/Param Rule',
         'FP32 Master Weights',
@@ -1820,9 +1820,9 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
         },
         {
           id: 'ch1-quick-reference',
-          title: 'Chapter 1 Quick-Reference Decision & Formula Matrix',
+          title: 'Chapter 3 Quick-Reference Decision & Formula Matrix',
           subtitle: 'Scannable summary of numeric formats, memory sizing laws, and production LLM training defaults',
-          tag: 'Reference · Chapter 1 Cheat Sheet',
+          tag: 'Reference · Chapter 3 Cheat Sheet',
           fragments: 3,
           takeaway:
             'Keep this 3-part cheat sheet handy: BF16 compute + FP32 master/moments = 16–18 B/param, SAC beats full checkpointing, and Pre-Norm RMSNorm + AdamW (β₂=0.95) + Clip 1.0 is the modern baseline.',
@@ -1849,7 +1849,7 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
                       <strong className="mono" style={{ color: 'var(--warn)' }}>Needs GradScaler</strong>
                     </div>
                     <div className="kv-row">
-                      <span><strong>FP8 / FP4</strong> (Ch. 4)</span>
+                      <span><strong>FP8 / FP4</strong> (Ch. 6)</span>
                       <strong className="mono" style={{ color: 'var(--purple)' }}>Block-scaled GEMMs</strong>
                     </div>
                   </div>
@@ -1920,7 +1920,7 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
           notes: (
             <>
               <p>
-                Every number on this reference card derives directly from the first-principles mechanisms in Chapter 1:
+                Every number on this reference card derives directly from the first-principles mechanisms in Chapter 3:
                 strided GEMM math (<code>2MNK</code>), reverse-mode VJP (<code>2×</code> backward FLOPs), AdamW state
                 accounting (<code>2 + 2 + 4 + 4 + 4 = 16 B/param</code>), and BF16's 8-bit exponent range.
               </p>
@@ -1932,7 +1932,7 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
           id: 'mixed-precision-check-question',
           title: 'Diagnostic Check: 16 B/Param Sizing & Mixed-Precision Failures',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.2.2',
+          tag: 'Retrieval Check · Section 3.2.2',
           takeaway:
             'Always compute 16 × P bytes first before blaming batch size: static AdamW state alone sets a hard lower bound on training GPU memory.',
           visual: (
@@ -1974,9 +1974,9 @@ export const optimizersAndMixedPrecisionTopic: Topic = {
                 <em>full AdamW training state</em> (16 B/param).
               </p>
               <p>
-                With Chapter 1 complete—tensors, GEMMs, reverse-mode autodiff, activation checkpointing, Softmax,
+                With Chapter 3 complete—tensors, GEMMs, reverse-mode autodiff, activation checkpointing, Softmax,
                 residuals, RMSNorm, AdamW, and BF16 numerics—you now have every single foundational primitive needed to
-                build modern Transformer architectures from scratch in Chapter 2.
+                build modern Transformer architectures from scratch in Chapter 4.
               </p>
             </>
           ),

@@ -753,10 +753,12 @@ void decode_bp128_b4(const __m128i *in, __m128i *out, __m128i prev_doc) {
                   documents become searchable immediately while large segments merge asynchronously.
                 </li>
                 <li>
-                  <strong>Chapter 3 &amp; 6 Preview:</strong> Once these compressed posting lists and skip tables return
-                  candidate <code>docID</code>s + <code>tf</code>, Chapter 3 ranks them via <strong>Okapi BM25</strong>{' '}
-                  and <strong>Block-Max WAND</strong>, and Chapter 6 fuses them with dense vector <code>HNSW</code>{' '}
-                  search!
+                  <strong>Chapters 3, 4 &amp; 7 Preview:</strong> Once these compressed posting lists and skip tables
+                  return candidate <code>docID</code>s + <code>tf</code>, Chapter 3 ranks them via <strong>Okapi BM25</strong>{' '}
+                  and <strong>Block-Max WAND</strong>, Chapter 4 builds &amp; merges segments at scale with{' '}
+                  <code>SPIMI</code> / <code>TieredMergePolicy</code> and <strong>Scatter–Gather</strong> shards, and
+                  Chapter 7 fuses them with dense vector Hierarchical Navigable Small World (<code>HNSW</code>) proximity
+                  graph search!
                 </li>
               </ul>
             </>

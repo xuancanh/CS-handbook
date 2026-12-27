@@ -732,7 +732,7 @@ function SpecializedIndexesSvg() {
 
 export const hashAndConcurrentIndexesTopic: Topic = {
   id: 'hash-and-concurrent-indexes',
-  number: '3.2',
+  number: '4.2',
   title: 'Hash Indexes & Concurrent B+Tree Latches',
   summary:
     'Dynamic disk hash indexes (Extendible & Linear Hashing), hash-flooding security, locks vs. latches, pessimistic/optimistic latch crabbing, Lehman–Yao B-Link Trees + interactive lab, modern B+Tree compression, ART, Learned Indexes, and GIN/GiST/BRIN & PG 18.',
@@ -740,12 +740,12 @@ export const hashAndConcurrentIndexesTopic: Topic = {
   sections: [
     {
       id: 'hash-indexes-static-extendible-linear',
-      number: '3.2.1',
+      number: '4.2.1',
       title: 'Hash Indexes: Static, Extendible & Linear Hashing',
       depth: 'mechanism',
       summary:
         'How hash indexes achieve O(1) equality lookups without trees, how Extendible Hashing doubles a directory without rehashing the file, how Linear Hashing eliminates the directory via a split pointer, and why hash indexes fail range queries.',
-      prerequisites: ['Chapter 2: Disk pages & RIDs', 'Section 3.1: B+Tree equality vs. range scans'],
+      prerequisites: ['Chapter 3: Disk pages & RIDs', 'Section 4.1: B+Tree equality vs. range scans'],
       terms: [
         'hash index',
         'hash bucket',
@@ -1161,7 +1161,7 @@ export const hashAndConcurrentIndexesTopic: Topic = {
           ),
           notes: (
             <p>
-              Use a <strong>B+Tree</strong> (or <strong>BRIN</strong> for append-only time-series — Section 3.2.3!)
+              Use a <strong>B+Tree</strong> (or <strong>BRIN</strong> for append-only time-series — Section 4.2.3!)
               whenever queries filter by ranges or sort results. Reserve <code>USING HASH</code> strictly for
               pure equality (<code>=</code>) lookups on wide keys (like long URLs or SHA-256 digests).
             </p>
@@ -1171,14 +1171,14 @@ export const hashAndConcurrentIndexesTopic: Topic = {
     },
     {
       id: 'concurrent-btree-latches-blink',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'Concurrent B+Trees: Latches, Crabbing & Lehman–Yao B-Link Trees',
       depth: 'internals',
       summary:
         'Why locks and latches are fundamentally different, how Pessimistic Latch Crabbing serializes on the root, how Optimistic Crabbing unlocks 99.8% parallel writes, and how Lehman–Yao B-Link Trees eliminate parent latch holding completely in PostgreSQL.',
       prerequisites: [
-        'Chapter 2: Buffer pool frames & concurrent threads',
-        'Section 3.1: B+Tree search, leaf splits, and root splits',
+        'Chapter 3: Buffer pool frames & concurrent threads',
+        'Section 4.1: B+Tree search, leaf splits, and root splits',
       ],
       terms: [
         'lock',
@@ -1225,7 +1225,7 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                       ['Protects', 'Logical DB content (rows, tables, key ranges)', 'In-memory data structures (buffer frames, B+Tree pages)'],
                       ['Held by', 'A SQL transaction (across multiple statements)', 'A single OS thread / worker during 1 page operation'],
                       ['Duration', 'Milliseconds to seconds (until COMMIT / ROLLBACK)', 'Nanoseconds to microseconds (1 memory read/write)'],
-                      ['Modes', 'Shared, Exclusive, Intent / Gap (table & range locks, Ch. 5)', 'Read (S) / Write (X) rwlock (reader-writer) or spinlock (busy-wait)'],
+                      ['Modes', 'Shared, Exclusive, Intent / Gap (table & range locks, Ch. 6)', 'Read (S) / Write (X) rwlock (reader-writer) or spinlock (busy-wait)'],
                       ['Deadlocks', 'Detected (wait-for graph) & broken by aborting a tx', 'NEVER detected — must be prevented by strict ordering!'],
                       ['Rollback', 'Undone if transaction aborts', 'Never rolled back (physical structure stays valid)'],
                     ].map(([dim, lockVal, latchVal]) => (
@@ -1242,7 +1242,7 @@ export const hashAndConcurrentIndexesTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">Why Pin Count (Ch. 2) Isn’t Enough</div>
+                    <div className="panel-box-title">Why Pin Count (Ch. 3) Isn’t Enough</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       A buffer pool <strong>pin</strong> stops the page from being <em>evicted</em> from RAM, but
                       does NOT stop Thread A from shifting a B+Tree page’s key array while Thread B binary-searches
@@ -1269,7 +1269,7 @@ export const hashAndConcurrentIndexesTopic: Topic = {
               <p>
                 In everyday OS programming, a mutex or reader-writer lock is called a “lock.” In database internals
                 (following Jim Gray and Goetz Graefe’s terminology), we reserve <strong>Lock</strong> strictly for
-                logical transaction-level concurrency control (covered in depth in Chapter 5) and use{' '}
+                logical transaction-level concurrency control (covered in depth in Chapter 6) and use{' '}
                 <strong>Latch</strong> (e.g., PostgreSQL’s <code>LWLock</code> — Lightweight Lock) for short-lived
                 physical protection of in-memory buffer pool frames.
               </p>
@@ -1413,7 +1413,7 @@ export const hashAndConcurrentIndexesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Optimistic Latch Crabbing</strong> exploits the fanout math from Section 3.1.1: if each
+                <strong>Optimistic Latch Crabbing</strong> exploits the fanout math from Section 4.1.1: if each
                 leaf holds ~350 keys on average, roughly 349 out of 350 inserts land in a leaf that has free space
                 and require <em>zero</em> structural changes to any ancestor page!
               </p>
@@ -1638,14 +1638,14 @@ export const hashAndConcurrentIndexesTopic: Topic = {
     },
     {
       id: 'sota-compression-art-learned',
-      number: '3.2.3',
+      number: '4.2.3',
       title: 'Modern B+Tree Engineering, Adaptive Radix Trees & Learned Indexes',
       depth: 'sota',
       summary:
         'How modern B+Trees fight memory/fanout limits (suffix truncation, prefix compression, PG 13+ deduplication), Adaptive Radix Trees (ART), Bw-Trees & Learned Indexes, plus PostgreSQL GIN, GiST, BRIN & PG 18 upgrades.',
       prerequisites: [
-        'Section 3.1: B+Tree fanout & leaf structure',
-        'Section 3.2.2: Latches & concurrent index access',
+        'Section 4.1: B+Tree fanout & leaf structure',
+        'Section 4.2.2: Latches & concurrent index access',
       ],
       terms: [
         'suffix truncation',
@@ -1932,7 +1932,7 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                 <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.8rem', lineHeight: 1.45 }}>
                   <div>
                     <strong>Write-Heavy Reality:</strong> Learned Indexes excel on immutable sorted files (e.g.,{' '}
-                    <strong>LSM SSTables — sorted read-only files in Ch. 4</strong>), but random OLTP writes
+                    <strong>LSM SSTables — sorted read-only files in Ch. 5</strong>), but random OLTP writes
                     invalidate slopes and require gapped arrays &amp; retraining — keeping{' '}
                     <strong>B-Link B+Trees</strong> undefeated for general OLTP!
                   </div>
@@ -1959,14 +1959,14 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                   <strong>Learned Index lesson (Static CDF vs. Dynamic OLTP):</strong> Kraska et al. (SIGMOD 2018)
                   sparked a huge research wave (followed by updatable designs like ALEX and LIPP). Where data is
                   immutable and sorted — such as read-only <strong>SSTable files</strong> inside LSM-Tree storage
-                  engines (coming right up in <strong>Chapter 4</strong>!) — replacing internal B+Tree index blocks
+                  engines (coming right up in <strong>Chapter 5</strong>!) — replacing internal B+Tree index blocks
                   with tiny piecewise-linear models is genuinely practical and saves massive RAM. For mutable
                   in-place OLTP tables with concurrent splits, crashes, and arbitrary skew, B+Trees remain king.
                 </li>
               </ul>
-              <Callout kind="research" title="Bridge to Chapter 4: When In-Place B+Tree Writes Hit Their Limit">
+              <Callout kind="research" title="Bridge to Chapter 5: When In-Place B+Tree Writes Hit Their Limit">
                 Even with Lehman–Yao latching, a B+Tree still updates fixed 8 KiB pages <em>in place</em> — turning
-                random writes into random disk I/O and write amplification. In <strong>Chapter 4</strong>, we flip
+                random writes into random disk I/O and write amplification. In <strong>Chapter 5</strong>, we flip
                 the storage model completely: append-only <strong>LSM-Trees</strong>, Bloom filters, and columnar
                 analytics engines!
               </Callout>
@@ -2025,13 +2025,13 @@ export const hashAndConcurrentIndexesTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      When Even GiST Fails → Vector Preview (Ch. 10)
+                      When Even GiST Fails → Vector Preview (Ch. 11)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <strong>BRIN</strong> needs physical sort correlation (append-only logs); <strong>GIN</strong>{' '}
                       batches writes via a pending list (watch the 4 MiB <code>fastupdate</code> flush cliff!);{' '}
                       <strong>GiST</strong> R-Trees break down above ~10 dimensions! For 1,536-dim AI embeddings,
-                      Chapter 10 introduces <strong>HNSW</strong> graph vector indexes (<code>pgvector</code>).
+                      Chapter 11 introduces <strong>HNSW</strong> graph vector indexes (<code>pgvector</code>).
                     </div>
                   </div>
                 </Fragment>

@@ -304,7 +304,7 @@ function MergeBasedSpmvSvg() {
 
 export const stencilTilingAndSparseSpmvTopic: Topic = {
   id: 'stencil-tiling-and-sparse-spmv',
-  number: '4.2',
+  number: '5.2',
   title: 'Stencil Cache Blocking (Tiling) & Irregular Sparse Parallelism (SpMV)',
   summary:
     'Optimize memory-bound 2D/3D finite-difference stencils with spatial and temporal cache tiling, then master irregular Sparse Matrix–Vector Multiply (SpMV) storage layouts and Merrill–Garland Merge-Based load balancing.',
@@ -312,14 +312,14 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
   sections: [
     {
       id: 'stencil-spatial-temporal-tiling',
-      number: '4.2.1',
+      number: '5.2.1',
       title: '2D/3D Stencil Sweeps: Spatial & Temporal Cache Blocking (Tiling)',
       depth: 'mechanism',
       summary:
         'Analyze memory-bound finite-difference stencils using operational intensity and working-set sizing, deriving 2D/3D spatial cache tiling and temporal wavefront blocking with halo boundaries to fit sweeps inside L1/L2 caches.',
       prerequisites: [
         'Chapter 1 (parallel-04-threads-simd): Cache lines, SIMD vector lanes & memory-bandwidth limits',
-        'Topic 4.1 (OpenMP collapse & NUMA first-touch placement)',
+        'Topic 5.1 (OpenMP collapse & NUMA first-touch placement)',
       ],
       terms: [
         '2D/3D Stencil Sweep',
@@ -333,7 +333,7 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
           id: 'stencil-basics-and-intensity',
           title: 'Stencil Foundations: 5-Point 2D & 7-Point 3D Heat/Wave Solvers',
           subtitle: 'Why naive row-major Partial Differential Equation (PDE) sweeps lose 3× memory bandwidth to cache evictions',
-          tag: 'Concept & Basics · Section 4.2.1',
+          tag: 'Concept & Basics · Section 5.2.1',
           fragments: 2,
           takeaway:
             'A naive 2D/3D stencil reads 3 rows (or 3 planes) simultaneously; when row stride exceeds L1/L2 cache, each element is evicted and re-fetched from DRAM 3× times.',
@@ -398,7 +398,7 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
           id: 'spatial-tiling-working-set-derivation',
           title: 'Formal Working-Set Sizing: 2D/3D Spatial Cache Tiling & Halo Trade-Offs',
           subtitle: 'Why Rivera–Tseng blocking keeps the inner X-stride wide while tiling Y and Z',
-          tag: 'Formal Theory & Internals · Section 4.2.1',
+          tag: 'Formal Theory & Internals · Section 5.2.1',
           fragments: 1,
           takeaway:
             'Keep tile width Bx wide (multiple of 64B cache lines to feed Hardware Prefetchers), and shrink By (and Bz in 3D) so the 3-row/3-plane working set plus halos fits inside L1/L2 cache.',
@@ -442,7 +442,7 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
           ),
           notes: (
             <p>
-              Unlike explicit programmer-managed scratchpads (explored for GPUs in Chapter 5), CPU L1/L2 caches are
+              Unlike explicit programmer-managed scratchpads (explored for GPUs in Chapter 7), CPU L1/L2 caches are
               hardware-managed via set-associative replacement, so keeping the working set ≤ 50% of L1/L2 leaves room for
               associativity conflicts, instruction fetches, and prefetch buffers.
             </p>
@@ -460,7 +460,7 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
           id: 'temporal-tiling-and-code',
           title: 'Temporal Wavefront Tiling & OpenMP Cache-Blocked Stencil Code',
           subtitle: 'Breaking past the DRAM Roofline ceiling by advancing T_t timesteps inside LLC/L2 before evicting',
-          tag: 'Advanced Trade-Offs & SOTA · Section 4.2.1',
+          tag: 'Advanced Trade-Offs & SOTA · Section 5.2.1',
           fragments: 2,
           takeaway:
             'Spatial tiling cuts DRAM misses from 3× to 1×; Temporal (diamond/overlapped) tiling multiplies Operational Intensity by T_t inside cache at the cost of a T_t·r halo apron.',
@@ -551,7 +551,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
           id: 'check-stencil-tiling',
           title: 'Diagnostic Check: Selecting Stencil Tile Dimensions',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'Over-shrinking inner tile width Bx below a few cache lines starves hardware stream prefetchers and inflates halo boundary overhead; keep Bx wide and block Y/Z to fit L1/L2.',
@@ -596,14 +596,14 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
     },
     {
       id: 'sparse-spmv-formats-and-load-balancing',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'Irregular Parallelism: Sparse Matrix–Vector Multiply (SpMV), Formats & Merge-Based Balancing',
       depth: 'sota',
       summary:
         'Contrast Compressed Sparse Row (CSR), ELLPACK, and Blocked CSR (BCSR) memory layouts for Sparse Matrix–Vector Multiply (SpMV), diagnose power-law row-skew stragglers, apply Merrill–Garland Merge-Based SpMV, and evaluate interactively in the POE Lab.',
       prerequisites: [
-        'Section 4.1.1 (OpenMP dynamic/guided vs. static limitations)',
-        'Section 4.2.1 (Operational intensity & cache-line locality)',
+        'Section 5.1.1 (OpenMP dynamic/guided vs. static limitations)',
+        'Section 5.2.1 (Operational intensity & cache-line locality)',
       ],
       terms: [
         'Sparse Matrix–Vector Multiply (SpMV)',
@@ -618,7 +618,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
           id: 'spmv-basics-and-formats',
           title: 'Irregular Parallelism: SpMV Storage Formats (CSR vs. ELLPACK vs. BCSR)',
           subtitle: 'Hand-tracing how matrix sparsity patterns dictate index overhead, padding bloat, and vector gather cost',
-          tag: 'Basics & Mechanism · Section 4.2.2',
+          tag: 'Basics & Mechanism · Section 5.2.2',
           fragments: 2,
           takeaway:
             'CSR eliminates zero padding with O(M + nnz) space, ELLPACK trades regular SIMD strides for catastrophic padding on skewed matrices, and BCSR compresses dense r×c sub-blocks.',
@@ -684,7 +684,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
           id: 'csr-row-skew-and-merge-spmv',
           title: 'Power-Law Row Skew & 2024–2026 SOTA: Merge-Based SpMV',
           subtitle: 'Eliminating hub-row stragglers via O(log M) 2-path binary search over (row_ptr + nnz)',
-          tag: 'SOTA & Internals · Section 4.2.2',
+          tag: 'SOTA & Internals · Section 5.2.2',
           fragments: 2,
           takeaway:
             'Power-law hub rows break row-partitioned CSR; Merrill–Garland Merge-Based SpMV partitions the total M + nnz work uniformly across P threads via O(log M) 2-path binary search with zero padding.',
@@ -734,7 +734,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
           id: 'spmv-code-and-staff-sizing',
           title: 'Production Code & Staff Sizing: Merge-Based SpMV & Bandwidth Floor',
           subtitle: 'Implementing MergePath binary search + carry-out fixup and sizing CSR memory bandwidth',
-          tag: 'Staff Application · Section 4.2.2',
+          tag: 'Staff Application · Section 5.2.2',
           fragments: 1,
           takeaway:
             'Merge-Based SpMV guarantees identical (M + nnz)/P work per core with lock-free carry-out reduction; always first-touch row_ptr, col_idx, and val with the same thread pinning.',
@@ -864,7 +864,7 @@ void spmv_merge_csr(int M, int nnz, const int *row_end, const int *col,
           id: 'check-spmv-load-balance',
           title: 'Diagnostic Check: Power-Law SpMV Skew & Format Selection',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'Row-partitioned CSR stalls behind power-law hub rows and ELLPACK explodes memory with O(M · K_max) padding; Merge-Based SpMV on CSR balances exact M + nnz work in O(log M) without padding.',

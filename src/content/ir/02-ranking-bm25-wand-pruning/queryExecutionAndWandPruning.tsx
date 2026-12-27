@@ -980,7 +980,7 @@ export const queryExecutionAndWandPruningTopic: Topic = {
                     </div>
                     <div>
                       <strong>Exact Rank Preservation:</strong> Unlike approximate neural Approximate Nearest Neighbor (ANN)
-                      search (Chapter 6), BMW/MaxScore returns the <strong>100% mathematically identical</strong> top-K
+                      search (Chapter 7), BMW/MaxScore returns the <strong>100% mathematically identical</strong> top-K
                       ranking as exhaustive DAAT, simply skipping blocks proved impossible to beat{' '}
                       <MathFormula tex="\theta" />.
                     </div>
@@ -1072,9 +1072,10 @@ export const queryExecutionAndWandPruningTopic: Topic = {
           ),
           notes: (
             <p>
-              With Okapi BM25 scoring and Block-Max WAND exact top-K pruning complete, you are ready for Web-Scale
-              Crawling &amp; PageRank (Chapter 4), Query Understanding &amp; LambdaMART (Chapter 5), and Hybrid BM25 +
-              HNSW Reciprocal Rank Fusion (RRF), ColBERT late interaction, and NDCG@K evaluation (Chapter 6)!
+              With Okapi BM25 scoring and Block-Max WAND exact top-K pruning complete, you are ready for Index
+              Construction (SPIMI/BSBI), Segment Merging &amp; Distributed Search (Chapter 4), Web-Scale Crawling &amp;
+              PageRank (Chapter 5), Query Understanding &amp; LambdaMART (Chapter 6), and Hybrid BM25 + HNSW Reciprocal
+              Rank Fusion (RRF), ColBERT late interaction, and NDCG@K evaluation (Chapter 7)!
             </p>
           ),
         },

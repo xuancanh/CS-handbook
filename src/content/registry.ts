@@ -132,7 +132,6 @@ function planned(
   title: string,
   shortTitle: string,
   area: SubjectAreaId,
-  plannedChapters: number,
   description: string
 ): Subject {
   return {
@@ -142,7 +141,6 @@ function planned(
     description,
     status: 'planned',
     area,
-    plannedChapters,
     modules: [],
   };
 }
@@ -156,7 +154,6 @@ export const SUBJECTS: Subject[] = [
     'Calculus',
     'Calculus',
     'mathematics',
-    5,
     'Limits & continuity, 1D derivatives/integrals, multivariable gradients & Hessians, vector calculus/Stokes/ODEs, and reverse-mode autodiff & physics/graphics sims.'
   ),
   { ...probabilityStatisticsSubject, area: 'mathematics' },
@@ -165,7 +162,6 @@ export const SUBJECTS: Subject[] = [
     'Numerical Computing',
     'Numerical',
     'mathematics',
-    5,
     'IEEE 754/BF16/FP8/FP4 arithmetic, conditioning & stability, LU/QR/Cholesky & eigensolvers, root finding/splines/quadrature, and online softmax/FlashAttention numerics.'
   ),
   { ...optimizationSubject, area: 'mathematics' },
@@ -179,7 +175,6 @@ export const SUBJECTS: Subject[] = [
     'Theory of Computation',
     'Computation',
     'algorithms-and-theory',
-    6,
     'Regular languages & DFA/NFA, context-free grammars & PDAs, Turing machines & decidability (Rice), time/space classes (P/NP/PSPACE/L), IP/PCP/BQP, and compiler/regex engines.'
   ),
   planned(
@@ -187,7 +182,6 @@ export const SUBJECTS: Subject[] = [
     'Computational Geometry',
     'Comp Geometry',
     'algorithms-and-theory',
-    5,
     'Robust geometric predicates, convex hulls & line sweep, Delaunay/Voronoi tessellation, spatial trees (k-d/R-tree/BVH), and PostGIS/H3/ray-tracing applications.'
   ),
   { ...formalMethodsSubject, area: 'algorithms-and-theory' },
@@ -198,7 +192,6 @@ export const SUBJECTS: Subject[] = [
     'Programming Fundamentals',
     'Prog Basics',
     'programming-languages',
-    6,
     'Values, types & control flow, stack frames & recursion, pointers/heap/ownership basics, modularity & error handling, buffered I/O & async basics, and CLI/leak debugging.'
   ),
   { ...plSemanticsSubject, area: 'programming-languages' },
@@ -207,7 +200,6 @@ export const SUBJECTS: Subject[] = [
     'Functional Programming',
     'Functional',
     'programming-languages',
-    5,
     'Pure functions & immutability, ADTs & pattern matching, laziness, functors/monads, structural sharing (HAMTs/Ropes), and effect systems (ZIO/Cats).'
   ),
   planned(
@@ -215,7 +207,6 @@ export const SUBJECTS: Subject[] = [
     'Object-Oriented Design',
     'OO Design',
     'programming-languages',
-    5,
     'Encapsulation & interfaces, SOLID/Liskov & composition over inheritance, core GoF patterns, Domain-Driven Design aggregates, and evolvable SDKs/modular monoliths.'
   ),
   { ...compilersSubject, area: 'programming-languages' },
@@ -226,7 +217,6 @@ export const SUBJECTS: Subject[] = [
     'Digital Logic',
     'Digital Logic',
     'systems',
-    5,
     'Boolean algebra & Karnaugh maps, combinational adders/MUX/ALUs, sequential flip-flops/FSMs & setup/hold timing, Verilog/FPGA synthesis, and out-of-order/systolic hardware.'
   ),
   { ...computerArchitectureSubject, area: 'systems' },
@@ -235,7 +225,6 @@ export const SUBJECTS: Subject[] = [
     'Systems Programming',
     'Systems Prog',
     'systems',
-    6,
     'ELF/virtual memory layout, POSIX processes/signals/pipes, buffered vs. FD I/O, epoll/kqueue/io_uring multiplexing, zero-copy IPC/mmap, and daemon/gdb/strace triage.'
   ),
   { ...operatingSystemsSubject, area: 'systems' },
@@ -246,7 +235,6 @@ export const SUBJECTS: Subject[] = [
     'Storage Systems',
     'Storage Systems',
     'systems',
-    6,
     'HDD physics vs. NAND FTL wear-leveling, NVMe/ZNS/FDP protocols, RAID & Reed–Solomon erasure coding, ext4/ZFS CoW filesystems, and Ceph/S3 disaggregated tail recovery.'
   ),
 
@@ -260,7 +248,6 @@ export const SUBJECTS: Subject[] = [
     'Blockchain Systems',
     'Blockchains',
     'networks-and-distribution',
-    6,
     'Hash chains, Merkle tries & signatures, UTXO vs. account models, Nakamoto vs. BFT/PoS finality, EVM/Move gas execution, Optimistic/ZK rollups, MEV & contract security.'
   ),
 
@@ -271,7 +258,6 @@ export const SUBJECTS: Subject[] = [
     'Data Engineering',
     'Data Engineering',
     'data-management',
-    7,
     'Avro/Protobuf/Parquet & ingestion, Spark/DuckDB batch, Debezium CDC & Flink watermarks, Iceberg/Delta lakehouses, Dagster/Airflow lineage, and zero-copy Arrow backfills.'
   ),
   { ...informationRetrievalSubject, area: 'data-management' },
@@ -280,7 +266,6 @@ export const SUBJECTS: Subject[] = [
     'Data Science',
     'Data Science',
     'data-management',
-    5,
     'Sampling, data quality & EDA traps, hypothesis testing & power, observational causal inference (DID/IV), CUPED A/B platforms & network spillover, and decision memos.'
   ),
   planned(
@@ -288,7 +273,6 @@ export const SUBJECTS: Subject[] = [
     'Data Visualization',
     'Data Viz',
     'data-management',
-    5,
     'Visual perception & marks/channels, distributions & uncertainty, log/tail plots (HdrHistogram), WebGL/Canvas rendering, and production SRE telemetry dashboards.'
   ),
 
@@ -298,7 +282,6 @@ export const SUBJECTS: Subject[] = [
     'Developer Tools',
     'Dev Tools',
     'software-engineering',
-    6,
     'POSIX shell pipelines, Git DAG/packfile internals, PubGrub SAT lockfiles, Bazel/Buck2 remote caching, rr time-travel debugging & LSPs, and hermetic CI/artifact signing.'
   ),
   planned(
@@ -306,7 +289,6 @@ export const SUBJECTS: Subject[] = [
     'Software Engineering',
     'Software Eng',
     'software-engineering',
-    6,
     'Requirements, RFCs & ADRs, modularity & coupling, backwards-compatible APIs, trunk-based dev & feature flags, Strangler Fig migrations, and incident/org scaling.'
   ),
   { ...softwareTestingSubject, area: 'software-engineering' },
@@ -316,7 +298,6 @@ export const SUBJECTS: Subject[] = [
     'Human–Computer Interaction',
     'HCI',
     'software-engineering',
-    5,
     'Human perception & Fitts’s/Hick’s laws, task analysis & wireframing, WCAG AA accessibility & ARIA, <100 ms latency usability, and streaming/agentic AI UX trust.'
   ),
   { ...webDevelopmentSubject, area: 'software-engineering' },
@@ -325,7 +306,6 @@ export const SUBJECTS: Subject[] = [
     'Mobile Development',
     'Mobile Dev',
     'software-engineering',
-    6,
     'iOS/Android lifecycles & sandboxing, SwiftUI/Compose unidirectional state, 120 Hz frame budgets, offline-first SQLite/CRDTs, battery wakeups, and app-store rollouts.'
   ),
 
@@ -337,7 +317,6 @@ export const SUBJECTS: Subject[] = [
     'Ethics and Privacy',
     'Ethics & Privacy',
     'security-and-privacy',
-    5,
     'Computing ethics & dual-use governance, k-anonymity vs. (epsilon, delta)-differential privacy, DP-SGD & federated analytics, fairness impossibility theorems, and AI provenance/energy.'
   ),
 
@@ -348,7 +327,6 @@ export const SUBJECTS: Subject[] = [
     'Artificial Intelligence',
     'AI Search & Planning',
     'artificial-intelligence',
-    6,
     'Rational agents & BFS/DFS/IDS, A*/IDA* admissible heuristics, CSP & SAT/CDCL solvers, Minimax/Alpha-Beta/MCTS, MDPs & POMDPs, and symbolic + LLM PDDL planning.'
   ),
   planned(
@@ -356,7 +334,6 @@ export const SUBJECTS: Subject[] = [
     'Deep Learning',
     'Deep Learning',
     'artificial-intelligence',
-    6,
     'Perceptrons & MLPs, backprop/ResNets/Norm geometry, AdamW/Muon & Double Descent, CNN/Transformer/SSM architectures, VAE/GAN/Diffusion/Flow Matching, and Chinchilla scaling.'
   ),
   planned(
@@ -364,7 +341,6 @@ export const SUBJECTS: Subject[] = [
     'Natural Language Processing',
     'NLP',
     'artificial-intelligence',
-    6,
     'N-grams & linguistic structure, embeddings & byte-level BPE, RNN/LSTM to Self-Attention, RoPE/ALiBi length generalization, beam/top-p/min-p decoding, and long-context grounding.'
   ),
   planned(
@@ -372,7 +348,6 @@ export const SUBJECTS: Subject[] = [
     'Computer Vision',
     'Comp Vision',
     'artificial-intelligence',
-    6,
     'Image formation & spatial filtering, SIFT & optical flow, pinhole/epipolar geometry, CNNs/ViTs & DETR/YOLO detection, SAM/CLIP multimodal VLMs, and NeRF/3D Gaussian Splatting.'
   ),
 
@@ -382,7 +357,6 @@ export const SUBJECTS: Subject[] = [
     'Signal Processing',
     'Signal Proc',
     'specialized-computing',
-    5,
     'Nyquist–Shannon sampling & aliasing, LTI systems & convolution, Z-transform & DFT/FFT windowing, FIR/IIR filters & fixed-point SNR, and wavelets/OFDM/Opus codecs.'
   ),
   planned(
@@ -390,7 +364,6 @@ export const SUBJECTS: Subject[] = [
     'Computer Graphics',
     'Comp Graphics',
     'specialized-computing',
-    6,
     '2D/3D transforms & quaternions, rasterization & Z-buffers, shaders/textures/mipmaps, PBR microfacet BRDFs, path tracing & BVH acceleration, and Vulkan/WebGPU mesh shaders.'
   ),
   planned(
@@ -398,7 +371,6 @@ export const SUBJECTS: Subject[] = [
     'Embedded Systems',
     'Embedded',
     'specialized-computing',
-    6,
     'MCU memory maps & volatile/MMIO, timers/interrupts/DMA rings, UART/SPI/I2C/CAN buses, RTOS scheduling & WCET analysis, OTA/watchdogs/secure boot, and HIL debugging.'
   ),
   planned(
@@ -406,7 +378,6 @@ export const SUBJECTS: Subject[] = [
     'Robotics',
     'Robotics',
     'specialized-computing',
-    6,
     'SO(3)/SE(3) transforms & kinematics, Kalman/EKF & factor-graph SLAM, RRT*/PRM motion planning, PID/LQR/MPC control, and sim-to-real VLA policy execution & safety.'
   ),
   { ...quantumComputingSubject, area: 'specialized-computing' },

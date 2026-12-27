@@ -21,7 +21,7 @@ kubectl auth can-i --as=system:serviceaccount:prod:api-sa --list -n prod`;
 
 export const containerIsolationAndBreakoutsTopic: Topic = {
   id: 'container-isolation-and-breakouts',
-  number: '6.2',
+  number: '7.2',
   title: 'Linux Container Isolation Internals & Breakouts',
   summary:
     'Deconstruct Linux namespaces, cgroups v2, Linux Capabilities, seccomp-bpf syscall filtering, and Linux Security Modules (LSM)—then trace classic container escapes via privileged mode, hostPID, docker.sock, and cgroup release_agent.',
@@ -29,12 +29,12 @@ export const containerIsolationAndBreakoutsTopic: Topic = {
   sections: [
     {
       id: 'linux-container-internals-breakouts',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Namespaces, Capabilities, seccomp-bpf, LSM & Container Escapes',
       depth: 'internals',
       summary:
         'Understand why containers share one host kernel, how five Linux isolation primitives constrain processes, how to audit them with bash/kubectl, and how misconfigurations collapse into host root.',
-      prerequisites: ['4.1.1', '6.1.1'],
+      prerequisites: ['4.1.1', '7.1.1'],
       terms: [
         'Linux Namespaces',
         'Control Groups v2 (cgroups v2)',
@@ -288,7 +288,7 @@ export const containerIsolationAndBreakoutsTopic: Topic = {
           id: 'check-container-isolation',
           title: 'Diagnostic Check: Container Isolation & Breakout Mechanics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2',
+          tag: 'Retrieval Check · Section 7.2',
           takeaway:
             'Pod namespaces, capabilities, and seccomp only govern processes inside the Pod; mounting docker.sock delegates host-root execution to the host daemon.',
           visual: (

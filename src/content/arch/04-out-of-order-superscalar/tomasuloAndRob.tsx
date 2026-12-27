@@ -570,7 +570,7 @@ export const tomasuloAndRobTopic: Topic = {
                 Early x86 OoO cores (Intel Pentium Pro through Nehalem) stored speculative result values{' '}
                 <em>inside</em> ROB entries and copied them to a separate Architectural Register File (ARF) at
                 commit. Copying wide 256-bit or 512-bit vector/SIMD registers (such as x86 AVX2 / AVX-512,
-                covered in Ch. 7) on commit wastes massive wire bandwidth and power! Modern cores keep values
+                covered in Ch. 8) on commit wastes massive wire bandwidth and power! Modern cores keep values
                 stationary in a single unified <strong>PRF</strong> — ROB entries store only tiny 9-bit physical
                 register indices (<code>New Phys</code>, <code>Old Phys</code>), so committing a 512-bit vector
                 register moves zero data bits!

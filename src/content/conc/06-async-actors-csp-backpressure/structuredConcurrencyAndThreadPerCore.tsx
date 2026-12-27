@@ -211,7 +211,7 @@ function ThreadPerCoreSvg() {
 
       <rect x="430" y="166" width="384" height="30" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
       <text x="622" y="185" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Cross-core RPC uses N×(N−1) wait-free SPSC rings (Ch 4!)
+        Cross-core RPC uses N×(N−1) wait-free SPSC rings (Ch 5!)
       </text>
     </svg>
   );
@@ -306,7 +306,7 @@ perf stat -e context-switches,LLC-load-misses,syscalls:sys_enter_io_uring_enter 
 
 export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
   id: 'structured-concurrency-and-thread-per-core',
-  number: '6.2',
+  number: '8.2',
   title: 'Structured Concurrency, Backpressure & Thread-per-Core SOTA',
   summary:
     'Lexical task lifetimes (JoinSet / StructuredTaskScope), Little’s Law queue explosion and reactive backpressure, blocking-on-executor starvation cliffs, live runtime tooling, and Thread-per-Core io_uring engines.',
@@ -314,12 +314,12 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
   sections: [
     {
       id: 'structured-concurrency-and-backpressure',
-      number: '6.2.1',
+      number: '8.2.1',
       title: 'Structured Concurrency, Little’s Law & Backpressure',
       depth: 'internals',
       summary:
         'Eliminating orphaned tasks via lexical nurseries, deriving bounded queue latency with Little’s Law, preventing backpressure cycles and blocking-on-executor starvation, and diagnosing live runtimes.',
-      prerequisites: ['Topic 6.1 (CSP channels, actors, stackless Futures)', 'Chapter 5 (Tokio, Go GMP, Virtual Threads)'],
+      prerequisites: ['Topic 8.1 (CSP channels, actors, stackless Futures)', 'Chapter 7 (Tokio, Go GMP, Virtual Threads)'],
       terms: [
         'Structured Concurrency',
         'Nursery / JoinSet',
@@ -521,7 +521,7 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
                   <code>tokio::fs</code>!) runs POSIX <code>read()</code>/<code>write()</code> inside a{' '}
                   <code>spawn_blocking</code> thread pool because Linux <code>epoll</code> always reports regular files
                   as immediately ready, yet page-cache misses block in disk I/O! True zero-pool async disk I/O requires{' '}
-                  <code>io_uring</code> (Section 6.2.2).
+                  <code>io_uring</code> (Section 8.2.2).
                 </li>
                 <li>
                   <strong><code>std::sync::Mutex</code> Held Across <code>.await</code>:</strong> Holding a blocking OS
@@ -592,7 +592,7 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
           id: 'check-backpressure-and-starvation',
           title: 'Diagnostic Check: Little’s Law & Executor Starvation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           takeaway:
             'Synchronous blocking work inside an async worker thread prevents Poll::Pending from yielding the carrier OS thread, starving all ready peers on that worker.',
           visual: (
@@ -637,12 +637,12 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
     },
     {
       id: 'thread-per-core-io-uring-sota',
-      number: '6.2.2',
+      number: '8.2.2',
       title: 'Thread-per-Core Engines, io_uring & Shared-Nothing SOTA',
       depth: 'sota',
       summary:
         'Eliminating cross-core cache bouncing and lock contention with Thread-per-Core shared-nothing architectures (Seastar, ScyllaDB, Redpanda, Glommio), Linux io_uring SQ/CQ rings, and choosing between Work-Stealing and Shared-Nothing.',
-      prerequisites: ['Section 6.2.1 (structured concurrency, backpressure, blocking cliffs)', 'Chapter 4 (SPSC rings)', 'Chapter 5 (work-stealing)'],
+      prerequisites: ['Section 8.2.1 (structured concurrency, backpressure, blocking cliffs)', 'Chapter 5 (SPSC rings)', 'Chapter 7 (work-stealing)'],
       terms: [
         'Thread-per-Core (Shared-Nothing)',
         'Shard',
@@ -689,7 +689,7 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
                     <div className="panel-box-title">N×(N−1) SPSC Cross-Core Mesh</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       When Shard 0 needs a key owned by Shard 3, it pushes an RPC message onto a dedicated{' '}
-                      <strong>wait-free SPSC ring</strong> (Chapter 4!) with shadow-cached indices—zero CAS retries and
+                      <strong>wait-free SPSC ring</strong> (Chapter 5!) with shadow-cached indices—zero CAS retries and
                       predictable cache-line transfers.
                     </p>
                   </div>
@@ -908,7 +908,7 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
             <>
               <p>
                 <strong>The Work-Skew Cliff (When NOT to Use Thread-per-Core):</strong> A Staff engineer’s most important
-                check before adopting Seastar/Glommio is <em>partition skew</em>. Work-stealing schedulers (Chapter 5)
+                check before adopting Seastar/Glommio is <em>partition skew</em>. Work-stealing schedulers (Chapter 7)
                 automatically rebalance when one request runs 10 ms of regex/compression while 99 requests take 50 µs.
                 Shared-nothing engines forbid cross-core task stealing by design—so a single hot tenant key or heavy
                 query on Shard 3 queues behind itself while Cores 0–2 and 4–7 sit 100% idle!
@@ -927,7 +927,7 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
           id: 'check-thread-per-core-sota',
           title: 'Diagnostic Check: Thread-per-Core vs. Work-Stealing & io_uring',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           takeaway:
             'Thread-per-Core eliminates cross-core cache bouncing and requires completion-based io_uring for non-blocking disk I/O, but cannot automatically rebalance skewed CPU hotspots across cores.',
           visual: (

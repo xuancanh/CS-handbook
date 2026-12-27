@@ -100,7 +100,7 @@ function WalVsShadowPagingSvg() {
 }
 
 /* ============================================================
-   Section 6.1.1 Visual SVGs
+   Section 7.1.1 Visual SVGs
    ============================================================ */
 
 function CrashTransferFailureSvg() {
@@ -609,7 +609,7 @@ function PhysiologicalLoggingSvg() {
 }
 
 /* ============================================================
-   Section 6.1.2 Visual SVGs
+   Section 7.1.2 Visual SVGs
    ============================================================ */
 
 function LsnAnatomySvg() {
@@ -937,30 +937,30 @@ function GroupCommitPipelineSvg() {
 }
 
 /* ============================================================
-   Topic 6.1 Export
+   Topic 7.1 Export
    ============================================================ */
 
 export const walAndDurabilityTopic: Topic = {
   id: 'wal-and-durability',
-  number: '6.1',
+  number: '7.1',
   title: 'Crash Durability, Steal/No-Force & Write-Ahead Logging',
   summary:
     'Why volatile buffer pools shatter naive ACID guarantees, Härder & Reuter’s Steal/Force 2×2 matrix, Write-Ahead Logging’s Two Golden Rules, Physiological Logging, LSN linkage, Fuzzy Checkpoints, and Group Commit.',
   status: 'ready',
   sections: [
     /* ========================================================
-       Section 6.1.1 — Concept (7 slides)
+       Section 7.1.1 — Concept (7 slides)
        ======================================================== */
     {
       id: 'steal-no-force-wal-rules',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Crash Failures, Steal/No-Force & Write-Ahead Logging',
       depth: 'concept',
       summary:
         'Build crash durability from first principles: how power loss creates the twin Undo/Redo problems, the Steal/No-Force buffer pool policy matrix, WAL’s Two Golden Rules, and why slotted pages demand Physiological Logging.',
       prerequisites: [
-        'Chapter 2 (Fixed-size pages, slotted-page compaction, buffer pool dirty pages & eviction)',
-        'Chapter 5 (Transactions, ACID Atomicity & Durability, COMMIT & ABORT)',
+        'Chapter 3 (Fixed-size pages, slotted-page compaction, buffer pool dirty pages & eviction)',
+        'Chapter 6 (Transactions, ACID Atomicity & Durability, COMMIT & ABORT)',
       ],
       terms: [
         'crash recovery',
@@ -981,7 +981,7 @@ export const walAndDurabilityTopic: Topic = {
           id: 'crash-problem-worked-transfer',
           title: 'Why Power Loss Breaks Naive Buffer Pools',
           subtitle:
-            'In Chapter 2 we buffered dirty pages in fast volatile DRAM; in Chapter 5 we promised Atomicity and Durability. Power failure puts those two goals on a direct collision course.',
+            'In Chapter 3 we buffered dirty pages in fast volatile DRAM; in Chapter 6 we promised Atomicity and Durability. Power failure puts those two goals on a direct collision course.',
           tag: 'Motivating Problem',
           fragments: 3,
           takeaway:
@@ -1032,9 +1032,9 @@ export const walAndDurabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 2, we built a <strong>Buffer Pool Manager</strong> in DRAM so the
+                In Chapter 3, we built a <strong>Buffer Pool Manager</strong> in DRAM so the
                 database avoids paying ~50 µs–10 ms of disk I/O on every row read or update. In
-                Chapter 5, we defined the <strong>ACID</strong> contract: every transaction must be{' '}
+                Chapter 6, we defined the <strong>ACID</strong> contract: every transaction must be{' '}
                 <strong>Atomic</strong> (all-or-nothing) and <strong>Durable</strong> (once{' '}
                 <code>COMMIT</code> returns to the client, its effects survive any subsequent
                 crash).
@@ -1288,7 +1288,7 @@ export const walAndDurabilityTopic: Topic = {
                   loads, schema migrations (<code>ALTER TABLE</code>), and bulk{' '}
                   <code>DELETE</code> statements routinely dirty far more pages than fit in the
                   buffer pool. <code>STEAL</code> lets the eviction policy (Clock-Sweep / LRU-K from
-                  Chapter 2) reclaim dirty frames smoothly without stalling or failing large
+                  Chapter 3) reclaim dirty frames smoothly without stalling or failing large
                   transactions.
                 </li>
               </ul>
@@ -1554,7 +1554,7 @@ export const walAndDurabilityTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Because intra-page actions read the slot directory, the page itself must never
-                      be half-written—a physical hazard solved in Section 6.2.2!
+                      be half-written—a physical hazard solved in Section 7.2.2!
                     </div>
                   </div>
                 </Fragment>
@@ -1565,14 +1565,14 @@ export const walAndDurabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Recall from Chapter 2 that inside a <strong>Slotted Page</strong>, tuples can be
+                Recall from Chapter 3 that inside a <strong>Slotted Page</strong>, tuples can be
                 physically shifted toward the end of the page during{' '}
                 <strong>in-page compaction</strong> while keeping their slot number (<code>RID =
                 (page_id, slot_num)</code>) invariant.
               </p>
               <p>
                 Now imagine two concurrent transactions <code>T1</code> and <code>T2</code> holding{' '}
-                <strong>row-level locks</strong> (Chapter 5) on two different rows inside{' '}
+                <strong>row-level locks</strong> (Chapter 6) on two different rows inside{' '}
                 <code>Page 7</code>:
               </p>
               <ol>
@@ -1681,17 +1681,17 @@ export const walAndDurabilityTopic: Topic = {
     },
 
     /* ========================================================
-       Section 6.1.2 — Mechanism (5 slides)
+       Section 7.1.2 — Mechanism (5 slides)
        ======================================================== */
     {
       id: 'lsns-checkpoints-group-commit',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'LSN Architecture, Fuzzy Checkpoints & Group Commit',
       depth: 'mechanism',
       summary:
         'Connect WAL records to data pages using Log Sequence Numbers (LSN, prevLSN, pageLSN, flushedLSN, masterRecord), bound crash recovery time with non-blocking Fuzzy Checkpoints, and scale OLTP throughput 100× with Group Commit.',
       prerequisites: [
-        'Section 6.1.1 (Steal/No-Force, WAL Golden Rules 1 & 2, Physiological Logging)',
+        'Section 7.1.1 (Steal/No-Force, WAL Golden Rules 1 & 2, Physiological Logging)',
       ],
       terms: [
         'Log Sequence Number',
@@ -2006,7 +2006,7 @@ export const walAndDurabilityTopic: Topic = {
                 . In production, a forgotten idle-in-transaction <code>BEGIN</code> or an abandoned
                 logical replication slot pins that truncation horizon indefinitely — filling{' '}
                 <code>/pg_wal</code> to 100% (<code>ENOSPC</code>) and crashing the primary! (We
-                dissect this exact outage in Topic 6.2.)
+                dissect this exact outage in Topic 7.2.)
               </Callout>
             </>
           ),
@@ -2119,7 +2119,7 @@ export const walAndDurabilityTopic: Topic = {
                 <code>fsync()</code> takes almost the <em>exact same wall-clock time</em> (~250 µs
                 on enterprise NVMe) as flushing <code>16 KiB</code> of contiguous WAL records,
                 because latency is dominated by command submission, PCIe round-trip, and SSD
-                write-cache / Power-Loss Protection (PLP, covered in Section 6.2.2) flush barrier
+                write-cache / Power-Loss Protection (PLP, covered in Section 7.2.2) flush barrier
                 overhead rather than sequential byte transfer!
               </p>
               <p>

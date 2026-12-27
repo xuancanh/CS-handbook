@@ -58,36 +58,46 @@
 
 ---
 
-## Chapter 7: Data-Level Parallelism — SIMD, Vectors & GPU Architecture
+## Chapter 7: I/O Architecture, High-Speed Fabrics (PCIe / CXL / AXI), Interrupt Routing & DMA/IOMMU
+*Prerequisites: Chapters 1–6.*
+
+- **Topic 7.1: I/O Foundations, Ordering Invariants & On-Chip / PCIe Fabrics** — MMIO (`UC`/`WC`) vs. Port I/O & bus bottlenecks, polling vs. interrupts vs. DMA cycle math; formal producer–consumer posted-write ordering invariants (`dma_wmb()` before MMIO doorbell writes + `readl()` flush); SoC AMBA AXI4/ACE/CHI meshes and PCIe TLP/DLLP credit flow control (`P`/`NP`/`Cpl`) across Gen3–Gen6 lanes.
+- **Topic 7.2: Interrupt Routing, DMA Ring Engines & IOMMU Hardware Isolation** — Legacy IO-APIC pins vs. x86 Local APIC & ARM GICv3 `ITS`/`MSI-X` per-core vectors, lockless scatter-gather (`SGL`/NVMe `PRP`/`SQ`/`CQ`) rings; formal IOMMU (`VT-d`/`AMD-Vi`/`SMMU`) & Interrupt Remapping proofs + PCIe `ACS` P2P containment; non-coherent DMA vs. coherent **Intel DDIO** ("Leaky DMA" LLC thrashing & `CAT` mitigation); 2-level `IOTLB` thrashing & `ATS`/`PRI`/`PASID` Shared Virtual Addressing.
+- **Topic 7.3: 2024–2026 SOTA Fabrics & Staff Production I/O Forensics** — PCIe Gen6 PAM4 signaling + fixed 256-byte Flit mode + lightweight FEC, `CXL 3.x` (`.io`/`.cache`/`.mem`) Back-Invalidation coherency & `CXL IDE`, `NVLink-C2C` / `NVLink 5` & `UALink 1.0` scale-up fabrics; Staff production triage (`lspci -vvv` `LnkSta`/MPS/`AER`, `/sys/kernel/iommu_groups`, `ethtool -C` coalescing vs. HFT latency, `vfio-pci`/DPDK hugepage pinning), and interactive **PCIe Ordering, IOMMU & DDIO Lab (`PciDmaIommuLab`)**.
+
+---
+
+## Chapter 8: Data-Level Parallelism — SIMD, Vectors & GPU Architecture
 *Prerequisites: Chapters 4, 5, and 6.*
 
-- **Topic 7.1: SIMD & Vector ISAs** — AVX2 / AVX-512 / ARM NEON vs. vector-length-agnostic ARM SVE / RISC-V RVV, predication masks, SIMD downclocking pitfalls, database & JSON vectorization (simdjson).
-- **Topic 7.2: GPU SIMT Microarchitecture** — SMs, Warps/Wavefronts, warp divergence, zero-overhead latency hiding, global memory coalescing, shared-memory bank conflicts, interactive GPU Warp & Coalescing Lab.
-- **Topic 7.3: Tensor Cores, Systolic Arrays & the Roofline Model** — Matrix-multiply systolic arrays (Google TPU, NVIDIA Tensor Cores), Williams et al. (2009) Roofline Model (`Arithmetic Intensity` vs. Compute/HBM ceiling) interactive calculator, FlashAttention memory-hierarchy intuition.
+- **Topic 8.1: SIMD & Vector ISAs** — AVX2 / AVX-512 / ARM NEON vs. vector-length-agnostic ARM SVE / RISC-V RVV, predication masks, SIMD downclocking pitfalls, database & JSON vectorization (simdjson).
+- **Topic 8.2: GPU SIMT Microarchitecture** — SMs, Warps/Wavefronts, warp divergence, zero-overhead latency hiding, global memory coalescing, shared-memory bank conflicts, interactive GPU Warp & Coalescing Lab.
+- **Topic 8.3: Tensor Cores, Systolic Arrays & the Roofline Model** — Matrix-multiply systolic arrays (Google TPU, NVIDIA Tensor Cores), Williams et al. (2009) Roofline Model (`Arithmetic Intensity` vs. Compute/HBM ceiling) interactive calculator, FlashAttention memory-hierarchy intuition.
 
 ---
 
-## Chapter 8: Hardware Security, Top-Down Profiling & Modern Silicon *(Staff / Principal Capstone)*
-*Prerequisites: Chapters 1–7.*
-
-- **Topic 8.1: Microarchitectural Side Channels & Fault Attacks** — Flush+Reload, Prime+Probe, Intel CAT partitioning, Rowhammer/TRR, constant-time cryptography.
-- **Topic 8.2: Top-Down Microarchitecture Analysis (TMA)** — Yasin (ISPASS 2014) 4-bucket pipeline slot attribution (Frontend Bound, Backend Bound, Bad Speculation, Retiring) + interactive Top-Down TMA Triage Lab.
-- **Topic 8.3: Post-Moore Silicon — Chiplets, CXL & Custom Accelerators** — Die yield economics & UCIe chiplets, CXL.mem memory pooling & tiering, NPU/DPU/SmartNIC offload trade-offs, RISC-V custom ISA extensions.
-
----
-
-## Chapter 9: AI Accelerators, Heterogeneous Silicon & Quantum Computing *(Frontier Compute)*
+## Chapter 9: Hardware Security, Top-Down Profiling & Modern Silicon *(Staff / Principal Capstone)*
 *Prerequisites: Chapters 1–8.*
 
-- **Topic 9.1: Modern AI Accelerators & Beyond-Von-Neumann Silicon** — Google TPU v4/v5p/v6e (Systolic Arrays + Optical Circuit Switches), NVIDIA Blackwell / NVLink-NVSwitch & FP8/FP4 Transformer Engine, Cerebras Wafer-Scale Engine (WSE), Groq LPU (deterministic SRAM-only compiler-scheduled silicon), Processing-in-Memory (PIM), and Co-Packaged Optics (CPO).
-- **Topic 9.2: Quantum Computing Architecture from First Principles** — Classical bit vs. Qubit ($\alpha|0\rangle + \beta|1\rangle$), Bloch Sphere, Superposition, Measurement Collapse, Entanglement & Interference; Quantum Gates (`X`, `H`, `Z`, `CNOT`) & worked Bell-State circuit; interactive **Quantum Qubit & Circuit Simulator (`QuantumQubitCircuitLab`)**.
-- **Topic 9.3: Physical Qubits, Control Hardware & Fault-Tolerant QEC** — Shor's (breaking RSA/ECC → Post-Quantum Crypto) vs. Grover's algorithm (why quantum is NOT a faster general CPU); Superconducting Transmons (15 mK dilution refrigerators) vs. Trapped Ions vs. Neutral Atoms vs. Photonic; $T_1/T_2$ decoherence & classical FPGA control electronics; NISQ vs. Surface Codes, Stabilizers, Google Willow below-threshold QEC (Nature 2024) & qLDPC codes.
+- **Topic 9.1: Microarchitectural Side Channels & Fault Attacks** — Flush+Reload, Prime+Probe, Intel CAT partitioning, Rowhammer/TRR, constant-time cryptography.
+- **Topic 9.2: Top-Down Microarchitecture Analysis (TMA)** — Yasin (ISPASS 2014) 4-bucket pipeline slot attribution (Frontend Bound, Backend Bound, Bad Speculation, Retiring) + interactive Top-Down TMA Triage Lab.
+- **Topic 9.3: Post-Moore Silicon — Chiplets, CXL & Custom Accelerators** — Die yield economics & UCIe chiplets, CXL.mem memory pooling & tiering, NPU/DPU/SmartNIC offload trade-offs, RISC-V custom ISA extensions.
+- **Topic 9.4: Hardware Virtualization & I/O Isolation *(Cross-Chapter Bridge)*** — Architectural summary bridging Popek–Goldberg & 2D SLAT (`EPT`/`NPT`) to *Operating Systems* Ch. 9 (`11-virtualization-hypervisors-internals`) and PCIe/DDIO/IOMMU isolation to *Computer Architecture* Ch. 7 (`11-io-pcie-cxl-dma-iommu`).
 
 ---
 
-## Chapter 10: Memory Corruption Exploits & Hardware Security Mitigations *(Heartbleed, ROP, CET, MTE, CHERI & Confidential Compute)*
-*Prerequisites: Chapters 1–8.*
+## Chapter 10: AI Accelerators, Heterogeneous Silicon & Quantum Computing *(Frontier Compute)*
+*Prerequisites: Chapters 1–9.*
 
-- **Topic 10.1: Memory-Safety Exploits at the Byte Level** — Stack frame anatomy & Classic Stack Buffer Overflow (overwriting saved `%rip`); **Heartbleed (CVE-2014-0160)** byte-level walkthrough (OpenSSL TLS Heartbeat `memcpy(bp, pl, 65535)` leaking adjacent heap RSA keys/cookies); Heap Use-After-Free (UAF) & Out-of-Bounds (OOB); Code-Reuse Attacks (**Return-Oriented Programming [ROP]** & JOP defeating `NX`/`DEP`); interactive **Heartbleed & Hardware Defense Lab (`HeartbleedMemorySafetyLab`)**.
-- **Topic 10.2: Silicon Memory-Safety & Control-Flow Defenses** — `NX/XD` (`W^X`), Stack Canaries & ASLR/KASLR bypasses; Hardware Control-Flow Integrity (**Intel CET** Shadow Stack `SHSTK` + Indirect Branch Tracking `IBT`/`ENDBR64`; **ARM PAC** Pointer Authentication + **BTI**); Hardware Memory Tagging (**ARM MTE** 4-bit lock-and-key catching Heartbleed/UAF); **CHERI / Morello** 129-bit unforgeable hardware capabilities mathematically eliminating spatial/temporal memory corruption.
-- **Topic 10.3: Modern Microarchitectural Vulnerabilities & Hardware Roots of Trust** — Complete modern CPU vulnerability map: Spectre/Meltdown → Foreshadow (L1TF) → MDS (ZombieLoad/RIDL) → Downfall (AVX Gather) → Zenbleed (Zen 2 register file) → Hertzbleed (DVFS frequency side channel) & Voltage Glitching (Plundervolt); Hardware Roots of Trust (TPM 2.0, Measured Boot, Apple Secure Enclave) & Confidential Compute (Intel SGX vs. TDX, AMD SEV-SNP, ARM CCA).
+- **Topic 10.1: Modern AI Accelerators & Beyond-Von-Neumann Silicon** — Google TPU v4/v5p/v6e (Systolic Arrays + Optical Circuit Switches), NVIDIA Blackwell / NVLink-NVSwitch & FP8/FP4 Transformer Engine, Cerebras Wafer-Scale Engine (WSE), Groq LPU (deterministic SRAM-only compiler-scheduled silicon), Processing-in-Memory (PIM), and Co-Packaged Optics (CPO).
+- **Topic 10.2: Quantum Computing Architecture from First Principles** — Classical bit vs. Qubit ($\alpha|0\rangle + \beta|1\rangle$), Bloch Sphere, Superposition, Measurement Collapse, Entanglement & Interference; Quantum Gates (`X`, `H`, `Z`, `CNOT`) & worked Bell-State circuit; interactive **Quantum Qubit & Circuit Simulator (`QuantumQubitCircuitLab`)**.
+- **Topic 10.3: Physical Qubits, Control Hardware & Fault-Tolerant QEC** — Shor's (breaking RSA/ECC → Post-Quantum Crypto) vs. Grover's algorithm (why quantum is NOT a faster general CPU); Superconducting Transmons (15 mK dilution refrigerators) vs. Trapped Ions vs. Neutral Atoms vs. Photonic; $T_1/T_2$ decoherence & classical FPGA control electronics; NISQ vs. Surface Codes, Stabilizers, Google Willow below-threshold QEC (Nature 2024) & qLDPC codes.
+
+---
+
+## Chapter 11: Memory Corruption Exploits & Hardware Security Mitigations *(Heartbleed, ROP, CET, MTE, CHERI & Confidential Compute)*
+*Prerequisites: Chapters 1–9.*
+
+- **Topic 11.1: Memory-Safety Exploits at the Byte Level** — Stack frame anatomy & Classic Stack Buffer Overflow (overwriting saved `%rip`); **Heartbleed (CVE-2014-0160)** byte-level walkthrough (OpenSSL TLS Heartbeat `memcpy(bp, pl, 65535)` leaking adjacent heap RSA keys/cookies); Heap Use-After-Free (UAF) & Out-of-Bounds (OOB); Code-Reuse Attacks (**Return-Oriented Programming [ROP]** & JOP defeating `NX`/`DEP`); interactive **Heartbleed & Hardware Defense Lab (`HeartbleedMemorySafetyLab`)**.
+- **Topic 11.2: Silicon Memory-Safety & Control-Flow Defenses** — `NX/XD` (`W^X`), Stack Canaries & ASLR/KASLR bypasses; Hardware Control-Flow Integrity (**Intel CET** Shadow Stack `SHSTK` + Indirect Branch Tracking `IBT`/`ENDBR64`; **ARM PAC** Pointer Authentication + **BTI**); Hardware Memory Tagging (**ARM MTE** 4-bit lock-and-key catching Heartbleed/UAF); **CHERI / Morello** 129-bit unforgeable hardware capabilities mathematically eliminating spatial/temporal memory corruption.
+- **Topic 11.3: Modern Microarchitectural Vulnerabilities & Hardware Roots of Trust** — Complete modern CPU vulnerability map: Spectre/Meltdown → Foreshadow (L1TF) → MDS (ZombieLoad/RIDL) → Downfall (AVX Gather) → Zenbleed (Zen 2 register file) → Hertzbleed (DVFS frequency side channel) & Voltage Glitching (Plundervolt); Hardware Roots of Trust (TPM 2.0, Measured Boot, Apple Secure Enclave) & Confidential Compute (Intel SGX vs. TDX, AMD SEV-SNP, ARM CCA).

@@ -178,7 +178,7 @@ function NumaDualSocketSvg() {
 
 export const openmpRayonAndNumaFirstTouchTopic: Topic = {
   id: 'openmp-rayon-numa-first-touch',
-  number: '4.1',
+  number: '5.1',
   title: 'OpenMP & Rayon Fork-Join Engines and NUMA First-Touch Placement',
   summary:
     'Master declarative shared-memory loop scheduling in Open Multi-Processing (OpenMP) and Rust Rayon, derive scheduling overhead vs. tail-imbalance bounds, and diagnose Linux Non-Uniform Memory Access (NUMA) first-touch bandwidth collapse.',
@@ -186,14 +186,14 @@ export const openmpRayonAndNumaFirstTouchTopic: Topic = {
   sections: [
     {
       id: 'openmp-rayon-fork-join-scheduling',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'Fork-Join Loop Scheduling: OpenMP Static/Dynamic/Guided vs. Rust Rayon',
       depth: 'mechanism',
       summary:
         'Compare declarative loop parallelism in Open Multi-Processing (OpenMP) against adaptive binary-splitting work-stealing in Rust Rayon, deriving chunk-size trade-offs between scheduling overhead and straggler load imbalance.',
       prerequisites: [
         'Chapter 2 (parallel-01-work-span): Work T₁, Span T∞, Brent’s Scheduling Theorem',
-        'Chapter 3 (parallel-02-primitives): Chase–Lev work-stealing deques & coarsening',
+        'Chapter 4 (parallel-02-primitives): Chase–Lev work-stealing deques & coarsening',
       ],
       terms: [
         'Open Multi-Processing (OpenMP)',
@@ -207,7 +207,7 @@ export const openmpRayonAndNumaFirstTouchTopic: Topic = {
           id: 'openmp-vs-rayon-model',
           title: 'Declarative Fork-Join Loops: OpenMP Pragmas vs. Rust Rayon',
           subtitle: 'Turning independent loops into parallel task Directed Acyclic Graphs (DAGs) without manual pthread plumbing',
-          tag: 'Concept & Mechanism · Section 4.1.1',
+          tag: 'Concept & Mechanism · Section 5.1.1',
           fragments: 2,
           takeaway:
             'OpenMP schedules index ranges at runtime via static, dynamic, or guided policies with programmer-declared safety; Rust Rayon uses lazy binary splitting over work-stealing deques with compile-time Send/Sync guarantees.',
@@ -466,7 +466,7 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
           id: 'schedule-chunk-derivation',
           title: 'Formal Bounds: Chunk-Size Optimization & Guided Exponential Decay',
           subtitle: 'Hand-traceable worked model balancing atomic queue overhead against tail stragglers',
-          tag: 'Formal Theory · Section 4.1.1',
+          tag: 'Formal Theory · Section 5.1.1',
           fragments: 1,
           takeaway:
             'Guided scheduling decays chunk sizes geometrically as R_k / (2P), achieving O(P log(N/P)) total synchronization events while bounding tail imbalance to C_min.',
@@ -555,7 +555,7 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
                 example, Row 0 in a decreasing-cost loop or a giant power-law graph hub), <code>guided</code> gives Thread 0 a
                 huge chunk <MathFormula tex="N/(2P)" /> right at the start, trapping Thread 0 on the heaviest work while other
                 threads finish tiny tail chunks! For monotonic decreasing loops, either <code>static, 1</code> (cyclic
-                interleaving) or sorting/splitting individual inner work (<code>Merge-Based</code>, covered in Topic 4.2) wins.
+                interleaving) or sorting/splitting individual inner work (<code>Merge-Based</code>, covered in Topic 5.2) wins.
               </p>
             </>
           ),
@@ -564,7 +564,7 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
           id: 'check-openmp-schedule',
           title: 'Diagnostic Check: Choosing an OpenMP Schedule for Triangular Loops',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'Coarse static chunks leave early-finishing threads idle on triangular loops; cyclic static,1 or guided balances iteration cost, while dynamic,1 explodes atomic contention on tiny inner loops.',
@@ -609,12 +609,12 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
     },
     {
       id: 'numa-first-touch-page-placement',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'The Silent NUMA Killer: Linux First-Touch Page Placement & Cross-Socket Saturation',
       depth: 'internals',
       summary:
         'Uncover how Linux Non-Uniform Memory Access (NUMA) virtual-to-physical page faults pin memory on Socket 0 during serial array initialization, saturating cross-socket interconnects, and how parallel first-touch initialization plus Staff CLI diagnostics restore full memory bandwidth.',
-      prerequisites: ['Section 4.1.1 (OpenMP static scheduling & thread affinity)'],
+      prerequisites: ['Section 5.1.1 (OpenMP static scheduling & thread affinity)'],
       terms: [
         'Non-Uniform Memory Access (NUMA)',
         'First-Touch Memory Policy',
@@ -782,7 +782,7 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
           id: 'first-touch-code-and-bandwidth',
           title: 'Worked Code & Bandwidth Sizing: Serial vs. Parallel First-Touch',
           subtitle: 'Measuring STREAM Triad bandwidth across local, interleaved, and cross-socket pinning',
-          tag: 'Mechanism & Measurement · Section 4.1.2',
+          tag: 'Mechanism & Measurement · Section 5.1.2',
           fragments: 1,
           takeaway:
             'Parallel first-touch doubles dual-socket STREAM bandwidth compared to serial initialization; numactl --interleave=all is a clean fallback (~65–75% peak) for irregular access patterns.',
@@ -885,7 +885,7 @@ void stream_triad_numa_safe(size_t n, double scalar) {
           id: 'staff-numa-sota-and-cli',
           title: '2024–2026 SOTA & Staff Playbook: CXL Tiered Memory & CLI Diagnostics',
           subtitle: 'Debugging page placement with numastat/perf, Transparent Huge Pages (THP), and CPU-less CXL nodes',
-          tag: 'SOTA & Staff App · Section 4.1.2',
+          tag: 'SOTA & Staff App · Section 5.1.2',
           fragments: 2,
           takeaway:
             'In 2024–2026 servers, Compute Express Link (CXL) memory expanders appear as CPU-less NUMA nodes; inspect placement with numastat -p, lock OpenMP affinity with OMP_PROC_BIND, and watch THP false-node pinning.',
@@ -966,7 +966,7 @@ numactl --interleave=all ./legacy_analytics_bin`}
           id: 'check-numa-first-touch',
           title: 'Diagnostic Check: Debugging a 2× Bandwidth Collapse on a 2-Socket Server',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'When 64-thread bandwidth stalls at the 32-thread single-socket ceiling and numastat shows 99% pages on Node 0, serial initialization pinned all pages via Linux first-touch.',

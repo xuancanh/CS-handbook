@@ -726,7 +726,7 @@ function AdyaTaxonomySvg() {
 
 export const acidAndAnomaliesTopic: Topic = {
   id: 'acid-and-anomalies',
-  number: '5.1',
+  number: '6.1',
   title: 'ACID, Serializability & Isolation Anomalies',
   summary:
     'Formalize transactions and ACID honestly, prove conflict serializability with worked numerical traces, dissect every concurrency anomaly up through Write Skew, and master Snapshot Isolation, Adya’s taxonomy, and TOCTOU exploits.',
@@ -734,14 +734,14 @@ export const acidAndAnomaliesTopic: Topic = {
   sections: [
     {
       id: 'acid-serializability-anomalies',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Transactions, ACID, Serializability & Anomalies',
       depth: 'concept',
       summary:
         'What a transaction guarantees, the honest engineering meaning of each ACID letter, conflict serializability via worked precedence graphs, and all six classic anomalies plus Write Skew.',
       prerequisites: [
-        'Chapters 1–4: tables, rows/tuples, slotted pages, buffer pool, B+Trees/LSM-Trees',
-        'Chapter 3: locks vs. latches distinction',
+        'Chapters 1–5: tables, rows/tuples, slotted pages, buffer pool, B+Trees/LSM-Trees',
+        'Chapter 4: locks vs. latches distinction',
       ],
       terms: [
         'Transaction',
@@ -769,14 +769,14 @@ export const acidAndAnomaliesTopic: Topic = {
             'A transaction bundles multiple logical reads and writes into one indivisible unit of work across concurrent clients and sudden crashes.',
           tag: 'Core Abstraction',
           takeaway:
-            'Latches (Ch 3) protect physical page bytes for nanoseconds; transactions coordinate logical multi-row operations across COMMIT or ABORT.',
+            'Latches (Ch 4) protect physical page bytes for nanoseconds; transactions coordinate logical multi-row operations across COMMIT or ABORT.',
           visual: <TransactionLifecycleSvg />,
           terms: ['Transaction', 'BEGIN', 'COMMIT', 'ABORT', 'Rollback'],
           notes: (
             <>
               <p>
-                In Chapters 2–4 we built pages, a buffer pool, B+Trees, and LSM-Trees, and used short-lived{' '}
-                <strong>latches</strong> (Chapter 3) to stop two threads from corrupting the same 8 KiB page in RAM.
+                In Chapters 3–5 we built pages, a buffer pool, B+Trees, and LSM-Trees, and used short-lived{' '}
+                <strong>latches</strong> (Chapter 4) to stop two threads from corrupting the same 8 KiB page in RAM.
                 Latches protect physical bytes for nanoseconds — they know nothing about business logic spanning
                 multiple statements or multiple tables.
               </p>
@@ -825,7 +825,7 @@ export const acidAndAnomaliesTopic: Topic = {
                     <code>ABORT</code> or power failure, the DBMS undoes every partial write.
                   </p>
                   <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--accent)' }}>
-                    Not CPU compare-and-swap (CAS)! Better word: "Abortability" (Ch 6 WAL)
+                    Not CPU compare-and-swap (CAS)! Better word: "Abortability" (Ch 7 WAL)
                   </div>
                 </div>
               </Fragment>
@@ -870,7 +870,7 @@ export const acidAndAnomaliesTopic: Topic = {
                     and power loss via non-volatile storage.
                   </p>
                   <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--ok)' }}>
-                    Enforced by Write-Ahead Logging (WAL) + fsync crash recovery (Ch 6)
+                    Enforced by Write-Ahead Logging (WAL) + fsync crash recovery (Ch 7)
                   </div>
                 </div>
               </Fragment>
@@ -891,7 +891,7 @@ export const acidAndAnomaliesTopic: Topic = {
                   writes on abort/crash), while <em>Isolation</em> handles concurrent observers.
                 </li>
                 <li>
-                  <strong>Consistency in ACID ≠ Consistency in CAP:</strong> In distributed systems (Chapter 9), the{' '}
+                  <strong>Consistency in ACID ≠ Consistency in CAP:</strong> In distributed systems (Chapter 10), the{' '}
                   <strong>CAP theorem</strong>’s "C" means <em>Linearizability</em> (every replica immediately returns
                   the latest committed write for a single object). ACID’s "C" means application-level data integrity
                   (valid state → valid state). If your application writes a bug that debits $100 and forgets the credit,
@@ -1232,7 +1232,7 @@ export const acidAndAnomaliesTopic: Topic = {
                   Because <code>T1</code> modifies Alice’s row and <code>T2</code> modifies Bob’s row, their write sets
                   are completely <strong>disjoint</strong> (<code>{'{Alice} ∩ {Bob} = ∅'}</code>). Even a database that
                   gives each transaction a frozen point-in-time snapshot and blocks same-row write collisions (
-                  <em>Snapshot Isolation</em>, formalized in Section 5.1.2) sees zero conflict!
+                  <em>Snapshot Isolation</em>, formalized in Section 6.1.2) sees zero conflict!
                 </li>
               </ol>
               <Callout kind="pitfall" title="Where Write Skew Hides in Real Production Apps">
@@ -1303,7 +1303,7 @@ export const acidAndAnomaliesTopic: Topic = {
               <p>
                 Recognizing the sharp boundary between <strong>Lost Update</strong> (two transactions overwrite the{' '}
                 <em>same</em> row) and <strong>Write Skew</strong> (two transactions read overlapping rows and write{' '}
-                <em>disjoint</em> rows) is the foundation for understanding Snapshot Isolation in Section 5.1.2!
+                <em>disjoint</em> rows) is the foundation for understanding Snapshot Isolation in Section 6.1.2!
               </p>
             </>
           ),
@@ -1312,12 +1312,12 @@ export const acidAndAnomaliesTopic: Topic = {
     },
     {
       id: 'ansi-levels-snapshot-isolation',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'ANSI SQL Levels, Snapshot Isolation, Adya’s Taxonomy & TOCTOU',
       depth: 'mechanism',
       summary:
         'Why ANSI SQL-92 was broken (Berenson et al., SIGMOD 1995), first-principles Snapshot Isolation & First-Committer-Wins, Adya’s lock-independent G0/G1/G2 taxonomy, production isolation behavior across engines, and ACIDRain TOCTOU double-spend exploits.',
-      prerequisites: ['Section 5.1.1: ACID, conflict serializability, classic anomalies, and Write Skew'],
+      prerequisites: ['Section 6.1.1: ACID, conflict serializability, classic anomalies, and Write Skew'],
       terms: [
         'ANSI SQL-92 Isolation Levels',
         'Read Uncommitted',
@@ -1498,7 +1498,7 @@ export const acidAndAnomaliesTopic: Topic = {
                 <li>
                   <strong>Disjoint-row overlap (<code>WriteSet(T1) ∩ WriteSet(T2) = ∅</code>):</strong> Invisible to
                   First-Committer-Wins → <strong>Write Skew still commits!</strong> Fixing Write Skew without blocking
-                  readers requires tracking <em>read-write</em> conflicts (taught in Section 5.2.3).
+                  readers requires tracking <em>read-write</em> conflicts (taught in Section 6.2.3).
                 </li>
               </ul>
               <Callout kind="production" title="First-Updater-Wins vs. First-Committer-Wins">
@@ -1663,7 +1663,7 @@ export const acidAndAnomaliesTopic: Topic = {
             <>
               <p>
                 Notice how deceptive SQL standard names are in real deployments (we will dissect the exact locking and
-                versioning engines behind every row of this table in Section 5.2):
+                versioning engines behind every row of this table in Section 6.2):
               </p>
               <ul>
                 <li>

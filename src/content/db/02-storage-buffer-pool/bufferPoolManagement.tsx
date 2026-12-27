@@ -958,7 +958,7 @@ if (fdatasync(fd) != 0) { /* crash-safe panic / retry */ }`;
 
 export const bufferPoolManagementTopic: Topic = {
   id: 'buffer-pool-management',
-  number: '2.2',
+  number: '3.2',
   title: 'Buffer Pool Manager & Storage Bypass',
   summary:
     'How the Buffer Pool caches disk pages in RAM frames with pin_count and dirty tracking, how Clock/LRU-K/2Q/Ring Buffers stop sequential flooding, why mmap breaks DBMSs, O_DIRECT + checkpointer pacing, and SOTA pointer swizzling & io_uring.',
@@ -966,12 +966,12 @@ export const bufferPoolManagementTopic: Topic = {
   sections: [
     {
       id: 'buffer-pool-architecture-eviction',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Buffer Pool Frames, Lifecycle & Scan-Resistant Eviction',
       depth: 'mechanism',
       summary:
         'Understand how a DBMS manages its own RAM cache: Frames vs. Pages, Page Table hash maps, pin_count and dirty-bit invariants, sequential flooding, and Clock / LRU-K / 2Q / Ring-Buffer replacement.',
-      prerequisites: ['Topic 2.1 (Fixed-size pages, heap files, slotted pages)'],
+      prerequisites: ['Topic 3.1 (Fixed-size pages, heap files, slotted pages)'],
       terms: [
         'buffer pool',
         'buffer frame',
@@ -1197,7 +1197,7 @@ export const bufferPoolManagementTopic: Topic = {
                 Also notice Step 3: <code>pin_count</code> only prevents <em>eviction</em> of the frame from RAM.
                 Coordinating concurrent readers and writers modifying bytes <em>inside</em> the same pinned page
                 requires a separate per-page <strong>page latch</strong> (a lightweight reader/writer mutex),
-                which we explore in Chapter 3.
+                which we explore in Chapter 4.
               </p>
             </>
           ),
@@ -1551,12 +1551,12 @@ export const bufferPoolManagementTopic: Topic = {
     },
     {
       id: 'os-storage-bypass-mmap-odirect',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Why Databases Reject mmap(), O_DIRECT & Checkpointer Pacing',
       depth: 'internals',
       summary:
         'Deep dive into the OS–DBMS boundary: why delegating page caching to mmap() breaks crash safety and multi-core scaling (Crotty et al., CIDR 2022), buffered vs. O_DIRECT I/O paths, and background dirty-page flushing.',
-      prerequisites: ['Section 2.2.1 (Buffer Pool, frames, pin_count, dirty bit)'],
+      prerequisites: ['Section 3.2.1 (Buffer Pool, frames, pin_count, dirty bit)'],
       terms: [
         'mmap',
         'OS page cache',
@@ -1641,7 +1641,7 @@ export const bufferPoolManagementTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Transactional Safety:</strong> Crash recovery (Chapter 6) requires the{' '}
+                  <strong>Transactional Safety:</strong> Crash recovery (Chapter 7) requires the{' '}
                   <strong>Write-Ahead Logging (WAL)</strong> invariant: a modified data page must <em>never</em>{' '}
                   be written to disk before its corresponding log record is durable on disk. With{' '}
                   <code>mmap()</code>, the OS kernel can flush any dirty page whenever it pleases, silently
@@ -1859,16 +1859,16 @@ export const bufferPoolManagementTopic: Topic = {
                 </li>
                 <li>
                   <strong>Checkpointer:</strong> Periodically ensures every dirty page older than a recovery
-                  horizon is persisted to disk so crash recovery (Chapter 6) doesn&apos;t have to replay hours of
+                  horizon is persisted to disk so crash recovery (Chapter 7) doesn&apos;t have to replay hours of
                   logs. Critically, modern PostgreSQL spreads each checkpoint&apos;s writes evenly across 90% of
                   the checkpoint interval (<code>checkpoint_completion_target = 0.9</code>) instead of dumping
                   gigabytes in a sudden I/O storm.
                 </li>
               </ul>
-              <Callout kind="invariant" title="Preview of Chapter 6 — The WAL-Before-Data Rule">
+              <Callout kind="invariant" title="Preview of Chapter 7 — The WAL-Before-Data Rule">
                 Neither the background writer nor the checkpointer may flush a dirty data page until the
                 Write-Ahead Log (WAL) record describing that page&apos;s modification is already durable on disk
-                (<code>page_lsn &lt;= flushed_wal_lsn</code>). We build this full recovery protocol in Chapter 6!
+                (<code>page_lsn &lt;= flushed_wal_lsn</code>). We build this full recovery protocol in Chapter 7!
               </Callout>
             </>
           ),
@@ -1921,7 +1921,7 @@ export const bufferPoolManagementTopic: Topic = {
     },
     {
       id: 'sota-pointer-swizzling-iouring-tuning',
-      number: '2.2.3',
+      number: '3.2.3',
       title: 'Pointer Swizzling (LeanStore/Umbra), io_uring & Fleet Tuning',
       depth: 'sota',
       summary:
@@ -1977,7 +1977,7 @@ export const bufferPoolManagementTopic: Topic = {
                       Tagged 64-Bit Swizzling (Trees)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      For tree-structured pages (Ch 3 B+Trees, where each child has one owning parent), loading a
+                      For tree-structured pages (Ch 4 B+Trees, where each child has one owning parent), loading a
                       child swaps its 63-bit <code>page_id</code> for a raw RAM pointer (<code>tag = 0</code>) —
                       1 CPU load!
                     </div>
@@ -2004,10 +2004,10 @@ export const bufferPoolManagementTopic: Topic = {
               <p>
                 First, define a crucial database term: a <strong>latch</strong> is a short-lived, lightweight
                 in-memory mutex protecting internal DBMS data structures (like a hash bucket or page header) for
-                nanoseconds — distinct from a SQL transaction <em>lock</em> (Chapter 5) held for milliseconds.
+                nanoseconds — distinct from a SQL transaction <em>lock</em> (Chapter 6) held for milliseconds.
               </p>
               <p>
-                In a classic 1980s buffer pool, descending a 4-level index tree (Chapter 3) requires 4 separate
+                In a classic 1980s buffer pool, descending a 4-level index tree (Chapter 4) requires 4 separate
                 hash lookups in the Page Table, 4 hash-bucket latch acquisitions, and 8 atomic{' '}
                 <code>pin_count</code> increments/decrements — costing ~30–50% of total CPU time even when 100%
                 of the database fits in RAM!
@@ -2444,7 +2444,7 @@ export const bufferPoolManagementTopic: Topic = {
           notes: (
             <p>
               With pages, slotted layouts, and buffer pool management mastered, we now know how a DBMS stores
-              bytes on disk and caches them safely in RAM. Next, in <strong>Chapter 3</strong>, we solve the
+              bytes on disk and caches them safely in RAM. Next, in <strong>Chapter 4</strong>, we solve the
               next bottleneck: how to locate one row among 100 million rows in 3–4 page reads using{' '}
               <strong>B+Trees, Hash Indexes, and Latch Crabbing</strong>!
             </p>

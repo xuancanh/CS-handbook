@@ -464,7 +464,7 @@ function KernelEscalationSvg() {
 
 export const tritonFusionAndCudaGraphsTopic: Topic = {
   id: 'triton-fusion-cuda-graphs',
-  number: '3.2',
+  number: '5.2',
   title: 'Kernel Fusion, OpenAI Triton, torch.compile & CUDA Graphs',
   summary:
     'Eliminating memory-bound HBM round-trips via kernel fusion, crushing CPU host launch latency with CUDA Graphs, writing fused block-level GPU kernels in OpenAI Triton, and mastering the PyTorch 2 torch.compile compiler stack.',
@@ -472,14 +472,14 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
   sections: [
     {
       id: 'fusion-cudagraphs-triton',
-      number: '3.2.1',
+      number: '5.2.1',
       title: 'Kernel Fusion, CUDA Graphs & OpenAI Triton',
       depth: 'internals',
       summary:
         'Why unfused pointwise/norm ops crawl on HBM, why CPU host launch overhead starves GPUs during LLM decode (and how CUDA Graphs eliminate it), and a line-by-line walkthrough of a fused Triton RMSNorm kernel.',
       prerequisites: [
-        'Topic 3.1 (HBM vs. SRAM bandwidth cliff, GPU Kernel, Thread Block & Warp)',
-        'Chapter 2 (RMSNorm, SwiGLU/SiLU, Prefill vs. Decode latency)',
+        'Topic 5.1 (HBM vs. SRAM bandwidth cliff, GPU Kernel, Thread Block & Warp)',
+        'Chapter 4 (RMSNorm, SwiGLU/SiLU, Prefill vs. Decode latency)',
       ],
       terms: [
         'Kernel Fusion',
@@ -722,7 +722,7 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
                 A classic Triton bug is using <code>other=0.0</code> for masked lanes in a <strong>Softmax</strong> kernel: since <MathFormula tex="e^{0} = 1" />, every out-of-bounds padded lane falsely adds <code>+1</code> to the softmax denominator! Use <code>other=0.0</code> for sum-of-squares (RMSNorm) and <code>other=-float('inf')</code> for Softmax / max reductions.
               </Callout>
               <Callout kind="production" title="What If Hidden Dim N Exceeds Single-Block SRAM?">
-                For typical LLM hidden dimensions (<code>N = 4,096</code> or <code>8,192</code>), the entire row fits cleanly inside one block’s registers/SRAM (16–32 KB in FP32). If <code>N</code> is huge (e.g. <code>N = 128,256</code> vocab Softmax), you tile across columns in a <code>for</code> loop using the exact Online Softmax / Welford two-pass pattern from Section 3.1.1!
+                For typical LLM hidden dimensions (<code>N = 4,096</code> or <code>8,192</code>), the entire row fits cleanly inside one block’s registers/SRAM (16–32 KB in FP32). If <code>N</code> is huge (e.g. <code>N = 128,256</code> vocab Softmax), you tile across columns in a <code>for</code> loop using the exact Online Softmax / Welford two-pass pattern from Section 5.1.1!
               </Callout>
             </>
           ),
@@ -781,13 +781,13 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
     },
     {
       id: 'torch-compile-and-kernel-strategy',
-      number: '3.2.2',
+      number: '5.2.2',
       title: 'PyTorch 2 torch.compile Stack & Staff Kernel Decision Matrix',
       depth: 'sota',
       summary:
         'How PyTorch 2’s TorchDynamo, AOTAutograd, and TorchInductor compile eager Python into fused Triton kernels and CUDA Graphs automatically, how to hunt graph breaks and recompilation storms, and when Staff engineers choose torch.compile vs. Triton vs. CUTLASS/CUDA.',
       prerequisites: [
-        'Section 3.2.1 (Kernel Fusion, CUDA Graphs, OpenAI Triton)',
+        'Section 5.2.1 (Kernel Fusion, CUDA Graphs, OpenAI Triton)',
       ],
       terms: [
         'torch.compile',
@@ -984,7 +984,7 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
                   </tr>
                   <tr>
                     <td style={{ fontWeight: 700 }}>Distributed Sharding</td>
-                    <td>Explicit/composable FSDP2 / Tensor Parallel (Ch 5) + Inductor</td>
+                    <td>Explicit/composable FSDP2 / Tensor Parallel (Ch 7) + Inductor</td>
                     <td><strong>GSPMD</strong> compiler auto-partitions single global HLO graph across TPU/GPU pods</td>
                   </tr>
                   <tr>
@@ -1082,7 +1082,7 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
                     <td>20–150 LOC Python (days)</td>
                     <td className="mono" style={{ color: 'var(--accent)' }}>85–95%</td>
                     <td>
-                      Fused Cross-Entropy, W4A16/FP8 (Ch 4), PagedAttention (Ch 7), AMD/NVIDIA
+                      Fused Cross-Entropy, W4A16/FP8 (Ch 6), PagedAttention (Ch 9), AMD/NVIDIA
                     </td>
                   </tr>
                   <tr>
@@ -1135,7 +1135,7 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>NVIDIA CUTLASS (and its layout algebra CuTe)</strong> is a C++ template library providing building blocks for Tensor Core GEMMs, Hopper TMA/WGMMA pipelines, and Blackwell 5th-gen Tensor Core UMMA (<code>tcgen05.mma</code>) instructions, including <strong>persistent kernels</strong> (thread blocks stay resident on SMs looping over tiles) and <strong>cluster multicast</strong> (broadcasting one HBM load across multiple SMs in a thread-block cluster). Glossary pointers: <strong>W4A16</strong> (4-bit weights, 16-bit activations) is covered in Ch 4; <strong>PagedAttention</strong> is covered in Ch 7.
+                <strong>NVIDIA CUTLASS (and its layout algebra CuTe)</strong> is a C++ template library providing building blocks for Tensor Core GEMMs, Hopper TMA/WGMMA pipelines, and Blackwell 5th-gen Tensor Core UMMA (<code>tcgen05.mma</code>) instructions, including <strong>persistent kernels</strong> (thread blocks stay resident on SMs looping over tiles) and <strong>cluster multicast</strong> (broadcasting one HBM load across multiple SMs in a thread-block cluster). Glossary pointers: <strong>W4A16</strong> (4-bit weights, 16-bit activations) is covered in Ch 6; <strong>PagedAttention</strong> is covered in Ch 9.
               </p>
               <p>
                 <strong>Exact Profiling Commands for Production Debugging:</strong>
@@ -1147,8 +1147,8 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
               <Callout kind="pitfall" title="Batch-Invariant Floating-Point Nondeterminism">
                 Floating-point addition is <strong>non-associative</strong>: <MathFormula tex="(a + b) + c \neq a + (b + c)" /> in finite precision. Changing request batch size, Split-K chunk count, or atomic reduction scheduling alters parallel tree-reduction order in GEMM and FlashDecoding kernels — causing identical prompts to produce slightly different logits across batch sizes! Production eval/RL pipelines requiring bitwise reproducibility must enforce batch-invariant reduction trees (fixed tile/split schedules).
               </Callout>
-              <Callout kind="invariant" title="Chapter 3 → Chapter 4 Bridge">
-                We have now eliminated wasted HBM traffic via FlashAttention SRAM tiling, kernel fusion, and CUDA Graphs. Next in <strong>Chapter 4 (Quantization &amp; Low-Precision Numerics)</strong>, we attack the remaining HBM bytes directly: shrinking weights, activations, and KV caches from 16 bits down to 8-bit FP8 and 4-bit INT4/FP4!
+              <Callout kind="invariant" title="Chapter 5 → Chapter 6 Bridge">
+                We have now eliminated wasted HBM traffic via FlashAttention SRAM tiling, kernel fusion, and CUDA Graphs. Next in <strong>Chapter 6 (Quantization &amp; Low-Precision Numerics)</strong>, we attack the remaining HBM bytes directly: shrinking weights, activations, and KV caches from 16 bits down to 8-bit FP8 and 4-bit INT4/FP4!
               </Callout>
             </>
           ),
@@ -1157,7 +1157,7 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
         {
           id: 'check-compiler-stack-sota',
           title: 'Retrieval Check: Diagnosing a Production Compiler Regression',
-          subtitle: 'Apply your full Chapter 3 toolkit to an actual LLM serving latency incident',
+          subtitle: 'Apply your full Chapter 5 toolkit to an actual LLM serving latency incident',
           tag: 'Predict → Observe → Explain',
           visual: (
             <CheckQuestion

@@ -847,32 +847,32 @@ function ZOrderClusteringSvg() {
 }
 
 /* =========================
-   Topic 10.1 Export
+   Topic 11.1 Export
    ========================= */
 
 export const warehousesAndLakehousesTopic: Topic = {
   id: 'cloud-warehouses-and-open-lakehouses',
-  number: '10.1',
+  number: '11.1',
   title: 'Cloud Data Warehouses & Open Lakehouse Table Formats',
   summary:
     'From coupled Shared-Nothing MPP warehouses to cloud-native decoupled compute & object storage: Snowflake micro-partitions & Virtual Warehouses, Google BigQuery/Dremel nested shredding & Shuffle-as-a-Service, ClickHouse MergeTree & DuckDB, why raw S3 Data Lakes devolved into Data Swamps, Apache Iceberg ACID internals (CoW vs. MoR, Hidden Partitioning, interactive simulator), Z-Order/Liquid Clustering, and S3 storage economics.',
   status: 'ready',
   sections: [
     /* -------------------------
-       Section 10.1.1 — Concept
+       Section 11.1.1 — Concept
        ------------------------- */
     {
       id: 'cloud-data-warehouses-and-realtime-olap',
-      number: '10.1.1',
+      number: '11.1.1',
       title: 'Cloud-Native Data Warehouses & Real-Time OLAP',
       depth: 'concept',
       summary:
         'Why coupled MPP clusters failed cloud economics, how Snowflake and BigQuery decoupled compute, shuffle, and columnar object storage, and where ClickHouse MergeTree and single-node DuckDB dominate.',
       prerequisites: [
-        'Chapter 2: PAX columnar-within-page layout & NVMe SSD latency',
-        'Chapter 4: Columnar storage (Parquet), RLE/dictionary compression, min/max zone maps, LSM-Trees',
-        'Chapter 7: Vectorized SIMD execution, Grace Hash Join, Morsel-Driven Parallelism',
-        'Chapter 9: Consistent hashing, FoundationDB, Shared-Nothing vs. Disaggregated Storage architectures',
+        'Chapter 3: PAX columnar-within-page layout & NVMe SSD latency',
+        'Chapter 5: Columnar storage (Parquet), RLE/dictionary compression, min/max zone maps, LSM-Trees',
+        'Chapter 8: Vectorized SIMD execution, Grace Hash Join, Morsel-Driven Parallelism',
+        'Chapter 10: Consistent hashing, FoundationDB, Shared-Nothing vs. Disaggregated Storage architectures',
       ],
       terms: [
         'MPP data warehouse',
@@ -1023,7 +1023,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                 <li>
                   <strong>Cloud Services Layer:</strong> Multi-tenant stateless services handling authentication, SQL
                   parsing, cost-based optimization, ACID snapshot isolation, and metadata persistence (backed by{' '}
-                  <strong>FoundationDB</strong> from Ch. 9).
+                  <strong>FoundationDB</strong> from Ch. 10).
                 </li>
               </ul>
               <Callout kind="production" title="Why Consistent Hashing Matters on S3 Warehouses">
@@ -1172,7 +1172,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                   <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                     Embedded in-process OLAP engine (like SQLite for analytics). Modern single cloud nodes pack{' '}
                     <strong>128 cores, 1 TB RAM &amp; 10 GB/s NVMe</strong>. Using vectorized SIMD + morsel-driven
-                    parallelism (Ch. 7), DuckDB scans 100 GB Parquet in seconds with <strong>zero network shuffle</strong>!
+                    parallelism (Ch. 8), DuckDB scans 100 GB Parquet in seconds with <strong>zero network shuffle</strong>!
                   </div>
                 </div>
               </div>
@@ -1206,7 +1206,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                 S3 cold-read tail latencies impose a ~500 ms–2 s floor.
               </p>
               <p>
-                <strong>ClickHouse MergeTree Internals:</strong> Borrowing the append-only immutability of LSM-Trees (Ch. 4)
+                <strong>ClickHouse MergeTree Internals:</strong> Borrowing the append-only immutability of LSM-Trees (Ch. 5)
                 and pairing it with columnar storage, every batch insert writes a sorted columnar <em>Part</em>. Instead
                 of indexing every row (which would consume tens of gigabytes of RAM like a B+Tree), ClickHouse creates a{' '}
                 <strong>Sparse Primary Index</strong> recording only the primary-key tuple at the start of every 8,192-row{' '}
@@ -1302,7 +1302,7 @@ export const warehousesAndLakehousesTopic: Topic = {
                     </div>
                   </div>
                   <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
-                    <div className="panel-box-title">Bridge to Section 10.1.2</div>
+                    <div className="panel-box-title">Bridge to Section 11.1.2</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Can we get Snowflake&apos;s ACID transactions, Time Travel, and partition pruning directly on{' '}
                       <strong>open Parquet files in our own S3 bucket</strong>? That is the Open Lakehouse!
@@ -1331,7 +1331,7 @@ export const warehousesAndLakehousesTopic: Topic = {
               <Callout kind="production" title="The Two-Tier Architecture Anti-Pattern">
                 Historically, companies loaded raw events into an S3 Data Lake for Spark/ML, then ran fragile nightly ETL
                 pipelines copying subsets into Snowflake/Redshift for SQL BI—doubling storage costs, creating stale/divergent
-                metrics, and maintaining two governance systems. Open Lakehouses (Section 10.1.2) collapse these two tiers
+                metrics, and maintaining two governance systems. Open Lakehouses (Section 11.1.2) collapse these two tiers
                 into one.
               </Callout>
             </>
@@ -1385,19 +1385,19 @@ export const warehousesAndLakehousesTopic: Topic = {
     },
 
     /* -------------------------
-       Section 10.1.2 — Mechanism
+       Section 11.1.2 — Mechanism
        ------------------------- */
     {
       id: 'open-lakehouses-and-apache-iceberg',
-      number: '10.1.2',
+      number: '11.1.2',
       title: 'From S3 Data Swamps to Open Lakehouses & Apache Iceberg',
       depth: 'mechanism',
       summary:
         'Why Hive-style raw S3 lakes failed reliability & GDPR, how Apache Iceberg brings ACID snapshots, 2-level metadata pruning, Hidden Partitioning, and CoW vs. MoR deletes onto open Parquet files, plus an interactive Lakehouse Simulator.',
       prerequisites: [
-        'Section 10.1.1: Decoupled Object Storage, Columnar Micro-Partitions, Time Travel',
-        'Chapter 3: Hardware Compare-And-Swap (CAS) in Bw-Tree (Catalog CAS defined below)',
-        'Chapter 5: MVCC Snapshot Isolation',
+        'Section 11.1.1: Decoupled Object Storage, Columnar Micro-Partitions, Time Travel',
+        'Chapter 4: Hardware Compare-And-Swap (CAS) in Bw-Tree (Catalog CAS defined below)',
+        'Chapter 6: MVCC Snapshot Isolation',
       ],
       terms: [
         'Data Swamp',
@@ -1708,7 +1708,7 @@ export const warehousesAndLakehousesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the classic <strong>RUM Conjecture</strong> (Read, Update, Memory/Space trade-off from Ch. 4)
+                Notice the classic <strong>RUM Conjecture</strong> (Read, Update, Memory/Space trade-off from Ch. 5)
                 reappearing at petabyte cloud scale!
               </p>
               <ul>
@@ -1831,18 +1831,18 @@ export const warehousesAndLakehousesTopic: Topic = {
     },
 
     /* -------------------------
-       Section 10.1.3 — Internals
+       Section 11.1.3 — Internals
        ------------------------- */
     {
       id: 'lakehouse-maintenance-clustering-economics',
-      number: '10.1.3',
+      number: '11.1.3',
       title: 'Lakehouse Maintenance, Clustering & Cloud Storage Economics',
       depth: 'internals',
       summary:
         'Solving the Small-File Problem via bin-packing compaction, multi-dimensional Z-Order/Liquid Clustering, Snapshot Expiration & safe Orphan File GC, Open REST Catalogs, and S3 Express / NVMe caching economics.',
       prerequisites: [
-        'Section 10.1.2: Apache Iceberg 4-layer metadata tree, CoW vs. MoR deletes',
-        'Chapter 4: Columnar zone maps and LSM compaction amplification',
+        'Section 11.1.2: Apache Iceberg 4-layer metadata tree, CoW vs. MoR deletes',
+        'Chapter 5: Columnar zone maps and LSM compaction amplification',
       ],
       terms: [
         'Small-File Problem',

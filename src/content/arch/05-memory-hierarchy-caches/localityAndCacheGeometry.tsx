@@ -1461,7 +1461,7 @@ export const localityAndCacheGeometryTopic: Topic = {
               </ul>
               <Callout kind="research" title="Security Bridge: From Set Geometry to Prime+Probe Eviction Sets">
                 Deterministic Set Index mapping is also the foundation of{' '}
-                <strong>Prime+Probe</strong> cache-timing side channels (Ch. 8): an attacker primes
+                <strong>Prime+Probe</strong> cache-timing side channels (Ch. 9): an attacker primes
                 all <MathFormula tex="W" /> ways of a target set with <MathFormula tex="W" />{' '}
                 carefully strided addresses (an <em>eviction set</em>) and times re-accesses to
                 detect whether a victim touched that set. The exact same conflict-miss eviction sets

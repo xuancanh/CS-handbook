@@ -1,15 +1,15 @@
 import type { Module } from '@/types/content';
-import { zkpProofSystemsTopic } from './zkpProofSystems';
-import { mpcAndFheTopic } from './mpcAndFhe';
+import { fheRlweSchemesTopic } from './fheRlweSchemes';
+import { fheBootstrappingAcceleratorsTopic } from './fheBootstrappingAccelerators';
 
 export const cryptoModule07ZkpMpcFhe: Module = {
   id: 'crypto-07-zero-knowledge-mpc-fhe',
-  number: 7,
-  title: 'Zero-Knowledge Proofs, MPC & Fully Homomorphic Encryption',
+  number: 9,
+  title: 'Fully Homomorphic Encryption (FHE): RLWE, Programmable Bootstrapping & Accelerators',
   subtitle:
-    'From Completeness, Knowledge Soundness (extractor), and Zero-Knowledge (simulator), Schnorr sigma protocols, Fiat–Shamir and the Frozen Heart bug, R1CS/Plonkish arithmetization, KZG vs FRI STARKs, through Shamir (t, n), Yao Garbled Circuits + OT, SPDZ and threshold ECDSA/EdDSA, to LWE ciphertext noise, Gentry bootstrapping, BFV/CKKS/TFHE, and a multi-domain interactive POE lab.',
+    'Bridging ZKP (Ch 7) and MPC (Ch 8) to zero-interaction blind computation: LWE/RLWE noise budgets, BFV MSB vs. BGV LSB encodings, circular security & CKKS IND-CPA^D noise flooding, RNS polynomial CRT & SIMD slot packing, gadget key-switching/relinearization, modulus switching & CKKS rescaling, TFHE CMUX Blind Rotation & Programmable Bootstrapping (PBS), OpenFHE/Concrete compilers, and 2024–2026 GPU/ASIC FHE accelerators.',
   prerequisites:
-    'Chapters 2 (crypto-02-hashes-aead: hashes), 3 (crypto-03-public-key-ecc: ECC), 4 (crypto-04-signatures-pki-transparency: Merkle trees), and 6 (crypto-06-post-quantum-cryptography: LWE).',
+    'Chapters 6 (crypto-06-post-quantum-cryptography: LWE, Module-LWE & NTT), 7 (crypto-09-zero-knowledge-proofs-snarks-zkvms: Verifiable FHE), and 8 (crypto-10-mpc-threshold-psi-pir-oram: Threshold FHE).',
   status: 'ready',
-  topics: [zkpProofSystemsTopic, mpcAndFheTopic],
+  topics: [fheRlweSchemesTopic, fheBootstrappingAcceleratorsTopic],
 };

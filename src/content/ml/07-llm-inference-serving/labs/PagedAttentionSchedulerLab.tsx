@@ -22,7 +22,7 @@ type MemoryMode = 'contiguous' | 'contiguous-frag' | 'paged';
 type SchedMode = 'colocated' | 'chunked' | 'disaggregated';
 
 export interface PagedAttentionSchedulerLabProps {
-  /** Restrict which tabs are shown (e.g., ['memory'] in Sec 7.1.3 before Chunked Prefill & Disaggregation are introduced). */
+  /** Restrict which tabs are shown (e.g., ['memory'] in Sec 9.1.3 before Chunked Prefill & Disaggregation are introduced). */
   allowedTabs?: LabTab[];
   /** Initial active tab (falls back to first allowed tab). */
   defaultTab?: LabTab;

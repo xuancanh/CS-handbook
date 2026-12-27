@@ -610,7 +610,7 @@ const PAGED_ATTN_KERNEL_CODE = `__global__ void paged_attention_v1_kernel(
 
 export const continuousBatchingAndPagedAttentionTopic: Topic = {
   id: '7-1-continuous-batching-paged-attention',
-  number: '7.1',
+  number: '9.1',
   title: 'Continuous Batching & vLLM PagedAttention',
   summary:
     'Why classical fixed-shape ML serving collapses on autoregressive LLMs, how Orca iteration-level continuous batching eliminates GPU bubbles, how vLLM PagedAttention applies OS virtual memory to cut KV waste from 70% to <4%, and how custom gather-on-the-fly CUDA kernels execute paged attention with zero HBM copies.',
@@ -621,15 +621,15 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
        ========================================================================= */
     {
       id: '7-1-1-continuous-batching-and-fragmentation',
-      number: '7.1.1',
+      number: '9.1.1',
       title: 'Static Batching Bubbles, Continuous Batching & KV Fragmentation',
       depth: 'concept',
       summary:
         'Derives from first principles why autoregressive LLMs break classical ML inference servers, how iteration-level continuous batching eliminates straggler bubbles, and why naive contiguous KV-cache allocation immediately hits a 60–80% HBM fragmentation wall.',
       prerequisites: [
-        'Prefill GEMM vs. Decode GEMV (ML Ch 2)',
-        'KV-cache memory growth formula (ML Ch 2)',
-        'Roofline arithmetic intensity during decode (ML Ch 2–3)',
+        'Prefill GEMM vs. Decode GEMV (ML Ch 4)',
+        'KV-cache memory growth formula (ML Ch 4)',
+        'Roofline arithmetic intensity during decode (ML Ch 4–5)',
       ],
       terms: [
         'Static Batching',
@@ -672,7 +672,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ height: '100%', padding: '0.62rem 0.8rem', borderColor: 'var(--danger-border)', background: 'var(--danger-soft)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Autoregressive LLM Serving (Ch 2 Recap → New Crisis)
+                      Autoregressive LLM Serving (Ch 4 Recap → New Crisis)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--text)' }}>
                       <li><strong>Iterative decode loop:</strong> Hundreds/thousands of sequential passes until an unpredictable <code className="mono">&lt;EOS&gt;</code> token.</li>
@@ -686,7 +686,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
               <Fragment index={3}>
                 <div className="lab-banner lab-banner--warn">
                   <span style={{ fontSize: '0.82rem' }}>
-                    <strong>Remember Ch 2 Roofline Physics:</strong> Batch-1 decode is brutally HBM-bandwidth bound (arithmetic intensity ≈ 1). To amortize loading 140 GB of 70B weights per token, an LLM engine <em>must</em> batch dozens to hundreds of requests together — yet classical fixed-batch queues collapse on variable output lengths!
+                    <strong>Remember Ch 4 Roofline Physics:</strong> Batch-1 decode is brutally HBM-bandwidth bound (arithmetic intensity ≈ 1). To amortize loading 140 GB of 70B weights per token, an LLM engine <em>must</em> batch dozens to hundreds of requests together — yet classical fixed-batch queues collapse on variable output lengths!
                   </span>
                 </div>
               </Fragment>
@@ -695,10 +695,10 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 2, we derived the single most important hardware law of LLM inference: generating one token for a single request (<code>B = 1</code>) requires streaming the entire model weights from HBM for just one vector-matrix multiply (GEMV), leaving 99% of GPU Tensor Core FLOPs idle. The only way to climb the Roofline and make serving economically viable is <strong>batching</strong> — multiplying the loaded weight matrices against <code>B</code> concurrent requests at once.
+                In Chapter 4, we derived the single most important hardware law of LLM inference: generating one token for a single request (<code>B = 1</code>) requires streaming the entire model weights from HBM for just one vector-matrix multiply (GEMV), leaving 99% of GPU Tensor Core FLOPs idle. The only way to climb the Roofline and make serving economically viable is <strong>batching</strong> — multiplying the loaded weight matrices against <code>B</code> concurrent requests at once.
               </p>
               <p>
-                Classical ML serving frameworks like TensorFlow Serving, TorchServe, and early <strong>NVIDIA Triton Inference Server</strong> (the serving orchestrator — not to be confused with <em>OpenAI Triton</em>, the GPU kernel DSL from Chapter 3!) use <strong>dynamic request-level batching</strong>: wait up to a few milliseconds to gather <code>B</code> incoming requests, pad them into a single rectangular tensor, execute the model, and return all <code>B</code> responses together. That works beautifully for image classifiers and encoder models (BERT) because every item executes in a single pass with identical duration.
+                Classical ML serving frameworks like TensorFlow Serving, TorchServe, and early <strong>NVIDIA Triton Inference Server</strong> (the serving orchestrator — not to be confused with <em>OpenAI Triton</em>, the GPU kernel DSL from Chapter 5!) use <strong>dynamic request-level batching</strong>: wait up to a few milliseconds to gather <code>B</code> incoming requests, pad them into a single rectangular tensor, execute the model, and return all <code>B</code> responses together. That works beautifully for image classifiers and encoder models (BERT) because every item executes in a single pass with identical duration.
               </p>
               <Callout kind="invariant" title="Two Structural Properties Unique to LLM Serving">
                 <p>
@@ -977,7 +977,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
           ),
           notes: (
             <p>
-              This exact progression mirrors the historical evolution of LLM serving: Orca (2022) solved <em>compute-slot bubbles</em> via iteration-level continuous batching, which immediately exposed <em>contiguous KV-cache HBM fragmentation</em> as the primary bottleneck solved by vLLM PagedAttention (2023) in Section 7.1.2.
+              This exact progression mirrors the historical evolution of LLM serving: Orca (2022) solved <em>compute-slot bubbles</em> via iteration-level continuous batching, which immediately exposed <em>contiguous KV-cache HBM fragmentation</em> as the primary bottleneck solved by vLLM PagedAttention (2023) in Section 9.1.2.
             </p>
           ),
         },
@@ -989,14 +989,14 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
        ========================================================================= */
     {
       id: '7-1-2-vllm-paged-attention-mechanism',
-      number: '7.1.2',
+      number: '9.1.2',
       title: 'vLLM & PagedAttention: Virtual Memory for GPU HBM',
       depth: 'mechanism',
       summary:
         'Explains how vLLM PagedAttention adapts OS virtual memory paging to GPU HBM KV-caches via fixed-size 16-token KV blocks, per-request Block Tables, zero-copy Copy-on-Write (CoW) sharing, and Swap-vs-Recompute preemption under 100% HBM saturation.',
       prerequisites: [
-        'Contiguous KV reservation/internal/external fragmentation (Section 7.1.1)',
-        'Prefill GEMM vs. PCIe bandwidth intuition (ML Ch 2–3)',
+        'Contiguous KV reservation/internal/external fragmentation (Section 9.1.1)',
+        'Prefill GEMM vs. PCIe bandwidth intuition (ML Ch 4–5)',
       ],
       terms: [
         'PagedAttention',
@@ -1199,7 +1199,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
                       <li><strong>Parallel Sampling (<code className="mono">n=4</code> / Best-of-N):</strong> Samples <code className="mono">n</code> independent candidate outputs from one prompt so a verifier can pick the best; all <code className="mono">n</code> share the prompt blocks (<code className="mono">ref = n</code>).</li>
                       <li><strong>Beam Search:</strong> Keeps the top-<code className="mono">k</code> highest-probability partial sequences at each step, pruning losing beams (<code className="mono">ref--</code>, freed at <code className="mono">0</code>) and forking winning prefixes.</li>
-                      <li><strong>Shared System Prompts:</strong> 100 concurrent agents sharing a 2,048-token system prompt store it <em>once</em> (foundation for Ch 8 Prefix Caching!).</li>
+                      <li><strong>Shared System Prompts:</strong> 100 concurrent agents sharing a 2,048-token system prompt store it <em>once</em> (foundation for Ch 10 Prefix Caching!).</li>
                     </ul>
                   </div>
                 </Fragment>
@@ -1336,14 +1336,14 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
        ========================================================================= */
     {
       id: '7-1-3-paged-attention-internals-and-lab',
-      number: '7.1.3',
+      number: '9.1.3',
       title: 'PagedAttention CUDA Kernel Internals & Interactive Lab',
       depth: 'internals',
       summary:
         'Dissects the GPU warp-level PagedAttention kernel gathering non-contiguous KV blocks on the fly with coalesced 128-bit HBM loads, evaluates block-size trade-offs and FlashInfer, and provides the interactive PagedAttention & Scheduler Simulator lab.',
       prerequisites: [
-        'Online Softmax & FlashAttention SRAM tiling (ML Ch 3)',
-        'Block Tables & CoW sharing (Section 7.1.2)',
+        'Online Softmax & FlashAttention SRAM tiling (ML Ch 5)',
+        'Block Tables & CoW sharing (Section 9.1.2)',
       ],
       terms: [
         'Gather-on-the-Fly',
@@ -1372,7 +1372,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
                   lines: [2, 3, 4, 5],
                   tag: 'HBM Layout',
                   explanation:
-                    'k_cache uses __nv_bfloat16 with shape [num_blocks, num_kv_heads, head_size/x, B, x] where x = 16 / sizeof(__nv_bfloat16) = 8 BF16 elements (16 bytes). Each 16-byte chunk loads via CUDA’s 4×32-bit int4 vector struct — NOT 4-bit INT4 quantization from Ch 4 — issuing coalesced 128-byte warp cache-line transactions!',
+                    'k_cache uses __nv_bfloat16 with shape [num_blocks, num_kv_heads, head_size/x, B, x] where x = 16 / sizeof(__nv_bfloat16) = 8 BF16 elements (16 bytes). Each 16-byte chunk loads via CUDA’s 4×32-bit int4 vector struct — NOT 4-bit INT4 quantization from Ch 6 — issuing coalesced 128-byte warp cache-line transactions!',
                 },
                 {
                   title: 'Per-Sequence Block Table Slice',
@@ -1411,7 +1411,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
                 A natural first question from systems engineers is: <em>&quot;Doesn&apos;t scattering KV blocks randomly across HBM destroy GPU memory coalescing?&quot;</em> The answer is <strong>no</strong>, because of granularity!
               </p>
               <p>
-                A single 16-token physical KV block for one head (<code>d_h = 128</code>, BF16) is <code>16 × 128 × 2 B = 4,096 bytes</code> (4 KiB) of strictly contiguous HBM! A GPU warp only needs <strong>128 consecutive bytes</strong> for a 100% coalesced HBM transaction. Within each physical block, reads are completely contiguous and vectorized via CUDA&apos;s <code>LDG.128</code> (128-bit Global Load SASS instruction) using CUDA&apos;s 4×32-bit <code>int4</code> vector struct (16 bytes = 8 BF16 values — unrelated to Ch 4&apos;s 4-bit INT4 weight quantization!); pointer indirection happens only once per 4 KiB block!
+                A single 16-token physical KV block for one head (<code>d_h = 128</code>, BF16) is <code>16 × 128 × 2 B = 4,096 bytes</code> (4 KiB) of strictly contiguous HBM! A GPU warp only needs <strong>128 consecutive bytes</strong> for a 100% coalesced HBM transaction. Within each physical block, reads are completely contiguous and vectorized via CUDA&apos;s <code>LDG.128</code> (128-bit Global Load SASS instruction) using CUDA&apos;s 4×32-bit <code>int4</code> vector struct (16 bytes = 8 BF16 values — unrelated to Ch 6&apos;s 4-bit INT4 weight quantization!); pointer indirection happens only once per 4 KiB block!
               </p>
               <Callout kind="production" title="PagedAttention v2 (Split-KV / FlashDecoding) for Long Contexts">
                 <p>
@@ -1506,7 +1506,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
               </p>
               <Callout kind="production" title="FlashInfer: Load-Balanced Paged & Cascade Attention">
                 <p>
-                  Modern <strong>FlashInfer</strong> (Ye et al., 2025) kernels eliminate almost all remaining paging overhead by pre-planning a load-balanced work schedule across GPU SMs on the CPU (balancing long-context and short-context requests across thread blocks) and compiling <strong>JIT (Just-In-Time) specialized kernels</strong> for GQA, FP8 KV-cache, DeepSeek MLA (Ch 6), and Cascade Prefix Attention. We dissect vLLM v1&apos;s full 2025 runtime architecture in Topic 7.2!
+                  Modern <strong>FlashInfer</strong> (Ye et al., 2025) kernels eliminate almost all remaining paging overhead by pre-planning a load-balanced work schedule across GPU SMs on the CPU (balancing long-context and short-context requests across thread blocks) and compiling <strong>JIT (Just-In-Time) specialized kernels</strong> for GQA, FP8 KV-cache, DeepSeek MLA (Ch 8), and Cascade Prefix Attention. We dissect vLLM v1&apos;s full 2025 runtime architecture in Topic 9.2!
                 </p>
               </Callout>
             </>

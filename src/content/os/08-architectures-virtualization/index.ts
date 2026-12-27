@@ -9,7 +9,7 @@ export const module08ArchitecturesVirtualization: Module = {
   number: 8,
   title: 'Kernel Architectures, Virtualization & Containers',
   subtitle:
-    'System-wide synthesis once every subsystem is mastered: Monolithic vs. Microkernel vs. Kernel-Bypass, TCB & IOMMU, copy-vs-remap TLB math, VT-x/EPT, Firecracker, Confidential Compute, cgroup v2, OverlayFS, and Cilium eBPF networking.',
+    'System-wide synthesis once every subsystem is mastered: Monolithic vs. Microkernel vs. Kernel-Bypass, TCB & IOMMU, copy-vs-remap TLB math, Hypervisor/MicroVM architectural boundaries (bridging to Ch 9), cgroup v2, OverlayFS, and Cilium eBPF networking.',
   prerequisites: 'Chapters 1–7.',
   status: 'ready',
   topics: [

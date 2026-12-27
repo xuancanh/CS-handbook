@@ -1115,7 +1115,7 @@ export const udpAndReliableArqTopic: Topic = {
                 misdelivers the packet to the wrong host, the pseudo-header mismatch immediately fails checksum validation!
               </p>
               <p>
-                <strong>Security Trade-Off (Preview Ch 8):</strong> Because UDP lacks a 3-way handshake verifying source
+                <strong>Security Trade-Off (Preview Ch 9):</strong> Because UDP lacks a 3-way handshake verifying source
                 IP reachability, attackers can forge a victim’s source IP in tiny UDP queries to open DNS, NTP, or
                 Memcached servers and trigger massive <strong>UDP amplification DDoS</strong> floods.
               </p>

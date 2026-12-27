@@ -365,7 +365,7 @@ function PostgresMvccHeapSvg() {
         Secondary B+Tree Index
       </text>
       <text x="107" y="51" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        (Ch 3: stores physical TID)
+        (Ch 4: stores physical TID)
       </text>
 
       <rect x="28" y="66" width="158" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
@@ -724,7 +724,7 @@ function ReadOnlyAnomalySvg() {
 
 export const concurrencyControlProtocolsTopic: Topic = {
   id: 'concurrency-control-protocols',
-  number: '5.2',
+  number: '6.2',
   title: '2PL, OCC, MVCC & Serializable Snapshot Isolation',
   summary:
     'Master how real databases enforce isolation under the hood: Strict 2PL, deadlock detection & prevention traces, intent & InnoDB next-key locks, Zero-Downtime Online DDL, OCC, PostgreSQL vs. InnoDB MVCC internals, SSI, high-core/single-threaded engines, and the MVCC/SSI capstone lab.',
@@ -732,14 +732,14 @@ export const concurrencyControlProtocolsTopic: Topic = {
   sections: [
     {
       id: 'two-phase-locking-and-occ',
-      number: '5.2.1',
+      number: '6.2.1',
       title: 'Two-Phase Locking (2PL), Deadlocks, Granularity, Online DDL & OCC',
       depth: 'mechanism',
       summary:
         'Pessimistic locking (Strict/Rigorous 2PL & cascading aborts, Wait-For detection vs. Wait-Die/Wound-Wait worked traces, multi-granularity intent locks, InnoDB next-key/gap locks & SKIP LOCKED, Zero-Downtime Online DDL lock-queue convoys) contrasted with Optimistic Concurrency Control.',
       prerequisites: [
-        'Section 5.1: Conflict Serializability, Precedence Graphs, and Phantom Reads',
-        'Chapter 3: B+Tree leaf layouts and locks vs. latches distinction',
+        'Section 6.1: Conflict Serializability, Precedence Graphs, and Phantom Reads',
+        'Chapter 4: B+Tree leaf layouts and locks vs. latches distinction',
       ],
       terms: [
         'Shared Lock (S)',
@@ -820,7 +820,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                   until <code>COMMIT/ABORT</code>, guaranteeing commit order equals serialization order.
                 </li>
               </ul>
-              <Callout kind="invariant" title="Recall Chapter 3: Locks vs. Latches">
+              <Callout kind="invariant" title="Recall Chapter 4: Locks vs. Latches">
                 2PL locks are <em>logical</em> locks tracked in a Lock Manager hash table and held for milliseconds to
                 seconds (transaction duration), supporting rollback and deadlock detection. Page <em>latches</em>{' '}
                 protect physical buffer-pool bytes for nanoseconds during an index traversal and never participate in
@@ -1271,7 +1271,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
             <>
               <p>
                 Row locks cannot lock a row that doesn’t exist yet! Rather than acquiring expensive table locks to block
-                Phantom Reads, MySQL InnoDB exploits sorted B+Tree leaf pages (Chapter 3) to lock both existing index
+                Phantom Reads, MySQL InnoDB exploits sorted B+Tree leaf pages (Chapter 4) to lock both existing index
                 records (<strong>Record Lock</strong>) and the open gaps between keys (<strong>Gap Lock</strong>). A{' '}
                 <strong>Next-Key Lock</strong> is simply the half-open interval <code>(prev_key, key]</code> covering one
                 index record plus the gap immediately preceding it.
@@ -1427,7 +1427,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 TODS (1981) with a sharp observation: if you have 10 million accounts and 100 concurrent transactions,
                 the probability two transactions touch the same account in the same millisecond is tiny. Paying lock-table
                 mutex overhead on every read is pure tax when conflicts rarely occur — a principle exploited by modern
-                in-memory engines (Section 5.2.3).
+                in-memory engines (Section 6.2.3).
               </p>
               <h4>Backward vs. Forward Validation &amp; Timestamp Ordering Bridge</h4>
               <ul>
@@ -1647,15 +1647,15 @@ export const concurrencyControlProtocolsTopic: Topic = {
     },
     {
       id: 'mvcc-storage-internals',
-      number: '5.2.2',
+      number: '6.2.2',
       title: 'MVCC Storage Internals: PostgreSQL vs. MySQL InnoDB',
       depth: 'internals',
       summary:
         'How Multi-Version Concurrency Control lets readers and writers run without blocking each other — dissecting PostgreSQL append-only heaps, HeapTupleHeaderData bit layout & snapshot visibility traces, Visibility Maps, VACUUM/XID wraparound (Sentry 2015), and InnoDB Undo Logs (Uber 2016).',
       prerequisites: [
-        'Chapter 2: Slotted heap pages & tuple headers',
-        'Chapter 3: Clustered B+Tree (InnoDB) vs. Secondary Heap TID Indexes (PostgreSQL)',
-        'Section 5.1.2: Snapshot Isolation',
+        'Chapter 3: Slotted heap pages & tuple headers',
+        'Chapter 4: Clustered B+Tree (InnoDB) vs. Secondary Heap TID Indexes (PostgreSQL)',
+        'Section 6.1.2: Snapshot Isolation',
       ],
       terms: [
         'MVCC',
@@ -1821,7 +1821,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 <code>t_xmin == my_xid</code>) MUST be visible to your subsequent statements.
               </p>
               <Callout kind="production" title="Heap-Only Tuples (HOT) & Tuning fillfactor">
-                Because PostgreSQL’s secondary B+Trees store physical <code>TID</code>s (Chapter 3), updating a single
+                Because PostgreSQL’s secondary B+Trees store physical <code>TID</code>s (Chapter 4), updating a single
                 column on a table with 10 indexes normally forces 10 B+Tree inserts! <strong>HOT</strong> avoids this
                 whenever (1) no indexed column changes and (2) the new tuple fits on the <em>same</em> 8 KiB heap page.
                 For write-heavy tables (e.g., user sessions or job queues), Staff engineers set{' '}
@@ -2146,7 +2146,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Chapter 3’s B+Tree architecture connects directly to Chapter 5’s MVCC internals!
+                Notice how cleanly Chapter 4’s B+Tree architecture connects directly to Chapter 6’s MVCC internals!
                 Because InnoDB tables are <strong>clustered B+Trees ordered by Primary Key</strong>, moving a row to a
                 new physical address on every update would shatter the clustered index. Instead, InnoDB updates the row{' '}
                 <strong>in place</strong>, writes the <em>before-image delta</em> into an <strong>Undo Log</strong>, and
@@ -2228,14 +2228,14 @@ export const concurrencyControlProtocolsTopic: Topic = {
     },
     {
       id: 'ssi-and-modern-concurrency',
-      number: '5.2.3',
+      number: '6.2.3',
       title: 'Serializable Snapshot Isolation (SSI), Capstone Lab & Modern CC',
       depth: 'sota',
       summary:
         'How Cahill et al. (SIGMOD 2008) and PostgreSQL (Ports & Grittner VLDB 2012) achieved non-blocking true serializability via SSI, a worked 3-txn Read-Only Anomaly trace, the interactive MVCC/SSI Capstone Lab, and modern high-core & single-threaded engines (Silo, Cicada, Calvin, VoltDB/LMAX/kdb+).',
       prerequisites: [
-        'Section 5.1.2: Snapshot Isolation, Adya G2 cycles & Write Skew',
-        'Section 5.2.1–5.2.2: 2PL, OCC, and MVCC (t_xmin, t_xmax, xip[], t_ctid)',
+        'Section 6.1.2: Snapshot Isolation, Adya G2 cycles & Write Skew',
+        'Section 6.2.1–6.2.2: 2PL, OCC, and MVCC (t_xmin, t_xmax, xip[], t_ctid)',
       ],
       terms: [
         'Serializable Snapshot Isolation (SSI)',
@@ -2512,7 +2512,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1rem', fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
                       <li>Consensus log fixes global txn order <em>before</em> execution starts.</li>
-                      <li>Zero distributed <strong>2PC</strong> (Two-Phase Commit, Ch 9) locks &amp; zero deadlocks!</li>
+                      <li>Zero distributed <strong>2PC</strong> (Two-Phase Commit, Ch 10) locks &amp; zero deadlocks!</li>
                       <li>Needs read/write keys upfront (or a <strong>reconnaissance</strong> pre-read key-discovery pass).</li>
                     </ul>
                   </div>
@@ -2544,7 +2544,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 traffic bouncing hot cache lines across sockets).
               </p>
               <p>
-                <strong>Terminology Note (TID Disambiguation):</strong> In Chapters 2–3 and the PostgreSQL MVCC section,{' '}
+                <strong>Terminology Note (TID Disambiguation):</strong> In Chapters 3–4 and the PostgreSQL MVCC section,{' '}
                 <code>TID</code> means physical <em>Tuple ID</em> <code>(block, offset)</code>. In Silo (Tu et al., SOSP
                 2013), <code>TID</code> means a 64-bit <em>Transaction ID / version word</em> stored inline inside each
                 record header (encoding the 40 ms epoch + commit sequence + lock bit).
@@ -2615,7 +2615,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
           id: 'protocol-selection-decision-matrix',
           title: 'Production Trade-Off Matrix: Choosing the Right Concurrency Control',
           subtitle:
-            'Synthesize Chapter 5 into a Staff-level engineering cheat sheet for designing transactional workloads.',
+            'Synthesize Chapter 6 into a Staff-level engineering cheat sheet for designing transactional workloads.',
           tag: 'Engineering Synthesis',
           fragments: 2,
           takeaway:
@@ -2679,7 +2679,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 </table>
                 <div style={{ fontSize: '0.69rem', color: 'var(--text-muted)', marginTop: '0.28rem' }}>
                   * Note: Distributed <strong>CockroachDB</strong> achieves <code>SERIALIZABLE</code> via MVCC + Write
-                  Intents + HLC Timestamp Cache + Read Refresh (<em>not</em> Cahill/PostgreSQL SSI — covered in Chapter 9!).
+                  Intents + HLC Timestamp Cache + Read Refresh (<em>not</em> Cahill/PostgreSQL SSI — covered in Chapter 10!).
                 </div>
               </div>
 
@@ -2727,7 +2727,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 With concurrency control mastered, one giant half of ACID remains unsolved: what happens when the power
                 cord is yanked right after <code>COMMIT</code> (while dirty buffer-pool pages are still only in RAM) or
                 mid-transaction (when half-written uncommitted pages were already flushed to disk)?{' '}
-                <strong>Chapter 6 (Write-Ahead Logging, Crash Recovery &amp; ARIES)</strong> solves Atomicity and
+                <strong>Chapter 7 (Write-Ahead Logging, Crash Recovery &amp; ARIES)</strong> solves Atomicity and
                 Durability completely!
               </p>
             </>

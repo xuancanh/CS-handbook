@@ -382,7 +382,7 @@ impl Drop for SafeSensorDevice {
 
 export const kernelSafetyAndSandboxingTopic: Topic = {
   id: 'kernel-safety-and-sandboxing',
-  number: '10.1',
+  number: '11.1',
   title: 'Kernel Extension Safety, BPF LSM & 4-Tier Cloud Sandboxing',
   summary:
     'Why monolithic Ring-0 bugs cause global outages (CrowdStrike postmortem), how BPF LSM, Rust-for-Linux, and Landlock shrink kernel blast radius, and the 4-tier cloud isolation spectrum from Containers to gVisor, Firecracker, and WASI 0.2.',
@@ -390,7 +390,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
   sections: [
     {
       id: 'ring0-blast-radius-extensibility',
-      number: '10.1.1',
+      number: '11.1.1',
       title: 'Ring-0 Blast Radius, BPF LSM, Rust-for-Linux & Landlock',
       depth: 'concept',
       summary:
@@ -398,7 +398,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
       prerequisites: [
         'Chapter 1 (Ring 3 vs. Ring 0 privilege separation)',
         'Chapter 6 (VFS & Linux Security Modules)',
-        'Chapter 9 (eBPF Verifier & JIT)',
+        'Chapter 10 (eBPF Verifier & JIT)',
       ],
       terms: [
         'Ring-0 Blast Radius',
@@ -479,7 +479,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
           tag: 'Concept · Kernel Safety',
           fragments: 3,
           takeaway:
-            'BPF LSM combines Chapter 6’s LSM security hooks with Chapter 9’s eBPF Verifier—letting fleets deploy dynamic Ring-0 security policy with static memory-safety and termination proofs.',
+            'BPF LSM combines Chapter 6’s LSM security hooks with Chapter 10’s eBPF Verifier—letting fleets deploy dynamic Ring-0 security policy with static memory-safety and termination proofs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <BpfLsmSafetySvg />
@@ -681,7 +681,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
               <table className="state-trace-table" style={{ fontSize: '0.72rem' }}>
                 <thead>
                   <tr>
-                    <th>Mechanism (10.1.1)</th>
+                    <th>Mechanism (11.1.1)</th>
                     <th>Privilege</th>
                     <th>Inspection Scope</th>
                     <th>When to Choose (Decision Matrix)</th>
@@ -715,7 +715,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                 </tbody>
               </table>
               <div className="panel-box mono" style={{ padding: '0.38rem 0.65rem', background: 'var(--bg-subtle)', fontSize: '0.71rem', color: 'var(--text-secondary)' }}>
-                <strong style={{ color: 'var(--text)' }}>10.1 CLI Verification:</strong>{' '}
+                <strong style={{ color: 'var(--text)' }}>11.1 CLI Verification:</strong>{' '}
                 <code>cat /sys/kernel/security/lsm</code> · <code>bpftool prog list</code> ·{' '}
                 <code>grep Seccomp /proc/&lt;pid&gt;/status</code> · <code>sysctl kernel.io_uring_disabled</code>
               </div>
@@ -754,7 +754,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
           id: 'slide-check-kernel-extensibility',
           title: 'Retrieval Check: Ring-0 Blast Radius & Safe Extensibility',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check · 10.1.1',
+          tag: 'Check · 11.1.1',
           visual: (
             <CheckQuestion
               scenario="Your security platform team maintains 50,000 production Linux 6.6 hosts and wants to push hourly dynamic policy rules that synchronously block unauthorized binary executions and sensitive file reads without risking a fleet-wide kernel panic."
@@ -795,14 +795,14 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
     },
     {
       id: 'four-tier-cloud-isolation-spectrum',
-      number: '10.1.2',
+      number: '11.1.2',
       title: 'The 4-Tier Cloud Isolation Spectrum: Containers, gVisor, Firecracker & WASI',
       depth: 'sota',
       summary:
         'Quantitative and architectural trade-offs across Linux Containers, userspace kernels (gVisor), hardware MicroVMs (Firecracker/Kata), and Software Fault Isolation (WebAssembly / WASI 0.2).',
       prerequisites: [
-        'Chapter 8 (VT-x/EPT, KVM, namespaces, cgroups, seccomp)',
-        'Section 10.1.1 (Ring-0 Blast Radius)',
+        'Chapters 8 & 9 (Namespaces, cgroups, seccomp, KVM, VT-x/EPT)',
+        'Section 11.1.1 (Ring-0 Blast Radius)',
       ],
       terms: [
         'gVisor Sentry',
@@ -1085,7 +1085,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
           id: 'slide-check-isolation-spectrum',
           title: 'Retrieval Check: Architecting an AI Code-Execution Sandbox',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check · 10.1.2',
+          tag: 'Check · 11.1.2',
           visual: (
             <CheckQuestion
               scenario="You are architecting a multi-tenant AI coding-agent platform on bare-metal Linux servers. Users run untrusted Python scripts that pip-install arbitrary C-extension wheels (NumPy, FFmpeg, custom ELF binaries) and perform heavy local file I/O during compilation. You must stop host kernel zero-days (e.g., io_uring UAF) while booting sandboxes in <150 ms."

@@ -650,7 +650,7 @@ function FlashAttentionSramSvg() {
 
 export const tensorCoresAndRooflineTopic: Topic = {
   id: 'tensor-cores-and-roofline',
-  number: '7.3',
+  number: '8.3',
   title: 'Tensor Cores, Systolic Arrays & the Roofline Model',
   summary:
     'Why dense matrix multiplication dominates AI hardware, how Google TPU systolic arrays and NVIDIA Tensor Cores achieve O(N) operand reuse, Williams et al.’s Roofline Model, LLM decode vs. prefill bottlenecks, and FlashAttention SRAM tiling.',
@@ -658,13 +658,13 @@ export const tensorCoresAndRooflineTopic: Topic = {
   sections: [
     {
       id: 'tensor-cores-and-systolic-arrays',
-      number: '7.3.1',
+      number: '8.3.1',
       title: 'Matrix Multiplication Dominance, Systolic Arrays & Tensor Cores',
       depth: 'mechanism',
       summary:
         'Why GEMM scales arithmetic intensity as O(N), how Google’s TPU weight-stationary systolic array eliminates register-file energy bottlenecks, and how NVIDIA Tensor Cores execute mixed-precision MMA instructions.',
       prerequisites: [
-        'Topics 7.1–7.2 (SIMD Lanes & GPU SM Microarchitecture)',
+        'Topics 8.1–8.2 (SIMD Lanes & GPU SM Microarchitecture)',
         'Chapter 5 (DRAM & HBM Bandwidth Limits)',
       ],
       terms: [
@@ -1090,14 +1090,14 @@ export const tensorCoresAndRooflineTopic: Topic = {
     },
     {
       id: 'roofline-and-flashattention',
-      number: '7.3.2',
+      number: '8.3.2',
       title: 'The Roofline Model, LLM Decode vs. Prefill & FlashAttention SRAM Tiling',
       depth: 'sota',
       summary:
         'Applying Williams et al.’s Roofline Model to diagnose why batch=1 LLM autoregressive decoding sits below 1% of Tensor Core peak while prefill saturates compute — and how FlashAttention fuses Attention inside SM SRAM.',
       prerequisites: [
-        'Section 7.3.1 (GEMM Reuse, Systolic Arrays & Tensor Cores)',
-        'Section 7.2.2 (GPU Shared Memory & HBM Bandwidth)',
+        'Section 8.3.1 (GEMM Reuse, Systolic Arrays & Tensor Cores)',
+        'Section 8.2.2 (GPU Shared Memory & HBM Bandwidth)',
       ],
       terms: [
         'Roofline Model',

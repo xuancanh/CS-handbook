@@ -718,7 +718,7 @@ function FlexAttentionPipelineSvg() {
 
 export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
   id: 'flashattention-online-softmax',
-  number: '3.1',
+  number: '5.1',
   title: 'GPU Memory Wall, Online Softmax & FlashAttention-1/2/3',
   summary:
     'Why GPUs have a 10× on-chip SRAM vs. off-chip HBM bandwidth cliff, why Standard Attention OOMs and starves Tensor Cores, how Online Softmax enables exact single-pass SRAM tiling, and how FlashAttention-1/2/3 and FlexAttention saturate modern H100 silicon.',
@@ -726,14 +726,14 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
   sections: [
     {
       id: 'memory-wall-online-softmax',
-      number: '3.1.1',
+      number: '5.1.1',
       title: 'GPU Memory Wall & Online Softmax Intuition',
       depth: 'concept',
       summary:
         'A self-contained GPU memory hierarchy primer, the exact O(N²) HBM blowup of Standard Attention, why naive tiling breaks Softmax, and Milakov & Gimelshein’s exact single-pass Online Softmax worked step-by-step.',
       prerequisites: [
-        'Chapter 1 (Tensors, BF16/FP32 bytes, Softmax)',
-        'Chapter 2 (Scaled Dot-Product Attention QKᵀ/√d, Roofline & Arithmetic Intensity)',
+        'Chapter 3 (Tensors, BF16/FP32 bytes, Softmax)',
+        'Chapter 4 (Scaled Dot-Product Attention QKᵀ/√d, Roofline & Arithmetic Intensity)',
       ],
       terms: [
         'HBM3 (High Bandwidth Memory)',
@@ -779,7 +779,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.65rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      3. Symbolic Roofline Ridge (Ch 2)
+                      3. Symbolic Roofline Ridge (Ch 4)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       By definition, <MathFormula tex="I_{\text{ridge}} = P_{\text{peak}} / \text{BW}_{\text{mem}}" />. On H100 HBM3, <MathFormula tex="989 / 3.35 \approx 295" /> FLOPs/byte; inside SRAM, <MathFormula tex="I_{\text{ridge}}" /> drops 10× to <strong>~30 FLOPs/byte</strong>.
@@ -1121,14 +1121,14 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
     },
     {
       id: 'flashattention-mechanism',
-      number: '3.1.2',
+      number: '5.1.2',
       title: 'FlashAttention-1, Backward Recomputation & FlashAttention-2',
       depth: 'mechanism',
       summary:
         'How FlashAttention fuses QKᵀ, Online Softmax, and PV inside on-chip SRAM, why recomputing S and P during backpropagation is both faster and 10×+ more memory efficient, how FlashAttention-2 doubles utilization, and how FlashDecoding unlocks long-context decode.',
       prerequisites: [
-        'Section 3.1.1 (HBM vs. SRAM bandwidth cliff, Online Softmax rescaling)',
-        'Chapter 1 (Reverse-mode autodiff & activation checkpointing)',
+        'Section 5.1.1 (HBM vs. SRAM bandwidth cliff, Online Softmax rescaling)',
+        'Chapter 3 (Reverse-mode autodiff & activation checkpointing)',
       ],
       terms: [
         'FlashAttention',
@@ -1194,7 +1194,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                 <li>Output accumulator <MathFormula tex="\tilde{O}_i" /> (<MathFormula tex="128 \times 64" /> FP32): <strong>32 KB</strong> in on-chip registers!</li>
               </ul>
               <p>
-                <strong>Extending our worked 2-block trace to 2D output <MathFormula tex="\tilde{O}_i" />:</strong> Using the exact logits <MathFormula tex="s = [2, 4 \mid 6, 2]" /> from Section 3.1.1, suppose <MathFormula tex="V_0 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}" /> and <MathFormula tex="V_1 = \begin{bmatrix} 1 & 1 \\ 0 & 2 \end{bmatrix}" />:
+                <strong>Extending our worked 2-block trace to 2D output <MathFormula tex="\tilde{O}_i" />:</strong> Using the exact logits <MathFormula tex="s = [2, 4 \mid 6, 2]" /> from Section 5.1.1, suppose <MathFormula tex="V_0 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}" /> and <MathFormula tex="V_1 = \begin{bmatrix} 1 & 1 \\ 0 & 2 \end{bmatrix}" />:
               </p>
               <ul>
                 <li>After Tile 1 (<MathFormula tex="m_1 = 4, \ell_1 = e^{-2} + 1" />): <MathFormula tex="\tilde{O}^{(1)} = e^{-2}[1,0] + 1[0,1] = [0.135335,\; 1.000000]" />.</li>
@@ -1286,7 +1286,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                       3. Why More FLOPs = Faster!
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Recall Ch 1 activation checkpointing normally trades <em>speed for memory</em>. Here, recomputing <MathFormula tex="S_{ij}" /> on 989 TFLOP/s Tensor Cores is <strong>faster than reading saved <MathFormula tex="P" /> over 3.35 TB/s HBM3</strong>!
+                      Recall Ch 3 activation checkpointing normally trades <em>speed for memory</em>. Here, recomputing <MathFormula tex="S_{ij}" /> on 989 TFLOP/s Tensor Cores is <strong>faster than reading saved <MathFormula tex="P" /> over 3.35 TB/s HBM3</strong>!
                     </p>
                   </div>
                 </Fragment>
@@ -1306,13 +1306,13 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                 This means the backward pass does not even need to save <MathFormula tex="m_i" /> and <MathFormula tex="\ell_i" /> separately — storing one FP32 vector <MathFormula tex="L \in \mathbb{R}^{N}" /> per head is sufficient to reconstruct exact probabilities <MathFormula tex="P_{ij}" /> inside SRAM on demand!
               </p>
               <p>
-                Writing <MathFormula tex="dX \equiv \partial \mathcal{L} / \partial X" /> for gradients (matching Chapter 1’s <MathFormula tex="\partial \mathcal{L} / \partial x" /> notation), the backward softmax gradient uses the <MathFormula tex="O(N)" /> row dot product <MathFormula tex="D_i = \text{rowsum}(dO_i \odot O_i)" /> to compute <MathFormula tex="dS_{ij} = P_{ij} \odot (dP_{ij} - D_i)" /> inside SRAM tiles.
+                Writing <MathFormula tex="dX \equiv \partial \mathcal{L} / \partial X" /> for gradients (matching Chapter 3’s <MathFormula tex="\partial \mathcal{L} / \partial x" /> notation), the backward softmax gradient uses the <MathFormula tex="O(N)" /> row dot product <MathFormula tex="D_i = \text{rowsum}(dO_i \odot O_i)" /> to compute <MathFormula tex="dS_{ij} = P_{ij} \odot (dP_{ij} - D_i)" /> inside SRAM tiles.
               </p>
               <p>
                 <strong>Why Backward Runs ~2.5–3× Slower &amp; Flips Loop Order:</strong> Forward FlashAttention executes 2 Tensor Core GEMMs (<MathFormula tex="QK^T" /> and <MathFormula tex="PV" />). Backward executes <strong>5 GEMMs</strong>: recomputing <MathFormula tex="S = QK^T" />, then computing <MathFormula tex="dV = P^T dO" />, <MathFormula tex="dP = dO \cdot V^T" />, <MathFormula tex="dQ = dS \cdot K" />, and <MathFormula tex="dK = dS^T \cdot Q" />. Moreover, while FA-2 forward uses a Q-outer loop, backward flips back to a <strong>KV-outer loop</strong> (<MathFormula tex="K_j, V_j" /> outer, <MathFormula tex="Q_i" /> inner): pinning <MathFormula tex="dK_j, dV_j" /> in registers avoids slow global HBM <code>atomicAdd</code> write contention on <MathFormula tex="dK, dV" /> (requiring only one atomic reduction on <MathFormula tex="dQ" />).
               </p>
               <Callout kind="invariant" title="Breaking the Classic Memory-vs-Compute Tradeoff">
-                Normally, gradient checkpointing (Ch 1) costs ~33% extra runtime to save memory. FlashAttention’s backward recomputation is a rare <strong>strict Pareto improvement</strong>: it simultaneously eliminates <MathFormula tex="O(N^2)" /> HBM activation storage AND speeds up the backward pass by 2–4×!
+                Normally, gradient checkpointing (Ch 3) costs ~33% extra runtime to save memory. FlashAttention’s backward recomputation is a rare <strong>strict Pareto improvement</strong>: it simultaneously eliminates <MathFormula tex="O(N^2)" /> HBM activation storage AND speeds up the backward pass by 2–4×!
               </Callout>
             </>
           ),
@@ -1355,7 +1355,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                       Why FlashDecoding Exists (Autoregressive Decode)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      At batch=1 decode with <MathFormula tex="N_q = 1" />, GQA-grouped FA-2 launches only <strong>8 KV-head blocks</strong> (ungrouped launches 32 Q-head blocks, reading KV 4× redundantly) — both starve a 132-SM H100! <strong>FlashDecoding</strong> splits the 128K KV cache across SMs (<em>Split-K</em>) and merges <MathFormula tex="(O_p, L_p)" /> via log-sum-exp (extended by <strong>FlashInfer</strong> in Ch 7).
+                      At batch=1 decode with <MathFormula tex="N_q = 1" />, GQA-grouped FA-2 launches only <strong>8 KV-head blocks</strong> (ungrouped launches 32 Q-head blocks, reading KV 4× redundantly) — both starve a 132-SM H100! <strong>FlashDecoding</strong> splits the 128K KV cache across SMs (<em>Split-K</em>) and merges <MathFormula tex="(O_p, L_p)" /> via log-sum-exp (extended by <strong>FlashInfer</strong> in Ch 9).
                     </p>
                   </div>
                 </Fragment>
@@ -1372,8 +1372,8 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                 <li><strong>Swapped loop order (Q-outer, KV-inner) &amp; Sequence-Length Parallelism:</strong> In FA-1, each thread block iterated over all <MathFormula tex="Q" /> blocks (reading and rewriting <MathFormula tex="O_i" /> to HBM repeatedly) and parallelized only across <code>batch × heads</code>. At long sequence lengths (small batch size, e.g., <code>B=1, H=32</code>), only 32 thread blocks ran on 108–132 SMs! FA-2 assigns each <MathFormula tex="Q_i" /> block its own independent thread block, keeping <MathFormula tex="\tilde{O}_i" /> pinned in registers and saturating every SM.</li>
                 <li><strong>Better intra-block warp partitioning (Split-Q vs. Split-K):</strong> Giving each warp its own slice of <MathFormula tex="Q_i" /> eliminates shared-memory synchronization and atomic/reduction overhead between warps.</li>
               </ol>
-              <Callout kind="production" title="FlashDecoding &amp; FlashInfer (Ch 7 Bridge)">
-                In production LLM serving, decode has <MathFormula tex="N_q = 1" /> (one new token per request) attending to a long KV cache (<MathFormula tex="N_{kv} = 32\text{K}\text{–}128\text{K}" />). With Llama-3-8B GQA (32 Q heads, 8 KV heads), ungrouped FA-2 launches <MathFormula tex="B \times H_q = 32" /> blocks (4× redundant KV reads), while GQA-grouped decode launches only <MathFormula tex="B \times H_{kv} = 8" /> blocks — both leave most of H100’s 132 SMs idle! FlashDecoding (Split-K across <MathFormula tex="N_{kv}" />) combines <MathFormula tex="L_{\text{total}} = \text{logsumexp}(L_1, \dots, L_P)" /> and <MathFormula tex="O = \sum_p e^{L_p - L_{\text{total}}} O_p" /> to saturate HBM3; Chapter 7 shows how <strong>FlashInfer</strong> generalizes this over non-contiguous PagedAttention KV blocks.
+              <Callout kind="production" title="FlashDecoding &amp; FlashInfer (Ch 9 Bridge)">
+                In production LLM serving, decode has <MathFormula tex="N_q = 1" /> (one new token per request) attending to a long KV cache (<MathFormula tex="N_{kv} = 32\text{K}\text{–}128\text{K}" />). With Llama-3-8B GQA (32 Q heads, 8 KV heads), ungrouped FA-2 launches <MathFormula tex="B \times H_q = 32" /> blocks (4× redundant KV reads), while GQA-grouped decode launches only <MathFormula tex="B \times H_{kv} = 8" /> blocks — both leave most of H100’s 132 SMs idle! FlashDecoding (Split-K across <MathFormula tex="N_{kv}" />) combines <MathFormula tex="L_{\text{total}} = \text{logsumexp}(L_1, \dots, L_P)" /> and <MathFormula tex="O = \sum_p e^{L_p - L_{\text{total}}} O_p" /> to saturate HBM3; Chapter 9 shows how <strong>FlashInfer</strong> generalizes this over non-contiguous PagedAttention KV blocks.
               </Callout>
             </>
           ),
@@ -1460,13 +1460,13 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
     },
     {
       id: 'flashattention3-and-flexattention',
-      number: '3.1.3',
+      number: '5.1.3',
       title: 'FlashAttention-3 (Hopper Async & FP8) & FlexAttention',
       depth: 'internals',
       summary:
         'How FlashAttention-3 exploits NVIDIA H100 Hopper asynchronous TMA/WGMMA hardware via Warp Specialization and FP8 Hadamard Incoherent Processing, plus how PyTorch FlexAttention compiles arbitrary masks into fused block-sparse kernels.',
       prerequisites: [
-        'Section 3.1.2 (FlashAttention-2, Thread Blocks & Warps, SRAM Tiling)',
+        'Section 5.1.2 (FlashAttention-2, Thread Blocks & Warps, SRAM Tiling)',
       ],
       terms: [
         'FlashAttention-3',
@@ -1568,7 +1568,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                       Block Quantization + Orthogonal Invariance
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      H100 FP8 Tensor Cores double peak throughput to <strong>1,979 TFLOP/s</strong>, but FP8 (E4M3: 1 sign, 4 exponent, 3 mantissa bits, max ±448 — dissected in Ch 4) has coarse precision. Applying a random sign-flipped <strong>Hadamard matrix</strong> <MathFormula tex="H" /> (<MathFormula tex="H H^T = I" />, entries <MathFormula tex="\pm 1/\sqrt{d}" />) spreads giant outlier spikes evenly across all <MathFormula tex="d" /> dimensions before casting to FP8!
+                      H100 FP8 Tensor Cores double peak throughput to <strong>1,979 TFLOP/s</strong>, but FP8 (E4M3: 1 sign, 4 exponent, 3 mantissa bits, max ±448 — dissected in Ch 6) has coarse precision. Applying a random sign-flipped <strong>Hadamard matrix</strong> <MathFormula tex="H" /> (<MathFormula tex="H H^T = I" />, entries <MathFormula tex="\pm 1/\sqrt{d}" />) spreads giant outlier spikes evenly across all <MathFormula tex="d" /> dimensions before casting to FP8!
                     </p>
                   </div>
                 </Fragment>
@@ -1588,7 +1588,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
           notes: (
             <>
               <p>
-                In large language models (e.g., Llama, GPT, DeepSeek), specific hidden channels develop persistent <strong>activation outliers</strong> with magnitudes 10×–100× larger than neighboring channels (a phenomenon we dissect in depth in Chapter 4: Quantization). When quantizing a <MathFormula tex="Q" /> or <MathFormula tex="K" /> block to 8-bit floating point (FP8 E4M3), the single largest outlier dictates the block’s quantization scale factor, collapsing normal values into just a handful of discrete levels.
+                In large language models (e.g., Llama, GPT, DeepSeek), specific hidden channels develop persistent <strong>activation outliers</strong> with magnitudes 10×–100× larger than neighboring channels (a phenomenon we dissect in depth in Chapter 6: Quantization). When quantizing a <MathFormula tex="Q" /> or <MathFormula tex="K" /> block to 8-bit floating point (FP8 E4M3), the single largest outlier dictates the block’s quantization scale factor, collapsing normal values into just a handful of discrete levels.
               </p>
               <p>
                 <strong>Incoherent Processing</strong> (adapted from <strong>QuIP / QuIP#</strong>, post-training weight quantization via incoherence transforms, and fused into FlashAttention-3 by Shah et al., 2024) multiplies both <MathFormula tex="Q" /> and <MathFormula tex="K" /> on the right by a randomized orthogonal matrix <MathFormula tex="M = D H" /> (where <MathFormula tex="D" /> is a random diagonal <MathFormula tex="\pm 1" /> matrix and <MathFormula tex="H" /> is the normalized Hadamard matrix):
@@ -1664,8 +1664,8 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                 <li><code>mask_mod(b, h, q_idx, kv_idx)</code> compiled into a compressed <code>BlockMask</code>: Exploits block-level sparsity so packed document attention on 100 short documents inside a 128K sequence runs in <strong>linear time</strong> instead of quadratic time!</li>
                 <li><strong>Automatic Backward Pass:</strong> PyTorch’s <code>AOTAutograd</code> automatically differentiates your <code>score_mod</code> and fuses it into the recomputing FlashAttention backward kernel — eliminating months of error-prone CUDA gradient engineering.</li>
               </ul>
-              <Callout kind="production" title="Bridge to Topic 3.2">
-                FlexAttention works because PyTorch’s compiler stack (<code>torch.compile</code> + TorchInductor + OpenAI Triton) can fuse arbitrary Python tensor math directly into generated GPU tile kernels — the exact compiler machinery we dissect next in Topic 3.2!
+              <Callout kind="production" title="Bridge to Topic 5.2">
+                FlexAttention works because PyTorch’s compiler stack (<code>torch.compile</code> + TorchInductor + OpenAI Triton) can fuse arbitrary Python tensor math directly into generated GPU tile kernels — the exact compiler machinery we dissect next in Topic 5.2!
               </Callout>
             </>
           ),
@@ -1744,7 +1744,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                     <td className="mono" style={{ fontWeight: 700, color: 'var(--teal)' }}>FlashDecoding / FlashInfer</td>
                     <td className="mono">Decode (<MathFormula tex="N_q=1" />)</td>
                     <td>Split-K + Paged KV block-tables</td>
-                    <td>Autoregressive serving (vLLM / SGLang → Ch 7)</td>
+                    <td>Autoregressive serving (vLLM / SGLang → Ch 9)</td>
                   </tr>
                   <tr>
                     <td className="mono" style={{ fontWeight: 700, color: 'var(--warn)' }}>FlexAttention</td>
@@ -1756,7 +1756,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                     <td className="mono" style={{ fontWeight: 700, color: 'var(--text)' }}>Ring Attention</td>
                     <td className="mono">Multi-GPU Context</td>
                     <td>KV ring P2P overlap across GPUs</td>
-                    <td>1M+ context sharded across Context Parallel GPUs (Ch 5)</td>
+                    <td>1M+ context sharded across Context Parallel GPUs (Ch 7)</td>
                   </tr>
                 </tbody>
               </table>
@@ -1824,7 +1824,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
           ),
           notes: (
             <p>
-              This orthogonal invariance (<MathFormula tex="M M^T = I" />) is also the mathematical backbone behind modern LLM rotation quantization schemes like QuaRot and SpinQuant (covered in Chapter 4).
+              This orthogonal invariance (<MathFormula tex="M M^T = I" />) is also the mathematical backbone behind modern LLM rotation quantization schemes like QuaRot and SpinQuant (covered in Chapter 6).
             </p>
           ),
         },

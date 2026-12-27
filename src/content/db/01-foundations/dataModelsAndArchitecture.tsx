@@ -519,7 +519,7 @@ function DeclarativeSqlSvg() {
       <rect x="530" y="14" width="238" height="222" rx="9" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
       <rect x="530" y="14" width="238" height="28" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="649" y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
-        Relational Algebra (Ch 7–8)
+        Relational Algebra (Ch 8–9)
       </text>
 
       {/* Operator 4: Aggregation */}
@@ -675,7 +675,7 @@ function WritePathArchitectureSvg() {
 
       <rect x="326" y="10" width="438" height="54" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
       <text x="342" y="30" fontSize="11.2" fontWeight="700" fill="var(--purple)">
-        ① Transaction Manager — Coordinate Writers (Ch 5)
+        ① Transaction Manager — Coordinate Writers (Ch 6)
       </text>
       <text x="342" y="48" fontSize="10" fill="var(--text-secondary)">
         Acquires row lock / MVCC write version on user #42 so no concurrent worker causes a Lost Update.
@@ -735,7 +735,7 @@ function WritePathArchitectureSvg() {
       {/* Table & Index Files */}
       <rect x="30" y="238" width="350" height="46" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.4" />
       <text x="42" y="256" fontSize="10.8" fontWeight="700" fill="var(--ok)">
-        ④ Table &amp; Index Data Files (Checkpointing · Ch 2 &amp; 6)
+        ④ Table &amp; Index Data Files (Checkpointing · Ch 3 &amp; 7)
       </text>
       <text x="42" y="273" fontSize="9.6" fill="var(--text-secondary)">
         Dirty pages batch-flushed lazily to scattered data &amp; index blocks.
@@ -744,7 +744,7 @@ function WritePathArchitectureSvg() {
       {/* Sequential WAL on Disk */}
       <rect x="400" y="238" width="350" height="46" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
       <text x="412" y="256" fontSize="10.8" fontWeight="700" fill="var(--danger)">
-        ③ Write-Ahead Log (WAL) on SSD (Ch 6)
+        ③ Write-Ahead Log (WAL) on SSD (Ch 7)
       </text>
       <text x="412" y="273" fontSize="9.6" fill="var(--text-secondary)">
         WAL flushed BEFORE COMMIT ack &amp; BEFORE dirty page hits disk.
@@ -758,7 +758,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
   number: '1.2',
   title: 'Data Models, Workloads & DBMS Architecture',
   summary:
-    'Learn how data is modeled (relational tables, normal forms, M:N join tables, and non-relational shapes), why declarative SQL and OLTP/OLAP workloads drive storage layout, and trace one real read and write across the full 10-chapter DBMS architecture.',
+    'Learn how data is modeled (relational tables, normal forms, M:N join tables, and non-relational shapes), why declarative SQL and OLTP/OLAP workloads drive storage layout, and trace one real read and write across the full 11-chapter DBMS architecture.',
   status: 'ready',
   sections: [
     {
@@ -1143,7 +1143,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
                 </li>
                 <li>
                   <strong>Sharding:</strong> Splitting data horizontally across multiple servers (e.g., routing
-                  each Key-Value entry by <code>hash(key) % num_shards</code> — explored in Chapter 9).
+                  each Key-Value entry by <code>hash(key) % num_shards</code> — explored in Chapter 10).
                 </li>
                 <li>
                   <strong>Partition Key + Sort Key:</strong> In Wide-Column engines like Cassandra and Bigtable,
@@ -1207,7 +1207,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
                   </div>
                   <p style={{ margin: '0 0 0.5rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                     Like <strong>dynamic typing</strong> in Python or JavaScript: any JSON payload lands in a
-                    document store or raw object-storage bucket (e.g., S3 event lake, Ch 10), and reading code
+                    document store or raw object-storage bucket (e.g., S3 event lake, Ch 11), and reading code
                     interprets fields later.
                   </p>
                   <div className="mono" style={{ padding: '0.45rem', background: 'var(--bg-code)', borderRadius: 5, fontSize: '0.75rem', marginBottom: '0.5rem' }}>
@@ -1294,7 +1294,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
       title: 'SQL, OLTP vs. OLAP Workloads & The Complete DBMS Map',
       depth: 'mechanism',
       summary:
-        'Bridge declarative SQL to Relational Algebra, contrast OLTP vs. OLAP storage layouts, trace a real read and crash-safe WAL write end-to-end across Chapters 2–10, and examine production process models & security boundaries.',
+        'Bridge declarative SQL to Relational Algebra, contrast OLTP vs. OLAP storage layouts, trace a real read and crash-safe WAL write end-to-end across Chapters 2–11, and examine production process models & security boundaries.',
       prerequisites: ['Section 1.2.1 (Relational Model & Data Models)'],
       terms: [
         'Declarative SQL',
@@ -1324,14 +1324,14 @@ export const dataModelsAndArchitectureTopic: Topic = {
           title: 'Declarative SQL & Relational Algebra: Ask What, Not How',
           subtitle: 'SQL lets you declare the result you want; the DBMS compiles it into four composable Relational Algebra operators.',
           tag: 'Query Language',
-          takeaway: 'Codd’s Physical Data Independence works because SQL declares WHAT rows you want, freeing the optimizer (Ch 7–8) to choose HOW to execute σ, π, ⋈, and γ.',
+          takeaway: 'Codd’s Physical Data Independence works because SQL declares WHAT rows you want, freeing the optimizer (Ch 8–9) to choose HOW to execute σ, π, ⋈, and γ.',
           visual: <DeclarativeSqlSvg />,
           terms: ['Declarative SQL', 'Relational Algebra', 'Selection', 'Projection', 'Join', 'Aggregation'],
           notes: (
             <>
               <p>
                 Notice how every SQL clause maps directly to a mathematical <strong>Relational Algebra</strong>{' '}
-                operator that the Execution Engine (Chapter 7) evaluates as a tree of data streams:
+                operator that the Execution Engine (Chapter 8) evaluates as a tree of data streams:
               </p>
               <ul>
                 <li>
@@ -1344,7 +1344,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
                 </li>
                 <li>
                   <strong>Join (<code>⋈</code> / <code>JOIN ... ON</code>):</strong> Combines rows from two
-                  tables whose key values match (e.g., Hash Join, Merge Join, or Index Nested-Loop Join in Ch 7).
+                  tables whose key values match (e.g., Hash Join, Merge Join, or Index Nested-Loop Join in Ch 8).
                 </li>
                 <li>
                   <strong>Aggregation (<code>γ</code> / <code>GROUP BY</code> + <code>SUM()</code>):</strong>{' '}
@@ -1355,7 +1355,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
               <Callout kind="invariant" title="Why Relational Algebra Matters for Performance">
                 Because Relational Algebra obeys algebraic equivalence laws (for instance, pushing a{' '}
                 <code>WHERE</code> filter <em>below</em> a <code>JOIN</code> produces the exact same answer while
-                shrinking intermediate rows by 100×), the Query Optimizer in <strong>Chapter 8</strong> can
+                shrinking intermediate rows by 100×), the Query Optimizer in <strong>Chapter 9</strong> can
                 safely rewrite your SQL into dramatically faster physical execution plans without changing
                 application code.
               </Callout>
@@ -1456,7 +1456,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Query optimizers (Chapter 8) must carefully track bag multiplicities and nullable columns: pushing a
+                Query optimizers (Chapter 9) must carefully track bag multiplicities and nullable columns: pushing a
                 join or rewriting <code>NOT IN (SELECT col FROM t)</code> into an anti-join is{' '}
                 <strong>invalid</strong> unless the optimizer proves <code>t.col IS NOT NULL</code> (via{' '}
                 <code>NOT NULL</code> constraints in the catalog). Conversely, <code>NOT EXISTS</code> uses two-valued
@@ -1548,7 +1548,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
               <p>
                 That is why most organizations keep live transactions in an OLTP database (like PostgreSQL) and
                 stream or ETL data into a separate OLAP warehouse or lakehouse (covered in{' '}
-                <strong>Chapter 10</strong>) optimized specifically for wide columnar scans.
+                <strong>Chapter 11</strong>) optimized specifically for wide columnar scans.
               </p>
             </>
           ),
@@ -1593,15 +1593,15 @@ export const dataModelsAndArchitectureTopic: Topic = {
                 </li>
                 <li>
                   <strong>Engines vs. Open File Formats:</strong> Note that <strong>Apache Parquet</strong> is
-                  an open columnar <em>file format</em> (used in data lakes and Iceberg, Ch 4 &amp; Ch 10),
+                  an open columnar <em>file format</em> (used in data lakes and Iceberg, Ch 5 &amp; Ch 11),
                   whereas <strong>DuckDB</strong> and <strong>ClickHouse</strong> are full OLAP{' '}
                   <em>query engines</em> that read and execute vectorized analytics over columnar storage.
                 </li>
               </ul>
               <Callout kind="invariant" title="Where We Go Deeper">
-                In <strong>Chapter 2</strong> we examine exact byte layouts inside 8 KiB slotted pages, in{' '}
-                <strong>Chapter 4</strong> we unpack modern columnar engines &amp; Parquet compression, and in{' '}
-                <strong>Chapter 10</strong> we scale columnar lakehouses across cloud object storage.
+                In <strong>Chapter 3</strong> we examine exact byte layouts inside 8 KiB slotted pages, in{' '}
+                <strong>Chapter 5</strong> we unpack modern columnar engines &amp; Parquet compression, and in{' '}
+                <strong>Chapter 11</strong> we scale columnar lakehouses across cloud object storage.
               </Callout>
             </>
           ),
@@ -1618,34 +1618,34 @@ export const dataModelsAndArchitectureTopic: Topic = {
         {
           id: 'single-node-dbms-map',
           title: 'The Big Map: Tracing SELECT name FROM users WHERE id = 42',
-          subtitle: 'Step through one real SQL read from client to NVMe SSD and back — every stop maps directly to Chapters 2–10.',
+          subtitle: 'Step through one real SQL read from client to NVMe SSD and back — every stop maps directly to Chapters 2–11.',
           tag: 'Course Map',
-          takeaway: 'Every chapter zooms into one exact stop on this architecture: Storage & Buffer Pool (Ch 2), Indexes (Ch 3–4), Concurrency & WAL (Ch 5–6), Execution & Optimization (Ch 7–8), Distributed NewSQL (Ch 9), and Warehouses/Lakehouses/Vector DBs (Ch 10).',
+          takeaway: 'Every chapter zooms into one exact stop on this architecture: SQL & Modeling (Ch 2), Storage & Buffer Pool (Ch 3), Indexes (Ch 4–5), Concurrency & WAL (Ch 6–7), Execution & Optimization (Ch 8–9), Distributed NewSQL (Ch 10), and Warehouses/Lakehouses/Vector DBs (Ch 11).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <SequenceDiagram
                 title="End-to-End Lifecycle of One Read Query Inside a DBMS"
                 actors={[
                   { id: 'client', label: 'Client App', sublabel: 'SQL Request' },
-                  { id: 'planner', label: 'Parser & Optimizer', sublabel: 'Chapters 7–8' },
-                  { id: 'exec', label: 'Execution & Txn Mgr', sublabel: 'Chapters 5–7' },
-                  { id: 'cache', label: 'Index & Buffer Pool', sublabel: 'Chapters 2–4' },
-                  { id: 'disk', label: 'Disk & WAL Storage', sublabel: 'Chapters 2 & 6' },
+                  { id: 'planner', label: 'Parser & Optimizer', sublabel: 'Chapters 2, 8–9' },
+                  { id: 'exec', label: 'Execution & Txn Mgr', sublabel: 'Chapters 6–8' },
+                  { id: 'cache', label: 'Index & Buffer Pool', sublabel: 'Chapters 3–5' },
+                  { id: 'disk', label: 'Disk & WAL Storage', sublabel: 'Chapters 3 & 7' },
                 ]}
                 steps={[
                   {
                     from: 'client',
                     to: 'planner',
                     label: 'Parse & validate SQL',
-                    cost: 'Ch 7–8',
+                    cost: 'Ch 2, 8–9',
                     detail:
-                      'Client sends "SELECT name FROM users WHERE id = 42". The SQL Parser checks grammar and consults the System Catalog (internal metadata tables storing schemas, column types, and index definitions) to verify users.id and users.name exist.',
+                      'Client sends "SELECT name FROM users WHERE id = 42". The SQL Parser checks grammar (Ch 2) and consults the System Catalog (internal metadata tables storing schemas, column types, and index definitions) to verify users.id and users.name exist.',
                   },
                   {
                     from: 'planner',
                     to: 'planner',
                     label: 'Optimize using table stats',
-                    cost: 'Ch 8',
+                    cost: 'Ch 9',
                     detail:
                       'The Query Optimizer reads Table Statistics (row counts, column value histograms, and distinct-value estimates) to compare "full 10M-row table scan" vs. "4-hop primary-key index lookup", picking the cheap index plan.',
                   },
@@ -1653,23 +1653,23 @@ export const dataModelsAndArchitectureTopic: Topic = {
                     from: 'planner',
                     to: 'exec',
                     label: 'Start snapshot & execute',
-                    cost: 'Ch 5 & 7',
+                    cost: 'Ch 6 & 8',
                     detail:
-                      'The Transaction Manager (Ch 5) assigns a consistent read snapshot so concurrent writers cannot leak uncommitted edits. The Execution Engine (Ch 7) runs the physical operator plan.',
+                      'The Transaction Manager (Ch 6) assigns a consistent read snapshot so concurrent writers cannot leak uncommitted edits. The Execution Engine (Ch 8) runs the physical operator plan.',
                   },
                   {
                     from: 'exec',
                     to: 'cache',
                     label: 'Index lookup & Buffer Pool',
-                    cost: 'Ch 2–4',
+                    cost: 'Ch 3–5',
                     detail:
-                      'The Index Engine (Ch 3–4) maps id = 42 to exact disk Page #41,208 and checks whether that 8 KiB page is already resident in the RAM Buffer Pool (Ch 2).',
+                      'The Index Engine (Ch 4–5) maps id = 42 to exact disk Page #41,208 and checks whether that 8 KiB page is already resident in the RAM Buffer Pool (Ch 3).',
                   },
                   {
                     from: 'cache',
                     to: 'disk',
                     label: 'Cache miss → read 8 KiB page',
-                    cost: '~50 µs · Ch 2',
+                    cost: '~50 µs · Ch 3',
                     detail:
                       'Page #41,208 is not in RAM yet, so the Storage Manager issues a single 8 KiB read to the NVMe SSD.',
                   },
@@ -1677,7 +1677,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
                     from: 'disk',
                     to: 'cache',
                     label: 'Load page into Buffer Pool',
-                    cost: 'Ch 2',
+                    cost: 'Ch 3',
                     kind: 'return',
                     detail:
                       'The 8 KiB page lands in a pinned Buffer Pool frame in RAM so future lookups hit memory in ~100 ns without touching disk.',
@@ -1705,11 +1705,11 @@ export const dataModelsAndArchitectureTopic: Topic = {
 
               <div className="lab-grid-2" style={{ gap: '0.5rem' }}>
                 <div className="panel-box" style={{ borderLeft: '4px solid var(--teal)', padding: '0.42rem 0.65rem', fontSize: '0.75rem' }}>
-                  <strong style={{ color: 'var(--teal)' }}>Chapter 9 — Distributed DBs &amp; NewSQL:</strong>{' '}
+                  <strong style={{ color: 'var(--teal)' }}>Chapter 10 — Distributed DBs &amp; NewSQL:</strong>{' '}
                   Shards &amp; replicates this node across machines with Raft/Paxos &amp; distributed txns (Spanner, CockroachDB, TiDB, FDB, Calvin).
                 </div>
                 <div className="panel-box" style={{ borderLeft: '4px solid var(--purple)', padding: '0.42rem 0.65rem', fontSize: '0.75rem' }}>
-                  <strong style={{ color: 'var(--purple)' }}>Chapter 10 — Warehouses, Lakehouses &amp; Vector DBs:</strong>{' '}
+                  <strong style={{ color: 'var(--purple)' }}>Chapter 11 — Warehouses, Lakehouses &amp; Vector DBs:</strong>{' '}
                   Decouples cloud object storage &amp; columnar compute (Iceberg, Spark/Flink) and adds HNSW/IVF AI vector indexes.
                 </div>
               </div>
@@ -1719,35 +1719,40 @@ export const dataModelsAndArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how all 10 chapters of this handbook build strictly bottom-up so every layer rests on
+                Notice how all 11 chapters of this handbook build strictly bottom-up so every layer rests on
                 mechanisms you already understand:
               </p>
               <ol>
                 <li>
-                  <strong>Chapter 2 (Storage &amp; Buffer Pool):</strong> Slotted 8 KiB pages, heap files, OS
+                  <strong>Chapter 2 (Relational Modeling, SQL Mastery, Windows &amp; Temporal):</strong> ER/EER
+                  schemas, TRC/DRC &amp; Codd’s Theorem, 4NF/5NF, joins &amp; NULL traps, WindowAgg internals,
+                  WITH RECURSIVE, SQL:2011 bitemporal schemas, and production SQL patterns.
+                </li>
+                <li>
+                  <strong>Chapter 3 (Storage &amp; Buffer Pool):</strong> Slotted 8 KiB pages, heap files, OS
                   Page Cache vs. Direct I/O, and LRU-K/Clock Buffer Pool eviction.
                 </li>
                 <li>
-                  <strong>Chapters 3 &amp; 4 (B+Trees, LSM-Trees &amp; Columnar Storage):</strong> High-fanout
+                  <strong>Chapters 4 &amp; 5 (B+Trees, LSM-Trees &amp; Columnar Storage):</strong> High-fanout
                   B+Trees, B-Link latch crabbing, write-optimized LSM-Trees + Bloom filters, and Parquet/DuckDB
                   columnar storage.
                 </li>
                 <li>
-                  <strong>Chapters 5 &amp; 6 (Transactions, Concurrency &amp; Crash Recovery):</strong> 2PL,
+                  <strong>Chapters 6 &amp; 7 (Transactions, Concurrency &amp; Crash Recovery):</strong> 2PL,
                   MVCC, Snapshot Isolation, SSI, Write-Ahead Logging (WAL), ARIES recovery, and cloud storage
                   disaggregation (Aurora/Neon).
                 </li>
                 <li>
-                  <strong>Chapters 7 &amp; 8 (Query Execution &amp; Optimization):</strong> Volcano vs.
+                  <strong>Chapters 8 &amp; 9 (Query Execution &amp; Optimization):</strong> Volcano vs.
                   Vectorized &amp; JIT execution, Hash/Merge joins, System R / Cascades cost-based optimization,
                   and reading production <code>EXPLAIN ANALYZE</code> plans.
                 </li>
                 <li>
-                  <strong>Chapter 9 (Distributed Databases &amp; NewSQL):</strong> Sharding, Raft/Paxos
+                  <strong>Chapter 10 (Distributed Databases &amp; NewSQL):</strong> Sharding, Raft/Paxos
                   replication, 2PC, TrueTime/HLC, Spanner, CockroachDB, TiDB, FoundationDB, and Calvin.
                 </li>
                 <li>
-                  <strong>Chapter 10 (Data Warehouses, Lakehouses, Big Data &amp; AI Vector Indexes):</strong>{' '}
+                  <strong>Chapter 11 (Data Warehouses, Lakehouses, Big Data &amp; AI Vector Indexes):</strong>{' '}
                   Cloud OLAP (Snowflake/BigQuery), Apache Iceberg/Delta Lake, Spark/Flink streaming, and
                   HNSW/IVF/DiskANN vector search.
                 </li>
@@ -1776,21 +1781,21 @@ export const dataModelsAndArchitectureTopic: Topic = {
             <>
               <p>
                 Study the exact ordering of Steps ② and ③ — getting this order right is the heart of the{' '}
-                <strong>Write-Ahead Logging (WAL)</strong> protocol (built in full in Chapter 6):
+                <strong>Write-Ahead Logging (WAL)</strong> protocol (built in full in Chapter 7):
               </p>
               <ol>
                 <li>
-                  <strong>① Coordinate Writers (Ch 5):</strong> Acquire a row lock or create an MVCC version so
+                  <strong>① Coordinate Writers (Ch 6):</strong> Acquire a row lock or create an MVCC version so
                   concurrent transactions cannot interleave and cause a Lost Update.
                 </li>
                 <li>
-                  <strong>② Edit Buffer Pool Page &amp; Stage WAL Record in RAM (Ch 2 &amp; 6):</strong> Update
+                  <strong>② Edit Buffer Pool Page &amp; Stage WAL Record in RAM (Ch 3 &amp; 7):</strong> Update
                   Alice’s row (<code>$500 → $600</code>) inside Page #41,208 in the RAM Buffer Pool (~100 ns),
                   flag the page as <em>dirty</em>, and append the compact undo/redo record to the in-RAM WAL
                   Buffer.
                 </li>
                 <li>
-                  <strong>③ Flush WAL Sequentially (`fsync`) Before `COMMIT` Ack (Ch 6):</strong> Append the WAL
+                  <strong>③ Flush WAL Sequentially (`fsync`) Before `COMMIT` Ack (Ch 7):</strong> Append the WAL
                   Buffer sequentially to NVMe SSD and call <code>fsync()</code> before replying{' '}
                   <code>COMMIT OK</code>. Because sequential appends are orders of magnitude faster than random
                   in-place overwrites across scattered table &amp; index files, commits stay fast AND survive
@@ -1798,14 +1803,15 @@ export const dataModelsAndArchitectureTopic: Topic = {
                   flushed to table files before its WAL record is already on disk.)
                 </li>
                 <li>
-                  <strong>④ Lazy Background Checkpointing (Ch 2 &amp; 6):</strong> A background checkpointer
+                  <strong>④ Lazy Background Checkpointing (Ch 3 &amp; 7):</strong> A background checkpointer
                   periodically flushes batches of dirty Buffer Pool pages to the main Table &amp; Index files,
                   keeping crash-recovery replay time bounded.
                 </li>
               </ol>
               <p>
-                We start building this exact machinery from the bottom up in{' '}
-                <strong>Chapter 2: Disk Pages &amp; Buffer Pool Management</strong>.
+                We start building the relational modeling &amp; SQL layer in{' '}
+                <strong>Chapter 2: Relational Modeling, SQL Mastery, Windows &amp; Temporal Schemas</strong>, then
+                open the storage engine in <strong>Chapter 3: Disk Pages &amp; Buffer Pool Management</strong>.
               </p>
             </>
           ),
@@ -1924,7 +1930,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
         {
           id: 'workloads-architecture-check',
           title: 'Retrieval Check: Matching Storage Layout to Workload',
-          subtitle: 'Evaluate Staff-level storage misconceptions before diving into Chapter 2.',
+          subtitle: 'Evaluate Staff-level storage misconceptions before diving into Chapters 2–3.',
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
@@ -1960,9 +1966,9 @@ export const dataModelsAndArchitectureTopic: Topic = {
           notes: (
             <p>
               With this foundation — ACID transactions, normal forms &amp; M:N join tables, declarative SQL,
-              OLTP vs. OLAP layouts, WAL + Buffer Pool write paths, and the 10-chapter roadmap — you are ready
-              for <strong>Chapter 2</strong>, where we open the Storage Manager and inspect how rows pack
-              inside fixed-size 8 KiB disk pages.
+              OLTP vs. OLAP layouts, WAL + Buffer Pool write paths, and the 11-chapter roadmap — you are ready
+              for <strong>Chapter 2</strong>, where we master ER/EER schema modeling, relational calculi, 4NF/5NF,
+              analytical windows, recursion, and bitemporal schemas before opening the Storage Manager in Chapter 3.
             </p>
           ),
         },

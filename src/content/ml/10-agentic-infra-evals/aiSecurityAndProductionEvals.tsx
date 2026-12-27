@@ -773,7 +773,7 @@ function TraceWaterfallAndRolloutSvg() {
 
 export const aiSecurityAndProductionEvalsTopic: Topic = {
   id: 'ai-security-and-production-evals',
-  number: '10.2',
+  number: '12.2',
   title: 'AI Security, Guardrails & Production Evaluation Pipelines',
   summary:
     'Why LLMs lack control/data plane separation, Indirect Prompt Injection & the Lethal Trifecta, CaMeL Dual-LLM privilege separation & capability gates, the 3-tier CI/CD eval pyramid, calibrated LLM-as-a-Judge, and OpenTelemetry trace observability.',
@@ -781,14 +781,14 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
   sections: [
     {
       id: 'ai-security-prompt-injection-camel',
-      number: '10.2.1',
+      number: '12.2.1',
       title: 'Prompt Injection, Confused Deputies & Architectural Defenses',
       depth: 'internals',
       summary:
         'No control/data plane separation in Transformers, Indirect Prompt Injection & the Lethal Trifecta, a worked .env exfiltration trace, and CaMeL / capability-scoped architectural defenses.',
       prerequisites: [
-        'Self-Attention over Flat Token Sequences (ML Ch 2)',
-        'Agent Tool Calling & Sandboxes (Section 10.1.2)',
+        'Self-Attention over Flat Token Sequences (ML Ch 4)',
+        'Agent Tool Calling & Sandboxes (Section 12.1.2)',
       ],
       terms: [
         'Control / Data Plane Separation',
@@ -1050,7 +1050,7 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
                 <li>
                   <strong>Every individual tool call looks syntactically valid:</strong> <code>web_fetch</code>,{' '}
                   <code>read_file</code>, and <code>http_post</code> are all legitimate tools the agent was granted.
-                  Schema validation (Ch 8 FSM constrained decoding) does <em>nothing</em> to stop a valid JSON call with
+                  Schema validation (Ch 10 FSM constrained decoding) does <em>nothing</em> to stop a valid JSON call with
                   malicious arguments!
                 </li>
                 <li>
@@ -1325,14 +1325,14 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
     },
     {
       id: 'production-evals-and-observability',
-      number: '10.2.2',
+      number: '12.2.2',
       title: 'Production AI Evals, Calibration & Online Observability',
       depth: 'sota',
       summary:
         'Evals as CI/CD for stochastic systems, Pass@k vs. Pass^k, the 3-tier eval pyramid (Deterministic → Trajectory/SWE-bench → Calibrated LLM-as-a-Judge), bias mitigation, OpenTelemetry trace spans, and shadow/canary rollouts.',
       prerequisites: [
-        'Serving Economics, TTFT/TPOT SLOs & Constrained Decoding (ML Ch 7–8)',
-        'RAG, Agent Tool Loops & Guardrails (Sections 10.1–10.2.1)',
+        'Serving Economics, TTFT/TPOT SLOs & Constrained Decoding (ML Ch 9–10)',
+        'RAG, Agent Tool Loops & Guardrails (Sections 12.1–12.2.1)',
       ],
       terms: [
         'Offline Eval Harness',
@@ -1401,7 +1401,7 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
                 <li>
                   <strong><MathFormula tex="\text{Pass@}k = 1 - (1 - p)^k" /></strong> (assuming i.i.d. trials) asks:{' '}
                   <em>&ldquo;If the agent tries <MathFormula tex="k" /> times, does at least one attempt succeed?&rdquo;</em>{' '}
-                  Useful for offline code search or Best-of-<MathFormula tex="N" /> with a verifier (Ch 9). At{' '}
+                  Useful for offline code search or Best-of-<MathFormula tex="N" /> with a verifier (Ch 11). At{' '}
                   <MathFormula tex="p = 0.80" />, <MathFormula tex="\text{Pass@5} = 99.97\%" /> (note: correlated
                   failures across shared prompt/tool bugs yield lower real-world <MathFormula tex="\text{Pass@}k" />).
                 </li>
@@ -1739,11 +1739,11 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
                   +15%, refusal/abstention spike +3%, or any DLP leak).
                 </li>
                 <li>
-                  <strong>The Failure-to-Eval &amp; RLVR Flywheel (Link to Ch 9):</strong> Every production incident,
+                  <strong>The Failure-to-Eval &amp; RLVR Flywheel (Link to Ch 11):</strong> Every production incident,
                   hallucination alert, or user-reported failure trace is anonymized, labeled with its expected invariant,
                   and committed to the offline Golden Dataset. High-signal failure trajectories with deterministic
                   verifiers (unit tests, SQL state checks) also feed directly back into{' '}
-                  <strong>Chapter 9 RLVR / GRPO</strong> post-training datasets so the next model snapshot solves those
+                  <strong>Chapter 11 RLVR / GRPO</strong> post-training datasets so the next model snapshot solves those
                   edge cases natively!
                 </li>
               </ol>
@@ -1798,8 +1798,9 @@ export const aiSecurityAndProductionEvalsTopic: Topic = {
           ),
           notes: (
             <p>
-              Congratulations—you have completed the full 10-chapter Machine Learning &amp; Systems for AI stack, from
-              tensors and reverse-mode autodiff in Chapter 1, through GPU SRAM/FlashAttention, FP8/FP4 numerics, 3D/4D
+              Congratulations—you have completed the full 12-chapter Machine Learning &amp; Systems for AI stack, from
+              classical ML and statistical learning theory/MLOps in Chapters 1–2, through tensors and reverse-mode
+              autodiff in Chapter 3, GPU SRAM/FlashAttention, FP8/FP4 numerics, 3D/4D
               distributed training, MoE/MLA, vLLM/PagedAttention, Speculative Decoding, RLHF/GRPO reasoning, all the way
               to production RAG, durable sandboxes, prompt-injection-resistant agent architectures, and CI/CD eval
               harnesses!

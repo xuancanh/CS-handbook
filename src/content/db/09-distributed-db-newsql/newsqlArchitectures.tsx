@@ -629,30 +629,30 @@ function CalvinPipelineSvg() {
 }
 
 /* =========================
-   Topic 9.2 Definition
+   Topic 10.2 Definition
    ========================= */
 
 export const newsqlArchitecturesTopic: Topic = {
   id: 'newsql-internals-modern-architectures',
-  number: '9.2',
+  number: '10.2',
   title: 'NewSQL Internals: Spanner, CockroachDB, TiDB, FoundationDB & Calvin',
   summary:
     'Deep architectural breakdown of the five landmark distributed transaction engines: Google Spanner (Multi-Paxos + TrueTime Commit-Wait), CockroachDB (Multi-Raft + HLC + Parallel Commits), TiDB/TiKV/TiFlash (Central TSO + Percolator 2PC + HTAP), FoundationDB (unbundled OCC + Deterministic Simulation Testing), and Calvin/SLOG (deterministic upfront sequencing), plus an interactive 4-engine Commit Simulator and Staff Decision Matrix.',
   status: 'ready',
   sections: [
     /* -------------------------
-       Section 9.2.1 — Internals
+       Section 10.2.1 — Internals
        ------------------------- */
     {
       id: 'spanner-cockroach-tidb-internals',
-      number: '9.2.1',
+      number: '10.2.1',
       title: 'Production NewSQL Engines: Spanner, CockroachDB & TiDB',
       depth: 'internals',
       summary:
         'How Google Spanner engineers External Consistency with atomic clocks (TrueTime), how CockroachDB achieves 1-RTT commits on commodity NTP clouds (Parallel Commits), and how TiDB pairs a central TSO with Percolator 2PC and TiFlash columnar learners for real-time HTAP.',
       prerequisites: [
-        'Section 9.1.1: Multi-Raft/Multi-Paxos consensus groups and Two-Phase Commit (2PC)',
-        'Chapters 4–5: LSM-Trees, 2PL, MVCC, Snapshot Isolation, Serializability',
+        'Section 10.1.1: Multi-Raft/Multi-Paxos consensus groups and Two-Phase Commit (2PC)',
+        'Chapters 5–6: LSM-Trees, 2PL, MVCC, Snapshot Isolation, Serializability',
       ],
       terms: [
         'Google Spanner',
@@ -829,7 +829,7 @@ export const newsqlArchitecturesTopic: Topic = {
               <Fragment index={1}>
                 <div className="lab-banner lab-banner--ok">
                   <span style={{ fontSize: '0.81rem' }}>
-                    <strong>Why This Matters:</strong> Ordinary Serializability (Ch. 5) lets a distributed DB return
+                    <strong>Why This Matters:</strong> Ordinary Serializability (Ch. 6) lets a distributed DB return
                     stale data to T₂ even if Alice texted Bob <em>“I transferred the money!”</em> before Bob clicked
                     Refresh. <strong>External Consistency</strong> (Serializability + Linearizability) forbids that!
                   </span>
@@ -1114,7 +1114,7 @@ export const newsqlArchitecturesTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       Unlike Spanner and CockroachDB (Serializable), TiDB defaults to <strong>Snapshot Isolation (SI)</strong>{' '}
-                      (Repeatable Read), which permits <strong>Write Skew</strong> (Ch. 5) unless you explicitly use{' '}
+                      (Repeatable Read), which permits <strong>Write Skew</strong> (Ch. 6) unless you explicitly use{' '}
                       <code>SELECT ... FOR UPDATE</code> pessimistic locking!
                     </div>
                   </div>
@@ -1257,17 +1257,17 @@ export const newsqlArchitecturesTopic: Topic = {
     },
 
     /* -------------------------
-       Section 9.2.2 — SOTA
+       Section 10.2.2 — SOTA
        ------------------------- */
     {
       id: 'foundationdb-calvin-decision-matrix',
-      number: '9.2.2',
+      number: '10.2.2',
       title: 'Frontier Architectures: FoundationDB, Calvin/SLOG & Staff Decision Matrix',
       depth: 'sota',
       summary:
         'Beyond Multi-Raft 2PC: FoundationDB’s radically unbundled commit pipeline and Deterministic Simulation Testing (DST), Calvin & SLOG’s upfront deterministic consensus ordering with zero 2PC, and a complete Staff Engineer Architecture Decision Matrix.',
       prerequisites: [
-        'Section 9.2.1: Spanner, CockroachDB, TiDB, 2PC over consensus, MVCC, OCC',
+        'Section 10.2.1: Spanner, CockroachDB, TiDB, 2PC over consensus, MVCC, OCC',
       ],
       terms: [
         'FoundationDB',
@@ -1532,7 +1532,7 @@ export const newsqlArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Every system in Section 9.2.1 (Spanner, CockroachDB, TiDB) pays a fundamental tax on multi-shard
+                Every system in Section 10.2.1 (Spanner, CockroachDB, TiDB) pays a fundamental tax on multi-shard
                 transactions: <strong>holding locks (or write intents) across network round-trips during 2PC</strong>.
                 Under high contention on hot keys across continents, holding a lock for 80–160 ms caps throughput
                 on that hot key to fewer than 10 transactions per second!
@@ -1821,7 +1821,7 @@ export const newsqlArchitecturesTopic: Topic = {
               </table>
               <Fragment index={1}>
                 <div className="lab-banner lab-banner--ok" style={{ padding: '0.45rem 0.7rem', fontSize: '0.77rem' }}>
-                  <strong>Bridge to Chapter 10:</strong> Every engine above optimizes operational <strong>OLTP</strong>.
+                  <strong>Bridge to Chapter 11:</strong> Every engine above optimizes operational <strong>OLTP</strong>.
                   To scan <strong>petabytes</strong> of analytical events at pennies per TB, move to decoupled cloud
                   warehouses &amp; open Lakehouses (Snowflake, BigQuery, Iceberg, Spark, Flink) next!
                 </div>

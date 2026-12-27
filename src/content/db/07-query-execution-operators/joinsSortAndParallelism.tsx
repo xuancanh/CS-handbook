@@ -11,7 +11,7 @@ import {
 import { JoinExecutionLab } from './labs/JoinExecutionLab';
 
 /* ============================================================
-   Section 7.2.1 SVGs: Joins (Nested Loop, Grace Hash, Sort-Merge)
+   Section 8.2.1 SVGs: Joins (Nested Loop, Grace Hash, Sort-Merge)
    ============================================================ */
 
 function NestedLoopVariantsSvg() {
@@ -302,7 +302,7 @@ function SortMergeJoinSvg() {
 }
 
 /* ============================================================
-   Section 7.2.2 SVGs: Hash Table Internals, Radix & Bloom Pushdown
+   Section 8.2.2 SVGs: Hash Table Internals, Radix & Bloom Pushdown
    ============================================================ */
 
 function InMemoryHashTablesSvg() {
@@ -688,7 +688,7 @@ function HashAggSpillFlowSvg() {
 }
 
 /* ============================================================
-   Section 7.2.3 SVGs: Morsel-Driven Parallelism & WCOJ
+   Section 8.2.3 SVGs: Morsel-Driven Parallelism & WCOJ
    ============================================================ */
 
 function ExchangeVsMorselSvg() {
@@ -1037,30 +1037,30 @@ function WcojTriangleSvg() {
 }
 
 /* ============================================================
-   Topic 7.2 Export
+   Topic 8.2 Export
    ============================================================ */
 
 export const joinsSortAndParallelismTopic: Topic = {
   id: 'joins-sort-and-parallelism',
-  number: '7.2',
+  number: '8.2',
   title: 'External Sort, Join Algorithms & Parallelism',
   summary:
     'How database engines sort terabytes in 2 disk passes, execute Block Nested Loop, Grace Hash, and Sort-Merge Joins, optimize cache/TLB probing & Bloom pushdown, avoid work_mem spills, and scale across many cores via Morsel-Driven Parallelism.',
   status: 'ready',
   sections: [
     /* ----------------------------------------------------------
-       Section 7.2.1 — Mechanism
+       Section 8.2.1 — Mechanism
        ---------------------------------------------------------- */
     {
       id: 'external-sort-and-join-algorithms',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'External k-Way Merge Sort & Classical Join Algorithms',
       depth: 'mechanism',
       summary:
         'Derive External k-Way Merge Sort under a buffer pool budget of B frames, compare Simple/Block/Index Nested Loop, Grace Hash, and Sort-Merge Joins, and experiment live in the interactive JoinExecutionLab.',
       prerequisites: [
-        'Chapters 1–6 (Buffer pool budget B frames, B+Trees, sequential vs. random I/O)',
-        'Topic 7.1 (Relational algebra, blocking pipeline breakers, Volcano vs. Vectorized execution)',
+        'Chapters 1–7 (Buffer pool budget B frames, B+Trees, sequential vs. random I/O)',
+        'Topic 8.1 (Relational algebra, blocking pipeline breakers, Volcano vs. Vectorized execution)',
       ],
       terms: [
         'external merge sort',
@@ -1152,7 +1152,7 @@ export const joinsSortAndParallelismTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Bridge from Chapter 2 (Buffer Pool vs. Operator Memory):</strong> In Chapter 2,{' '}
+                <strong>Bridge from Chapter 3 (Buffer Pool vs. Operator Memory):</strong> In Chapter 3,{' '}
                 <code>shared_buffers</code> (e.g., 64 GB) is the server-wide cache of database pages shared across all
                 connections. By contrast, the <MathFormula tex="B" /> frames used by a Sort or Hash Join represent{' '}
                 <strong>that individual operator&apos;s private working-memory budget</strong> (such as PostgreSQL{' '}
@@ -1181,9 +1181,9 @@ export const joinsSortAndParallelismTopic: Topic = {
               revealAllByDefault={false}
               steps={[
                 {
-                  label: 'Notation Alignment with Ch. 4 External Memory Model (N, M, B)',
+                  label: 'Notation Alignment with Ch. 5 External Memory Model (N, M, B)',
                   tex: '\\text{Pages } P = \\frac{N}{B}, \\qquad \\text{RAM Frames } F = \\frac{M}{B} \\quad (\\text{data } N,\\text{ RAM } M,\\text{ block } B)',
-                  note: 'Aligning with Ch. 4: N is total dataset bytes/records, M is operator RAM, and B is page size—so N/B is disk pages and M/B is buffer frames (denoted B_frames in simplified slides).',
+                  note: 'Aligning with Ch. 5: N is total dataset bytes/records, M is operator RAM, and B is page size—so N/B is disk pages and M/B is buffer frames (denoted B_frames in simplified slides).',
                 },
                 {
                   label: 'Pass 0 — Initial Sorted Run Creation',
@@ -1214,7 +1214,7 @@ export const joinsSortAndParallelismTopic: Topic = {
               <p>
                 <strong>Information-Theoretic Optimality (Aggarwal &amp; Vitter, CACM 1988):</strong> In the{' '}
                 <em>Disk Access Machine (DAM)</em> / External Memory model with dataset size <MathFormula tex="N" />,
-                RAM capacity <MathFormula tex="M" />, and block size <MathFormula tex="B" /> (matching Chapter 4&apos;s{' '}
+                RAM capacity <MathFormula tex="M" />, and block size <MathFormula tex="B" /> (matching Chapter 5&apos;s{' '}
                 <MathFormula tex="(N, M, B)" /> model), Aggarwal and Vitter proved that <em>any</em> comparison-based
                 external sorting algorithm must perform at least{' '}
                 <MathFormula tex="\Omega\!\left(\frac{N}{B}\log_{M/B}\frac{N}{B}\right)" /> block I/Os (when{' '}
@@ -1299,7 +1299,7 @@ export const joinsSortAndParallelismTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       If the optimizer thinks outer has 10 rows but it actually has 2M rows, Index NLJ issues 2M random
-                      B+Tree probes — turning a 1-second Hash Join into a 10-minute outage (Chapter 8!).
+                      B+Tree probes — turning a 1-second Hash Join into a 10-minute outage (Chapter 9!).
                     </div>
                   </div>
                 </Fragment>
@@ -1592,18 +1592,18 @@ export const joinsSortAndParallelismTopic: Topic = {
     },
 
     /* ----------------------------------------------------------
-       Section 7.2.2 — Internals
+       Section 8.2.2 — Internals
        ---------------------------------------------------------- */
     {
       id: 'hash-join-aggregation-internals',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Hash Join Microarchitecture, Bloom Filters & Aggregation Spills',
       depth: 'internals',
       summary:
         'Look beneath the I/O formulas into CPU caches, TLB reach, open-addressing vs. radix hash tables, Bloom-filter semi-join pushdown, and PostgreSQL work_mem hash aggregation spill cliffs.',
       prerequisites: [
-        'Section 7.2.1 (Grace Hash Join, external merge sort, buffer pool frames B)',
-        'Chapter 4 (Bloom filters, Parquet zone maps & row groups)',
+        'Section 8.2.1 (Grace Hash Join, external merge sort, buffer pool frames B)',
+        'Chapter 5 (Bloom filters, Parquet zone maps & row groups)',
       ],
       terms: [
         'linear probing',
@@ -1622,7 +1622,7 @@ export const joinsSortAndParallelismTopic: Topic = {
           id: 'in-memory-hash-tables',
           title: 'In-Memory Hash Tables: Chaining, Open Addressing & Salted Tags',
           subtitle:
-            'Chapter 3 covered disk hash indexes — inside RAM, modern join engines abandon linked-list buckets for flat cache-line arrays and SIMD metadata tags.',
+            'Chapter 4 covered disk hash indexes — inside RAM, modern join engines abandon linked-list buckets for flat cache-line arrays and SIMD metadata tags.',
           tag: 'Hash Table Design',
           fragments: 3,
           takeaway:
@@ -1673,7 +1673,7 @@ export const joinsSortAndParallelismTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 3 we studied disk-oriented dynamic hash indexes (Static, Extendible, and Linear Hashing)
+                In Chapter 4 we studied disk-oriented dynamic hash indexes (Static, Extendible, and Linear Hashing)
                 designed to minimize disk page splits. Inside a query operator&apos;s temporary RAM hash table, the
                 bottleneck is completely different: <strong>CPU cache-line locality</strong>.
               </p>
@@ -1792,7 +1792,7 @@ export const joinsSortAndParallelismTopic: Topic = {
                       Zero False Negatives = 100% Exact Semantics
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Recall Chapter 4: a <strong>Bloom filter</strong> never drops a true match (0% false negatives).
+                      Recall Chapter 5: a <strong>Bloom filter</strong> never drops a true match (0% false negatives).
                       Rare false positives (~1%) simply flow upward and get cleanly rejected by the exact Hash Probe!
                     </div>
                   </div>
@@ -1937,7 +1937,7 @@ export const joinsSortAndParallelismTopic: Topic = {
               </p>
               <Callout kind="pitfall" title="Spotting Spills & Protecting Disk with temp_file_limit">
                 Always check <code>EXPLAIN (ANALYZE, BUFFERS)</code> (PostgreSQL&apos;s runtime execution profiler,
-                covered in full in Chapter 8) for <code>Disk Usage: ...kB</code>, <code>Batches: N</code> (anything &gt;
+                covered in full in Chapter 9) for <code>Disk Usage: ...kB</code>, <code>Batches: N</code> (anything &gt;
                 1 means a Hash Join or Hash Aggregate spilled!), or <code>Sort Method: external merge Disk</code>. For
                 heavy BI sessions, raise <code>SET LOCAL work_mem = &apos;256MB&apos;;</code> inside that transaction —
                 and set <code>temp_file_limit</code> in <code>postgresql.conf</code> so a single runaway query spilling
@@ -1956,7 +1956,7 @@ export const joinsSortAndParallelismTopic: Topic = {
             <CheckQuestion
               scenario="A PostgreSQL 16 OLTP+Analytics server (64 GB RAM, 300 active connections, global work_mem = 4 MB) runs an hourly report:
   SELECT e.session_id, SUM(e.duration) FROM events e JOIN campaigns c ON e.cid = c.cid GROUP BY e.session_id;
-EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in detail in Ch 8) shows:
+EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in detail in Ch 9) shows:
   Hash Join (Batches: 1, Memory: 128kB)  --> fast!
   HashAggregate (Batches: 64, Disk Usage: 312MB) --> 4.8 seconds!"
               prompt="Why did HashAggregate take 4.8 seconds while Hash Join stayed fast, and what is the SAFEST production fix?"
@@ -1999,17 +1999,17 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
     },
 
     /* ----------------------------------------------------------
-       Section 7.2.3 — State of the Art
+       Section 8.2.3 — State of the Art
        ---------------------------------------------------------- */
     {
       id: 'intra-query-parallelism-wcoj',
-      number: '7.2.3',
+      number: '8.2.3',
       title: 'Morsel-Driven Parallelism & Worst-Case Optimal Joins',
       depth: 'sota',
       summary:
         'Scale single analytical queries across 64–128 NUMA cores without straggler stalls using Morsel-Driven Parallelism (Leis et al., SIGMOD 2014), and glimpse how Worst-Case Optimal Joins (WCOJ) break the binary join barrier on cyclic graph queries.',
       prerequisites: [
-        'Sections 7.1.2–7.2.2 (Vectorized/JIT pipelines, pipeline breakers, hash join internals)',
+        'Sections 8.1.2–8.2.2 (Vectorized/JIT pipelines, pipeline breakers, hash join internals)',
       ],
       terms: [
         'intra-query parallelism',
@@ -2229,7 +2229,7 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
           notes: (
             <>
               <p>
-                Notice how cleanly <strong>Pipeline Breakers</strong> (Section 7.1.1) double as{' '}
+                Notice how cleanly <strong>Pipeline Breakers</strong> (Section 8.1.1) double as{' '}
                 <strong>Parallel Synchronization Barriers</strong>: inside any streaming pipeline (e.g.,{' '}
                 <code>Scan → Filter → HashBuildLocal</code>), every core operates on completely private state with zero
                 cross-core locking. Cores synchronize <em>only</em> at the pipeline breaker barrier, then launch the
@@ -2243,7 +2243,7 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
               </p>
               <Callout kind="production" title="Bridge to Distributed Joins (Spark, Trino & Snowflake)">
                 Grace Hash Join&apos;s single-node disk math maps 1-to-1 onto distributed cloud warehouses (covered in
-                detail in Chapter 10): when the smaller build table <MathFormula tex="R" /> fits in node RAM, engines
+                detail in Chapter 11): when the smaller build table <MathFormula tex="R" /> fits in node RAM, engines
                 run a <strong>Broadcast Hash Join</strong> (replicated <MathFormula tex="R" /> on every worker, zero
                 shuffle of huge <MathFormula tex="S" /> — the distributed analog of <MathFormula tex="M \le B - 2" />!).
                 When both tables are huge, engines run a <strong>Shuffle (Repartition) Hash Join</strong> — applying{' '}
@@ -2391,7 +2391,7 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
               <Fragment index={2} focusMode="highlight">
                 <div className="lab-banner lab-banner--ok" style={{ padding: '0.45rem 0.68rem', fontSize: '0.76rem' }}>
                   <strong>Production Bridge:</strong> Exact Yannakakis semijoin sweeps inspire DuckDB/Umbra/Spark{' '}
-                  <strong>Dynamic Bloom-Filter Semi-Join Pushdowns</strong> (§7.2.2) and DuckDB&apos;s{' '}
+                  <strong>Dynamic Bloom-Filter Semi-Join Pushdowns</strong> (§8.2.2) and DuckDB&apos;s{' '}
                   <code>PTX</code> / full-reducer extensions for star-schema queries — whereas <em>cyclic</em> queries
                   that fail GYO require WCOJ (next slide)!
                 </div>
@@ -2509,10 +2509,10 @@ EXPLAIN (ANALYZE, BUFFERS) (PostgreSQL's runtime execution profiler, covered in 
                 joins and WCOJ into a single framework, letting modern engines like <strong>Umbra</strong> and{' '}
                 <strong>KùzuDB</strong> get the best of both worlds!
               </p>
-              <Callout kind="research" title="Bridge to Chapter 8: Query Optimization">
+              <Callout kind="research" title="Bridge to Chapter 9: Query Optimization">
                 Now that we know EVERY physical operator, execution engine, join cost formula, and parallel framework,
                 one huge question remains: <strong>how does the DBMS automatically pick the winning plan</strong> out
-                of millions of legal operator trees? That is the exact problem solved in Chapter 8 (Query Optimization
+                of millions of legal operator trees? That is the exact problem solved in Chapter 9 (Query Optimization
                 &amp; Cost Models)!
               </Callout>
             </>

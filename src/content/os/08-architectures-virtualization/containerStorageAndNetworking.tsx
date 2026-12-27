@@ -291,7 +291,7 @@ function EbpfNetworkingPrimerVisual() {
         <text x="529" y="48" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">Attached at Kernel Hooks</text>
         <text x="529" y="66" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">XDP · tc · cgroup · sockmap</text>
         <text x="529" y="81" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">Runs at native Ring 0 speed</text>
-        <text x="529" y="96" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">(Deep dive in Chapter 9)</text>
+        <text x="529" y="96" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">(Deep dive in Chapter 10)</text>
 
         <line x1="622" y1="62" x2="656" y2="62" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ebpfArr)" />
 
@@ -1405,7 +1405,7 @@ export const containerStorageAndNetworkingTopic: Topic = {
         {
           id: 'ebpf-networking-primer',
           title: 'eBPF Networking Primer: Verifier, Maps & Kernel Hook Points',
-          subtitle: 'Self-contained bridge to Cilium: how Linux safely runs JIT-compiled eBPF programs and O(1) BPF Maps at 4 network hook layers (deep dive in Ch 9).',
+          subtitle: 'Self-contained bridge to Cilium: how Linux safely runs JIT-compiled eBPF programs and O(1) BPF Maps at 4 network hook layers (deep dive in Ch 10).',
           tag: 'Self-Contained Bridge',
           takeaway: 'eBPF lets a CNI attach verified, JIT-compiled Ring 0 programs backed by O(1) BPF Maps directly at XDP, tc, cgroup socket, and sockmap hooks — bypassing linear iptables rules and full-table reloads.',
           visual: <EbpfNetworkingPrimerVisual />,
@@ -1413,8 +1413,8 @@ export const containerStorageAndNetworkingTopic: Topic = {
           notes: (
             <>
               <p>
-                You do <em>not</em> need Chapter 9 yet to understand how Cilium replaces <code>kube-proxy</code> — four
-                concise Linux primitives explain the entire datapath (Chapter 9 explores eBPF verifier internals,
+                You do <em>not</em> need Chapter 10 yet to understand how Cilium replaces <code>kube-proxy</code> — four
+                concise Linux primitives explain the entire datapath (Chapter 10 explores eBPF verifier internals,
                 observability, and custom kernel programming in full depth):
               </p>
               <ol>

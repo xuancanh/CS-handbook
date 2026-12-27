@@ -4,7 +4,7 @@ import { stencilTilingAndSparseSpmvTopic } from './stencilTilingAndSparseSpmv';
 
 export const parallelModule05OpenmpStencilsSparse: Module = {
   id: 'parallel-05-openmp-stencils',
-  number: 4,
+  number: 5,
   title: 'Shared-Memory Patterns, Stencils & Sparse Parallelism',
   subtitle:
     'Declarative fork-join scheduling in Open Multi-Processing (OpenMP) vs. Rust Rayon adaptive work-stealing, Linux Non-Uniform Memory Access (NUMA) first-touch page placement, 2D/3D spatial & temporal stencil cache tiling, and Sparse Matrix–Vector Multiply (SpMV) from CSR/ELLPACK/BCSR to Merge-Based load balancing.',

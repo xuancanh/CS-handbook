@@ -339,7 +339,7 @@ function InKernelSafetySvg() {
         2. eBPF Verifier + JIT
       </text>
       <text x="430" y="50" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Load-Time Static Sandbox (Ch 9)
+        Load-Time Static Sandbox (Ch 10)
       </text>
       <rect x="310" y="64" width="240" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--purple)" />
       <text x="430" y="83" textAnchor="middle" fontSize="9.4" fontWeight="650" fill="var(--text)">In-Kernel Static Verifier</text>
@@ -623,7 +623,7 @@ export const kernelArchitecturesTopic: Topic = {
                 between PCIe devices and physical RAM. The kernel programs per-device I/O Virtual Address
                 (<strong>IOVA</strong>) mappings so a device can DMA <em>only</em> into explicitly granted memory
                 frames. This is what makes Linux <strong>VFIO</strong> (Virtual Function I/O — Linux’s IOMMU-backed
-                userspace driver &amp; VM passthrough framework, detailed in §8.2.2), DPDK/SPDK userspace drivers, and
+                userspace driver &amp; VM passthrough framework, detailed in Ch 9 §9.2.2), DPDK/SPDK userspace drivers, and
                 seL4 driver servers genuinely safe.
               </Callout>
             </>
@@ -781,7 +781,7 @@ export const kernelArchitecturesTopic: Topic = {
                   in new device drivers while still executing natively in Ring 0 with zero IPC overhead.
                 </li>
                 <li>
-                  <strong>eBPF Verifier + JIT (explored deeply in Chapter 9) &amp; KFlex (SOSP 2024):</strong>{' '}
+                  <strong>eBPF Verifier + JIT (explored deeply in Chapter 10) &amp; KFlex (SOSP 2024):</strong>{' '}
                   eBPF runs verified observability, networking (<strong>XDP</strong>), and scheduling (
                   <code>sched_ext</code>) in Ring 0. <strong>KFlex</strong> (Dwivedi et al., SOSP 2024) relaxes
                   eBPF’s static-loop/verifier straitjacket using lightweight <strong>Software Fault Isolation (SFI)</strong>{' '}
@@ -849,7 +849,7 @@ export const kernelArchitecturesTopic: Topic = {
               <ul>
                 <li>
                   <strong>IX (OSDI 2014) &amp; Caladan (OSDI 2020):</strong> IX uses hardware virtualization (Intel{' '}
-                  <strong>VT-x</strong>, taught in §8.2) to isolate a high-throughput{' '}
+                  <strong>VT-x</strong>, introduced in §8.2 and detailed in Ch 9) to isolate a high-throughput{' '}
                   <strong>run-to-completion</strong> dataplane (processing each packet from NIC RX to app response on
                   one pinned core with zero thread handoffs) from the Linux control plane. Caladan solves DPDK’s
                   wasted-core problem by dynamically reallocating CPU cores between latency-critical and batch

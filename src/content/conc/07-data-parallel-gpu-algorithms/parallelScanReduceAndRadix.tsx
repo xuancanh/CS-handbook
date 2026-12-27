@@ -234,7 +234,7 @@ function StreamCompactionPipelineSvg() {
 
 export const parallelScanReduceAndRadixTopic: Topic = {
   id: 'parallel-scan-reduce-radix',
-  number: '7.1',
+  number: '9.1',
   title: 'Parallel Prefix Sum (Scan), Reduction & Compaction',
   summary:
     'Breaking loop-carried dependencies with associative monoids, comparing Hillis–Steele vs. Blelloch work-efficient tree scans, stream compaction, radix split, parallel merge, and CPU SIMD/Rayon adaptive coarsening.',
@@ -242,14 +242,14 @@ export const parallelScanReduceAndRadixTopic: Topic = {
   sections: [
     {
       id: 'data-parallelism-scan-concept',
-      number: '7.1.1',
+      number: '9.1.1',
       title: 'Loop-Carried Dependencies, Associative Reduction & Scan Cost',
       depth: 'concept',
       summary:
         'Why serial accumulation stalls SIMD/GPU lanes, monoid associativity (and floating-point caveats), Inclusive vs. Exclusive Scan, and why Blelloch beats Hillis–Steele on total Work.',
       prerequisites: [
         'Ch 1: Concurrency vs. Hardware Parallelism',
-        'Ch 5: Fork-Join Work T₁, Span T_∞ & Span Law',
+        'Ch 7: Fork-Join Work T₁, Span T_∞ & Span Law',
       ],
       terms: [
         'Loop-Carried Dependency',
@@ -279,7 +279,7 @@ export const parallelScanReduceAndRadixTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Serial RAW Chain</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       In <code>out[i] = out[i−1] + in[i]</code>, iteration <code>i</code> reads what <code>i−1</code> just
-                      wrote. By the Span Law (Ch 5), <code>T_P ≥ T_∞ = N</code>!
+                      wrote. By the Span Law (Ch 7), <code>T_P ≥ T_∞ = N</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -307,7 +307,7 @@ export const parallelScanReduceAndRadixTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Data Parallelism vs. Task Parallelism (Ch 5):</strong> Work-stealing schedulers (Ch 5) excel at
+                <strong>Data Parallelism vs. Task Parallelism (Ch 7):</strong> Work-stealing schedulers (Ch 7) excel at
                 irregular recursive Fork-Join DAGs across CPU cores. <strong>Data parallelism</strong> applies the{' '}
                 <em>same operation simultaneously</em> across elements of dense arrays using wide vector units (CPU{' '}
                 <code>AVX2</code>/<code>AVX-512</code>/<code>NEON</code>) or thousands of GPU lanes.
@@ -345,7 +345,7 @@ export const parallelScanReduceAndRadixTopic: Topic = {
                 {
                   label: 'Work-Efficiency Theorem (Blelloch 1990)',
                   tex: 'W(N) = \\Theta\\bigl(T_{\\text{seq}}(N)\\bigr) \\implies T_P(N) \\le \\frac{W(N)}{P} + O(T_\\infty(N)) = O\\!\\left(\\frac{N}{P} + \\log N\\right)',
-                  note: 'By Brent’s Theorem (Ch 5), an algorithm only scales linearly with P processors if its total Work W(N) matches sequential work.',
+                  note: 'By Brent’s Theorem (Ch 7), an algorithm only scales linearly with P processors if its total Work W(N) matches sequential work.',
                 },
                 {
                   label: 'IEEE-754 Floating-Point Pitfall',
@@ -510,7 +510,7 @@ export const parallelScanReduceAndRadixTopic: Topic = {
           id: 'check-scan-work-span',
           title: 'Concept Check: Work-Efficiency & Scan Selection',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 9.1.1',
           takeaway:
             'Only work-efficient O(N) scans scale linearly when array length N far exceeds hardware lanes P.',
           visual: (
@@ -557,14 +557,14 @@ export const parallelScanReduceAndRadixTopic: Topic = {
     },
     {
       id: 'blelloch-compaction-radix-merge',
-      number: '7.1.2',
+      number: '9.1.2',
       title: 'Blelloch Sweep Mechanics, Compaction, Radix Sort & CPU SIMD/Rayon',
       depth: 'mechanism',
       summary:
         'Step-by-step 8-element Up-Sweep/Down-Sweep trace, Stream Compaction and 1-bit Radix Sort split, Cache-Aware Parallel Merge, and CPU AVX2 + Rayon adaptive coarsening.',
       prerequisites: [
         'Sec 7.1.1: Associative Monoids, Exclusive Scan & Work-Efficiency',
-        'Ch 5: Chase–Lev Deques & Rayon Work-Stealing',
+        'Ch 7: Chase–Lev Deques & Rayon Work-Stealing',
       ],
       terms: [
         'Up-Sweep (Reduce)',
@@ -790,7 +790,7 @@ export const parallelScanReduceAndRadixTopic: Topic = {
         {
           id: 'cpu-simd-and-rayon-splitting',
           title: 'CPU Data Parallelism: AVX2 Vectorization + Rayon Coarsening',
-          subtitle: 'Pair multi-core work-stealing (Ch 5) with intra-core SIMD lanes—and set min_len so fork overhead < leaf work',
+          subtitle: 'Pair multi-core work-stealing (Ch 7) with intra-core SIMD lanes—and set min_len so fork overhead < leaf work',
           tag: 'Mechanism · Code Walkthrough',
           takeaway:
             'Optimal CPU data parallelism layers Rayon work-stealing across cores with AVX2/SIMD inside coarsened leaves (with_min_len ≥ ~4–16 KiB so steal overhead vanishes).',
@@ -824,7 +824,7 @@ pub fn parallel_exclusive_scan(data: &mut [u32]) {
                   lines: [1, 3, 4],
                   tag: 'Coarsening',
                   explanation:
-                    'Splitting down to 1 element creates millions of Chase–Lev pushes (Ch 5). Setting CHUNK_LEN = 4096 (16 KiB) keeps each leaf inside L1 data cache (32–48 KiB) while generating enough tasks for P cores.',
+                    'Splitting down to 1 element creates millions of Chase–Lev pushes (Ch 7). Setting CHUNK_LEN = 4096 (16 KiB) keeps each leaf inside L1 data cache (32–48 KiB) while generating enough tasks for P cores.',
                 },
                 {
                   title: 'Pass 1: Work-Stealing + Auto-Vectorized Reduction',
@@ -871,7 +871,7 @@ pub fn parallel_exclusive_scan(data: &mut [u32]) {
           id: 'check-compaction-radix',
           title: 'Concept Check: Stream Compaction & Scatter Indexing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 9.1.2',
           takeaway:
             'Exclusive scan of the predicate bitmask directly supplies the unique, collision-free scatter index for every surviving element.',
           visual: (

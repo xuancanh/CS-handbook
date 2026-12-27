@@ -1160,7 +1160,7 @@ function ZoneMapsLateMaterializationVisual() {
 
 export const compactionAndColumnarTopic: Topic = {
   id: 'compaction-and-columnar',
-  number: '4.2',
+  number: '5.2',
   title: 'Compaction, RUM Conjecture & Columnar Storage',
   summary:
     'The RUM Conjecture (Read, Update, Memory/Space amplification), Size-Tiered vs. Leveled Compaction trade-offs, production LSM failure modes (L0 write stalls, tombstone storms, WiscKey KV separation), and modern columnar analytical engines (Parquet, ClickHouse MergeTree, DuckDB).',
@@ -1168,13 +1168,13 @@ export const compactionAndColumnarTopic: Topic = {
   sections: [
     {
       id: 'rum-and-compaction-strategies',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'The RUM Conjecture & Compaction Strategies (Size-Tiered vs. Leveled)',
       depth: 'mechanism',
       summary:
         'Why every storage engine chooses at most two of Read, Write, and Space efficiency, comparing Size-Tiered (Universal) Compaction, Leveled Compaction (10× level ratios), and B+Trees quantitatively.',
       prerequisites: [
-        'Topic 4.1 (MemTable, Immutable SSTables, Bloom Filters, Tombstones)',
+        'Topic 5.1 (MemTable, Immutable SSTables, Bloom Filters, Tombstones)',
       ],
       terms: [
         'RUM Conjecture',
@@ -1691,7 +1691,7 @@ export const compactionAndColumnarTopic: Topic = {
                     tone: 'ok',
                   },
                 ]}
-                footnote="Apples-to-apples magnitudes for 100 B random key updates (excluding SSD FTL GC, which also favors LSM sequential writes). Large 4 KiB+ value separation (WiscKey) is compared in §4.2.2."
+                footnote="Apples-to-apples magnitudes for 100 B random key updates (excluding SSD FTL GC, which also favors LSM sequential writes). Large 4 KiB+ value separation (WiscKey) is compared in §5.2.2."
               />
               <div className="lab-grid-3" style={{ gap: '0.6rem' }}>
                 <Fragment index={1} focusMode="highlight">
@@ -1806,13 +1806,13 @@ export const compactionAndColumnarTopic: Topic = {
     },
     {
       id: 'production-lsm-internals-wisckey',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'Production LSM Failure Modes & WiscKey Key-Value Separation',
       depth: 'internals',
       summary:
         'Debugging the three sharpest production LSM cliffs — L0 Write Stalls, Tombstone Storms (and Range Tombstones), and large-value compaction thrashing solved by WiscKey / RocksDB BlobDB.',
       prerequisites: [
-        'Section 4.2.1 (RUM Conjecture, Size-Tiered vs. Leveled Compaction)',
+        'Section 5.2.1 (RUM Conjecture, Size-Tiered vs. Leveled Compaction)',
       ],
       terms: [
         'Write Stall',
@@ -2055,7 +2055,7 @@ export const compactionAndColumnarTopic: Topic = {
                 separate <strong>Column Families</strong> — independent logical LSM namespaces that <em>share one WAL</em>{' '}
                 (for atomic cross-table writes) while keeping separate MemTables, SSTables, and compaction/BlobDB
                 settings! (Note: a RocksDB <em>Column Family</em> is a key-value namespace, NOT the columnar analytical
-                storage layout we cover next in Section 4.2.3!)
+                storage layout we cover next in Section 5.2.3!)
               </Callout>
               <Callout kind="research" title="2024–2026 LSM Frontier: Object-Storage LSMs (SlateDB) & NVMe ZNS">
                 Two hardware trends are reshaping modern LSM-trees: (1) <strong>Disaggregated cloud LSMs</strong> like{' '}
@@ -2126,14 +2126,14 @@ export const compactionAndColumnarTopic: Topic = {
     },
     {
       id: 'columnar-analytical-engines',
-      number: '4.2.3',
+      number: '5.2.3',
       title: 'Columnar Analytical Engines: Parquet, ClickHouse & DuckDB',
       depth: 'sota',
       summary:
         'How modern OLAP storage formats combine Row Groups, Column Chunks, SIMD-friendly columnar compression (Dictionary, RLE, Delta+Bit-Packing, FSST), Zone Map pruning, and Late Materialization.',
       prerequisites: [
-        'Chapter 2 (Row vs. Column Storage Layout Intuition)',
-        'Topic 4.1–4.2.2 (Immutable Sorted Files & Background Merging)',
+        'Chapter 3 (Row vs. Column Storage Layout Intuition)',
+        'Topic 5.1–5.2.2 (Immutable Sorted Files & Background Merging)',
       ],
       terms: [
         'Row Group',
@@ -2188,7 +2188,7 @@ export const compactionAndColumnarTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 2, we introduced the basic trade-off between row-oriented storage (great for reading/updating
+                In Chapter 3, we introduced the basic trade-off between row-oriented storage (great for reading/updating
                 all columns of 1 user row) and column-oriented storage (great for aggregating 3 columns out of 80 across
                 100 million rows). Production analytical engines like <strong>Apache Parquet</strong>,{' '}
                 <strong>DuckDB</strong>, and <strong>ClickHouse</strong> refine pure column storage into a two-level
@@ -2367,9 +2367,9 @@ export const compactionAndColumnarTopic: Topic = {
                 <li>Emit a tiny <strong>Selection Vector</strong> (list of surviving row offsets, e.g., <code>[14, 892]</code>).</li>
                 <li>Fetch <em>only</em> offsets <code>14</code> and <code>892</code> from the <code>price</code> column!</li>
               </ol>
-              <Callout kind="research" title="Bridge to Chapter 7: Vectorized Execution">
+              <Callout kind="research" title="Bridge to Chapter 8: Vectorized Execution">
                 Late Materialization pairs directly with <strong>Vectorized SIMD Execution</strong> (processing 1,024–2,048
-                column values per batch inside CPU L1 cache), which we build from scratch in Chapter 7!
+                column values per batch inside CPU L1 cache), which we build from scratch in Chapter 8!
               </Callout>
             </>
           ),

@@ -48,7 +48,7 @@ function BTreeWriteBottleneckSvg() {
           {/* Center: B+Tree Leaf Pages in Buffer Pool -> Disk */}
           <rect x="242" y="16" width="328" height="194" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.5" />
           <text x="406" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">
-            B+Tree In-Place Page Updates (Ch. 3)
+            B+Tree In-Place Page Updates (Ch. 4)
           </text>
 
           {/* Root & Internal */}
@@ -146,7 +146,7 @@ function BTreeWriteBottleneckSvg() {
             </div>
             <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
               When write keys are <strong>non-sequential</strong> (UUIDs, user IDs, secondary indexes) and the working
-              set exceeds the Buffer Pool (Ch. 2), every update triggers a <em>random disk read</em> to load the target
+              set exceeds the Buffer Pool (Ch. 3), every update triggers a <em>random disk read</em> to load the target
               leaf plus a <em>random 16 KiB dirty-page writeback</em>.
             </div>
           </div>
@@ -547,7 +547,7 @@ function SstableAnatomySvg() {
         Bloom Filter
       </text>
       <text x="532" y="110" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
-        (derived in §4.1.2)
+        (derived in §5.1.2)
       </text>
       <text x="532" y="128" textAnchor="middle" fontSize="8.2" fontWeight="600" fill="var(--teal)">
         Pinned in RAM
@@ -606,7 +606,7 @@ function SstableAnatomySvg() {
         Step 1: Check Filter Block (RAM)
       </text>
       <text x="34" y="240" fontSize="8.9" fill="var(--text-secondary)">
-        Ask the in-memory filter (§4.1.2) if
+        Ask the in-memory filter (§5.1.2) if
       </text>
       <text x="34" y="255" fontSize="8.9" fill="var(--text-secondary)">
         k45 can possibly exist in this SSTable.
@@ -1103,7 +1103,7 @@ function PrefixAndRibbonVisual() {
 
 export const lsmAndBloomFiltersTopic: Topic = {
   id: 'lsm-and-bloom-filters',
-  number: '4.1',
+  number: '5.1',
   title: 'LSM-Tree Architecture & Bloom Filters',
   summary:
     'Why B+Tree in-place updates suffer severe random I/O and write amplification, how Log-Structured Merge-Trees turn random writes into sequential SSTable flushes, how immutable lookups and delete tombstones work, and how Bloom & Ribbon filters eliminate wasted disk reads.',
@@ -1111,14 +1111,14 @@ export const lsmAndBloomFiltersTopic: Topic = {
   sections: [
     {
       id: 'lsm-tree-fundamentals',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'The Write Bottleneck, Append-Only Design & LSM Building Blocks',
       depth: 'concept',
       summary:
         'From B+Tree page-level write amplification to the append-only LSM-tree architecture: MemTable, crash log, immutable SSTable anatomy, point-lookup search order, and delete tombstones.',
       prerequisites: [
-        'Chapter 2 (Disk Pages, Slotted Layouts & Buffer Pool)',
-        'Chapter 3 (B+Trees & Random vs. Sequential I/O)',
+        'Chapter 3 (Disk Pages, Slotted Layouts & Buffer Pool)',
+        'Chapter 4 (B+Trees & Random vs. Sequential I/O)',
       ],
       terms: [
         'Write Amplification',
@@ -1150,12 +1150,12 @@ export const lsmAndBloomFiltersTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 3, we saw why <strong>B+Trees</strong> excel at reads: a 3-to-4 level tree indexes hundreds
+                In Chapter 4, we saw why <strong>B+Trees</strong> excel at reads: a 3-to-4 level tree indexes hundreds
                 of millions of rows with predictable <MathFormula tex="O(\log_B N)" /> page lookups and sequential
                 range scans across linked leaf pages.
               </p>
               <p>
-                However, B+Trees update data <strong>in place</strong> on fixed-size 8–16 KiB pages (Chapter 2). When
+                However, B+Trees update data <strong>in place</strong> on fixed-size 8–16 KiB pages (Chapter 3). When
                 a write-heavy workload inserts or updates <em>random keys</em> (such as UUIDs, session tokens, or
                 secondary index entries) whose working set exceeds the Buffer Pool:
               </p>
@@ -1257,7 +1257,7 @@ export const lsmAndBloomFiltersTopic: Topic = {
                   <code>Put(k, v)</code> or <code>Delete(k)</code> is first appended sequentially to an on-disk log
                   file. If the server loses power, the engine replays this log to reconstruct the lost MemTable. Once
                   the MemTable is safely flushed to disk as an SSTable, its corresponding crash log segment is discarded.
-                  (We study full transactional Write-Ahead Logging and ARIES crash recovery in Chapter 6.)
+                  (We study full transactional Write-Ahead Logging and ARIES crash recovery in Chapter 7.)
                 </li>
                 <li>
                   <strong>MemTable (in RAM):</strong> A mutable, in-memory sorted data structure — typically a{' '}
@@ -1330,7 +1330,7 @@ export const lsmAndBloomFiltersTopic: Topic = {
               <Callout kind="production" title="Block Cache vs. OS Page Cache">
                 RocksDB caches decompressed Data Blocks (and optionally Index/Filter blocks) in a dedicated userspace{' '}
                 <strong>Block Cache</strong> (sharded LRU / HyperClockCache), avoiding repeated LZ4/Zstd decompression
-                on hot blocks and working cleanly with <code>O_DIRECT</code> (Chapter 2).
+                on hot blocks and working cleanly with <code>O_DIRECT</code> (Chapter 3).
               </Callout>
               <Callout kind="pitfall" title="Production Cliff: Uncached Index/Filter Blocks &amp; K8s Pod OOMKills">
                 By default in RocksDB, <code>cache_index_and_filter_blocks = false</code> keeps every open SSTable&apos;s
@@ -1448,7 +1448,7 @@ export const lsmAndBloomFiltersTopic: Topic = {
               <p>
                 Merging <MathFormula tex="F" /> overlapping iterators costs <MathFormula tex="O(\log F)" /> per key and
                 touches disk blocks across multiple files — which explains why LSM short range scans are heavier than
-                B+Trees and why millions of uncompacted tombstones can cripple scans (Section 4.2.2).
+                B+Trees and why millions of uncompacted tombstones can cripple scans (Section 5.2.2).
               </p>
               <h4>3. Crash-Safe Compaction via the Atomic <code>MANIFEST</code> Log</h4>
               <p>
@@ -1517,7 +1517,7 @@ export const lsmAndBloomFiltersTopic: Topic = {
               This is one of the most common on-call surprises for engineers migrating from B+Tree databases or
               expecting <code>DELETE</code> to behave like <code>rm</code>. When a disk is already at 95% capacity,
               running massive point <code>DELETE</code> loops on an LSM engine can actually push the disk to 100% and
-              halt the node! In Section 4.2.2 we cover Range Tombstones and TTL-based FIFO/Time-Window compaction to
+              halt the node! In Section 5.2.2 we cover Range Tombstones and TTL-based FIFO/Time-Window compaction to
               avoid this trap.
             </p>
           ),
@@ -1526,13 +1526,13 @@ export const lsmAndBloomFiltersTopic: Topic = {
     },
     {
       id: 'bloom-filters-and-lab',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Bloom Filters, Optimal Math, Prefix Bloom & Ribbon Filters',
       depth: 'mechanism',
       summary:
-        'Solving the LSM negative-lookup read amplification problem with Bloom filters: bit-array mechanics, exact derivation of k* and ~10 bits/key, Kirsch–Mitzenmacher double hashing, Prefix Bloom, and RocksDB Ribbon filters (with Monkey level-aware sizing following in §4.2.1).',
+        'Solving the LSM negative-lookup read amplification problem with Bloom filters: bit-array mechanics, exact derivation of k* and ~10 bits/key, Kirsch–Mitzenmacher double hashing, Prefix Bloom, and RocksDB Ribbon filters (with Monkey level-aware sizing following in §5.2.1).',
       prerequisites: [
-        'Section 4.1.1 (MemTable, SSTables, L0–Lk Lookup Path, Tombstones, Range Scans)',
+        'Section 5.1.1 (MemTable, SSTables, L0–Lk Lookup Path, Tombstones, Range Scans)',
       ],
       terms: [
         'Bloom Filter',
@@ -1739,7 +1739,7 @@ export const lsmAndBloomFiltersTopic: Topic = {
                 <strong>~7.0 bits/key at 1% FPR (~27–30% less RAM)</strong>! Because solving costs slightly more build
                 CPU than setting Bloom bits, RocksDB&apos;s hybrid policy uses fast Bloom filters on churning{' '}
                 <code>L0–L2</code> SSTables and compact Ribbon filters on massive, cold deep levels (whose level-aware
-                bit-budgeting under <strong>Monkey</strong> is derived right after Leveled Compaction in §4.2.1).
+                bit-budgeting under <strong>Monkey</strong> is derived right after Leveled Compaction in §5.2.1).
               </p>
               <Callout kind="research" title="Arbitrary Range Queries Beyond Prefixes: Range Filters (SuRF & Rosetta)">
                 What if a query asks for an arbitrary non-prefix interval like <code>Seek([&quot;k120&quot;, &quot;k145&quot;])</code>?
@@ -1817,7 +1817,7 @@ export const lsmAndBloomFiltersTopic: Topic = {
           terms: ['optimal hash count', 'Prefix Bloom Filter', 'Ribbon Filter', 'False Positive Rate'],
           notes: (
             <p>
-              In Topic 4.2, once we derive how <strong>Leveled Compaction</strong> creates a 10×-per-level key pyramid
+              In Topic 5.2, once we derive how <strong>Leveled Compaction</strong> creates a 10×-per-level key pyramid
               with ~90% of keys in the bottommost level <code>Lmax</code>, we will layer{' '}
               <strong>Monkey level-aware bit allocation</strong> on top of Bloom and Ribbon filters to slash total
               cluster filter RAM even further!

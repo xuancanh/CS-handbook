@@ -900,18 +900,18 @@ int cil_sock4_connect(struct bpf_sock_addr *ctx) {
 export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
   id: 'cloud-overlays-sdn-and-ai-fabrics',
   number: '7.2',
-  title: 'Cloud Overlays, SDN, Storage & AI GPU Fabrics',
+  title: 'Cloud Overlays, SDN Handoff, Storage & AI GPU Fabrics',
   summary:
-    'Multi-tenant VPC overlays (VXLAN/Geneve 50-byte MTU math), BGP EVPN vs. HFT IP Multicast, SmartNICs/DPUs (Nitro, BlueField), NVMe/TCP & NVMe-oF/RDMA storage fabrics, SDN (Google B4 & Andromeda), Linux eBPF & Cilium, and 2024–2026 AI GPU fabrics (GPUDirect RDMA, PFC deadlocks, Rail-Clos, Spectrum-X, UEC, EFA/SRD & Falcon). (HFT/Linux user-space kernel bypass—DPDK, AF_XDP, OpenOnload—is covered deeply in Chapter 8.)',
+    'Multi-tenant VPC overlays (VXLAN/Geneve 50-byte MTU math), BGP EVPN vs. HFT IP Multicast, SmartNICs/DPUs (Nitro, BlueField), NVMe/TCP & NVMe-oF/RDMA storage fabrics, SDN Control/Data Plane architectural handoff (→ Ch 8), Linux eBPF & Cilium, and 2024–2026 AI GPU fabrics (GPUDirect RDMA, PFC deadlocks, Rail-Clos, Spectrum-X, UEC, EFA/SRD & Falcon). (HFT/Linux user-space kernel bypass—DPDK, AF_XDP, OpenOnload—is covered deeply in Chapter 9.)',
   status: 'ready',
   sections: [
     {
       id: 'cloud-vpc-sdn-ebpf',
       number: '7.2.1',
-      title: 'Cloud VPC Overlays, DPUs, Storage Fabrics, SDN & Cilium eBPF',
+      title: 'Cloud VPC Overlays, DPUs, Storage Fabrics, SDN Handoff & Cilium eBPF',
       depth: 'internals',
       summary:
-        'How multi-tenant clouds virtualize overlapping 10.0.0.0/16 VPCs with VXLAN/Geneve & BGP EVPN, replicate HFT feeds via IP Multicast, offload hypervisors onto DPUs, run NVMe-oF storage across AZs, engineer WANs with SDN, and replace iptables with Cilium eBPF.',
+        'How multi-tenant clouds virtualize overlapping 10.0.0.0/16 VPCs with VXLAN/Geneve & BGP EVPN, replicate HFT feeds via IP Multicast, offload hypervisors onto DPUs, run NVMe-oF storage across AZs, bridge to dedicated SDN (Ch 8), and replace iptables with Cilium eBPF.',
       prerequisites: [
         'Section 7.1: Clos Fabrics, ECMP & L4/L7 Load Balancing',
         'Chapter 2–3: Ethernet VLANs, IP MTU/PMTUD & UDP Encapsulation',
@@ -926,7 +926,7 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
         'IP Multicast (IGMPv3 / PIM-SM)',
         'SmartNIC / DPU / IPU (Nitro, BlueField)',
         'NVMe/TCP & NVMe-oF/RDMA Storage Fabrics',
-        'SDN (Google B4 & Andromeda)',
+        'SDN Control/Data Plane Handoff (→ Ch 8)',
         'Linux eBPF (XDP, TC, cgroup, Netkit)',
         'Cilium eBPF, Hubble & Istio Ambient (ztunnel)',
       ],
@@ -1264,7 +1264,7 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Binary order-book feeds (<strong>NASDAQ ITCH</strong>,{' '}
                       <strong>CME MDP 3.0</strong>) use UDP multicast + equal-length fiber
-                      for nanosecond fairness (HFT kernel bypass → <strong>Chapter 8</strong>).
+                      for nanosecond fairness (HFT kernel bypass → <strong>Chapter 9</strong>).
                     </p>
                   </div>
                 </Fragment>
@@ -1281,7 +1281,7 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                 switches duplicate that packet in hardware only onto ports with active
                 subscribers.
               </p>
-              <Callout kind="production" title="HFT Regulatory Fairness & Chapter 8 Kernel-Bypass Link">
+              <Callout kind="production" title="HFT Regulatory Fairness & Chapter 9 Kernel-Bypass Link">
                 On electronic exchanges (such as <strong>NASDAQ ITCH</strong> equities and{' '}
                 <strong>CME MDP 3.0</strong> futures), order-book price ticks are
                 published over UDP multicast inside the colocation hall. Sending 500
@@ -1290,7 +1290,7 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                 PIM-SM over cut-through switches and equal-length fiber reels guarantees
                 sub-10 ns arrival skew. On the receiving server, HFT firms ingest these UDP
                 multicast ticks with <strong>user-space kernel bypass</strong> (Solarflare
-                OpenOnload, DPDK, or FPGAs) — covered deeply in <strong>Chapter 8</strong>.
+                OpenOnload, DPDK, or FPGAs) — covered deeply in <strong>Chapter 9</strong>.
               </Callout>
             </>
           ),
@@ -1562,255 +1562,69 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
           ),
         },
         {
-          id: 'sdn-google-b4-andromeda',
-          title: 'Software-Defined Networking (SDN): Google B4 & Andromeda',
+          id: 'sdn-ch8-architectural-handoff',
+          title: 'Architectural Handoff: Software-Defined Networking (SDN) → Chapter 8',
           subtitle:
-            'Decoupling the global brain (Control Plane) from line-rate packet forwarding (Data Plane)',
-          tag: 'Architecture',
-          fragments: 3,
+            'Decoupling the global software brain (Control Plane) from line-rate DPUs, virtual switches, and programmable ASICs (Data Plane)',
+          tag: 'Ch 8 Handoff',
+          fragments: 2,
           takeaway:
-            'SDN centralizes routing and traffic engineering into software controllers—pushing Google B4 WAN utilization from 35% to ~98% and Andromeda VPC latency under 10 µs.',
+            'Cloud VPCs (VXLAN/DPUs) and inter-DC WANs rely on SDN to separate centralized control from line-rate Match–Action forwarding—explored end-to-end in dedicated Chapter 8 (10-sdn-programmable-dataplanes).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.72rem' }}>
               <SdnControlDataPlaneSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
-                  <MetricChart
-                    title="Inter-Datacenter WAN Link Utilization"
-                    defaultScale="linear"
-                    allowScaleToggle={false}
-                    items={[
-                      {
-                        label: 'Classic Distributed OSPF/ECMP',
-                        sublabel: 'Heavy over-provisioning for shortest-path spikes',
-                        value: 35,
-                        displayValue: '30–40%',
-                        tone: 'warn',
-                      },
-                      {
-                        label: 'Google B4 SDN WAN (SIGCOMM ’13)',
-                        sublabel: 'Centralized TE splits flows across multiple paths',
-                        value: 98,
-                        displayValue: '~98%!',
-                        tone: 'ok',
-                      },
-                    ]}
-                  />
-                </Fragment>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.52rem' }}>
-                  <Fragment index={2} focusMode="highlight">
-                    <div className="panel-box" style={{ padding: '0.56rem 0.82rem' }}>
-                      <div className="panel-box-title">Google B4 (OpenFlow / P4Runtime WAN)</div>
-                      <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        Centralized solver programs match-action rules via{' '}
-                        <strong>OpenFlow / P4Runtime</strong> across global switches,
-                        splitting elastic replication over non-shortest fibers (~98% util)!
-                      </p>
-                    </div>
-                  </Fragment>
-                  <Fragment index={3} focusMode="highlight">
-                    <div className="panel-box" style={{ padding: '0.56rem 0.82rem' }}>
-                      <div className="panel-box-title">Google Andromeda (Copilot vs. Hoverboard)</div>
-                      <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        Cold VPC flows traverse shared <strong>Hoverboard</strong> fallback
-                        gateways while active pairs get direct peer-to-peer{' '}
-                        <strong>Copilot</strong> fast-path caches (&lt;10 µs)!
-                      </p>
-                    </div>
-                  </Fragment>
-                </div>
-              </div>
-            </div>
-          ),
-          notes: (
-            <>
-              <p>
-                In legacy routers, the <strong>Control Plane</strong> (computing routes via
-                OSPF/BGP) and the <strong>Data Plane</strong> (forwarding packets in ASICs)
-                were fused inside proprietary boxes.{' '}
-                <strong>Software-Defined Networking (SDN)</strong> splits them cleanly:
-                switches become programmable match-action engines controlled via southbound
-                APIs — <strong>OpenFlow</strong> (standardized match-action table rules) or{' '}
-                <strong>P4Runtime</strong> (controlling custom P4-programmable switch
-                pipelines) — while a fault-tolerant software controller computes globally
-                optimal forwarding state.
-              </p>
-              <ul>
-                <li>
-                  <strong>Google B4 (Jain et al., SIGCOMM 2013):</strong> Connected
-                  Google&apos;s global datacenters over private WAN fibers. B4&apos;s
-                  Traffic Engineering (TE) server computes <strong>max-min fair</strong>{' '}
-                  multi-path tunnel weights every few seconds — pushing sustained WAN
-                  utilization from 30–40% to <strong>~98%</strong>! (Recall:{' '}
-                  <em>max-min fairness</em> lexicographically maximizes the smallest
-                  allocation first so small flows are never starved, whereas{' '}
-                  <em>proportional fairness</em> maximizes <MathFormula tex="\sum \log x_i" />{' '}
-                  to trade slight small-flow reduction for higher aggregate throughput.)
-                </li>
-                <li>
-                  <strong>Google Andromeda (Dalton et al., NSDI 2018):</strong> Virtualizes
-                  GCP VPCs without O(N²) route explosion by routing rare/cold flows through
-                  shared <em>Hoverboard</em> gateways while compiling direct peer-to-peer{' '}
-                  <em>Copilot</em> fast-path flows for active VM pairs in milliseconds.
-                </li>
-              </ul>
-              <Callout kind="invariant" title="SDN Control Plane Failure Rule">
-                A golden rule of production SDN: if the centralized controller crashes or
-                partitions, the <strong>Data Plane must keep forwarding</strong> on its last
-                known good state (and gracefully fall back to local BGP/ECMP on link loss).
-                Never put synchronous controller RPCs on the live packet fast-path!
-              </Callout>
-            </>
-          ),
-          references: [
-            {
-              label: 'B4: Experience with a Globally-Deployed Software Defined WAN',
-              authors: 'S. Jain, A. Kumar, S. Mandal, J. Ong, et al.',
-              venue: 'ACM SIGCOMM',
-              year: 2013,
-            },
-            {
-              label: 'Andromeda: Performance, Isolation, and Velocity at Scale in Cloud Network Virtualization',
-              authors: 'M. Dalton, D. Schultz, J. Adriaens, et al.',
-              venue: 'USENIX NSDI',
-              year: 2018,
-            },
-            {
-              label: 'Jupiter Evolving: Transforming Google’s Datacenter Network via Optical Circuit Switches and Software-Defined Networking',
-              authors: 'L. Poutievski, O. Mashayekhi, J. Ong, A. Singh, M. Tariq, et al.',
-              venue: 'ACM SIGCOMM',
-              year: 2022,
-            },
-          ],
-        },
-        {
-          id: 'sdn-programmable-data-planes',
-          title: 'Programmable Data Planes: RMT, P4 / PISA & Optical-SDN Jupiter Evolving',
-          subtitle:
-            'How Protocol-Independent Switch Architecture (PISA) ASICs run custom parsers and match-action telemetry at 25.6–51.2 Tbps line rate',
-          tag: 'Graduate Seminar',
-          fragments: 2,
-          takeaway:
-            'RMT & P4/PISA compile stateful Match-Action Tables across strict TCAM/SRAM stage budgets to enable line-rate INT, L4 Maglev/Katran, and NDP/UEC packet trimming; Jupiter Evolving pairs SDN with Optical Circuit Switches.',
-          visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <svg
-                viewBox="0 0 780 124"
-                style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
-                role="img"
-                aria-label="PISA / RMT Programmable Switch ASIC pipeline: Programmable Parser Graph feeding Ingress Match-Action Stages (TCAM + SRAM + ALUs), Traffic Manager (Packet Trimming / Queues), Egress Stages, and Deparser"
-              >
-                <rect x="8" y="6" width="764" height="112" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
-                <rect x="20" y="20" width="128" height="84" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-                <text x="84" y="42" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="var(--accent)">1. P4 Parser</text>
-                <text x="84" y="58" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">Custom header DAG</text>
-                <text x="84" y="73" textAnchor="middle" fontSize="7.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">ETH → Geneve → INT</text>
-                <text x="84" y="90" textAnchor="middle" fontSize="7.1" fill="var(--accent)">Bit extraction → PHV</text>
-
-                <line x1="148" y1="62" x2="174" y2="62" stroke="var(--accent)" strokeWidth="1.8" />
-                <polygon points="172,58 180,62 172,66" fill="var(--accent)" />
-
-                <rect x="182" y="20" width="234" height="84" rx="7" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.4" />
-                <text x="299" y="38" textAnchor="middle" fontSize="9.2" fontWeight="800" fill="var(--purple)">
-                  2. Ingress Match-Action Stages (12–20)
-                </text>
-                <rect x="194" y="46" width="98" height="46" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-                <text x="243" y="62" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">TCAM / SRAM</text>
-                <text x="243" y="76" textAnchor="middle" fontSize="6.9" fill="var(--text-secondary)">LPM / ACLs / Hash</text>
-                <rect x="302" y="46" width="102" height="46" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
-                <text x="353" y="62" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">Register ALUs</text>
-                <text x="353" y="76" textAnchor="middle" fontSize="6.9" fill="var(--text-secondary)">1-cycle per stage!</text>
-
-                <line x1="416" y1="62" x2="442" y2="62" stroke="var(--warn)" strokeWidth="1.8" />
-                <polygon points="440,58 448,62 440,66" fill="var(--warn)" />
-
-                <rect x="450" y="20" width="144" height="84" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" />
-                <text x="522" y="42" textAnchor="middle" fontSize="9" fontWeight="800" fill="var(--warn)">3. Traffic Mgr</text>
-                <text x="522" y="58" textAnchor="middle" fontSize="7.3" fill="var(--text-secondary)">Queues &amp; Mirroring</text>
-                <text x="522" y="74" textAnchor="middle" fontSize="7.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">NDP/UEC Trim!</text>
-                <text x="522" y="90" textAnchor="middle" fontSize="7" fill="var(--text-muted)">Truncate payload on drop</text>
-
-                <line x1="594" y1="62" x2="620" y2="62" stroke="var(--ok)" strokeWidth="1.8" />
-                <polygon points="618,58 626,62 618,66" fill="var(--ok)" />
-
-                <rect x="628" y="20" width="132" height="84" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
-                <text x="694" y="42" textAnchor="middle" fontSize="9" fontWeight="800" fill="var(--ok)">4. Egress + Deparser</text>
-                <text x="694" y="58" textAnchor="middle" fontSize="7.3" fill="var(--text-secondary)">INT timestamp stamp</text>
-                <text x="694" y="74" textAnchor="middle" fontSize="7.1" fontFamily="var(--font-mono)" fill="var(--ok)">L4 Maglev / Katran</text>
-                <text x="694" y="90" textAnchor="middle" fontSize="7" fill="var(--text-muted)">Re-assemble wire pkt</text>
-              </svg>
-
-              <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.56rem 0.78rem', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      RMT (2013) &amp; P4 / PISA Stage Budgets (2014)
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      <strong>RMT (Reconfigurable Match Tables)</strong> &amp; <strong>P4/PISA</strong> let
-                      operators re-compile parser graphs &amp; match-action logic instead of waiting 4 years for
-                      new ASICs — obeying strict <strong>TCAM</strong> (wildcard/LPM), <strong>SRAM</strong>{' '}
-                      (exact hash), and fixed 12–20 stage pipeline timing budgets (zero unbounded loops!).
+                  <div className="panel-box" style={{ padding: '0.58rem 0.82rem', height: '100%' }}>
+                    <div className="panel-box-title">Why VPCs &amp; WANs Need SDN</div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                      The DPU/Geneve overlays just examined only specify the <em>packet format</em>.
+                      Programming millions of tenant routes without flooding—and steering inter-DC
+                      WAN links from ~35% to ~98% utilization—requires a decoupled{' '}
+                      <strong>SDN Control Plane</strong> pushing rules via{' '}
+                      <code>OpenFlow</code>, <code>P4Runtime</code>, and <code>OVSDB</code>.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.56rem 0.78rem', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      INT, L4 Load Balancing, Packet Trimming &amp; OCS SDN
+                  <div className="panel-box" style={{ padding: '0.58rem 0.82rem', height: '100%', borderColor: 'var(--purple-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      Deep Dive in Chapter 8 (10-sdn-programmable-dataplanes)
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      P4 ASICs power <strong>INT</strong> (line-rate queue telemetry, Ch 8),{' '}
-                      <strong>L4 Maglev/Katran</strong> VIP NAT in hardware, and{' '}
-                      <strong>NDP/UEC packet trimming</strong> (returning trimmed headers when queues fill). At
-                      fabric level, <strong>Jupiter Evolving (SIGCOMM 2022)</strong> pairs SDN with{' '}
-                      <strong>MEMS Optical Circuit Switches (OCS)</strong> — removing spine switches completely!
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                      Dedicated <strong>Chapter 8</strong> unpacks OpenFlow TCAM tables &amp;
+                      Raft-replicated controllers (<code>ONOS</code>/<code>OVN</code>),{' '}
+                      <code>OVS</code> Megaflows &amp; SmartNIC <code>TC flower</code> offload,{' '}
+                      <strong>Google B4</strong> &amp; <strong>Microsoft SWAN</strong> WAN TE,{' '}
+                      <strong>Andromeda/Nitro</strong>, <strong>P4/PISA + INT</strong>, and{' '}
+                      <strong>Formal Verification</strong>—leaving Topic 7.2 focused on host{' '}
+                      <strong>eBPF</strong> and <strong>AI GPU fabrics</strong> next.
                     </p>
                   </div>
                 </Fragment>
               </div>
             </div>
           ),
-          references: [
-            {
-              label: 'Forwarding Metamorphosis: Fast Programmable Match-Action Processing in Hardware for SDN (RMT)',
-              authors: 'Pat Bosshart, Glen Gibb, Hun-Seok Kim, George Varghese, Nick McKeown, Martin Izzard, Fernando Mujica & Mark Horowitz',
-              venue: 'ACM SIGCOMM',
-              year: 2013,
-            },
-            {
-              label: 'P4: Programming Protocol-Independent Packet Processors',
-              authors: 'Pat Bosshart, Dan Daly, Glen Gibb, Martin Izzard, Nick McKeown, Jennifer Rexford, et al.',
-              venue: 'ACM SIGCOMM Computer Communication Review (CCR)',
-              year: 2014,
-            },
-            {
-              label: 'Jupiter Evolving: Transforming Google’s Datacenter Network via Optical Circuit Switches and Software-Defined Networking',
-              authors: 'Leon Poutievski, Omid Mashayekhi, Joon Ong, Arjun Singh, Mukarram Tariq, et al.',
-              venue: 'ACM SIGCOMM',
-              year: 2022,
-            },
-          ],
           notes: (
             <>
               <p>
-                Classic OpenFlow 1.0 assumed switches only parsed fixed Ethernet/IPv4/TCP headers.{' '}
-                <strong>RMT (Bosshart et al., SIGCOMM 2013)</strong> proved you could build a configurable
-                25+ Tbps switch chip with nearly zero area penalty by replacing fixed logic with a generic{' '}
-                <strong>Parser → Pipeline of Match-Action Stages → Deparser</strong> — standardized by{' '}
-                <strong>P4 (SIGCOMM CCR 2014)</strong> and deployed in Intel Tofino / Broadcom Trident/Tomahawk
-                flexible pipelines.
+                Notice the clean architectural seam: here in <strong>Chapter 7</strong> we study
+                the physical Clos topology, VXLAN/Geneve overlays, and DPU hardware boundaries,
+                then transition into host-level Linux eBPF (next two slides) and{' '}
+                <strong>AI GPU training fabrics</strong> (Section 7.2.2).
               </p>
-              <Callout kind="invariant" title="Hardware Invariant: Bounded Pipeline Stages Guarantee Line Rate">
-                Unlike a Linux CPU (which stalls on cache misses or loops), a PISA pipeline advances every{' '}
-                <strong>Packet Header Vector (PHV)</strong> unconditionally by 1 stage per clock tick (~1 ns).
-                If your P4 program exceeds the chip&apos;s available <strong>TCAM/SRAM stage memory</strong>{' '}
-                or creates a data dependency chain longer than the stage depth, the compiler rejects it —
-                guaranteeing deterministic multi-billion-pps forwarding once compiled!
+              <Callout kind="invariant" title="Static Stability & Chapter 8 Deep Dive">
+                A golden invariant across every SDN system (detailed in{' '}
+                <strong>Chapter 8 — Software-Defined Networking &amp; Programmable Data Planes</strong>,{' '}
+                <code>10-sdn-programmable-dataplanes</code>) is <strong>headless data-plane survivability</strong>:
+                the data plane must keep forwarding on cached state if the centralized controller
+                crashes or partitions. Chapter 8 covers OpenFlow Match–Action pipelines, OVN/ONOS
+                Raft consensus, OVS Megaflows/DPDK, Google B4/SWAN multi-commodity flow TE,
+                Andromeda/Nitro VPC virtualization, RMT/PISA/P4_16 + INT, and formal verification
+                (HSA/VeriFlow/Batfish).
               </Callout>
             </>
           ),
-          terms: ['RMT (SIGCOMM 2013)', 'P4 / PISA', 'TCAM / SRAM Stages', 'Packet Trimming', 'Optical Circuit Switch (OCS)'],
         },
         {
           id: 'linux-ebpf-architecture-primer',

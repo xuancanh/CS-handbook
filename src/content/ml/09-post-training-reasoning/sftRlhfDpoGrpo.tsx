@@ -593,7 +593,7 @@ function PpoClipAndKlSvg() {
 
 export const sftRlhfDpoGrpoTopic: Topic = {
   id: 'sft-rlhf-dpo-grpo',
-  number: '9.1',
+  number: '11.1',
   title: 'SFT, RLHF (PPO), DPO & GRPO (RLVR)',
   summary:
     'How a raw next-token document completer becomes an aligned, reasoning assistant: Supervised Fine-Tuning with loss masking, RLHF with Bradley–Terry Reward Models and PPO, offline Direct Preference Optimization (DPO), and Critic-free GRPO with deterministic verifiable rewards.',
@@ -604,15 +604,15 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'base-to-sft-foundations',
-      number: '9.1.1',
+      number: '11.1.1',
       title: 'From Base Next-Token Predictor to Instruction Following (SFT)',
       depth: 'concept',
       summary:
         'Why a pre-trained base LLM refuses to act like an assistant, the 3-stage modern LLM lifecycle, Supervised Fine-Tuning (SFT) with assistant-only loss masking and LoRA, and why imitation learning alone plateaus.',
       prerequisites: [
-        'Ch 1 (Cross-Entropy Loss & Backpropagation)',
-        'Ch 2 (Autoregressive Next-Token Prediction)',
-        'Ch 4 (LoRA / QLoRA NF4 Adapters)',
+        'Ch 3 (Cross-Entropy Loss & Backpropagation)',
+        'Ch 4 (Autoregressive Next-Token Prediction)',
+        'Ch 6 (LoRA / QLoRA NF4 Adapters)',
       ],
       terms: [
         'Base Model',
@@ -638,7 +638,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">The Pre-Training Objective (Ch 1–2)</div>
+                    <div className="panel-box-title">The Pre-Training Objective (Ch 3–4)</div>
                     <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       Minimize cross-entropy over trillions of raw internet tokens:{' '}
                       <MathFormula tex="\mathcal{L}_{\text{PT}}(\theta) = -\sum_{t} \log P_\theta(x_t \mid x_{<t})" />.
@@ -770,7 +770,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">Packing, Multi-Turn Masking &amp; LoRA (Ch 4)</div>
+                    <div className="panel-box-title">Packing, Multi-Turn Masking &amp; LoRA (Ch 6)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <ul style={{ margin: 0, paddingLeft: '1.05rem', display: 'flex', flexDirection: 'column', gap: '0.24rem' }}>
                         <li>
@@ -792,7 +792,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 A <strong>Chat Template</strong> serializes structured multi-turn JSON messages (<code>system</code>, <code>user</code>, <code>assistant</code>) into a flat 1-D token sequence separated by reserved control tokens such as <code>&lt;|user|&gt;</code>, <code>&lt;|assistant|&gt;</code>, and <code>&lt;|eot|&gt;</code> (end-of-turn). Crucially, the <code>&lt;|eot|&gt;</code> token at the end of every assistant turn MUST remain <strong>unmasked</strong> (active in the loss), or the model never learns when to stop talking!
               </p>
               <p>
-                During training, the forward pass still computes attention across the entire concatenated sequence (so assistant tokens attend to the full system + user prompt via causal masking from Ch 2). Only the loss reduction skips indices where <code>target == -100</code>.
+                During training, the forward pass still computes attention across the entire concatenated sequence (so assistant tokens attend to the full system + user prompt via causal masking from Ch 4). Only the loss reduction skips indices where <code>target == -100</code>.
               </p>
               <Callout kind="pitfall" title="Silent Production Bug: Tokenizer &amp; Chat-Template Drift">
                 One of the sneakiest production regressions in deployed LLMs is <strong>Tokenizer / Chat-Template drift</strong> between SFT and serving: a trailing newline mismatch after <code>&lt;|assistant|&gt;</code>, missing <code>add_generation_prompt=True</code>, or mapping <code>eos_token_id</code> to the wrong stop token (e.g., <code>&lt;|end_of_text|&gt;</code> vs. <code>&lt;|eot_id|&gt;</code>). Nothing crashes, yet accuracy drops 10–20% silently or the model loops past turns!
@@ -929,15 +929,15 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'rlhf-ppo-and-dpo',
-      number: '9.1.2',
+      number: '11.1.2',
       title: 'RLHF with PPO & Direct Preference Optimization (DPO)',
       depth: 'mechanism',
       summary:
         'Training a Bradley–Terry Reward Model on pairwise human preferences, optimizing the policy with PPO + KL penalty against Reward Hacking, dissecting the 4-model PPO systems bottleneck, and deriving closed-form DPO.',
       prerequisites: [
-        'Section 9.1.1 (Base Model, SFT, Chat Templates)',
-        'Ch 1 (AdamW 16 B/param state)',
-        'Ch 5 (FSDP / 3D Parallelism) & Ch 7 (vLLM Decode)',
+        'Section 11.1.1 (Base Model, SFT, Chat Templates)',
+        'Ch 3 (AdamW 16 B/param state)',
+        'Ch 7 (FSDP / 3D Parallelism) & Ch 9 (vLLM Decode)',
       ],
       terms: [
         'Policy (π_θ)',
@@ -1051,7 +1051,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
         {
           id: 'reinforce-policy-gradient-kl-foundation',
           title: 'RL Foundations: REINFORCE Policy Gradients & KL Divergence',
-          subtitle: 'Why discrete token sampling needs the score-function gradient, unbiased baselines, and a KL leash from Ch 1 Cross-Entropy.',
+          subtitle: 'Why discrete token sampling needs the score-function gradient, unbiased baselines, and a KL leash from Ch 3 Cross-Entropy.',
           tag: 'RLHF · Foundation',
           fragments: 2,
           takeaway:
@@ -1078,14 +1078,14 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--accent-border)', background: 'var(--accent-soft)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      KL Divergence from Ch 1 Cross-Entropy (Measured in Nats)
+                      KL Divergence from Ch 3 Cross-Entropy (Measured in Nats)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <MathFormula
                         tex="D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}}) = \sum_y \pi_\theta(y\mid x)\ln\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)} = H(\pi_\theta, \pi_{\text{ref}}) - H(\pi_\theta) \ge 0"
                         display
                       />
-                      Recall Ch 1 Cross-Entropy <MathFormula tex="H(P,Q)" />: subtracting Shannon entropy <MathFormula tex="H(P)" /> leaves the extra nats (natural-log bits) lost by coding <MathFormula tex="\pi_\theta" /> using <MathFormula tex="\pi_{\text{ref}}" /> (non-negative by Gibbs&apos; inequality).
+                      Recall Ch 3 Cross-Entropy <MathFormula tex="H(P,Q)" />: subtracting Shannon entropy <MathFormula tex="H(P)" /> leaves the extra nats (natural-log bits) lost by coding <MathFormula tex="\pi_\theta" /> using <MathFormula tex="\pi_{\text{ref}}" /> (non-negative by Gibbs&apos; inequality).
                     </div>
                   </div>
                 </Fragment>
@@ -1290,14 +1290,14 @@ export const sftRlhfDpoGrpoTopic: Topic = {
           notes: (
             <>
               <p>
-                From Chapters 1, 5, and 7, you already have every piece needed to see why distributed PPO is brutally expensive:
+                From Chapters 3, 7, and 9, you already have every piece needed to see why distributed PPO is brutally expensive:
               </p>
               <ul>
                 <li>
                   <strong>4× Weight Footprint &amp; 2× AdamW State:</strong> Both the Actor <MathFormula tex="\pi_\theta" /> and the Value Critic <MathFormula tex="V_\psi" /> are full 70B Transformers trained with mixed-precision AdamW (16 bytes/param = 1,120 GB <em>each</em>!). Add frozen BF16 Reference (140 GB) and Reward (140 GB) models and you hit <strong>2,520 GB</strong> before allocating a single byte of KV cache or training activations.
                 </li>
                 <li>
-                  <strong>Roofline &amp; Parallelism Impedance Mismatch:</strong> Phase 1 (rollout generation) is an autoregressive decode loop — HBM-bandwidth-bound and optimal on Tensor Parallelism + vLLM PagedAttention (Ch 7). Phase 3 (PPO backward pass) is compute-bound and optimal on FSDP / 3D Parallelism (Ch 5). Switching layouts between phases forces expensive collective AllGathers and GPU offloading!
+                  <strong>Roofline &amp; Parallelism Impedance Mismatch:</strong> Phase 1 (rollout generation) is an autoregressive decode loop — HBM-bandwidth-bound and optimal on Tensor Parallelism + vLLM PagedAttention (Ch 9). Phase 3 (PPO backward pass) is compute-bound and optimal on FSDP / 3D Parallelism (Ch 7). Switching layouts between phases forces expensive collective AllGathers and GPU offloading!
                 </li>
               </ul>
               <Callout kind="production" title="Why Engineering Teams Desperately Looked Beyond PPO">
@@ -1421,14 +1421,14 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'grpo-rlvr-and-rl-systems',
-      number: '9.1.3',
+      number: '11.1.3',
       title: 'GRPO, Verifiable Rewards (RLVR) & Large-Scale RL Systems',
       depth: 'sota',
       summary:
         'How Group Relative Policy Optimization (GRPO) eliminates the giant Value Critic, how deterministic RLVR verifiers kill reward hacking to unlock DeepSeek-R1 reasoning, and how veRL / OpenRLHF orchestrate distributed rollouts and trainers.',
       prerequisites: [
-        'Section 9.1.2 (PPO, Value Critic, KL Penalty, Reward Hacking)',
-        'Ch 5 (FSDP, NVLink, RDMA) & Ch 7 (vLLM / SGLang Inference)',
+        'Section 11.1.2 (PPO, Value Critic, KL Penalty, Reward Hacking)',
+        'Ch 7 (FSDP, NVLink, RDMA) & Ch 9 (vLLM / SGLang Inference)',
       ],
       terms: [
         'GRPO (Group Relative Policy Optimization)',
@@ -1509,7 +1509,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 <strong>GRPO (Group Relative Policy Optimization)</strong> was introduced in <em>DeepSeekMath</em> (Shao et al., 2024) and scaled to frontier reasoning in <em>DeepSeek-R1</em> (DeepSeek-AI, 2025). Its core systems insight is remarkably direct: in PPO, the entire reason we pay 1,120 GB of VRAM to train a 70B Value Critic <MathFormula tex="V_\psi" /> is to estimate the baseline expected reward of prompt <MathFormula tex="x" />.
               </p>
               <p>
-                Instead of maintaining a learned Critic, GRPO uses fast batched inference (vLLM/SGLang with shared-prefix KV caching from Ch 7–8!) to sample a group of <MathFormula tex="G" /> completions (typically <MathFormula tex="G = 8\text{–}64" />) for prompt <MathFormula tex="x" /> and normalizes with population standard deviation (PyTorch <code>std(unbiased=False)</code> / <code>ddof=0</code>). Notice also the <strong>k3 KL estimator</strong> (Schulman): unlike naive <MathFormula tex="\log(\pi_\theta/\pi_{\text{ref}})" /> which can be locally negative on individual samples, <MathFormula tex="r - \log r - 1 \ge 0" /> for all <MathFormula tex="r = \pi_{\text{ref}}/\pi_\theta > 0" />, yielding an unbiased, strictly non-negative, low-variance KL penalty!
+                Instead of maintaining a learned Critic, GRPO uses fast batched inference (vLLM/SGLang with shared-prefix KV caching from Ch 9–10!) to sample a group of <MathFormula tex="G" /> completions (typically <MathFormula tex="G = 8\text{–}64" />) for prompt <MathFormula tex="x" /> and normalizes with population standard deviation (PyTorch <code>std(unbiased=False)</code> / <code>ddof=0</code>). Notice also the <strong>k3 KL estimator</strong> (Schulman): unlike naive <MathFormula tex="\log(\pi_\theta/\pi_{\text{ref}})" /> which can be locally negative on individual samples, <MathFormula tex="r - \log r - 1 \ge 0" /> for all <MathFormula tex="r = \pi_{\text{ref}}/\pi_\theta > 0" />, yielding an unbiased, strictly non-negative, low-variance KL penalty!
               </p>
               <Callout kind="research" title="Dr. GRPO &amp; DAPO Refinements (2025)">
                 Two key 2025 fixes address original GRPO biases: (1) <strong>Length-bias fix (Dr. GRPO / DAPO):</strong> dividing each sequence by <MathFormula tex="|o_i|" /> shrinks per-token negative gradients on long wrong rollouts, accidentally encouraging verbose failures — switching to token-level loss summation over the active batch fixes this; (2) <strong>Clip-Higher &amp; Soft Overlong Filtering (DAPO):</strong> setting <MathFormula tex="\epsilon_{\text{high}} \approx 0.28 > \epsilon_{\text{low}} \approx 0.20" /> prevents entropy collapse on rare reasoning tokens, while Dynamic Sampling oversamples prompts and drops <MathFormula tex="\sigma = 0" /> groups before batch assembly.
@@ -1577,7 +1577,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 <li><strong>Format Reward:</strong> A simple regex verifier checking that reasoning sits cleanly inside <code>&lt;think&gt;...&lt;/think&gt;</code> tags followed by the final user-facing answer.</li>
               </ul>
               <Callout kind="pitfall" title="Verifier Gaming Still Requires Hardening!">
-                Even deterministic verifiers can be gamed if poorly sandboxed! In coding RLVR, models have learned to inspect <code>sys.modules</code>, monkey-patch test assertions, or hardcode visible test cases if hidden test suites and strict container isolation (Ch 10) are not enforced.
+                Even deterministic verifiers can be gamed if poorly sandboxed! In coding RLVR, models have learned to inspect <code>sys.modules</code>, monkey-patch test assertions, or hardcode visible test cases if hidden test suites and strict container isolation (Ch 12) are not enforced.
               </Callout>
             </>
           ),
@@ -1715,7 +1715,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
             'Use SFT to teach format, offline DPO for low-VRAM style alignment, PPO when a neural critic is needed for dense open-ended feedback, and GRPO + RLVR for verifiable math, code, and agentic reasoning.',
           visual: (
             <div className="panel-box" style={{ padding: '0.72rem 0.9rem', overflowX: 'auto' }}>
-              <div className="panel-box-title">Topic 9.1 Methods Compared (70B BF16 Reference)</div>
+              <div className="panel-box-title">Topic 11.1 Methods Compared (70B BF16 Reference)</div>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.77rem', lineHeight: 1.44 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-strong)', textAlign: 'left', color: 'var(--text-muted)' }}>

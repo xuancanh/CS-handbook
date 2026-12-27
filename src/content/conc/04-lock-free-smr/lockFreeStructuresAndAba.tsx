@@ -324,7 +324,7 @@ function TaggedPointerLayoutSvg() {
 
 export const lockFreeStructuresAndAbaTopic: Topic = {
   id: 'lock-free-structures-and-aba',
-  number: '4.1',
+  number: '5.1',
   title: 'Lock-Free Data Structures & The ABA Hazard',
   summary:
     'From blocking lock convoys to linearizable lock-free primitives: Treiber Stack, wait-free SPSC rings with cached shadow indices, Michael–Scott helping queues, Harris pointer-marked lists, and the ABA / Use-After-Free hazard.',
@@ -332,7 +332,7 @@ export const lockFreeStructuresAndAbaTopic: Topic = {
   sections: [
     {
       id: 'treiber-stack-and-wait-free-rings',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'Lock-Free Progress, Treiber Stack & Wait-Free Rings',
       depth: 'concept',
       summary:
@@ -387,8 +387,8 @@ export const lockFreeStructuresAndAbaTopic: Topic = {
                       3. Reclamation Assumption (Trap!)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      First we assume garbage collection (no immediate <code>free()</code>). Section 4.1.2 &amp; Topic
-                      4.2 expose what breaks in C/C++/Rust when nodes are freed manually!
+                      First we assume garbage collection (no immediate <code>free()</code>). Section 5.1.2 &amp; Topic
+                      5.2 expose what breaks in C/C++/Rust when nodes are freed manually!
                     </p>
                   </div>
                 </Fragment>
@@ -415,7 +415,7 @@ export const lockFreeStructuresAndAbaTopic: Topic = {
                     <strong>Not Automatically Faster:</strong> Under high contention on a single cache line, unthrottled
                     <code>CAS</code> retry loops burn interconnect bandwidth via repeated Read-For-Ownership (RFO) cache
                     line transfers—often performing <em>worse</em> than an MCS queue lock or Flat Combining (Ch 3) until
-                    replaced with <code>Fetch-and-Add</code> rings (Section 4.2.2).
+                    replaced with <code>Fetch-and-Add</code> rings (Section 5.2.2).
                   </li>
                 </ul>
               </Callout>
@@ -583,7 +583,7 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
               </p>
               <Callout kind="production" title="HFT, Kernel & Thread-per-Core Usage">
                 Wait-free SPSC rings with shadow-cached indices power DPDK <code>rte_ring</code> (single-producer mode),
-                Linux <code>io_uring</code> submission/completion queues (Ch 6), LMAX Disruptor / Aeron IPC, and
+                Linux <code>io_uring</code> submission/completion queues (Ch 8), LMAX Disruptor / Aeron IPC, and
                 thread-per-core inter-shard mailboxes (Seastar, Redpanda, ScyllaDB). Remember to use unsigned wrap-around
                 subtraction (<code>tail - head &gt;= N</code>) with power-of-two capacity <code>N</code>!
               </Callout>
@@ -603,7 +603,7 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
           id: 'check-treiber-and-spsc',
           title: 'Diagnostic Check: SPSC Ordering & Cache-Line Placement',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           takeaway:
             'Disjoint writes let SPSC skip CAS, but it still requires release/acquire ordering for slot payload visibility and 64 B alignment to stop false-sharing stalls.',
           visual: (
@@ -650,13 +650,13 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
     },
     {
       id: 'michael-scott-harris-and-aba',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Michael–Scott Queue, Harris List & The ABA Hazard',
       depth: 'mechanism',
       summary:
         'Multi-location updates via cooperative helping (Michael–Scott 1996) and LSB pointer marking (Harris 2001), followed by step-by-step ABA stack corruption and the limits of 128-bit DWCAS.',
       prerequisites: [
-        'Section 4.1.1: Treiber Stack, linearization points, and CAS retry loops',
+        'Section 5.1.1: Treiber Stack, linearization points, and CAS retry loops',
       ],
       terms: [
         'Michael–Scott Queue',
@@ -1015,7 +1015,7 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
           id: 'check-aba-and-harris',
           title: 'Diagnostic Check: DWCAS Limits vs. Safe Reclamation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           takeaway:
             '128-bit DWCAS stops pointer-reuse ABA on CAS, but does not prevent Use-After-Free when a reader dereferences old->next concurrently with free(old).',
           visual: (
@@ -1045,7 +1045,7 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
                 },
               ]}
               correctId="d"
-              explanation="128-bit CMPXCHG16B is lock-free and a 64-bit tag practically never wraps, so it prevents ABA false matches on CAS. However, pop() must read old->next BEFORE executing DWCAS! If Thread T1 loads old = top and pauses before reading old->next while Thread T2 pops old and calls free(old) (or the allocator returns that page via madvise(MADV_DONTNEED)), T1 dereferences freed or unmapped memory—causing Use-After-Free / SIGSEGV. Topic 4.2 solves this with Safe Memory Reclamation."
+              explanation="128-bit CMPXCHG16B is lock-free and a 64-bit tag practically never wraps, so it prevents ABA false matches on CAS. However, pop() must read old->next BEFORE executing DWCAS! If Thread T1 loads old = top and pauses before reading old->next while Thread T2 pops old and calls free(old) (or the allocator returns that page via madvise(MADV_DONTNEED)), T1 dereferences freed or unmapped memory—causing Use-After-Free / SIGSEGV. Topic 5.2 solves this with Safe Memory Reclamation."
             />
           ),
           notes: (

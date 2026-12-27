@@ -266,7 +266,7 @@ impl Future for FetchAndStoreFuture<'_> {
 
 export const cspActorsAndStacklessFuturesTopic: Topic = {
   id: 'csp-actors-and-stackless-futures',
-  number: '6.1',
+  number: '8.1',
   title: 'CSP, Actors, Futures & Stackless State Machines',
   summary:
     'Formal message-passing models (Hoare CSP vs. Hewitt/Erlang Actors), zero-allocation stackless Future state machines, self-referential Pin<!Unpin> safety, and tokio::select! cancellation hazards.',
@@ -274,13 +274,13 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
   sections: [
     {
       id: 'csp-and-actor-foundations',
-      number: '6.1.1',
+      number: '8.1.1',
       title: 'Message Passing Foundations: CSP vs. Actor Model',
       depth: 'concept',
       summary:
         'Replacing shared-memory lock graphs with isolated state and message passing: Hoare’s synchronous CSP channels vs. Hewitt/Erlang OTP addressed actors and supervision trees.',
       prerequisites: [
-        'Chapters 1–5 (Happens-Before, Linearizability, wait-free SPSC rings, M:N scheduling, Go GMP)',
+        'Chapters 1–7 (Happens-Before, Linearizability, wait-free SPSC rings, M:N scheduling, Go GMP)',
       ],
       terms: [
         'CSP (Communicating Sequential Processes)',
@@ -307,7 +307,7 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
                     <div className="panel-box-title">Why Leave Shared Locks?</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Chapters 1–4 showed how shared-memory locks suffer lock convoys, deadlocks, and{' '}
+                      Chapters 1–6 showed how shared-memory locks suffer lock convoys, deadlocks, and{' '}
                       <code>64 B</code> cache-line RFO storms. Message passing localizes state so only one task mutates
                       each object.
                     </p>
@@ -520,7 +520,7 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
           id: 'check-csp-vs-actor',
           title: 'Diagnostic Check: CSP Rendezvous vs. Actor Mailboxes',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           takeaway:
             'Unbuffered CSP channels block the sender to propagate backpressure and create a direct Happens-Before handoff, whereas default async Actor sends buffer in the receiver mailbox.',
           visual: (
@@ -556,7 +556,7 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
           notes: (
             <p>
               Notice the exact operational trade-off: backpressure stops OOM, <em>but</em> blocking all 64 handlers pushes
-              latency upstream to clients unless paired with timeouts or load shedding (covered in Section 6.2.1).
+              latency upstream to clients unless paired with timeouts or load shedding (covered in Section 8.2.1).
             </p>
           ),
         },
@@ -564,12 +564,12 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
     },
     {
       id: 'stackless-futures-pin-cancellation',
-      number: '6.1.2',
+      number: '8.1.2',
       title: 'Stackless Futures, Pin<P> & Cancellation Safety',
       depth: 'mechanism',
       summary:
         'Why stackless coroutines compile into fixed-size state-machine enums, how Future::poll and Waker multiplex I/O without stack copying, why self-referential frames need Pin<!Unpin>, and how tokio::select! drops partial work.',
-      prerequisites: ['Section 6.1.1 (channels/actors)', 'Chapter 5 (M:N runtimes, Tokio work-stealing, epoll)'],
+      prerequisites: ['Section 8.1.1 (channels/actors)', 'Chapter 7 (M:N runtimes, Tokio work-stealing, epoll)'],
       terms: [
         'Stackless Future',
         'Future::poll',
@@ -898,7 +898,7 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
           id: 'check-pin-and-cancellation',
           title: 'Diagnostic Check: Pin<!Unpin> & select! Cancellation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           takeaway:
             'select! drops losing futures synchronously on completion of any winning arm, discarding any unyielded state held solely inside that dropped future.',
           visual: (

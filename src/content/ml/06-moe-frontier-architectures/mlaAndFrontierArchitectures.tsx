@@ -9,7 +9,7 @@ import {
 } from '@/primitives';
 
 /* ============================================================================
-   Custom SVGs for Topic 6.2 (MLA, MTP & Sub-Quadratic SSMs / Hybrids)
+   Custom SVGs for Topic 8.2 (MLA, MTP & Sub-Quadratic SSMs / Hybrids)
    ============================================================================ */
 
 function MlaDecoupledRopeSvg() {
@@ -216,7 +216,7 @@ function MultiTokenPredictionSvg() {
         2. Built-In Speculative Drafter!
       </text>
       <text x="699" y="149" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)">
-        Keep MTP-1 at decode (Ch 8):
+        Keep MTP-1 at decode (Ch 10):
       </text>
       <text x="699" y="162" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         85–90% accept ⇒ ~1.8× TPS!
@@ -409,30 +409,30 @@ function HybridTransformerSsmStackSvg() {
 }
 
 /* ============================================================================
-   Topic 6.2 Export: DeepSeek MLA, Multi-Token Prediction & Sub-Quadratic SSMs
+   Topic 8.2 Export: DeepSeek MLA, Multi-Token Prediction & Sub-Quadratic SSMs
    ============================================================================ */
 
 export const mlaAndFrontierArchitecturesTopic: Topic = {
   id: 'mla-and-frontier-architectures',
-  number: '6.2',
+  number: '8.2',
   title: 'DeepSeek MLA, Multi-Token Prediction & Sub-Quadratic SSMs',
   summary:
     'Compressing KV caches >93% without quality loss via Multi-Head Latent Attention (MLA), Weight Absorption, and Decoupled RoPE; Multi-Token Prediction (MTP); and constant-memory State Space Models (Mamba / Mamba-2) plus Hybrid Transformer–SSM stacks.',
   status: 'ready',
   sections: [
     /* ----------------------------------------------------------------------
-       Section 6.2.1 — SOTA (5 Slides)
+       Section 8.2.1 — SOTA (5 Slides)
        ---------------------------------------------------------------------- */
     {
       id: 'deepseek-mla-and-mtp',
-      number: '6.2.1',
+      number: '8.2.1',
       title: 'Multi-Head Latent Attention (MLA) & Multi-Token Prediction (MTP)',
       depth: 'sota',
       summary:
         'Why even GQA hits a KV-cache wall at 128K context, compressing K and V jointly into a 512-dim latent vector, the decode-time Weight-Absorption matrix trick, Decoupled RoPE, and Multi-Token Prediction for training quality + speculative drafting.',
       prerequisites: [
-        'MHA, MQA, GQA, RoPE & KV-cache memory formula (Ch 2)',
-        'Decode HBM bandwidth Roofline (Ch 2–3)',
+        'MHA, MQA, GQA, RoPE & KV-cache memory formula (Ch 4)',
+        'Decode HBM bandwidth Roofline (Ch 4–5)',
       ],
       terms: [
         'Multi-Head Latent Attention (MLA)',
@@ -517,7 +517,7 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                From Chapter 2, recall that autoregressive decode is brutally <strong>HBM bandwidth-bound</strong>,
+                From Chapter 4, recall that autoregressive decode is brutally <strong>HBM bandwidth-bound</strong>,
                 and at long contexts (32K–128K) reading the KV cache dominates HBM traffic and caps maximum
                 batch size.
               </p>
@@ -613,7 +613,7 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
               </p>
               <Callout kind="production" title="Prefill vs. Decode Dual Mode (FlashMLA)">
                 In practice, modern LLM serving engines (such as <strong>vLLM</strong> and{' '}
-                <strong>SGLang</strong>, covered in Chapter 7) and DeepSeek&apos;s <code>FlashMLA</code>{' '}
+                <strong>SGLang</strong>, covered in Chapter 9) and DeepSeek&apos;s <code>FlashMLA</code>{' '}
                 (a Hopper-optimized tiled decoding kernel built directly for compressed MLA latents) use{' '}
                 <strong>two different execution paths</strong> for the exact same weights:
                 <ul>
@@ -688,7 +688,7 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                From Chapter 2, recall that <strong>RoPE (Rotary Positional Embeddings)</strong> encodes
+                From Chapter 4, recall that <strong>RoPE (Rotary Positional Embeddings)</strong> encodes
                 relative position by multiplying each query <MathFormula tex="q_t" /> by rotation matrix{' '}
                 <MathFormula tex="R_t" /> and each key <MathFormula tex="k_j" /> by <MathFormula tex="R_j" />,
                 so their dot product depends on <MathFormula tex="R_t R_j^T = R_{t-j}" />.
@@ -816,10 +816,10 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
                 </Fragment>
                 <Fragment index={2}>
                   <div className="panel-box">
-                    <div className="panel-box-title">Bridge to Chapter 8 (Speculative Decoding)</div>
+                    <div className="panel-box-title">Bridge to Chapter 10 (Speculative Decoding)</div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       During decode, the main model outputs <MathFormula tex="x_{t+1}" /> and the tiny
-                      MTP-1 head drafts <MathFormula tex="x_{t+2}" /> in ~1% extra FLOPs. Because Ch 2&apos;s
+                      MTP-1 head drafts <MathFormula tex="x_{t+2}" /> in ~1% extra FLOPs. Because Ch 4&apos;s
                       decode step is HBM weight-bandwidth-bound, loading active weights once lets the GPU
                       verify BOTH tokens in parallel at almost identical latency—giving{' '}
                       <strong className="mono">85–90%</strong> acceptance (~1.8× TPS)!
@@ -848,7 +848,7 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
                 <li>
                   <strong>Zero Mandatory Inference Tax:</strong> You can discard MTP heads completely after
                   pre-training (still keeping the higher benchmark scores from richer hidden representations!),
-                  OR retain MTP-1 as a native self-drafting module for Speculative Decoding (Chapter 8).
+                  OR retain MTP-1 as a native self-drafting module for Speculative Decoding (Chapter 10).
                 </li>
               </ul>
               <Callout kind="research" title="Why Coding & Math Benefit Most">
@@ -931,18 +931,18 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
     },
 
     /* ----------------------------------------------------------------------
-       Section 6.2.2 — SOTA (4 Slides)
+       Section 8.2.2 — SOTA (4 Slides)
        ---------------------------------------------------------------------- */
     {
       id: 'sub-quadratic-ssms-and-hybrids',
-      number: '6.2.2',
+      number: '8.2.2',
       title: 'Beyond Quadratic Attention: State Space Models (SSMs) & Hybrids',
       depth: 'sota',
       summary:
         'Why Attention KV-cache grows O(S) forever while State Space Models compress history into a fixed O(1) recurrent state, Mamba selective gating & Mamba-2 Structured State Space Duality (SSD), the honest recall-vs-throughput trade-off, and Hybrid Transformer–SSM architectures.',
       prerequisites: [
-        'Self-Attention O(S²) prefill & O(S) KV-cache memory (Ch 2)',
-        'GPU SRAM tiling & Tensor Core GEMM efficiency (Ch 3)',
+        'Self-Attention O(S²) prefill & O(S) KV-cache memory (Ch 4)',
+        'GPU SRAM tiling & Tensor Core GEMM efficiency (Ch 5)',
       ],
       terms: [
         'State Space Model (SSM)',
@@ -997,15 +997,15 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the progression across Chapters 2–6:
+                Notice the progression across Chapters 4–8:
               </p>
               <ul>
                 <li>
-                  <strong>Standard MHA (Ch 2):</strong> <MathFormula tex="O(S^2)" /> prefill,{' '}
+                  <strong>Standard MHA (Ch 4):</strong> <MathFormula tex="O(S^2)" /> prefill,{' '}
                   <MathFormula tex="O(S)" /> KV cache (huge constant factor).
                 </li>
                 <li>
-                  <strong>GQA (Ch 2) &amp; DeepSeek MLA (6.2.1):</strong> Shrink the KV-cache constant factor
+                  <strong>GQA (Ch 4) &amp; DeepSeek MLA (8.2.1):</strong> Shrink the KV-cache constant factor
                   by 8×–57×, <em>but memory still grows linearly <MathFormula tex="O(S)" /> forever</em>!
                 </li>
                 <li>
@@ -1387,19 +1387,19 @@ export const mlaAndFrontierArchitecturesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Chapter 6 Synthesis — How the Pieces Fit Together for Chapter 7:</strong>
+                <strong>Chapter 8 Synthesis — How the Pieces Fit Together for Chapter 9:</strong>
               </p>
               <ul>
                 <li>
-                  <strong>Sparse MoE (Topic 6.1):</strong> Decouples total knowledge capacity (VRAM) from
+                  <strong>Sparse MoE (Topic 8.1):</strong> Decouples total knowledge capacity (VRAM) from
                   per-token FFN compute (FLOPs).
                 </li>
                 <li>
-                  <strong>DeepSeek MLA &amp; Hybrid SSMs (Topic 6.2):</strong> Slash the remaining KV-cache
+                  <strong>DeepSeek MLA &amp; Hybrid SSMs (Topic 8.2):</strong> Slash the remaining KV-cache
                   VRAM &amp; HBM bandwidth wall by 8×–57× while preserving verbatim long-context recall.
                 </li>
                 <li>
-                  <strong>What&apos;s next (Chapter 7 — LLM Inference Engines):</strong> Even with MoE + MLA,
+                  <strong>What&apos;s next (Chapter 9 — LLM Inference Engines):</strong> Even with MoE + MLA,
                   how do serving systems like <em>vLLM</em> and <em>SGLang</em> schedule thousands of
                   variable-length prompts without memory fragmentation or Prefill-blocking-Decode stalls?
                   Enter <strong>Continuous Batching</strong>, <strong>PagedAttention</strong>, and{' '}

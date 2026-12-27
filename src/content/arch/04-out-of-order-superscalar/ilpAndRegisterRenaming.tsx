@@ -653,7 +653,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
           tag: 'Graduate Architecture',
           fragments: 2,
           takeaway:
-            'Trace & Modulo Scheduling excel on deterministic loops/AI accelerators (Ch. 9 Groq TSP) where latencies are fixed; general-purpose CPUs rely on dynamic OoO plus Trace/µop Caches to fetch past taken branches.',
+            'Trace & Modulo Scheduling excel on deterministic loops/AI accelerators (Ch. 10 Groq TSP) where latencies are fixed; general-purpose CPUs rely on dynamic OoO plus Trace/µop Caches to fetch past taken branches.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="lab-grid-2">
@@ -673,8 +673,8 @@ export const ilpAndRegisterRenamingTopic: Topic = {
                         with fixed Initiation Interval (<MathFormula tex="\text{II}" />).
                       </li>
                       <li>
-                        <strong>Why It Lives On in AI Silicon (Ch. 9):</strong> General CPUs suffer unpredictable
-                        cache misses, so Itanium struggled — yet <strong>Groq’s TSP (Ch. 9)</strong> removes caches
+                        <strong>Why It Lives On in AI Silicon (Ch. 10):</strong> General CPUs suffer unpredictable
+                        cache misses, so Itanium struggled — yet <strong>Groq’s TSP (Ch. 10)</strong> removes caches
                         for deterministic SRAM so the compiler schedules every cycle statically!
                       </li>
                     </ul>
@@ -711,7 +711,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                     <strong style={{ color: 'var(--ok)' }}>Architectural Synthesis:</strong>{' '}
                     Compile-time VLIW wins when memory latency is deterministic (DSP, <strong>Groq TSP</strong> in
-                    Ch. 9); runtime OoO + Trace/µop-Cache fetch wins when pointer chasing and cache misses dominate
+                    Ch. 10); runtime OoO + Trace/µop-Cache fetch wins when pointer chasing and cache misses dominate
                     (CPUs).
                   </div>
                 </div>
@@ -735,7 +735,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
                   Interval (<MathFormula tex="\text{II}" />) without hardware OoO logic. Both techniques failed to
                   dethrone OoO on general-purpose servers (e.g., Intel Itanium / EPIC) because dynamic DRAM cache misses
                   stall an entire VLIW bundle in lockstep — yet they thrive today in deterministic accelerators like{' '}
-                  <strong>Groq’s Tensor Streaming Processor (TSP, Ch. 9)</strong>!
+                  <strong>Groq’s Tensor Streaming Processor (TSP, Ch. 10)</strong>!
                 </li>
                 <li>
                   <strong>Rotenberg, Bennett &amp; Smith (MICRO 1996) Trace Caches:</strong> Even with an ideal OoO

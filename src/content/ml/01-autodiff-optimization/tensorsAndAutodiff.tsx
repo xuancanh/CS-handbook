@@ -442,7 +442,7 @@ function ActivationCheckpointingSvg() {
 
 export const tensorsAndAutodiffTopic: Topic = {
   id: 'tensors-and-autodiff',
-  number: '1.1',
+  number: '3.1',
   title: 'Tensors, Compute Graphs & Reverse-Mode Autodiff',
   summary:
     'How deep learning frameworks represent multi-dimensional arrays in flat RAM, execute neural networks as matrix-multiply DAGs, compute billions of gradients in one backward sweep, and break the activation memory wall.',
@@ -450,12 +450,16 @@ export const tensorsAndAutodiffTopic: Topic = {
   sections: [
     {
       id: 'tensors-autodiff-foundations',
-      number: '1.1.1',
+      number: '3.1.1',
       title: 'Tensors, Matrix Multiply & Reverse-Mode Autodiff',
       depth: 'concept',
       summary:
         'Start from flat arrays in memory and high-school calculus: build tensors, strided views, GEMM FLOPs, forward DAGs, reverse-mode Chain Rule, and activation checkpointing.',
-      prerequisites: ['Basic arrays & memory indexing', 'High-school derivatives (Chain Rule)'],
+      prerequisites: [
+        'ML Chapters 1–2 (Linear/Logistic Regression, Gradients, Empirical Risk)',
+        'Basic arrays & memory indexing',
+        'High-school derivatives (Chain Rule)',
+      ],
       terms: [
         'Tensor',
         'Shape & Strides',
@@ -865,7 +869,7 @@ export const tensorsAndAutodiffTopic: Topic = {
                 within-segment activations during backward: <MathFormula tex="\min_k (k + L/k)" /> yields{' '}
                 <MathFormula tex="k^* = \sqrt{L}" /> and <MathFormula tex="M^* = 2\sqrt{L}" /> total activation buffers.
                 Note that the <code>2×</code> backward FLOP ratio holds specifically for linear GEMMs (each forward GEMM
-                triggers two backward GEMMs: input gradient and weight gradient, derived in Section 1.1.2).
+                triggers two backward GEMMs: input gradient and weight gradient, derived in Section 3.1.2).
               </p>
               <Callout kind="production" title="When Engineers Flip On Checkpointing">
                 In production training (e.g., <code>torch.utils.checkpoint</code>), activation checkpointing is the
@@ -929,7 +933,7 @@ export const tensorsAndAutodiffTopic: Topic = {
           id: 'autodiff-check-question',
           title: 'Diagnostic Check: Autodiff Memory & Gradient Flow',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 1.1',
+          tag: 'Retrieval Check · Section 3.1',
           takeaway:
             'Activation memory scales linearly with depth L (and batch size) unless checkpointed; reverse-mode computes all gradients in O(1) passes.',
           visual: (
@@ -970,7 +974,7 @@ export const tensorsAndAutodiffTopic: Topic = {
                 metadata swap (not a weight copy), and weights are always shared across items in a batch.
               </p>
               <p>
-                In Topic 1.2, we will add the second half of the training memory equation: optimizer states and
+                In Topic 3.2, we will add the second half of the training memory equation: optimizer states and
                 mixed-precision master weights (16 bytes per parameter!).
               </p>
             </>
@@ -980,12 +984,12 @@ export const tensorsAndAutodiffTopic: Topic = {
     },
     {
       id: 'matrix-vjp-autograd-internals',
-      number: '1.1.2',
+      number: '3.1.2',
       title: 'Matrix Backprop (VJP), Autograd Runtime & Selective Checkpointing',
       depth: 'mechanism',
       summary:
         'Bridge scalar Chain Rule to matrix GEMM Vector-Jacobian Products (proving the 2× backward FLOP law), prevent grad_fn tape memory leaks, and trade 5–10% FLOPs with Selective Activation Checkpointing.',
-      prerequisites: ['Section 1.1.1 (GEMM 2MNK, Reverse-Mode Autodiff, Checkpointing)'],
+      prerequisites: ['Section 3.1.1 (GEMM 2MNK, Reverse-Mode Autodiff, Checkpointing)'],
       terms: [
         'Vector-Jacobian Product (VJP)',
         'Jacobian-Vector Product (JVP)',

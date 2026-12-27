@@ -1011,7 +1011,7 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                   tag: 'Database Scans',
                   lines: [13, 14, 15, 16, 17, 18, 19],
                   explanation:
-                    'Turning the boolean into arithmetic — x86 `cmp` + `setg` (set byte to 1 if greater, else 0) + `movzx` (zero-extend byte to 64-bit integer) + `add`, or SIMD vector compares (AVX2/AVX-512, Ch. 7) — removes the jump completely! Columnar engines (DuckDB, ClickHouse, MonetDB) use this to build a selection vector (compact array of matching row indices: `sel[out] = i; out += pred;`) at steady ~1 cyc/elem.',
+                    'Turning the boolean into arithmetic — x86 `cmp` + `setg` (set byte to 1 if greater, else 0) + `movzx` (zero-extend byte to 64-bit integer) + `add`, or SIMD vector compares (AVX2/AVX-512, Ch. 8) — removes the jump completely! Columnar engines (DuckDB, ClickHouse, MonetDB) use this to build a selection vector (compact array of matching row indices: `sel[out] = i; out += pred;`) at steady ~1 cyc/elem.',
                 },
                 {
                   title: 'HFT / Low-Latency Branchless Binary Search (CMOV)',
@@ -1050,7 +1050,7 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                   <strong>Go branchless (<code>15%–50%</code> mispredicts):</strong> Unsorted columnar database
                   filters (15%–85% selectivity), L1/L2-resident binary search (<code>lower_bound</code>), quicksort
                   partitioning on random keys, and min/max clamping — using <code>CMOV</code>,{' '}
-                  <code>setg + add</code>, bitwise masks, or SIMD masked vector instructions (Ch. 7).
+                  <code>setg + add</code>, bitwise masks, or SIMD masked vector instructions (Ch. 8).
                 </li>
               </ul>
               <Callout kind="production" title="Verify the Compiler Actually Emitted CMOV!">

@@ -4,12 +4,12 @@ import { chunkedPrefillAndDisaggregationTopic } from './chunkedPrefillAndDisaggr
 
 export const mlModule07LlmInferenceServing: Module = {
   id: '07-llm-inference-serving',
-  number: 7,
+  number: 9,
   title: 'LLM Inference Engines — vLLM, PagedAttention & Disaggregated Serving',
   subtitle:
     'Static batching GPU bubbles, Orca iteration-level continuous batching, KV-cache fragmentation, vLLM PagedAttention (logical→physical block tables, Copy-on-Write sharing, Swap vs. Recompute preemption, gather-on-the-fly CUDA kernels), Sarathi-Serve Chunked Prefill, SLO Goodput, and 2024–2026 Disaggregated Prefill/Decode Serving over RDMA (DistServe, Splitwise, Mooncake, NVIDIA Dynamo).',
   prerequisites:
-    'ML Chapters 1–6 (Transformers, Prefill GEMM vs. Decode GEMV, KV-cache memory formula, TTFT vs. TPOT/ITL, FlashAttention, Quantization, MoE & DeepSeek MLA). Every inference scheduling, PagedAttention, and disaggregation concept is defined from first principles.',
+    'ML Chapters 3–8 (Transformers, Prefill GEMM vs. Decode GEMV, KV-cache memory formula, TTFT vs. TPOT/ITL, FlashAttention, Quantization, MoE & DeepSeek MLA). Every inference scheduling, PagedAttention, and disaggregation concept is defined from first principles.',
   status: 'ready',
   topics: [continuousBatchingAndPagedAttentionTopic, chunkedPrefillAndDisaggregationTopic],
 };

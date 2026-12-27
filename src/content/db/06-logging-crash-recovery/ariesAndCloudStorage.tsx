@@ -4,7 +4,7 @@ import { BitField, CheckQuestion, CodeWalkthrough, Derivation, Fragment, MathFor
 import { AriesRecoveryLab } from './labs/AriesRecoveryLab';
 
 /* ============================================================
-   Section 6.2.1 Visual SVGs
+   Section 7.2.1 Visual SVGs
    ============================================================ */
 
 function AriesThreePhasesSvg() {
@@ -341,7 +341,7 @@ function ClrUndoNextLsnSvg() {
 }
 
 /* ============================================================
-   Section 6.2.2 Visual SVGs
+   Section 7.2.2 Visual SVGs
    ============================================================ */
 
 function TornPagesDefenseSvg() {
@@ -673,7 +673,7 @@ function LogIsTheDatabaseSvg() {
         Majority-vote WAL consensus
       </text>
       <text x="521" y="176" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
-        before COMMIT ACK (Ch 9)
+        before COMMIT ACK (Ch 10)
       </text>
 
       <rect x="618" y="128" width="168" height="62" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
@@ -965,29 +965,29 @@ function CdcLogicalDecodingSvg() {
 }
 
 /* ============================================================
-   Topic 6.2 Export
+   Topic 7.2 Export
    ============================================================ */
 
 export const ariesAndCloudStorageTopic: Topic = {
   id: 'aries-and-cloud-storage',
-  number: '6.2',
+  number: '7.2',
   title: 'ARIES Recovery, Physical Durability, Backups & Cloud Storage',
   summary:
     'Mohan et al.’s ARIES 3-phase crash recovery (Analysis, Redo Repeating History, Undo with CLRs & undoNextLSN), interactive double-crash lab, torn pages & WAL CRC-32C tails, NVMe fsync/FUA lies, engine comparison matrix, PITR/GitLab 2017, CDC/Debezium, and Aurora & Neon.',
   status: 'ready',
   sections: [
     /* ========================================================
-       Section 6.2.1 — Internals (6 slides)
+       Section 7.2.1 — Internals (6 slides)
        ======================================================== */
     {
       id: 'aries-recovery-internals',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'ARIES Recovery: Analysis, Repeating History & CLRs',
       depth: 'internals',
       summary:
         'Master the ARIES algorithm (Mohan et al., TODS 1992): the three recovery data structures (WAL, ATT, DPT with recLSN), phase-by-phase pseudocode with ToUndo max-heap ordering, why Redo repeats history for losers too, how CLRs and undoNextLSN guarantee idempotence across crashes during recovery, and an interactive simulator.',
       prerequisites: [
-        'Topic 6.1 (Steal/No-Force, WAL Golden Rules, Physiological Logging, LSN/prevLSN/pageLSN/flushedLSN, Fuzzy Checkpoints)',
+        'Topic 7.1 (Steal/No-Force, WAL Golden Rules, Physiological Logging, LSN/prevLSN/pageLSN/flushedLSN, Fuzzy Checkpoints)',
       ],
       terms: [
         'ARIES',
@@ -1509,17 +1509,17 @@ while (!empty(ToUndo)) {
     },
 
     /* ========================================================
-       Section 6.2.2 — State of the Art (8 slides)
+       Section 7.2.2 — State of the Art (8 slides)
        ======================================================== */
     {
       id: 'torn-pages-hardware-cloud-storage',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'Torn Pages, Hardware Lies, Backups/PITR, CDC & Cloud Storage',
       depth: 'sota',
       summary:
         'Bridge ARIES theory to silicon and production SRE operations: torn 8/16 KiB pages, WAL CRC-32C tails & POSIX O_DSYNC/FUA, engine recovery divergence (PG vs InnoDB vs SQL Server vs RocksDB), PITR & GitLab 2017, CDC/Debezium & abandoned-slot ENOSPC, and Aurora/Neon.',
       prerequisites: [
-        'Section 6.2.1 (ARIES Analysis/Redo/Undo, physiological logging, pageLSN)',
+        'Section 7.2.1 (ARIES Analysis/Redo/Undo, physiological logging, pageLSN)',
       ],
       terms: [
         'torn page',
@@ -1991,7 +1991,7 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
               <p>
                 <strong>Neon</strong> applies the same log-centric paradigm to open-source
                 PostgreSQL, cleanly splitting storage into two layers: <strong>Safekeepers</strong>{' '}
-                (a fault-tolerant Paxos majority-voting quorum — covered in Chapter 9 — that makes
+                (a fault-tolerant Paxos majority-voting quorum — covered in Chapter 10 — that makes
                 WAL immediately durable) and the <strong>Pageserver</strong> (which ingests WAL into
                 immutable LSN-indexed delta and image layers stored on S3). Because every page
                 version is keyed by <code>(page_id, LSN)</code>, creating a writable copy-on-write
@@ -2124,7 +2124,7 @@ if (fdatasync(fd) != 0) { // EIO? NEVER retry & assume clean ("fsyncgate")!
               <ul>
                 <li>
                   <strong>PostgreSQL (No Crash-Time Undo):</strong> Because PostgreSQL implements
-                  append-only MVCC (Chapter 5), an <code>UPDATE</code> writes a <em>new</em> tuple
+                  append-only MVCC (Chapter 6), an <code>UPDATE</code> writes a <em>new</em> tuple
                   version rather than overwriting the old one in place. If a transaction aborts or
                   crashes, its uncommitted tuples are simply ignored because <code>pg_xact</code>{' '}
                   (commit log) never marked that <code>xid</code> committed! Thus PostgreSQL never

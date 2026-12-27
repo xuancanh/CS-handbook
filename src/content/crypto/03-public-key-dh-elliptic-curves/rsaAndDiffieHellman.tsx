@@ -393,7 +393,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
 
                   <Callout kind="production" title="RSA Blinding Against Timing & Side Channels">
                     Even without faults, modular exponentiation can leak bits of <MathFormula tex="d_p, d_q" /> via
-                    cache/power timing (Ch 8). Before computing <MathFormula tex="c^d \bmod N" />, OpenSSL multiplies by
+                    cache/power timing (Ch 10). Before computing <MathFormula tex="c^d \bmod N" />, OpenSSL multiplies by
                     a fresh random mask <MathFormula tex="r^e" />: compute <MathFormula tex="(c \cdot r^e)^d \bmod N" />{' '}
                     and divide by <MathFormula tex="r" />, randomizing intermediate operands on every call.
                   </Callout>

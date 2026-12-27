@@ -19,7 +19,7 @@ Separating our audit into **four distinct personas** prevents conflating academi
 
 Every persona explicitly checks for three systemic failure modes:
 - **Bottom-Missing:** Skipped Basics or Formal Theory (jumping straight to tuning/SOTA).
-- **Middle-Compressed:** Major subfields squeezed into 2 slides inside a catch-all chapter (e.g., SDN, Virtualization, Complexity Theory, Classical ML) instead of getting dedicated chapter coverage (`6–12 ch` core CS/eng; `5–7 ch` math/theory/focused).
+- **Middle-Compressed:** Major subfields squeezed into 2 slides inside a catch-all chapter (e.g., SDN, Virtualization, Complexity Theory, Classical ML) instead of getting dedicated chapter coverage. Reviewers evaluate completeness purely against the discipline's canonical syllabus across all 6 stages with **zero chapter-count caps or floors**.
 - **Top-Missing:** Stopping at textbook algorithms without 2024–2026 SOTA developments or Staff/Principal real-life production applications and diagnostics.
 
 | Persona | Role & Perspective | Unit of Audit | Core Question Answered |

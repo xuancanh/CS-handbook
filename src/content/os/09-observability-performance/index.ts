@@ -5,12 +5,12 @@ import { kernelForensicsAndSanitizersTopic } from './kernelForensicsAndSanitizer
 
 export const module09ObservabilityPerformance: Module = {
   id: '09-observability-performance',
-  number: 9,
+  number: 10,
   title: 'Production Observability, eBPF & Performance Methodology',
   subtitle:
     'Staff/Principal capstone: USE method & queueing latency knees, wall-clock/PSI/PMU triage, tracepoints/fentry/kprobes/uprobes, eBPF CO-RE/Verifier/JIT/ringbuf, Kernel Oops/kdump forensics, Lockdep/KASAN/KCSAN, and OOM/lockup/RCU/NUMA failure playbooks.',
   prerequisites:
-    'Chapters 1–8 (Processes, Scheduling, Virtual Memory, Concurrency & RCU, File Systems, Traps & I/O, Containers).',
+    'Chapters 1–9 (Processes, Scheduling, Virtual Memory, Concurrency & RCU, File Systems, Traps & I/O, Architectures & Containers, Hardware Virtualization).',
   status: 'ready',
   topics: [
     performanceMethodologyTopic,

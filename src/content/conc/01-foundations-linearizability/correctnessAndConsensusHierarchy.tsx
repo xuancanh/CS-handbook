@@ -1046,7 +1046,7 @@ Value decide(int tid, Value my_val) {
               <Callout kind="invariant" title="Principle vs. Production Engineering">
                 Herlihy’s Universal Construction proves <em>theoretical universality</em>, not peak cache efficiency:
                 replaying or copying state across an <code>O(N)</code> announce-helping log incurs heavy memory traffic.
-                Real systems use custom lock-free data structures (Chapter 4) or Flat Combining (Chapter 3) for fast
+                Real systems use custom lock-free data structures (Chapter 5) or Flat Combining (Chapter 3) for fast
                 common-case paths.
               </Callout>
             </>
@@ -1122,7 +1122,7 @@ Value decide(int tid, Value my_val) {
                   A mutex-protected queue is <strong>Linearizable + Starvation-Free</strong> (blocking).
                 </li>
                 <li>
-                  A Michael–Scott queue (Ch 4) is <strong>Linearizable + Lock-Free</strong> (one thread always finishes,
+                  A Michael–Scott queue (Ch 5) is <strong>Linearizable + Lock-Free</strong> (one thread always finishes,
                   though one unlucky thread can lose <code>CAS</code> repeatedly).
                 </li>
                 <li>
@@ -1186,19 +1186,19 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                   <div className="kv-list" style={{ fontSize: '0.8rem', gap: '0.45rem' }}>
                     <div>
                       <strong>Preemption in CS (CFS quotas):</strong> Blocking proofs assume lock-holders keep running;
-                      container CPU throttling can freeze a holder for 100 ms (Ch 3 &amp; Ch 5).
+                      container CPU throttling can freeze a holder for 100 ms (Ch 3 &amp; Ch 7).
                     </div>
                     <div>
                       <strong>Aborted state machines:</strong> Dropping an async task mid-step breaks multi-step
-                      linearizability unless operations are cancellation-safe (Ch 6).
+                      linearizability unless operations are cancellation-safe (Ch 8).
                     </div>
                     <div>
                       <strong>Stalled reclamation:</strong> One paused thread in deferred-free schemes stalls memory
-                      reclaim until OOM (Ch 4).
+                      reclaim until OOM (Ch 5).
                     </div>
                     <div>
                       <strong>Hardware serialization:</strong> Shared-memory bank conflicts serialize parallel GPU
-                      lanes into sequential throughput (Ch 7).
+                      lanes into sequential throughput (Ch 9).
                     </div>
                   </div>
                 </div>
@@ -1221,14 +1221,14 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                 </li>
                 <li>
                   <strong>Cancellation &amp; Reclamation Cliffs:</strong> In Rust async runtimes,{' '}
-                  <code>tokio::select!</code> can drop a future mid-<code>.await</code> (Ch 6), and in Epoch-Based
-                  Reclamation (EBR, Ch 4), a single stalled reader pins retired nodes in memory until OOM. On GPUs
-                  (Ch 7), stride-32 shared-memory accesses trigger bank conflicts fixed by index padding{' '}
+                  <code>tokio::select!</code> can drop a future mid-<code>.await</code> (Ch 8), and in Epoch-Based
+                  Reclamation (EBR, Ch 5), a single stalled reader pins retired nodes in memory until OOM. On GPUs
+                  (Ch 9), stride-32 shared-memory accesses trigger bank conflicts fixed by index padding{' '}
                   <code>idx + (idx &gt;&gt; 5)</code>.
                 </li>
                 <li>
                   <strong><code>loom</code> vs. <code>-fsanitize=thread</code> (TSan):</strong> TSan detects data races
-                  only along schedules that actually happen during a test run; Rust’s <code>loom</code> (Ch 8)
+                  only along schedules that actually happen during a test run; Rust’s <code>loom</code> (Ch 10)
                   systematically explores <em>all</em> valid thread interleavings for small unit tests.
                 </li>
                 <li>
@@ -1253,11 +1253,11 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
         {
           id: 'sota-correctness-and-hardware-frontier',
           title: 'State of the Art (2024–2026): Silicon Atomics, SMR & DST',
-          subtitle: 'Where hardware, language runtimes, and verification stand today—and your roadmap through Chapters 2–8',
+          subtitle: 'Where hardware, language runtimes, and verification stand today—and your roadmap through Chapters 2–10',
           tag: 'SOTA · Frontier & Roadmap',
           fragments: 3,
           takeaway:
-            'Modern concurrency pairs ARMv8.1 LSE / x86-64 far atomics with formal weak-memory models (Ch 2), bounded SMR (Ch 4), M:N runtimes (Ch 5–6), and Deterministic Simulation Testing (Ch 8).',
+            'Modern concurrency pairs ARMv8.1 LSE / x86-64 far atomics with formal weak-memory models (Ch 2), transactional memory & SMR (Ch 4–6), M:N runtimes (Ch 7–8), and DST (Ch 10).',
           visual: (
             <div className="lab-grid-3">
               <Fragment index={1} focusMode="highlight">
@@ -1273,18 +1273,19 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
               </Fragment>
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box">
-                  <div className="panel-box-title">2. Scalable Locks &amp; Lock-Free SMR (Ch 3–4)</div>
+                  <div className="panel-box-title">2. Scalable Locks, TM &amp; Lock-Free Indexes (Ch 3–6)</div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    Linux uses NUMA-aware <code>qspinlock</code> + CNA locks (Ch 3), while lock-free queues rely on
-                    wait-free fetch-and-add rings (<code>FAAArrayQueue</code>) and <strong>Safe Memory Reclamation</strong>{' '}
-                    — C++26 <code>std::hazard_pointer</code> and Rust <code>crossbeam-epoch</code> (Ch 4).
+                    Linux uses NUMA-aware <code>qspinlock</code> + CNA locks (Ch 3), optimistic transactions obey{' '}
+                    <strong>Opacity</strong> (Ch 4), while lock-free queues and concurrent indexes rely on{' '}
+                    <code>FAAArrayQueue</code>, <code>ART-OLC</code> (Ch 6), and C++26 <code>std::hazard_pointer</code>{' '}
+                    / Rust <code>crossbeam-epoch</code> (Ch 5).
                   </p>
                 </div>
               </Fragment>
               <Fragment index={3} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    3. Runtimes, GPUs &amp; DST (Ch 5–8)
+                    3. Runtimes, GPUs &amp; DST (Ch 7–10)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Modern fleets run work-stealing M:N schedulers (Go GMP, Tokio, Java 24 JEP 491 Virtual Threads),
@@ -1299,7 +1300,7 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
           notes: (
             <>
               <p>
-                Chapter 1 gave you the formal bedrock—everything in Chapters 2 through 8 builds directly on these
+                Chapter 1 gave you the formal bedrock—everything in Chapters 2 through 10 builds directly on these
                 axioms:
               </p>
               <ul>
@@ -1309,15 +1310,16 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                   <code>acquire</code>/<code>release</code>/<code>seq_cst</code>.
                 </li>
                 <li>
-                  <strong>Chapters 3–4:</strong> Scale blocking locks across NUMA sockets and build real lock-free stacks,
-                  queues, and Safe Memory Reclamation (solving the ABA and <code>free()</code>-while-reading problems).
+                  <strong>Chapters 3–6:</strong> Scale blocking locks across NUMA sockets (Ch 3), formalize
+                  Transactional Memory &amp; Opacity (Ch 4), build lock-free stacks/queues with Safe Memory Reclamation
+                  (Ch 5), and scale concurrent maps, SkipLists &amp; Optimistic Lock Coupling (Ch 6).
                 </li>
                 <li>
-                  <strong>Chapters 5–7:</strong> Shift from correctness of single objects to scheduling millions of tasks
+                  <strong>Chapters 7–9:</strong> Shift from correctness of single objects to scheduling millions of tasks
                   (work-stealing deques, async state machines, thread-per-core <code>io_uring</code>, GPU warp scans).
                 </li>
                 <li>
-                  <strong>Chapter 8:</strong> Teaches systematic verification—Vector Clocks (FastTrack), DPOR model
+                  <strong>Chapter 10:</strong> Teaches systematic verification—Vector Clocks (FastTrack), DPOR model
                   checkers (<code>loom</code>/<code>shuttle</code>), <code>TLA+</code>, and Deterministic Simulation Testing.
                 </li>
               </ul>

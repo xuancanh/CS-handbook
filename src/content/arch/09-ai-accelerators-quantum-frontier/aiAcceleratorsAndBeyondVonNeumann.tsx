@@ -485,7 +485,7 @@ function PimBankDiagramSvg() {
 
 export const aiAcceleratorsAndBeyondVonNeumannTopic: Topic = {
   id: 'ai-accelerators-beyond-von-neumann',
-  number: '9.1',
+  number: '10.1',
   title: 'Modern AI Accelerators & Beyond-Von-Neumann Silicon',
   summary:
     'How frontier AI clusters shatter the Memory Wall and Interconnect Wall: Google TPU systolic arrays & Optical Circuit Switches, NVIDIA Blackwell NVLink-NVSwitch & FP4/FP8, Cerebras Wafer-Scale SRAM, Groq deterministic compiler silicon, Processing-in-Memory, and Co-Packaged Optics.',
@@ -493,15 +493,16 @@ export const aiAcceleratorsAndBeyondVonNeumannTopic: Topic = {
   sections: [
     {
       id: 'modern-ai-accelerators-tpu-blackwell',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'The AI Memory/Interconnect Wall, Google TPUs & NVIDIA Blackwell',
       depth: 'mechanism',
       summary:
         'Why trillion-parameter LLMs break standalone CPUs and GPUs, and how hyperscale AI architectures pair dense systolic/tensor silicon with optical reconfigurable fabrics, dual-reticle packaging, and FP8/FP4 microscaling.',
       prerequisites: [
         'Arch Ch. 5 (DRAM/HBM Bandwidth & Cache Hierarchy)',
-        'Arch Ch. 7 (GPU SIMT, Tensor Cores, Systolic Arrays & Roofline Model)',
-        'Arch Ch. 8 (Chiplets, Reticle Limit & Advanced Packaging)',
+        'Arch Ch. 7 (NVLink-C2C & UALink AI Scale-Up Fabrics)',
+        'Arch Ch. 8 (GPU SIMT, Tensor Cores, Systolic Arrays & Roofline Model)',
+        'Arch Ch. 9 (Chiplets, Reticle Limit & Advanced Packaging)',
       ],
       terms: [
         'Memory Wall',
@@ -615,7 +616,7 @@ export const aiAcceleratorsAndBeyondVonNeumannTopic: Topic = {
           notes: (
             <>
               <p>
-                Chapter 7 introduced the <strong>Roofline Model</strong> (Williams et al., 2009): a kernel only reaches
+                Chapter 8 introduced the <strong>Roofline Model</strong> (Williams et al., 2009): a kernel only reaches
                 peak chip FLOPS if its <strong>Arithmetic Intensity</strong> (FLOPs executed per byte fetched from DRAM)
                 exceeds the hardware’s <em>ridge point</em>. Over the last decade, AI silicon compute (Tensor Core FLOPS)
                 grew by <strong>&gt;1,000×</strong>, while HBM bandwidth grew by only <strong>~10×–20×</strong>!
@@ -912,7 +913,7 @@ export const aiAcceleratorsAndBeyondVonNeumannTopic: Topic = {
         {
           id: 'llm-decode-roofline-derivation',
           title: 'Worked Derivation: Why Single-User LLM Decode Uses <0.5% of a B200’s Compute',
-          subtitle: 'Applying Chapter 7’s Roofline Model to a 70-Billion-Parameter FP8 LLM on 8 TB/s HBM3e silicon.',
+          subtitle: 'Applying Chapter 8’s Roofline Model to a 70-Billion-Parameter FP8 LLM on 8 TB/s HBM3e silicon.',
           tag: 'Cost Model',
           takeaway: 'At batch = 1, autoregressive LLM decode executes only 2 FLOPs per weight byte loaded from HBM — leaving >99% of Tensor Cores idle until continuous batching amortizes weight reads.',
           visual: (
@@ -977,12 +978,12 @@ export const aiAcceleratorsAndBeyondVonNeumannTopic: Topic = {
     },
     {
       id: 'beyond-von-neumann-sota',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'Beyond-Von-Neumann Silicon: Wafer-Scale, Deterministic LPU, PIM & Co-Packaged Optics',
       depth: 'sota',
       summary:
         'Radical architectures attacking the HBM Memory Wall and Copper Wall head-on: Cerebras WSE-3, Groq deterministic TSP, Processing-in-Memory (UPMEM/HBM-PIM), and Silicon Photonics / Co-Packaged Optics.',
-      prerequisites: ['Section 9.1.1 (AI Memory/Interconnect Wall & Roofline Math)'],
+      prerequisites: ['Section 10.1.1 (AI Memory/Interconnect Wall & Roofline Math)'],
       terms: [
         'Cerebras WSE-3',
         'wafer-scale integration',
@@ -1082,7 +1083,7 @@ export const aiAcceleratorsAndBeyondVonNeumannTopic: Topic = {
                       2. UPMEM &amp; HBM-PIM
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1rem', fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.25rem', lineHeight: 1.4 }}>
-                      <li><strong>UPMEM DIMM:</strong> 128 tiny RISC PIM <strong>DPUs</strong> (<em>DRAM Processing Units</em> — distinct from Ch. 8’s SmartNIC <em>Data Processing Units</em>!) per DIMM (~64 MiB bank each).</li>
+                      <li><strong>UPMEM DIMM:</strong> 128 tiny RISC PIM <strong>DPUs</strong> (<em>DRAM Processing Units</em> — distinct from Ch. 9’s SmartNIC <em>Data Processing Units</em>!) per DIMM (~64 MiB bank each).</li>
                       <li><strong>Samsung Aquabolt-XL (HBM-PIM):</strong> 16-wide FP16 PCUs beside HBM banks (2–4× GEMV speedup).</li>
                     </ul>
                   </div>
@@ -1107,7 +1108,7 @@ export const aiAcceleratorsAndBeyondVonNeumannTopic: Topic = {
             <>
               <p>
                 Notice the distinction between two flavors of memory-centric compute (and note that UPMEM’s DRAM
-                Processing Unit is distinct from Chapter 8’s SmartNIC Data Processing Unit):
+                Processing Unit is distinct from Chapter 9’s SmartNIC Data Processing Unit):
               </p>
               <ul>
                 <li>

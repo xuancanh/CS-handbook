@@ -307,7 +307,7 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
             <div>
               <p>
                 <strong>Capital One (2019) Postmortem Lesson:</strong> Even after a proxy/WAF steals temporary IAM
-                credentials via SSRF, blast radius depends on IAM scope (Ch 6). In Capital One, the EC2 instance role
+                credentials via SSRF, blast radius depends on IAM scope (Ch 7). In Capital One, the EC2 instance role
                 also held overly broad S3 read permissions—compounding SSRF into mass S3 exfiltration.
               </p>
               <p>

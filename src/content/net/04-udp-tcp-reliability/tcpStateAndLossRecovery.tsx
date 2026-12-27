@@ -2330,7 +2330,7 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
                 <span className="mono">t</span> (incrementing every 64 seconds), and a 3-bit encoded MSS index, the
                 server offloads connection-setup memory onto the client and the network wire itself!
               </p>
-              <Callout kind="production" title="DDoS Mitigation at Edge Load Balancers (Preview Ch 8)">
+              <Callout kind="production" title="DDoS Mitigation at Edge Load Balancers (Preview Ch 9)">
                 Edge proxies and eBPF/XDP scrubbers (like Cloudflare’s Gatebot / SYN Proxy) run stateless SYN-Cookie
                 validation directly on the NIC driver at tens of millions of packets per second before bad traffic ever
                 touches the kernel TCP stack.

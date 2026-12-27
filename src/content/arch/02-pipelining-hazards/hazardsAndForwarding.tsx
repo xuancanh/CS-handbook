@@ -1088,7 +1088,7 @@ sum += (x > thresh) ? x : 0;`}
           tag: 'Staff+ Production Lens',
           fragments: 1,
           takeaway:
-            'Do not guess whether a hot loop is Load-Use stalled or branch-mispredicting — run perf stat to read the silicon’s own IPC, branch-misses, and backend stall counters (with full OoO Top-Down TMA in Ch. 8).',
+            'Do not guess whether a hot loop is Load-Use stalled or branch-mispredicting — run perf stat to read the silicon’s own IPC, branch-misses, and backend stall counters (with full OoO Top-Down TMA in Ch. 9).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="panel-box" style={{ padding: '0.65rem 0.85rem', background: 'var(--bg-code)' }}>
@@ -1138,11 +1138,11 @@ sum += (x > thresh) ? x : 0;`}
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.6rem 0.75rem', height: '100%' }}>
-                    <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>Healthy IPC &amp; Deep Triage (Ch. 8)</div>
+                    <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>Healthy IPC &amp; Deep Triage (Ch. 9)</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       <strong>Meaning:</strong> Low stalls and clean instruction retirement.<br />
                       <strong>Next step:</strong> On wide OoO cores, decompose exact pipeline slots via{' '}
-                      <code>perf stat --topdown</code> (Top-Down TMA, Ch. 8).
+                      <code>perf stat --topdown</code> (Top-Down TMA, Ch. 9).
                     </div>
                   </div>
                 </Fragment>
@@ -1166,7 +1166,7 @@ sum += (x > thresh) ? x : 0;`}
                 <li>
                   <strong><code>branch-misses</code> &amp; <code>stalled-cycles-backend</code>:</strong> Separate{' '}
                   <em>control-hazard flushes</em> from <em>data/load-use backend stalls</em>. Once we cover wide
-                  Out-of-Order cores (Chapter 4) and full observability (Chapter 8), we will extend these raw counters
+                  Out-of-Order cores (Chapter 4) and full observability (Chapter 9), we will extend these raw counters
                   into Intel’s 4-bucket <strong>Top-Down Microarchitecture Analysis (<code>--topdown</code>)</strong>.
                 </li>
               </ul>

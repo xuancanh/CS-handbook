@@ -637,7 +637,7 @@ function SharedMemBankConflictSvg() {
 
 export const gpuSimtMicroarchTopic: Topic = {
   id: 'gpu-simt-microarch',
-  number: '7.2',
+  number: '8.2',
   title: 'GPU SIMT Microarchitecture',
   summary:
     'How GPUs invert the CPU transistor budget to hide 400-cycle HBM latency with 0-cycle warp switching, interactive warp divergence and global memory coalescing labs, 32-bank shared memory conflicts, and SM occupancy math.',
@@ -645,7 +645,7 @@ export const gpuSimtMicroarchTopic: Topic = {
   sections: [
     {
       id: 'cpu-vs-gpu-latency-vs-throughput',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'CPU Latency Optimization vs. GPU Throughput & Zero-Cycle Warp Switching',
       depth: 'concept',
       summary:
@@ -697,7 +697,7 @@ export const gpuSimtMicroarchTopic: Topic = {
                 ripping out branch predictors, speculative execution, and huge L3 caches, an NVIDIA H100 packs{' '}
                 <strong>132 Streaming Multiprocessors (SMs)</strong> — independent multi-lane compute clusters
                 — onto one die. Each SM pairs 128 scalar <strong>FP32 CUDA Cores</strong> (32-bit float ALU
-                lanes), 4 dedicated matrix-multiply <strong>Tensor Cores</strong> (covered in Topic 7.3), a
+                lanes), 4 dedicated matrix-multiply <strong>Tensor Cores</strong> (covered in Topic 8.3), a
                 programmer-managed on-chip scratchpad (<strong>Shared SRAM</strong>), and a giant 256 KiB
                 register file holding up to 64 <strong>resident warps</strong> (active 32-thread groups loaded
                 simultaneously onto the SM).
@@ -978,13 +978,13 @@ export const gpuSimtMicroarchTopic: Topic = {
     },
     {
       id: 'gpu-warp-coalescing-and-smem',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Warp Divergence, Global Memory Coalescing & Shared-Memory Bank Conflicts',
       depth: 'internals',
       summary:
         'Conceptual foundations and interactive simulation of SIMT active masks and 32 B sector coalescing, plus 32-bank shared-memory conflicts, +1 padding, Volkov’s insight, Nsight profiling, and MIG multi-tenancy.',
       prerequisites: [
-        'Section 7.2.1 (GPU SM, Occupancy & Warp Scheduling)',
+        'Section 8.2.1 (GPU SM, Occupancy & Warp Scheduling)',
         'Chapter 5 (Cache Lines & Set Associativity)',
       ],
       terms: [
@@ -1085,7 +1085,7 @@ export const gpuSimtMicroarchTopic: Topic = {
                   <strong>12.5% sector efficiency</strong> (87.5% of precious HBM bandwidth thrown away!).
                 </li>
               </ul>
-              <Callout kind="invariant" title="SoA Applies to GPUs Just Like CPU SIMD (Section 7.1.2)">
+              <Callout kind="invariant" title="SoA Applies to GPUs Just Like CPU SIMD (Section 8.1.2)">
                 Storing GPU particle or embedding arrays in Struct-of-Arrays (SoA) order — or staging matrix
                 columns through Shared Memory before writing out — ensures consecutive warp threads always hit
                 contiguous global memory sectors. Next, experiment with both mechanisms live in the interactive lab!

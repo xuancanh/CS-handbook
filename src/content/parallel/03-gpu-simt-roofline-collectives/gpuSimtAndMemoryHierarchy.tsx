@@ -384,7 +384,7 @@ const TRANSPOSE_CODE = `__global__ void transpose_swizzled(const float *in, floa
 
 export const gpuSimtAndMemoryHierarchyTopic: Topic = {
   id: 'gpu-simt-and-memory-hierarchy',
-  number: '5.1',
+  number: '7.1',
   title: 'GPU SIMT Execution, Warp Divergence & Shared-Memory Banking',
   summary:
     'Understand how Graphics Processing Units (GPUs) trade single-thread speculation for massive register files and 32-thread Single Instruction, Multiple Threads (SIMT) warps, why branch divergence serializes warps, and how 128-byte coalescing plus 32-bank Shared Memory padding/swizzling unlock peak SRAM bandwidth.',
@@ -392,7 +392,7 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
   sections: [
     {
       id: 'simd-vs-simt-architecture',
-      number: '5.1.1',
+      number: '7.1.1',
       title: 'CPU SIMD Lanes vs. GPU SIMT Lockstep Warps',
       depth: 'concept',
       summary:
@@ -400,7 +400,7 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
       prerequisites: [
         'Chapter 1 (CPU SIMD Lanes)',
         'Chapter 2 (Work–Span DAGs & Parallelism)',
-        'Chapter 3 (Data-Parallel Primitives)',
+        'Chapter 4 (Data-Parallel Primitives)',
       ],
       terms: [
         'Streaming Multiprocessor (SM)',
@@ -547,7 +547,7 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
           id: 'check-sm-latency-hiding',
           title: 'Diagnostic Check: GPU Register Files vs. CPU Caches',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           takeaway:
             'GPUs allocate massive register files (e.g., 256 KB per SM) instead of multi-megabyte L1/L2 per-core caches so warp schedulers can context-switch in zero cycles to hide ~400-cycle DRAM stalls.',
           visual: (
@@ -591,12 +591,12 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
     },
     {
       id: 'warp-divergence-and-bank-conflicts',
-      number: '5.1.2',
+      number: '7.1.2',
       title: 'Warp Divergence, Memory Coalescing & 32-Bank Shared Memory',
       depth: 'mechanism',
       summary:
         'Analyze how divergent branches serialize a 32-thread warp, how Independent Thread Scheduling (ITS) prevents warp-lock deadlock, and how 128-byte coalescing plus 32-bank padding/XOR swizzling eliminate shared-memory replay penalties.',
-      prerequisites: ['Section 5.1.1 (CPU SIMD vs. GPU SIMT Warps)'],
+      prerequisites: ['Section 7.1.1 (CPU SIMD vs. GPU SIMT Warps)'],
       terms: [
         'Warp Divergence',
         'Independent Thread Scheduling (ITS)',
@@ -650,7 +650,7 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
                 Notice how compilers mitigate tiny divergent branches automatically using <strong>predication</strong>{' '}
                 (evaluating a short condition into a predicate register and masking the single instruction rather than
                 branching). For longer divergent loops, grouping threads with similar workloads into contiguous warps—or
-                using warp-level stream compaction from Chapter 3—eliminates idle lanes.
+                using warp-level stream compaction from Chapter 4—eliminates idle lanes.
               </p>
             </>
           ),
@@ -840,7 +840,7 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
           id: 'check-32-bank-conflict',
           title: 'Diagnostic Check: 32-Bank Shared-Memory Conflict Degree',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           takeaway:
             'Bank index is (word_address) mod 32. Stride-32 column access maps all 32 warp threads to distinct addresses in Bank 0 (32-way conflict); +1 padding shifts stride to 33 (gcd(33,32)=1), yielding 1 conflict-free transaction.',
           visual: (

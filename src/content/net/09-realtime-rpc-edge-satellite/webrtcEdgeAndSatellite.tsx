@@ -1255,7 +1255,7 @@ function WebRtcJitterGccLab() {
 
 export const webrtcAndEdgeTopic: Topic = {
   id: 'webrtc-and-cdn-edge',
-  number: '9.2',
+  number: '10.2',
   title: 'WebRTC Real-Time Media, SFUs & Global CDN Edge Compute',
   summary:
     'Why reliable TCP/QUIC streams break real-time voice/video and Voice AI, the full WebRTC stack (SDP, ICE, DTLS, SRTP, SCTP), RTCP + Google Congestion Control (GCC), Simulcast/SVC SFU scaling, BGP Anycast vs. GeoDNS CDNs, Origin Shielding, and V8 Isolate / Wasm edge compute.',
@@ -1263,7 +1263,7 @@ export const webrtcAndEdgeTopic: Topic = {
   sections: [
     {
       id: 'webrtc-media-sfu-mechanics',
-      number: '9.2.1',
+      number: '10.2.1',
       title: 'WebRTC Media Transport, Congestion Control & SFU Scaling',
       depth: 'mechanism',
       summary:
@@ -1933,7 +1933,7 @@ export const webrtcAndEdgeTopic: Topic = {
     },
     {
       id: 'cdn-edge-compute-sota',
-      number: '9.2.2',
+      number: '10.2.2',
       title: 'Global CDN Architecture, Origin Shielding & Edge Compute',
       depth: 'sota',
       summary:
@@ -2216,7 +2216,7 @@ export const webrtcAndEdgeTopic: Topic = {
 
 export const cellularLeoAndSrv6Topic: Topic = {
   id: 'cellular-leo-and-srv6',
-  number: '9.3',
+  number: '10.3',
   title: '5G Standalone, Starlink LEO Satellite Physics & SRv6',
   summary:
     '5G NR spectrum physics & Massive MIMO, 5G Standalone CUPS/UPF/Network Slicing/MEC, LEO vs. GEO orbital latency math, vacuum optical laser ISLs beating fiber, Starlink’s 15-second handover cliff breaking TCP CUBIC, and carrier-grade WAN traffic engineering with MPLS, SRv6 (RFC 8986), and sub-50 ms TI-LFA.',
@@ -2224,7 +2224,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
   sections: [
     {
       id: 'fiveg-and-leo-physics',
-      number: '9.3.1',
+      number: '10.3.1',
       title: '5G Standalone Architecture & LEO Satellite Orbital Physics',
       depth: 'mechanism',
       summary:
@@ -2354,7 +2354,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
           notes: (
             <>
               <p>
-                Notice the architectural parallel with Chapter 7’s cloud SDN (Control Plane vs. Data Plane): early <strong>5G NSA (Non-Standalone)</strong> merely bolted 5G radios onto a legacy 4G EPC core, forcing every packet to hairpin hundreds of kilometers inside a <strong>GTP-U (GPRS Tunneling Protocol – User plane)</strong> UDP tunnel to a centralized regional 4G Packet Gateway (P-GW) (~42 ms RTT).
+                Notice the architectural parallel with Chapter 8’s cloud SDN (Control Plane vs. Data Plane): early <strong>5G NSA (Non-Standalone)</strong> merely bolted 5G radios onto a legacy 4G EPC core, forcing every packet to hairpin hundreds of kilometers inside a <strong>GTP-U (GPRS Tunneling Protocol – User plane)</strong> UDP tunnel to a centralized regional 4G Packet Gateway (P-GW) (~42 ms RTT).
               </p>
               <p>
                 <strong>5G Standalone’s CUPS (Control and User Plane Separation)</strong> runs <span className="mono">AMF</span> and <span className="mono">SMF</span> as Kubernetes microservices communicating over HTTP/2 REST APIs in a central region, while deploying lean DPDK/eBPF-accelerated <strong>UPF</strong> packet forwarders right at metro edges beside AWS Wavelength / Azure Edge Zones (<strong>MEC</strong>), slashing RTT to ~9 ms!
@@ -2662,7 +2662,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
     },
     {
       id: 'wan-mpls-srv6-tilfa-sota',
-      number: '9.3.2',
+      number: '10.3.2',
       title: 'WAN Traffic Engineering: MPLS, SRv6 & Sub-50 ms TI-LFA',
       depth: 'sota',
       summary:
@@ -2670,7 +2670,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
       prerequisites: [
         'IPv6 headers & Longest Prefix Match (Ch 3)',
         'OSPF / Dijkstra shortest-path routing (Ch 3)',
-        'SDN Google B4 WAN motivation (Ch 7)',
+        'SDN Google B4 WAN motivation (Ch 8)',
       ],
       terms: [
         'Traffic Engineering (TE)',
@@ -3041,7 +3041,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
         },
         {
           id: 'ch9-capstone-check',
-          title: 'Chapter 9 Capstone Check: Stateless Backbone & Sub-50 ms Protection',
+          title: 'Chapter 10 Capstone Check: Stateless Backbone & Sub-50 ms Protection',
           subtitle: 'Synthesize WAN Traffic Engineering, SRv6, and TI-LFA protecting global real-time RPC & WebRTC fleets',
           tag: 'Capstone Check',
           visual: (
@@ -3077,7 +3077,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
           notes: (
             <>
               <p>
-                Step back and appreciate the complete L1-to-L7 arc you’ve mastered across Chapters 1 through 9: from a single bit modulated on copper/fiber/radio (Ch 1–2), through IP/BGP/TCP/BBR/QUIC (Ch 3–6), into hyperscale Clos fabrics, eBPF DDoS defenses, and zero-copy RPCs, WebRTC media engines, global edge isolates, 5G/LEO physics, and stateless SRv6 backbones (Ch 7–9). Every layer solves a concrete physical or scaling invariant left open by the layer below it.
+                Step back and appreciate the complete L1-to-L7 arc you’ve mastered across Chapters 1 through 10: from a single bit modulated on copper/fiber/radio (Ch 1–2), through IP/BGP/TCP/BBR/QUIC (Ch 3–6), into hyperscale Clos fabrics, SDN & programmable P4 data planes, eBPF DDoS defenses, and zero-copy RPCs, WebRTC media engines, global edge isolates, 5G/LEO physics, and stateless SRv6 backbones (Ch 7–10). Every layer solves a concrete physical or scaling invariant left open by the layer below it.
               </p>
             </>
           ),

@@ -90,7 +90,7 @@ function OptimizerPipelineSvg() {
         3. Physical Plan
       </text>
       <text x="714" y="56" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
-        HOW to execute (Ch. 7)
+        HOW to execute (Ch. 8)
       </text>
       <text x="714" y="71" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)" className="mono">
         HashJoin / IndexScan
@@ -672,30 +672,30 @@ function AlgebraRewriteTraceSvg() {
 }
 
 /* =========================
-   Topic 8.1 Definition
+   Topic 9.1 Definition
    ========================= */
 
 export const optimizationAndCostModelsTopic: Topic = {
   id: 'logical-rewrites-statistics-plan-search',
-  number: '8.1',
+  number: '9.1',
   title: 'Logical Rewrites, Statistics & Plan Enumeration',
   summary:
     'Why identical SQL varies by 10,000× in runtime: combinatorial join ordering, heuristic algebraic rewrites & subquery decorrelation, Equi-Depth histograms, MCVs & HyperLogLog NDV, the Three Deadly Optimizer Assumptions, interactive Cardinality Misestimate Lab, and System R DP vs. Cascades vs. GEQO.',
   status: 'ready',
   sections: [
     /* -------------------------
-       Section 8.1.1 — Concept
+       Section 9.1.1 — Concept
        ------------------------- */
     {
       id: 'logical-rewrites-and-join-ordering',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Join Ordering Explosion & Heuristic Logical Rewrites',
       depth: 'concept',
       summary:
         'Why declarative SQL creates a factorial plan search space, how join ordering changes intermediate volume by 100,000×, always-win algebraic rewrites (pushdown, folding, equivalence), and subquery decorrelation.',
       prerequisites: [
-        'Chapter 7: Relational algebra (σ, π, ⋈, γ, τ), Nested Loop / Hash / Sort-Merge joins',
-        'Chapters 2–3: Disk pages, sequential vs. random I/O, B+Tree indexes',
+        'Chapter 8: Relational algebra (σ, π, ⋈, γ, τ), Nested Loop / Hash / Sort-Merge joins',
+        'Chapters 3–4: Disk pages, sequential vs. random I/O, B+Tree indexes',
       ],
       terms: [
         'query optimizer',
@@ -766,7 +766,7 @@ export const optimizationAndCostModelsTopic: Topic = {
               <Fragment index={2}>
                 <div className="lab-banner">
                   <span style={{ fontSize: '0.83rem' }}>
-                    <strong>Key Distinction:</strong> The parser turns SQL into an <strong>Abstract Syntax Tree (AST)</strong>, then into a <strong>Logical Plan</strong> (relational algebra specifying <em>what</em> joins/filters apply). A <strong>Physical Plan</strong> binds every operator to a concrete Chapter 7 algorithm (<code>Index Scan</code>, <code>Grace Hash Join</code>, <code>External Sort</code>).
+                    <strong>Key Distinction:</strong> The parser turns SQL into an <strong>Abstract Syntax Tree (AST)</strong>, then into a <strong>Logical Plan</strong> (relational algebra specifying <em>what</em> joins/filters apply). A <strong>Physical Plan</strong> binds every operator to a concrete Chapter 8 algorithm (<code>Index Scan</code>, <code>Grace Hash Join</code>, <code>External Sort</code>).
                   </span>
                 </div>
               </Fragment>
@@ -961,7 +961,7 @@ export const optimizationAndCostModelsTopic: Topic = {
               </p>
               <p>
                 In the bad order, the engine hashes 10M rows of <code>orders</code> (~800 MB), exceeds{' '}
-                <code>work_mem</code>, partitions to temporary disk files (Grace Hash Join, Chapter 7), probes all
+                <code>work_mem</code>, partitions to temporary disk files (Grace Hash Join, Chapter 8), probes all
                 10M <code>lineitems</code>, and finally discards 99.999% of the output when joining with{' '}
                 <code>vip_promo</code>. In the good order, 100 rows of <code>vip_promo</code> perform 100
                 B+Tree index probes into <code>orders</code> and 100 probes into <code>lineitems</code>—touching
@@ -1075,7 +1075,7 @@ export const optimizationAndCostModelsTopic: Topic = {
                 <li>
                   <strong>Expensive UDFs &amp; Security Barriers:</strong> Pushing a slow user-defined function
                   or non-<code>LEAKPROOF</code> predicate below a cheaper filter or Row-Level Security (RLS) policy
-                  can hurt performance or leak protected data (see Section 8.2.2).
+                  can hurt performance or leak protected data (see Section 9.2.2).
                 </li>
               </ul>
             </>
@@ -1262,18 +1262,18 @@ export const optimizationAndCostModelsTopic: Topic = {
     },
 
     /* -------------------------
-       Section 8.1.2 — Mechanism
+       Section 9.1.2 — Mechanism
        ------------------------- */
     {
       id: 'catalog-statistics-and-cardinality',
-      number: '8.1.2',
+      number: '9.1.2',
       title: 'Catalog Statistics, Selectivity & Cardinality Traps',
       depth: 'mechanism',
       summary:
         'How databases summarize terabytes into tiny catalog sketches (Equi-Depth histograms, MCVs, HyperLogLog NDV), textbook selectivity equations, the Three Deadly Optimizer Assumptions (Leis et al., PVLDB 2015), and an interactive misestimate lab.',
       prerequisites: [
-        'Section 8.1.1: Logical plans, join ordering, and intermediate cardinality',
-        'Chapter 7: Nested Loop Join vs. Hash Join cost profiles',
+        'Section 9.1.1: Logical plans, join ordering, and intermediate cardinality',
+        'Chapter 8: Nested Loop Join vs. Hash Join cost profiles',
       ],
       terms: [
         'catalog statistics',
@@ -1749,18 +1749,18 @@ ANALYZE orders;`}
     },
 
     /* -------------------------
-       Section 8.1.3 — Internals
+       Section 9.1.3 — Internals
        ------------------------- */
     {
       id: 'plan-enumeration-architectures',
-      number: '8.1.3',
+      number: '9.1.3',
       title: 'Plan Enumeration: System R DP vs. Cascades vs. GEQO',
       depth: 'internals',
       summary:
         'How real query optimizers search trillions of join trees in milliseconds: Selinger bottom-up Dynamic Programming with Interesting Orders, Graefe top-down Cascades Memoization with branch-and-bound pruning, and PostgreSQL GEQO fallback.',
       prerequisites: [
-        'Sections 8.1.1–8.1.2: Join search space, cardinality estimation, and cost models',
-        'Chapter 7: Sort-Merge Join, Hash Join, Index Nested Loop, and External Sort',
+        'Sections 9.1.1–9.1.2: Join search space, cardinality estimation, and cost models',
+        'Chapter 8: Sort-Merge Join, Hash Join, Index Nested Loop, and External Sort',
       ],
       terms: [
         'plan enumeration',
@@ -1930,7 +1930,7 @@ ANALYZE orders;`}
               <Fragment index={2}>
                 <div className="lab-banner">
                   <span style={{ fontSize: '0.82rem' }}>
-                    <strong>Physical Properties Beyond Sort Order:</strong> Cascades generalizes Interesting Orders into arbitrary <em>required physical properties</em>—such as hash partitioning across cluster nodes (<code>HashDist(cust_id)</code> in distributed SQL engines like CockroachDB, Ch. 9), satisfied automatically by injecting network Shuffle/Exchange <strong>Enforcers</strong>.
+                    <strong>Physical Properties Beyond Sort Order:</strong> Cascades generalizes Interesting Orders into arbitrary <em>required physical properties</em>—such as hash partitioning across cluster nodes (<code>HashDist(cust_id)</code> in distributed SQL engines like CockroachDB, Ch. 10), satisfied automatically by injecting network Shuffle/Exchange <strong>Enforcers</strong>.
                   </span>
                 </div>
               </Fragment>

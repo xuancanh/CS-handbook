@@ -35,7 +35,7 @@ interface MethodSpec {
 }
 
 // Reference model: 70B parameter Transformer in BF16 (2 B/param = 140 GB weights).
-// Trainable model with AdamW mixed-precision state (Ch 1: 16 B/param = 1,120 GB).
+// Trainable model with AdamW mixed-precision state (Ch 3: 16 B/param = 1,120 GB).
 const METHOD_SPECS: Record<AlgoMethod, MethodSpec> = {
   ppo: {
     id: 'ppo',

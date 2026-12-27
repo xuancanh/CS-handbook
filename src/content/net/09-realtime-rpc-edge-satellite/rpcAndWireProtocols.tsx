@@ -404,7 +404,7 @@ function FlatBuffersVtableSvg() {
 
 export const rpcAndWireProtocolsTopic: Topic = {
   id: 'rpc-and-wire-protocols',
-  number: '9.1',
+  number: '10.1',
   title: 'gRPC, HTTP/2 Multiplexing Traps & Zero-Copy Wire Formats',
   summary:
     'Why microservices replaced JSON/HTTP/1.1 with binary RPCs, gRPC framing & trailers over HTTP/2, the L4 connection-pinning skew bug, HTTP/2 64 KiB flow-control walls, and binary wire internals from Protobuf ZigZag varints to FlatBuffers, Cap’n Proto, and HFT SBE.',
@@ -412,7 +412,7 @@ export const rpcAndWireProtocolsTopic: Topic = {
   sections: [
     {
       id: 'grpc-http2-mechanics',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'gRPC over HTTP/2 & Load Balancing Mechanics',
       depth: 'mechanism',
       summary:
@@ -693,7 +693,7 @@ export const rpcAndWireProtocolsTopic: Topic = {
               </p>
               <Callout kind="pitfall" title="Staff+ gRPC Security: Nesting DoS, Reflection & HTTP/2 Rapid Reset">
                 <p>
-                  Three production hardening rules for public-facing gRPC endpoints: (1) Enforce Protobuf’s <strong>max recursion/nesting depth</strong> (default 100 levels) and <span className="mono">MaxRecvMsgSize</span> (4 MiB) to stop crafted nested messages from exhausting stack/CPU; (2) <strong>Disable gRPC Server Reflection</strong> in production so attackers cannot enumerate internal <span className="mono">.proto</span> schemas and RPCs; (3) Patch HTTP/2 stacks against <strong>Rapid Reset (CVE-2023-44487, Ch 8)</strong> where clients flood <span className="mono">HEADERS + RST_STREAM</span> pairs faster than backend worker pools can cancel goroutines/threads!
+                  Three production hardening rules for public-facing gRPC endpoints: (1) Enforce Protobuf’s <strong>max recursion/nesting depth</strong> (default 100 levels) and <span className="mono">MaxRecvMsgSize</span> (4 MiB) to stop crafted nested messages from exhausting stack/CPU; (2) <strong>Disable gRPC Server Reflection</strong> in production so attackers cannot enumerate internal <span className="mono">.proto</span> schemas and RPCs; (3) Patch HTTP/2 stacks against <strong>Rapid Reset (CVE-2023-44487, Ch 9)</strong> where clients flood <span className="mono">HEADERS + RST_STREAM</span> pairs faster than backend worker pools can cancel goroutines/threads!
                 </p>
               </Callout>
             </>
@@ -863,12 +863,12 @@ export const rpcAndWireProtocolsTopic: Topic = {
     },
     {
       id: 'binary-serialization-internals',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'Binary Serialization: Protobuf, ZigZag & Zero-Copy Formats',
       depth: 'internals',
       summary:
         'Bit-level Protobuf Tag-Length-Value & Base-128 Varint mechanics, why negative int32 explodes to 10 bytes and how ZigZag fixes it, zero-copy memory layouts (FlatBuffers, Cap’n Proto, HFT SBE), and an interactive Wire Encoding + gRPC LB simulator.',
-      prerequisites: ['Two’s complement integers & bitwise shifts', 'gRPC framing (Section 9.1.1)'],
+      prerequisites: ['Two’s complement integers & bitwise shifts', 'gRPC framing (Section 10.1.1)'],
       terms: [
         'TLV Encoding',
         'Protobuf Field Tag',

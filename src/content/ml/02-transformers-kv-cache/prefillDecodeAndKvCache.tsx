@@ -343,7 +343,7 @@ function DualScalingCliffSvg() {
       viewBox="0 0 820 214"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
-      aria-label="Dual scaling cliff showing short-context decode dominated by weight reads versus long-context decode dominated by KV-cache reads and causal bridge to Chapters 3 through 7"
+      aria-label="Dual scaling cliff showing short-context decode dominated by weight reads versus long-context decode dominated by KV-cache reads and causal bridge to Chapters 5 through 9"
     >
       {/* Top Row: Two Scaling Cliffs */}
       <rect x="12" y="10" width="388" height="108" rx="9" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.4" />
@@ -354,7 +354,7 @@ function DualScalingCliffSvg() {
         Streaming 2N bytes of weights dominates HBM reads (~90%+ of traffic).
       </text>
       <text x="206" y="65" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">
-        Fix: Batch users (B↑) to amortize weights + Quantize weights (Ch 4)
+        Fix: Batch users (B↑) to amortize weights + Quantize weights (Ch 6)
       </text>
       <rect x="34" y="76" width="344" height="26" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" strokeWidth="1" />
       <rect x="38" y="80" width="302" height="18" rx="3" fill="var(--accent)" />
@@ -383,15 +383,15 @@ function DualScalingCliffSvg() {
         KV-Cache HBM Reads (72%+)
       </text>
 
-      {/* Bottom Row: Direct Causal Roadmap to Chapters 3-7 */}
+      {/* Bottom Row: Direct Causal Roadmap to Chapters 5-9 */}
       <text x="410" y="138" textAnchor="middle" fontSize="9.2" fontWeight="750" fill="var(--text)">
-        Every Bottleneck Proven in Chapter 2 Directly Motivates the Rest of the AI Systems Stack:
+        Every Bottleneck Proven in Chapter 4 Directly Motivates the Rest of the AI Systems Stack:
       </text>
       {[
-        { x: 12, ch: 'Chapter 3', title: 'FlashAttention', l1: 'Avoids S×S HBM writes', l2: 'in Prefill via SRAM tiling', col: 'var(--teal)', bg: 'var(--teal-soft)' },
-        { x: 215, ch: 'Chapter 4', title: 'FP8 / INT4 Quant', l1: 'Cuts weight & KV HBM', l2: 'bytes 2×–4× directly', col: 'var(--accent)', bg: 'var(--accent-soft)' },
-        { x: 418, ch: 'Chapter 6', title: 'DeepSeek MLA', l1: 'Low-rank KV compression', l2: 'cuts KV RAM by >90%', col: 'var(--purple)', bg: 'var(--purple-soft)' },
-        { x: 621, ch: 'Chapter 7', title: 'PagedAttention', l1: 'Virtual KV blocks +', l2: 'Disaggregated Prefill/Decode', col: 'var(--ok)', bg: 'var(--ok-soft)' },
+        { x: 12, ch: 'Chapter 5', title: 'FlashAttention', l1: 'Avoids S×S HBM writes', l2: 'in Prefill via SRAM tiling', col: 'var(--teal)', bg: 'var(--teal-soft)' },
+        { x: 215, ch: 'Chapter 6', title: 'FP8 / INT4 Quant', l1: 'Cuts weight & KV HBM', l2: 'bytes 2×–4× directly', col: 'var(--accent)', bg: 'var(--accent-soft)' },
+        { x: 418, ch: 'Chapter 8', title: 'DeepSeek MLA', l1: 'Low-rank KV compression', l2: 'cuts KV RAM by >90%', col: 'var(--purple)', bg: 'var(--purple-soft)' },
+        { x: 621, ch: 'Chapter 9', title: 'PagedAttention', l1: 'Virtual KV blocks +', l2: 'Disaggregated Prefill/Decode', col: 'var(--ok)', bg: 'var(--ok-soft)' },
       ].map((card) => (
         <g key={card.ch}>
           <rect x={card.x} y="148" width="187" height="58" rx="7" fill={card.bg} stroke={card.col} strokeWidth="1.4" />
@@ -412,7 +412,7 @@ function DualScalingCliffSvg() {
 
 export const prefillDecodeAndKvCacheTopic: Topic = {
   id: 'prefill-decode-kv-cache',
-  number: '2.2',
+  number: '4.2',
   title: 'Prefill vs. Decode & KV-Cache Memory Physics',
   summary:
     'Why autoregressive decoding requires KV-caching, the exact KV-cache memory formula on Llama-3 70B, why Prefill is Compute-Bound while Decode is HBM Bandwidth-Bound (<0.5% GPU util at B=1), interactive H100 Roofline calculator, and the Dual Scaling Cliff.',
@@ -420,13 +420,13 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
   sections: [
     {
       id: 'kv-cache-and-regimes',
-      number: '2.2.1',
+      number: '4.2.1',
       title: 'KV-Cache Mechanics & The Two Inference Hardware Regimes',
       depth: 'mechanism',
       summary:
         'Derive why caching past K/V tensors drops autoregressive generation from O(S³) to O(S²), compute exact multi-gigabyte KV-cache footprints, and prove via the Roofline model why Prefill and Decode behave like two completely different workloads.',
       prerequisites: [
-        'Topic 2.1: Causal Masking, Multi-Head Attention, GQA (n_kv), BF16 (2 bytes)',
+        'Topic 4.1: Causal Masking, Multi-Head Attention, GQA (n_kv), BF16 (2 bytes)',
       ],
       terms: [
         'Autoregressive Decoding',
@@ -627,11 +627,11 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
                   <code className="mono">63.0 GiB</code> (67.65 GB) at 128K!
                 </li>
               </ul>
-              <Callout kind="pitfall" title="Static Pre-Allocation Fragmentation (Why Ch 7 Exists)">
+              <Callout kind="pitfall" title="Static Pre-Allocation Fragmentation (Why Ch 9 Exists)">
                 In naive serving engines prior to 2023, each request pre-allocated a contiguous buffer for{' '}
                 <code className="mono">max_seq_len</code> (e.g., 128K tokens = 40 GiB) up front — even if
                 the user only asked a 500-token question! That wasted 60%–80% of GPU HBM in internal
-                fragmentation, directly motivating <strong>vLLM PagedAttention</strong> (Chapter 7).
+                fragmentation, directly motivating <strong>vLLM PagedAttention</strong> (Chapter 9).
               </Callout>
             </>
           ),
@@ -720,7 +720,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
                 simply <MathFormula tex="\text{tok/s} \le \frac{BW_{\text{HBM}}}{\text{Model Weight Bytes}}" />.
                 For Llama-3 8B in BF16 (16.1 GB / 15.0 GiB) on 1× H100 (3.35 TB/s):{' '}
                 <code className="mono">3,350 / 16.1 ≈ 208 tok/s</code> theoretical ceiling (~150–170 tok/s
-                in practice). Quantizing weights to INT4 (Chapter 4) cuts weight bytes 4× to ~4.5 GB —
+                in practice). Quantizing weights to INT4 (Chapter 6) cuts weight bytes 4× to ~4.5 GB —
                 instantly quadrupling single-user decode speed!
               </Callout>
             </>
@@ -915,7 +915,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
           id: 'check-prefill-decode-physics',
           title: 'Retrieval Check: Upgrading Silicon for an LLM Serving Cluster',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check 2.2.1',
+          tag: 'Check 4.2.1',
           takeaway:
             'Doubling Tensor Core TFLOPS speeds up Compute-Bound Prefill ~2×, but leaves HBM Bandwidth-Bound B=1 Decode virtually unchanged until HBM bandwidth increases.',
           visual: (
@@ -961,13 +961,13 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
     },
     {
       id: 'roofline-telemetry-scaling-cliff',
-      number: '2.2.2',
+      number: '4.2.2',
       title: 'Interactive Roofline Lab, Serving Telemetry & The Dual Scaling Cliff',
       depth: 'internals',
       summary:
-        'Explore the exact NVIDIA H100 KV-cache and Roofline calculator interactively, connect hardware regimes to production serving SLOs (TTFT, TPOT/ITL, Throughput), and map the Dual Scaling Cliff directly to Chapters 3–7.',
+        'Explore the exact NVIDIA H100 KV-cache and Roofline calculator interactively, connect hardware regimes to production serving SLOs (TTFT, TPOT/ITL, Throughput), and map the Dual Scaling Cliff directly to Chapters 5–9.',
       prerequisites: [
-        'Section 2.2.1: KV-Cache Formula, Roofline Model, Prefill GEMM vs. Decode GEMV',
+        'Section 4.2.1: KV-Cache Formula, Roofline Model, Prefill GEMM vs. Decode GEMV',
       ],
       terms: [
         'TTFT (Time to First Token)',
@@ -990,7 +990,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
             <>
               <p>
                 Use the four quick-jump presets (or toggle individual selectors) to verify the exact
-                hardware physics from Section 2.2.1:
+                hardware physics from Section 4.2.1:
               </p>
               <ol>
                 <li>
@@ -1025,7 +1025,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
               <Callout kind="production" title="Note on Multi-GPU Tensor Parallelism Scaling">
                 When a model like Llama-3 70B (131.5 GiB weights) or 405B (754.4 GiB weights) spans{' '}
                 <code className="mono">K</code> accelerators via Tensor Parallelism (splitting layers across
-                GPUs, Chapter 5 — e.g., <code className="mono">TP ≤ 8</code> on an 8-GPU HGX/DGX node or
+                GPUs, Chapter 7 — e.g., <code className="mono">TP ≤ 8</code> on an 8-GPU HGX/DGX node or
                 larger domains on NVL72 / TPU pods), both cluster <MathFormula tex="P_{\text{peak}}" /> and
                 cluster <MathFormula tex="BW_{\text{HBM}}" /> scale by <code className="mono">K×</code>, so
                 the Roofline Ridge Point <MathFormula tex="I_{\text{ridge}} = P_{\text{peak}} / BW_{\text{HBM}}" />{' '}
@@ -1114,7 +1114,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
                 Suppose 32 users are smoothly streaming decode tokens at 25 ms/tok on one GPU, and suddenly
                 a 33rd user submits a 32K-token prompt. If the engine runs that compute-heavy Prefill on
                 the same GPU, all 32 decoding users stall for 1,200 ms waiting for Prefill to finish —
-                destroying ITL p99! That exact interference is why Chapter 7 introduces{' '}
+                destroying ITL p99! That exact interference is why Chapter 9 introduces{' '}
                 <strong>Chunked Prefill</strong> (Sarathi-Serve) and{' '}
                 <strong>Disaggregated Prefill–Decode Serving</strong> (DistServe / Splitwise / Dynamo).
               </Callout>
@@ -1133,7 +1133,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
         },
         {
           id: 'the-dual-scaling-cliff',
-          title: 'The Dual Scaling Cliff & Roadmap to Chapters 3–7',
+          title: 'The Dual Scaling Cliff & Roadmap to Chapters 5–9',
           subtitle: 'Short context is weight-bandwidth bound; 128K long context flips to KV-cache bound — launching every modern AI system',
           tag: 'System Synthesis',
           fragments: 2,
@@ -1158,37 +1158,37 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
             <>
               <p>
                 Every major ML systems breakthrough of 2022–2026 is a direct engineering attack on one of
-                the exact hardware walls we just derived in Chapter 2:
+                the exact hardware walls we just derived in Chapter 4:
               </p>
               <ul>
                 <li>
                   <strong>Wall 1 — Quadratic <MathFormula tex="S \times S" /> HBM reads/writes during Training &amp; Prefill:</strong>{' '}
-                  Solved in <strong>Chapter 3</strong> by <strong>FlashAttention-1/2/3</strong>, which tiles{' '}
+                  Solved in <strong>Chapter 5</strong> by <strong>FlashAttention-1/2/3</strong>, which tiles{' '}
                   <MathFormula tex="Q, K, V" /> into on-chip GPU SRAM (~20 MB @ 19+ TB/s) using Online
                   Softmax so the <MathFormula tex="S \times S" /> score matrix never touches HBM!
                 </li>
                 <li>
                   <strong>Wall 2 — Streaming 2 bytes/param of Weights &amp; KV-cache from HBM:</strong>{' '}
-                  Attacked in <strong>Chapter 4</strong> by <strong>FP8, INT4 (AWQ/GPTQ), FP4, and KV-cache quantization</strong>,
+                  Attacked in <strong>Chapter 6</strong> by <strong>FP8, INT4 (AWQ/GPTQ), FP4, and KV-cache quantization</strong>,
                   shrinking HBM bytes transferred per decode step by 2×–4× directly!
                 </li>
                 <li>
                   <strong>Wall 3 — Model weights + KV-cache exceeding 1 GPU’s 80 GiB HBM:</strong> Solved in{' '}
-                  <strong>Chapter 5</strong> via <strong>Tensor, Pipeline, and Context Parallelism</strong>.
+                  <strong>Chapter 7</strong> via <strong>Tensor, Pipeline, and Context Parallelism</strong>.
                 </li>
                 <li>
                   <strong>Wall 4 — GQA’s 8× KV compression still isn’t enough at 128K–1M context:</strong>{' '}
-                  Solved in <strong>Chapter 6</strong> by <strong>DeepSeek Multi-Head Latent Attention (MLA)</strong>,
+                  Solved in <strong>Chapter 8</strong> by <strong>DeepSeek Multi-Head Latent Attention (MLA)</strong>,
                   which projects K and V into a shared low-rank latent vector — cutting KV-cache &gt;90%
                   below standard MHA while keeping high expressive capacity!
                 </li>
                 <li>
                   <strong>Wall 5 — Fragmented KV-cache allocation &amp; Prefill–Decode interference:</strong>{' '}
-                  Solved in <strong>Chapter 7</strong> by <strong>vLLM PagedAttention</strong> (OS-style
+                  Solved in <strong>Chapter 9</strong> by <strong>vLLM PagedAttention</strong> (OS-style
                   virtual memory blocks for KV-cache) and <strong>Disaggregated Prefill–Decode serving</strong>!
                 </li>
               </ul>
-              <Callout kind="invariant" title="Chapter 2 Takeaway for Principal Design Reviews">
+              <Callout kind="invariant" title="Chapter 4 Takeaway for Principal Design Reviews">
                 Whenever anyone proposes a new Transformer architecture or serving optimization, ask two
                 questions first: (1) <em>Does it reduce HBM bytes read/stored per token (weights or KV-cache)?</em>{' '}
                 (2) <em>Which side of the Roofline Ridge Point (Prefill Compute vs. Decode Bandwidth) does it move?</em>
@@ -1201,7 +1201,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
           id: 'check-dual-scaling-cliff',
           title: 'Retrieval Check: Diagnosing a 128K Context Rollout Incident',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check 2.2.2',
+          tag: 'Check 4.2.2',
           takeaway:
             'Scaling context S from 4K to 128K increases KV-cache 32× linearly — causing both HBM capacity OOMs and a ~3× decode TPOT slowdown as KV reads overtake weights.',
           visual: (
@@ -1238,9 +1238,9 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
             <p>
               This incident is the textbook <strong>Dual Scaling Cliff</strong> experienced by nearly every
               engineering team rolling out 128K+ coding or document agents in production. Mitigation
-              combines FP8/INT4 KV-cache quantization (Chapter 4), PagedAttention + Prefix Caching for
-              shared repo prompts (Chapters 7–8), and newer low-rank KV architectures like DeepSeek MLA
-              (Chapter 6).
+              combines FP8/INT4 KV-cache quantization (Chapter 6), PagedAttention + Prefix Caching for
+              shared repo prompts (Chapters 9–10), and newer low-rank KV architectures like DeepSeek MLA
+              (Chapter 8).
             </p>
           ),
         },

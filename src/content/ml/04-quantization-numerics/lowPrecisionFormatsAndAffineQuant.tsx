@@ -98,7 +98,7 @@ const FLOAT_BITFIELDS: Record<
   }
 > = {
   bf16: {
-    title: 'BF16 (Brain Float 16 — Training Baseline from Ch 1)',
+    title: 'BF16 (Brain Float 16 — Training Baseline from Ch 3)',
     wordWidthLabel: '16-bit word · bias 127 · max ±3.4×10³⁸',
     summary: 'Full FP32 exponent range with 7 mantissa bits. Zero loss scaling needed, but 2 bytes/param hits the HBM wall.',
     segments: [
@@ -636,7 +636,7 @@ function CalibrationTradeoffSvg() {
 
 export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
   id: 'low-precision-formats-affine-quant',
-  number: '4.1',
+  number: '6.1',
   title: 'Floating-Point Formats (FP8/FP4) & Affine Quantization',
   summary:
     'Why cutting numerical bit-width beats Moore’s Law twice, IEEE/OCP FP8 (E4M3 vs. E5M2) and Microscaling FP4 (MXFP4/NVFP4) bitfields, worked affine integer quantization math, scaling granularity, QAT vs. PTQ (STE), and the LLM emergent outlier crisis.',
@@ -644,14 +644,14 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
   sections: [
     {
       id: 'formats-and-affine-math',
-      number: '4.1.1',
+      number: '6.1.1',
       title: 'Low-Precision Formats & Affine Quantization Math',
       depth: 'concept',
       summary:
         'Master the dual hardware payoff of quantization, inspect BF16 → FP8 → MXFP4/NVFP4 silicon bitfields, work through symmetric vs. asymmetric integer quantization by hand, and size per-group scaling metadata.',
       prerequisites: [
-        'ML Chapter 1 (FP32, FP16, BF16 bitfields, 70B = 140 GB weights)',
-        'ML Chapter 2 (Prefill compute-bound vs. Decode HBM bandwidth-bound Roofline)',
+        'ML Chapter 3 (FP32, FP16, BF16 bitfields, 70B = 140 GB weights)',
+        'ML Chapter 4 (Prefill compute-bound vs. Decode HBM bandwidth-bound Roofline)',
       ],
       terms: [
         'Quantization',
@@ -681,7 +681,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Decode Win: Slashing HBM Traffic &amp; GPU Count</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      From Ch 2’s Roofline, single-user LLM decode reads all weights once per token. Shrinking a 70B
+                      From Ch 4’s Roofline, single-user LLM decode reads all weights once per token. Shrinking a 70B
                       model from <code>16-bit → 4-bit</code> drops VRAM from <strong>140 GB → 35 GB</strong> (fitting on
                       a single 80 GB GPU!) and cuts HBM bytes moved per token by <strong>~4×</strong>.
                     </p>
@@ -712,7 +712,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                 Why has quantization become the single highest-leverage optimization in modern AI infrastructure? Because
                 physical transistor scaling (Moore’s Law) slows every generation, yet LLM parameter counts and context
                 lengths keep growing. Lowering numerical precision pays off on <em>both</em> sides of the GPU Roofline
-                we derived in Chapter 2:
+                we derived in Chapter 4:
               </p>
               <ul>
                 <li>
@@ -731,7 +731,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                   must multiply two <code>(m+1)</code>-bit significands, whose silicon gate count and energy scale
                   quadratically as <code>O(m²)</code>. On H100, <strong>TF32 (TensorFloat-32)</strong>—NVIDIA’s 19-bit
                   Tensor Core format (<code>1s / 8e / 10m</code>, distinct from true IEEE 32-bit FP32 vector cores at{' '}
-                  <code>67 TFLOPS</code> from Ch 3)—hits <code>495 TFLOPS</code>, <code>BF16</code> hits{' '}
+                  <code>67 TFLOPS</code> from Ch 5)—hits <code>495 TFLOPS</code>, <code>BF16</code> hits{' '}
                   <code>989 TFLOPS</code>, and <code>FP8</code> hits <code>1,979 TFLOPS</code> dense. On Blackwell{' '}
                   <code>B200</code>, dense <code>FP8</code> reaches <code>4,500 TFLOPS (4.5 PFLOPS)</code> and native{' '}
                   <strong>NVFP4</strong> reaches <strong><code>9,000 TFLOPS (9.0 PFLOPS)</code></strong> dense (
@@ -772,7 +772,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 1, we saw why 16-bit <strong>BF16</strong> (<code>1s / 8e / 7m</code>) replaced{' '}
+                In Chapter 3, we saw why 16-bit <strong>BF16</strong> (<code>1s / 8e / 7m</code>) replaced{' '}
                 <strong>FP16</strong> (<code>1s / 5e / 10m</code>) for training: neural networks tolerate modest
                 mantissa rounding noise, but collapse if exponents overflow or underflow. Once we shrink further to{' '}
                 <strong>8 bits (FP8)</strong>, only 7 non-sign bits remain—forcing the industry (Micikevicius et al.,
@@ -918,7 +918,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                 behaves as uniform <code>U(−s/2, +s/2)</code> with variance <code>MSE ≈ s² / 12</code> (so adding 1 bit
                 cuts MSE by 4×). At <strong>2–4 bits</strong>, Bennett’s assumptions break down: <code>p(x)</code> varies
                 steeply across wide bins and tail clipping rises, which directly motivates non-uniform Gaussian quantile
-                grids like QLoRA’s <strong>NF4</strong> (Topic 4.2)!
+                grids like QLoRA’s <strong>NF4</strong> (Topic 6.2)!
               </Callout>
             </>
           ),
@@ -1052,7 +1052,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      From Lloyd–Max → QLoRA NF4 (Sec 4.2.2)
+                      From Lloyd–Max → QLoRA NF4 (Sec 6.2.2)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
                       Pretrained weights follow <MathFormula tex="\mathcal{N}(0, \sigma^2)" />. <strong>NF4</strong> places its
@@ -1150,14 +1150,14 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
     },
     {
       id: 'qat-ptq-and-outliers',
-      number: '4.1.2',
+      number: '6.1.2',
       title: 'PTQ vs. QAT (STE), Calibration & The LLM Emergent Outlier Crisis',
       depth: 'mechanism',
       summary:
         'Understand how quantization scales are calibrated after training (PTQ) or learned during training (QAT + Straight-Through Estimator), why LLMs above 6.7B develop 100× activation outliers, and prove it interactively.',
       prerequisites: [
-        'Section 4.1.1 (Affine quantization scale s, FP8/FP4, per-tensor vs. per-group)',
-        'ML Chapter 1 (Backpropagation chain rule, cross-entropy / perplexity)',
+        'Section 6.1.1 (Affine quantization scale s, FP8/FP4, per-tensor vs. per-group)',
+        'ML Chapter 3 (Backpropagation chain rule, cross-entropy / perplexity)',
       ],
       terms: [
         'Post-Training Quantization (PTQ)',
@@ -1432,7 +1432,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                 at 175B scale. However, dynamically scanning, gathering, and scattering outlier columns at runtime added
                 memory overhead that often made <code>LLM.int8()</code> <em>slower</em> than FP16! That exact bottleneck
                 sparked <strong>SmoothQuant</strong>, <strong>AWQ</strong>, <strong>FP8</strong>, and{' '}
-                <strong>Microscaling FP4</strong> in Topic 4.2.
+                <strong>Microscaling FP4</strong> in Topic 6.2.
               </Callout>
             </>
           ),
@@ -1517,7 +1517,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Because emergent LLM outliers are concentrated in a tiny fixed set of feature CHANNELS (columns of X), nearly every token ROW contains a 20–100× spike! Therefore, even dynamic per-token (row-wise) INT8 scaling still sets a massive linear step size s_t for every row, crushing the other 99.9% of normal channels in that token. By contrast, FP8 E4M3 assigns a per-element 4-bit exponent so 0.20 and 68.40 coexist cleanly inside the same row—and in Topic 4.2, SmoothQuant shows how to migrate those outlier columns out of X and into W!"
+              explanation="Because emergent LLM outliers are concentrated in a tiny fixed set of feature CHANNELS (columns of X), nearly every token ROW contains a 20–100× spike! Therefore, even dynamic per-token (row-wise) INT8 scaling still sets a massive linear step size s_t for every row, crushing the other 99.9% of normal channels in that token. By contrast, FP8 E4M3 assigns a per-element 4-bit exponent so 0.20 and 68.40 coexist cleanly inside the same row—and in Topic 6.2, SmoothQuant shows how to migrate those outlier columns out of X and into W!"
             />
           ),
           notes: (
@@ -1528,7 +1528,7 @@ export const lowPrecisionFormatsAndAffineQuantTopic: Topic = {
                 modern LLM quantization. You cannot simply scale activations per-column inside a standard INT8 GEMM
                 without breaking the inner dot-product reduction—<em>unless</em> you absorb that column scale into the
                 matching row of the weight matrix <code>W</code>. That exact algebra is <strong>SmoothQuant</strong>,
-                which we derive next in Topic 4.2!
+                which we derive next in Topic 6.2!
               </p>
             </>
           ),

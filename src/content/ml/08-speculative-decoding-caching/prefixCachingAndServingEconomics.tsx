@@ -68,7 +68,7 @@ function MultiTurnPrefixWasteSvg() {
       {/* Right: Causal Invariance Insight */}
       <rect x="472" y="10" width="336" height="200" rx="10" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="640" y="30" textAnchor="middle" fontSize="10.4" fontWeight="750" fill="var(--ok)">
-        The Causal Invariance Guarantee (Ch 2)
+        The Causal Invariance Guarantee (Ch 4)
       </text>
 
       <rect x="486" y="44" width="308" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.2" />
@@ -451,7 +451,7 @@ function SloGoodputCurveSvg() {
         Naive BF16 (Goodput = 1.0×)
       </text>
 
-      {/* Curve 2: Stacked Ch 4+7+8 */}
+      {/* Curve 2: Stacked Ch 6+9+10 */}
       <path d="M 76 164 Q 250 160 332 104 T 426 46" fill="none" stroke="var(--ok)" strokeWidth="2.8" />
       <circle cx="332" cy="104" r="4.5" fill="var(--ok)" />
       <line x1="332" y1="104" x2="332" y2="176" stroke="var(--ok)" strokeWidth="1.4" strokeDasharray="3 3" />
@@ -520,28 +520,28 @@ function StackedEconomicsSvg() {
       note: '350 tok/s on 2× H100 ($6/hr)',
     },
     {
-      stage: '1. + Ch 7 PagedAttn + Cont. Batch + Disagg',
+      stage: '1. + Ch 9 PagedAttn + Cont. Batch + Disagg',
       cost: '$1.59',
       w: 124,
       col: 'var(--warn)',
       note: '3.0× Goodput (1,050 tok/s)',
     },
     {
-      stage: '2. + Ch 4 FP8 Weights & KV-Cache',
+      stage: '2. + Ch 6 FP8 Weights & KV-Cache',
       cost: '$0.76',
       w: 62,
       col: 'var(--accent)',
       note: '2.1× HBM BW & capacity (2,200 tok/s)',
     },
     {
-      stage: '3. + Ch 8 Radix Prefix Caching (85% hit)',
+      stage: '3. + Ch 10 Radix Prefix Caching (85% hit)',
       cost: '$0.48',
       w: 42,
       col: 'var(--teal)',
       note: 'Cuts Prefill GPU pool share ~5×',
     },
     {
-      stage: '4. + Ch 8 EAGLE / Prompt-Lookup (SLO tier)',
+      stage: '4. + Ch 10 EAGLE / Prompt-Lookup (SLO tier)',
       cost: '$0.31',
       w: 28,
       col: 'var(--ok)',
@@ -585,7 +585,7 @@ function StackedEconomicsSvg() {
 
 export const prefixCachingAndServingEconomicsTopic: Topic = {
   id: 'prefix-caching-serving-economics',
-  number: '8.2',
+  number: '10.2',
   title: 'Radix Prefix Caching, Structured Outputs & Serving Economics',
   summary:
     'Eliminating 95% redundant agentic Prefill compute via SGLang RadixAttention, prefix-aware cluster routing, and tiered KV offloading; guaranteeing zero-overhead JSON/CFG compliance via Outlines and XGrammar; and engineering Goodput SLOs and $/1M-token serving economics.',
@@ -593,15 +593,15 @@ export const prefixCachingAndServingEconomicsTopic: Topic = {
   sections: [
     {
       id: 'radix-prefix-caching',
-      number: '8.2.1',
+      number: '10.2.1',
       title: 'RadixAttention Prefix Caching, Sticky Routing & Tiered KV Offloading',
       depth: 'internals',
       summary:
         'Why multi-turn agents waste 95% of Prefill compute, how SGLang RadixAttention indexes PagedAttention KV blocks in an LRU Radix Tree, tracing edge splits and LRU leaf eviction step-by-step, and scaling prefix caching across 16+ replicas with sticky routing and CPU DRAM/RDMA KV offloading.',
       prerequisites: [
-        'Causal attention mask & immutable past KV vectors (Ch 2)',
-        'PagedAttention physical KV blocks & block tables (Ch 7)',
-        'TTFT vs. TPOT & Prefill-Decode disaggregation (Ch 7)',
+        'Causal attention mask & immutable past KV vectors (Ch 4)',
+        'PagedAttention physical KV blocks & block tables (Ch 9)',
+        'TTFT vs. TPOT & Prefill-Decode disaggregation (Ch 9)',
       ],
       terms: [
         'Prefix Caching',
@@ -624,7 +624,7 @@ export const prefixCachingAndServingEconomicsTopic: Topic = {
               <MultiTurnPrefixWasteSvg />
               <div className="lab-banner lab-banner--warn" style={{ padding: '0.52rem 0.85rem' }}>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  <strong style={{ color: 'var(--warn)' }}>Not Just Multi-Turn Chats:</strong> Identical prefixes repeat everywhere in production AI—shared <strong>system prompts &amp; MCP tool schemas</strong> (Model Context Protocol, Ch 10) across sessions, <strong>few-shot examples</strong>, <strong>Tree-of-Thought branches</strong> (multi-path reasoning, Ch 9), and <strong>self-consistency sampling</strong>!
+                  <strong style={{ color: 'var(--warn)' }}>Not Just Multi-Turn Chats:</strong> Identical prefixes repeat everywhere in production AI—shared <strong>system prompts &amp; MCP tool schemas</strong> (Model Context Protocol, Ch 12) across sessions, <strong>few-shot examples</strong>, <strong>Tree-of-Thought branches</strong> (multi-path reasoning, Ch 11), and <strong>self-consistency sampling</strong>!
                 </div>
               </div>
             </div>
@@ -638,7 +638,7 @@ export const prefixCachingAndServingEconomicsTopic: Topic = {
                 Because the LLM serving API is stateless at the HTTP layer, the client sends the full conversation history on every turn. Without persistent KV caching, Turn <code>k</code> recomputes Prefill for <code>30,000 + 500·k</code> tokens. Summing <code>k = 1..20</code> yields <strong>705,000 Prefill tokens</strong> (<code>20 × 30,000 + 500 × 210</code>)—even though only <strong>40,000 unique tokens</strong> ever existed (<code>94.3%</code> wasted compute)!
               </p>
               <Callout kind="invariant" title="Exact Prefix Immutability Invariant">
-                Under causal masking (Chapter 2), the Key and Value tensors at position <code>i</code> depend ONLY on tokens <code>1..i</code> and NEVER on tokens <code>i+1..S</code>. Therefore, if two requests share an identical token prefix <code>x₁..x_m</code> (even from <em>different users</em>!), their first <code>m</code> KV-cache blocks are mathematically identical and 100% reusable!
+                Under causal masking (Chapter 4), the Key and Value tensors at position <code>i</code> depend ONLY on tokens <code>1..i</code> and NEVER on tokens <code>i+1..S</code>. Therefore, if two requests share an identical token prefix <code>x₁..x_m</code> (even from <em>different users</em>!), their first <code>m</code> KV-cache blocks are mathematically identical and 100% reusable!
               </Callout>
             </>
           ),
@@ -815,7 +815,7 @@ export const prefixCachingAndServingEconomicsTopic: Topic = {
                 <strong>Problem 1 — Cluster Cache Fragmentation:</strong> On a single GPU replica, RadixAttention effortlessly hits 85–95% prefix cache reuse. The moment you scale out to <code>N = 16</code> replicas behind a standard Kubernetes Service / L7 Round-Robin load balancer, consecutive turns of the same user session bounce across 16 disjoint HBM radix trees—crashing your hit rate to <code>1/16 = 6.25%</code>!
               </p>
               <p>
-                <strong>Solution 1 — L7 Consistent-Hash / Approximate-Radix Routing + Disaggregated P/D Bridge:</strong> An L7 ingress router (e.g., Envoy consistent-hash ring over prefix token chunks, SGLang Router&apos;s approximate-radix tree, or vLLM Production Stack) steers matching prefixes to the <strong>warm Prefill worker</strong>—with a <strong>load-skew circuit breaker</strong> that spills over to the least-loaded replica if queue depth exceeds <code>2×</code> cluster mean. Paired with Chapter 7 <strong>Disaggregated Prefill/Decode</strong>, the warm Prefill worker skips cached prefix FLOPs, computes only the uncached suffix delta, and streams delta KV over RDMA to a Decode worker!
+                <strong>Solution 1 — L7 Consistent-Hash / Approximate-Radix Routing + Disaggregated P/D Bridge:</strong> An L7 ingress router (e.g., Envoy consistent-hash ring over prefix token chunks, SGLang Router&apos;s approximate-radix tree, or vLLM Production Stack) steers matching prefixes to the <strong>warm Prefill worker</strong>—with a <strong>load-skew circuit breaker</strong> that spills over to the least-loaded replica if queue depth exceeds <code>2×</code> cluster mean. Paired with Chapter 9 <strong>Disaggregated Prefill/Decode</strong>, the warm Prefill worker skips cached prefix FLOPs, computes only the uncached suffix delta, and streams delta KV over RDMA to a Decode worker!
               </p>
               <p>
                 <strong>Solution 2 — Tiered KV Offloading (Mooncake [FAST 2025] / LMCache / vLLM Offloading):</strong> GPU HBM is tiny (80 GB), while every 8-GPU host has <strong>1–2 TB of cheap CPU DRAM</strong> plus fast local NVMe and 400 Gbps RDMA NICs. When HBM evicts an inactive Radix leaf, asynchronously DMA-copy its KV blocks down to Host DRAM or a cluster-wide RDMA KV pool. Because Prefill FLOPs are expensive while GQA/MLA KV caches are compact, <strong>fetching cached KV over PCIe or RDMA is 10–50× faster than re-running Prefill!</strong>
@@ -890,15 +890,15 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
     },
     {
       id: 'structured-decoding-economics',
-      number: '8.2.2',
+      number: '10.2.2',
       title: 'Constrained Decoding (FSM / XGrammar) & LLM Serving Economics',
       depth: 'sota',
       summary:
         'Enforcing 100% valid JSON, SQL, and tool-call schemas via compiled Finite State Machines, cutting 128K-vocab mask latency from 50 ms to <40 µs with Outlines and XGrammar, defining Goodput SLO curves, and computing stacked H100 cost-per-million-tokens economics.',
       prerequisites: [
-        'BPE subword tokenization & Softmax over vocabulary logits (Ch 2)',
-        'Quantization FP8 (Ch 4), PagedAttention & Disaggregation (Ch 7)',
-        'Speculative Decoding (8.1) & Radix Prefix Caching (8.2.1)',
+        'BPE subword tokenization & Softmax over vocabulary logits (Ch 4)',
+        'Quantization FP8 (Ch 6), PagedAttention & Disaggregation (Ch 9)',
+        'Speculative Decoding (10.1) & Radix Prefix Caching (10.2.1)',
       ],
       terms: [
         'Structured / Constrained Decoding',
@@ -1154,7 +1154,7 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
               <SloGoodputCurveSvg />
               <div className="lab-banner" style={{ padding: '0.5rem 0.85rem' }}>
                 <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                  <strong style={{ color: 'var(--accent)' }}>Core Metric — Goodput per Dollar:</strong> Define <span className="mono">Goodput = max QPS/GPU</span> subject to <span className="mono">P99 TTFT ≤ T_prefill</span> AND <span className="mono">P99 TPOT ≤ T_decode</span>. Every technique from Chapters 3–8 shifts the Goodput knee rightward—meaning <strong>fewer GPUs to serve the same SLA!</strong>
+                  <strong style={{ color: 'var(--accent)' }}>Core Metric — Goodput per Dollar:</strong> Define <span className="mono">Goodput = max QPS/GPU</span> subject to <span className="mono">P99 TTFT ≤ T_prefill</span> AND <span className="mono">P99 TPOT ≤ T_decode</span>. Every technique from Chapters 5–10 shifts the Goodput knee rightward—meaning <strong>fewer GPUs to serve the same SLA!</strong>
                 </div>
               </div>
             </div>
@@ -1189,11 +1189,11 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
         {
           id: 'ml-08-serving-economics-stack',
           title: 'Worked H100 Serving Economics: $/1M Tokens & Stacked ROI',
-          subtitle: 'Combining Ch 4 + Ch 7 + Ch 8 cuts serving cost ~15× and explains API Input vs. Output vs. Cached pricing',
+          subtitle: 'Combining Ch 6 + Ch 9 + Ch 10 cuts serving cost ~15× and explains API Input vs. Output vs. Cached pricing',
           tag: 'Economics',
           fragments: 2,
           takeaway:
-            'Stacking PagedAttention + Disaggregation (Ch 7), FP8 quantization (Ch 4), Radix prefix caching, and SLO-targeted speculation drives ~15× cost-per-million-token reduction ($4.76 → $0.31).',
+            'Stacking PagedAttention + Disaggregation (Ch 9), FP8 quantization (Ch 6), Radix prefix caching, and SLO-targeted speculation drives ~15× cost-per-million-token reduction ($4.76 → $0.31).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <StackedEconomicsSvg />
@@ -1237,11 +1237,11 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
                   <strong>Baseline (<code>350 tok/s</code>):</strong> <code>350 × 3,600 = 1.26M tok/hr</code> → <code>$6.00 / 1.26 = $4.76 / 1M tokens</code>.
                 </li>
                 <li>
-                  <strong>Full Ch 4 + Ch 7 + Ch 8 Stack (<code>~5,400 effective SLO tok/s</code> equivalent after FP8, Disaggregation, 85% Radix prefix hit reclaiming Prefill GPUs, and EAGLE on low-latency tier):</strong> <code>$6.00 / 19.4M ≈ $0.31 / 1M tokens</code> — a <strong>15× cost collapse</strong> using the EXACT SAME silicon!
+                  <strong>Full Ch 6 + Ch 9 + Ch 10 Stack (<code>~5,400 effective SLO tok/s</code> equivalent after FP8, Disaggregation, 85% Radix prefix hit reclaiming Prefill GPUs, and EAGLE on low-latency tier):</strong> <code>$6.00 / 19.4M ≈ $0.31 / 1M tokens</code> — a <strong>15× cost collapse</strong> using the EXACT SAME silicon!
                 </li>
               </ul>
               <Callout kind="production" title="Do Not Double-Count Throughput Gains">
-                Remember Section 8.1.2! At high batch (<code>B ≥ 64</code>), FP8 + Continuous Batching already saturates Tensor Cores—so Speculative Decoding does NOT multiply peak offline throughput on top of batch saturation. Instead, Speculative Decoding&apos;s economic ROI is <strong>meeting strict interactive TPOT SLOs (e.g., ≤25 ms) with fewer Tensor-Parallel GPUs</strong> (e.g., 2× H100 instead of 4× H100 TP=4)!
+                Remember Section 10.1.2! At high batch (<code>B ≥ 64</code>), FP8 + Continuous Batching already saturates Tensor Cores—so Speculative Decoding does NOT multiply peak offline throughput on top of batch saturation. Instead, Speculative Decoding&apos;s economic ROI is <strong>meeting strict interactive TPOT SLOs (e.g., ≤25 ms) with fewer Tensor-Parallel GPUs</strong> (e.g., 2× H100 instead of 4× H100 TP=4)!
               </Callout>
             </>
           ),
@@ -1258,7 +1258,7 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
 • Every turn sends a 25,000-token shared repo + tool-schema prefix and generates 400 tokens of structured JSON diffs.
 • Interactive SLO: P99 TTFT ≤ 400 ms, P99 TPOT ≤ 25 ms, 0.00% JSON parse failures.
 • Active concurrency per 2× H100 replica is B = 6 (well below H100's compute knee).`}
-              prompt="Which combination of Chapter 8 mechanisms composes cleanly to hit ALL three goals simultaneously?"
+              prompt="Which combination of Chapter 10 mechanisms composes cleanly to hit ALL three goals simultaneously?"
               options={[
                 {
                   id: 'a',
@@ -1282,7 +1282,7 @@ Even though per-replica QPS drops 16×, median TTFT JUMPS from 110 ms → 1,450 
                 },
               ]}
               correctId="c"
-              explanation="Each bottleneck maps orthogonally to a Chapter 8 mechanism: (1) RadixAttention + Prefix-Aware Sticky Routing eliminates 95% of the 25K Prefill compute so TTFT easily beats 400 ms across 8 replicas; (2) XGrammar pre-compiled bitmasks (+ Jump-Forward on JSON keys) guarantee 0.00% parse errors at <40 µs overhead; and (3) because B=6 is well inside the HBM-bound sweet spot AND output contains code diffs, EAGLE or Prompt-Lookup speculation slashes TPOT by 2.5–3× to beat 25 ms cleanly!"
+              explanation="Each bottleneck maps orthogonally to a Chapter 10 mechanism: (1) RadixAttention + Prefix-Aware Sticky Routing eliminates 95% of the 25K Prefill compute so TTFT easily beats 400 ms across 8 replicas; (2) XGrammar pre-compiled bitmasks (+ Jump-Forward on JSON keys) guarantee 0.00% parse errors at <40 µs overhead; and (3) because B=6 is well inside the HBM-bound sweet spot AND output contains code diffs, EAGLE or Prompt-Lookup speculation slashes TPOT by 2.5–3× to beat 25 ms cleanly!"
             />
           ),
           notes: (

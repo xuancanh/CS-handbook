@@ -151,7 +151,7 @@ export function HomePage({ searchEntries }: { searchEntries: SearchEntry[] }) {
                         >
                           {subject.status === 'active'
                             ? `${subject.modules.length} Ch`
-                            : `${subject.plannedChapters ?? 0} Ch Planned`}
+                            : 'Planned'}
                         </span>
                       </div>
                       <p>{subject.description}</p>

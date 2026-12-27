@@ -60,7 +60,7 @@ function ChipletUciePackageSvg() {
         {/* UCIe 3-layer badges */}
         <rect x="64" y="170" width="210" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
         <text x="169" y="184" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--text)">Protocol Layer</text>
-        <text x="169" y="196" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">PCIe · CXL (Sec 8.3.2) · Raw</text>
+        <text x="169" y="196" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">PCIe · CXL (Sec 9.3.2) · Raw</text>
 
         <rect x="305" y="170" width="210" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
         <text x="410" y="184" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--text)">Die-to-Die Adapter</text>
@@ -468,7 +468,7 @@ function RiscvIsaAndCouplingSvg() {
 
 export const postMooreSiliconTopic: Topic = {
   id: 'post-moore-silicon',
-  number: '8.3',
+  number: '9.3',
   title: 'Post-Moore Silicon — Chiplets, CXL & Domain-Specific Accelerators',
   summary:
     'The physics and yield economics driving chiplet disaggregation and UCIe, CXL.mem memory pooling to cure stranded datacenter DRAM, SmartNIC/DPU offloads, and RISC-V custom ISA extensions.',
@@ -476,7 +476,7 @@ export const postMooreSiliconTopic: Topic = {
   sections: [
     {
       id: 'chiplets-cxl-dpu-riscv',
-      number: '8.3.1',
+      number: '9.3.1',
       title: 'Die Yield Economics, Chiplets & UCIe Advanced Packaging',
       depth: 'sota',
       summary:
@@ -484,7 +484,7 @@ export const postMooreSiliconTopic: Topic = {
       prerequisites: [
         'Arch Ch. 5 (Memory Hierarchy, DRAM Banks & Cache Latency)',
         'Arch Ch. 6 (Cache Coherence, Interconnects & NUMA)',
-        'Arch Ch. 7 (SIMD, GPUs & Bandwidth vs. Compute Roofline)',
+        'Arch Ch. 8 (SIMD, GPUs & Bandwidth vs. Compute Roofline)',
       ],
       terms: [
         'die yield',
@@ -622,7 +622,7 @@ export const postMooreSiliconTopic: Topic = {
                 </li>
                 <li>
                   <strong>Protocol reuse &amp; reliability:</strong> UCIe maps <strong>PCIe</strong> and{' '}
-                  <strong>CXL</strong> (Compute Express Link, covered next in Section 8.3.2) onto its Die-to-Die
+                  <strong>CXL</strong> (Compute Express Link, covered in Ch. 7.3.1 &amp; pooled next in Section 9.3.2) onto its Die-to-Die
                   Adapter with hardware CRC and <strong>flit-level retry</strong> (automatically retransmitting tiny
                   fixed-size Flow Control Units on rare bit errors).
                 </li>
@@ -642,14 +642,14 @@ export const postMooreSiliconTopic: Topic = {
     },
     {
       id: 'cxl-dpus-and-riscv',
-      number: '8.3.2',
+      number: '9.3.2',
       title: 'CXL Memory Fabrics, SmartNIC/DPUs & RISC-V Accelerators',
       depth: 'sota',
       summary:
         'Curing stranded datacenter DRAM with CXL.mem pooling (and handling failure blast radius & Linux NUMA tiering), reclaiming the 25% host CPU tax with DPUs, and specializing compute via RISC-V.',
       prerequisites: [
-        'Arch Ch. 8.3.1 (Chiplets, UCIe & Heterogeneous Silicon Economics)',
-        'Arch Ch. 6 (NUMA & Hardware Cache Coherence)',
+        'Arch Ch. 9.3.1 (Chiplets, UCIe & Heterogeneous Silicon Economics)',
+        'Arch Ch. 6 & 7 (NUMA, Hardware Cache Coherence & CXL Protocol Fabrics)',
       ],
       terms: [
         'CXL.mem',
@@ -877,11 +877,11 @@ export const postMooreSiliconTopic: Topic = {
                   avoiding the ~200–2,000 ns PCIe driver/DMA tax of discrete accelerators!
                 </li>
               </ol>
-              <Callout kind="invariant" title="Capstone Synthesis Across All 8 Chapters of Computer Architecture">
-                Everything you mastered in Chapters 1–7 converges right here: pipelines &amp; OOO speculation create
-                side channels (8.1) and slot stalls measured by TMA (8.2); cache/DRAM/coherence limits motivate
-                chiplets, HBM, and CXL.mem (8.3.1–8.3.2); and SIMD/GPU data-parallel principles power post-Moore
-                DPUs and custom RISC-V accelerators!
+              <Callout kind="invariant" title="Capstone Synthesis Across Chapters 1–9 of Computer Architecture">
+                Everything you mastered in Chapters 1–8 converges right here: pipelines &amp; OOO speculation create
+                side channels (9.1) and slot stalls measured by TMA (9.2); PCIe/CXL/IOMMU I/O fabrics (Ch. 7) plus
+                cache/DRAM/coherence limits motivate chiplets, HBM, and CXL.mem pooling (9.3.1–9.3.2); and SIMD/GPU
+                data-parallel principles (Ch. 8) power post-Moore DPUs and custom RISC-V accelerators!
               </Callout>
             </>
           ),
@@ -948,14 +948,14 @@ export const postMooreSiliconTopic: Topic = {
     },
     {
       id: 'silicon-reliability-and-simulation',
-      number: '8.3.3',
+      number: '9.3.3',
       title: 'Microarchitectural Reliability (AVF, Chipkill, SDC) & Simulation Methodology',
       depth: 'sota',
       summary:
         'Quantifying soft-error vulnerability with Architectural Vulnerability Factor (AVF), comparing SECDED Hamming vs. Chipkill SDDC ECC, hyperscale Silent Data Corruption ("mercurial cores"), and fast representative simulation via SimPoint and gem5.',
       prerequisites: [
         'Arch Ch. 5 (DRAM Refresh, Rowhammer & ECC)',
-        'Arch Ch. 4 & 8.2 (ROB/IQ Queues & Top-Down IPC Measurement)',
+        'Arch Ch. 4 & 9.2 (ROB/IQ Queues & Top-Down IPC Measurement)',
       ],
       terms: [
         'AVF',

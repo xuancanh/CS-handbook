@@ -966,31 +966,31 @@ function LuceneBm25Svg() {
 }
 
 /* =========================
-   Topic 10.2 Export
+   Topic 11.2 Export
    ========================= */
 
 export const bigDataStreamingAndVectorsTopic: Topic = {
   id: 'big-data-streaming-and-vector-storage',
-  number: '10.2',
+  number: '11.2',
   title: 'Big Data Compute, Stateful Streaming & AI Vector Storage',
   summary:
     'Distributed batch & interactive engines (MapReduce → Spark Catalyst/Tungsten/AQE/Remote Shuffle → Trino pipelined MPP), Stateful Stream Processing (Apache Flink event-time watermarks, embedded RocksDB, Chandy–Lamport Asynchronous Barrier Snapshotting, 2PC exactly-once, Differential Dataflow IVM), and AI-Era Vector Databases (Curse of Dimensionality, HNSW, IVF-PQ, DiskANN Vamana, and Filtered BM25+Vector Hybrid Search with RRF).',
   status: 'ready',
   sections: [
     /* -------------------------
-       Section 10.2.1 — Mechanism
+       Section 11.2.1 — Mechanism
        ------------------------- */
     {
       id: 'distributed-big-data-compute-engines',
-      number: '10.2.1',
+      number: '11.2.1',
       title: 'Distributed Big Data Compute: MapReduce, Spark & Trino',
       depth: 'mechanism',
       summary:
         'Why MapReduce HDFS disk barriers broke iterative jobs, how Apache Spark Catalyst/Tungsten/AQE and Remote Shuffle Services scale petabyte ETL, and how Presto/Trino achieves sub-second pipelined MPP SQL.',
       prerequisites: [
-        'Chapter 7: Volcano vs. Vectorized vs. JIT Codegen execution, Hash Join & Sort-Merge Join',
-        'Chapter 8: Logical/physical query optimization and Adaptive Query Execution (AQE)',
-        'Section 10.1.2: Open Lakehouse Parquet/Iceberg storage on S3',
+        'Chapter 8: Volcano vs. Vectorized vs. JIT Codegen execution, Hash Join & Sort-Merge Join',
+        'Chapter 9: Logical/physical query optimization and Adaptive Query Execution (AQE)',
+        'Section 11.1.2: Open Lakehouse Parquet/Iceberg storage on S3',
       ],
       terms: [
         'MapReduce',
@@ -1131,7 +1131,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                 RDD engine into a full-fledged relational query engine. Because RDD lambdas (e.g.,{' '}
                 <code>rdd.filter(x =&gt; x.amount &gt; 900)</code>) were opaque JVM closures, Spark could not inspect
                 what columns were used or push predicates down into Parquet/Iceberg readers. DataFrames and SQL exposed
-                structured expressions to <strong>Catalyst</strong>, unlocking all the relational optimizations from Ch. 8.
+                structured expressions to <strong>Catalyst</strong>, unlocking all the relational optimizations from Ch. 9.
               </p>
               <Callout kind="production" title="Native C++/Rust Engines Inside Spark">
                 Even with Tungsten&apos;s <strong>Janino</strong> (embedded runtime Java bytecode compiler) Whole-Stage
@@ -1266,7 +1266,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                       <tr>
                         <td className="mono" style={{ fontWeight: 700, color: 'var(--purple)' }}>Apache Flink</td>
                         <td>Continuous long-running stateful event operators</td>
-                        <td>Chandy–Lamport async checkpoints (Section 10.2.2)</td>
+                        <td>Chandy–Lamport async checkpoints (Section 11.2.2)</td>
                         <td>Millisecond real-time streaming, fraud, live aggregations</td>
                       </tr>
                     </tbody>
@@ -1358,19 +1358,19 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
     },
 
     /* -------------------------
-       Section 10.2.2 — Internals
+       Section 11.2.2 — Internals
        ------------------------- */
     {
       id: 'stateful-stream-processing-and-ivm',
-      number: '10.2.2',
+      number: '11.2.2',
       title: 'Stateful Stream Processing & Incremental View Maintenance',
       depth: 'internals',
       summary:
         'How Apache Flink processes unbounded out-of-order streams with Event-Time Watermarks, local RocksDB state, Chandy–Lamport Asynchronous Barrier Snapshotting (ABS), and 2PC End-to-End Exactly-Once — plus Differential Dataflow IVM in Materialize & RisingWave.',
       prerequisites: [
-        'Chapter 4: LSM-Trees & immutable RocksDB SSTables',
-        'Chapter 6: Write-Ahead Logging (WAL)',
-        'Chapter 9: Two-Phase Commit (2PC) coordination',
+        'Chapter 5: LSM-Trees & immutable RocksDB SSTables',
+        'Chapter 7: Write-Ahead Logging (WAL)',
+        'Chapter 10: Two-Phase Commit (2PC) coordination',
       ],
       terms: [
         'Kafka offset log',
@@ -1553,7 +1553,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Flink Embedded RocksDB Keyed State</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <code>stream.keyBy(user_id)</code> routes keys deterministically to TaskManagers running a local{' '}
-                      <strong>RocksDB LSM-Tree (Ch. 4)</strong> on NVMe SSD — scaling to <strong>multi-TB state</strong>{' '}
+                      <strong>RocksDB LSM-Tree (Ch. 5)</strong> on NVMe SSD — scaling to <strong>multi-TB state</strong>{' '}
                       with zero JVM GC pauses!
                     </div>
                   </div>
@@ -1571,7 +1571,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the deep architectural synergy with Chapter 4: RocksDB&apos;s LSM-Tree was not an arbitrary choice
+                Notice the deep architectural synergy with Chapter 5: RocksDB&apos;s LSM-Tree was not an arbitrary choice
                 for Flink&apos;s state backend! Two LSM properties make it uniquely suited to distributed streaming:
               </p>
               <ol>
@@ -1932,19 +1932,19 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
     },
 
     /* -------------------------
-       Section 10.2.3 — SOTA
+       Section 11.2.3 — SOTA
        ------------------------- */
     {
       id: 'ai-vector-databases-and-hybrid-search',
-      number: '10.2.3',
+      number: '11.2.3',
       title: 'AI-Era Vector Databases, ANN Indexes & Hybrid Search',
       depth: 'sota',
       summary:
         'Why B+Trees collapse in 1,536-dimensional embedding space (Curse of Dimensionality), how HNSW graphs, IVF-PQ/RaBitQ/Binary Quantization, and NVMe-native DiskANN (Vamana) scale to 1B vectors, Graph CSR vs. Index-Free Adjacency, Lucene FST/Roaring/BM25, and Inline Filtered Traversal + Hybrid RRF with an interactive Vector Lab.',
       prerequisites: [
-        'Chapter 2: RAM vs. NVMe SSD latency & io_uring asynchronous I/O',
-        'Chapter 3: B+Trees and page-oriented random I/O',
-        'Chapter 4: MemTable SkipLists (recapped for 2D proximity graphs below)',
+        'Chapter 3: RAM vs. NVMe SSD latency & io_uring asynchronous I/O',
+        'Chapter 4: B+Trees and page-oriented random I/O',
+        'Chapter 5: MemTable SkipLists (recapped for 2D proximity graphs below)',
       ],
       terms: [
         'vector embedding',
@@ -2080,7 +2080,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.62rem 0.85rem' }}>
                     <div className="panel-box-title">How HNSW Works (1D SkipList Express-Lane → 2D Graph)</div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Recall from Ch. 4: a <strong>1D SkipList</strong> stacks sparse express-lane pointers above a sorted
+                      Recall from Ch. 5: a <strong>1D SkipList</strong> stacks sparse express-lane pointers above a sorted
                       linked list so lookups skip in <MathFormula tex="O(\log N)" /> hops. HNSW generalizes this to
                       multi-dimensional proximity graphs: start at Entry Point (<code>EP</code>) on sparse Layer 2,
                       greedily hop toward <MathFormula tex="\mathbf{q}" />, descend layers, and run{' '}
@@ -2518,7 +2518,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                 indexes, or Postgres RLS + partitioned tables) and join live SQL ACLs before returning chunks.
               </Callout>
               <Callout kind="production" title="Adaptive Cost-Based Filter Planner + Cross-Encoder Funnel">
-                Production engines echo Ch. 8: use Pre-Filter + SIMD scan at &lt;1% selectivity, Inline/Iterative Graph
+                Production engines echo Ch. 9: use Pre-Filter + SIMD scan at &lt;1% selectivity, Inline/Iterative Graph
                 Search (<code>pgvector 0.8 hnsw.iterative_scan = relaxed_order</code>) at 1–40%, and Post-Filter at
                 &gt;40%—feeding parallel BM25 + Vector results through RRF and a neural Cross-Encoder Re-Ranker.
               </Callout>
@@ -2598,7 +2598,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
             <>
               <p>
                 Notice how <code>EXPLAIN (ANALYZE, BUFFERS)</code> works identically for <code>pgvector</code> as for
-                relational B+Trees (Ch. 8): if <code>shared hit</code> is 99%+ and P99 is 4 ms, your HNSW graph fits in
+                relational B+Trees (Ch. 9): if <code>shared hit</code> is 99%+ and P99 is 4 ms, your HNSW graph fits in
                 RAM; if <code>shared read</code> spikes into the thousands per query, either quantize (halfvec/binary),
                 shard by tenant, or add RAM.
               </p>
@@ -2642,7 +2642,7 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
         },
         {
           id: 'vector-capstone-check',
-          title: 'Chapter 10 Capstone Check: Multi-Tenant Billion-Scale AI RAG Architecture',
+          title: 'Chapter 11 Capstone Check: Multi-Tenant Billion-Scale AI RAG Architecture',
           tag: 'Capstone Check',
           visual: (
             <CheckQuestion
@@ -2671,17 +2671,18 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="Every failure maps directly to a core Chapter 10 invariant: (1) 200M × 1,536-d float32 HNSW burns >1.5 TB RAM → PQ/Binary Quantization or NVMe DiskANN (Vamana) cuts RAM 20–50× while preserving recall via float32 re-ranking; (2) Post-filtering a global HNSW for a 0.01% tenant returns empty sets → tenant-partitioned namespaces or inline/iterative filtered search guarantees full top-k recall per tenant; (3) Dense vectors lose exact token precision on invoice SKUs → Hybrid BM25 + Dense Vector fused with Reciprocal Rank Fusion (RRF) captures both exact IDs and semantic intent!"
+              explanation="Every failure maps directly to a core Chapter 11 invariant: (1) 200M × 1,536-d float32 HNSW burns >1.5 TB RAM → PQ/Binary Quantization or NVMe DiskANN (Vamana) cuts RAM 20–50× while preserving recall via float32 re-ranking; (2) Post-filtering a global HNSW for a 0.01% tenant returns empty sets → tenant-partitioned namespaces or inline/iterative filtered search guarantees full top-k recall per tenant; (3) Dense vectors lose exact token precision on invoice SKUs → Hybrid BM25 + Dense Vector fused with Reciprocal Rank Fusion (RRF) captures both exact IDs and semantic intent!"
             />
           ),
           notes: (
             <>
               <p>
-                Congratulations on completing <strong>Chapter 10</strong> and the entire{' '}
-                <strong>Databases &amp; Storage Engines</strong> track! From 8 KiB slotted pages and buffer pool clock
-                sweeps (Ch. 2), B+Trees &amp; LSM-Trees (Ch. 3–4), MVCC/SSI &amp; ARIES recovery (Ch. 5–6), vectorized
-                joins &amp; cost-based optimization (Ch. 7–8), globally consistent NewSQL (Ch. 9), to decoupled cloud
-                warehouses, Apache Iceberg Lakehouses, Spark/Trino/Flink, and DiskANN hybrid AI vector search (Ch. 10),
+                Congratulations on completing <strong>Chapter 11</strong> and the entire{' '}
+                <strong>Databases &amp; Storage Engines</strong> track! From relational modeling, SQL windows &amp;
+                bitemporal schemas (Ch. 2), 8 KiB slotted pages and buffer pool clock sweeps (Ch. 3), B+Trees &amp;
+                LSM-Trees (Ch. 4–5), MVCC/SSI &amp; ARIES recovery (Ch. 6–7), vectorized joins &amp; cost-based
+                optimization (Ch. 8–9), globally consistent NewSQL (Ch. 10), to decoupled cloud warehouses, Apache
+                Iceberg Lakehouses, Spark/Trino/Flink, and DiskANN hybrid AI vector search (Ch. 11),
                 every modern data system is built from the exact same enduring hardware and algorithmic invariants.
               </p>
             </>

@@ -339,7 +339,7 @@ function SharpAndScalingCliffsSvg() {
 
 export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
   id: 'collectives-alpha-beta-exascale-topology',
-  number: '6.2',
+  number: '8.2',
   title: 'Collective Communication Algorithms & Topology-Aware Exascale Scaling',
   summary:
     'Derive alpha-beta-gamma collective bounds for Binomial Tree, Bruck, Ring, and Rabenseifner algorithms; then apply Fat-Tree/Dragonfly topology awareness, GPU-Direct NIC affinity, In-Network SHARP offload, and weak vs. strong scaling diagnostics at 10,000+ GPU scale.',
@@ -347,14 +347,14 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
   sections: [
     {
       id: 'alpha-beta-collective-algorithms',
-      number: '6.2.1',
+      number: '8.2.1',
       title: 'The α–β Collective Cost Model & Algorithm Crossover (Tree, Bruck, Ring, Rabenseifner)',
       depth: 'mechanism',
       summary:
         'Derive exact latency (alpha) and bandwidth (beta) cost equations for naive linear trees, Binomial Trees, Bruck allgather, Ring Reduce-Scatter + AllGather, and Rabenseifner recursive halving-doubling, explaining small- vs. large-message crossovers.',
       prerequisites: [
-        'Chapter 5 (parallel-03-gpu-collectives): Ring AllReduce 2(N-1)/N optimality & Double Binary Trees',
-        'Section 6.1.1: Distributed-memory point-to-point cost over IB / RoCEv2',
+        'Chapter 7 (parallel-03-gpu-collectives): Ring AllReduce 2(N-1)/N optimality & Double Binary Trees',
+        'Section 8.1.1: Distributed-memory point-to-point cost over IB / RoCEv2',
       ],
       terms: [
         'Hockney α–β–γ Cost Model',
@@ -368,7 +368,7 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
           id: 'alpha-beta-hockney-model',
           title: 'The α–β–γ Collective Model: Why No Single Algorithm Wins All Sizes',
           subtitle: 'Separating fixed message startup latency (α) from payload transfer time (β·m) across P ranks',
-          tag: 'Theory & Mechanism · Section 6.2.1',
+          tag: 'Theory & Mechanism · Section 8.2.1',
           fragments: 2,
           takeaway:
             'Every point-to-point hop costs T(m) = α + βm: small collectives are α-latency-bound (favoring O(log P) trees/Bruck), whereas large AI gradients are β-bandwidth-bound (favoring O(m) Ring or Rabenseifner).',
@@ -592,7 +592,7 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
           id: 'check-alpha-beta-collectives',
           title: 'Diagnostic Check: Selecting Optimal Collectives under α–β Bounds',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           fragments: 0,
           takeaway:
             'Ring AllReduce suffers O(P·α) latency on small payloads and Binomial Tree suffers O(m·log P) bandwidth on large payloads; Rabenseifner achieves O(α log P + β m) for both.',
@@ -637,14 +637,14 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
     },
     {
       id: 'topology-aware-exascale-staff-scaling',
-      number: '6.2.2',
+      number: '8.2.2',
       title: 'Topology-Aware Exascale Scaling, GPU-Direct NIC Affinity & Staff Sizing',
       depth: 'sota',
       summary:
         'Optimize cluster rank placement across Fat-Tree and Dragonfly fabrics, bind GPUs/CPUs to same-root-complex NICs for GPU-Direct RDMA, leverage InfiniBand SHARP in-network reductions, diagnose Weak vs. Strong Scaling cliffs, and run the interactive POE lab.',
       prerequisites: [
-        'Section 6.2.1: α–β collective cost model & algorithm crossover',
-        'Chapter 4 (parallel-05-openmp-stencils): Dual-socket NUMA & PCIe locality',
+        'Section 8.2.1: α–β collective cost model & algorithm crossover',
+        'Chapter 5 (parallel-05-openmp-stencils): Dual-socket NUMA & PCIe locality',
       ],
       terms: [
         'Fat-Tree (Clos) vs. Dragonfly Topology',
@@ -658,7 +658,7 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
           id: 'fat-tree-dragonfly-nic-affinity',
           title: 'Cluster Fabrics & Intra-Node Affinity: Fat-Tree, Dragonfly & GPU-Direct RDMA (GDR)',
           subtitle: 'Eliminating cross-spine oversubscription hops and cross-NUMA (Non-Uniform Memory Access) PCIe (Peripheral Component Interconnect Express) bottlenecks via Network Interface Controller (NIC) affinity',
-          tag: 'Internals & Topology · Section 6.2.2',
+          tag: 'Internals & Topology · Section 8.2.2',
           fragments: 2,
           takeaway:
             'Topology-aware rank placement keeps communicating peers under the same leaf switch or Dragonfly group, while NUMA/PCIe-aligned NIC binding preserves full GPU-Direct RDMA (GDR) bandwidth.',
@@ -887,7 +887,7 @@ mpirun -np 128 --map-by ppr:4:numa:PE=8 --bind-to core --report-bindings ./solve
           id: 'check-exascale-topology-placement',
           title: 'Diagnostic Check: Multi-Node GPU-Direct Affinity & Fabric Oversubscription',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'Multi-node AllReduce collapses whenever ranks span oversubscribed spine tiers or pair GPUs with cross-NUMA NICs, forcing host-memory bounce copies instead of direct PCIe GPU-Direct RDMA.',

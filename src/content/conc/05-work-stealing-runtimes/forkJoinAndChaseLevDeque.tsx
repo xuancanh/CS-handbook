@@ -423,7 +423,7 @@ function ChaseLevLayoutSvg() {
 
 export const forkJoinAndChaseLevDequeTopic: Topic = {
   id: 'fork-join-chase-lev',
-  number: '5.1',
+  number: '7.1',
   title: 'Fork-Join DAGs, Brent’s Theorem & Chase–Lev Deques',
   summary:
     'Why 1:1 OS threads thrash on microsecond parallel tasks, how Work/Span DAG bounds justify randomized work stealing, and how the Chase–Lev lock-free deque achieves zero-CAS local operations.',
@@ -431,7 +431,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
   sections: [
     {
       id: 'fork-join-dag-work-span',
-      number: '5.1.1',
+      number: '7.1.1',
       title: 'Fork-Join DAGs, Work/Span Bounds & Brent’s Theorem',
       depth: 'concept',
       summary:
@@ -520,7 +520,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
               <p>
                 Replacing dynamic thread creation with a fixed pool of <code>P</code> OS threads reading from a single{' '}
                 <strong>centralized runqueue</strong> solves thread creation, but recreates the{' '}
-                <strong>RFO cache-line contention wall</strong> from Chapters 3–4: every push and pop bounces the same
+                <strong>RFO cache-line contention wall</strong> from Chapters 3 &amp; 5: every push and pop bounces the same
                 mutex or queue head/tail cache line across all <code>P</code> cores.
               </p>
               <Callout kind="invariant" title="M:N Scheduling Contract">
@@ -772,7 +772,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
                 Fork-join runtimes (Rayon, Java <code>ForkJoinPool</code> async=false, Cilk) rely strictly on{' '}
                 <strong>Owner LIFO / Thief FIFO</strong>. By contrast, async I/O event-loop runtimes (Go GMP, Tokio)
                 must balance latency fairness against LIFO cache locality—using a 1-slot LIFO cache (<code>runnext</code>{' '}
-                / <code>lifo_slot</code>) backed by a bounded FIFO ring queue (covered in Topic 5.2!).
+                / <code>lifo_slot</code>) backed by a bounded FIFO ring queue (covered in Topic 7.2!).
               </Callout>
             </>
           ),
@@ -781,7 +781,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
           id: 'check-work-span-lifo',
           title: 'Concept Check: Work, Span & Work-Stealing Policy',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           takeaway:
             'Span T_∞ caps speedup regardless of core count, and stealing from top (FIFO) maximizes work per cross-core transfer while owner LIFO bounds stack memory.',
           visual: (
@@ -829,7 +829,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
     },
     {
       id: 'chase-lev-deque-mechanism',
-      number: '5.1.2',
+      number: '7.1.2',
       title: 'The Chase–Lev Lock-Free Work-Stealing Deque',
       depth: 'mechanism',
       summary:
@@ -837,7 +837,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
       prerequisites: [
         'Sec 5.1.1: LIFO Owner / FIFO Thief Contract',
         'Ch 2: Store Buffers, Acquire-Release & SeqCst',
-        'Ch 4: ABA Problem & Safe Memory Reclamation',
+        'Ch 5: ABA Problem & Safe Memory Reclamation',
       ],
       terms: [
         'Chase–Lev Deque',
@@ -1154,7 +1154,7 @@ Task* steal() {
                 </li>
                 <li>
                   <strong>Scenario 3 (Wrap-Around &amp; Grow):</strong> Observe how monotonic indices (10..13) wrap cleanly
-                  via <code>idx &amp; (cap - 1)</code>, and why <code>old_arr</code> must be retired via SMR (Ch 4).
+                  via <code>idx &amp; (cap - 1)</code>, and why <code>old_arr</code> must be retired via SMR (Ch 5).
                 </li>
               </ol>
             </>
@@ -1162,7 +1162,7 @@ Task* steal() {
         },
         {
           id: 'deque-resize-and-smr',
-          title: 'Circular Buffer Resizing & Safe Memory Reclamation (Ch 4 Link)',
+          title: 'Circular Buffer Resizing & Safe Memory Reclamation (Ch 5 Link)',
           subtitle: 'Why monotonic 64-bit indices prevent ABA, and why grow() cannot free(old_array) immediately',
           tag: 'Mechanism · SMR Hazard',
           fragments: 3,
@@ -1222,7 +1222,7 @@ Task* steal() {
 
               <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.83rem' }}>
                 <strong>Fixed vs. Growable Deques in Production:</strong> Rust’s <code>crossbeam-deque</code> / Rayon
-                use growable Chase–Lev buffers backed by Epoch SMR (Ch 4). Go and Tokio instead fix local queues at{' '}
+                use growable Chase–Lev buffers backed by Epoch SMR (Ch 5). Go and Tokio instead fix local queues at{' '}
                 <strong>256 slots</strong> and overflow excess tasks to a <strong>Global Injection Queue</strong>,
                 eliminating array resizing and SMR entirely!
               </div>
@@ -1231,7 +1231,7 @@ Task* steal() {
           notes: (
             <>
               <p>
-                Here we see Chapters 4 and 5 click together directly:
+                Here we see Chapters 5 and 7 click together directly:
               </p>
               <ul>
                 <li>
@@ -1240,7 +1240,7 @@ Task* steal() {
                 </li>
                 <li>
                   In unmanaged C++ or Rust (e.g., <code>crossbeam-deque</code>), calling <code>delete[] old_arr</code>{' '}
-                  inside <code>grow()</code> creates a classic Use-After-Free race identical to Chapter 4’s lock-free
+                  inside <code>grow()</code> creates a classic Use-After-Free race identical to Chapter 5’s lock-free
                   stack reclamation bug.
                 </li>
                 <li>
@@ -1257,7 +1257,7 @@ Task* steal() {
           id: 'check-chase-lev-fence',
           title: 'Mechanism Check: The Mandatory SeqCst Fence in Chase–Lev',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           takeaway:
             'Without a SeqCst Store-Load barrier in pop(), store buffering lets Owner see a stale top (< b) and skip CAS while a Thief simultaneously steals the same final task.',
           visual: (

@@ -1,8 +1,8 @@
 # Curriculum: Cryptography
 
-> **Area:** 08 · Security and Privacy · **Track:** Foundations through Post-Quantum, Zero-Knowledge Proofs, MPC/FHE, and Side-Channel Engineering  
+> **Area:** 08 · Security and Privacy · **Track:** Foundations through Post-Quantum, Zero-Knowledge Proofs, MPC/Threshold/PIR/ORAM, Fully Homomorphic Encryption, and Side-Channel Engineering  
 > **Audience:** Graduate students & Staff/Principal Engineers  
-> **Format:** 8 Chapters · 8 Bespoke Interactive Labs · Slide Mode (progressive 4-altitude reveal) & Reference Mode
+> **Format:** 10 Chapters · 10 Bespoke Interactive Labs · Slide Mode (progressive 4-altitude reveal) & Reference Mode
 
 ---
 
@@ -11,8 +11,8 @@
 Each chapter advances cleanly through four altitudes:
 1. **Concept** — Mental model, security game, and what breaks when assumptions fail.
 2. **Mechanism** — Exact algebraic/bitwise constructions, reductions, and byte layouts.
-3. **Internals** — Production standards (NIST FIPS / IETF RFCs), constant-time C/Rust/x86-64/AES-NI/SHA-NI execution, and CLI inspection (`openssl`, `step`, `age`, `testssl.sh`).
-4. **SOTA & Failures** — Post-quantum migration, zk-SNARKs/STARKs, MPC/FHE, hardware root-of-trust, and real catastrophic incidents (Sony PS3 ECDSA, DigiNotar, Dual_EC_DRBG, BEAST, Heartbleed/Padding Oracle, Lucky 13, KyberSlash).
+3. **Internals** — Production standards (NIST FIPS / IETF RFCs), constant-time C/Rust/x86-64/AES-NI/SHA-NI execution, and CLI inspection (`openssl`, `step`, `age`, `snarkjs`, `testssl.sh`).
+4. **SOTA & Failures** — Post-quantum migration, zk-SNARKs/STARKs/zkVMs, MPC/FROST/PIR/ORAM, RLWE/TFHE accelerators, hardware root-of-trust, and real catastrophic incidents (Sony PS3 ECDSA, DigiNotar, Dual_EC_DRBG, BEAST, Heartbleed/Padding Oracle, Lucky 13, KyberSlash, Frozen Heart, Under-constrained circuits).
 
 ```
 Ch 1 Foundations & Security Definitions
@@ -22,8 +22,10 @@ Ch 1 Foundations & Security Definitions
          ├──► Ch 4 Signatures, PKI & Certificate Transparency
          │      └──► Ch 5 Protocols (TLS 1.3, Noise, Signal Double Ratchet)
          ├──► Ch 6 Post-Quantum Cryptography (FIPS 203 / 204 / 205)
-         └──► Ch 7 Zero-Knowledge Proofs, MPC & FHE
-All Chapters ──► Ch 8 Implementation Security, Side Channels & KMS/HSM
+         │      ├──► Ch 7 Zero-Knowledge Proofs, Pairings, SNARKs/STARKs & zkVMs
+         │      ├──► Ch 8 MPC, Threshold Crypto (FROST/CGGMP21), PSI, PIR & Path ORAM
+         │      └──► Ch 9 Fully Homomorphic Encryption (RLWE, TFHE PBS & Accelerators)
+All Chapters ──► Ch 10 Implementation Security, Side Channels & KMS/HSM
 ```
 
 ---
@@ -84,20 +86,39 @@ All Chapters ──► Ch 8 Implementation Security, Side Channels & KMS/HSM
   - **NIST FIPS 204 (ML-DSA / Dilithium)** Fiat–Shamir with Aborts vs **NIST FIPS 205 (SLH-DSA / SPHINCS+)** stateless hash-based signatures; hybrid **X25519MLKEM768** in TLS 1.3 & SSH and certificate/MTU inflation budgets.
 - **Lab:** `PqcHandshakeBudgetLab` — Interactive TLS 1.3 hybrid `X25519MLKEM768` + `ML-DSA-65` wire-size, TCP IW10 fragmentation, and lattice error budget explorer.
 
-### Ch 7 · Zero-Knowledge Proofs, MPC & Fully Homomorphic Encryption (`07-zero-knowledge-mpc-fhe`)
-- **Prerequisites:** Ch 2 (hashes, Merkle trees), Ch 3 (ECC pairings/groups), Ch 6 (LWE)
+### Ch 7 · Zero-Knowledge Proofs: Pairings, Arithmetization, SNARKs, STARKs & zkVMs (`09-zero-knowledge-proofs-snarks-zkvms`)
+- **Prerequisites:** Ch 2 (hashes, ROM), Ch 3 (modular arithmetic & ECC), Ch 4 (Schnorr & Merkle trees), Ch 6 (NTT intuition)
 - **Topics & Depth:**
-  - Zero-knowledge properties: Completeness, Soundness (knowledge soundness / extractor), Zero-Knowledge (simulator). Interactive Schnorr sigma protocol -> non-interactive via **Fiat–Shamir** and the Frozen Heart weak-Fiat-Shamir bug (omitting public inputs from transcript).
-  - Arithmetic circuits & **R1CS / Plonkish arithmetization** (`q(x)` gate constraints), polynomial commitment schemes (**KZG** trusted-setup pairings vs **FRI** hash-only STARKs), **Groth16 vs PLONK vs STARKs** proof sizes, prover time, and verifier time.
-  - **Multi-Party Computation (MPC):** Shamir secret sharing (`t`-of-`n`), Yao's Garbled Circuits & Oblivious Transfer, BGW/SPDZ malicious security, threshold ECDSA/EdDSA signing (`t`-of-`n` wallets without single-point private key).
-  - **Fully Homomorphic Encryption (FHE):** CKKS/BFV/TFHE LWE noise growth (`e`), bootstrapping to reset noise ceiling, and performance gap vs plaintext compute.
-- **Lab:** `ZkProofAndMpcLab` — R1CS witness-to-constraint satisfaction checker + Shamir `(t, n)` polynomial secret reconstruction & additive-noise FHE budget lab.
+  - Interactive proofs (`IP`) & Schnorr sigma protocols; Completeness, Soundness, **Knowledge Soundness (Extractor)** & **Zero-Knowledge (Simulator)**; Fiat–Shamir heuristic.
+  - **Bilinear Pairings** ($e: \mathbb{G}_1 \times \mathbb{G}_2 \to \mathbb{G}_T$, bilinearity, non-degeneracy, `BLS12-381`, `BN254`, closing the Ch 3 prerequisite gap).
+  - **Arithmetization** (`R1CS` + `QAP`, **`Plonkish`** custom gates & **Lookups `Plookup`/`LogUp`/`Lasso`**, **`AIR`** execution traces) + **Polynomial Commitment Schemes** (`KZG` constant-size pairings vs. `IPA`/`Bulletproofs` vs. `FRI` Reed–Solomon proximity, plus **Sumcheck & `GKR`**).
+  - **`Nova`/`HyperNova` folding/IVC** vs. monolithic proving RAM cliffs, Fiat–Shamir **Frozen Heart** missing-transcript soundness bugs, and **under-constrained circuit bugs** (`<--` vs. `<==`, missing `x * (x - 1) === 0`, `Picus`/`Ecne` formal checks).
+  - 2024–2026 SOTA: **RISC-V `zkVMs` (`SP1`, `RISC Zero`, `Jolt`)** with offline memory checking & precompiles, `zkTLS` (`DECO`/`TLSNotary`), `zkEmail`, GPU/RAM vs. Ethereum L1 verifier gas sizing, and KZG Powers-of-Tau ceremonies (`1-of-N`).
+- **Lab:** `ZkpArithmetizationAndPcsLab` — Step-0 POE lab for R1CS gates, under-constrained Boolean exploits (`b*(b-1)=0`), Frozen Heart transcript forgery, and `KZG`/`IPA`/`FRI` scaling.
 
-### Ch 8 · Implementation Security, Side Channels & Production KMS/HSM (`08-implementation-side-channels-kms`)
-- **Prerequisites:** All prior chapters (Ch 1–7)
+### Ch 8 · Multi-Party Computation, Threshold Cryptography, PSI & Private Retrieval (`10-mpc-threshold-psi-pir-oram`)
+- **Prerequisites:** Ch 1–4 (IND-CPA/UC intuition, PRFs/OT, ECC & Schnorr/ECDSA), Ch 6 (RLWE for PIR), Ch 7 (ZKP range proofs & Pedersen commitments)
+- **Topics & Depth:**
+  - Secret sharing & two-party privacy intuition without a trusted dealer; **Shamir `(t, n)`** Lagrange interpolation, **Feldman & Pedersen `VSS`**, Distributed Key Generation (`DKG`), and **Semi-Honest vs. Malicious (`UC`) Security** (Cleve's impossibility).
+  - Boolean/Arithmetic MPC engines: `1-out-of-2` Oblivious Transfer (`OT` + `IKNP`/`Silent OT` extension), **Yao Garbled Circuits (`Point-and-Permute`, `Free-XOR`, `Half-Gates`)**, `GMW`/`BGW` & **Beaver Triples**, and **`SPDZ`** information-theoretic $\alpha$-MACs against active cheaters.
+  - **Private Set Intersection (`PSI` / `OPRF`-PSI)** + Cuckoo hashing, **Private Information Retrieval (`PIR` — `SimplePIR`/`FrodoPIR` & `Spiral` RLWE single-server)**, and **`Path ORAM`** ($O(\log N)$ oblivious tree & stash eviction hiding access patterns).
+  - 2024–2026 SOTA: **`FROST` (`RFC 9591`)** 2-round Schnorr threshold signatures (preventing Drijvers $k$-sum attacks), **`CGGMP21`** threshold ECDSA (Paillier MtA + range proofs) & proactive share refresh, institutional MPC custody quorums, Apple/Google breach-password `PSI`, and WAN RTT vs. bandwidth bottlenecks.
+- **Lab:** `MpcGarbledAndThresholdLab` — Step-0 POE lab for Shamir `(3, 5)` Lagrange recovery, Yao Point-and-Permute + Free-XOR garbled gates, SPDZ $\alpha$-MAC tamper detection, and Path ORAM leaf remapping.
+
+### Ch 9 · Fully Homomorphic Encryption (`FHE`): RLWE, Programmable Bootstrapping & Accelerators (`07-zero-knowledge-mpc-fhe`)
+- **Prerequisites:** Ch 6 (LWE, Module-LWE & NTT), Ch 7 (ZKP for Verifiable FHE), Ch 8 (MPC for Threshold FHE)
+- **Topics & Depth:**
+  - ZKP vs. MPC vs. FHE architectural synthesis; toy noisy integer FHE intuition, LWE/`RLWE` noise budgets ($q/2t$ ceiling, BFV MSB vs. BGV LSB), circular security ($\text{Enc}_{pk}(sk)$), and **`IND-CPA^D`** (`Li–Micciancio 2021` CKKS approximate-decryption leak & noise flooding).
+  - **`RNS` polynomial CRT arithmetic** (50–60 bit prime limbs + parallel NTTs) & SIMD slot packing, tensor multiplication, **relinearization / gadget key-switching**, **modulus switching (`BGV`/`BFV`)**, and fixed-point rescaling (`CKKS`).
+  - Gentry bootstrapping vs. **`TFHE` `CMUX` Blind Rotation & Programmable Bootstrapping (`PBS`)** (evaluating ReLU/sign/comparisons in ~10 ms while resetting noise).
+  - `OpenFHE` & Zama `Concrete` / `TFHE-rs` FHE compilers, Verifiable/Threshold FHE, 2024–2026 GPU (`Phantom`/`OpenFHE-GPU`) & ASIC FHE accelerators (`F1`, `CraterLake`, `BTS`, `ARK` solving the HBM bandwidth wall), and evaluation-key RAM/network sizing.
+- **Lab:** `FheNoiseAndBootstrappingLab` — Step-0 POE lab for BFV multiplicative noise overflow, RNS modulus switching chains, CKKS `IND-CPA^D` noise flooding, and TFHE `CMUX` Blind Rotation + `PBS` LUT evaluation.
+
+### Ch 10 · Implementation Security, Side Channels & Production KMS/HSM (`08-implementation-side-channels-kms`)
+- **Prerequisites:** All prior chapters (Ch 1–9)
 - **Topics & Depth:**
   - **Constant-time programming:** why branches (`if secret`), secret-indexed table lookups (AES T-tables / cache-timing Flush+Reload), and variable-latency instructions (`div`, some multipliers) leak secrets; constant-time masks (`ct_select`, `CRYPTO_memcmp`, subtle crate) and compiler optimization traps (LLVM turning bitwise ops back into branches).
-  - **Timing & microarchitectural attacks:** **Lucky 13** TLS CBC-HMAC timing leak, **Heartbleed (CVE-2014-0160)** TLS heartbeat bounds bug leaking long-term keys from heap, RSA blinding, and Spectre/CacheBleed countermeasures; **dudect** Welch `t`-test leakage verification.
+  - **Timing & microarchitectural attacks:** **Lucky 13** TLS CBC-HMAC timing leak, **Heartbleed (CVE-2014-0160)** TLS heartbeat bounds bug leaking long-term keys from heap, RSA blinding, and Spectre/CacheBleed countermeasures; **dudect** Welch `t`-test leakage verification & `ctgrind`.
   - **Physical & fault attacks:** DPA power traces, Rowhammer bit-flips breaking signatures, fault-injection double-verify countermeasures.
   - **Key Management & Root of Trust:** HSM PKCS#11 boundaries, AWS KMS / GCP KMS **envelope encryption** (DEK + KEK rotation), Shamir quorum ceremony, secret zeroization (`explicit_bzero` / `zeroize`), and crypto agility.
 - **Lab:** `ConstantTimeLeakLab` — Secret-dependent branch/cache timing trace & Welch `t`-test (`dudect`) leakage detector simulator + constant-time bitmask repair.
