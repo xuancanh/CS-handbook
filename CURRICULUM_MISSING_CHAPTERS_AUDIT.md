@@ -6,11 +6,11 @@
 
 ---
 
-## 1. Executive Summary — All 27 Active Handbooks (`237` Current Chapters · `29/29 P0`s Closed after Milestone B)
+## 1. Executive Summary — All 28 Active Handbooks (`253` Live Chapters · `29/29 P0`s Closed + `Deep Learning & LLMs` 16 Ch)
 
 - **Baseline Verdict Breakdown (Pre-Milestone A, `209` Ch):** `2 Complete` (`net`, `dist`) · `15 Minor Gaps` · `10 Significant Gaps` → `84` gaps identified (`29 P0` · `37 P1` · `18 P2`).
 - **Milestone A Status (`DONE`):** Fixed all **4 structural housekeeping items** (`net`, `os`, `ml`, `ir`) and authored **`11` Wave-1 `P0` missing chapters** (`arch +1`, `conc +2`, `parallel +2`, `db +1`, `ir +1`, `crypto +2`, `sec +2`), growing the catalog from `209 → 220` chapters.
-- **Milestone B + Concurrency Dedup Status (`DONE`):** Deduplicated `Concurrency` (`9 ch`) from `Parallel Computing` (`8 ch`) and authored all **`18` remaining Wave-2 `P0` chapters** (`discrete +1`, `linalg +1`, `probstat +1`, `optim +2`, `infotheory +1`, `ds +1`, `algo +2`, `formal +2`, `plsem +2`, `compilers +1`, `ml +1`, `quantum +3`), bringing live coverage to **`237` chapters across `27` active handbooks** with **`0` remaining `P0` gaps (`29/29 P0`s closed)**. (`P1`/`P2` expansion backlog remains below.)
+- **Milestone C Status (`DONE`):** Authored and wired Active Handbook #28 (**Deep Learning & Large Language Models**, `16 ch`, `src/content/deeplearning/` + `curriculum/deep-learning-and-llms.md` — covering Mamba/SSMs, Diffusion/Flow Matching/`DiT`, Pre-Training Scaling, Reasoning, Alignment, Mechanistic Interp/`SAEs`, World Models/Video Simulators/VLAs, and 2025–2026 Frontier Architectures), bringing live coverage to **`28` active handbooks · `253` chapters** (`26` Tier-2 planned handbooks remaining).
 
 | Area | Active Subject | Cur Ch | Verdict | P0 | P1 | P2 | Top Missing P0 / P1 Chapters |
 |---|---|---:|---|---:|---:|---:|---|
@@ -1253,7 +1253,7 @@ Missing Chapters: P0=1, P1=1, P2=1
 
 ---
 
-### Deep Learning (Planned — Proposed 11 Chapters Unconstrained)
+### Deep Learning & Large Language Models *(Launched Live as Active Handbook #28 · 16 Chapters — Superseding Earlier 11-Ch Draft)*
 
 **Why Unconstrained Expansion Was Needed:** The old 6-bullet baseline crammed **CNNs, Transformers, AND SSMs/Mamba** into one chapter and **VAEs, GANs, Diffusion, AND Flow Matching** into another, while omitting **Pre-Transformer Sequence Models**, **Graph Neural Networks / Geometric DL**, **Self-Supervised & Contrastive Learning (CLIP/DINO/JEPA)**, and **Mechanistic Interpretability (SAEs)**.
 

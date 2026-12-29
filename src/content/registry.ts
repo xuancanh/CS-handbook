@@ -34,6 +34,7 @@ import { softwareTestingSubject } from './testing';
 import { performanceEngineeringSubject } from './perf';
 import { webDevelopmentSubject } from './webdev';
 import { quantumComputingSubject } from './quantum';
+import { deepLearningLlmsSubject } from './deeplearning';
 
 export const SUBJECT_AREAS: SubjectAreaMeta[] = [
   {
@@ -320,7 +321,7 @@ export const SUBJECTS: Subject[] = [
     'Computing ethics & dual-use governance, k-anonymity vs. (epsilon, delta)-differential privacy, DP-SGD & federated analytics, fairness impossibility theorems, and AI provenance/energy.'
   ),
 
-  // 09 · Artificial Intelligence (5 — 1 active)
+  // 09 · Artificial Intelligence (5 — 2 active)
   { ...mlSystemsForAiSubject, area: 'artificial-intelligence' },
   planned(
     'artificial-intelligence',
@@ -329,13 +330,7 @@ export const SUBJECTS: Subject[] = [
     'artificial-intelligence',
     'Rational agents & BFS/DFS/IDS, A*/IDA* admissible heuristics, CSP & SAT/CDCL solvers, Minimax/Alpha-Beta/MCTS, MDPs & POMDPs, and symbolic + LLM PDDL planning.'
   ),
-  planned(
-    'deep-learning',
-    'Deep Learning',
-    'Deep Learning',
-    'artificial-intelligence',
-    'Perceptrons & MLPs, backprop/ResNets/Norm geometry, AdamW/Muon & Double Descent, CNN/Transformer/SSM architectures, VAE/GAN/Diffusion/Flow Matching, and Chinchilla scaling.'
-  ),
+  { ...deepLearningLlmsSubject, area: 'artificial-intelligence' },
   planned(
     'natural-language-processing',
     'Natural Language Processing',
