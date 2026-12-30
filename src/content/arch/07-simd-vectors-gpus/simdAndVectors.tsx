@@ -391,7 +391,7 @@ saxpy_rvv:
 
 export const simdAndVectorsTopic: Topic = {
   id: 'simd-and-vectors',
-  number: '8.1',
+  number: '9.1',
   title: 'SIMD & Vector-Length-Agnostic ISAs',
   summary:
     'From Flynn’s taxonomy and fixed-width packed SIMD (SSE/AVX2/AVX-512/NEON) to Vector-Length-Agnostic ISAs (ARM SVE/SVE2 & RISC-V RVV), AVX-512 frequency downclocking physics, and production branchless vectorization (simdjson, columnar DBs, HFT).',
@@ -399,14 +399,14 @@ export const simdAndVectorsTopic: Topic = {
   sections: [
     {
       id: 'simd-and-vla-isas',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Packed SIMD, Compiler Auto-Vectorization & VLA ISAs',
       depth: 'mechanism',
       summary:
         'How SIMD amortizes front-end fetch/decode energy across 4–16+ lanes, how compilers auto-vectorize (and silently fail due to aliasing or loop-carried dependencies), and why ARM SVE and RISC-V RVV abandon fixed register widths.',
       prerequisites: [
-        'Chapters 2–4 (Pipelining, Branch Prediction, Superscalar Out-of-Order)',
-        'Chapter 5 (64-Byte Cache Lines & Spatial Locality)',
+        'Chapters 3–5 (Pipelining, Branch Prediction, Superscalar Out-of-Order)',
+        'Chapter 6 (64-Byte Cache Lines & Spatial Locality)',
       ],
       terms: [
         'Flynn’s taxonomy',
@@ -441,10 +441,10 @@ export const simdAndVectorsTopic: Topic = {
                 In 1972, Michael Flynn classified computer architectures by the multiplicity of instruction and
                 data streams: <strong>SISD</strong> (single-core scalar), <strong>SIMD</strong> (one instruction
                 applied across a vector of data elements), <strong>MISD</strong> (rare, e.g., fault-tolerant
-                lockstep redundancy), and <strong>MIMD</strong> (multi-core CPUs from Chapter 6).
+                lockstep redundancy), and <strong>MIMD</strong> (multi-core CPUs from Chapter 7).
               </p>
               <p>
-                In Chapter 4, we saw that scaling a superscalar out-of-order core wider than 6–8 instructions
+                In Chapter 5, we saw that scaling a superscalar out-of-order core wider than 6–8 instructions
                 per cycle runs into quadratic hardware overhead: issue-queue wakeup/select networks, register
                 renaming tables, and reorder buffers burn far more energy than the ALUs themselves.{' '}
                 <strong>SIMD breaks that wall</strong> by keeping a single instruction stream while executing the
@@ -760,15 +760,15 @@ export const simdAndVectorsTopic: Topic = {
     },
     {
       id: 'simd-pitfalls-and-bit-parallel',
-      number: '8.1.2',
+      number: '9.1.2',
       title: 'SIMD Microarchitectural Pitfalls & Bit-Parallel Systems (simdjson)',
       depth: 'internals',
       summary:
         'Why AVX-512 current spikes trigger turbo license downclocking and HFT tail jitter, why SoA crushes AoS for cache-line bandwidth, and how simdjson uses GF(2) carryless multiplication to parse JSON at >2.5 GB/s per core.',
       prerequisites: [
-        'Section 8.1.1 (Packed SIMD & Auto-Vectorization)',
-        'Chapter 3 (Branch Misprediction Penalties)',
-        'Chapter 5 (64-Byte Cache Lines & Spatial Locality)',
+        'Section 9.1.1 (Packed SIMD & Auto-Vectorization)',
+        'Chapter 4 (Branch Misprediction Penalties)',
+        'Chapter 6 (64-Byte Cache Lines & Spatial Locality)',
       ],
       terms: [
         'AVX-512 downclocking',
@@ -901,7 +901,7 @@ export const simdAndVectorsTopic: Topic = {
             'SIMD is not just for floating-point matrix math — branchless bit-parallel SIMD turns byte-by-byte parsing and analytics into memory-bandwidth-speed pipelines.',
           tag: 'Systems Engineering',
           takeaway:
-            'Replacing data-dependent branches with SIMD bitmasks + GF(2) carryless multiply eliminates branch mispredicts (Ch 3) and unlocks >2.5 GB/s per core JSON parsing.',
+            'Replacing data-dependent branches with SIMD bitmasks + GF(2) carryless multiply eliminates branch mispredicts (Ch 4) and unlocks >2.5 GB/s per core JSON parsing.',
           visual: <SimdjsonPipelineSvg />,
           terms: ['simdjson', 'vpshufb', 'vpmovmskb', 'pclmulqdq', 'GF(2) carryless multiply', 'tzcnt', 'structural tape', 'columnar scan'],
           notes: (
@@ -909,7 +909,7 @@ export const simdAndVectorsTopic: Topic = {
               <p>
                 Traditional recursive-descent JSON parsers inspect 1 byte per loop iteration inside a giant{' '}
                 <code>switch (c)</code>. Because real JSON mixes strings, numbers, escapes, and punctuation
-                unpredictably, the CPU’s branch predictor (Chapter 3) mispredicts ~15% of branches (~15–20 cycle
+                unpredictably, the CPU’s branch predictor (Chapter 4) mispredicts ~15% of branches (~15–20 cycle
                 flush each), capping scalar parsers around ~150–400 MB/s per core.
               </p>
               <p>

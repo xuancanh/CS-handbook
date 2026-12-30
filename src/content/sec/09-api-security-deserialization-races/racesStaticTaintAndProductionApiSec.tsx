@@ -154,20 +154,20 @@ function Http2SinglePacketRaceSvg() {
 
 export const racesStaticTaintAndProductionApiSecTopic: Topic = {
   id: 'races-static-taint-and-production-api-sec',
-  number: '6.3',
+  number: '7.3',
   title: 'HTTP/2 Single-Packet Races, Interprocedural Taint CI & Production Audits',
   summary:
-    'Defeat sub-millisecond HTTP/2 single-packet TOCTOU race conditions, fix webhook HMAC replay/idempotency postmortems, enforce Semgrep/CodeQL CI taint gates, and execute the interactive Chapter 6 lab.',
+    'Defeat sub-millisecond HTTP/2 single-packet TOCTOU race conditions, fix webhook HMAC replay/idempotency postmortems, enforce Semgrep/CodeQL CI taint gates, and execute the interactive Chapter 7 lab.',
   status: 'ready',
   sections: [
     {
       id: 'h2-races-taint-ci-and-audits',
-      number: '6.3.1',
+      number: '7.3.1',
       title: 'HTTP/2 Single-Packet TOCTOU, Static Taint Gates & Staff API Audits',
       depth: 'sota',
       summary:
         'Replace in-process locks with atomic database invariants, harden webhook signature verification, write interprocedural Semgrep/CodeQL rules, and run a Staff-grade API security checklist.',
-      prerequisites: ['6.1.1', '6.2.1'],
+      prerequisites: ['7.1.1', '7.2.1'],
       terms: [
         'HTTP/2 Single-Packet Attack',
         'Time-of-Check to Time-of-Use (TOCTOU)',
@@ -181,7 +181,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           id: 'h2-single-packet-toctou-races',
           title: 'HTTP/2 Single-Packet TOCTOU Race Conditions',
           subtitle: 'Why multi-connection HTTP/1.1 jitter hid race bugs—and why HTTP/2 multiplexing exposes them',
-          tag: '6.3 · Internals · Concurrency Races',
+          tag: '7.3 · Internals · Concurrency Races',
           fragments: 1,
           takeaway:
             'HTTP/2 multiplexing lets attackers land 20–30 requests inside one TCP segment (<0.4 ms jitter), breaking in-pod mutexes and non-atomic SELECT-then-UPDATE handlers.',
@@ -217,7 +217,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           id: 'webhook-hmac-replay-postmortem',
           title: 'Postmortem Pattern: Webhook HMAC Replay, Timing Leaks & Idempotency',
           subtitle: 'Why verifying an HMAC tag alone still allows infinite replay and cross-body forging',
-          tag: '6.3 · Production · Webhook Postmortem',
+          tag: '7.3 · Production · Webhook Postmortem',
           fragments: 1,
           takeaway:
             'Secure webhook consumers verify HMAC-SHA256 over timestamp + raw_body using constant-time comparison, enforce a tight clock skew window (<= 5 min), and insert event_id into a UNIQUE idempotency table.',
@@ -283,7 +283,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           id: 'sota-semgrep-codeql-and-gateways',
           title: '2024–2026 SOTA: Interprocedural Semgrep / CodeQL Taint Gates & Schema Gateways',
           subtitle: 'Shifting from noisy regex linters to call-graph taint tracking, OpenAPI gateways, and safetensors',
-          tag: '6.3 · SOTA · Static Taint & Gateways',
+          tag: '7.3 · SOTA · Static Taint & Gateways',
           fragments: 1,
           takeaway:
             'Interprocedural Semgrep (Pro) and CodeQL track taint across helper functions, DTOs, and sanitizers in CI, paired with OpenAPI 3.1 strict gateways and zero-code formats like safetensors.',
@@ -358,7 +358,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           id: 'staff-api-security-audit-checklist',
           title: 'Staff API Security Audit Checklist & Production Controls',
           subtitle: 'Systematic verification across AuthZ, parsing, concurrency, webhooks, and CI gates',
-          tag: '6.3 · Production · Staff Checklist',
+          tag: '7.3 · Production · Staff Checklist',
           fragments: 1,
           takeaway:
             'A Staff-grade API audit verifies five invariants on every route: closed schema parsing, principal-bound AuthZ, zero unsafe deserializers, DB-enforced atomicity, and automated CI taint gates.',
@@ -424,7 +424,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
               </Fragment>
               <Fragment index={1}>
                 <Callout kind="production" title="Observability Signals for Live API Abuse">
-                  Alert on spikes in <code>403/404</code> cross-tenant object-ID scans (BOLA enumeration), duplicate <code>Idempotency-Key</code> collisions or SQL serialization failures (<code>40001</code>) from race probes, and GraphQL query-complexity rejections—routing high-confidence abuse telemetry directly into Chapter 9 SIEM/SOAR pipelines.
+                  Alert on spikes in <code>403/404</code> cross-tenant object-ID scans (BOLA enumeration), duplicate <code>Idempotency-Key</code> collisions or SQL serialization failures (<code>40001</code>) from race probes, and GraphQL query-complexity rejections—routing high-confidence abuse telemetry directly into Chapter 11 SIEM/SOAR pipelines.
                 </Callout>
               </Fragment>
             </div>
@@ -441,7 +441,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           id: 'lab-api-deser-and-race',
           title: 'Interactive Lab · Deserialization, Parser Differentials & H2 TOCTOU Races',
           subtitle: 'Predict the boundary verdict at Step 0, then trace gadget execution, JSON key drift, and single-packet SQL races',
-          tag: '6.3 · Interactive POE Lab',
+          tag: '7.3 · Interactive POE Lab',
           takeaway:
             'Closing API vulnerabilities requires schema-locked parsing, principal-scoped object queries, and atomic database invariants tested under single-packet concurrency.',
           visual: <ApiDeserAndRaceLab />,
@@ -457,7 +457,7 @@ export const racesStaticTaintAndProductionApiSecTopic: Topic = {
           id: 'check-sec-6-3',
           title: 'Retrieval Check · HTTP/2 Races, Webhooks & Taint CI',
           subtitle: 'Select the concurrency control that holds under an HTTP/2 Single-Packet Attack across Kubernetes pods',
-          tag: 'Check · Section 6.3',
+          tag: 'Check · Section 7.3',
           takeaway:
             'Per-pod mutexes and non-atomic SELECT-then-UPDATE handlers collapse under HTTP/2 single-packet bursts; atomic conditional database updates or unique idempotency constraints hold.',
           visual: (

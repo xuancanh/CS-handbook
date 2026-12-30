@@ -59,7 +59,7 @@ function OooPipelineSvg() {
         • Allocates dest PRF tag
       </text>
       <text x="103" y="117" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-        • Allocates ROB, IQ &amp; Mem Q (4.3)
+        • Allocates ROB, IQ &amp; Mem Q (5.3)
       </text>
 
       {/* Stage 2: Reservation Stations & Execution Units */}
@@ -467,7 +467,7 @@ function DistributedSchedulersSvg() {
 
 export const tomasuloAndRobTopic: Topic = {
   id: 'tomasulo-and-rob',
-  number: '4.2',
+  number: '5.2',
   title: "Tomasulo's Algorithm & the Reorder Buffer",
   summary:
     'Dynamic out-of-order execution via Reservation Stations and Common Data Bus tag broadcast (Tomasulo 1967) combined with strict in-order retirement via the Reorder Buffer (Smith & Pleszkun 1988) for 1-cycle speculative recovery and precise exceptions.',
@@ -475,15 +475,15 @@ export const tomasuloAndRobTopic: Topic = {
   sections: [
     {
       id: 'tomasulo-rob-mechanism',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'Dynamic Scheduling, Wakeup-Select & In-Order Commit',
       depth: 'mechanism',
       summary:
         'How the 4-stage OoO engine reconciles out-of-order execution with strict sequential ISA semantics, inside Wakeup-Select CAMs, interactive cycle-by-cycle Tomasulo+ROB simulation, and 1-cycle recovery via R-RAT and RAT checkpointing.',
       prerequisites: [
-        'Section 4.1.1 (ILP & Hardware Register Renaming)',
-        'Chapter 2 (Precise Exceptions)',
-        'Chapter 3 (Branch Prediction & Speculation)',
+        'Section 5.1.1 (ILP & Hardware Register Renaming)',
+        'Chapter 3 (Precise Exceptions)',
+        'Chapter 4 (Branch Prediction & Speculation)',
       ],
       terms: [
         "Tomasulo's algorithm",
@@ -540,7 +540,7 @@ export const tomasuloAndRobTopic: Topic = {
                   pop a fresh destination register <code>Pdest</code> from the Free List, save{' '}
                   <code>Old Phys</code> into a new entry at <code>ROB[tail]</code>, and insert the µop into an
                   Issue Queue / Reservation Station (and into the memory <strong>Load/Store Queue</strong>,
-                  detailed in Section 4.3, if it touches memory).
+                  detailed in Section 5.3, if it touches memory).
                 </li>
                 <li>
                   <strong>2. Issue &amp; Execute (Out-of-Order):</strong> Each cycle, Reservation Stations run{' '}
@@ -570,7 +570,7 @@ export const tomasuloAndRobTopic: Topic = {
                 Early x86 OoO cores (Intel Pentium Pro through Nehalem) stored speculative result values{' '}
                 <em>inside</em> ROB entries and copied them to a separate Architectural Register File (ARF) at
                 commit. Copying wide 256-bit or 512-bit vector/SIMD registers (such as x86 AVX2 / AVX-512,
-                covered in Ch. 8) on commit wastes massive wire bandwidth and power! Modern cores keep values
+                covered in Ch. 9) on commit wastes massive wire bandwidth and power! Modern cores keep values
                 stationary in a single unified <strong>PRF</strong> — ROB entries store only tiny 9-bit physical
                 register indices (<code>New Phys</code>, <code>Old Phys</code>), so committing a 512-bit vector
                 register moves zero data bits!

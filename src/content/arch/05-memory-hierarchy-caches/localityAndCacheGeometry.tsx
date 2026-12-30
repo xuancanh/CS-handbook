@@ -411,7 +411,7 @@ function WorkedCacheLookupSvg() {
           title: 'Fully-Associative (16-Way)',
           meta: '1 set × 16 ways · 16 CAM comps',
           slice: 'Tag 0x069 | no idx | Off 12',
-          note: 'Zero conflicts, high power (tiny TLBs, Sec 5.2)',
+          note: 'Zero conflicts, high power (tiny TLBs, Sec 6.2)',
           tone: 'var(--purple-soft)',
           stroke: 'var(--purple)',
           fg: 'var(--purple)',
@@ -569,7 +569,7 @@ function WritePoliciesSvg() {
         • Clean evictions (D = 0) are silently discarded (zero bus cost!)
       </text>
       <text x="440" y="149" fontSize="9.2" fill="var(--text-muted)">
-        Requires Dirty bit + coherence protocol (MESI/MOESI, Ch. 6)
+        Requires Dirty bit + coherence protocol (MESI/MOESI, Ch. 7)
       </text>
 
       {/* Section 2 Header: Write Miss */}
@@ -842,7 +842,7 @@ function ThreeCsAndReplacementSvg() {
 
 export const localityAndCacheGeometryTopic: Topic = {
   id: 'locality-and-cache-geometry',
-  number: '5.1',
+  number: '6.1',
   title: 'Locality & Set-Associative Cache Geometry',
   summary:
     'Bridging the CPU–DRAM Memory Wall via temporal and spatial locality, 64-byte cache lines, Tag | Index | Offset physical address slicing, interactive 3Cs miss simulation, write policies, and scan-resistant replacement.',
@@ -850,14 +850,14 @@ export const localityAndCacheGeometryTopic: Topic = {
   sections: [
     {
       id: 'locality-and-address-slicing',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Locality, Memory Hierarchy Latencies & Tag | Index | Offset',
       depth: 'concept',
       summary:
         'Why modern CPUs surround fast execution pipelines with a three-level SRAM hierarchy, how 64-byte cache lines exploit spatial locality, and how hardware slices a 64-bit physical address into Tag, Set Index, and Offset.',
       prerequisites: [
         'Chapter 1 (Binary Representation & Byte Addressing)',
-        'Chapter 4 (Out-of-Order Execution & Memory Latency)',
+        'Chapter 5 (Out-of-Order Execution & Memory Latency)',
       ],
       terms: [
         'memory wall',
@@ -1036,7 +1036,7 @@ export const localityAndCacheGeometryTopic: Topic = {
                 accessing DRAM attached to the <em>other</em> CPU socket crosses a chip-to-chip
                 interconnect (Intel <strong>UPI</strong> / AMD <strong>xGMI</strong>) — a{' '}
                 <strong>NUMA (Non-Uniform Memory Access)</strong> penalty (~135 ns) we debug in
-                Section 5.3.2.
+                Section 6.3.2.
               </p>
               <p>
                 We quantify multi-level hierarchy latency via{' '}
@@ -1068,7 +1068,7 @@ export const localityAndCacheGeometryTopic: Topic = {
                 99% of accesses first. Conversely, on a pointer-chasing workload with a{' '}
                 <strong>5% global LLC miss rate</strong> (<MathFormula tex="M_{\text{LLC}} = 0.05" />),
                 DRAM alone adds <MathFormula tex="0.05 \times 75 = 3.75\text{ ns}" /> — quadrupling
-                AMAT unless the out-of-order engine overlaps misses (Sec 5.2)! Because a strong L1/L2
+                AMAT unless the out-of-order engine overlaps misses (Sec 6.2)! Because a strong L1/L2
                 makes L3’s local miss rate look artificially high, performance engineers measure{' '}
                 <strong>LLC MPKI (Misses Per Kilo-Instructions)</strong>: healthy web/DB services
                 run at &lt;2–5 LLC MPKI, whereas &gt;15–20 MPKI screams DRAM-bound.
@@ -1168,7 +1168,7 @@ export const localityAndCacheGeometryTopic: Topic = {
                   power-hungry <strong>Content-Addressable Memory (CAM)</strong>. Zero conflict
                   misses — practical only for tiny structures like 32–64 entry{' '}
                   <strong>L1 TLBs</strong> (Translation Lookaside Buffers, address-translation caches
-                  covered in Sec 5.2).
+                  covered in Sec 6.2).
                 </li>
               </ul>
             </>
@@ -1211,7 +1211,7 @@ export const localityAndCacheGeometryTopic: Topic = {
                       description:
                         'Uniquely identifies which 4 KiB-aligned memory block currently occupies a way inside the indexed set. Compared in parallel against all 8 ways’ Tag SRAM entries.',
                       hardwareEffect:
-                        'Forward pointer (Sec 5.2): bits [51:12] align exactly with the 4 KiB physical page number — letting L1d index before virtual-to-physical translation finishes!',
+                        'Forward pointer (Sec 6.2): bits [51:12] align exactly with the 4 KiB physical page number — letting L1d index before virtual-to-physical translation finishes!',
                     },
                     {
                       id: 'index',
@@ -1257,7 +1257,7 @@ export const localityAndCacheGeometryTopic: Topic = {
                     },
                     {
                       label: 'Compute Tag width and per-line metadata overhead',
-                      tex: 't = 52 - (6 + 6) = 40\\text{ tag bits/line} \\quad (+\\text{Valid bit; Dirty/replacement/coherence in Sec 5.1.2 \\& Ch 6})',
+                      tex: 't = 52 - (6 + 6) = 40\\text{ tag bits/line} \\quad (+\\text{Valid bit; Dirty/replacement/coherence in Sec 6.1.2 \\& Ch 7})',
                       note: 'Every lookup reads 8 tags + 8 data ways in Set Index simultaneously, runs 8 parallel 40-bit comparators, and muxes out the matching way.',
                     },
                   ]}
@@ -1292,12 +1292,12 @@ export const localityAndCacheGeometryTopic: Topic = {
     },
     {
       id: 'set-associative-simulator-and-3cs',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Set-Associative Lookup, 3Cs Misses, Write & Replacement Policies',
       depth: 'mechanism',
       summary:
         'Hands-on exploration of Direct-Mapped vs. 2-way vs. 4-way LRU caches, Hennessy & Patterson’s 3Cs miss taxonomy, write-back vs. write-through, and modern scan-resistant SRRIP/DRRIP replacement.',
-      prerequisites: ['Section 5.1.1 (Locality & Tag | Index | Offset)'],
+      prerequisites: ['Section 6.1.1 (Locality & Tag | Index | Offset)'],
       terms: [
         'direct-mapped',
         'set-associative',
@@ -1418,13 +1418,13 @@ export const localityAndCacheGeometryTopic: Topic = {
                 <li>
                   <strong>Compulsory (Cold) miss:</strong> The very first reference to a 64 B line.
                   Unavoidable even in an infinite cache — mitigated by larger cache lines or{' '}
-                  <strong>hardware prefetching</strong> (Sec 5.2).
+                  <strong>hardware prefetching</strong> (Sec 6.2).
                 </li>
                 <li>
                   <strong>Capacity miss:</strong> A miss that <em>still</em> occurs in a
                   fully-associative LRU cache of identical total capacity because the active working
                   set exceeds total cache size. Mitigated only by larger caches or{' '}
-                  <strong>loop tiling / cache blocking</strong> (Sec 5.3.2).
+                  <strong>loop tiling / cache blocking</strong> (Sec 6.3.2).
                 </li>
                 <li>
                   <strong>Conflict (Collision) miss:</strong> A miss in a <MathFormula tex="W" />-way
@@ -1461,12 +1461,12 @@ export const localityAndCacheGeometryTopic: Topic = {
               </ul>
               <Callout kind="research" title="Security Bridge: From Set Geometry to Prime+Probe Eviction Sets">
                 Deterministic Set Index mapping is also the foundation of{' '}
-                <strong>Prime+Probe</strong> cache-timing side channels (Ch. 9): an attacker primes
+                <strong>Prime+Probe</strong> cache-timing side channels (Ch. 10): an attacker primes
                 all <MathFormula tex="W" /> ways of a target set with <MathFormula tex="W" />{' '}
                 carefully strided addresses (an <em>eviction set</em>) and times re-accesses to
                 detect whether a victim touched that set. The exact same conflict-miss eviction sets
                 let attackers flush DRAM lines without the <code>clflush</code> instruction in
-                Rowhammer attacks (Sec 5.3.1)!
+                Rowhammer attacks (Sec 6.3.1)!
               </Callout>
             </>
           ),
@@ -1691,10 +1691,10 @@ export const localityAndCacheGeometryTopic: Topic = {
                 miss spike at matrix width <code>1024</code> that vanishes completely at width{' '}
                 <code>1040</code>!
               </p>
-              <Callout kind="pitfall" title="Disambiguation: L1d Set Conflict Thrashing vs. Ch. 4 LSQ 4K Aliasing">
+              <Callout kind="pitfall" title="Disambiguation: L1d Set Conflict Thrashing vs. Ch. 5 LSQ 4K Aliasing">
                 Don’t confuse two distinct 4 KiB hardware cliffs! Here, <strong>L1d set-index conflict
                 thrashing</strong> occurs because &gt;8 loads share the same <code>PA[11:6]</code>{' '}
-                and overflow the 8 ways of Set 0; by contrast, <strong>Chapter 4’s LSQ 4K aliasing
+                and overflow the 8 ways of Set 0; by contrast, <strong>Chapter 5’s LSQ 4K aliasing
                 stall</strong> occurs when a load and an older in-flight store share{' '}
                 <code>VA[11:0]</code>, triggering a false store-to-load forwarding wait in the
                 Load/Store Queue even when L1d has plenty of free ways.

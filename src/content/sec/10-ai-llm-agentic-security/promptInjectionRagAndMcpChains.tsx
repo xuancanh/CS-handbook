@@ -12,7 +12,7 @@ import {
 
 export const promptInjectionRagAndMcpChainsTopic: Topic = {
   id: 'prompt-injection-rag-and-mcp-chains',
-  number: '10.2',
+  number: '12.2',
   title: 'Token-Stream Collapse, RAG/Memory Poisoning & MCP Confused Deputy Chains',
   summary:
     'Analyze why self-attention collapses control and data planes, trace RAG and cross-session memory poisoning into MCP tool exfiltration, and evaluate adaptive GCG/multi-turn jailbreaks against latency/utility cliffs.',
@@ -20,12 +20,12 @@ export const promptInjectionRagAndMcpChainsTopic: Topic = {
   sections: [
     {
       id: 'control-data-collapse-rag-mcp-jailbreaks',
-      number: '10.2.1',
+      number: '12.2.1',
       title: 'Control/Data Collapse, RAG/Memory Poisoning, MCP Chains & Jailbreak Cliffs',
       depth: 'internals',
       summary:
         'Apply Information-Flow Non-Interference to agentic token streams, trace sleeper RAG/memory corruption and GitHub/Slack MCP chains, and quantify guardrail bypasses.',
-      prerequisites: ['10.1.1', 'sec-01-threat-modeling'],
+      prerequisites: ['12.1.1', 'sec-01-threat-modeling'],
       terms: [
         'Control-vs-Data Plane Collapse',
         'Information-Flow Non-Interference',
@@ -39,7 +39,7 @@ export const promptInjectionRagAndMcpChainsTopic: Topic = {
           id: 'token-stream-collapse-noninterference',
           title: 'Control-vs-Data Collapse in Token Streams & Agent Non-Interference',
           subtitle: 'Why Transformers lack a privilege bit—and how Information-Flow Control (IFC) formalizes safe agent execution',
-          tag: '10.2 · Foundations · Agent IFC',
+          tag: '12.2 · Foundations · Agent IFC',
           fragments: 1,
           takeaway:
             'Because causal self-attention attends uniformly across system, user, and retrieved tokens, prompt delimiters cannot guarantee Information-Flow Non-Interference; only external runtime tracking can.',
@@ -78,7 +78,7 @@ export const promptInjectionRagAndMcpChainsTopic: Topic = {
           notes: (
             <div>
               <p>
-                Compare this directly to Chapter 6&apos;s taint lattice <MathFormula tex="L = \{\bot, \top\}" />: in a naive single-LLM agent, the entire context window becomes tainted (<MathFormula tex="\top" />) the moment a single untrusted email, Slack message, or web page is appended—yet the agent continues invoking privileged tool sinks with full user credentials!
+                Compare this directly to Chapter 4 and Chapter 7&apos;s taint lattice <MathFormula tex="L = \{\bot, \top\}" />: in a naive single-LLM agent, the entire context window becomes tainted (<MathFormula tex="\top" />) the moment a single untrusted email, Slack message, or web page is appended—yet the agent continues invoking privileged tool sinks with full user credentials!
               </p>
             </div>
           ),
@@ -95,7 +95,7 @@ export const promptInjectionRagAndMcpChainsTopic: Topic = {
           id: 'rag-and-cross-session-memory-poisoning',
           title: 'RAG Corpus & Cross-Session Agent Memory Poisoning',
           subtitle: 'Planting sleeper instructions in vector stores and persistent user memory that survive across sessions',
-          tag: '10.2 · Internals · RAG & Memory Poisoning',
+          tag: '12.2 · Internals · RAG & Memory Poisoning',
           fragments: 1,
           takeaway:
             'Poisoning a shared vector index (PoisonedRAG) or persistent agent memory turns a one-time untrusted interaction into durable cross-session hijacking.',
@@ -176,7 +176,7 @@ export const promptInjectionRagAndMcpChainsTopic: Topic = {
           id: 'mcp-confused-deputy-github-slack',
           title: 'MCP Tool-Calling Confused Deputy Chains (GitHub / Slack -> Exfiltration)',
           subtitle: 'How combining a public reader tool and a private writer/network tool inside one agent leaks enterprise secrets',
-          tag: '10.2 · Mechanism · MCP Exploitation',
+          tag: '12.2 · Mechanism · MCP Exploitation',
           fragments: 1,
           takeaway:
             'Whenever an MCP-enabled agent connects untrusted external inputs (public GitHub issues, Slack threads) with private read + external egress tools, Indirect Prompt Injection yields silent secret exfiltration.',
@@ -241,7 +241,7 @@ export const promptInjectionRagAndMcpChainsTopic: Topic = {
           id: 'adaptive-jailbreaks-and-utility-cliff',
           title: 'Multi-Turn Jailbreaks, Adaptive Suffixes & The Utility / Latency Cliff',
           subtitle: 'Why naive input/output guardrails fail against GCG/Crescendo attacks—and the cost of strict defenses',
-          tag: '10.2 · Trade-Offs · Jailbreaks & Latency',
+          tag: '12.2 · Trade-Offs · Jailbreaks & Latency',
           fragments: 1,
           takeaway:
             'Single-turn regex/classifier filters are bypassed by gradient suffixes (GCG) and multi-turn escalation (Crescendo), while chaining heavy verifier LLMs creates a steep latency and false-positive utility cliff.',
@@ -317,7 +317,7 @@ export const promptInjectionRagAndMcpChainsTopic: Topic = {
           id: 'check-sec-10-2',
           title: 'Retrieval Check · Token Collapse, RAG Poisoning & MCP Chains',
           subtitle: 'Identify how the Lethal Trifecta turns an innocent coding assistant into a silent secret exfiltrator',
-          tag: 'Check · Section 10.2',
+          tag: 'Check · Section 12.2',
           takeaway:
             'Combining untrusted external data retrieval, private credential access, and external egress inside a single LLM creates a Confused Deputy regardless of XML prompt delimiters.',
           visual: (
@@ -349,7 +349,7 @@ export const promptInjectionRagAndMcpChainsTopic: Topic = {
           notes: (
             <div>
               <p>
-                Defense-in-depth requires stripping untrusted external image/link rendering in agent UIs (Content Security Policy <code>img-src</code> from Chapter 5!), scoping MCP credentials, and isolating untrusted readers from privileged planners (Section 10.3).
+                Defense-in-depth requires stripping untrusted external image/link rendering in agent UIs (Content Security Policy <code>img-src</code> from Chapter 6!), scoping MCP credentials, and isolating untrusted readers from privileged planners (Section 12.3).
               </p>
             </div>
           ),

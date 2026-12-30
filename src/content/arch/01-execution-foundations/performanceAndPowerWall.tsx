@@ -369,7 +369,7 @@ export const performanceAndPowerWallTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Yes! While stalls push <code>CPI &gt; 1</code>, modern <em>pipelined &amp; superscalar</em>{' '}
-                      cores (Ch. 2 &amp; 4) overlap and complete 2–4+ instructions per tick — reaching{' '}
+                      cores (Ch. 3 &amp; 5) overlap and complete 2–4+ instructions per tick — reaching{' '}
                       <code>CPI = 0.5</code> (<code>IPC = 2.0</code>)!
                     </p>
                   </div>
@@ -396,7 +396,7 @@ export const performanceAndPowerWallTopic: Topic = {
                   cutting <code>CPI</code> and shortening <code>T_clk</code>.
                 </li>
                 <li>
-                  <strong>Core Design (Chapters 2–4) &amp; Chip Manufacturing</strong> govern <code>CPI</code>{' '}
+                  <strong>Core Design (Chapters 3–5) &amp; Chip Manufacturing</strong> govern <code>CPI</code>{' '}
                   and clock frequency <code>f</code>.
                 </li>
               </ul>
@@ -557,7 +557,7 @@ export const performanceAndPowerWallTopic: Topic = {
                   <strong>Tab 2 — Smarter Algorithm (-30% IC) &amp; Superscalar CPI &lt; 1:</strong> Click{' '}
                   <em>Smarter Algorithm</em> (<code>IC = 0.70B → 326.7 ms</code>) to see how algorithmic work
                   reduction beats raw frequency. Then slide CPI down to <code>0.5</code> (<code>IPC = 2.0</code>)
-                  to preview what superscalar multi-issue cores achieve in Chapter 4.
+                  to preview what superscalar multi-issue cores achieve in Chapter 5.
                 </li>
               </ol>
               <Callout kind="invariant" title="Make the Common Case Fast — Then Hunt the New Bottleneck">

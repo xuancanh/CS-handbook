@@ -760,7 +760,7 @@ cat /sys/block/nvme0n1/queue/scheduler /sys/fs/cgroup/app.slice/io.max`}
               <Callout kind="pitfall" title="Unbounded io_uring Depth Still Queues!">
                 <code>io_uring</code> eliminates syscall overhead, NOT hardware physics: submitting 4,096 unthrottled{' '}
                 <code>O_DIRECT</code> reads at once into an NVMe drive simply moves the queue into the NVMe{' '}
-                Submission Queue (`D2C` spikes!). Always pair <code>io_uring</code> with Chapter 5’s bounded
+                Submission Queue (`D2C` spikes!). Always pair <code>io_uring</code> with Chapter 6’s bounded
                 in-flight concurrency limit!
               </Callout>
             </>

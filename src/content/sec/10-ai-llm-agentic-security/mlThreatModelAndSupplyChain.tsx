@@ -41,7 +41,7 @@ function MlAgentTrustBoundarySvg() {
 
       <rect x="10" y="8" width="820" height="142" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="26" y="30" fontSize="11.4" fontWeight="700" fill="var(--ok)">
-        A. Classical Software Boundary (Ch 5–6): Hard Syntactic Separation Between Code &amp; Data
+        A. Classical Software Boundary (Ch 6–7): Hard Syntactic Separation Between Code &amp; Data
       </text>
 
       <rect x="24" y="46" width="244" height="86" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
@@ -137,7 +137,7 @@ function MlAgentTrustBoundarySvg() {
 
 export const mlThreatModelAndSupplyChainTopic: Topic = {
   id: 'ml-threat-model-and-supply-chain',
-  number: '10.1',
+  number: '12.1',
   title: 'ML Trust Boundaries, Adversarial Threat Models & Model Supply Chain',
   summary:
     'Understand why neural networks collapse syntactic trust boundaries, formalize FGSM/PGD evasion, extraction, membership inference, and poisoning, and eliminate model-weight pickle RCE with safetensors.',
@@ -145,12 +145,12 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
   sections: [
     {
       id: 'ml-boundaries-formal-threats-and-safetensors',
-      number: '10.1.1',
+      number: '12.1.1',
       title: 'ML Trust Boundaries, Formal Threat Models & Weight Supply Chain (pickle vs. safetensors)',
       depth: 'concept',
       summary:
         'Connect first-principles linear/attention intuition to NIST AI 100-2 adversarial threat models and binary weight-format security.',
-      prerequisites: ['6.2.1', '8.2.1'],
+      prerequisites: ['7.2.1', '10.2.1'],
       terms: [
         'FGSM / PGD Adversarial Evasion',
         'Model Extraction',
@@ -164,7 +164,7 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
           id: 'ml-and-agent-trust-boundaries',
           title: 'ML & Agent Trust Boundaries: Why Weights, Pixels & Tokens Collide',
           subtitle: 'Unlike SQL or typed ASTs, neural classifiers and LLMs evaluate untrusted inputs on the same numeric plane as instructions',
-          tag: '10.1 · Concept · ML Trust Boundaries',
+          tag: '12.1 · Concept · ML Trust Boundaries',
           fragments: 1,
           takeaway:
             'Neural models lack hardware or syntactic privilege bits between instructions, weights, and untrusted inputs—allowing small continuous perturbations or injected tokens to steer privileged outputs.',
@@ -183,7 +183,7 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
           notes: (
             <div>
               <p>
-                In Chapter 6, SQL injection and deserialization were solved by enforcing a strict grammar separation between AST structure and inert data. In <strong>Machine Learning (ML)</strong> and <strong>Large Language Models (LLMs)</strong>, every input—an image pixel array, a retrieved <strong>Retrieval-Augmented Generation (RAG)</strong> document, or an external <strong>Model Context Protocol (MCP)</strong> tool output—is mapped into continuous floating-point vectors and multiplied directly against model weights. That means the model itself cannot be your security boundary; security must live in the surrounding architecture.
+                In Chapter 7, SQL injection and deserialization were solved by enforcing a strict grammar separation between AST structure and inert data. In <strong>Machine Learning (ML)</strong> and <strong>Large Language Models (LLMs)</strong>, every input—an image pixel array, a retrieved <strong>Retrieval-Augmented Generation (RAG)</strong> document, or an external <strong>Model Context Protocol (MCP)</strong> tool output—is mapped into continuous floating-point vectors and multiplied directly against model weights. That means the model itself cannot be your security boundary; security must live in the surrounding architecture.
               </p>
             </div>
           ),
@@ -200,7 +200,7 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
           id: 'formal-ml-threat-taxonomy',
           title: 'Formal ML Threat Model: FGSM/PGD, Extraction, Membership Inference & Poisoning',
           subtitle: 'Mathematical threat formulations across inference integrity, weight confidentiality, training privacy, and data supply chains',
-          tag: '10.1 · Foundations · Adversarial ML',
+          tag: '12.1 · Foundations · Adversarial ML',
           fragments: 1,
           takeaway:
             'Adversarial ML splits into four mathematically distinct threat classes: norm-bounded evasion (FGSM/PGD), oracle distillation (Extraction), training-set leakage (Membership Inference), and corpus/weight Poisoning.',
@@ -267,7 +267,7 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
           id: 'pickle-torch-load-vs-safetensors',
           title: 'Model Weight Supply Chain: pickle / torch.load RCE vs. safetensors',
           subtitle: 'Inspecting the binary header layout that turned HuggingFace .bin/.pt downloads into Remote Code Execution',
-          tag: '10.1 · Internals · Weight Formats',
+          tag: '12.1 · Internals · Weight Formats',
           fragments: 1,
           takeaway:
             'PyTorch .pt/.bin files execute arbitrary Python pickle bytecode on load unless restricted; safetensors eliminates the VM entirely with a declarative JSON header and raw byte-offset tensor slices.',
@@ -330,7 +330,7 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
                       lines: [1, 2, 3, 4],
                       tag: 'RCE SINK',
                       explanation:
-                        'Connecting directly back to Chapter 6: torch.load(..., weights_only=False) invokes Python pickle, executing any __reduce__ payload inside untrusted HuggingFace or S3 checkpoints.',
+                        'Connecting directly back to Chapter 7: torch.load(..., weights_only=False) invokes Python pickle, executing any __reduce__ payload inside untrusted HuggingFace or S3 checkpoints.',
                     },
                     {
                       title: 'Restricted Unpickler Guard (weights_only=True)',
@@ -344,7 +344,7 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
                       lines: [9, 10, 11, 12],
                       tag: 'SOTA FORMAT',
                       explanation:
-                        'safetensors stores zero executable code and validates offsets strictly, pairing cleanly with Chapter 8 Sigstore/SLSA digest pinning before mounting weights onto GPU fleets.',
+                        'safetensors stores zero executable code and validates offsets strictly, pairing cleanly with Chapter 10 Sigstore/SLSA digest pinning before mounting weights onto GPU fleets.',
                     },
                   ]}
                 />
@@ -370,7 +370,7 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
           id: 'check-sec-10-1',
           title: 'Retrieval Check · ML Threat Models & Model Supply Chain',
           subtitle: 'Identify why pickle checkpoints execute code and how safetensors structurally removes the gadget sink',
-          tag: 'Check · Section 10.1',
+          tag: 'Check · Section 12.1',
           takeaway:
             'safetensors stores only JSON shape/dtype/offset metadata and contiguous tensor bytes, eliminating Python pickle’s bytecode VM from model loading.',
           visual: (
@@ -396,7 +396,7 @@ export const mlThreatModelAndSupplyChainTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="Just like Java ObjectInputStream in Chapter 6, Python's pickle VM evaluates GLOBAL and REDUCE opcodes while reconstructing the object graph inside torch.load(..., weights_only=False)—before any post-load key check executes. Enforcing safetensors (or weights_only=True where legacy .pt is unavoidable) removes arbitrary object construction."
+              explanation="Just like Java ObjectInputStream in Chapter 7, Python's pickle VM evaluates GLOBAL and REDUCE opcodes while reconstructing the object graph inside torch.load(..., weights_only=False)—before any post-load key check executes. Enforcing safetensors (or weights_only=True where legacy .pt is unavoidable) removes arbitrary object construction."
             />
           ),
           notes: (

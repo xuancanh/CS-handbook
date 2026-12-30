@@ -993,7 +993,7 @@ function PerceptronPredictorSvg() {
 
 export const dynamicPredictorsTageTopic: Topic = {
   id: 'dynamic-predictors-tage',
-  number: '3.2',
+  number: '4.2',
   title: 'Dynamic Predictors — 2-Bit, BTB, RAS, Gshare & TAGE',
   summary:
     'From 2-bit saturating counters and Gshare global history correlation to BTB/RAS fetch-stage frontends, and the SOTA TAGE (Seznec & Michaud 2006) and Perceptron predictors that achieve >99% accuracy.',
@@ -1001,12 +1001,12 @@ export const dynamicPredictorsTageTopic: Topic = {
   sections: [
     {
       id: 'fsm-btb-ras-gshare',
-      number: '3.2.1',
+      number: '4.2.1',
       title: '1-Bit vs. 2-Bit FSM, Gshare Correlation, BTB & Return Address Stack',
       depth: 'mechanism',
       summary:
         'Hands-on simulation comparing 1-bit, 2-bit saturating counters, and Gshare across real branch workloads, followed by the full Fetch-stage BTB + RAS + IBP architecture.',
-      prerequisites: ['Section 3.1.1 (Branch Penalty & Effective CPI)'],
+      prerequisites: ['Section 4.1.1 (Branch Penalty & Effective CPI)'],
       terms: [
         '1-bit predictor',
         '2-bit saturating counter',
@@ -1305,7 +1305,7 @@ export const dynamicPredictorsTageTopic: Topic = {
                 </li>
                 <li>
                   <strong>Unpredictable 50/50 Random:</strong> All three predictors hover around ~50% misses
-                  (~190+ cycles wasted in 24 branches!), confirming why high-entropy branches require Section 3.1.2’s{' '}
+                  (~190+ cycles wasted in 24 branches!), confirming why high-entropy branches require Section 4.1.2’s{' '}
                   <code>CMOV</code> / branchless rewrite.
                 </li>
               </ol>
@@ -1335,7 +1335,7 @@ export const dynamicPredictorsTageTopic: Topic = {
             <>
               <p>
                 A direction predictor only outputs 1 bit (<code>Taken</code> vs. <code>Not Taken</code>) — Question
-                1 from Section 3.1.1. To answer Question 2 (<em>Where to jump?</em>) with{' '}
+                1 from Section 4.1.1. To answer Question 2 (<em>Where to jump?</em>) with{' '}
                 <strong>zero bubble cycles</strong> in Cycle 0 — before instruction bytes even finish decoding — the
                 frontend queries three target structures in parallel and picks the winner with a{' '}
                 <strong>Next-PC Multiplexer (Mux)</strong> (hardware selector switch):
@@ -1345,7 +1345,7 @@ export const dynamicPredictorsTageTopic: Topic = {
                   <strong>Branch Target Buffer (BTB):</strong> A small PC-tagged hardware lookup table (a{' '}
                   <em>set-associative cache</em> — like a fixed-size hardware hash map indexed by low PC bits that
                   compares an upper <strong>PC Tag</strong> to confirm an exact match; full cache internals are
-                  covered in Chapter 5). Each entry stores <code>(branch_type, target_PC)</code>. Modern CPUs pair a
+                  covered in Chapter 6). Each entry stores <code>(branch_type, target_PC)</code>. Modern CPUs pair a
                   tiny 0-cycle L1 BTB (64–1,500 entries) with a large L2 BTB (~7K entries on AMD Zen 4, ~12K on
                   Intel Golden Cove) that resteers fetch in 2–3 cycles.
                 </li>
@@ -1362,14 +1362,14 @@ export const dynamicPredictorsTageTopic: Topic = {
                   <strong>Indirect Branch Predictor (IBP):</strong> Handles polymorphic indirect jumps (C++{' '}
                   <code>vtable</code> virtual-method dispatch tables, Rust trait objects, <code>switch</code> jump
                   tables, interpreter loops) by indexing with both <code>(PC, GHR)</code> — typically using the
-                  multi-length tagged table design (<code>ITTAGE</code>) we build in Section 3.2.2!
+                  multi-length tagged table design (<code>ITTAGE</code>) we build in Section 4.2.2!
                 </li>
               </ul>
               <Callout kind="pitfall" title="RAS Overflow, Underflow & Speculative Corruption">
                 Because the RAS is a finite circular buffer (16–64 entries), deep recursion overflows it and causes
                 cascading return mispredictions as the stack unwinds. Moreover, if a speculative path pushes or pops
                 the RAS and later squashes, the CPU must restore a checkpointed Top-of-Stack (TOS) pointer —
-                otherwise every subsequent return mispredicts! Worse, as we will see in Topic 3.3.2,{' '}
+                otherwise every subsequent return mispredicts! Worse, as we will see in Topic 4.3.2,{' '}
                 <strong>RSB underflow</strong> falling back to the BTB is the exact mechanism exploited by{' '}
                 <strong>Retbleed</strong>.
               </Callout>
@@ -1444,12 +1444,12 @@ export const dynamicPredictorsTageTopic: Topic = {
     },
     {
       id: 'tage-and-perceptron-sota',
-      number: '3.2.2',
+      number: '4.2.2',
       title: 'State of the Art: TAGE & Perceptron Predictors (>99% Accuracy)',
       depth: 'sota',
       summary:
         'How TAGE combines geometric history lengths (4 to 640+ bits), partial tags, 3-bit counters, and usefulness counters to dominate Intel/ARM cores, alongside Perceptron / Hashed Perceptron predictors in AMD Zen.',
-      prerequisites: ['Section 3.2.1 (2-Bit FSM, Gshare, BTB & RAS)'],
+      prerequisites: ['Section 4.2.1 (2-Bit FSM, Gshare, BTB & RAS)'],
       terms: [
         'TAGE',
         'geometric history length',
@@ -1501,7 +1501,7 @@ export const dynamicPredictorsTageTopic: Topic = {
                   the index/tag hash in <strong>O(1) single-cycle hardware</strong>!
                 </li>
                 <li>
-                  <strong>Why partial tags (8–15 bits) are completely safe:</strong> In a data cache (Ch. 5), a
+                  <strong>Why partial tags (8–15 bits) are completely safe:</strong> In a data cache (Ch. 6), a
                   false tag match returns wrong memory data (catastrophic correctness bug!). In a branch predictor,
                   a rare false partial-tag match merely yields a <em>performance misprediction</em> — never wrong
                   program output — allowing TAGE to pack far more entries into tight SRAM budgets!

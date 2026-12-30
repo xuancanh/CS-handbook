@@ -326,7 +326,7 @@ int consumer_fixed(_Atomic int *ready_ptr) {
 
 export const memoryConsistencyModelsTopic: Topic = {
   id: 'memory-consistency-models',
-  number: '6.3',
+  number: '7.3',
   title: 'Hardware Memory Consistency Models & Litmus Tests',
   summary:
     'Why cache coherence is not memory consistency, Lamport’s Sequential Consistency (1979), Store Buffers & x86-TSO (SB), Invalidation Queues & ARM64/RISC-V Weak Ordering (MP & IRIW), and hardware barriers.',
@@ -334,14 +334,14 @@ export const memoryConsistencyModelsTopic: Topic = {
   sections: [
     {
       id: 'sc-tso-and-weak-ordering',
-      number: '6.3.1',
+      number: '7.3.1',
       title: 'Coherence vs. Consistency, Lamport SC, x86-TSO & ARM64/RISC-V Weak Models',
       depth: 'mechanism',
       summary:
         'Why microarchitectural latency-hiding structures (Store Buffers, Invalidation Queues, speculative loads) visibly reorder memory operations across distinct addresses.',
       prerequisites: [
-        'Chapter 4 (Out-of-Order Execution, ROB & Load/Store Queues)',
-        'Topic 6.1 (MESI Cache Coherence)',
+        'Chapter 5 (Out-of-Order Execution, ROB & Load/Store Queues)',
+        'Topic 7.1 (MESI Cache Coherence)',
       ],
       terms: [
         'memory consistency model',
@@ -409,7 +409,7 @@ export const memoryConsistencyModelsTopic: Topic = {
                 <code>(r1=0, r2=0)</code> is mathematically impossible under SC.
               </p>
               <p>
-                Unfortunately, hardware latency-hiding mechanisms (Chapter 4’s Out-of-Order speculative loads and
+                Unfortunately, hardware latency-hiding mechanisms (Chapter 5’s Out-of-Order speculative loads and
                 per-core write/invalidation buffering, which we unpack on the next two slides) break that
                 rotary-switch illusion unless explicitly constrained — because enforcing strict SC disables those
                 optimizations and costs ~20–40% performance!
@@ -816,12 +816,12 @@ export const memoryConsistencyModelsTopic: Topic = {
     },
     {
       id: 'mp-x86-vs-arm64-and-fences',
-      number: '6.3.2',
+      number: '7.3.2',
       title: 'Compiler vs. CPU Ordering, C11/Rust Atomics, MP Internals & Hardware Barriers',
       depth: 'internals',
       summary:
         'Bridge the two-layer compiler+hardware reordering pipeline to C11/C++11/Rust memory orders, step through the AWS Graviton Message-Passing bug, and master x86-64, ARM64, and RISC-V barriers.',
-      prerequisites: ['Section 6.3.1 (SC, x86-TSO & Weak Ordering)'],
+      prerequisites: ['Section 7.3.1 (SC, x86-TSO & Weak Ordering)'],
       terms: [
         'compiler barrier',
         'memory_order_relaxed',

@@ -79,7 +79,7 @@ function TfheBlindRotationSvg() {
 
 export const fheBootstrappingAcceleratorsTopic: Topic = {
   id: 'fhe-bootstrapping-accelerators',
-  number: '9.2',
+  number: '11.2',
   title: 'TFHE Programmable Bootstrapping, Compilers & GPU/ASIC Accelerators',
   summary:
     'Master Gentry bootstrapping, TFHE CMUX Blind Rotation and Programmable Bootstrapping (PBS), explore the interactive FHE lab, and survey OpenFHE, Zama Concrete/TFHE-rs, Verifiable/Threshold FHE, and 2024–2026 GPU/ASIC FHE accelerators.',
@@ -87,12 +87,12 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
   sections: [
     {
       id: 'fhe-tfhe-pbs-compilers',
-      number: '9.3',
+      number: '11.3',
       title: 'Gentry Bootstrapping, TFHE CMUX Blind Rotation & Interactive Lab',
       depth: 'internals',
       summary:
         'Homomorphic Dec evaluation, why TFHE PBS beats BFV/CKKS bootstrapping for non-linear branching/ReLU/comparisons, CMUX blind rotation internals, and the interactive FHE POE lab.',
-      prerequisites: ['Section 9.2 (RNS, key-switching & modulus switching)'],
+      prerequisites: ['Section 11.2 (RNS, key-switching & modulus switching)'],
       terms: [
         'Gentry Bootstrapping',
         'TFHE / CGGI',
@@ -180,7 +180,7 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
           id: 'fhe-interactive-lab',
           title: 'Interactive Lab: BFV Overflow, RNS ModSwitch, CKKS IND-CPA^D & TFHE PBS',
           subtitle: 'Predict → Observe → Explain across all three FHE families',
-          tag: 'Interactive Lab · Section 9.3',
+          tag: 'Interactive Lab · Section 11.3',
           visual: <FheNoiseAndBootstrappingLab />,
           notes: (
             <>
@@ -196,7 +196,7 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
           id: 'check-tfhe-pbs',
           title: 'Retrieval Check: TFHE CMUX & Programmable Bootstrapping',
           subtitle: 'Predict → Observe → Explain on why Blind Rotation stays low-noise and evaluates LUTs',
-          tag: 'Check · Section 9.3',
+          tag: 'Check · Section 11.3',
           visual: (
             <CheckQuestion
               scenario="An encrypted decision-tree classifier needs 50 sequential threshold comparisons (x > threshold) and ReLU activations on individual 4-bit integers with zero polynomial approximation error."
@@ -234,12 +234,12 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
     },
     {
       id: 'fhe-compilers-accelerators-prod',
-      number: '9.4',
+      number: '11.4',
       title: '2024–2026 SOTA: FHE Compilers, GPU/ASIC Accelerators & Production Sizing',
       depth: 'sota',
       summary:
         'Compile programs cleanly via OpenFHE and Zama Concrete/TFHE-rs, diagnose the HBM memory-bandwidth wall, survey GPU/ASIC FHE accelerators (F1, CraterLake, BTS, ARK), and size evaluation-key RAM and Verifiable/Threshold FHE.',
-      prerequisites: ['Section 9.3 (TFHE PBS & CKKS bootstrapping)'],
+      prerequisites: ['Section 11.3 (TFHE PBS & CKKS bootstrapping)'],
       terms: [
         'OpenFHE',
         'Zama Concrete / TFHE-rs',
@@ -268,7 +268,7 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
                     Unifies <strong>RNS-BGV, RNS-BFV, RNS-CKKS</strong> (with <code>FLEXIBLEAUTO</code> rescaling &amp;
                     IND-CPA^D flooding), and <strong>BinFHE/TFHE</strong> plus <strong>Threshold FHE</strong>. Automatically
                     validates <MathFormula tex="(N, \log q, \sigma)" /> against Homomorphic Encryption Standard 128-bit
-                    lattice-estimator bounds (avoiding dual/BKZ attacks from Ch 6).
+                    lattice-estimator bounds (avoiding dual/BKZ attacks from Ch 8).
                   </div>
                 </div>
 
@@ -449,8 +449,8 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
             <>
               <p>
                 <strong>Key takeaway on FHE deployment economics:</strong> For bulk encrypted cloud storage where the
-                client only reads/writes its own data, standard <strong>AES-256-GCM + KMS</strong> (Ch 2 &amp; Ch 10) or{' '}
-                <strong>Path ORAM</strong> (Ch 8) is 1,000,000× cheaper. Reserve <strong>FHE</strong> strictly for high-value
+                client only reads/writes its own data, standard <strong>AES-256-GCM + KMS</strong> (Ch 3 &amp; Ch 12) or{' '}
+                <strong>Path ORAM</strong> (Ch 10) is 1,000,000× cheaper. Reserve <strong>FHE</strong> strictly for high-value
                 blind server compute (private ML inference, private PIR/PSI, encrypted auctions/compliance) where the
                 server must evaluate functions without seeing plaintexts!
               </p>
@@ -461,7 +461,7 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
           id: 'check-fhe-accelerators-sizing',
           title: 'Retrieval Check: FHE Compilers, Accelerators & Key Sizing',
           subtitle: 'Predict → Observe → Explain on HBM bandwidth walls and evaluation-key memory footprints',
-          tag: 'Check · Section 9.4',
+          tag: 'Check · Section 11.4',
           visual: (
             <CheckQuestion
               scenario="A cloud team deploys CKKS encrypted inference (N=32768, 12 RNS limbs) on multi-core CPUs, notices 90% CPU stall time waiting on DRAM, and hits 1.2 GB per-request network uploads because the client sends RelinKey + 24 GaloisKeys on every API call."
@@ -490,9 +490,9 @@ export const fheBootstrappingAcceleratorsTopic: Topic = {
           ),
           notes: (
             <p>
-              You have now completed the full privacy-enhancing cryptography trilogy: <strong>ZKP (Ch 7)</strong>,{' '}
-              <strong>MPC/Threshold/PSI/PIR/ORAM (Ch 8)</strong>, and <strong>FHE (Ch 9)</strong>. Next in{' '}
-              <strong>Chapter 10</strong>, we ground all 9 chapters in physical silicon side channels, compiler traps, and
+              You have now completed the full privacy-enhancing cryptography trilogy: <strong>ZKP (Ch 9)</strong>,{' '}
+              <strong>MPC/Threshold/PSI/PIR/ORAM (Ch 10)</strong>, and <strong>FHE (Ch 11)</strong>. Next in{' '}
+              <strong>Chapter 12</strong>, we ground all 11 chapters in physical silicon side channels, compiler traps, and
               production HSM/KMS engineering.
             </p>
           ),

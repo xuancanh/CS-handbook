@@ -1398,7 +1398,7 @@ function DatapathBridgeSvg() {
 
       {/* Bottom Legend */}
       <text x="390" y="213" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
-        One giant combinational wave from PC → Mem → RegFile → ALU → DataMem → WB caps single-cycle clock speed — motivating Ch. 2 Pipelining!
+        One giant combinational wave from PC → Mem → RegFile → ALU → DataMem → WB caps single-cycle clock speed — motivating Ch. 3 Pipelining!
       </text>
     </svg>
   );
@@ -1767,7 +1767,7 @@ export const dataRepresentationAndLogicTopic: Topic = {
 
               <div className="panel-box" style={{ padding: '0.55rem 0.75rem', overflowX: 'auto' }}>
                 <div className="panel-box-title" style={{ marginBottom: '0.35rem' }}>
-                  Reference Mode Matrix: Precision Formats Across Systems &amp; AI Silicon (Ch. 8 &amp; Ch. 10 Preview)
+                  Reference Mode Matrix: Precision Formats Across Systems &amp; AI Silicon (Ch. 9 &amp; Ch. 12 Preview)
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.74rem' }}>
                   <thead>
@@ -1841,13 +1841,13 @@ export const dataRepresentationAndLogicTopic: Topic = {
                   the opposite sign — which equals <code>carry-into-MSB XOR carry-out-of-MSB</code>.
                 </li>
               </ul>
-              <Callout kind="production" title="Why Brain Float (BF16) and FP8 Transformed AI Hardware (Ch. 8 & 10)">
+              <Callout kind="production" title="Why Brain Float (BF16) and FP8 Transformed AI Hardware (Ch. 9 & 12)">
                 IEEE <code>FP16</code> has only 5 exponent bits (max <code>65,504</code>), so gradients underflow or
                 overflow during neural-network training. Google Brain’s <strong>BF16</strong> keeps FP32’s full{' '}
                 <strong>8-bit exponent</strong> while trimming mantissa bits to 7 — making{' '}
                 <code>FP32 → BF16</code> conversion a trivial truncation (plus rounding) and shrinking multiplier area by
                 ~4×! Modern GPUs (NVIDIA Hopper/Blackwell) push further to <strong>FP8</strong> (<code>E4M3</code> for
-                weights/activations, <code>E5M2</code> for wider-range gradients) and 4-bit microscaled formats (Ch. 10).
+                weights/activations, <code>E5M2</code> for wider-range gradients) and 4-bit microscaled formats (Ch. 2 &amp; 12).
               </Callout>
             </>
           ),
@@ -2275,7 +2275,7 @@ export const dataRepresentationAndLogicTopic: Topic = {
                       2. From 24T Flip-Flops → 6T SRAM → 1T1C DRAM
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      On-chip <strong>L1/L2/L3 caches</strong> (Chapter 5) strip away multi-port flip-flops for
+                      On-chip <strong>L1/L2/L3 caches</strong> (Chapter 6) strip away multi-port flip-flops for
                       compact <strong>6-transistor SRAM</strong> cells (~4× denser). Main RAM drops to{' '}
                       <strong>1 transistor + 1 capacitor (DRAM)</strong> — gigabytes of capacity, at ~100 ns
                       off-chip latency!
@@ -2297,7 +2297,7 @@ export const dataRepresentationAndLogicTopic: Topic = {
                 <li>
                   <strong>Multi-ported Register File (~24+ transistors/bit + giant MUXes):</strong> Built to read
                   2+ operands and write 1+ result simultaneously every clock tick. In superscalar out-of-order
-                  cores (Chapter 4), physical register files have 8+ read ports and 4+ write ports — making them
+                  cores (Chapter 5), physical register files have 8+ read ports and 4+ write ports — making them
                   one of the hottest, highest-power structures on the silicon die!
                 </li>
                 <li>
@@ -2359,7 +2359,7 @@ export const dataRepresentationAndLogicTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       The slowest path (<strong>Critical Path</strong>) must settle at Reg 2 at least{' '}
                       <code>t_setup</code> <em>before</em> the next rising edge. Violate it? Slow the clock or
-                      split the path with a <strong>pipeline register</strong> (Chapter 2)!
+                      split the path with a <strong>pipeline register</strong> (Chapter 3)!
                     </p>
                   </div>
                 </Fragment>
@@ -2419,7 +2419,7 @@ export const dataRepresentationAndLogicTopic: Topic = {
                   <MathFormula tex="t_{\text{comb,max}}" /> so the chip meets setup timing at higher GHz — at the
                   cost of quadratic heat (<MathFormula tex="P \propto V^2 f" />). Architecturally, the only clean
                   way to climb from MHz to 4–5 GHz is to chop one giant critical path into short stages separated
-                  by flip-flops: <strong>Pipelining (Chapter 2)</strong>!
+                  by flip-flops: <strong>Pipelining (Chapter 3)</strong>!
                 </p>
               </Callout>
             </>
@@ -2512,13 +2512,14 @@ export const dataRepresentationAndLogicTopic: Topic = {
                   combinational wave to a deterministic clock period <MathFormula tex="T_{\text{clock}}" />.
                 </li>
               </ol>
-              <Callout kind="invariant" title="Why Single-Cycle Datapaths Set Up Both Topic 1.1 and Chapter 2">
+              <Callout kind="invariant" title="Why Single-Cycle Datapaths Set Up Topic 1.1, Chapter 2 & Chapter 3">
                 In the simple single-cycle datapath above, a <code>LOAD</code> instruction must travel through{' '}
                 <em>all five blocks</em> (<code>PC → InstrMem → RegFile → ALU → DataMem → WB MUX</code>) inside a
                 single clock period <MathFormula tex="T_{\text{clock}}" />! Even a fast <code>ADD</code> has to
                 wait for that worst-case <code>LOAD</code> critical path. In <strong>Topic 1.1</strong>, we
                 elevate this hardware into the stored-program Fetch–Decode–Execute model; in{' '}
-                <strong>Chapter 2</strong>, we insert pipeline flip-flops between every stage to multiply clock
+                <strong>Chapter 2</strong>, we unpack arithmetic hardware and microcoded control; and in{' '}
+                <strong>Chapter 3</strong>, we insert pipeline flip-flops between every stage to multiply clock
                 speed by 5×–15×!
               </Callout>
             </>
@@ -2602,7 +2603,7 @@ export const dataRepresentationAndLogicTopic: Topic = {
               <p>
                 You now have every hardware primitive needed to trace the stored-program Fetch–Decode–Execute
                 machine in <strong>Topic 1.1</strong>, model clock/power trade-offs in <strong>Topic 1.2</strong>
-                , and understand pipelining limits in <strong>Chapter 2</strong>!
+                , and understand pipelining limits in <strong>Chapter 3</strong>!
               </p>
             </>
           ),

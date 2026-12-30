@@ -351,7 +351,7 @@ forged_tag = sha256_compress_from(state_words, suffix, offset=total_len + len(gl
 
 export const hashesMacsAndAeadTopic: Topic = {
   id: 'hashes-macs-aead',
-  number: '2.1',
+  number: '3.1',
   title: 'Cryptographic Hashes, MACs & Authenticated Encryption (AEAD)',
   summary:
     'Build integrity from first principles: hash security games and the Birthday bound, Merkle–Damgård length-extension vs. Keccak sponge capacity and BLAKE3 SIMD trees, HMAC/Poly1305, Encrypt-then-MAC vs. padding oracles, and AES-GCM internals and nonce-reuse collapse.',
@@ -359,12 +359,12 @@ export const hashesMacsAndAeadTopic: Topic = {
   sections: [
     {
       id: 'hash-functions-collision-sponges',
-      number: '2.1',
+      number: '3.1',
       title: 'Hash Functions, Collision Bounds & Sponge Constructions',
       depth: 'concept',
       summary:
         'Define preimage, second-preimage, and collision resistance games, derive the 2^(n/2) Birthday bound, and contrast Merkle–Damgård (SHA-256) length-extension against SHA-3 Keccak sponges and BLAKE3.',
-      prerequisites: ['Chapter 1 (PRFs, bitstrings, negligible advantage)'],
+      prerequisites: ['Chapter 1 (PRFs, bitstrings, negligible advantage)', 'Chapter 2 (Birthday bounds & block modes)'],
       terms: [
         'Collision Resistance',
         'Birthday Bound',
@@ -610,7 +610,7 @@ export const hashesMacsAndAeadTopic: Topic = {
           id: 'check-hash-collision-sponge',
           title: 'Diagnostic Check: Collision Bounds & Sponge Capacity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.1',
+          tag: 'Retrieval Check · Section 3.1',
           takeaway:
             'Keccak capacity c prevents length-extension structurally, while any 128-bit digest caps collision resistance at 2^64.',
           visual: (
@@ -657,12 +657,12 @@ export const hashesMacsAndAeadTopic: Topic = {
     },
     {
       id: 'macs-composition-aead',
-      number: '2.2',
+      number: '3.2',
       title: 'MACs, Composition & Authenticated Encryption (AEAD)',
       depth: 'mechanism',
       summary:
         'Construct unforgeable MACs (HMAC RFC 2104, Poly1305), prove why Encrypt-then-MAC eliminates Vaudenay CBC padding oracles, dissect AES-GCM CTR + GHASH internals, and analyze the Forbidden Attack via live GF(2^128) forgery.',
-      prerequisites: ['Section 2.1 (Merkle–Damgård hashes, PRFs)'],
+      prerequisites: ['Section 3.1 (Merkle–Damgård hashes, PRFs)'],
       terms: [
         'HMAC (RFC 2104)',
         'Poly1305',
@@ -1114,7 +1114,7 @@ export const hashesMacsAndAeadTopic: Topic = {
           id: 'check-aead-and-nonce-reuse',
           title: 'Diagnostic Check: AEAD Composition & Nonce-Reuse Blast Radius',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.2',
+          tag: 'Retrieval Check · Section 3.2',
           takeaway:
             'Repeating an AES-GCM nonce reveals P1 ⊕ P2 AND exposes the polynomial root for H, shattering both confidentiality and authentication.',
           visual: (

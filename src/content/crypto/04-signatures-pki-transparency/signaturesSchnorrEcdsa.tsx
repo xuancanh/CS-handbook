@@ -141,7 +141,7 @@ function EcdsaVsEd25519Svg() {
 
 export const signaturesSchnorrEcdsaTopic: Topic = {
   id: 'signatures-schnorr-ecdsa',
-  number: '4.1–4.2',
+  number: '5.1–5.2',
   title: 'Digital Signatures: EUF-CMA, Schnorr, Ed25519 & ECDSA Nonce Collapse',
   summary:
     'Formalize EUF-CMA unforgeability, turn 3-move Schnorr sigma protocols into Ed25519 (RFC 8032), and dissect how a single repeated or biased ECDSA nonce leaks the full private key.',
@@ -149,7 +149,7 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
   sections: [
     {
       id: 'euf-cma-schnorr-ed25519',
-      number: '4.1',
+      number: '5.1',
       title: 'Signatures, EUF-CMA, Schnorr & Ed25519',
       depth: 'mechanism',
       summary:
@@ -452,7 +452,7 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
           id: 'check-signatures-schnorr-ed25519',
           title: 'Diagnostic Check: EUF-CMA, Fiat–Shamir & Ed25519 Cofactors',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1',
+          tag: 'Retrieval Check · Section 5.1',
           takeaway:
             'Omitting R or pk from Fiat–Shamir breaks soundness/key binding, and mismatched cofactor [8] checks cause single-vs-batch validation splits.',
           visual: (
@@ -498,7 +498,7 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
     },
     {
       id: 'ecdsa-nonce-collapse',
-      number: '4.2',
+      number: '5.2',
       title: 'ECDSA & Catastrophic Nonce Failures',
       depth: 'internals',
       summary:
@@ -762,7 +762,7 @@ export const signaturesSchnorrEcdsaTopic: Topic = {
           id: 'check-ecdsa-nonce-collapse',
           title: 'Diagnostic Check: ECDSA Nonce Reuse & RFC 6979',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2',
+          tag: 'Retrieval Check · Section 5.2',
           takeaway:
             'Two distinct messages signed with the same ECDSA nonce produce identical r values, leaking k and d directly—even if k itself was kept secret.',
           visual: (

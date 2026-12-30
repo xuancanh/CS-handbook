@@ -219,22 +219,22 @@ function IoDmaIommuSvg() {
 
 export const ioAndVirtualizationTopic: Topic = {
   id: 'io-and-virtualization',
-  number: '9.4',
+  number: '10.4',
   title: 'Hardware Virtualization & I/O Isolation (Cross-Chapter Bridge)',
   summary:
-    'Architectural summary linking silicon virtualization (Popek–Goldberg, VT-x/AMD-V, 2D SLAT) to Operating Systems Ch. 9 and peripheral I/O / PCIe / DMA / IOMMU isolation to Computer Architecture Ch. 7.',
+    'Architectural summary linking silicon virtualization (Popek–Goldberg, VT-x/AMD-V, 2D SLAT) to Operating Systems Ch. 9 and peripheral I/O / PCIe / DMA / IOMMU isolation to Computer Architecture Ch. 8.',
   status: 'ready',
   sections: [
     {
       id: 'popek-goldberg-and-slat',
-      number: '9.4.1',
+      number: '10.4.1',
       title: 'Hardware Virtualization & 2D SLAT Summary (Bridge to OS Ch. 9)',
       depth: 'internals',
       summary:
         'Concise architectural synthesis of Popek–Goldberg (Sensitive ⊆ Privileged), VT-x/AMD-V root/non-root modes, and 24-access 2D SLAT walks — bridging to Operating Systems Ch. 9 for full hypervisor internals.',
       prerequisites: [
-        'Arch Ch. 5 (Virtual Memory & 4-Level Page-Table Walks)',
-        'Arch Ch. 9.1 (Cross-VM Side-Channel Isolation Boundaries)',
+        'Arch Ch. 6 (Virtual Memory & 4-Level Page-Table Walks)',
+        'Arch Ch. 10.1 (Cross-VM Side-Channel Isolation Boundaries)',
       ],
       terms: [
         'Popek–Goldberg theorem',
@@ -289,14 +289,14 @@ export const ioAndVirtualizationTopic: Topic = {
     },
     {
       id: 'io-dma-and-iommu',
-      number: '9.4.2',
-      title: 'I/O Fabrics, Coherent DDIO & IOMMU Isolation (Bridge to Arch Ch. 7)',
+      number: '10.4.2',
+      title: 'I/O Fabrics, Coherent DDIO & IOMMU Isolation (Bridge to Arch Ch. 8)',
       depth: 'internals',
       summary:
-        'Architectural summary of how MMIO, MSI-X, Intel DDIO, and IOMMU (VT-d/AMD-Vi/SMMU) interact with CPU caches and VM isolation — bridging to Computer Architecture Ch. 7.',
+        'Architectural summary of how MMIO, MSI-X, Intel DDIO, and IOMMU (VT-d/AMD-Vi/SMMU) interact with CPU caches and VM isolation — bridging to Computer Architecture Ch. 8.',
       prerequisites: [
-        'Arch Ch. 7 (I/O Architecture, PCIe/CXL/AXI, Interrupts & DMA/IOMMU)',
-        'Section 9.4.1 (Hardware Virtualization & SLAT)',
+        'Arch Ch. 8 (I/O Architecture, PCIe/CXL/AXI, Interrupts & DMA/IOMMU)',
+        'Section 10.4.1 (Hardware Virtualization & SLAT)',
       ],
       terms: [
         'MMIO',
@@ -310,7 +310,7 @@ export const ioAndVirtualizationTopic: Topic = {
         {
           id: 'io-mmio-interrupts-and-pcie',
           title: 'I/O Subsystem & IOMMU Bridge: Linking CPU Caches, DDIO & VM Isolation',
-          subtitle: 'How peripheral DMA, DDIO LLC injection, and IOMMU BDF translation integrate with the host silicon covered in Ch. 9.',
+          subtitle: 'How peripheral DMA, DDIO LLC injection, and IOMMU BDF translation integrate with the host silicon covered in Ch. 10.',
           tag: 'I/O & IOMMU Bridge',
           takeaway: 'PCIe endpoints share host LLC via Intel DDIO (risking Leaky DMA contention unless partitioned with CAT) and must be fenced by IOMMU IOVA/IRT tables + PCIe ACS for safe VFIO passthrough.',
           visual: <IoDmaIommuSvg />,
@@ -318,15 +318,15 @@ export const ioAndVirtualizationTopic: Topic = {
           notes: (
             <>
               <p>
-                From the CPU microarchitecture perspective of Chapter 9, peripheral I/O intersects directly with shared
+                From the CPU microarchitecture perspective of Chapter 10, peripheral I/O intersects directly with shared
                 LLC side channels and Top-Down TMA stalls: <strong>Intel DDIO</strong> injects coherent NIC Rx DMA
                 straight into ~2 LLC ways (cutting latency to ~15 ns, but risking <em>&ldquo;Leaky DMA&rdquo;</em> cache
-                thrashing unless isolated via Intel CAT from Section 9.1.2), while <strong>IOMMU (VT-d / AMD-Vi /
+                thrashing unless isolated via Intel CAT from Section 10.1.2), while <strong>IOMMU (VT-d / AMD-Vi /
                 SMMU)</strong> + <strong>PCIe ACS</strong> enforce per-BDF memory and MSI-X interrupt isolation for
                 untrusted VMs and <code>vfio-pci</code> passthrough.
               </p>
-              <Callout kind="invariant" title="Complete 6-Stage I/O Deep Dive → Computer Architecture Ch. 7">
-                The full treatment of I/O hardware lives in <strong>Computer Architecture Ch. 7 (I/O Architecture,
+              <Callout kind="invariant" title="Complete 6-Stage I/O Deep Dive → Computer Architecture Ch. 8">
+                The full treatment of I/O hardware lives in <strong>Computer Architecture Ch. 8 (I/O Architecture,
                 High-Speed Fabrics, Interrupt Routing &amp; DMA/IOMMU — <code>11-io-pcie-cxl-dma-iommu</code>)</strong>,
                 covering AMBA AXI/CHI, <code>dma_wmb()</code> posted-write invariants, PCIe TLP/DLLP credits,
                 APIC/GICv3/MSI-X, DDIO Leaky DMA, ATS/PRI, PCIe 6.0 PAM4 Flits, CXL 3.x, UALink,{' '}

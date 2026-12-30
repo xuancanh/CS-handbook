@@ -588,7 +588,7 @@ function FalseSharingPaddingSvg() {
 
 export const cacheCoherenceMesiTopic: Topic = {
   id: 'cache-coherence-mesi',
-  number: '6.1',
+  number: '7.1',
   title: 'Cache Coherence & MESI / MOESI Protocols',
   summary:
     'The Single-Writer Multiple-Reader (SWMR) and Data-Value invariants, MSI → MESI → MOESI (AMD) / MESIF (Intel) state machines, an interactive 3-core MESI simulator, and 64B/128B false sharing mitigation.',
@@ -596,12 +596,12 @@ export const cacheCoherenceMesiTopic: Topic = {
   sections: [
     {
       id: 'coherence-invariants-and-protocols',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Coherence Invariants, Write-Invalidate, and MSI → MESI → MOESI / MESIF',
       depth: 'concept',
       summary:
         'What cache coherence guarantees for a single memory address, why write-invalidate beat write-update, and how the E, O, and F states eliminate unnecessary interconnect and DRAM traffic.',
-      prerequisites: ['Chapter 5 (Memory Hierarchy, Private L1/L2 Write-Back Caches & 64B Lines)'],
+      prerequisites: ['Chapter 6 (Memory Hierarchy, Private L1/L2 Write-Back Caches & 64B Lines)'],
       terms: [
         'stale cache',
         'bus snooping',
@@ -704,7 +704,7 @@ export const cacheCoherenceMesiTopic: Topic = {
                 core also have a copy? Am I the sole dirty owner who must answer peer reads?&rdquo;</em> Answering
                 those three questions with 2–3 state bits per 64-byte line gives us the exact{' '}
                 <strong>MSI / MESI</strong> state machines we formalize next! (For 32–128+ core servers where a
-                single broadcast bus saturates, Topic 6.2 introduces directory-based coherence.)
+                single broadcast bus saturates, Topic 7.2 introduces directory-based coherence.)
               </Callout>
             </>
           ),
@@ -722,7 +722,7 @@ export const cacheCoherenceMesiTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 5, a single core with a private write-back L1 cache only had to worry about flushing
+                In Chapter 6, a single core with a private write-back L1 cache only had to worry about flushing
                 dirty lines on eviction. As soon as two or more cores hold private L1/L2 caches backed by shared
                 DRAM, a core writing <code>x = 7</code> into its private L1 leaves sibling caches holding stale{' '}
                 <code>x = 0</code> indefinitely. Hardware <strong>cache coherence</strong> resolves this
@@ -1088,12 +1088,12 @@ export const cacheCoherenceMesiTopic: Topic = {
     },
     {
       id: 'mesi-simulator-and-false-sharing',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Interactive MESI Lab, False Sharing (64B / 128B) & Hardware Atomics',
       depth: 'mechanism',
       summary:
         'Drive a 3-core snooping MESI cache hierarchy live, engineer 64B/128B padded layouts against false sharing, and connect MESI RFO storms to LOCK CMPXCHG, LL/SC vs. ARMv8.1 LSE, and TTAS/MCS spinlocks.',
-      prerequisites: ['Section 6.1.1 (Coherence Invariants & MESI/MOESI Protocols)'],
+      prerequisites: ['Section 7.1.1 (Coherence Invariants & MESI/MOESI Protocols)'],
       terms: [
         'BusRd',
         'BusRdX',
@@ -1316,7 +1316,7 @@ export const cacheCoherenceMesiTopic: Topic = {
                   <ul>
                     <li>
                       On <strong>x86-64</strong>, <code>LOCK CMPXCHG</code> acquires the 64B line in{' '}
-                      <code>M</code> via RFO, drains the core’s Store Buffer (Topic 6.3), and locks the cache
+                      <code>M</code> via RFO, drains the core’s Store Buffer (Topic 7.3), and locks the cache
                       line inside L1d for the duration of the RMW (a cheap <em>cache lock</em> — only degrading
                       to a catastrophic global <em>bus/split lock</em> if the operand straddles two 64B cache
                       lines!).

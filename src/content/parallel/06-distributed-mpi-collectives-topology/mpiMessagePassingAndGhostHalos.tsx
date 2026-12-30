@@ -343,7 +343,7 @@ function DomainDecompSvg() {
 
 export const mpiMessagePassingAndGhostHalosTopic: Topic = {
   id: 'mpi-message-passing-ghost-halos',
-  number: '8.1',
+  number: '9.1',
   title: 'Message Passing (MPI), Ghost Halos & Deadlock Elimination',
   summary:
     'Scale beyond single-node shared memory using Message Passing Interface (MPI) ranks, understand Eager vs. Rendezvous RDMA protocols that trigger hidden production deadlocks, and minimize communication cost via 3D domain decomposition and non-blocking MPI_Isend/MPI_Irecv overlap.',
@@ -351,7 +351,7 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
   sections: [
     {
       id: 'mpi-ranks-eager-rendezvous-deadlock',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Distributed-Memory Ranks, Eager vs. Rendezvous & Deadlock Elimination',
       depth: 'concept',
       summary:
@@ -371,7 +371,7 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
           id: 'distributed-memory-mpi-model',
           title: 'Distributed-Memory Computing: Private Ranks & Message Envelopes',
           subtitle: 'Scaling past single-node memory walls with Message Passing Interface (MPI) over InfiniBand (IB) and Remote Direct Memory Access over Converged Ethernet v2 (RoCEv2)',
-          tag: 'Concept · Section 8.1.1',
+          tag: 'Concept · Section 9.1.1',
           fragments: 2,
           takeaway:
             'In MPI’s distributed-memory SPMD model, each rank owns a completely private virtual address space; all cross-node data exchange happens explicitly via tagged message envelopes over InfiniBand or RoCEv2 RDMA.',
@@ -554,7 +554,7 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
           id: 'check-mpi-eager-deadlock',
           title: 'Diagnostic Check: Eager Threshold & Reciprocal Send Deadlocks',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 8.1.1',
+          tag: 'Retrieval Check · Section 9.1.1',
           fragments: 0,
           takeaway:
             'Crossing the MPI eager limit switches MPI_Send from buffered bounce-pool delivery to Rendezvous RTS/CTS, exposing reciprocal-send circular waits.',
@@ -600,13 +600,13 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
     },
     {
       id: 'domain-decomposition-ghost-halos-overlap',
-      number: '8.1.2',
+      number: '9.1.2',
       title: '2D/3D Domain Decomposition, Ghost Halos & Non-Blocking Overlap',
       depth: 'internals',
       summary:
         'Minimize inter-node halo bandwidth using 2D pencil and 3D block domain decomposition, derive the surface-to-volume ratio across 1D/2D/3D cuts, and overlap MPI_Isend/MPI_Irecv ghost transfers behind interior stencil computation.',
       prerequisites: [
-        'Section 8.1.1: Private rank memory & non-blocking Rendezvous handshakes',
+        'Section 9.1.1: Private rank memory & non-blocking Rendezvous handshakes',
         'Chapter 5 (parallel-05-openmp-stencils): 2D/3D stencil neighborhood & halo cells',
       ],
       terms: [
@@ -825,7 +825,7 @@ void stencil_step(int nx, int ny, double *u, double *unew,
           id: 'check-halo-overlap-decomp',
           title: 'Diagnostic Check: Ghost Halo Overlap & MPI Progress',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 8.1.2',
+          tag: 'Retrieval Check · Section 9.1.2',
           fragments: 0,
           takeaway:
             'Effective halo overlap requires posting MPI_Irecv/MPI_Isend before interior work, keeping interior work free of halo dependencies, and ensuring async NIC/progress execution.',

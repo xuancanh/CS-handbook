@@ -163,7 +163,7 @@ function DoubleRatchetChainsSvg() {
 
 export const asyncE2eeAndMlsTopic: Topic = {
   id: 'async-e2ee-double-ratchet-mls',
-  number: '5.2',
+  number: '6.2',
   title: 'Asynchronous E2EE: X3DH, Double Ratchet & MLS',
   summary:
     'See how X3DH establishes shared secrets while recipients are offline, how the Signal Double Ratchet combines symmetric FS chains with DH PCS ping-pong, and how MLS TreeKEM (RFC 9420) scales groups to O(log n).',
@@ -171,7 +171,7 @@ export const asyncE2eeAndMlsTopic: Topic = {
   sections: [
     {
       id: 'x3dh-double-ratchet-mls',
-      number: '5.3',
+      number: '6.3',
       title: 'Asynchronous E2EE — X3DH, Double Ratchet & MLS',
       depth: 'sota',
       summary:
@@ -456,7 +456,7 @@ export const asyncE2eeAndMlsTopic: Topic = {
           id: 'check-double-ratchet-and-mls',
           title: 'Diagnostic Check: X3DH, Double Ratchet & MLS TreeKEM',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.3',
+          tag: 'Retrieval Check · Section 6.3',
           takeaway:
             'In Double Ratchet, a passive state thief can still follow the next inbound DH until the compromised peer emits a fresh DH key, while MLS TreeKEM scales group PCS commits to O(log n).',
           visual: (

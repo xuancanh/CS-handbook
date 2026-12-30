@@ -469,7 +469,7 @@ function SmtResourceSharingSvg() {
 
 export const lsqAndModernWideCoresTopic: Topic = {
   id: 'lsq-and-modern-wide-cores',
-  number: '4.3',
+  number: '5.3',
   title: 'Load/Store Queues & Modern Wide Superscalar Silicon',
   summary:
     'Out-of-order memory execution via Load/Store Queues, speculative memory disambiguation, Store-to-Load Forwarding, partial-overlap & 4 KiB aliasing stalls, µop caches, flagship wide cores, Memory-Level Parallelism, SMT contention, and Top-Down perf diagnostics.',
@@ -477,14 +477,14 @@ export const lsqAndModernWideCoresTopic: Topic = {
   sections: [
     {
       id: 'lsq-and-store-forwarding',
-      number: '4.3.1',
+      number: '5.3.1',
       title: 'Load/Store Queues, Memory Disambiguation & Store-to-Load Forwarding',
       depth: 'internals',
       summary:
         'Why memory dependencies cannot be renamed at Decode like registers, concrete Store Queue / Load Queue mechanics, Store Sets, and how partial-overlap STLF failures and 4 KiB aliasing silently throttle HFT and serialization loops.',
       prerequisites: [
-        'Section 4.2.1 (Tomasulo + Reorder Buffer)',
-        'Chapter 2 (Cache & Memory Hierarchy Basics)',
+        'Section 5.2.1 (Tomasulo + Reorder Buffer)',
+        'Chapter 1 & 3 (Cache Basics & Pipeline Memory Access)',
       ],
       terms: [
         'Load Queue',
@@ -514,7 +514,7 @@ export const lsqAndModernWideCoresTopic: Topic = {
           notes: (
             <>
               <p>
-                Hardware register renaming (Section 4.1) completely eliminates false register dependencies at
+                Hardware register renaming (Section 5.1) completely eliminates false register dependencies at
                 Decode because register IDs (<code>R0..R15</code>) are constants inside the instruction encoding.
                 Memory operations break that guarantee:
               </p>
@@ -537,7 +537,7 @@ export const lsqAndModernWideCoresTopic: Topic = {
                   <strong>Why Stores Wait in the Store Queue Until Commit:</strong> Speculative stores{' '}
                   <strong>never</strong> write into the <strong>Level-1 Data Cache (L1D)</strong>. If an older
                   branch later mispredicted or an older load faulted, another CPU core might already have read
-                  that speculative cache line over multi-core cache coherence (covered in Ch. 6) — making
+                  that speculative cache line over multi-core cache coherence (covered in Ch. 7) — making
                   rollback impossible! Instead, every uncommitted store sits safely in the{' '}
                   <strong>Store Queue (SQ)</strong> until it retires at the ROB head.
                 </li>
@@ -657,14 +657,14 @@ export const lsqAndModernWideCoresTopic: Topic = {
                   <strong>younger</strong> Load Queue entries for memory-order violations!
                 </li>
               </ul>
-              <Callout kind="invariant" title="From Store Queue to Weak Memory Ordering — Preview of Ch. 6">
+              <Callout kind="invariant" title="From Store Queue to Weak Memory Ordering — Preview of Ch. 7">
                 Notice the final step in the diagram: even <em>after</em> a store commits at the ROB head, it
                 stays briefly in the post-commit Store Queue (often called the <strong>Store Buffer</strong>)
                 while draining asynchronously into L1D. Meanwhile, younger loads to <em>different</em> addresses
                 can already read L1D immediately! That asynchronous drain is the <strong>exact hardware cause</strong>{' '}
                 of <strong>x86-TSO Store–Load reordering</strong> — why another core can see a younger load
                 happen before an older committed store, and why atomic instructions (<code>LOCK</code>) or{' '}
-                <code>MFENCE</code> must stall the core until the Store Buffer drains completely (detailed in Ch. 6)!
+                <code>MFENCE</code> must stall the core until the Store Buffer drains completely (detailed in Ch. 7)!
               </Callout>
             </>
           ),
@@ -700,7 +700,7 @@ export const lsqAndModernWideCoresTopic: Topic = {
                   lineHeight: 1.45,
                 }}
               >
-                <strong style={{ color: 'var(--purple)' }}>Paging Refresher (Preview of Ch. 5):</strong> OS virtual
+                <strong style={{ color: 'var(--purple)' }}>Paging Refresher (Preview of Ch. 6):</strong> OS virtual
                 memory translates addresses in <strong>4 KiB (4096 = 2¹² byte) pages</strong> using a fast
                 hardware translation cache (<strong>Data TLB / dTLB</strong>). Translation rewrites the upper
                 Virtual Page Number bits <code>[47:12]</code> into a Physical Frame Number, while leaving the
@@ -873,14 +873,14 @@ export const lsqAndModernWideCoresTopic: Topic = {
     },
     {
       id: 'modern-wide-superscalar-sota',
-      number: '4.3.2',
+      number: '5.3.2',
       title: 'Modern Wide Cores, µop Caches, MLP, SMT & Top-Down Diagnostics',
       depth: 'sota',
       summary:
         'Why x86 relies on µop caches while ARM64 decodes 8–10 wide directly, flagship wide silicon & execution port balance, Little’s Law for Memory-Level Parallelism (MLP), SMT cloud contention, and perf stat --topdown production diagnostics.',
       prerequisites: [
-        'Section 4.3.1 (Load/Store Queues & STLF)',
-        'Section 4.2.1 (ROB & Wakeup-Select)',
+        'Section 5.3.1 (Load/Store Queues & STLF)',
+        'Section 5.2.1 (ROB & Wakeup-Select)',
       ],
       terms: [
         'µop cache',
@@ -1193,7 +1193,7 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
                 </li>
                 <li>
                   <strong>What Is an MSHR / Line Fill Buffer?</strong> A <strong>non-blocking cache</strong> (covered
-                  in depth in Ch. 5) cannot stall the entire cache on the first miss. Instead, it allocates a
+                  in depth in Ch. 6) cannot stall the entire cache on the first miss. Instead, it allocates a
                   hardware tracking slot called an <strong>MSHR (Miss Status Holding Register)</strong> — Intel
                   calls these <strong>Line Fill Buffers (LFBs)</strong> — storing: (1) the missing 64-byte cache
                   line’s physical address, (2) which Load Queue / PRF tags are waiting on it, and (3) a 64-byte
@@ -1302,7 +1302,7 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
           tag: 'Production Playbook',
           fragments: 1,
           takeaway:
-            'Run perf stat --topdown first: it splits wasted pipeline slots cleanly into Frontend Bound, Bad Speculation, Core Bound, or Memory Bound — pointing straight at the exact Ch. 4 structure to fix.',
+            'Run perf stat --topdown first: it splits wasted pipeline slots cleanly into Frontend Bound, Bad Speculation, Core Bound, or Memory Bound — pointing straight at the exact Ch. 5 structure to fix.',
           visual: (
             <div className="lab-grid-2" style={{ gap: '0.75rem' }}>
               <Fragment index={0} focusMode="highlight">
@@ -1310,7 +1310,7 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
                   <div className="panel-box-title">1. Frontend Bound (Starved of µops)</div>
                   <div className="kv-list" style={{ fontSize: '0.79rem' }}>
                     <div className="kv-row">
-                      <span>Ch. 4 Hardware</span>
+                      <span>Ch. 5 Hardware</span>
                       <strong>L1I Cache · x86 Decoder · µop Cache (DSB)</strong>
                     </div>
                     <div className="kv-row">
@@ -1332,8 +1332,8 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
                   <div className="panel-box-title">2. Bad Speculation (Flushed ROB Work)</div>
                   <div className="kv-list" style={{ fontSize: '0.79rem' }}>
                     <div className="kv-row">
-                      <span>Ch. 4 Hardware</span>
-                      <strong>Branch Predictor (Ch 3) · LSQ Disambiguation</strong>
+                      <span>Ch. 5 Hardware</span>
+                      <strong>Branch Predictor (Ch 4) · LSQ Disambiguation</strong>
                     </div>
                     <div className="kv-row">
                       <span>Linux perf Events</span>
@@ -1354,7 +1354,7 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
                   <div className="panel-box-title">3. Backend: Core Bound (Compute / Ports)</div>
                   <div className="kv-list" style={{ fontSize: '0.79rem' }}>
                     <div className="kv-row">
-                      <span>Ch. 4 Hardware</span>
+                      <span>Ch. 5 Hardware</span>
                       <strong>Execution Ports · Dividers · RAW Latency Chains</strong>
                     </div>
                     <div className="kv-row">
@@ -1376,7 +1376,7 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
                   <div className="panel-box-title">4. Backend: Memory Bound (LSQ / MLP)</div>
                   <div className="kv-list" style={{ fontSize: '0.79rem' }}>
                     <div className="kv-row">
-                      <span>Ch. 4 Hardware</span>
+                      <span>Ch. 5 Hardware</span>
                       <strong>ROB / SQ Full · STLF · 4K Aliasing · L1D MSHRs</strong>
                     </div>
                     <div className="kv-row">
@@ -1412,7 +1412,7 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
                   Memory).
                 </li>
                 <li>
-                  <strong>Drill Down to the Exact Ch. 4 Structure:</strong> Only after TMA tells you 45% of slots
+                  <strong>Drill Down to the Exact Ch. 5 Structure:</strong> Only after TMA tells you 45% of slots
                   are <em>Memory Bound</em> do you drill into <code>ld_blocks_partial.address_alias</code>,{' '}
                   <code>ld_blocks.store_forward</code>, and <code>l1d_pend_miss.fb_full</code> (MSHR saturation).
                   If TMA reports 50% <em>Core Bound</em>, skip cache tuning completely and inspect loop-carried
@@ -1434,7 +1434,7 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
         {
           id: 'wide-core-mlp-check',
           title: 'Retrieval Check: ROB Size, MLP & Pointer Chasing',
-          subtitle: 'Connect true RAW chains (4.1) to ROB execution windows (4.2) and MLP (4.3).',
+          subtitle: 'Connect true RAW chains (5.1) to ROB execution windows (5.2) and MLP (5.3).',
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion

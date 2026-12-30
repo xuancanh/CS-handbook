@@ -217,7 +217,7 @@ export function FheNoiseAndBootstrappingLab() {
   return (
     <CustomLab
       title="FHE Noise Budget, RNS ModSwitch, CKKS IND-CPA^D & TFHE PBS Lab"
-      badge="Step-0 POE · Ch 9"
+      badge="Step-0 POE · Ch 11"
       actions={
         <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
           <button type="button" className="step-btn" onClick={() => selectPreset(presetId)}>

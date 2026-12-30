@@ -119,7 +119,7 @@ function OriginCorsBoundarySvg() {
 
 export const browserOriginIsolationTopic: Topic = {
   id: 'browser-origin-isolation',
-  number: '5.1',
+  number: '6.1',
   title: 'Browser Origin Isolation: SOP, CORS & Cookie Boundaries',
   summary:
     'Treat the web browser as a multi-tenant kernel: enforce Same-Origin Policy (SOP) via (scheme, host, port), audit Cross-Origin Resource Sharing (CORS) preflights and credentials, and lock down ambient session cookies.',
@@ -127,7 +127,7 @@ export const browserOriginIsolationTopic: Topic = {
   sections: [
     {
       id: 'sop-cors-and-cookies',
-      number: '5.1',
+      number: '6.1',
       title: 'Browser Origin Isolation (SOP, CORS & Cookies)',
       depth: 'concept',
       summary:
@@ -146,7 +146,7 @@ export const browserOriginIsolationTopic: Topic = {
           id: 'sop-origin-tuple',
           title: 'The Same-Origin Policy (SOP) & the (scheme, host, port) Tuple',
           subtitle: 'Every browser tab runs untrusted code; SOP is the memory-isolation boundary between websites',
-          tag: '5.1 · Concept · Origin Model',
+          tag: '6.1 · Concept · Origin Model',
           fragments: 1,
           takeaway:
             'SOP isolates DOM, storage, and response reads to exact (scheme, host, port) matches—paths do not separate origins, and simple cross-origin requests still fire.',
@@ -199,7 +199,7 @@ export const browserOriginIsolationTopic: Topic = {
           id: 'cors-preflight-and-credentials',
           title: 'Cross-Origin Resource Sharing (CORS): Preflights & Reflection Traps',
           subtitle: 'Controlled relaxation of SOP read isolation—and how two header mistakes break it completely',
-          tag: '5.1 · Mechanism · Fetch Standard',
+          tag: '6.1 · Mechanism · Fetch Standard',
           fragments: 1,
           takeaway:
             'Never reflect an arbitrary Origin header or trust suffix matches alongside Access-Control-Allow-Credentials: true; compare against an exact allowlist.',
@@ -287,7 +287,7 @@ export const browserOriginIsolationTopic: Topic = {
           id: 'cookie-flags-and-prefixes',
           title: 'Hardening Ambient Session Cookies: HttpOnly, Secure, SameSite & __Host-',
           subtitle: 'Why cookies have looser scoping than SOP—and the exact attributes needed to lock them down',
-          tag: '5.1 · Internals · RFC 6265bis',
+          tag: '6.1 · Internals · RFC 6265bis',
           fragments: 1,
           takeaway:
             'Always set __Host-<name>=...; HttpOnly; Secure; SameSite=Lax (or Strict); Path=/ with no Domain attribute to block XSS reads, HTTP sniffing, and subdomain tampering.',
@@ -382,7 +382,7 @@ export const browserOriginIsolationTopic: Topic = {
           id: 'sec-5-1-check',
           title: 'Retrieval Check: Origin Isolation, CORS & Cookie Boundaries',
           subtitle: 'Predict how the browser enforces SOP, CORS credential headers, and cookie prefixes',
-          tag: '5.1 · Check',
+          tag: '6.1 · Check',
           takeaway:
             'Reflecting untrusted Origin headers with Allow-Credentials: true neutralizes SOP isolation even when wildcard "*" is disallowed.',
           visual: (

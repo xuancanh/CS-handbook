@@ -594,7 +594,7 @@ clang++ -O2 -fsanitize=undefined,address -fno-sanitize-recover=all`}</code>
                   <code>BVA</code> edge discovery across randomized inputs and coverage-guided corpora.
                 </li>
                 <li>
-                  <strong>Deterministic Simulation Testing (Chapter 5):</strong> Scales <strong>Functional Core</strong>{' '}
+                  <strong>Deterministic Simulation Testing (Chapter 6):</strong> Scales <strong>Functional Core</strong>{' '}
                   clock and <code>PRNG</code> injection across entire distributed clusters.
                 </li>
               </ul>

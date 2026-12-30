@@ -730,7 +730,7 @@ export const secrecyAndSecurityGamesTopic: Topic = {
               <Callout kind="pitfall" title="IND-CPA Is Necessary, NOT Sufficient for Active Networks">
                 AES-CTR and AES-CBC (with random IV) are IND-CPA secure, yet BOTH fail IND-CCA2 because an active MITM
                 can modify ciphertext bytes without detection. Modern protocols require Authenticated Encryption (AEAD,
-                Ch 2) to achieve IND-CCA2 / INT-CTXT.
+                Ch 2–3) to achieve IND-CCA2 / INT-CTXT.
               </Callout>
             </>
           ),
@@ -988,7 +988,7 @@ export const secrecyAndSecurityGamesTopic: Topic = {
                 Historically, fast software AES precomputed 4 KB lookup tables (T-tables) combining{' '}
                 <code>SubBytes</code> and <code>MixColumns</code>. Because table indices depend directly on secret key
                 and plaintext bytes, co-located processes on the same core can observe which L1d cache sets were touched
-                (<strong>Flush+Reload</strong> / <strong>Prime+Probe</strong>, covered in Ch 10) and extract the full
+                (<strong>Flush+Reload</strong> / <strong>Prime+Probe</strong>, covered in Ch 12) and extract the full
                 AES-128 key in milliseconds.
               </p>
               <Callout kind="production" title="ARMv8 Crypto Extensions Too">

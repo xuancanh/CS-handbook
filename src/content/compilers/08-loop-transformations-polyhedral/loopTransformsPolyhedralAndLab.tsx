@@ -769,7 +769,7 @@ while (p != end) {
           notes: (
             <p>
               Notice how MLIR&apos;s <code>affine</code> dialect solves the classic SCoP extraction
-              fragility: because high-level tensor lowering (Chapter 8) enters <code>affine.for</code>{' '}
+              fragility: because high-level tensor lowering (Chapter 11) enters <code>affine.for</code>{' '}
               directly with affine maps attached, the compiler never has to reverse-engineer 1D
               pointer arithmetic from flattened CFG loops!
             </p>
@@ -948,9 +948,12 @@ clang++ -O3 -march=native -Rpass=loop-vectorize \\
             <p>
               With Loop Normal Form, Dependence Analysis, Classical Loop Transforms, Polyhedral
               Scheduling, and Production Vectorization Diagnostics mastered, you are ready for{' '}
-              <strong>Chapter 6: Instruction Selection, Register Allocation &amp; Codegen</strong>,
-              where vectorized loops and SSA values are lowered onto physical CPU registers and
-              execution units!
+              <strong>
+                Chapter 6: Interprocedural Analysis, Points-To Aliasing &amp; Whole-Program
+                Optimization
+              </strong>
+              , where alias precision and inlining expand loop/SSA scopes across call boundaries
+              before backend lowering in Chapter 7!
             </p>
           ),
         },

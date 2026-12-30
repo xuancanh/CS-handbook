@@ -925,12 +925,13 @@ int has_new_bits(void) {
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      3. Automated Harness Synthesis &amp; Ch 5
+                      3. Automated Harness Synthesis &amp; Ch 5–6
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <code>OSS-Fuzz-Gen</code> uses LLMs to write initial harnesses vetted by real branch coverage.
-                      Next in <strong>Chapter 5</strong>: what happens when concurrency or distributed clocks make bugs
-                      unreproducible? Enter <em>Deterministic Simulation Testing</em>!
+                      Next in <strong>Chapter 5</strong>, we unblock magic-constant walls via{' '}
+                      <em>Symbolic &amp; Concolic Execution</em>, and in <strong>Chapter 6</strong> we tackle
+                      distributed non-determinism with <em>Deterministic Simulation Testing</em>!
                     </p>
                   </div>
                 </Fragment>
@@ -940,7 +941,7 @@ int has_new_bits(void) {
           notes: (
             <>
               <p>
-                Notice how Chapters 2, 4, and 5 form a cohesive verification ladder:
+                Notice how Chapters 2, 4, 5, and 6 form a cohesive verification ladder:
               </p>
               <ul>
                 <li>
@@ -952,7 +953,12 @@ int has_new_bits(void) {
                   and state-machine sequences using algebraic invariants, edge-hit bitmaps, and sanitizer traps.
                 </li>
                 <li>
-                  <strong>Chapter 5 (Deterministic Simulation Testing &amp; Chaos):</strong> Virtualize time, network
+                  <strong>Chapter 5 (Symbolic/Concolic, MBT &amp; LLM Eval):</strong> Solve tight algebraic path
+                  constraints with SMT (<code>KLEE</code>/<code>SymCC</code>) and evaluate stateful &amp; stochastic
+                  pipelines.
+                </li>
+                <li>
+                  <strong>Chapter 6 (Deterministic Simulation Testing &amp; Chaos):</strong> Virtualize time, network
                   faults, and task scheduling so distributed systems become 100% seed-replayable under fuzzing!
                 </li>
               </ul>

@@ -162,7 +162,7 @@ function SigstoreFulcioRekorSvg() {
 
 export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
   id: 'slsa-sigstore-sbom-and-reproducible',
-  number: '8.2',
+  number: '10.2',
   title: 'SLSA, Sigstore, SBOMs & Reproducible Builds',
   summary:
     'Establish verifiable build provenance using SLSA v1.0 Build Levels 1–3, Sigstore keyless OIDC/Fulcio/Rekor certificates, Software Bill of Materials (SPDX & CycloneDX), and bit-for-bit Reproducible Builds via SOURCE_DATE_EPOCH.',
@@ -170,7 +170,7 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
   sections: [
     {
       id: 'provenance-transparency-sbom-reproducibility',
-      number: '8.2.1',
+      number: '10.2.1',
       title: 'SLSA v1.0, Sigstore Keyless Signing, SBOMs & Reproducible Builds',
       depth: 'mechanism',
       summary:
@@ -348,7 +348,7 @@ export const slsaSigstoreSbomAndReproducibleTopic: Topic = {
           id: 'check-slsa-sigstore-sbom',
           title: 'Retrieval Check · Sigstore Keyless Verification & Rekor',
           subtitle: 'Explain how short-lived Fulcio certificates remain verifiable long after expiration',
-          tag: 'Check · Section 8.2',
+          tag: 'Check · Section 10.2',
           takeaway:
             'Sigstore pairs ephemeral 10-minute Fulcio X.509 certificates with Rekor’s append-only Merkle transparency log so verifiers prove signing occurred during the certificate’s valid window.',
           visual: (

@@ -292,7 +292,7 @@ def test_webhook_ssrf_egress_guard(api_client, blocked_url):
 
 export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
   id: 'concurrency-sanitizers-security-regression',
-  number: '6.1',
+  number: '7.1',
   title: 'Concurrency Testing (TSan / Loom) & Automated Security Regression',
   summary:
     'Why standard unit tests miss 99.9% of data races, ThreadSanitizer (TSan) shadow memory and vector clocks, ASan/UBSan/MSan trade-offs, Loom/CHESS/Shuttle stateless model checking via Dynamic Partial Order Reduction (DPOR), and automated CVE/IDOR/SSRF regression suites with SAST/DAST/SBOM gates.',
@@ -300,7 +300,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
   sections: [
     {
       id: 'why-unit-tests-miss-races',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Why Unit Tests Pass on Data Races & Concurrency Combinatorics',
       depth: 'concept',
       summary:
@@ -312,7 +312,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'why-unit-tests-pass-data-races',
           title: 'Why Unit Tests Pass on Data Races 99.9% of the Time',
           subtitle: 'Uncontended fast-paths, Central Processing Unit (CPU) timing windows, and factorial schedule bounds',
-          tag: 'Concept · Section 6.1.1',
+          tag: 'Concept · Section 7.1.1',
           fragments: 2,
           takeaway:
             'Standard unit tests sample only 1 uncontended Operating System (OS) schedule out of (n·k)!/(k!)^n possibilities—making data races pass 99.9% of local runs until multicore production load hits.',
@@ -388,7 +388,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'hand-trace-lost-update',
           title: 'Worked Trace: The 2-Thread Lost Update & Heisenbug Trap',
           subtitle: 'Hand-tracing registers, store overwrites, and why printf() masks concurrency bugs',
-          tag: 'Basics · Section 6.1.1',
+          tag: 'Basics · Section 7.1.1',
           fragments: 1,
           takeaway:
             'A non-atomic increment compiles to three separate instructions (load, add, store); preemption between load and store silently clobbers sibling writes.',
@@ -446,7 +446,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'check-data-race-basics',
           title: 'Diagnostic Check: Why Naive Concurrency Unit Tests Stay Green',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           fragments: 0,
           takeaway:
             'Passing 10,000 uncontended unit runs proves only that one fast-path interleaving works—not that all (nk)!/(k!)^n schedules are race-free.',
@@ -491,12 +491,12 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
     },
     {
       id: 'sanitizers-and-stateless-model-checking',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Dynamic Sanitizers (ASan/UBSan/MSan/TSan) & Loom/DPOR Internals',
       depth: 'internals',
       summary:
         'Examine shadow-memory layouts across ASan, UBSan, MSan, and TSan vector clocks, then explore Stateless Model Checking (Rust Loom, CHESS, AWS Shuttle) via Dynamic Partial Order Reduction (DPOR) and CPU-pinned stress hammers.',
-      prerequisites: ['Section 6.1.1 (Data Races & Happens-Before)'],
+      prerequisites: ['Section 7.1.1 (Data Races & Happens-Before)'],
       terms: [
         'AddressSanitizer (ASan)',
         'UndefinedBehaviorSanitizer (UBSan)',
@@ -511,7 +511,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'sanitizer-suite-comparison',
           title: 'The Dynamic Sanitizer Suite: ASan, UBSan, MSan & TSan',
           subtitle: 'AddressSanitizer (ASan), UndefinedBehaviorSanitizer (UBSan), MemorySanitizer (MSan), and ThreadSanitizer (TSan) in Continuous Integration (CI)',
-          tag: 'Internals · Section 6.1.2',
+          tag: 'Internals · Section 7.1.2',
           fragments: 1,
           takeaway:
             'Each dynamic sanitizer pairs LLVM compile-time instrumentation with specialized shadow memory: run (ASan + UBSan) in one Continuous Integration (CI) lane and TSan in a dedicated concurrency lane.',
@@ -601,7 +601,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'tsan-vector-clocks-internals',
           title: 'ThreadSanitizer (TSan) Internals: Shadow Memory & Vector Clocks',
           subtitle: 'How TSan detects data races in 1 run without waiting for corrupted output',
-          tag: 'Internals · Section 6.1.2',
+          tag: 'Internals · Section 7.1.2',
           fragments: 2,
           takeaway:
             'TSan updates per-thread vector clocks on every lock/atomic sync edge and checks whether prior shadow accesses satisfy write_epoch <= V_reader[writer_tid].',
@@ -678,7 +678,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'loom-shuttle-dpor-stress',
           title: 'Stateless Model Checking (Loom, CHESS, Shuttle) & Stress Hammers',
           subtitle: 'Dynamic Partial Order Reduction (DPOR) over memory models plus CPU-contention stress loops',
-          tag: 'Internals · Section 6.1.2',
+          tag: 'Internals · Section 7.1.2',
           fragments: 2,
           takeaway:
             'Loom, CHESS, and Shuttle prune redundant commuting schedules via DPOR to deterministically hit rare interleavings, while CPU-contention stress loops hammer full services.',
@@ -761,7 +761,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'check-tsan-loom-internals',
           title: 'Diagnostic Check: TSan Vector Clocks vs. Loom DPOR',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             'TSan flags missing Happens-Before edges on an observed run; Loom DPOR actively permutes scheduling and weak-memory store buffers across executions.',
@@ -807,12 +807,12 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
     },
     {
       id: 'security-regression-sast-dast-sbom',
-      number: '6.1.3',
+      number: '7.1.3',
       title: 'Security Regression Harnesses, SAST/DAST & SBOM Gates',
       depth: 'mechanism',
       summary:
         'Turn every patched Common Vulnerabilities and Exposures (CVE), auth bypass, IDOR, and SSRF into a permanent CI regression test, verify multi-tenant isolation matrices, and layer SAST (Semgrep), DAST (OWASP ZAP), and SBOM provenance gates.',
-      prerequisites: ['Section 6.1.2 (Sanitizers & Model Checking)'],
+      prerequisites: ['Section 7.1.2 (Sanitizers & Model Checking)'],
       terms: [
         'Common Vulnerabilities and Exposures (CVE)',
         'Insecure Direct Object Reference (IDOR)',
@@ -826,7 +826,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'security-regression-harnesses',
           title: 'Security Regression Harnesses & Tenant-Isolation Matrices',
           subtitle: 'Turning Common Vulnerabilities and Exposures (CVE), Insecure Direct Object Reference (IDOR) & Server-Side Request Forgery (SSRF) into permanent Continuous Integration (CI) checks',
-          tag: 'Mechanism · Section 6.1.3',
+          tag: 'Mechanism · Section 7.1.3',
           fragments: 2,
           takeaway:
             'Every security patch must ship with an automated regression test in a tenant-isolation assertion matrix so future refactors cannot silently re-open IDOR, SSRF, or RBAC bypasses.',
@@ -897,7 +897,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'sast-dast-sbom-gates',
           title: 'Layered CI Security Gates: SAST, DAST & SBOM Policy',
           subtitle: 'Static Application Security Testing (SAST via Semgrep), Dynamic Application Security Testing (DAST via OWASP ZAP), and Software Bill of Materials (SBOM)',
-          tag: 'Staff App · Section 6.1.3',
+          tag: 'Staff App · Section 7.1.3',
           fragments: 1,
           takeaway:
             'Combine fast Abstract Syntax Tree (AST) SAST taint rules on PRs, ephemeral DAST scans on staging, and CycloneDX/SPDX SBOM CVE gates—curating rules to avoid alert fatigue.',
@@ -975,7 +975,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           id: 'check-security-regression-gates',
           title: 'Diagnostic Check: Choosing the Right Security Gate for IDOR',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.3',
+          tag: 'Retrieval Check · Section 7.1.3',
           fragments: 0,
           takeaway:
             'Generic SAST syntax scanners cannot infer multi-tenant ownership rules; parameterized tenant-isolation regression tests enforce business authorization continuously.',
@@ -1011,7 +1011,7 @@ export const concurrencySanitizersAndSecurityRegressionTopic: Topic = {
           ),
           notes: (
             <p>
-              With concurrency sanitizers/model checking and security regression harnesses in place, Topic 6.2 scales
+              With concurrency sanitizers/model checking and security regression harnesses in place, Topic 7.2 scales
               these checks across high-velocity CI merge queues, hermetic Bazel caching, and progressive production
               rollouts.
             </p>

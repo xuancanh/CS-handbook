@@ -262,7 +262,7 @@ int fill_key_bytes(uint8_t *out, size_t len) {
                 </div>
                 <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                   Treat scalar multiplication <MathFormula tex="s \cdot P" /> in a cyclic curve group (whose geometry we
-                  build in Chapter 3) as a one-way step: multiplying a public point <MathFormula tex="P" /> by a secret
+                  build in Chapter 4) as a one-way step: multiplying a public point <MathFormula tex="P" /> by a secret
                   integer <MathFormula tex="s" /> is fast, whereas recovering <MathFormula tex="s" /> from{' '}
                   <MathFormula tex="(P, s \cdot P)" /> is infeasible. If a standard author secretly sets{' '}
                   <MathFormula tex="P = e \cdot Q" />, that hidden relation <MathFormula tex="e" /> acts as a trapdoor

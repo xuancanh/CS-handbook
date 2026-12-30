@@ -54,7 +54,7 @@ function ApiTrustBoundarySvg() {
 
       <rect x="10" y="8" width="820" height="144" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="26" y="30" fontSize="11.4" fontWeight="700" fill="var(--text)">
-        A. Browser Model (Ch 5) vs. Direct API Boundary: Same-Origin Policy (SOP) Does Not Exist Here
+        A. Browser Model (Ch 6) vs. Direct API Boundary: Same-Origin Policy (SOP) Does Not Exist Here
       </text>
 
       <rect x="24" y="46" width="210" height="90" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
@@ -155,7 +155,7 @@ function ApiTrustBoundarySvg() {
 
 export const apiAuthorizationAndTaintTheoryTopic: Topic = {
   id: 'api-authorization-and-taint-theory',
-  number: '6.1',
+  number: '7.1',
   title: 'API Trust Boundaries, Taint Lattices & OWASP API Flaws',
   summary:
     'Move beyond browser Same-Origin Policy into backend API trust boundaries, formalize source-to-sink taint-flow lattices, and defeat OWASP API Top 10 authorization and GraphQL amplification flaws.',
@@ -163,12 +163,12 @@ export const apiAuthorizationAndTaintTheoryTopic: Topic = {
   sections: [
     {
       id: 'api-boundaries-taint-and-owasp-authz',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Trust Boundaries, Taint-Flow Lattices & OWASP API Authorization',
       depth: 'concept',
       summary:
         'Model untrusted API inputs via Denning taint lattices, enforce object- and function-level authorization (BOLA/BFLA), lock DTO schemas against Mass Assignment, and cap GraphQL query cost.',
-      prerequisites: ['5.3.1', 'sec-03-access-control'],
+      prerequisites: ['6.3', 'sec-03-access-control', 'sec-11-formal-models-mac-ifc'],
       terms: [
         'Taint-Flow Lattice',
         'Broken Object Level Authorization (BOLA / IDOR)',
@@ -181,7 +181,7 @@ export const apiAuthorizationAndTaintTheoryTopic: Topic = {
           id: 'api-trust-boundaries-beyond-sop',
           title: 'Beyond Browser SOP: API Parser & State-Machine Trust Boundaries',
           subtitle: 'REST, GraphQL, gRPC, and Webhook endpoints face raw clients that ignore CORS and browser isolation',
-          tag: '6.1 · Concept · API Boundaries',
+          tag: '7.1 · Concept · API Boundaries',
           fragments: 1,
           takeaway:
             'Browser Same-Origin Policy (SOP) protects browser sessions from cross-site scripts; API servers face direct callers, shifting the entire trust boundary onto parser schemas, object AuthZ, and atomic state transitions.',
@@ -200,7 +200,7 @@ export const apiAuthorizationAndTaintTheoryTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice why Chapter 5 defenses like CORS headers and <code>SameSite</code> cookies do nothing when an attacker holds an API key, mobile OAuth token, or webhook endpoint URL and sends requests directly from Python or <code>curl</code>. At the API boundary, every request header, path parameter, JSON key, and uploaded archive is adversarial until parsed into a strict type, authorized against the specific target object, and serialized through atomic state transitions.
+                Notice why Chapter 6 defenses like CORS headers and <code>SameSite</code> cookies do nothing when an attacker holds an API key, mobile OAuth token, or webhook endpoint URL and sends requests directly from Python or <code>curl</code>. At the API boundary, every request header, path parameter, JSON key, and uploaded archive is adversarial until parsed into a strict type, authorized against the specific target object, and serialized through atomic state transitions.
               </p>
             </div>
           ),
@@ -216,7 +216,7 @@ export const apiAuthorizationAndTaintTheoryTopic: Topic = {
           id: 'taint-flow-lattice-model',
           title: 'Formal Taint-Flow Lattice Models & Typed ASTs vs. Dynamic Instantiation',
           subtitle: 'Modeling Sources, Propagators, Sanitizers, and Sinks via Denning’s Information-Flow Lattice (1976)',
-          tag: '6.1 · Foundations · Taint Lattice',
+          tag: '7.1 · Foundations · Taint Lattice',
           fragments: 1,
           takeaway:
             'Security taint forms a two-point join-semilattice (Untainted ⊑ Tainted); any expression combining tainted and untainted operands stays Tainted until an explicit type-safe sanitizer lowers it for a specific sink.',
@@ -277,7 +277,7 @@ export const apiAuthorizationAndTaintTheoryTopic: Topic = {
           id: 'owasp-bola-bfla-mass-assignment',
           title: 'OWASP API Flaws: BOLA / IDOR, BFLA & Mass Assignment',
           subtitle: 'Why valid JWT authentication never substitutes for object-scoped predicates and strict DTO allowlists',
-          tag: '6.1 · Mechanism · OWASP API1/3/5',
+          tag: '7.1 · Mechanism · OWASP API1/3/5',
           fragments: 1,
           takeaway:
             'Always bind database queries to the authenticated principal (BOLA defense), enforce per-route capability/role checks (BFLA defense), and map request bodies through closed allowlisted schemas (Mass Assignment defense).',
@@ -340,7 +340,7 @@ export const apiAuthorizationAndTaintTheoryTopic: Topic = {
           id: 'graphql-depth-and-alias-amplification',
           title: 'GraphQL Query-Depth, Alias Batching & Cost Amplification (API4)',
           subtitle: 'When one HTTP POST request fans out into 10,000 backend resolver invocations',
-          tag: '6.1 · Trade-Offs · GraphQL DoS',
+          tag: '7.1 · Trade-Offs · GraphQL DoS',
           fragments: 1,
           takeaway:
             'IP rate limiting per HTTP request fails against GraphQL alias batching and cyclic depth; defend with query-cost budgets, depth caps, and Persisted Queries (allowlisted operation hashes).',
@@ -402,7 +402,7 @@ export const apiAuthorizationAndTaintTheoryTopic: Topic = {
           id: 'check-sec-6-1',
           title: 'Retrieval Check · API Trust Boundaries & Taint Lattices',
           subtitle: 'Diagnose why JWT validation and HTTP rate limits fail against BOLA and GraphQL batching',
-          tag: 'Check · Section 6.1',
+          tag: 'Check · Section 7.1',
           takeaway:
             'Authentication proves caller identity, not object ownership; HTTP request counts do not bound GraphQL AST resolver fan-out.',
           visual: (

@@ -5,7 +5,7 @@ import { injectionSsrfAndSmugglingTopic } from './injectionSsrfAndSmuggling';
 
 export const secModule05WebAppSec: Module = {
   id: 'sec-05-web-app-sec',
-  number: 5,
+  number: 6,
   title: 'Web & Application Security',
   subtitle:
     'Browser Origin Isolation (SOP, CORS preflight & credential pitfalls, HttpOnly/Secure/SameSite/__Host- cookies), XSS sink defense (DOMPurify, Trusted Types, Strict Nonce CSP), CSRF (Synchronizer Tokens & Sec-Fetch-Site), AST-safe SQL & Log4Shell (CVE-2021-44228), Capital One SSRF (IMDSv1 to IMDSv2), and HTTP Request Smuggling (CL.TE / TE.CL / H2.1 desync).',

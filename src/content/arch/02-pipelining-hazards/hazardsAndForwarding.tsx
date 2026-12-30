@@ -388,7 +388,7 @@ function TwoBitPredictorSvg() {
 
 export const hazardsAndForwardingTopic: Topic = {
   id: 'hazards-and-forwarding',
-  number: '2.2',
+  number: '3.2',
   title: 'Structural, Data & Control Hazards',
   summary:
     'The three classes of pipeline hazards (Structural, Data RAW/WAR/WAW, Control), hardware forwarding muxes and interlock stalls, an interactive 5-stage forwarding simulator, compiler scheduling, Control Hazards & branchless mitigation, and Linux perf observability.',
@@ -396,12 +396,12 @@ export const hazardsAndForwardingTopic: Topic = {
   sections: [
     {
       id: 'hazards-forwarding-scheduling',
-      number: '2.2.1',
+      number: '3.2.1',
       title: 'Hazard Taxonomy, Forwarding Hardware, Load-Use Stalls & Compiler Scheduling',
       depth: 'mechanism',
       summary:
         'How hardware resolves resource conflicts and true data dependencies using split memories, 3-to-1 forwarding muxes, and interlock stalls — and where software instruction scheduling takes over.',
-      prerequisites: ['Section 2.1.1 (Classic 5-Stage Pipeline)'],
+      prerequisites: ['Section 3.1.1 (Classic 5-Stage Pipeline)'],
       terms: [
         'structural hazard',
         'data hazard',
@@ -451,7 +451,7 @@ export const hazardsAndForwardingTopic: Topic = {
                     </p>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
                       <li><strong>RAW (True):</strong> Producer → consumer dataflow.</li>
-                      <li><strong>WAR / WAW (Name):</strong> Only in OoO cores (Ch. 4).</li>
+                      <li><strong>WAR / WAW (Name):</strong> Only in OoO cores (Ch. 5).</li>
                     </ul>
                   </div>
                 </Fragment>
@@ -463,7 +463,7 @@ export const hazardsAndForwardingTopic: Topic = {
                       <strong>PC uncertainty:</strong> Next PC is unknown until branch resolves in <code>ID</code>/<code>EX</code>.
                     </p>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-muted)', lineHeight: 1.45 }}>
-                      <li>Stalling wastes 1–2 cycles per branch (2.2.2).</li>
+                      <li>Stalling wastes 1–2 cycles per branch (3.2.2).</li>
                       <li>CPUs speculate &amp; flush wrong-path fetches.</li>
                     </ul>
                   </div>
@@ -498,14 +498,14 @@ export const hazardsAndForwardingTopic: Topic = {
                       <td style={{ padding: '0.3rem 0.45rem' }}>Anti (name)</td>
                       <td className="mono" style={{ padding: '0.3rem 0.45rem' }}>I1: SUB …, R1 → I2: ADD R1,…</td>
                       <td style={{ padding: '0.3rem 0.45rem', color: 'var(--ok)' }}>No (reads ID, writes WB)</td>
-                      <td style={{ padding: '0.3rem 0.45rem' }}>Register renaming (Ch. 4 OoO)</td>
+                      <td style={{ padding: '0.3rem 0.45rem' }}>Register renaming (Ch. 5 OoO)</td>
                     </tr>
                     <tr>
                       <td className="mono" style={{ padding: '0.3rem 0.45rem', fontWeight: 700, color: 'var(--purple)' }}>WAW</td>
                       <td style={{ padding: '0.3rem 0.45rem' }}>Output (name)</td>
                       <td className="mono" style={{ padding: '0.3rem 0.45rem' }}>I1: ADD R1,… → I2: SUB R1,…</td>
                       <td style={{ padding: '0.3rem 0.45rem', color: 'var(--ok)' }}>No (in-order WB commit)</td>
-                      <td style={{ padding: '0.3rem 0.45rem' }}>Register renaming (Ch. 4 OoO)</td>
+                      <td style={{ padding: '0.3rem 0.45rem' }}>Register renaming (Ch. 5 OoO)</td>
                     </tr>
                   </tbody>
                 </table>
@@ -536,7 +536,7 @@ export const hazardsAndForwardingTopic: Topic = {
                   writes in <code>WB</code> (stage 5), so WAR and WAW can never invert. The moment a CPU
                   introduces variable-latency execution (like a 20-cycle divider requiring a{' '}
                   <strong>multi-cycle stall interlock</strong>) or <strong>Out-of-Order (OoO)</strong> execution
-                  (Chapter 4), WAR and WAW immediately become live hazards that hardware eliminates via{' '}
+                  (Chapter 5), WAR and WAW immediately become live hazards that hardware eliminates via{' '}
                   <strong>register renaming</strong>.
                 </li>
               </ul>
@@ -546,7 +546,7 @@ export const hazardsAndForwardingTopic: Topic = {
                 time <code>IF</code> (fetching an instruction) overlaps with <code>MEM</code> (loading/storing
                 data). Modern CPUs keep Von Neumann’s unified programmer view while implementing a{' '}
                 <strong>modified Harvard</strong> front end inside the chip — separate L1 Instruction and Data
-                cache ports (Chapter 5) — plus a <strong>2-read, 1-write split-cycle register file</strong>{' '}
+                cache ports (Chapter 6) — plus a <strong>2-read, 1-write split-cycle register file</strong>{' '}
                 (writing in the first half-cycle and reading in the second half-cycle) so <code>WB</code> and{' '}
                 <code>ID</code> share registers on the exact same cycle without conflict.
               </Callout>
@@ -858,7 +858,7 @@ ST  [R10 + 40], R6  ; store d (EX→EX R6)`}
               <code>R1</code>) uses <code>EX→EX</code> forwarding seamlessly for the base address in{' '}
               <code>EX</code>, whereas the <em>consumer</em> of the loaded value (<code>I2: SUB</code>) must
               always wait 1 cycle for <code>MEM</code> to finish before taking <code>MEM→EX</code> forwarding.
-              In real CPUs with multi-cycle caches (Chapter 5: ~4 cycles for L1d hit, ~200+ cycles for DRAM
+              In real CPUs with multi-cycle caches (Chapter 6: ~4 cycles for L1d hit, ~200+ cycles for DRAM
               miss!), a back-to-back pointer chase stalls for the <em>entire</em> memory latency!
             </p>
           ),
@@ -867,12 +867,12 @@ ST  [R10 + 40], R6  ; store d (EX→EX R6)`}
     },
     {
       id: 'control-hazards-and-observability',
-      number: '2.2.2',
+      number: '3.2.2',
       title: 'Control Hazards, Branch Prediction Preview & Production perf Observability',
       depth: 'mechanism',
       summary:
         'Why conditional branches stall or flush the front end, exact branch CPI penalty math, dynamic branch prediction & branchless CMOV mitigation, and diagnosing pipeline stalls on live Linux servers with perf stat.',
-      prerequisites: ['Section 2.2.1 (Hazard Taxonomy & Forwarding)'],
+      prerequisites: ['Section 3.2.1 (Hazard Taxonomy & Forwarding)'],
       terms: [
         'control hazard',
         'branch resolution',
@@ -977,7 +977,7 @@ ST  [R10 + 40], R6  ; store d (EX→EX R6)`}
           id: 'branch-prediction-preview-and-branchless',
           title: 'Mitigating Control Hazards: Branch Prediction Preview & Branchless Code',
           subtitle:
-            'Hardware hits >97% prediction accuracy dynamically (Ch. 3), legacy delay slots failed, and Staff engineers convert random branches into branchless CMOV.',
+            'Hardware hits >97% prediction accuracy dynamically (Ch. 4), legacy delay slots failed, and Staff engineers convert random branches into branchless CMOV.',
           tag: 'Hardware + Software Co-Design',
           fragments: 2,
           takeaway:
@@ -987,7 +987,7 @@ ST  [R10 + 40], R6  ; store d (EX→EX R6)`}
               <div className="lab-grid-3">
                 <Fragment index={0} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
-                    <div className="panel-box-title">1. Dynamic Prediction (Ch. 3 Preview)</div>
+                    <div className="panel-box-title">1. Dynamic Prediction (Ch. 4 Preview)</div>
                     <p style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', margin: '0 0 0.2rem' }}>
                       A <strong>BTB</strong> caches targets in <code>IF</code>; a <strong>2-bit saturating counter</strong> tracks branch bias:
                     </p>
@@ -1044,7 +1044,7 @@ sum += (x > thresh) ? x : 0;`}
 
               <div className="lab-banner lab-banner--danger">
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
-                  <strong style={{ color: 'var(--danger)' }}>Security Bridge (Spectre — Ch. 3):</strong>{' '}
+                  <strong style={{ color: 'var(--danger)' }}>Security Bridge (Spectre — Ch. 4):</strong>{' '}
                   Flushes restore <em>architectural</em> state, yet transient loads still populate L1/L2 caches — leaving the timing footprint exploited by <strong>Spectre</strong>.
                 </div>
               </div>
@@ -1058,7 +1058,7 @@ sum += (x > thresh) ? x : 0;`}
                 iterating 10 times: a 1-bit predictor mispredicts <em>twice</em> per loop invocation (once on loop
                 exit when it flips to Not-Taken, and again on the very first iteration of the next call!). A 2-bit
                 saturating counter (<code>11 Strong Taken → 10 Weak Taken</code> on exit) absorbs a single loop
-                exit without flipping its prediction, cutting loop mispredictions in half. Chapter 3 expands this
+                exit without flipping its prediction, cutting loop mispredictions in half. Chapter 4 expands this
                 to modern TAGE/perceptron predictors hitting 98–99%+ accuracy.
               </p>
               <p>
@@ -1071,8 +1071,8 @@ sum += (x > thresh) ? x : 0;`}
               </p>
               <Callout kind="pitfall" title="Speculative Flushing Protects Architectural State — Not Cache Side Channels">
                 When a branch mispredicts, hardware squashes all younger instructions so architectural registers
-                and memory look 100% untouched. However, in out-of-order cores (Chapter 4), wrong-path loads can
-                still issue to the L1/L2 cache hierarchy (Chapter 5) before the branch resolves. Even after the
+                and memory look 100% untouched. However, in out-of-order cores (Chapter 5), wrong-path loads can
+                still issue to the L1/L2 cache hierarchy (Chapter 6) before the branch resolves. Even after the
                 pipeline flush erases the loaded register, the cache line remains warm — enabling{' '}
                 <strong>Spectre (CVE-2017-5753)</strong> attackers to leak secret bytes via cache-timing
                 measurements.
@@ -1088,7 +1088,7 @@ sum += (x > thresh) ? x : 0;`}
           tag: 'Staff+ Production Lens',
           fragments: 1,
           takeaway:
-            'Do not guess whether a hot loop is Load-Use stalled or branch-mispredicting — run perf stat to read the silicon’s own IPC, branch-misses, and backend stall counters (with full OoO Top-Down TMA in Ch. 9).',
+            'Do not guess whether a hot loop is Load-Use stalled or branch-mispredicting — run perf stat to read the silicon’s own IPC, branch-misses, and backend stall counters (with full OoO Top-Down TMA in Ch. 10).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="panel-box" style={{ padding: '0.65rem 0.85rem', background: 'var(--bg-code)' }}>
@@ -1122,7 +1122,7 @@ sum += (x > thresh) ? x : 0;`}
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       <strong>Cause:</strong> Unpredictable control hazards flushing the front end.<br />
                       <strong>Fix:</strong> Inspect via <code className="mono">perf record -e branch-misses</code>;
-                      rewrite hot <code>if</code> with branchless <code>CMOV</code> or sort input (Ch. 3).
+                      rewrite hot <code>if</code> with branchless <code>CMOV</code> or sort input (Ch. 4).
                     </div>
                   </div>
                 </Fragment>
@@ -1131,18 +1131,18 @@ sum += (x > thresh) ? x : 0;`}
                     <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>High stalled-cycles-backend</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       <strong>Cause:</strong> Load-Use / cache-miss stalls or serial RAW latency chains.<br />
-                      <strong>Fix:</strong> Unroll with multiple accumulators (2.1), add C99 <code>restrict</code>{' '}
-                      (2.2.1), flatten pointer chasing (Ch. 5).
+                      <strong>Fix:</strong> Unroll with multiple accumulators (3.1), add C99 <code>restrict</code>{' '}
+                      (3.2.1), flatten pointer chasing (Ch. 6).
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.6rem 0.75rem', height: '100%' }}>
-                    <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>Healthy IPC &amp; Deep Triage (Ch. 9)</div>
+                    <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>Healthy IPC &amp; Deep Triage (Ch. 10)</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       <strong>Meaning:</strong> Low stalls and clean instruction retirement.<br />
                       <strong>Next step:</strong> On wide OoO cores, decompose exact pipeline slots via{' '}
-                      <code>perf stat --topdown</code> (Top-Down TMA, Ch. 9).
+                      <code>perf stat --topdown</code> (Top-Down TMA, Ch. 10).
                     </div>
                   </div>
                 </Fragment>
@@ -1153,7 +1153,7 @@ sum += (x > thresh) ? x : 0;`}
           notes: (
             <>
               <p>
-                Every textbook concept in Chapter 2 corresponds directly to hardware counters inside your production
+                Every textbook concept in Chapter 3 corresponds directly to hardware counters inside your production
                 server’s <strong>Performance Monitoring Unit (PMU)</strong>. On Linux, a single{' '}
                 <code>perf stat</code> command turns pipeline theory into immediate diagnostic action:
               </p>
@@ -1166,7 +1166,7 @@ sum += (x > thresh) ? x : 0;`}
                 <li>
                   <strong><code>branch-misses</code> &amp; <code>stalled-cycles-backend</code>:</strong> Separate{' '}
                   <em>control-hazard flushes</em> from <em>data/load-use backend stalls</em>. Once we cover wide
-                  Out-of-Order cores (Chapter 4) and full observability (Chapter 9), we will extend these raw counters
+                  Out-of-Order cores (Chapter 5) and full observability (Chapter 10), we will extend these raw counters
                   into Intel’s 4-bucket <strong>Top-Down Microarchitecture Analysis (<code>--topdown</code>)</strong>.
                 </li>
               </ul>
@@ -1221,7 +1221,7 @@ sum += (x > thresh) ? x : 0;`}
               Keep the two hazard families separate during triage: <strong>data hazards</strong> (Load-Use stalls, pointer
               aliasing) show up in <code>stalled-cycles-backend</code> and respond to list scheduling /{' '}
               <code>restrict</code>, whereas <strong>control hazards</strong> show up in <code>branch-misses</code> and
-              respond to dynamic predictors (Chapter 3) or branchless <code>CMOV</code>.
+              respond to dynamic predictors (Chapter 4) or branchless <code>CMOV</code>.
             </p>
           ),
         },

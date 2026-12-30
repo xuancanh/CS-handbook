@@ -324,7 +324,7 @@ export function ZkpArithmetizationAndPcsLab() {
   return (
     <CustomLab
       title="ZKP Arithmetization, Under-Constrained Circuits, Frozen Heart & PCS Lab"
-      badge="Step-0 POE · Ch 7"
+      badge="Step-0 POE · Ch 9"
       actions={
         <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
           <button type="button" className="step-btn" onClick={() => selectPreset(presetId)}>

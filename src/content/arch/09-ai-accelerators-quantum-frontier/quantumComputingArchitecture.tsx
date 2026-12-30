@@ -435,7 +435,7 @@ function ModalityTradeoffSvg() {
 
 export const quantumComputingArchitectureTopic: Topic = {
   id: 'quantum-computing-architecture',
-  number: '10.2',
+  number: '12.2',
   title: 'Quantum Computing Architecture from First Principles',
   summary:
     'A rigorous, zero-quantum-physics-assumed Staff Engineer blueprint: qubits as complex probability amplitudes, superposition, relative phase, measurement collapse, no-cloning, interference, entanglement, unitary gates, Shor/Grover complexity bounds, cryogenic hardware stacks, and below-threshold QEC.',
@@ -443,7 +443,7 @@ export const quantumComputingArchitectureTopic: Topic = {
   sections: [
     {
       id: 'quantum-first-principles-concept',
-      number: '10.2.1',
+      number: '12.2.1',
       title: 'Qubits, Superposition, Measurement Collapse, Interference & Entanglement',
       depth: 'concept',
       summary:
@@ -656,12 +656,12 @@ export const quantumComputingArchitectureTopic: Topic = {
               <ul>
                 <li>
                   In a classical CPU, you freely fan out a register wire to 6 ALU ports, snapshot registers into a
-                  Reorder Buffer (Chapter 4), and protect DRAM with SECDED ECC bits by reading/copying bits.
+                  Reorder Buffer (Chapter 5), and protect DRAM with SECDED ECC bits by reading/copying bits.
                 </li>
                 <li>
                   In a quantum processor, you <em>can</em> copy known classical basis states (<code>CNOT</code> maps{' '}
                   <MathFormula tex="|00\rangle \to |00\rangle" /> and <MathFormula tex="|10\rangle \to |11\rangle" />),
-                  but you <strong>cannot clone an unknown superposition</strong>. As we will see in Section 10.2.3,
+                  but you <strong>cannot clone an unknown superposition</strong>. As we will see in Section 12.2.3,
                   Quantum Error Correction must instead entangle logical data across many physical qubits and measure
                   only multi-qubit <em>parities</em> so it learns what error occurred without ever learning the logical
                   state!
@@ -853,12 +853,12 @@ export const quantumComputingArchitectureTopic: Topic = {
     },
     {
       id: 'quantum-gates-circuits-algorithms',
-      number: '10.2.2',
+      number: '12.2.2',
       title: 'Quantum Gates, Interactive 2-Qubit Simulator & Algorithmic Speedups (Shor vs. Grover)',
       depth: 'mechanism',
       summary:
         'Unitary reversible gate matrices (X, Z, H, CNOT), step-by-step Bell-state circuit math, hands-on 2-qubit statevector & decoherence simulation, and exact complexity boundaries for Shor, Grover, and Quantum Simulation.',
-      prerequisites: ['Section 10.2.1 (Qubits, Amplitudes, Relative Phase, Interference & Entanglement)'],
+      prerequisites: ['Section 12.2.1 (Qubits, Amplitudes, Relative Phase, Interference & Entanglement)'],
       terms: [
         'unitary matrix',
         'reversible computing',
@@ -1187,12 +1187,12 @@ export const quantumComputingArchitectureTopic: Topic = {
     },
     {
       id: 'physical-qubits-cryo-stack-and-qec',
-      number: '10.2.3',
+      number: '12.2.3',
       title: 'Physical Qubit Hardware, Cryogenic Control Stacks & Fault-Tolerant QEC',
       depth: 'sota',
       summary:
         'Comparing superconducting transmons, trapped ions, and neutral atoms; walking the 300 K → 15 mK full-stack quantum computer; T₁/T₂ decoherence; Surface Codes, Google Willow below-threshold QEC (Nature 2024), and qLDPC codes.',
-      prerequisites: ['Section 10.2.1 (No-Cloning & Measurement Collapse)', 'Section 10.2.2 (Quantum Gates & Decoherence Lab)'],
+      prerequisites: ['Section 12.2.1 (No-Cloning & Measurement Collapse)', 'Section 12.2.2 (Quantum Gates & Decoherence Lab)'],
       terms: [
         'Superconducting Transmon',
         'Trapped Ion',

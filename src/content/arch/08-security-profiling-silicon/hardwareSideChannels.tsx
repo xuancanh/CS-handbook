@@ -447,7 +447,7 @@ uint64_t modexp_constant_time(uint64_t base, uint64_t secret_exp, uint64_t mod) 
 
 export const hardwareSideChannelsTopic: Topic = {
   id: 'hardware-side-channels',
-  number: '9.1',
+  number: '10.1',
   title: 'Microarchitectural Side Channels & Constant-Time Defense',
   summary:
     'Why page tables and hypervisors fail to isolate shared cache timing state, mechanics of Flush+Reload and cross-VM Prime+Probe, Intel CAT hardware partitioning, and constant-time cryptographic engineering.',
@@ -455,16 +455,16 @@ export const hardwareSideChannelsTopic: Topic = {
   sections: [
     {
       id: 'cache-side-channels-and-constant-time',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'Cache & Microarchitectural Side Channels (Flush+Reload & Prime+Probe)',
       depth: 'internals',
       summary:
         'First-principles side-channel threat model, cycle-accurate Flush+Reload on shared pages, 2 MiB huge-page VA==PA slice mapping, and cross-VM LLC Prime+Probe.',
       prerequisites: [
-        'Arch Ch. 3 (Branch Prediction & Speculative Execution)',
-        'Arch Ch. 4 (Out-of-Order Execution & ROB)',
-        'Arch Ch. 5 (Set-Associative Caches, Inclusive LLCs & Huge Pages)',
-        'Arch Ch. 6 (Cache Coherence & MESI)',
+        'Arch Ch. 4 (Branch Prediction & Speculative Execution)',
+        'Arch Ch. 5 (Out-of-Order Execution & ROB)',
+        'Arch Ch. 6 (Set-Associative Caches, Inclusive LLCs & Huge Pages)',
+        'Arch Ch. 7 (Cache Coherence & MESI)',
       ],
       terms: [
         'side channel',
@@ -517,7 +517,7 @@ export const hardwareSideChannelsTopic: Topic = {
                 ratio (SNR).
               </p>
               <Callout kind="invariant" title="Connection to Speculative Execution (Spectre, Meltdown & MDS)">
-                Recall from Chapters 3–4 that an Out-of-Order (OOO) core speculatively executes past mispredicted
+                Recall from Chapters 4–5 that an Out-of-Order (OOO) core speculatively executes past mispredicted
                 branches or faulting loads and later squashes architectural registers on ROB commit.{' '}
                 <strong>Microarchitectural cache fills are NOT rolled back on squash!</strong> Transient execution
                 attacks — Spectre v1/v2, Meltdown, and <strong>MDS</strong> (Microarchitectural Data Sampling, such
@@ -803,14 +803,14 @@ export const hardwareSideChannelsTopic: Topic = {
     },
     {
       id: 'hardware-cat-and-constant-time',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'Hardware CAT Partitioning, Constant-Time Crypto & CI Verification',
       depth: 'internals',
       summary:
         'Isolating LLC ways with Intel CAT/resctrl, eliminating secret-dependent branches and table lookups via constant-time & bit-sliced cryptography, and auditing the full microarchitectural attack surface in CI.',
       prerequisites: [
-        'Arch Ch. 9.1.1 (Flush+Reload, Prime+Probe & LLC Set/Slice Mapping)',
-        'Arch Ch. 5 (Set-Associative Ways & Cache Replacement Policies)',
+        'Arch Ch. 10.1.1 (Flush+Reload, Prime+Probe & LLC Set/Slice Mapping)',
+        'Arch Ch. 6 (Set-Associative Ways & Cache Replacement Policies)',
       ],
       terms: [
         'Intel CAT',

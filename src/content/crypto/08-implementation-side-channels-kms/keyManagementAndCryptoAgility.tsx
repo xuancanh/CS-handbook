@@ -239,7 +239,7 @@ function EnvelopeEncryptionKmsSvg() {
 
 export const keyManagementAndCryptoAgilityTopic: Topic = {
   id: 'key-management-hsm-and-agility',
-  number: '10.2',
+  number: '12.2',
   title: 'Production Key Management, HSMs, Memory Zeroization & Crypto Agility',
   summary:
     'Architect scalable key hierarchies with KMS envelope encryption (DEK/KEK), enforce hardware root-of-trust via FIPS 140-3 Level 3 HSMs and PKCS#11 handles, prevent dead-store elimination during secret wiping, and build crypto agility.',
@@ -247,15 +247,15 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
   sections: [
     {
       id: 'production-kms-hsm-agility',
-      number: '10.3',
+      number: '12.3',
       title: 'Production Key Management, HSMs & Crypto Agility',
       depth: 'sota',
       summary:
         'Envelope encryption (DEK + KMS-wrapped KEK), zero-copy key rotation, FIPS 140-3 Level 3 HSM tamper boundaries and PKCS#11 handles, explicit_bzero / ZeroizeOnDrop memory scrubbing, and crypto agility checklists.',
       prerequisites: [
-        'Chapter 2 (AEAD & HKDF)',
-        'Chapter 4 (PKI & Certificate Transparency)',
-        'Chapter 6 (PQC Migration)',
+        'Chapter 3 (AEAD & HKDF)',
+        'Chapter 5 (PKI & Certificate Transparency)',
+        'Chapter 8 (PQC Migration)',
       ],
       terms: [
         'Envelope Encryption',
@@ -498,7 +498,7 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
           id: 'check-kms-zeroization-agility',
           title: 'Diagnostic Check: Envelope Encryption, HSMs & Zeroization',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 10.3',
+          tag: 'Retrieval Check · Section 12.3',
           takeaway:
             'Envelope rotation only re-wraps small DEKs under a new KEK, HSMs block raw key export via PKCS#11 handles, and explicit_bzero/ZeroizeOnDrop stops compiler DSE.',
           visual: (
@@ -530,7 +530,7 @@ export const keyManagementAndCryptoAgilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 10! Together with Chapters 1–9, you now hold the full stack: from
+                Congratulations on completing Chapter 12! Together with Chapters 1–11, you now hold the full stack: from
                 information-theoretic security games and modern AEAD/PQC/ZK/MPC/FHE math down to constant-time silicon,
                 empirical verification (<code>dudect</code> / <code>ctgrind</code>), and production HSM/KMS governance.
               </p>

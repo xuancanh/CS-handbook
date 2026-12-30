@@ -350,7 +350,7 @@ export function MlirDialectMatrixSvg() {
 
 export const mlirAndOperatorFusionTopic: Topic = {
   id: 'comp-05-mlir-and-fusion',
-  number: '8.1',
+  number: '11.1',
   title: 'MLIR Dialects, Tensor Graphs & Operator Fusion',
   summary:
     'Solving the N x M compiler matrix via Multi-Level Intermediate Representation (MLIR) dialects, TorchDynamo FX graph capture, and Roofline-driven operator fusion in SRAM.',
@@ -358,7 +358,7 @@ export const mlirAndOperatorFusionTopic: Topic = {
   sections: [
     {
       id: 'comp-05-mlir-dialects',
-      number: '8.1.1',
+      number: '11.1.1',
       title: 'MLIR & Progressive Dialect Lowering',
       depth: 'concept',
       summary:
@@ -366,7 +366,7 @@ export const mlirAndOperatorFusionTopic: Topic = {
       prerequisites: [
         'comp-02-ssa-opt (Chapter 4: SSA IR & loop optimizations)',
         'comp-08-loop-polyhedral (Chapter 5: Loop Tiling & Polyhedral Affine IR)',
-        'comp-03-backend (Chapter 6: Instruction selection & target lowering)',
+        'comp-03-backend (Chapter 7: Instruction selection & target lowering)',
       ],
       terms: [
         'Multi-Level Intermediate Representation (MLIR)',
@@ -536,7 +536,7 @@ export const mlirAndOperatorFusionTopic: Topic = {
           id: 'check-mlir-progressive-lowering',
           title: 'Diagnostic Check: MLIR Dialects & Progressive Lowering',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 8.1.1',
+          tag: 'Retrieval Check · Section 11.1.1',
           fragments: 0,
           takeaway:
             'Lowering straight to flat LLVM IR discards tensor iteration domains prematurely; MLIR dialects preserve exactly the invariants needed at each optimization stage.',
@@ -572,7 +572,7 @@ export const mlirAndOperatorFusionTopic: Topic = {
           ),
           notes: (
             <p>
-              With MLIR&apos;s progressive lowering architecture clear, Section 8.1.2 examines the
+              With MLIR&apos;s progressive lowering architecture clear, Section 11.1.2 examines the
               hardware physics driving modern AI compilers: the <strong>Roofline Model</strong> and{' '}
               <strong>Operator Fusion</strong> in XLA and PyTorch 2.
             </p>
@@ -582,12 +582,12 @@ export const mlirAndOperatorFusionTopic: Topic = {
     },
     {
       id: 'comp-05-xla-inductor-fusion',
-      number: '8.1.2',
+      number: '11.1.2',
       title: 'XLA, torch.compile & Roofline Operator Fusion',
       depth: 'mechanism',
       summary:
         'Why GPU performance is gated by off-chip High-Bandwidth Memory (HBM) traffic rather than Floating-Point Operations (FLOPs), and how TorchDynamo, TorchInductor, and XLA fuse operators into on-chip Static Random-Access Memory (SRAM).',
-      prerequisites: ['Section 8.1.1 (MLIR Dialects)', 'GPU memory hierarchy (HBM vs. on-chip SRAM)'],
+      prerequisites: ['Section 11.1.1 (MLIR Dialects)', 'GPU memory hierarchy (HBM vs. on-chip SRAM)'],
       terms: [
         'Roofline Arithmetic Intensity',
         'High-Bandwidth Memory (HBM)',
@@ -822,7 +822,7 @@ export const mlirAndOperatorFusionTopic: Topic = {
           id: 'check-roofline-operator-fusion',
           title: 'Diagnostic Check: Roofline Intensity & Operator Fusion',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 8.1.2',
+          tag: 'Retrieval Check · Section 11.1.2',
           fragments: 0,
           takeaway:
             'Operator fusion boosts performance not by removing arithmetic operations, but by keeping intermediate tensor tiles in registers/SRAM so off-chip HBM round-trips vanish.',

@@ -836,7 +836,7 @@ export const eventLoopAndFrameBudgetsTopic: Topic = {
               <p>
                 Notice Option C is another common misconception: <code>async</code>/<code>await</code> is syntactic
                 sugar over Promises on the <strong>same main thread</strong>—it never moves CPU work to a background
-                thread (that requires a Web Worker, covered in Chapter 6).
+                thread (that requires a Web Worker, covered in Chapter 7).
               </p>
             </>
           ),

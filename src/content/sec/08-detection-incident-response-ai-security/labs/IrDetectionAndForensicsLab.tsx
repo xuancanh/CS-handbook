@@ -349,7 +349,7 @@ export function IrDetectionAndForensicsLab() {
   return (
     <CustomLab
       title="eBPF Kill-Chain Forensics, Detection-as-Code & Ransomware Recovery Lab"
-      badge="Ch 9 · Detection & IR POE"
+      badge="Ch 11 · Detection & IR POE"
       actions={
         <>
           <button

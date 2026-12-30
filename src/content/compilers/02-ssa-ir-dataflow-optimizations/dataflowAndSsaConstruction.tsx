@@ -394,7 +394,7 @@ export const dataflowAndSsaConstructionTopic: Topic = {
                 {
                   label: 'Live Variables (Backward, May ∪, ⊤ = ∅)',
                   tex: '\\text{OUT}[B] = \\bigcup_{S \\in \\text{succ}(B)} \\text{IN}[S], \\qquad \\text{IN}[B] = \\text{USE}[B] \\cup (\\text{OUT}[B] \\setminus \\text{DEF}[B])',
-                  note: 'A variable v is live at a point if SOME future path reads v before redefining it. Drives Dead Code Elimination (DCE) and Ch 6 Register Allocation interference graphs.',
+                  note: 'A variable v is live at a point if SOME future path reads v before redefining it. Drives Dead Code Elimination (DCE) and Ch 7 Register Allocation interference graphs.',
                 },
                 {
                   label: 'Available Expressions (Forward, Must ∩, ⊤ = U)',

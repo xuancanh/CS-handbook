@@ -555,7 +555,7 @@ void blelloch_exclusive_scan(int *a, int n) {
                   <strong>Bank Conflicts in Shared Static Random-Access Memory (SRAM):</strong> On a Graphics Processing
                   Unit (GPU), consecutive threads in <code>parallel_for</code> access stride <code>2d</code> addresses.
                   When <code>2d</code> hits multiples of 32 (the number of shared-memory banks), all threads hit Bank 0
-                  simultaneously! Inserting padding <code>idx + (idx &gt;&gt; 5)</code> (explored in Chapter 7) removes
+                  simultaneously! Inserting padding <code>idx + (idx &gt;&gt; 5)</code> (explored in Chapter 8) removes
                   all 32-way bank conflicts.
                 </li>
                 <li>

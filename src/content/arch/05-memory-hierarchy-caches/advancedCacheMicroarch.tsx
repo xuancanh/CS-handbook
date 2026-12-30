@@ -987,7 +987,7 @@ function LlcInclusionSvg() {
 
 export const advancedCacheMicroarchTopic: Topic = {
   id: 'advanced-cache-microarch',
-  number: '5.2',
+  number: '6.2',
   title: 'Non-Blocking Caches, VIPT & Prefetchers',
   summary:
     'Microarchitectural machinery behind real CPU caches: MSHRs (Kroft 1981) unlocking Memory-Level Parallelism, the VIPT L1 indexing trick that dictates 32/48/128 KiB L1d geometry, hardware prefetchers, and LLC inclusion policies.',
@@ -995,14 +995,14 @@ export const advancedCacheMicroarchTopic: Topic = {
   sections: [
     {
       id: 'mshr-vipt-prefetchers-llc',
-      number: '5.2.1',
+      number: '6.2.1',
       title: 'MSHRs, VIPT L1 Indexing, Hardware Prefetchers & LLC Inclusion',
       depth: 'internals',
       summary:
         'How lockup-free caches sustain 16+ simultaneous misses, why L1d capacity equals Ways × Page Size, how stride/stream prefetchers mask cold misses, and why server CPUs shifted from Inclusive to Non-Inclusive/Exclusive L3.',
       prerequisites: [
-        'Section 5.1 (Cache Geometry & 3Cs)',
-        'Chapter 4 (Out-of-Order ROB, LSQ & MLP)',
+        'Section 6.1 (Cache Geometry & 3Cs)',
+        'Chapter 5 (Out-of-Order ROB, LSQ & MLP)',
       ],
       terms: [
         'MSHR',
@@ -1059,7 +1059,7 @@ export const advancedCacheMicroarchTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 4, we saw how an out-of-order core’s Reorder Buffer (ROB, 300–600+
+                In Chapter 5, we saw how an out-of-order core’s Reorder Buffer (ROB, 300–600+
                 entries) and Load/Store Queue discover independent memory loads ahead of a stalled
                 instruction. That entire out-of-order window would be useless if the L1 data cache
                 were <strong>blocking</strong> (freezing on the first miss until DRAM responded 75 ns
@@ -1098,7 +1098,7 @@ export const advancedCacheMicroarchTopic: Topic = {
                   Line Fill Buffers are simultaneously occupied by in-flight misses, the next L1d
                   miss cannot allocate a buffer — stalling the load pipeline until a fill returns
                   (measurable directly via Intel’s <code>L1D_PEND_MISS.FB_FULL</code> counter in
-                  Section 5.3.2!).
+                  Section 6.3.2!).
                 </li>
               </ol>
 
@@ -1416,7 +1416,7 @@ export const advancedCacheMicroarchTopic: Topic = {
           notes: (
             <>
               <p>
-                Before Chapter 6 covers full multi-core cache coherence protocols (MESI/MOESI), two
+                Before Chapter 7 covers full multi-core cache coherence protocols (MESI/MOESI), two
                 quick definitions explain why L3 inclusion matters: a <strong>coherence snoop</strong>{' '}
                 is a probe message asking another core’s private L1/L2 whether it holds or modified
                 a cache line, and a <strong>back-invalidation</strong> occurs when evicting a line

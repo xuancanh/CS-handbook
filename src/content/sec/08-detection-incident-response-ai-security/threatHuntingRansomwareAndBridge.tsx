@@ -128,20 +128,20 @@ function ThreatHuntingCoverageSvg() {
 
 export const threatHuntingRansomwareAndBridgeTopic: Topic = {
   id: 'threat-hunting-ransomware-and-bridge',
-  number: '9.3',
+  number: '11.3',
   title: 'Detection-as-Code, Threat Hunting, Ransomware Recovery & Lab',
   summary:
-    'Operationalize Sigma Detection-as-Code CI pipelines, run hypothesis-driven threat hunts across telemetry layers, execute enterprise ransomware clean-room recovery, and bridge traditional IR telemetry to AI/Agentic Security (Ch 10).',
+    'Operationalize Sigma Detection-as-Code CI pipelines, run hypothesis-driven threat hunts across telemetry layers, execute enterprise ransomware clean-room recovery, and bridge traditional IR telemetry to AI/Agentic Security (Ch 12).',
   status: 'ready',
   sections: [
     {
       id: 'detection-as-code-hunting-and-ransomware',
-      number: '9.3.1',
+      number: '11.3.1',
       title: 'Detection-as-Code, Threat Hunting, Ransomware Recovery & Bridge to AI Security',
       depth: 'sota',
       summary:
-        'Test Sigma rules in CI with telemetry replay, close telemetry blind spots via multi-plane hunting, rebuild cleanly from ransomware via WORM backups, and explore the Chapter 9 POE lab.',
-      prerequisites: ['9.1.1', '9.2.1'],
+        'Test Sigma rules in CI with telemetry replay, close telemetry blind spots via multi-plane hunting, rebuild cleanly from ransomware via WORM backups, and explore the Chapter 11 POE lab.',
+      prerequisites: ['11.1.1', '11.2.1'],
       terms: [
         'Detection-as-Code (DaC)',
         'Hypothesis-Driven Threat Hunting',
@@ -154,7 +154,7 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
           id: 'detection-as-code-sigma-ci',
           title: 'Detection-as-Code (DaC): Versioned Sigma Rules & Replay Testing in CI',
           subtitle: 'Treating SIEM/Falco detections with unit tests, benign telemetry regression checks, and Git review',
-          tag: '9.3 · SOTA · Detection Engineering',
+          tag: '11.3 · SOTA · Detection Engineering',
           fragments: 1,
           takeaway:
             'Detection-as-Code compiles versioned Sigma rules in CI and replays both attack fixtures and production benign baselines to prevent broken syntax and alert storms before deployment.',
@@ -210,7 +210,7 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
           id: 'threat-hunting-coverage-matrix',
           title: 'Hypothesis-Driven Threat Hunting & Telemetry Coverage Matrices',
           subtitle: 'Correlating kernel eBPF, CloudTrail IAM, Kubernetes Audit, and DNS/NetFlow to shrink attacker dwell time',
-          tag: '9.3 · Mechanism · Threat Hunting',
+          tag: '11.3 · Mechanism · Threat Hunting',
           fragments: 1,
           takeaway:
             'Every single sensor has blind spots; hypothesis-driven threat hunting correlates host eBPF, cloud IAM, K8s audit, and egress telemetry to uncover silent dwell time and graduate hunts into Sigma rules.',
@@ -238,7 +238,7 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
           id: 'ransomware-containment-clean-room-recovery',
           title: 'Ransomware Containment, Identity Purge & Clean-Room Recovery',
           subtitle: 'Why paying ransom or restoring onto infected hosts fails—and how WORM backups + identity rebuild succeed',
-          tag: '9.3 · Production · Ransomware IR',
+          tag: '11.3 · Production · Ransomware IR',
           fragments: 1,
           takeaway:
             'Safe ransomware recovery isolates lateral network paths, resets compromised identity planes (KRBTGT/IdP/STS), verifies immutable WORM backups predate dwell time, and rebuilds onto clean-room compute.',
@@ -311,7 +311,7 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
           id: 'lab-ir-detection-and-forensics',
           title: 'Interactive Lab · eBPF Kill-Chain Forensics, Sigma DaC & Ransomware Recovery',
           subtitle: 'Predict the IR or recovery outcome at Step 0, then trace syscall capture, RFC 3227 preservation, and clean-room rebuilds',
-          tag: '9.3 · Interactive POE Lab',
+          tag: '11.3 · Interactive POE Lab',
           takeaway:
             'Resilient incident response combines kernel eBPF visibility, versioned Sigma CI rules, RFC 3227 Order-of-Volatility preservation, and clean-room WORM recovery.',
           visual: <IrDetectionAndForensicsLab />,
@@ -325,26 +325,26 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
         },
         {
           id: 'bridge-ir-to-ai-security-ch10',
-          title: 'Bridge to Chapter 10: Why Host & Cloud Telemetry Alone Miss AI Agent Attacks',
+          title: 'Bridge to Chapter 12: Why Host & Cloud Telemetry Alone Miss AI Agent Attacks',
           subtitle: 'From OS syscalls and IAM audit trails to semantic token-stream poisoning and capability quarantine',
-          tag: '9.3 · Bridge -> Chapter 10',
+          tag: '11.3 · Bridge -> Chapter 12',
           fragments: 1,
           takeaway:
-            'Traditional SIEM and eBPF sensors flag unauthorized binaries and syscalls—but when an LLM agent misuses legitimate MCP tools via Indirect Prompt Injection, security requires Chapter 10 AI & Capability Quarantine.',
+            'Traditional SIEM and eBPF sensors flag unauthorized binaries and syscalls—but when an LLM agent misuses legitimate MCP tools via Indirect Prompt Injection, security requires Chapter 12 AI & Capability Quarantine.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <Fragment index={0}>
                 <StateTrace
                   title="Telemetry Blind Spot When Enterprise Workloads Gain Autonomous LLM Agents"
-                  columns={['Layer', 'Traditional Host / Cloud IR (Ch 9)', 'New AI / Agentic Attack Surface (Ch 10)']}
+                  columns={['Layer', 'Traditional Host / Cloud IR (Ch 11)', 'New AI / Agentic Attack Surface (Ch 12)']}
                   steps={[
                     {
                       label: '1. Model Weights',
                       summary: 'eBPF sees Python loading a .pt checkpoint—until pickle __reduce__ runs inside the normal worker PID.',
                       status: 'normal',
                       state: {
-                        'Ch 9 Telemetry': 'Sees authorized python3 reading model.pt from HuggingFace',
-                        'Ch 10 Risk': 'Malicious pickle opcodes execute RCE before inference; cure = safetensors',
+                        'Ch 11 Telemetry': 'Sees authorized python3 reading model.pt from HuggingFace',
+                        'Ch 12 Risk': 'Malicious pickle opcodes execute RCE before inference; cure = safetensors',
                       },
                     },
                     {
@@ -352,8 +352,8 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
                       summary: 'Untrusted PDFs, GitHub issues, and emails enter the LLM prompt with valid user intent.',
                       status: 'fault',
                       state: {
-                        'Ch 9 Telemetry': 'Valid HTTPS 200 OK fetch; zero OS syscall anomaly!',
-                        'Ch 10 Risk': 'Indirect Prompt Injection hijacks the single-LLM control plane',
+                        'Ch 11 Telemetry': 'Valid HTTPS 200 OK fetch; zero OS syscall anomaly!',
+                        'Ch 12 Risk': 'Indirect Prompt Injection hijacks the single-LLM control plane',
                       },
                     },
                     {
@@ -361,16 +361,16 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
                       summary: 'Agent invokes legitimate OAuth tools (send_email, post_slack) with tainted arguments.',
                       status: 'fault',
                       state: {
-                        'Ch 9 Telemetry': 'Looks like normal authorized OAuth API call from agent service',
-                        'Ch 10 Risk': 'Requires CaMeL Dual-LLM quarantine, provenance taint & Garak red-teaming',
+                        'Ch 11 Telemetry': 'Looks like normal authorized OAuth API call from agent service',
+                        'Ch 12 Risk': 'Requires CaMeL Dual-LLM quarantine, provenance taint & Garak red-teaming',
                       },
                     },
                   ]}
                 />
               </Fragment>
               <Fragment index={1}>
-                <Callout kind="research" title="Next Stop: Chapter 10 · AI, LLM & Agentic Security">
-                  Chapter 10 expands this frontier completely: formal adversarial ML threat models (<code>FGSM</code>/<code>PGD</code>, Extraction, Membership Inference, Poisoning), weight supply-chain RCE (<code>pickle</code> vs. <code>safetensors</code>), RAG/memory &amp; MCP Confused-Deputy chains, and 2024–2026 SOTA defenses (<strong>CaMeL Dual-LLM</strong>, Instruction Hierarchy, Constitutional Classifiers, Firecracker tool sandboxes, and <code>Garak</code>).
+                <Callout kind="research" title="Next Stop: Chapter 12 · AI, LLM & Agentic Security">
+                  Chapter 12 expands this frontier completely: formal adversarial ML threat models (<code>FGSM</code>/<code>PGD</code>, Extraction, Membership Inference, Poisoning), weight supply-chain RCE (<code>pickle</code> vs. <code>safetensors</code>), RAG/memory &amp; MCP Confused-Deputy chains, and 2024–2026 SOTA defenses (<strong>CaMeL Dual-LLM</strong>, Instruction Hierarchy, Constitutional Classifiers, Firecracker tool sandboxes, and <code>Garak</code>).
                 </Callout>
               </Fragment>
             </div>
@@ -378,7 +378,7 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice how Chapter 9 and Chapter 10 complement each other in production: Chapter 9&apos;s eBPF and SIEM telemetry still catches if an agent&apos;s code-execution sandbox tries to escape or contact unauthorized C2 IPs, while Chapter 10&apos;s provenance tracking and CaMeL capability isolation catch semantic tool-argument hijacking *before* the authorized API call fires.
+                Notice how Chapter 11 and Chapter 12 complement each other in production: Chapter 11&apos;s eBPF and SIEM telemetry still catches if an agent&apos;s code-execution sandbox tries to escape or contact unauthorized C2 IPs, while Chapter 12&apos;s provenance tracking and CaMeL capability isolation catch semantic tool-argument hijacking *before* the authorized API call fires.
               </p>
             </div>
           ),
@@ -387,7 +387,7 @@ export const threatHuntingRansomwareAndBridgeTopic: Topic = {
           id: 'check-sec-9-3',
           title: 'Retrieval Check · Threat Hunting & Ransomware Clean-Room Recovery',
           subtitle: 'Identify the mandatory sequence that prevents immediate re-encryption during ransomware recovery',
-          tag: 'Check · Section 9.3',
+          tag: 'Check · Section 11.3',
           takeaway:
             'Effective ransomware recovery separates backup admin domains with immutable Object-Lock WORM storage, resets identity planes (KRBTGT/IdP/STS), and rebuilds fresh compute before restoring data.',
           visual: (

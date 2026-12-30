@@ -28,7 +28,7 @@ age -d -o backup.tar backup.tar.age
 
 export const kdfsAndPasswordHashingTopic: Topic = {
   id: 'kdfs-password-hashing',
-  number: '2.2',
+  number: '3.2',
   title: 'Key Derivation (HKDF) & Memory-Hard Password Hashing (Argon2id)',
   summary:
     'Separate high-entropy key derivation (HKDF Extract-and-Expand, RFC 5869) from low-entropy human password stretching (Argon2id, RFC 9106), analyze time–memory trade-offs, and inspect production primitives via OpenSSL and age.',
@@ -36,12 +36,12 @@ export const kdfsAndPasswordHashingTopic: Topic = {
   sections: [
     {
       id: 'hkdf-and-password-kdfs',
-      number: '2.3',
+      number: '3.3',
       title: 'Key Derivation (HKDF) & Password Hashing (Argon2id)',
       depth: 'sota',
       summary:
         'Derive domain-separated symmetric keys with HKDF (RFC 5869), defeat GPU/ASIC cracking and Time–Memory Trade-Offs (TMTO) with Argon2id (RFC 9106), and verify real workflows with openssl and age.',
-      prerequisites: ['Section 2.1 (SHA-256)', 'Section 2.2 (HMAC, AEAD)'],
+      prerequisites: ['Section 3.1 (SHA-256)', 'Section 3.2 (HMAC, AEAD)'],
       terms: [
         'HKDF (RFC 5869)',
         'Domain Separation',
@@ -68,7 +68,7 @@ export const kdfsAndPasswordHashingTopic: Topic = {
                   <div className="kv-list" style={{ fontSize: '0.82rem' }}>
                     <div>
                       <strong>Non-Uniform Inputs:</strong> Key-exchange shared secrets (such as Diffie–Hellman or X25519
-                      outputs, covered in Ch 3) have structural bias (e.g., constrained high bits or subgroup
+                      outputs, covered in Ch 4) have structural bias (e.g., constrained high bits or subgroup
                       patterns)—not uniform random bits.
                     </div>
                     <div>
@@ -355,7 +355,7 @@ export const kdfsAndPasswordHashingTopic: Topic = {
           id: 'check-hkdf-argon2id',
           title: 'Diagnostic Check: HKDF Domain Separation vs. Memory-Hard KDFs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 2.3',
+          tag: 'Retrieval Check · Section 3.3',
           takeaway:
             'HKDF provides domain separation and extraction for high-entropy secrets, whereas passwords require memory-hard stretching like Argon2id to throttle GPUs.',
           visual: (

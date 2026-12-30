@@ -256,7 +256,7 @@ function ShadowAndSheddingSvg() {
 
 export const loadTestingAndCapacityPlanningTopic: Topic = {
   id: 'load-testing-capacity-planning',
-  number: '6.1',
+  number: '7.1',
   title: 'Rigorous Load Testing & Fleet Capacity Planning',
   summary:
     'Defeating Coordinated Omission with open-loop constant-arrival generators (k6, wrk2), realistic think-time and Zipfian skew, DNS/pool warm-up controls, Envoy dark traffic mirroring, adaptive LIFO load shedding, and N+2 Availability Zone (AZ) failover headroom math.',
@@ -264,12 +264,12 @@ export const loadTestingAndCapacityPlanningTopic: Topic = {
   sections: [
     {
       id: 'open-vs-closed-loop-omission',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Basics & Formal Theory: Open-Loop vs. Closed-Loop & Coordinated Omission',
       depth: 'concept',
       summary:
         'Why naive closed-loop Virtual User (VU) load drivers (ab, default JMeter) pause with the server during stalls—creating Coordinated Omission (CO)—and how open-loop arrival clocks (k6, wrk2) isolate true service time plus queueing delay.',
-      prerequisites: ['perf-05-alloc-gc-io', 'perf-03-benchmarks'],
+      prerequisites: ['perf-05-alloc-gc-io', 'perf-07-net-ser-causal-finops', 'perf-03-benchmarks'],
       terms: [
         'Coordinated Omission (CO)',
         'Closed-Loop Virtual User (VU)',
@@ -464,7 +464,7 @@ k6 run --discard-response-bodies load_open_loop.js`}
     },
     {
       id: 'workload-realism-saturation-curves',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Workload Realism: Think-Time, Zipfian Skew, Warm-Up & Step-Stress Curves',
       depth: 'mechanism',
       summary:
@@ -611,7 +611,7 @@ k6 run --discard-response-bodies load_open_loop.js`}
           id: 'check-load-test-omission-zipf',
           title: 'Diagnostic Check: Open-Loop Pacing & Zipfian Skew',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             'Passing a closed-loop uniform-key staging benchmark validates neither tail latency under stalls nor single-shard capacity under Zipfian traffic.',
@@ -657,7 +657,7 @@ k6 run --discard-response-bodies load_open_loop.js`}
     },
     {
       id: 'shadow-replay-shedding-n2-az',
-      number: '6.1.3',
+      number: '7.1.3',
       title: 'Staff Production Patterns: Dark Traffic Mirroring, Load Shedding & N+2 AZ Sizing',
       depth: 'internals',
       summary:
@@ -820,7 +820,7 @@ promql 'histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{track
           id: 'check-n2-az-shedding',
           title: 'Diagnostic Check: N+2 AZ Failover & Load Shedding Sizing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.3',
+          tag: 'Retrieval Check · Section 7.1.3',
           fragments: 0,
           takeaway:
             'Calculate surviving capacity after subtracting BOTH a full AZ loss and concurrent deploy/maintenance drain against your safe 70% knee ceiling—not 100% theoretical CPU.',

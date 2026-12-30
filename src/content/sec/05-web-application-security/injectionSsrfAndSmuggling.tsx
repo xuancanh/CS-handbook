@@ -142,7 +142,7 @@ function HttpSmugglingClTeSvg() {
 
 export const injectionSsrfAndSmugglingTopic: Topic = {
   id: 'injection-ssrf-and-smuggling',
-  number: '5.3',
+  number: '6.3',
   title: 'Injection, SSRF (Capital One) & HTTP Request Smuggling',
   summary:
     'Prevent Structured Query Language Injection (SQLi) and Log4Shell (CVE-2021-44228) via strict code-vs-data boundaries, eliminate Server-Side Request Forgery (SSRF) metadata theft with AWS IMDSv2, and close HTTP Request Smuggling parser desyncs.',
@@ -150,12 +150,12 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
   sections: [
     {
       id: 'injection-ssrf-smuggling-internals',
-      number: '5.3',
+      number: '6.3',
       title: 'Injection, SSRF & HTTP Request Smuggling',
       depth: 'internals',
       summary:
         'Unify SQLi, Log4Shell, SSRF, and HTTP Request Smuggling under one structural lesson: parser confusion across trust boundaries—then test your predictions in the interactive POE simulator.',
-      prerequisites: ['5.2', 'sec-01-threat-modeling'],
+      prerequisites: ['6.2', 'sec-01-threat-modeling'],
       terms: [
         'Structured Query Language Injection (SQLi)',
         'Abstract Syntax Tree (AST) Separation',
@@ -170,7 +170,7 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
           id: 'sqli-and-log4shell-ast',
           title: 'Code vs. Data Separation: Parameterized SQL & Log4Shell (CVE-2021-44228)',
           subtitle: 'Structured Query Language (SQL) injection happens whenever untrusted input is re-parsed as grammar instead of inert data',
-          tag: '5.3 · Internals · Parser ASTs',
+          tag: '6.3 · Internals · Parser ASTs',
           fragments: 1,
           takeaway:
             'Prepared statements compile the SQL Abstract Syntax Tree (AST) before binding data; never evaluate template lookups inside untrusted log strings.',
@@ -244,7 +244,7 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
           id: 'ssrf-capital-one-imdsv2',
           title: 'Server-Side Request Forgery (SSRF) & Capital One (2019): IMDSv1 -> IMDSv2',
           subtitle: 'When a public proxy becomes a Confused Deputy for the link-local Instance Metadata Service (IMDS)',
-          tag: '5.3 · SOTA & Failures · Cloud Boundary',
+          tag: '6.3 · SOTA & Failures · Cloud Boundary',
           fragments: 1,
           takeaway:
             'Require AWS Instance Metadata Service v2 (IMDSv2: PUT /latest/api/token + X-aws-ec2-metadata-token + IP hop limit 1) alongside egress allowlists so SSRF proxies cannot steal IAM role keys.',
@@ -307,7 +307,7 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
             <div>
               <p>
                 <strong>Capital One (2019) Postmortem Lesson:</strong> Even after a proxy/WAF steals temporary IAM
-                credentials via SSRF, blast radius depends on IAM scope (Ch 7). In Capital One, the EC2 instance role
+                credentials via SSRF, blast radius depends on IAM scope (Ch 8). In Capital One, the EC2 instance role
                 also held overly broad S3 read permissions—compounding SSRF into mass S3 exfiltration.
               </p>
               <p>
@@ -330,7 +330,7 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
           id: 'http-request-smuggling-desync',
           title: 'HTTP Request Smuggling: CL.TE, TE.CL & HTTP/2 Downgrade Desync',
           subtitle: 'When reverse proxies and backend origin pools disagree on where one HTTP message ends',
-          tag: '5.3 · Internals · RFC 9112 & Desync',
+          tag: '6.3 · Internals · RFC 9112 & Desync',
           fragments: 1,
           takeaway:
             'Reject ambiguous Content-Length + Transfer-Encoding requests (400 Bad Request) and avoid downgrading HTTP/2 to HTTP/1.1 across shared backend pools.',
@@ -388,7 +388,7 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
           id: 'lab-web-origin-injection',
           title: 'Interactive Lab: CL.TE Smuggling, CORS Reflection & IMDSv1 vs. IMDSv2',
           subtitle: 'Predict the boundary verdict at Step 0, then trace wire framing and metadata gates step by step',
-          tag: '5.3 · Interactive POE Lab',
+          tag: '6.3 · Interactive POE Lab',
           takeaway:
             'Every web boundary failure—CL.TE desync, permissive CORS reflection, and IMDSv1 SSRF—stems from mismatched parser or authority assumptions between hops.',
           visual: <WebOriginAndInjectionLab />,
@@ -407,7 +407,7 @@ export const injectionSsrfAndSmugglingTopic: Topic = {
           id: 'sec-5-3-check',
           title: 'Retrieval Check: Injection ASTs, IMDSv2 & Request Smuggling',
           subtitle: 'Verify why IMDSv2 structurally defeats plain-GET SSRF proxies on cloud instances',
-          tag: '5.3 · Check',
+          tag: '6.3 · Check',
           takeaway:
             'IMDSv2 enforces a PUT session-token handshake, custom header requirement, and IP hop-limit 1 that proxied GET SSRF cannot satisfy.',
           visual: (

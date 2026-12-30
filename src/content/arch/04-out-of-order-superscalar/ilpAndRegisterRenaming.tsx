@@ -544,7 +544,7 @@ function IlpUnrollSvg() {
 
 export const ilpAndRegisterRenamingTopic: Topic = {
   id: 'ilp-and-register-renaming',
-  number: '4.1',
+  number: '5.1',
   title: 'ILP & Hardware Register Renaming',
   summary:
     'Breaking past IPC = 1 with wide superscalar pipelines, separating true RAW dataflow from false WAR/WAW name dependencies, eliminating 100% of name hazards via the Register Alias Table (RAT) and Physical Register File (PRF), and unlocking ILP in production code.',
@@ -552,14 +552,14 @@ export const ilpAndRegisterRenamingTopic: Topic = {
   sections: [
     {
       id: 'ilp-register-renaming-concept',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'Superscalar Width, True vs. False Dependencies & Register Renaming',
       depth: 'concept',
       summary:
         'Why modern cores fetch, rename, and issue 4–8 instructions per cycle, why scarce architectural registers manufacture false WAR/WAW bottlenecks, how the RAT/PRF/Free List eliminate them in silicon, and how to break loop-carried RAW bottlenecks in code.',
       prerequisites: [
-        'Chapter 2 (Pipelining, RAW/WAR/WAW Hazards & Precise Exceptions)',
-        'Chapter 3 (Branch Prediction & Control Speculation)',
+        'Chapter 3 (Pipelining, RAW/WAR/WAW Hazards & Precise Exceptions)',
+        'Chapter 4 (Branch Prediction & Control Speculation)',
       ],
       terms: [
         'ILP',
@@ -590,7 +590,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
           notes: (
             <>
               <p>
-                From Chapter 2, an ideal single-issue (<strong>scalar</strong>) pipeline asymptotically approaches{' '}
+                From Chapter 3, an ideal single-issue (<strong>scalar</strong>) pipeline asymptotically approaches{' '}
                 <MathFormula tex="\text{IPC} \le 1.0" />. Once Dennard scaling ended around 2005 and thermal
                 budgets capped clock frequencies near 4–6 GHz, improving single-thread latency required executing{' '}
                 <strong>multiple instructions per clock cycle</strong> — a <strong>superscalar</strong>{' '}
@@ -653,7 +653,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
           tag: 'Graduate Architecture',
           fragments: 2,
           takeaway:
-            'Trace & Modulo Scheduling excel on deterministic loops/AI accelerators (Ch. 10 Groq TSP) where latencies are fixed; general-purpose CPUs rely on dynamic OoO plus Trace/µop Caches to fetch past taken branches.',
+            'Trace & Modulo Scheduling excel on deterministic loops/AI accelerators (Ch. 12 Groq TSP) where latencies are fixed; general-purpose CPUs rely on dynamic OoO plus Trace/µop Caches to fetch past taken branches.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="lab-grid-2">
@@ -673,8 +673,8 @@ export const ilpAndRegisterRenamingTopic: Topic = {
                         with fixed Initiation Interval (<MathFormula tex="\text{II}" />).
                       </li>
                       <li>
-                        <strong>Why It Lives On in AI Silicon (Ch. 10):</strong> General CPUs suffer unpredictable
-                        cache misses, so Itanium struggled — yet <strong>Groq’s TSP (Ch. 10)</strong> removes caches
+                        <strong>Why It Lives On in AI Silicon (Ch. 12):</strong> General CPUs suffer unpredictable
+                        cache misses, so Itanium struggled — yet <strong>Groq’s TSP (Ch. 12)</strong> removes caches
                         for deterministic SRAM so the compiler schedules every cycle statically!
                       </li>
                     </ul>
@@ -699,7 +699,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
                       <li>
                         <strong>Modern Evolution:</strong> Shipped in Intel Pentium 4; modern Zen 5 &amp; Lion Cove
                         use decoupled <strong>Fetch Target Queues (FTQ)</strong> + multi-branch predictors feeding{' '}
-                        <strong>µop Caches</strong> (Section 4.3.2).
+                        <strong>µop Caches</strong> (Section 5.3.2).
                       </li>
                     </ul>
                   </div>
@@ -711,7 +711,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                     <strong style={{ color: 'var(--ok)' }}>Architectural Synthesis:</strong>{' '}
                     Compile-time VLIW wins when memory latency is deterministic (DSP, <strong>Groq TSP</strong> in
-                    Ch. 10); runtime OoO + Trace/µop-Cache fetch wins when pointer chasing and cache misses dominate
+                    Ch. 12); runtime OoO + Trace/µop-Cache fetch wins when pointer chasing and cache misses dominate
                     (CPUs).
                   </div>
                 </div>
@@ -735,7 +735,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
                   Interval (<MathFormula tex="\text{II}" />) without hardware OoO logic. Both techniques failed to
                   dethrone OoO on general-purpose servers (e.g., Intel Itanium / EPIC) because dynamic DRAM cache misses
                   stall an entire VLIW bundle in lockstep — yet they thrive today in deterministic accelerators like{' '}
-                  <strong>Groq’s Tensor Streaming Processor (TSP, Ch. 10)</strong>!
+                  <strong>Groq’s Tensor Streaming Processor (TSP, Ch. 12)</strong>!
                 </li>
                 <li>
                   <strong>Rotenberg, Bennett &amp; Smith (MICRO 1996) Trace Caches:</strong> Even with an ideal OoO
@@ -878,7 +878,7 @@ export const ilpAndRegisterRenamingTopic: Topic = {
               <Callout kind="invariant" title="Preview: Why Rename Saves ‘Old Phys’ in the Reorder Buffer (ROB)">
                 Whenever an instruction overwrites <code>RAT[R1]</code> from <code>P1</code> to <code>P32</code>,
                 it records the overwritten tag (<code>Old Phys = P1</code>) in an in-order FIFO called the{' '}
-                <strong>Reorder Buffer (ROB)</strong> — covered in full in Section 4.2. That saved tag tells the
+                <strong>Reorder Buffer (ROB)</strong> — covered in full in Section 5.2. That saved tag tells the
                 core both <em>which</em> register to recycle on commit and how to roll back cleanly on a fault!
               </Callout>
             </>

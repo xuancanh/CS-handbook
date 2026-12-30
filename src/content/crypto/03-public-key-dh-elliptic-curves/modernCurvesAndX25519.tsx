@@ -188,7 +188,7 @@ function MontgomeryLadderSvg() {
 
 export const modernCurvesX25519Topic: Topic = {
   id: 'modern-curves-x25519',
-  number: '3.2',
+  number: '4.2',
   title: 'Modern Curves: Curve25519, X25519 & Subtle Traps',
   summary:
     'Design constant-time x-only ECDH with Montgomery curves and the CSWAP Montgomery ladder (RFC 7748), analyze cofactor 8 clamping, quadratic twists, and Weierstrass invalid-curve attacks, explore the live F_1093 lab, and preview Shor’s quantum threat.',
@@ -196,12 +196,12 @@ export const modernCurvesX25519Topic: Topic = {
   sections: [
     {
       id: 'modern-curves-x25519-traps',
-      number: '3.3',
+      number: '4.3',
       title: 'Curve25519 / X25519, Montgomery Ladders & Subtle Traps',
       depth: 'sota',
       summary:
         'Explore Curve25519 and RFC 7748 X25519: Montgomery x-only differential addition, branchless CSWAP, scalar clamping, cofactor clearing, quadratic twist security, invalid-curve attacks, and Shor’s quantum algorithm.',
-      prerequisites: ['Section 3.2 (DH subgroups & ECC geometry)'],
+      prerequisites: ['Section 4.2 (DH subgroups & ECC geometry)'],
       terms: [
         'Montgomery Curve',
         'Curve25519 / X25519 (RFC 7748)',
@@ -349,7 +349,7 @@ export const modernCurvesX25519Topic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Compiler hazard warning (Ch 10):</strong> Modern optimizing compilers (Clang/GCC) can sometimes
+                <strong>Compiler hazard warning (Ch 12):</strong> Modern optimizing compilers (Clang/GCC) can sometimes
                 recognize <code>0ULL - swap</code> patterns and emit conditional move (<code>cmov</code>) or even branch
                 instructions on 1-bit variables. Production libraries (<code>libsodium</code>, <code>BoringSSL</code>,{' '}
                 <code>dalek-cryptography/subtle</code>) add compiler memory barriers or inspect generated assembly with{' '}
@@ -518,12 +518,12 @@ export const modernCurvesX25519Topic: Topic = {
         },
         {
           id: 'shor-quantum-horizon',
-          title: 'Shor’s Algorithm & the Post-Quantum Horizon (→ Chapter 6)',
+          title: 'Shor’s Algorithm & the Post-Quantum Horizon (→ Chapter 8)',
           subtitle: 'Why a fault-tolerant quantum computer breaks RSA, FFDHE, and ECC in polynomial time',
           tag: 'SOTA · Quantum Threat Preview',
           fragments: 1,
           takeaway:
-            'Shor’s quantum period-finding algorithm solves integer factoring, finite-field DLP, and ECDLP in O((log N)³) time—driving Harvest Now, Decrypt Later (HNDL) migration to hybrid X25519 + ML-KEM (Ch 6).',
+            'Shor’s quantum period-finding algorithm solves integer factoring, finite-field DLP, and ECDLP in O((log N)³) time—driving Harvest Now, Decrypt Later (HNDL) migration to hybrid X25519 + ML-KEM (Ch 8).',
           visual: (
             <div className="lab-grid-2" style={{ alignItems: 'start' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
@@ -572,7 +572,7 @@ export const modernCurvesX25519Topic: Topic = {
                         decrypt long-lived secrets once fault-tolerant quantum computers arrive.
                       </div>
                       <div>
-                        <strong>Hybrid Defense (Ch 6):</strong> TLS 1.3 (Chrome, Cloudflare, OpenSSH) pairs classical{' '}
+                        <strong>Hybrid Defense (Ch 8):</strong> TLS 1.3 (Chrome, Cloudflare, OpenSSH) pairs classical{' '}
                         <strong>X25519</strong> with lattice <strong>ML-KEM-768</strong> (NIST FIPS 203) in{' '}
                         <code>X25519MLKEM768</code>—secure if <em>either</em> holds.
                       </div>
@@ -611,7 +611,7 @@ export const modernCurvesX25519Topic: Topic = {
           id: 'check-x25519-clamping-twist',
           title: 'Diagnostic Check: X25519 Clamping, Twists & Invalid Curves',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.3',
+          tag: 'Retrieval Check · Section 4.3',
           takeaway:
             'RFC 7748 clamping makes k ≡ 0 (mod 8) to clear Curve25519’s cofactor 8 and its twist’s cofactor 4 while fixing bit 254 for a constant-length 255-step ladder.',
           visual: (
@@ -644,7 +644,7 @@ export const modernCurvesX25519Topic: Topic = {
             <>
               <p>
                 Notice Option B describes <strong>Ed25519</strong> key derivation (RFC 8032 hashes the 32-byte seed with
-                SHA-512 and then clamps the lower 32 bytes before scalar multiplication—covered in Chapter 4!), not
+                SHA-512 and then clamps the lower 32 bytes before scalar multiplication—covered in Chapter 5!), not
                 X25519’s scalar clamping itself.
               </p>
             </>

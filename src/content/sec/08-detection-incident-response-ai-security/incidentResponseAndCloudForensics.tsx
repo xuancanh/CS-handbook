@@ -10,7 +10,7 @@ import {
 
 export const incidentResponseAndCloudForensicsTopic: Topic = {
   id: 'incident-response-and-cloud-forensics',
-  number: '9.2',
+  number: '11.2',
   title: 'Incident Response (PICERL) & Cloud Forensics',
   summary:
     'Execute structured incident response using the six-phase PICERL lifecycle, preserve fragile volatile evidence following the RFC 3227 Order of Volatility, and sequence cloud containment, forensic snapshots, and credential revocation without tipping off or blind-rebuilding.',
@@ -18,7 +18,7 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
   sections: [
     {
       id: 'picerl-volatility-and-cloud-containment',
-      number: '9.2.1',
+      number: '11.2.1',
       title: 'PICERL Lifecycle, Order of Volatility & Cloud Containment Sequence',
       depth: 'mechanism',
       summary:
@@ -306,7 +306,7 @@ export const incidentResponseAndCloudForensicsTopic: Topic = {
           id: 'check-picerl-volatility',
           title: 'Retrieval Check · Order of Volatility & Cloud Containment',
           subtitle: 'Select the containment action that stops lateral spread without destroying volatile forensic evidence',
-          tag: 'Check · Section 9.2',
+          tag: 'Check · Section 11.2',
           takeaway:
             'Quarantine network egress first while keeping the workload alive to capture volatile RAM and /proc descriptors, snapshot persistent disks, and then revoke credentials and eradicate.',
           visual: (

@@ -454,10 +454,10 @@ export function AmdahlIronLawLab({ initialTab = 'amdahl' }: { initialTab?: LabTa
                 />
                 <span style={{ fontSize: '0.69rem', color: 'var(--text-faint)' }}>
                   {cpi < 1.0
-                    ? 'CPI < 1.0: modern superscalar core completing >1 ins/tick (Ch. 4 preview)'
+                    ? 'CPI < 1.0: modern superscalar core completing >1 ins/tick (Ch. 5 preview)'
                     : cpi >= 2.2
                     ? `High CPI: at ${freqGhz.toFixed(1)} GHz, a 100 ns RAM miss stalls ~${Math.round(100 * freqGhz)} cycles!`
-                    : 'CPI < 1.0 = superscalar (>1 ins/tick, Ch. 4); CPI > 1.0 = stalls & RAM waits'}
+                    : 'CPI < 1.0 = superscalar (>1 ins/tick, Ch. 5); CPI > 1.0 = stalls & RAM waits'}
                 </span>
               </label>
 

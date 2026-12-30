@@ -162,7 +162,7 @@ function PushVsPullBfsSvg() {
 
 export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
   id: 'irregular-execution-and-direction-optimizing-bfs',
-  number: '6.1',
+  number: '7.1',
   title: 'Irregular Graph Execution, Push–Pull Frontiers & Direction-Optimizing BFS',
   summary:
     'Understand why Compressed Sparse Row (CSR) graphs break SIMD vectorization, L1 spatial locality, and static loops; quantify power-law hub skew and atomic CAS contention on visited bitmaps; derive Push vs. Pull frontier complexity; and master Beamer Direction-Optimizing BFS (α/β thresholds) plus Ligra and GraphIt.',
@@ -170,7 +170,7 @@ export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
   sections: [
     {
       id: 'why-csr-breaks-simd-locality-and-static-balance',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Why CSR Graphs Break SIMD, Spatial Locality & Static Loop Balance',
       depth: 'concept',
       summary:
@@ -327,7 +327,7 @@ export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
           id: 'check-csr-irregular-bottlenecks',
           title: 'Diagnostic Check: CSR Memory & Contention Bottlenecks',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           takeaway:
             'Guard every visited[] atomic CAS with a plain read (TTAS) and pack visited flags into an LLC-resident bitmap to eliminate RFO storms and DRAM misses.',
           visual: (
@@ -371,12 +371,12 @@ export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
     },
     {
       id: 'push-pull-beamer-and-ligra-graphit',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Push vs. Pull Frontiers, Beamer Direction-Optimizing BFS & Ligra/GraphIt',
       depth: 'mechanism',
       summary:
         'Derive Push vs. Pull frontier work complexity, establish Beamer’s α and β switching heuristics, and connect to declarative sparse/dense edgeMap execution in Ligra and GraphIt.',
-      prerequisites: ['Section 6.1.1 (CSR Locality, Skew & TTAS Bitmap Guards)'],
+      prerequisites: ['Section 7.1.1 (CSR Locality, Skew & TTAS Bitmap Guards)'],
       terms: [
         'Push (Top-Down) vs. Pull (Bottom-Up)',
         'Beamer Direction-Optimizing BFS (α, β)',
@@ -594,7 +594,7 @@ VertexSubset edgeMap(const Graph& G, const VertexSubset& U, EdgeFn F) {
           id: 'check-beamer-crossover',
           title: 'Diagnostic Check: Beamer Direction-Optimizing BFS Crossover',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           takeaway:
             'Trigger Push → Pull when m_f > m_u / α (frontier edges explode) and Pull → Push when n_f < V / β (frontier shrinks).',
           visual: (

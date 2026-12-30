@@ -104,7 +104,7 @@ function UmaVsNumaAndDirectorySvg() {
       {/* Worked Example Step Box */}
       <rect x="398" y="173" width="396" height="66" rx="6" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
       <text x="410" y="190" fontSize="9.6" fontWeight="700" fill="var(--accent)">
-        Trace: Core 0 Writes 0x1000 → Sends GetM (= 6.1&apos;s BusRdX / RFO)
+        Trace: Core 0 Writes 0x1000 → Sends GetM (= 7.1&apos;s BusRdX / RFO)
       </text>
       <text x="410" y="206" fontSize="8.9" fill="var(--text-secondary)">
         1) Home Agent checks <tspan fontFamily="var(--font-mono)" fontWeight="700">[0 1 0 1]</tspan> → unicasts <tspan fontFamily="var(--font-mono)" fill="var(--danger)">Inv</tspan> ONLY to <tspan fontWeight="700">C1 &amp; C3</tspan> (C2 untouched!)
@@ -372,7 +372,7 @@ function NocAndSocketTopologiesSvg() {
 
 export const directoriesAndNumaTopic: Topic = {
   id: 'directories-and-numa',
-  number: '6.2',
+  number: '7.2',
   title: 'Scalable Coherence: Directories, NoCs & NUMA',
   summary:
     'Why broadcast snooping collapses past ~8–16 cores, how Home Agent directories replace broadcasts with targeted invalidations, Ring vs. 2D Mesh / UPI / Infinity Fabric topologies, and NUMA latency cliffs.',
@@ -380,12 +380,12 @@ export const directoriesAndNumaTopic: Topic = {
   sections: [
     {
       id: 'directories-and-noc-topologies',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Directories, Snoop Filters & On-Chip Network (NoC) Topologies',
       depth: 'internals',
       summary:
         'Why multi-socket servers moved from UMA to NUMA, how a 4-core directory bitvector replaces O(N²) broadcasts, snoop-filter back-invalidations (and side-channel attacks), and Ring vs. 2D Mesh / UPI / Infinity Fabric topologies.',
-      prerequisites: ['Topic 6.1 (Cache Coherence & MESI/MOESI Protocols)'],
+      prerequisites: ['Topic 7.1 (Cache Coherence & MESI/MOESI Protocols)'],
       terms: [
         'UMA',
         'NUMA',
@@ -441,17 +441,17 @@ export const directoriesAndNumaTopic: Topic = {
                   <strong>Sharer Bitvector</strong> (1 bit per core).
                 </li>
               </ol>
-              <h4>Mapping Topic 6.1 Bus Messages → Directory Point-to-Point Messages</h4>
+              <h4>Mapping Topic 7.1 Bus Messages → Directory Point-to-Point Messages</h4>
               <p>
-                Directory protocols use the exact same MESI semantics as Topic 6.1, just sent as point-to-point
+                Directory protocols use the exact same MESI semantics as Topic 7.1, just sent as point-to-point
                 network packets instead of shared-bus broadcasts:
               </p>
               <ul>
                 <li>
-                  <code>GetS</code> (Get Shared) ↔ Topic 6.1’s <code>BusRd</code> (read miss)
+                  <code>GetS</code> (Get Shared) ↔ Topic 7.1’s <code>BusRd</code> (read miss)
                 </li>
                 <li>
-                  <code>GetM</code> (Get Modified) ↔ Topic 6.1’s <code>BusRdX / RFO</code> (write miss /
+                  <code>GetM</code> (Get Modified) ↔ Topic 7.1’s <code>BusRdX / RFO</code> (write miss /
                   Read-For-Ownership)
                 </li>
                 <li>
@@ -744,12 +744,12 @@ export const directoriesAndNumaTopic: Topic = {
     },
     {
       id: 'numa-architecture-and-pinning',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'NUMA Architecture, Linux First-Touch & Production Pinning',
       depth: 'internals',
       summary:
         'Worked trace of Linux First-Touch allocation and NUMA swap insanity, unloaded vs. remote HITM latency cliffs, vNUMA & CFS throttling in cloud containers, and production pinning playbooks.',
-      prerequisites: ['Section 6.2.1 (Directories, Snoop Filters & NoC Topologies)'],
+      prerequisites: ['Section 7.2.1 (Directories, Snoop Filters & NoC Topologies)'],
       terms: [
         'NUMA',
         'first-touch policy',

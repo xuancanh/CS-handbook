@@ -176,7 +176,7 @@ function LweNoiseLatticeSvg() {
 
 export const quantumThreatAndMlKemTopic: Topic = {
   id: 'quantum-threat-and-ml-kem',
-  number: '6.1',
+  number: '8.1',
   title: 'Quantum Threats, Lattice Foundations & NIST FIPS 203 ML-KEM',
   summary:
     'Understand Shor vs. Grover quantum speedups, Harvest Now Decrypt Later (HNDL), worst-case SVP/CVP to LWE/Module-LWE reductions, NTT arithmetic in Z_3329[X]/(X^256+1), the Fujisaki–Okamoto CCA2 transform, and the KyberSlash timing side-channel.',
@@ -184,12 +184,12 @@ export const quantumThreatAndMlKemTopic: Topic = {
   sections: [
     {
       id: 'quantum-threats-hndl',
-      number: '6.1',
+      number: '8.1',
       title: 'Quantum Threats & Harvest-Now-Decrypt-Later',
       depth: 'concept',
       summary:
         'Contrast Shor’s polynomial period-finding against Grover’s quadratic search, trace why Harvest Now Decrypt Later makes key-exchange migration urgent today, and motivate the pivot from abelian hidden subgroups to worst-case lattices.',
-      prerequisites: ['Chapter 3 (RSA, DH, ECC)', 'Chapter 5 (TLS 1.3 Key Schedule)'],
+      prerequisites: ['Chapter 4 (RSA, DH, ECC)', 'Chapter 6 (TLS 1.3 Key Schedule)'],
       terms: [
         'Shor’s Algorithm',
         'Grover’s Algorithm',
@@ -399,7 +399,7 @@ export const quantumThreatAndMlKemTopic: Topic = {
           id: 'check-quantum-threat-hndl',
           title: 'Diagnostic Check: Quantum Threat & HNDL Prioritization',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1',
+          tag: 'Retrieval Check · Section 8.1',
           takeaway:
             'HNDL threatens stored ECDHE/RSA ciphertexts retroactively, so hybrid KEMs deploy first while AES-256 and SHA-384 remain quantum-safe.',
           visual: (
@@ -442,12 +442,12 @@ export const quantumThreatAndMlKemTopic: Topic = {
     },
     {
       id: 'lattice-ml-kem-fips203',
-      number: '6.2',
+      number: '8.2',
       title: 'Lattice Foundations & NIST FIPS 203 ML-KEM',
       depth: 'mechanism',
       summary:
         'Derive LWE and Module-LWE over Z_3329[X]/(X^256+1), speed up polynomial products with the Number Theoretic Transform (NTT), enforce IND-CCA2 via the Fujisaki–Okamoto transform, and eliminate the KyberSlash division timing leak.',
-      prerequisites: ['Section 6.1 (SVP/CVP intuition)', 'Chapter 3 (IND-CCA2 KEMs)'],
+      prerequisites: ['Section 8.1 (SVP/CVP intuition)', 'Chapter 4 (IND-CCA2 KEMs)'],
       terms: [
         'Learning With Errors (LWE)',
         'Module-LWE',
@@ -707,7 +707,7 @@ export const quantumThreatAndMlKemTopic: Topic = {
           id: 'check-ml-kem-fo-kyberslash',
           title: 'Diagnostic Check: FO Transform & KyberSlash',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2',
+          tag: 'Retrieval Check · Section 8.2',
           takeaway:
             'FO re-encryption + implicit rejection blocks chosen-ciphertext reaction attacks, while constant-time Barrett multiply-shift eliminates KyberSlash hardware div timing leaks.',
           visual: (

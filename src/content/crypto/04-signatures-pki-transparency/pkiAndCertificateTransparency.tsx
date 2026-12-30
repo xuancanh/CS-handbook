@@ -177,7 +177,7 @@ function CtMerkleTreeSvg() {
 
 export const pkiAndCertificateTransparencyTopic: Topic = {
   id: 'pki-and-certificate-transparency',
-  number: '4.3',
+  number: '5.3',
   title: 'X.509 PKI, Revocation & Certificate Transparency',
   summary:
     'Trace trust chains from Root CAs to SAN leaves, see why CRLs and live OCSP fail-open, examine the 2011 DigiNotar breach, and verify append-only Certificate Transparency Merkle logs.',
@@ -185,7 +185,7 @@ export const pkiAndCertificateTransparencyTopic: Topic = {
   sections: [
     {
       id: 'x509-revocation-ct',
-      number: '4.3',
+      number: '5.3',
       title: 'X.509 PKI, Revocation & Certificate Transparency',
       depth: 'sota',
       summary:
@@ -573,7 +573,7 @@ export const pkiAndCertificateTransparencyTopic: Topic = {
           id: 'check-pki-revocation-ct',
           title: 'Diagnostic Check: PKI Revocation & Certificate Transparency',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.3',
+          tag: 'Retrieval Check · Section 5.3',
           takeaway:
             'CT makes rogue issuance publicly visible via mandatory SCTs and O(log N) Merkle proofs, while live OCSP fails-open under network interception.',
           visual: (

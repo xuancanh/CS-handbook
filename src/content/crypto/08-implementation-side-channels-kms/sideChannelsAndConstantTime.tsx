@@ -283,7 +283,7 @@ function CacheTimingFlushReloadSvg() {
 
 export const sideChannelsAndConstantTimeTopic: Topic = {
   id: 'side-channels-and-constant-time',
-  number: '10.1',
+  number: '12.1',
   title: 'Constant-Time Engineering, Microarchitectural Leaks & Real Crypto Bugs',
   summary:
     'Bridge mathematical IND-CCA2/EUF-CMA definitions to physical silicon: constant-time masking, AES T-table Flush+Reload cache leaks, compiler branch re-introduction, Lucky 13, Heartbleed, RSA-CRT faults, and dudect Welch t-test verification.',
@@ -291,14 +291,14 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
   sections: [
     {
       id: 'constant-time-microarchitecture',
-      number: '10.1',
+      number: '12.1',
       title: 'Constant-Time Programming & Microarchitectural Side Channels',
       depth: 'mechanism',
       summary:
         'Why black-box security proofs fail on real CPUs: secret-dependent branches, L1D cache-line lookups, variable-latency DIV instructions, branchless bitmask barriers, and an interactive leakage lab.',
       prerequisites: [
         'Chapter 1 (AES-NI / IND-CCA2)',
-        'Chapter 6 (ML-KEM & KyberSlash)',
+        'Chapter 8 (ML-KEM & KyberSlash)',
       ],
       terms: [
         'Constant-Time Programming',
@@ -557,7 +557,7 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           title: 'Interactive Lab: Microarchitectural Leakage & dudect Welch t-Test',
           subtitle:
             'Predict → Observe → Explain across early-exit memcmp, AES T-tables, KyberSlash DIV, and constant-time mask repairs',
-          tag: 'Interactive Lab · Section 10.1',
+          tag: 'Interactive Lab · Section 12.1',
           takeaway:
             'Microarchitectural differences as small as a few CPU cycles cross dudect’s |t| > 4.5 threshold rapidly; constant-time masks + barriers collapse Class A/B distributions together.',
           visual: <ConstantTimeLeakLab />,
@@ -575,7 +575,7 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           id: 'check-constant-time-foundations',
           title: 'Diagnostic Check: Cache Timing & Compiler Barriers',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 10.1',
+          tag: 'Retrieval Check · Section 12.1',
           takeaway:
             'Secret-indexed T-tables leak cache lines under Flush+Reload, and constant-time masks require compiler optimization barriers to prevent branch re-introduction.',
           visual: (
@@ -618,15 +618,15 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
     },
     {
       id: 'real-world-bugs-and-verification',
-      number: '10.2',
+      number: '12.2',
       title: 'Famous Real-World Crypto Bugs & Empirical Leakage Verification',
       depth: 'internals',
       summary:
         'Analyze Lucky 13, Bleichenbacher/Manger padding oracles, Heartbleed (CVE-2014-0160), RSA-CRT fault injection & Rowhammer, and verify constant-time properties via dudect Welch t-tests and ctgrind tainting.',
       prerequisites: [
-        'Section 10.1 (Constant-time rules)',
-        'Chapter 2 (MAC-then-Encrypt vs AEAD)',
-        'Chapter 3 (CRT-RSA)',
+        'Section 12.1 (Constant-time rules)',
+        'Chapter 3 (MAC-then-Encrypt vs AEAD)',
+        'Chapter 4 (CRT-RSA)',
       ],
       terms: [
         'Lucky 13',
@@ -882,7 +882,7 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           id: 'check-real-world-bugs',
           title: 'Diagnostic Check: Lucky 13, Heartbleed & CRT Faults',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 10.2',
+          tag: 'Retrieval Check · Section 12.2',
           takeaway:
             'RSA-CRT requires verify-after-sign to stop Bellcore GCD factorization, while TLS 1.3 AEAD eliminates Lucky 13 CBC-HMAC timing cliffs.',
           visual: (
@@ -1012,7 +1012,7 @@ export const sideChannelsAndConstantTimeTopic: Topic = {
           id: 'check-dudect-and-ctgrind',
           title: 'Diagnostic Check: Empirical vs. Taint Verification',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 10.2',
+          tag: 'Retrieval Check · Section 12.2',
           takeaway:
             'ctgrind detects secret branches and addresses under Valgrind, whereas dudect Welch t-testing on real silicon catches hardware instruction latency leaks like DIV.',
           visual: (

@@ -499,14 +499,14 @@ export const storedProgramAndCycleTopic: Topic = {
                 <strong>debuggers</strong>, and <strong>just-in-time (JIT) runtimes</strong> possible. The
                 flip side is the classic <strong>von Neumann bottleneck</strong>: because instructions and data
                 share the path to RAM, the CPU spends huge effort avoiding unnecessary trips across that slow
-                bus (which motivates on-chip memory hierarchies in <strong>Chapter 5</strong>).
+                bus (which motivates on-chip memory hierarchies in <strong>Chapter 6</strong>).
               </Callout>
               <Callout kind="production" title="Von Neumann vs. Modified Harvard & Hardware NX / W^X Security">
                 <p style={{ margin: '0 0 0.45rem' }}>
                   <strong>Modified Harvard inside the core:</strong> A classic <em>Harvard architecture</em>{' '}
                   physically separates instruction and data memory buses. Modern CPUs keep unified Von Neumann
                   RAM externally, but use a <strong>modified Harvard</strong> split inside the core — separate
-                  on-chip <code>L1i</code> (instruction) and <code>L1d</code> (data) caches (Chapter 5) so the
+                  on-chip <code>L1i</code> (instruction) and <code>L1d</code> (data) caches (Chapter 6) so the
                   CPU can fetch instructions and load data simultaneously.
                 </p>
                 <p style={{ margin: 0 }}>
@@ -575,7 +575,7 @@ export const storedProgramAndCycleTopic: Topic = {
                   },
                   {
                     label: 'Small On-Chip Cache (SRAM)',
-                    sublabel: 'Fast on-chip transistor cells (previewed in Ch. 5)',
+                    sublabel: 'Fast on-chip transistor cells (previewed in Ch. 6)',
                     value: 1.0,
                     displayValue: '~1 ns (~3 cyc)',
                     tone: 'teal',
@@ -659,7 +659,7 @@ export const storedProgramAndCycleTopic: Topic = {
                   <strong>Transistor area &amp; cost:</strong> A <em>multi-ported</em> register bit (wired so
                   the ALU can read two source registers and write one destination simultaneously in a single
                   tick) takes dozens of transistors. Fast on-chip <strong>SRAM</strong> (Static RAM, used for
-                  caches in Chapter 5) takes ~6 transistors per bit, whereas off-chip <strong>DRAM</strong>{' '}
+                  caches in Chapter 6) takes ~6 transistors per bit, whereas off-chip <strong>DRAM</strong>{' '}
                   (Dynamic RAM, main memory) uses just 1 transistor + 1 microscopic capacitor. 64 GB of
                   register cells would cover a dining-room table in silicon.
                 </li>
@@ -825,7 +825,7 @@ export const storedProgramAndCycleTopic: Topic = {
                 </li>
               </ol>
               <p>
-                In <strong>Chapter 2</strong>, we will see how processors speed this up by overlapping Fetch,
+                In <strong>Chapter 3</strong>, we will see how processors speed this up by overlapping Fetch,
                 Decode, and Execute across consecutive instructions like an assembly line — without breaking
                 the programmer’s illusion that instructions run cleanly one by one.
               </p>

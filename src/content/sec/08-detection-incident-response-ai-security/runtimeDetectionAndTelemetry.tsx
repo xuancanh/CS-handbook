@@ -154,7 +154,7 @@ function EbpfFalcoTelemetrySvg() {
 
 export const runtimeDetectionAndTelemetryTopic: Topic = {
   id: 'runtime-detection-and-telemetry',
-  number: '9.1',
+  number: '11.1',
   title: 'Runtime Detection & Kernel eBPF Telemetry',
   summary:
     'Map adversary behavior across the MITRE ATT&CK kill chain, contrast Linux auditd with kernel eBPF sensors (Falco and Tetragon), write portable Sigma behavioral rules without alert fatigue, and triage fileless binaries in /proc.',
@@ -162,7 +162,7 @@ export const runtimeDetectionAndTelemetryTopic: Topic = {
   sections: [
     {
       id: 'mitre-ebpf-sigma-and-triage',
-      number: '9.1.1',
+      number: '11.1.1',
       title: 'Kill Chains, Kernel eBPF Telemetry, Sigma Hygiene & Syscall Triage',
       depth: 'internals',
       summary:
@@ -462,7 +462,7 @@ ss -tunap | grep 4812`}
           id: 'check-ebpf-runtime-detection',
           title: 'Retrieval Check · eBPF Telemetry & Fileless Execution',
           subtitle: 'Diagnose why kernel eBPF catches stealthy payloads that evade disk antivirus and auditd',
-          tag: 'Check · Section 9.1',
+          tag: 'Check · Section 11.1',
           takeaway:
             'Kernel eBPF tracepoints intercept every raw syscall including memfd_create() and execveat() at the kernel boundary without Netlink drops or user-space hook tampering.',
           visual: (

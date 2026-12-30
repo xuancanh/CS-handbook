@@ -167,7 +167,7 @@ function XzIfuncAttackChainSvg() {
 
 export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
   id: 'forensics-solarwinds-and-xz-utils',
-  number: '8.3',
+  number: '10.3',
   title: 'Forensics: SolarWinds SUNBURST & XZ Utils (CVE-2024-3094)',
   summary:
     'Dissect two landmark real-world supply-chain compromises—SolarWinds SUNBURST (2020) build-pipeline DLL injection inside signed updates and XZ Utils CVE-2024-3094 tarball/IFUNC hijacking—plus CLI forensic auditing with cosign, nm, and objdump.',
@@ -175,7 +175,7 @@ export const forensicsSolarwindsAndXzUtilsTopic: Topic = {
   sections: [
     {
       id: 'solarwinds-xz-forensics-and-cli',
-      number: '8.3.1',
+      number: '10.3.1',
       title: 'SUNBURST, XZ Utils (CVE-2024-3094) & Forensic Binary Verification',
       depth: 'sota',
       summary:
@@ -400,7 +400,7 @@ LD_DEBUG=bindings /usr/sbin/sshd -t 2>&1 | grep RSA_public_decrypt`}
           id: 'check-solarwinds-and-xz',
           title: 'Retrieval Check · SUNBURST & XZ Utils Supply-Chain Forensics',
           subtitle: 'Identify the structural flaw common to both SolarWinds SUNBURST and XZ Utils (CVE-2024-3094)',
-          tag: 'Check · Section 8.3',
+          tag: 'Check · Section 10.3',
           takeaway:
             'Both SUNBURST and XZ Utils evaded upstream Git code review by injecting malicious code downstream—inside the build server or release tarball—highlighting the need for isolated builds and reproducible source parity.',
           visual: (

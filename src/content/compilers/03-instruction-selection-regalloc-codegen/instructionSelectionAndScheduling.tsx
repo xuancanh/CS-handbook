@@ -167,7 +167,7 @@ function IselDagTilingSvg() {
 
 export const instructionSelectionAndSchedulingTopic: Topic = {
   id: 'instruction-selection-and-scheduling',
-  number: '6.1',
+  number: '7.1',
   title: 'Instruction Selection & Latency Scheduling',
   summary:
     'Map target-independent Static Single Assignment (SSA) Intermediate Representation (IR) onto real Instruction Set Architecture (ISA) patterns using Maximal Munch, Bottom-Up Rewrite System (BURS) Dynamic Programming, LLVM SelectionDAG vs. GlobalISel, and critical-path instruction scheduling.',
@@ -175,7 +175,7 @@ export const instructionSelectionAndSchedulingTopic: Topic = {
   sections: [
     {
       id: 'isel-dag-tiling-and-burs',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'DAG Tiling Intuition, Maximal Munch & BURS DP',
       depth: 'concept',
       summary:
@@ -340,7 +340,7 @@ export const instructionSelectionAndSchedulingTopic: Topic = {
           id: 'check-isel-tiling-and-phase-ordering',
           title: 'Diagnostic Check: Maximal Munch vs. BURS DP & DAG Sharing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           fragments: 0,
           takeaway:
             'BURS guarantees minimum-cost tree covering via bottom-up DP, but shared DAG nodes with multiple uses require materialization or cloning rather than silent swallowing.',
@@ -386,12 +386,12 @@ export const instructionSelectionAndSchedulingTopic: Topic = {
     },
     {
       id: 'llvm-isel-and-instruction-scheduling',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'LLVM SelectionDAG, GlobalISel & Critical-Path Scheduling',
       depth: 'mechanism',
       summary:
         'Trace how LLVM lowers SSA IR through SelectionDAG vs. GlobalISel Generic Machine IR (gMIR), and schedule instructions across Read-After-Write (RAW), Write-After-Read (WAR), and Write-After-Write (WAW) hazards.',
-      prerequisites: ['Section 6.1.1 (DAG Tiling & BURS DP)'],
+      prerequisites: ['Section 7.1.1 (DAG Tiling & BURS DP)'],
       terms: [
         'SelectionDAG',
         'GlobalISel (gMIR)',
@@ -613,7 +613,7 @@ add  eax, ecx          ; join both pipelines with minimal stalls`}
           id: 'check-scheduling-and-globalisel',
           title: 'Diagnostic Check: Pre-RA vs. Post-RA Scheduling & GlobalISel',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             'Pre-RA scheduling enjoys freedom from false WAR/WAW edges at the risk of register spills; Post-RA scheduling avoids spills but is constrained by physical register reuse.',

@@ -158,7 +158,7 @@ function Tls13KeyScheduleSvg() {
 
 export const tls13AndNoiseTopic: Topic = {
   id: 'tls13-and-noise-protocols',
-  number: '5.1',
+  number: '6.1',
   title: 'TLS 1.3 & Noise Protocol Framework',
   summary:
     'Analyze Authenticated Key Exchange (AKE) security goals, TLS 1.3 (RFC 8446) 1-RTT handshakes and 3-stage HKDF schedules, 0-RTT replay hazards, and the Noise Protocol Framework powering WireGuard.',
@@ -166,7 +166,7 @@ export const tls13AndNoiseTopic: Topic = {
   sections: [
     {
       id: 'tls13-anatomy-key-schedule',
-      number: '5.1',
+      number: '6.1',
       title: 'TLS 1.3 Anatomy & Key Schedule',
       depth: 'mechanism',
       prerequisites: [
@@ -227,7 +227,7 @@ export const tls13AndNoiseTopic: Topic = {
                   <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     If <strong>current ephemeral session state</strong> leaks today, can the channel{' '}
                     <em>self-heal</em> in future turns? TLS 1.3 relies on a full new handshake for healing; messaging
-                    protocols (Section 5.3) inject fresh DH continuously.
+                    protocols (Section 6.3) inject fresh DH continuously.
                   </div>
                 </div>
               </div>
@@ -536,7 +536,7 @@ export const tls13AndNoiseTopic: Topic = {
           id: 'check-tls13-ake-schedule',
           title: 'Diagnostic Check: TLS 1.3 Key Schedule & 0-RTT',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1',
+          tag: 'Retrieval Check · Section 6.1',
           takeaway:
             'TLS 1.3 0-RTT early data lacks server-ephemeral Forward Secrecy and can be replayed across servers, while 1-RTT keys bind the full Transcript-Hash via HKDF.',
           visual: (
@@ -583,7 +583,7 @@ export const tls13AndNoiseTopic: Topic = {
     },
     {
       id: 'noise-protocol-wireguard',
-      number: '5.2',
+      number: '6.2',
       title: 'Noise Protocol Framework & WireGuard',
       depth: 'internals',
       summary:
@@ -861,7 +861,7 @@ export const tls13AndNoiseTopic: Topic = {
           id: 'check-noise-wireguard',
           title: 'Diagnostic Check: Noise Patterns & WireGuard DoS Defense',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2',
+          tag: 'Retrieval Check · Section 6.2',
           takeaway:
             'Noise_XX hides both static keys under ephemeral ee/es before exchanging identities, while WireGuard’s stateless mac1/mac2 cookie blocks Curve25519 CPU exhaustion.',
           visual: (

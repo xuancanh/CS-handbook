@@ -442,7 +442,7 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
           ),
           notes: (
             <p>
-              Unlike explicit programmer-managed scratchpads (explored for GPUs in Chapter 7), CPU L1/L2 caches are
+              Unlike explicit programmer-managed scratchpads (explored for GPUs in Chapter 8), CPU L1/L2 caches are
               hardware-managed via set-associative replacement, so keeping the working set ≤ 50% of L1/L2 leaves room for
               associativity conflicts, instruction fetches, and prefetch buffers.
             </p>

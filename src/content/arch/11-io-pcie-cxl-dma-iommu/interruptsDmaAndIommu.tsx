@@ -329,7 +329,7 @@ function IommuAcsIsolationSvg() {
 
 export const interruptsDmaAndIommuTopic: Topic = {
   id: 'interrupts-dma-and-iommu',
-  number: '7.2',
+  number: '8.2',
   title: 'Interrupt Routing, DMA Ring Engines & IOMMU Hardware Isolation',
   summary:
     'IO-APIC/LAPIC/GICv3 and MSI-X per-queue interrupt delivery, lockless scatter-gather DMA rings, formal IOMMU & ACS isolation invariants, Intel DDIO "Leaky DMA" cache thrashing, and IOTLB / ATS-PRI page faults.',
@@ -337,14 +337,14 @@ export const interruptsDmaAndIommuTopic: Topic = {
   sections: [
     {
       id: 'interrupt-routing-msix-and-dma-rings',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Interrupt Controllers (APIC / GICv3 / MSI-X) & DMA Scatter-Gather Rings',
       depth: 'internals',
       summary:
         'How MSI-X replaces shared IRQ lines with in-band posted PCIe writes to x86 LAPIC and ARM GICv3 ITS, alongside lockless scatter-gather SQ/CQ descriptor rings.',
       prerequisites: [
-        'Section 7.1.2 (PCIe Posted MemWr & Ordering)',
-        'Arch Ch. 2.3 (Asynchronous Interrupts & Traps)',
+        'Section 8.1.2 (PCIe Posted MemWr & Ordering)',
+        'Arch Ch. 3.3 (Asynchronous Interrupts & Traps)',
       ],
       terms: [
         'IO-APIC / Local APIC',
@@ -609,14 +609,14 @@ export const interruptsDmaAndIommuTopic: Topic = {
     },
     {
       id: 'coherent-ddio-and-iommu-isolation',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Coherent DMA (DDIO), Leaky DMA Thrashing & IOMMU / IOTLB / ATS-PRI',
       depth: 'internals',
       summary:
         'IOMMU hardware isolation proofs & PCIe ACS peer-to-peer containment, non-coherent DMA vs. Intel DDIO "Leaky DMA" cache thrashing, 2-level IOTLB walks, and PCIe ATS/PRI page faults.',
       prerequisites: [
-        'Section 7.2.1 (MSI-X & DMA Scatter-Gather Rings)',
-        'Arch Ch. 5 (Set-Associative LLC & Page-Table Walks)',
+        'Section 8.2.1 (MSI-X & DMA Scatter-Gather Rings)',
+        'Arch Ch. 6 (Set-Associative LLC & Page-Table Walks)',
       ],
       terms: [
         'IOMMU (VT-d / AMD-Vi / SMMU)',
@@ -760,8 +760,8 @@ export const interruptsDmaAndIommuTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>Leaky DMA</strong> connects directly to Chapter 5 (set-associative cache ways) and
-                Chapter 9 (LLC side channels and Intel CAT): because DDIO restricts PCIe writes to a bitmask of LLC ways
+                Notice how <strong>Leaky DMA</strong> connects directly to Chapter 6 (set-associative cache ways) and
+                Chapter 10 (LLC side channels and Intel CAT): because DDIO restricts PCIe writes to a bitmask of LLC ways
                 (<code>IIO_LLC_WAYS</code> MSR), tuning that mask or isolating the application&apos;s hot working set
                 onto separate ways via <strong>Intel Cache Allocation Technology (CAT)</strong> prevents network bursts
                 from evicting compute state.

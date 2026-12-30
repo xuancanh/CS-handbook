@@ -259,7 +259,7 @@ function UalinkNvlinkSvg() {
 
 export const sotaFabricsAndProductionIoTopic: Topic = {
   id: 'sota-fabrics-and-production-io',
-  number: '7.3',
+  number: '8.3',
   title: '2024–2026 Fabrics (PCIe 6.0 / CXL 3.x / UALink) & Production I/O Forensics',
   summary:
     'PCIe Gen6 PAM4 Flit mode + FEC, CXL 3.x Back-Invalidation memory coherency, UALink and NVLink-C2C scale-up fabrics, plus Staff production diagnostics (lspci -vvv, iommu_groups, ethtool -C, VFIO/DPDK) and the interactive PCIe/DMA/IOMMU Lab.',
@@ -267,14 +267,14 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
   sections: [
     {
       id: 'pcie6-cxl3-ualink-sota',
-      number: '7.3.1',
+      number: '8.3.1',
       title: '2024–2026 SOTA Fabrics: PCIe Gen6 PAM4 Flits, CXL 3.x & UALink / NVLink-C2C',
       depth: 'sota',
       summary:
         'Why 64 GT/s forced PAM4 + fixed 256-byte Flits + FEC in PCIe 6.0, how CXL 3.x adds coherent shared memory via Back-Invalidation, and why AI clusters adopt UALink and NVLink-C2C.',
       prerequisites: [
-        'Section 7.1.2 (PCIe TLP/DLLP Credits & Lanes)',
-        'Section 7.2.2 (Coherent DMA & IOMMU)',
+        'Section 8.1.2 (PCIe TLP/DLLP Credits & Lanes)',
+        'Section 8.2.2 (Coherent DMA & IOMMU)',
       ],
       terms: [
         'PCIe 6.0 (Gen6)',
@@ -406,7 +406,7 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                       <strong>Back-Invalidation (BI):</strong> Type-3 device directory sends snoop invalidations back to
                       sharing CPUs! <strong>CXL IDE</strong> encrypts/authenticates link flits against physical bus
-                      probing. (Datacenter DRAM pooling economics &amp; Linux tiering: Ch. 9.3.2!)
+                      probing. (Datacenter DRAM pooling economics &amp; Linux tiering: Ch. 10.3.2!)
                     </div>
                   </div>
                 </div>
@@ -421,7 +421,7 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
               A crashed, Host B never touched its dirty lines). <strong>CXL 3.x</strong> doubles speed via PCIe 6.0
               Flits and adds <strong>Back-Invalidation (<code>BI</code>)</strong> + Port-Based Routing, allowing Host A,
               Host B, and Type-2 accelerators to read/write the <em>same</em> 64-byte cache lines coherently across
-              multi-tier fabric switches! (In Chapter 9.3.2, we examine how hyperscalers like Microsoft Pond and Meta
+              multi-tier fabric switches! (In Chapter 10.3.2, we examine how hyperscalers like Microsoft Pond and Meta
               TPP deploy CXL.mem to eliminate stranded datacenter DRAM.)
             </p>
           ),
@@ -542,14 +542,14 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
     },
     {
       id: 'production-io-forensics-and-lab',
-      number: '7.3.2',
+      number: '8.3.2',
       title: 'Staff/Principal I/O Forensics, VFIO/DPDK & Interactive DMA/IOMMU Lab',
       depth: 'sota',
       summary:
         'Diagnosing PCIe link width/speed downgrades, AER replay storms, and missing ACS via lspci -vvv and /sys/kernel/iommu_groups; tuning ethtool -C coalescing vs. HFT latency; VFIO/DPDK hugepage pinning; and hands-on simulation.',
       prerequisites: [
         'Topics 7.1–7.2 (PCIe Credits, MSI-X, DDIO & IOMMU/ACS)',
-        'Section 7.3.1 (PCIe 6.0 & CXL 3.x)',
+        'Section 8.3.1 (PCIe 6.0 & CXL 3.x)',
       ],
       terms: [
         'lspci -vvv',
@@ -759,9 +759,9 @@ dpdk-devbind.py --bind=vfio-pci 0000:03:00.0`}
           notes: (
             <p>
               With this chapter complete, you now hold the complete hardware–software bridge from CPU cores and coherent
-              caches (Ch. 1–6) out across SoC/PCIe/CXL/UALink fabrics, interrupts, and IOMMU boundaries (Ch. 7) — setting
-              up SIMD/GPUs (Ch. 8), side channels/TMA/chiplets (Ch. 9), AI/quantum silicon (Ch. 10), and memory-safety
-              hardware (Ch. 11).
+              caches (Ch. 1–7) out across SoC/PCIe/CXL/UALink fabrics, interrupts, and IOMMU boundaries (Ch. 8) — setting
+              up SIMD/GPUs (Ch. 9), side channels/TMA/chiplets (Ch. 10), power/thermal SoCs (Ch. 11), AI/quantum silicon (Ch. 12), and memory-safety
+              hardware (Ch. 13).
             </p>
           ),
         },

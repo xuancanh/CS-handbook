@@ -173,7 +173,7 @@ function DiffFlameAndCiSvg() {
 
 export const continuousProfilingAndPerfCiTopic: Topic = {
   id: 'continuous-profiling-perf-ci',
-  number: '6.2',
+  number: '7.2',
   title: 'Continuous Fleet Profiling (2024–2026) & Performance CI Gates',
   summary:
     'Why 100 Hz on-demand perf misses 3 AM micro-bursts, always-on eBPF whole-system profiling (Parca, Pyroscope, Google GWP) at <1% CPU overhead using DWARF/eh_frame, Linux ORC, and debuginfod symbolization, differential flame graphs, and Mann–Whitney U / E-Divisive CI regression gates.',
@@ -181,7 +181,7 @@ export const continuousProfilingAndPerfCiTopic: Topic = {
   sections: [
     {
       id: 'adhoc-sampling-vs-always-on-fleet',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Basics & Sampling Math: Why Ad-Hoc 100 Hz perf Misses 3 AM Micro-Bursts',
       depth: 'concept',
       summary:
@@ -290,7 +290,7 @@ export const continuousProfilingAndPerfCiTopic: Topic = {
     },
     {
       id: 'ebpf-unwinding-dwarf-orc-debuginfod',
-      number: '6.2.2',
+      number: '7.2.2',
       title: '2024–2026 SOTA: eBPF Whole-System Unwinding (DWARF, ORC, SFrame) & debuginfod',
       depth: 'sota',
       summary:
@@ -427,7 +427,7 @@ java -XX:+PreserveFramePointer -XX:+UnlockDiagnosticVMOptions -XX:+DumpPerfMapAt
           id: 'check-ebpf-unwinding-debuginfod',
           title: 'Diagnostic Check: eBPF Unwinding & Symbolization',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           fragments: 0,
           takeaway:
             'In-kernel eBPF .eh_frame/ORC unwinding plus out-of-band debuginfod symbolization solves both truncated stacks and container bloat at < 1% CPU.',
@@ -473,7 +473,7 @@ java -XX:+PreserveFramePointer -XX:+UnlockDiagnosticVMOptions -XX:+DumpPerfMapAt
     },
     {
       id: 'diff-flame-perf-ci-capstone-lab',
-      number: '6.2.3',
+      number: '7.2.3',
       title: 'Differential Flame Graphs, Noisy-VM CI Gates & Capstone Interactive Lab',
       depth: 'sota',
       summary:
@@ -684,7 +684,7 @@ def evaluate_perf_gate(baseline_ms: list[float], candidate_ms: list[float],
           id: 'check-chapter-6-synthesis',
           title: 'Diagnostic Check: Continuous Profiling & Noisy-VM CI Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.3',
+          tag: 'Retrieval Check · Section 7.2.3',
           fragments: 0,
           takeaway:
             'Combine normalized differential flame graphs with non-parametric rank tests (Mann–Whitney U) or E-Divisive change-point detection to catch real code regressions without noisy-neighbor false positives.',
@@ -721,7 +721,7 @@ def evaluate_perf_gate(baseline_ms: list[float], candidate_ms: list[float],
           notes: (
             <>
               <p>
-                Together, Topics 6.1 and 6.2 close the full performance engineering loop: generate realistic open-loop Zipfian load against N+2 sized fleets, capture always-on 19 Hz eBPF profiles across every host at <code>&lt; 1%</code> CPU, diff normalized flame graphs, and gate releases statistically against noisy-VM drift.
+                Together, Topics 7.1 and 7.2 close the full performance engineering loop: generate realistic open-loop Zipfian load against N+2 sized fleets, capture always-on 19 Hz eBPF profiles across every host at <code>&lt; 1%</code> CPU, diff normalized flame graphs, and gate releases statistically against noisy-VM drift.
               </p>
             </>
           ),

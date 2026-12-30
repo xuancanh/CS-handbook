@@ -59,7 +59,7 @@ function YaoOptimizationSvg() {
 
 export const mpcSecretSharingEnginesTopic: Topic = {
   id: 'mpc-secret-sharing-engines',
-  number: '8.1',
+  number: '10.1',
   title: 'Secret Sharing, VSS/DKG, Security Models & MPC Execution Engines',
   summary:
     'Build from additive two-party sharing and Shamir (t, n) polynomials to Feldman/Pedersen VSS, Distributed Key Generation (DKG), Semi-Honest vs. Malicious (UC) security, Oblivious Transfer (IKNP/Silent OT), Yao Garbled Circuits, Beaver Triples, and SPDZ.',
@@ -67,15 +67,15 @@ export const mpcSecretSharingEnginesTopic: Topic = {
   sections: [
     {
       id: 'mpc-shamir-vss-security-models',
-      number: '8.1',
+      number: '10.1',
       title: 'Secret Sharing, Feldman/Pedersen VSS, DKG & UC Security Models',
       depth: 'concept',
       summary:
         'Two-party privacy intuition, Shamir (t, n) Lagrange interpolation, verifiable secret sharing (Feldman & Pedersen), dealerless DKG, and Semi-Honest vs. Malicious (UC) adversarial models.',
       prerequisites: [
         'Chapter 1 (Information-theoretic secrecy & simulation)',
-        'Chapter 3 (Elliptic curve groups)',
-        'Chapter 7 (Pedersen commitments & Zero-Knowledge intuition)',
+        'Chapter 4 (Elliptic curve groups)',
+        'Chapter 9 (Pedersen commitments & Zero-Knowledge intuition)',
       ],
       terms: [
         'Additive Secret Sharing',
@@ -381,7 +381,7 @@ export const mpcSecretSharingEnginesTopic: Topic = {
           id: 'check-mpc-vss-uc',
           title: 'Retrieval Check: Shamir, VSS/DKG & Malicious Security',
           subtitle: 'Predict → Observe → Explain on DKG biasing, Pedersen hiding, and Cleve impossibility',
-          tag: 'Check · Section 8.1',
+          tag: 'Check · Section 10.1',
           visual: (
             <CheckQuestion
               scenario="A custody system uses Shamir (3, 5) with Feldman VSS where a single coordinator node generates secret key d, distributes shares, and calls explicit_bzero(d), claiming UC malicious fairness against 3 colluding nodes."
@@ -420,12 +420,12 @@ export const mpcSecretSharingEnginesTopic: Topic = {
     },
     {
       id: 'mpc-garbled-ot-spdz',
-      number: '8.2',
+      number: '10.2',
       title: 'Oblivious Transfer, Yao Garbled Circuits, GMW/BGW, Beaver Triples & SPDZ',
       depth: 'mechanism',
       summary:
         'Execute private Boolean circuits in O(1) rounds via Yao (Point-and-Permute, Free-XOR, Half-Gates) + IKNP/Silent OT, scale arithmetic MPC with Beaver Triples, and catch active cheaters via SPDZ α-MACs.',
-      prerequisites: ['Section 8.1 (Secret sharing & security models)'],
+      prerequisites: ['Section 10.1 (Secret sharing & security models)'],
       terms: [
         'Oblivious Transfer (OT)',
         'IKNP OT Extension',
@@ -673,7 +673,7 @@ export const mpcSecretSharingEnginesTopic: Topic = {
           id: 'mpc-interactive-lab',
           title: 'Interactive Lab: Shamir, Yao Garbled Gates, SPDZ α-MAC & Path ORAM',
           subtitle: 'Predict → Observe → Explain across secret sharing, 2PC garbling, active cheating, and ORAM',
-          tag: 'Interactive Lab · Section 8.2',
+          tag: 'Interactive Lab · Section 10.2',
           visual: <MpcGarbledAndThresholdLab />,
           notes: (
             <>
@@ -689,7 +689,7 @@ export const mpcSecretSharingEnginesTopic: Topic = {
           id: 'check-mpc-yao-spdz',
           title: 'Retrieval Check: OT Extension, Yao Rounds & SPDZ Triples',
           subtitle: 'Predict → Observe → Explain on WAN latency vs. circuit depth and Beaver triples',
-          tag: 'Check · Section 8.2',
+          tag: 'Check · Section 10.2',
           visual: (
             <CheckQuestion
               scenario="An engineering team must evaluate an AES-128 PRF (depth 40 AND gates, ~6,800 AND gates total) privately between two servers separated by an 80 ms RTT transcontinental WAN link."

@@ -42,7 +42,7 @@ def profile():
 
 export const xssCspAndCsrfTopic: Topic = {
   id: 'xss-csp-and-csrf',
-  number: '5.2',
+  number: '6.2',
   title: 'XSS, Trusted Types, Strict CSP & CSRF',
   summary:
     'Eliminate Cross-Site Scripting (XSS) across Reflected, Stored, and DOM sinks with context-aware encoding, DOMPurify, Trusted Types, and strict nonce Content Security Policy (CSP), and defeat Cross-Site Request Forgery (CSRF) via Synchronizer Tokens, SameSite, and Sec-Fetch-Site.',
@@ -50,12 +50,12 @@ export const xssCspAndCsrfTopic: Topic = {
   sections: [
     {
       id: 'xss-trusted-types-csp-csrf',
-      number: '5.2',
+      number: '6.2',
       title: 'XSS, Trusted Types, CSP & CSRF',
       depth: 'mechanism',
       summary:
         'Trace how untrusted strings cross HTML and DOM parser boundaries, why regex strip filters break, how Trusted Types + strict nonce CSP contain sink abuse, and how Fetch Metadata complements CSRF tokens.',
-      prerequisites: ['5.1'],
+      prerequisites: ['6.1'],
       terms: [
         'Cross-Site Scripting (XSS)',
         'Document Object Model (DOM) Sink',
@@ -70,7 +70,7 @@ export const xssCspAndCsrfTopic: Topic = {
           id: 'xss-taxonomy-and-sinks',
           title: 'XSS Taxonomy & Why Regex Sanitizers Fail Against HTML Parsers',
           subtitle: 'Reflected, Stored, and Document Object Model (DOM) XSS share one root cause: untrusted data crossing into an execution sink',
-          tag: '5.2 · Mechanism · Parser Boundaries',
+          tag: '6.2 · Mechanism · Parser Boundaries',
           fragments: 1,
           takeaway:
             'Regex filters cannot model HTML/CSS/URL/JS context nesting; use context-aware escaping for plain text and parser-backed DOMPurify for rich HTML.',
@@ -134,7 +134,7 @@ export const xssCspAndCsrfTopic: Topic = {
           id: 'trusted-types-and-strict-csp',
           title: 'Trusted Types & Strict Nonce Content Security Policy (CSP)',
           subtitle: 'Lock down DOM injection sinks at compile/runtime and retire bypassable domain allowlists',
-          tag: '5.2 · Internals · W3C CSP Level 3',
+          tag: '6.2 · Internals · W3C CSP Level 3',
           fragments: 1,
           takeaway:
             'Strict nonce-based CSP + require-trusted-types-for \'script\' forces every dangerous DOM sink to accept only policy-verified TrustedHTML or TrustedScript objects.',
@@ -215,7 +215,7 @@ export const xssCspAndCsrfTopic: Topic = {
           id: 'csrf-and-fetch-metadata',
           title: 'Cross-Site Request Forgery (CSRF), Synchronizer Tokens & Fetch Metadata',
           subtitle: 'Stop untrusted sites from abusing ambient session cookies via layered browser and server checks',
-          tag: '5.2 · Mechanism · State-Changing Defense',
+          tag: '6.2 · Mechanism · State-Changing Defense',
           fragments: 1,
           takeaway:
             'Combine SameSite=Lax cookies, unforgeable Sec-Fetch-Site Fetch Metadata checks, and Synchronizer CSRF tokens on state-changing routes.',
@@ -297,7 +297,7 @@ export const xssCspAndCsrfTopic: Topic = {
           id: 'sec-5-2-check',
           title: 'Retrieval Check: XSS Sinks, Strict CSP & CSRF',
           subtitle: 'Identify which combination structurally stops DOM XSS rather than merely filtering syntax',
-          tag: '5.2 · Check',
+          tag: '6.2 · Check',
           takeaway:
             'Strict nonce CSP with Trusted Types eliminates raw-string DOM sinks and avoids CDN allowlist bypasses.',
           visual: (

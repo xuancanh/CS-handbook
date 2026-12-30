@@ -68,7 +68,7 @@ function ArchVsMicroarchFlushReloadSvg() {
         • Address Translation Cache (TLB, Ch. 6) &amp; BTB entries
       </text>
       <text x="440" y="103" fontSize="9.4" fill="var(--text-secondary)">
-        Pre-Ch. 5 Cache Primer: CPU caches load data in 64-byte
+        Pre-Ch. 6 Cache Primer: CPU caches load data in 64-byte
       </text>
       <text x="440" y="119" fontSize="9.4" fontWeight="700" fill="var(--danger)">
         chunks. L1D hit ≈ 4 cycles vs. DRAM miss ≈ 200 cycles (50×)!
@@ -76,7 +76,7 @@ function ArchVsMicroarchFlushReloadSvg() {
 
       {/* Bottom Section: 3-Step Flush+Reload Primer */}
       <text x="16" y="156" fontSize="11.4" fontWeight="700" fill="var(--text)">
-        2. 60-Second Pre-Ch. 5 Primer: How Flush+Reload Reads a Secret Byte via Cache Timing
+        2. 60-Second Pre-Ch. 6 Primer: How Flush+Reload Reads a Secret Byte via Cache Timing
       </text>
 
       {/* Step A: Flush */}
@@ -386,7 +386,7 @@ int recover_secret_byte(void) {
 
 export const speculativeSecurityTopic: Topic = {
   id: 'speculative-execution-security',
-  number: '3.3',
+  number: '4.3',
   title: 'Speculative Execution Security — Spectre, Meltdown & Mitigations',
   summary:
     'How speculative execution shatters the ISA security abstraction by leaving microarchitectural cache residue after architectural squash: Spectre v1/v2, Meltdown, Retbleed, and production hardware/software defenses.',
@@ -394,12 +394,12 @@ export const speculativeSecurityTopic: Topic = {
   sections: [
     {
       id: 'spectre-v1-bounds-check-bypass',
-      number: '3.3.1',
+      number: '4.3.1',
       title: 'Spectre v1 (Bounds-Check Bypass) & Transient Cache Side-Channels',
       depth: 'internals',
       summary:
         'Line-by-line internals and microarchitectural sequence of how a mistrained conditional branch executes an out-of-bounds secret load and leaks it into the L1 data cache before the Reorder Buffer squashes the instruction.',
-      prerequisites: ['Section 3.2.1 (Dynamic Branch Predictors & Speculation)'],
+      prerequisites: ['Section 4.2.1 (Dynamic Branch Predictors & Speculation)'],
       terms: [
         'Spectre v1',
         'CVE-2017-5753',
@@ -417,7 +417,7 @@ export const speculativeSecurityTopic: Topic = {
           title: 'Architectural vs. Microarchitectural State & the Flush+Reload Primer',
           subtitle:
             'Before reading Spectre exploit code, understand why L1 cache fills survive a pipeline squash — and how a 50× L1D vs. DRAM timing gap extracts hidden bytes.',
-          tag: 'Pre-Ch. 5 Primer',
+          tag: 'Pre-Ch. 6 Primer',
           takeaway:
             'ROB squash restores architectural state (registers, memory) perfectly, but leaves microarchitectural L1D cache fills intact — letting Flush+Reload read secret bytes via a 4-cycle vs. 200-cycle timing spike.',
           visual: <ArchVsMicroarchFlushReloadSvg />,
@@ -434,7 +434,7 @@ export const speculativeSecurityTopic: Topic = {
           notes: (
             <>
               <p>
-                Because CPU caches are taught in depth in Chapter 5, here is the exact 60-second microarchitectural
+                Because CPU caches are taught in depth in Chapter 6, here is the exact 60-second microarchitectural
                 primer needed for speculative security:
               </p>
               <ul>
@@ -462,7 +462,7 @@ export const speculativeSecurityTopic: Topic = {
                   and reads the CPU’s high-resolution cycle counter — turning the 4-cycle vs. 200-cycle gap into an
                   unmistakable signal! Other microarchitectural side channels also exploit{' '}
                   <strong>TLB entries</strong> (virtual-to-physical page translation cache, Ch. 6),{' '}
-                  <strong>MESI coherence</strong> (multi-core cache synchronization, Ch. 5/8),{' '}
+                  <strong>MESI coherence</strong> (multi-core cache synchronization, Ch. 7),{' '}
                   <strong>DRAM row buffers</strong>, and <strong>execution port contention</strong>.
                 </li>
               </ul>
@@ -661,12 +661,12 @@ export const speculativeSecurityTopic: Topic = {
     },
     {
       id: 'spectre-v2-meltdown-retbleed-mitigations',
-      number: '3.3.2',
+      number: '4.3.2',
       title: 'Spectre v2, Meltdown, Retbleed & Production Hardware/Software Defenses',
       depth: 'sota',
       summary:
         'Cross-privilege BTB poisoning (Spectre v2), deferred-fault kernel reads (Meltdown), RSB-underflow returns (Retbleed), and the production defense stack (array_index_nospec, Retpoline, eIBRS, IBPB, STIBP) with real cloud & HFT trade-offs.',
-      prerequisites: ['Section 3.3.1 (Spectre v1 & Transient Cache Side-Channels)', 'Section 3.2.1 (BTB & RAS)'],
+      prerequisites: ['Section 4.3.1 (Spectre v1 & Transient Cache Side-Channels)', 'Section 4.2.1 (BTB & RAS)'],
       terms: [
         'Spectre v2',
         'BTB poisoning',

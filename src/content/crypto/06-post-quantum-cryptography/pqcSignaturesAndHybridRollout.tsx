@@ -110,7 +110,7 @@ function PqcWireBudgetSvg() {
 
 export const pqcSignaturesAndHybridRolloutTopic: Topic = {
   id: 'pqc-signatures-and-hybrid-rollout',
-  number: '6.2',
+  number: '8.2',
   title: 'Post-Quantum Signatures & Hybrid TLS 1.3 Rollout',
   summary:
     'Compare NIST FIPS 204 ML-DSA (Fiat–Shamir with Aborts) against stateless hash-based NIST FIPS 205 SLH-DSA, analyze byte budgets across classical and PQC primitives, evaluate hybrid X25519MLKEM768 TLS 1.3 MTU and TCP IW10 effects, and explore wire/error budgets interactively.',
@@ -118,12 +118,12 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
   sections: [
     {
       id: 'pqc-signatures-and-hybrid-tls',
-      number: '6.3',
+      number: '8.3',
       title: 'Post-Quantum Signatures & Hybrid Rollout',
       depth: 'sota',
       summary:
         'Contrast lattice signatures (ML-DSA / FIPS 204) with stateless hash-based hedges (SLH-DSA / FIPS 205), measure exact wire footprints, and trace hybrid X25519MLKEM768 deployment across TLS 1.3 MSS and TCP IW10.',
-      prerequisites: ['Section 6.2 (Module-LWE)', 'Chapter 4 (Schnorr/Ed25519, PKI)', 'Chapter 5 (TLS 1.3)'],
+      prerequisites: ['Section 8.2 (Module-LWE)', 'Chapter 5 (Schnorr/Ed25519, PKI)', 'Chapter 6 (TLS 1.3)', 'Chapter 7 (PQ-HPKE)'],
       terms: [
         'ML-DSA (FIPS 204)',
         'Fiat–Shamir with Aborts',
@@ -407,7 +407,7 @@ export const pqcSignaturesAndHybridRolloutTopic: Topic = {
           id: 'check-pqc-signatures-hybrid',
           title: 'Diagnostic Check: ML-DSA, SLH-DSA & Hybrid TLS Budgets',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.3',
+          tag: 'Retrieval Check · Section 8.3',
           takeaway:
             'Hybrid X25519MLKEM768 + classical certs stops HNDL with 0 extra RTTs inside IW10, whereas full ML-DSA-65 chains overflow 14,600 B IW10 and SLH-DSA serves as a hash-only anchor.',
           visual: (

@@ -356,7 +356,7 @@ async def stream_llm_tokens(
 
 export const realtimeWebTransportAndWebrtcTopic: Topic = {
   id: 'realtime-web-transport-and-webrtc',
-  number: '7.2',
+  number: '8.2',
   title: 'Real-Time Web Transport: Polling, SSE, WebSockets & WebRTC',
   summary:
     'Comparing Short/Long Polling, Server-Sent Events (SSE over HTTP/2/3), WebSockets (RFC 6455), WebRTC (ICE/STUN/TURN, DTLS-SRTP), and WebTransport (HTTP/3), plus Staff gateway sizing, ws.bufferedAmount backpressure, mobile handoffs, and jittered reconnects.',
@@ -364,7 +364,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
   sections: [
     {
       id: 'polling-sse-websockets-mechanics',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Transport Matrix: Polling, Server-Sent Events (SSE) & WebSockets (RFC 6455)',
       depth: 'mechanism',
       summary:
@@ -680,7 +680,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
     },
     {
       id: 'webrtc-and-webtransport-sota',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'WebRTC (ICE / STUN / TURN, DTLS-SRTP) & WebTransport (HTTP/3)',
       depth: 'sota',
       summary:
@@ -809,7 +809,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           id: 'check-sse-ws-webrtc-webtransport',
           title: 'Diagnostic Check: SSE, WebSockets, WebRTC NAT & WebTransport',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'Symmetric NAT requires TURN relays; HTTP/2 SSE avoids HTTP/1.1 6-connection caps; WebTransport datagrams prevent TCP Head-of-Line stalls for real-time state updates.',
@@ -846,7 +846,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           notes: (
             <>
               <p>
-                Now let&apos;s move into Section 7.2.3: Staff/Principal distributed edge fan-out architectures, kernel
+                Now let&apos;s move into Section 8.2.3: Staff/Principal distributed edge fan-out architectures, kernel
                 sizing math, slow-consumer backpressure, mobile handoffs, the interactive POE Lab, and the final
                 synthesis check!
               </p>
@@ -857,7 +857,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
     },
     {
       id: 'staff-realtime-ops-lab-synthesis',
-      number: '7.2.3',
+      number: '8.2.3',
       title: 'Staff Production Realities, Interactive Lab & Chapter Synthesis',
       depth: 'sota',
       summary:
@@ -1025,7 +1025,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           title: 'Interactive Lab: Accessibility Focus Traps, tus Retries, SSE Resume & WebSocket (WS) Backpressure',
           subtitle:
             'Predict at Step 0 before inspecting modal inert traps, aria-live interruptions, tus HEAD offset recovery, Last-Event-ID replay, and ws.bufferedAmount bloat',
-          tag: 'Interactive Lab · Chapter 7',
+          tag: 'Interactive Lab · Chapter 8',
           fragments: 0,
           takeaway:
             'Modal inert + polite sentence-buffered aria-live protect Screen Readers, tus HEAD + SHA-256 skip committed chunks, SSE Last-Event-ID heals mobile drops, and ws.bufferedAmount gates prevent OOM.',
@@ -1068,7 +1068,7 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
           id: 'check-final-chapter-7-synthesis',
           title: 'Final Synthesis Check: Accessible Real-Time AI & Resilient Upload Architecture',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.3',
+          tag: 'Retrieval Check · Section 8.2.3',
           fragments: 0,
           takeaway:
             'Combine HTTP/2 SSE + Last-Event-ID + Redis replay for AI streams, aria-live="polite" buffered commits for Screen Readers, ws.bufferedAmount + Full-Jitter backoff for edge WS stability, and tus/S3 + Idempotency-Key for uploads.',
@@ -1099,13 +1099,13 @@ export const realtimeWebTransportAndWebrtcTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Option D integrates every Chapter 7 invariant: (1) 10 MiB tus/S3 presigned chunks with SHA-256 and jittered backoff eliminate app-server OOM and 1.5 GB restart waste; (2) HTTP/2 SSE avoids the 6-connection HTTP/1.1 cap and uses Last-Event-ID for lossless Wi-Fi→5G replay, paired with aria-live='polite' sentence-level commits so Screen Readers are never interrupted per token; (3) Stateless WS edge gateways + Pub-Sub decouple socket termination from workers while ws.bufferedAmount high-water coalescing prevents slow-consumer OOM."
+              explanation="Option D integrates every Chapter 8 invariant: (1) 10 MiB tus/S3 presigned chunks with SHA-256 and jittered backoff eliminate app-server OOM and 1.5 GB restart waste; (2) HTTP/2 SSE avoids the 6-connection HTTP/1.1 cap and uses Last-Event-ID for lossless Wi-Fi→5G replay, paired with aria-live='polite' sentence-level commits so Screen Readers are never interrupted per token; (3) Stateless WS edge gateways + Pub-Sub decouple socket termination from workers while ws.bufferedAmount high-water coalescing prevents slow-consumer OOM."
             />
           ),
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 7! You now connect the full Staff engineering arc from browser
+                Congratulations on completing Chapter 8! You now connect the full Staff engineering arc from browser
                 Accessibility Trees, keyboard focus contracts, and resilient chunked uploads down through SSE, WebSockets,
                 WebRTC NAT traversal, WebTransport, and distributed edge gateway sizing.
               </p>

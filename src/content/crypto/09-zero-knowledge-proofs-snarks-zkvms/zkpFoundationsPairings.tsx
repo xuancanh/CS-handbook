@@ -46,7 +46,7 @@ function BilinearPairingSvg() {
 
       <rect x="14" y="10" width="812" height="290" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
       <text x="30" y="34" fontSize="12.2" fontWeight="700" fill="var(--text)">
-        Closing the Ch 3 Gap: Pairing-Friendly Elliptic Curves (BLS12-381 · Embedding Degree k = 12)
+        Closing the Ch 4 Gap: Pairing-Friendly Elliptic Curves (BLS12-381 · Embedding Degree k = 12)
       </text>
 
       {/* G1 Box */}
@@ -215,23 +215,23 @@ function ZkpStackSvg() {
 
 export const zkpFoundationsPairingsTopic: Topic = {
   id: 'zkp-foundations-pairings',
-  number: '7.1',
+  number: '9.1',
   title: 'Interactive Proofs, Formal Zero-Knowledge, Pairings & Arithmetization',
   summary:
-    'Build from interactive proofs and Schnorr sigma protocols to Knowledge Soundness (Extractors) and Zero-Knowledge (Simulators), close the Ch 3 bilinear pairing prerequisite gap (BLS12-381), and compile programs into R1CS/QAP, Plonkish+Lookups, AIR, and KZG/IPA/FRI commitments.',
+    'Build from interactive proofs and Schnorr sigma protocols to Knowledge Soundness (Extractors) and Zero-Knowledge (Simulators), close the Ch 4 bilinear pairing prerequisite gap (BLS12-381), and compile programs into R1CS/QAP, Plonkish+Lookups, AIR, and KZG/IPA/FRI commitments.',
   status: 'ready',
   sections: [
     {
       id: 'zkp-ip-sigma-formal',
-      number: '7.1',
+      number: '9.1',
       title: 'Interactive Proofs, Sigma Protocols, Formal ZK & Bilinear Pairings',
       depth: 'concept',
       summary:
         'Concrete small-field interactive proof intuition, Completeness/Soundness/Knowledge Soundness/Zero-Knowledge, Schnorr Sigma + Fiat–Shamir, and Bilinear Pairings on BLS12-381.',
       prerequisites: [
-        'Chapter 2 (Cryptographic hashes & ROM)',
-        'Chapter 3 (Modular arithmetic & Elliptic Curves)',
-        'Chapter 4 (Schnorr identification & signatures)',
+        'Chapter 3 (Cryptographic hashes & ROM)',
+        'Chapter 4 (Modular arithmetic & Elliptic Curves)',
+        'Chapter 5 (Schnorr identification & signatures)',
       ],
       terms: [
         'Interactive Proof (IP)',
@@ -454,7 +454,7 @@ export const zkpFoundationsPairingsTopic: Topic = {
                     {
                       label: '1. Rewinding Extractor (Two Accepting Transcripts for Same R)',
                       tex: 'z_1 - z_2 \\equiv (r + c_1 w) - (r + c_2 w) \\pmod q \\implies w \\equiv (z_1 - z_2)(c_1 - c_2)^{-1} \\pmod q',
-                      note: 'Just like ECDSA k-reuse in Ch 4, answering two challenges from the same r algebraically exposes w.',
+                      note: 'Just like ECDSA k-reuse in Ch 5, answering two challenges from the same r algebraically exposes w.',
                     },
                     {
                       label: '2. Strong Fiat–Shamir Heuristic (Random Oracle Model)',
@@ -501,8 +501,8 @@ export const zkpFoundationsPairingsTopic: Topic = {
         },
         {
           id: 'bilinear-pairings-bls12-381',
-          title: 'Bilinear Pairings & Pairing-Friendly Curves (Closing the Ch 3 Gap)',
-          subtitle: 'Extending Ch 3 single-curve ECC ([k]P) to e: G₁ × G₂ → G_T for exponent multiplication & KZG/Groth16',
+          title: 'Bilinear Pairings & Pairing-Friendly Curves (Closing the Ch 4 Gap)',
+          subtitle: 'Extending Ch 4 single-curve ECC ([k]P) to e: G₁ × G₂ → G_T for exponent multiplication & KZG/Groth16',
           tag: 'Stage 3 · Pairings & BLS12-381',
           fragments: 2,
           takeaway:
@@ -542,7 +542,7 @@ export const zkpFoundationsPairingsTopic: Topic = {
                       Why Curve25519 Cannot Pair vs. BLS12-381 &amp; BN254
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      In Ch 3, Curve25519 has huge <strong>embedding degree</strong> <MathFormula tex="k" /> (smallest{' '}
+                      In Ch 4, Curve25519 has huge <strong>embedding degree</strong> <MathFormula tex="k" /> (smallest{' '}
                       <MathFormula tex="k" /> with <MathFormula tex="r \mid p^k - 1" />), making <MathFormula tex="\mathbb{F}_{p^k}" />{' '}
                       astronomical. Pairing-friendly curves engineer small <MathFormula tex="k = 12" />:
                       <ul style={{ margin: '0.2rem 0 0', paddingLeft: '1.1rem' }}>
@@ -597,7 +597,7 @@ export const zkpFoundationsPairingsTopic: Topic = {
           id: 'check-zkp-ip-pairings',
           title: 'Retrieval Check: Knowledge Soundness, Simulators & Pairings',
           subtitle: 'Predict → Observe → Explain on extractors, simulators, and BLS12-381 pairings',
-          tag: 'Check · Section 7.1',
+          tag: 'Check · Section 9.1',
           visual: (
             <CheckQuestion
               scenario="A protocol designer claims their interactive proof is Zero-Knowledge because an Extractor can recover witness w from a single run, and tries to compute e(G₁, G₂)^{abc} by pairing an output from G_T with another point in G₁."
@@ -636,12 +636,12 @@ export const zkpFoundationsPairingsTopic: Topic = {
     },
     {
       id: 'zkp-arithmetization-and-pcs',
-      number: '7.2',
+      number: '9.2',
       title: 'Arithmetization (R1CS, Plonkish, Lookups, AIR) & PCS (KZG, IPA, FRI, Sumcheck)',
       depth: 'mechanism',
       summary:
         'Compile arbitrary code via Schwartz–Zippel into R1CS+QAP, Plonkish custom gates + Plookup/LogUp/Lasso, and AIR traces; compare KZG pairings, Bulletproofs/Halo2 IPA, hash-only FRI, and multivariate Sumcheck/GKR.',
-      prerequisites: ['Section 7.1 (Formal ZKP & Bilinear Pairings)'],
+      prerequisites: ['Section 9.1 (Formal ZKP & Bilinear Pairings)'],
       terms: [
         'Schwartz–Zippel Lemma',
         'R1CS',
@@ -686,7 +686,7 @@ export const zkpFoundationsPairingsTopic: Topic = {
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Interpolate each column of matrices <MathFormula tex="A, B, C" /> over roots{' '}
                       <MathFormula tex="\omega^0, \dots, \omega^{M-1}" /> using <MathFormula tex="O(M \log M)" />{' '}
-                      <strong>NTT</strong> (from Ch 6). All <MathFormula tex="M" /> constraints hold iff vanishing polynomial{' '}
+                      <strong>NTT</strong> (from Ch 8). All <MathFormula tex="M" /> constraints hold iff vanishing polynomial{' '}
                       <MathFormula tex="Z_H(X) = X^M - 1" /> divides:
                       <div style={{ margin: '0.2rem 0' }}>
                         <MathFormula tex="A(X)B(X) - C(X) = H(X) \cdot Z_H(X)" />
@@ -927,7 +927,7 @@ export const zkpFoundationsPairingsTopic: Topic = {
           id: 'zkp-lab-arithmetization-pcs',
           title: 'Interactive Lab: R1CS, Under-Constrained Bugs, Frozen Heart & PCS',
           subtitle: 'Predict → Observe → Explain across circuit soundness failures and polynomial commitments',
-          tag: 'Interactive Lab · Section 7.2',
+          tag: 'Interactive Lab · Section 9.2',
           visual: <ZkpArithmetizationAndPcsLab />,
           notes: (
             <>
@@ -943,7 +943,7 @@ export const zkpFoundationsPairingsTopic: Topic = {
           id: 'check-zkp-arithmetization-pcs',
           title: 'Retrieval Check: Arithmetization & Polynomial Commitments',
           subtitle: 'Predict → Observe → Explain on Plonkish lookups, FRI blowup, and KZG vs. IPA',
-          tag: 'Check · Section 7.2',
+          tag: 'Check · Section 9.2',
           visual: (
             <CheckQuestion
               scenario="A team building a zk-rollup needs transparent post-quantum validity proofs for 500k SHA-256 and RISC-V steps per batch, followed by a tiny ~200-byte proof verifiable in ~200k EVM gas on Ethereum L1."

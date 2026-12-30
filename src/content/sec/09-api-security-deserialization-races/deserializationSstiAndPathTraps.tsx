@@ -144,7 +144,7 @@ function DeserializationGadgetSvg() {
 
 export const deserializationSstiAndPathTrapsTopic: Topic = {
   id: 'deserialization-ssti-and-path-traps',
-  number: '6.2',
+  number: '7.2',
   title: 'Insecure Deserialization, Prototype Pollution, SSTI & Parser Differentials',
   summary:
     'Trace Java, Python, YAML, and JavaScript gadget chains, eliminate Server-Side Template Injection (SSTI) and Zip Slip path escapes, and defeat polyglot parser differentials.',
@@ -152,12 +152,12 @@ export const deserializationSstiAndPathTrapsTopic: Topic = {
   sections: [
     {
       id: 'gadgets-ssti-zipslip-and-differentials',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Deserialization Gadgets, Prototype Pollution, SSTI, Zip Slip & Parser Differentials',
       depth: 'internals',
       summary:
         'Understand how untyped object hydration, __proto__ pollution, template source concatenation, and archive traversal bypass naïve WAFs—and enforce structural allowlists.',
-      prerequisites: ['6.1.1'],
+      prerequisites: ['7.1.1'],
       terms: [
         'Insecure Deserialization',
         'Gadget Chain (Commons-Collections / __reduce__)',
@@ -171,7 +171,7 @@ export const deserializationSstiAndPathTrapsTopic: Topic = {
           id: 'java-python-yaml-deserialization',
           title: 'Insecure Deserialization: Java ObjectInputStream, Python pickle & YAML Tags',
           subtitle: 'Why type-casting after readObject() or pickle.loads() is already too late',
-          tag: '6.2 · Internals · Deserialization',
+          tag: '7.2 · Internals · Deserialization',
           fragments: 1,
           takeaway:
             'Binary object formats (Java ObjectInputStream, Python pickle) and tagged YAML execute constructors and magic hooks during deserialization—before the application ever inspects the returned type.',
@@ -212,7 +212,7 @@ export const deserializationSstiAndPathTrapsTopic: Topic = {
           id: 'js-prototype-pollution-gadgets',
           title: 'JavaScript Prototype Pollution (__proto__) & Sink Gadgets',
           subtitle: 'Poisoning Object.prototype via recursive merge/clone to hijack downstream property lookups',
-          tag: '6.2 · Internals · Prototype Pollution',
+          tag: '7.2 · Internals · Prototype Pollution',
           fragments: 1,
           takeaway:
             'Recursive merge(dst, JSON.parse(body)) writes directly onto Object.prototype via __proto__ or constructor.prototype, turning missing-property checks into universal gadgets.',
@@ -297,7 +297,7 @@ export const deserializationSstiAndPathTrapsTopic: Topic = {
           id: 'ssti-and-zip-slip',
           title: 'Server-Side Template Injection (SSTI) & Zip Slip Path Traversal',
           subtitle: 'Separating template grammar from data and enforcing canonical realpath confinement on archive extraction',
-          tag: '6.2 · Internals · SSTI & Zip Slip',
+          tag: '7.2 · Internals · SSTI & Zip Slip',
           fragments: 1,
           takeaway:
             'SSTI occurs when untrusted input forms the template source rather than context variables; Zip Slip occurs when archive entry names are joined without verifying realpath stays inside base_dir.',
@@ -360,7 +360,7 @@ export const deserializationSstiAndPathTrapsTopic: Topic = {
           id: 'polyglot-parsers-and-waf-bypass',
           title: 'Polyglot Parsers (JSON / YAML / URL) & WAF Bypass vs. Structural Allowlists',
           subtitle: 'Why regex Web Application Firewalls fail whenever two parsers interpret the same bytes differently',
-          tag: '6.2 · Trade-Offs · Parser Differentials',
+          tag: '7.2 · Trade-Offs · Parser Differentials',
           fragments: 1,
           takeaway:
             'Regex/signature WAFs and split edge/origin parsers fail on JSON duplicate keys, URL authority confusion, and Unicode escapes; parse once into a strict canonical allowlist.',
@@ -432,7 +432,7 @@ export const deserializationSstiAndPathTrapsTopic: Topic = {
           id: 'check-sec-6-2',
           title: 'Retrieval Check · Deserialization, SSTI & Parser Differentials',
           subtitle: 'Identify why post-deserialization type casts and prefix-only Zip checks fail',
-          tag: 'Check · Section 6.2',
+          tag: 'Check · Section 7.2',
           takeaway:
             'Gadget chains execute inside deserializers before type checks, and path confinement requires canonical realpath + commonpath/separator verification.',
           visual: (

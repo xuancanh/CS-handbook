@@ -972,7 +972,7 @@ struct OrderCold { uint64_t order_id; char symbol[16]; uint64_t ts_ns; };`;
 
 export const dramAndCacheOptimizationTopic: Topic = {
   id: 'dram-and-cache-optimization',
-  number: '5.3',
+  number: '6.3',
   title: 'DRAM Internals, Cache-Aware Code & Rowhammer',
   summary:
     'Inside physical DRAM banks and sense-amplifier row buffers (tRP/tRCD/tCAS), DDR5 vs. HBM3e bandwidth trade-offs, the Rowhammer hardware security attack and defenses, and production AoS/SoA, loop tiling, and HFT cache-warming techniques.',
@@ -980,14 +980,14 @@ export const dramAndCacheOptimizationTopic: Topic = {
   sections: [
     {
       id: 'dram-internals-and-rowhammer',
-      number: '5.3.1',
+      number: '6.3.1',
       title: 'DRAM Banks, Row Buffers, DDR5 vs. HBM3e & Rowhammer Security',
       depth: 'internals',
       summary:
         'Why DRAM is NOT uniform random-access memory: open-row locality vs. row-buffer conflicts, 2.5D HBM3e vs. DDR5 bandwidth physics, and how Rowhammer breaks OS isolation from Ring 3.',
       prerequisites: [
-        'Section 5.1 (Cache Lines & DRAM Latency)',
-        'Section 5.2 (MSHRs & Bank-Level MLP)',
+        'Section 6.1 (Cache Lines & DRAM Latency)',
+        'Section 6.2 (MSHRs & Bank-Level MLP)',
       ],
       terms: [
         'DIMM',
@@ -1158,7 +1158,7 @@ export const dramAndCacheOptimizationTopic: Topic = {
                 </li>
                 <li>
                   <strong>XOR Bank Interleaving:</strong> Just like power-of-2 array strides can
-                  thrash a single L1d cache set (Sec 5.1.2), naive address-to-bank mapping causes
+                  thrash a single L1d cache set (Sec 6.1.2), naive address-to-bank mapping causes
                   power-of-2 strides to hammer a single DRAM bank with relentless row conflicts!
                   Modern IMCs XOR upper physical row bits with the bank-index bits so strided
                   accesses spread uniformly across all 32 DDR5 banks, unlocking full{' '}
@@ -1255,7 +1255,7 @@ export const dramAndCacheOptimizationTopic: Topic = {
                 flush) and <code>mfence</code> (an x86 memory fence instruction that forces the
                 cache flushes to finish before the next load executes) are{' '}
                 <strong>unprivileged Ring-3 instructions</strong> — and even without{' '}
-                <code>clflush</code>, conflict-miss eviction sets from Section 5.1.2 bypass the
+                <code>clflush</code>, conflict-miss eviction sets from Section 6.1.2 bypass the
                 cache!
               </p>
               <ul>
@@ -1376,14 +1376,14 @@ export const dramAndCacheOptimizationTopic: Topic = {
     },
     {
       id: 'cache-aware-code-and-hft',
-      number: '5.3.2',
+      number: '6.3.2',
       title: 'Cache-Aware Code, Loop Tiling, HFT & Production Memory Debugging',
       depth: 'sota',
       summary:
         'Turning hardware cache geometry into 5–10× real-world speedups: 100% cache-line utilization with SoA, L1-blocked matrix loop tiling, HFT cache warming & flat data structures, and Staff+ perf/NUMA/RDT production triage.',
       prerequisites: [
-        'Section 5.1 (64-Byte Cache Lines & Capacity Misses)',
-        'Section 5.2 (MSHRs & Stream Prefetchers)',
+        'Section 6.1 (64-Byte Cache Lines & Capacity Misses)',
+        'Section 6.2 (MSHRs & Stream Prefetchers)',
       ],
       terms: [
         'AoS',
@@ -1427,7 +1427,7 @@ export const dramAndCacheOptimizationTopic: Topic = {
                   tag: '4–8× Speedup',
                   lines: [19, 20, 21, 22, 23, 25, 26, 27, 28, 29, 30],
                   explanation:
-                    'Struct of Arrays packs 8 contiguous 8-byte doubles into every single 64-byte cache line (100% utilization!). The L2 stream prefetcher runs at peak speed, 8× fewer lines cross the bus, and compilers auto-vectorize 8 additions per instruction using AVX-512 SIMD (vaddpd, Ch. 8). This is why DuckDB, ClickHouse, Apache Arrow, and ECS (Entity Component System) game engines store columns, not rows!',
+                    'Struct of Arrays packs 8 contiguous 8-byte doubles into every single 64-byte cache line (100% utilization!). The L2 stream prefetcher runs at peak speed, 8× fewer lines cross the bus, and compilers auto-vectorize 8 additions per instruction using AVX-512 SIMD (vaddpd, Ch. 9). This is why DuckDB, ClickHouse, Apache Arrow, and ECS (Entity Component System) game engines store columns, not rows!',
                 },
                 {
                   title: 'Hot/Cold Struct Splitting: Best of Both Worlds for OLTP Objects',
@@ -1444,19 +1444,19 @@ export const dramAndCacheOptimizationTopic: Topic = {
             <>
               <p>
                 Notice two key terms bridged to upcoming chapters: <strong>AVX-512</strong> is
-                x86-64’s 512-bit SIMD vector extension (covered in Chapter 8) whose{' '}
+                x86-64’s 512-bit SIMD vector extension (covered in Chapter 9) whose{' '}
                 <code>vaddpd</code> instruction adds 8 packed <code>double</code>s in a single
                 clock — impossible without contiguous SoA arrays! And{' '}
                 <strong>ECS (Entity Component System)</strong> is the dominant high-performance game
                 and simulation architecture that stores each entity attribute (position, velocity,
                 health) in its own contiguous SoA array for 100% cache-line density.
               </p>
-              <Callout kind="pitfall" title="Forward Bridge (Ch. 6): When Packing Too Tight Causes False Sharing">
+              <Callout kind="pitfall" title="Forward Bridge (Ch. 7): When Packing Too Tight Causes False Sharing">
                 Packing <em>read-only</em> or single-thread hot fields into the same 64 B line is a
                 massive win — but packing <em>independently written per-thread counters</em> into
                 the same 64 B line triggers <strong>False Sharing</strong>! Two CPU cores writing
                 distinct variables inside the same cache line bounce exclusive ownership back and
-                forth under MESI coherence (Chapter 6), stalling 10–50×; isolate per-core write
+                forth under MESI coherence (Chapter 7), stalling 10–50×; isolate per-core write
                 counters with <code>alignas(64)</code> padding.
               </Callout>
             </>
@@ -1484,7 +1484,7 @@ export const dramAndCacheOptimizationTopic: Topic = {
             <>
               <p>
                 Two definitions bridge cache optimization directly to the{' '}
-                <strong>Roofline performance model</strong> (Chapter 8): a{' '}
+                <strong>Roofline performance model</strong> (Chapter 9): a{' '}
                 <strong>FLOP</strong> is one Floating-Point Operation (multiply or add), and{' '}
                 <strong>Operational Intensity</strong> (also called <em>Arithmetic Intensity</em>)
                 is the ratio of compute work to off-chip memory traffic:{' '}
@@ -1616,7 +1616,7 @@ export const dramAndCacheOptimizationTopic: Topic = {
                   <strong>Triage with <code>perf</code> Top-Down (Yasin, ISPASS 2014):</strong>{' '}
                   Start with <code>perf stat --topdown</code> and{' '}
                   <code>perf stat -e instructions,L1-dcache-load-misses,LLC-load-misses,l1d_pend_miss.fb_full</code>.
-                  High <strong>L1 Bound</strong> points to AoS waste, 4K set conflicts, or Ch. 4
+                  High <strong>L1 Bound</strong> points to AoS waste, 4K set conflicts, or Ch. 5
                   store-forwarding stalls. High <strong>LLC MPKI</strong> (&gt;10–15) with low{' '}
                   <code>FB_FULL</code> means <strong>DRAM Latency Bound</strong> (serial pointer
                   chasing or cross-socket NUMA). High <code>L1D_PEND_MISS.FB_FULL</code> means all

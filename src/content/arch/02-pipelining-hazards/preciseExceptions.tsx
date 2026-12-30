@@ -96,7 +96,7 @@ function MultiCycleRobMotivationSvg() {
       viewBox="0 0 820 225"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
-      aria-label="Comparison showing how variable-latency multi-cycle DIV completes after younger ADD, motivating the Reorder Buffer in Chapter 4"
+      aria-label="Comparison showing how variable-latency multi-cycle DIV completes after younger ADD, motivating the Reorder Buffer in Chapter 5"
     >
       <defs>
         <marker id="robArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -145,9 +145,9 @@ function MultiCycleRobMotivationSvg() {
         By C15 when DIV traps, younger ADD already overwrote R3 in RF (C6).
       </text>
 
-      {/* Right Panel: Solution -> Reorder Buffer (Ch 4) */}
+      {/* Right Panel: Solution -> Reorder Buffer (Ch 5) */}
       <text x="424" y="19" fontSize="11.5" fontWeight="700" fill="var(--ok)">
-        B. Solution: Reorder Buffer (ROB) — Preview of Ch. 4
+        B. Solution: Reorder Buffer (ROB) — Preview of Ch. 5
       </text>
       <rect x="424" y="28" width="380" height="184" rx="8" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
 
@@ -189,20 +189,20 @@ function MultiCycleRobMotivationSvg() {
 
 export const preciseExceptionsTopic: Topic = {
   id: 'precise-exceptions',
-  number: '2.3',
+  number: '3.3',
   title: 'Precise Exceptions in Pipelined CPUs',
   summary:
-    'Why overlapping instructions break naive exception traps, the three strict invariants of precise exceptions, propagating exception status vectors down pipeline registers until in-order WB commit, and why variable-latency execution directly motivates the Reorder Buffer (Chapter 4).',
+    'Why overlapping instructions break naive exception traps, the three strict invariants of precise exceptions, propagating exception status vectors down pipeline registers until in-order WB commit, and why variable-latency execution directly motivates the Reorder Buffer (Chapter 5).',
   status: 'ready',
   sections: [
     {
       id: 'precise-exception-semantics',
-      number: '2.3.1',
+      number: '3.3.1',
       title: 'In-Flight Exception Chaos, Commit-Order Traps & the Road to the ROB',
       depth: 'internals',
       summary:
         'Hardware exception semantics when multiple instructions fault simultaneously across different pipeline stages, and how commit-point exception checking preserves the sequential execution illusion.',
-      prerequisites: ['Section 2.2.1 (Hazards & Forwarding)'],
+      prerequisites: ['Section 3.2.1 (Hazards & Forwarding)'],
       terms: [
         'precise exception',
         'imprecise exception',
@@ -446,7 +446,7 @@ export const preciseExceptionsTopic: Topic = {
           title: 'When Multi-Cycle Ops Break In-Order WB — Directly Motivating the Reorder Buffer',
           subtitle:
             'Fixed-latency 5-stage instructions reach WB strictly in program order. Add a 12-cycle divider or out-of-order ALU, and naive WB collapses into imprecise exceptions.',
-          tag: 'Bridge to Chapter 4',
+          tag: 'Bridge to Chapter 5',
           takeaway:
             'To run variable-latency or out-of-order execution while preserving all 3 Precise Exception invariants, modern CPUs commit strictly in program order from a Reorder Buffer (ROB) + Store Buffer.',
           visual: (
@@ -520,7 +520,7 @@ export const preciseExceptionsTopic: Topic = {
                 checks via <code>SIGSEGV</code>) all depend on exact, restartable architectural state.
               </Callout>
               <p>
-                <strong>Forward Link to Chapter 4 (Out-of-Order Execution):</strong> How do modern CPUs let{' '}
+                <strong>Forward Link to Chapter 5 (Out-of-Order Execution):</strong> How do modern CPUs let{' '}
                 <code>I1: ADD</code> execute immediately without stalling behind <code>I0: DIV</code>,{' '}
                 <em>and</em> still guarantee all 3 Precise Exception invariants? They decouple{' '}
                 <strong>execution completion</strong> from <strong>architectural commit</strong> using a
@@ -530,9 +530,9 @@ export const preciseExceptionsTopic: Topic = {
                 ROB — never directly into the architectural register file or RAM — and only commit permanently at
                 the <strong>HEAD</strong> of the ROB in strict program order. If the HEAD faults, hardware drops
                 the tail of the ROB and discards uncommitted Store Buffer entries in 1 cycle! (Just as with branch
-                flushes in Section 2.2.2, discarding speculative ROB entries keeps <em>architectural</em> state
+                flushes in Section 3.2.2, discarding speculative ROB entries keeps <em>architectural</em> state
                 pristine, though speculative cache accesses performed before the fault can leave cache-timing
-                traces exploited by Spectre/Meltdown — Chapters 3 &amp; 4.)
+                traces exploited by Spectre/Meltdown — Chapters 4 &amp; 5.)
               </p>
             </>
           ),

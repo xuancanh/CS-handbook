@@ -349,7 +349,7 @@ export function AgenticCamelSecurityLab() {
   return (
     <CustomLab
       title="ML Weight RCE, RAG/MCP Poisoning & CaMeL Capability Quarantine Lab"
-      badge="Ch 10 · AI & Agentic POE"
+      badge="Ch 12 · AI & Agentic POE"
       actions={
         <>
           <button

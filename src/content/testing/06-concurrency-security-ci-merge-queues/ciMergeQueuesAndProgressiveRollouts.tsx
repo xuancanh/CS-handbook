@@ -189,7 +189,7 @@ bazel test //svc/billing:all --nocache_test_results=false --runs_per_test=2`;
 
 export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
   id: 'ci-merge-queues-progressive-rollouts',
-  number: '6.2',
+  number: '7.2',
   title: 'High-Velocity CI: Merge Queues, Test Impact Analysis & Progressive Rollouts',
   summary:
     'Eliminate main-branch breakage from semantic PR conflicts via Speculative Merge Queues and binary bisection, accelerate CI with hermetic Bazel Test Impact Analysis (TIA) and remote caching, close the verification loop with dark launches and canary auto-rollback, and explore CiMergeQueueAndSanitizerLab.',
@@ -197,12 +197,12 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
   sections: [
     {
       id: 'semantic-conflicts-and-merge-queues',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'The Semantic Conflict Problem & Speculative Merge Queues',
       depth: 'mechanism',
       summary:
         'Understand why green PRs break main via semantic conflicts, derive serial vs. speculative batching throughput bounds, and trace binary-search bisection on batch failure.',
-      prerequisites: ['Section 6.1.1 (Data Races & Concurrency)', 'Section 6.1.3 (Security Gates)'],
+      prerequisites: ['Section 7.1.1 (Data Races & Concurrency)', 'Section 7.1.3 (Security Gates)'],
       terms: [
         'Semantic Merge Conflict',
         'Speculative Merge Queue',
@@ -214,7 +214,7 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
           id: 'semantic-conflict-problem',
           title: 'The Semantic Conflict Problem: Green PRs Breaking main',
           subtitle: 'Why disjoint Git diffs pass Pull Request (PR) Continuous Integration (CI) yet break main upon merge',
-          tag: 'Mechanism · Section 6.2.1',
+          tag: 'Mechanism · Section 7.2.1',
           fragments: 1,
           takeaway:
             'Git detects textual line overlaps, not behavioral contract drift; testing PRs against a stale base commit allows two individually green PRs to break main together.',
@@ -253,7 +253,7 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
           id: 'speculative-merge-queues-math',
           title: 'Speculative Merge Queues, Batching & Binary Bisection Math',
           subtitle: 'How GitHub Merge Queue, Bors, and Zuul scale serialized verification beyond 1 PR per CI cycle',
-          tag: 'Mechanism · Section 6.2.1',
+          tag: 'Mechanism · Section 7.2.1',
           fragments: 1,
           takeaway:
             'Serial merge queues cap at 1/T_CI PRs/hour; speculative stacking and batching with O(log B) binary bisection scale merge velocity to K/T_CI while keeping main 100% green.',
@@ -352,7 +352,7 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
           id: 'check-merge-queue-bisection',
           title: 'Diagnostic Check: Merge Queue Throughput & Speculation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             'Speculative stacking and batched bisection bypass serial 1/T_CI throughput limits while guaranteeing every commit on main passed full CI.',
@@ -398,12 +398,12 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
     },
     {
       id: 'tia-hermetic-rollouts-sota-lab',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'Test Impact Analysis (TIA), Progressive Rollouts, 2024–2026 SOTA & Lab',
       depth: 'sota',
       summary:
         'Design hermetic Bazel sandboxes and Remote Action Caches for sound Test Impact Analysis (TIA), close the loop in production via dark launches and canary auto-rollback, review 2024–2026 Predictive Test Selection & Staff CLI diagnostics, and complete CiMergeQueueAndSanitizerLab.',
-      prerequisites: ['Section 6.2.1 (Speculative Merge Queues)'],
+      prerequisites: ['Section 7.2.1 (Speculative Merge Queues)'],
       terms: [
         'Test Impact Analysis (TIA)',
         'Hermetic Sandboxing',
@@ -417,7 +417,7 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
           id: 'tia-bazel-hermetic-cache',
           title: 'Test Impact Analysis (TIA) & Bazel Hermetic Remote Action Cache',
           subtitle: 'Content-addressed Secure Hash Algorithm 256 (SHA-256) ActionKeys, Linux user-namespace sandboxing, and reverse-dependency (`rdeps`) selection',
-          tag: 'SOTA · Section 6.2.2',
+          tag: 'SOTA · Section 7.2.2',
           fragments: 2,
           takeaway:
             'Hermetic sandboxing (`no network`, pinned toolchains, declared inputs only) makes Bazel’s SHA-256 Remote Action Cache and `rdeps()` Test Impact Analysis 100% sound.',
@@ -488,7 +488,7 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
           id: 'progressive-rollouts-closing-loop',
           title: 'Closing the Loop: Dark Launches, Canaries & Auto-Rollback',
           subtitle: 'Automated Service Level Indicator (SLI) & Service Level Objective (SLO) verification in live production traffic',
-          tag: 'Staff App · Section 6.2.2',
+          tag: 'Staff App · Section 7.2.2',
           fragments: 2,
           takeaway:
             'Pre-merge CI cannot model real production traffic shapes; progressive 1% -> 5% -> 25% -> 100% canaries and dark-launch shadow diffs close the loop with automated SLI rollback.',
@@ -589,7 +589,7 @@ export const ciMergeQueuesAndProgressiveRolloutsTopic: Topic = {
           id: 'sota-2026-staff-diagnostics',
           title: '2024–2026 State of the Art (SOTA) & Staff/Principal CI Playbook',
           subtitle: 'Machine Learning (ML) Predictive Test Selection (PTS), Remote Execution sizing math & live Command-Line Interface (CLI) commands',
-          tag: 'SOTA · Section 6.2.2',
+          tag: 'SOTA · Section 7.2.2',
           fragments: 1,
           takeaway:
             'Combine Machine Learning (ML) Predictive Test Selection (PTS) on fast PRs with SLSA/Sigstore supply-chain provenance, sized Remote Action Caches (>85% hit target), and live sanitizer/security CLI gates.',
@@ -701,7 +701,7 @@ osv-scanner --lockfile=Cargo.lock --lockfile=package-lock.json
           id: 'check-final-ci-concurrency-architecture',
           title: 'Diagnostic Check: Hermetic Caching, TSan & Progressive Rollouts',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           fragments: 0,
           takeaway:
             'Hermetic sandboxing protects remote cache soundness, while tiered sanitizer + merge-queue + SLI-gated canary rollouts provide end-to-end verification.',
@@ -737,7 +737,7 @@ osv-scanner --lockfile=Cargo.lock --lockfile=package-lock.json
           ),
           notes: (
             <p>
-              Congratulations—you have completed Chapter 6, connecting low-level memory/concurrency verification
+              Congratulations—you have completed Chapter 7, connecting low-level memory/concurrency verification
               (<code>TSan</code>, <code>Loom</code>) and security regression harnesses to high-velocity monorepo CI
               architecture (<code>Speculative Merge Queues</code>, <code>Bazel TIA</code>, and{' '}
               <code>Progressive Rollouts</code>).

@@ -302,7 +302,7 @@ function PcieStackCreditsSvg() {
 
 export const ioFoundationsAndFabricsTopic: Topic = {
   id: 'io-foundations-and-fabrics',
-  number: '7.1',
+  number: '8.1',
   title: 'I/O Foundations, Ordering Invariants & On-Chip / PCIe Fabrics',
   summary:
     'From Port I/O vs. MMIO and polling vs. DMA to formal producer–consumer posted-write ordering invariants (dma_wmb()), SoC AMBA AXI/CHI interconnects, and PCIe TLP/DLLP credit flow control.',
@@ -310,14 +310,14 @@ export const ioFoundationsAndFabricsTopic: Topic = {
   sections: [
     {
       id: 'mmio-pio-bus-and-dma-intuition',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'MMIO vs. Port I/O, Bus Bottlenecks & Polling vs. Interrupts vs. DMA',
       depth: 'concept',
       summary:
         'Why shared CPU/Southbridge buses collapsed under multi-gigabit I/O, how Memory-Mapped I/O replaces Port I/O, and the exact cycle-cost intuition separating polling, interrupts, and DMA.',
       prerequisites: [
         'Arch Ch. 1 (Stored-Program CPU, Registers & RAM Latency)',
-        'Arch Ch. 5 (Virtual Memory Page Tables & Cache Lines)',
+        'Arch Ch. 6 (Virtual Memory Page Tables & Cache Lines)',
       ],
       terms: [
         'Port I/O',
@@ -617,14 +617,14 @@ export const ioFoundationsAndFabricsTopic: Topic = {
     },
     {
       id: 'ordering-invariants-and-axi-pcie-fabrics',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Posted-Write Ordering Invariants & AMBA AXI / PCIe Fabric Internals',
       depth: 'mechanism',
       summary:
         'Formal producer–consumer ordering invariants for DMA descriptors + MMIO doorbells (dma_wmb() and PCIe posted-write flushing), on-chip AMBA AXI4/CHI fabrics, and PCIe TLP/DLLP credit flow control.',
       prerequisites: [
-        'Section 7.1.1 (MMIO UC/WC & DMA Descriptors)',
-        'Arch Ch. 6.3 (Store Buffers & Weak Memory Consistency Models)',
+        'Section 8.1.1 (MMIO UC/WC & DMA Descriptors)',
+        'Arch Ch. 7.3 (Store Buffers & Weak Memory Consistency Models)',
       ],
       terms: [
         'dma_wmb() / dma_rmb()',
@@ -695,7 +695,7 @@ export const ioFoundationsAndFabricsTopic: Topic = {
           terms: ['dma_wmb()', 'dma_rmb()', 'Posted MemWr', 'Non-Posted CplD', 'writel_relaxed'],
           notes: (
             <p>
-              This bridges Chapter 6&apos;s memory consistency models directly into hardware I/O: on weakly ordered CPUs
+              This bridges Chapter 7&apos;s memory consistency models directly into hardware I/O: on weakly ordered CPUs
               (ARM64, Power, RISC-V), stores to coherent RAM and stores to MMIO Device apertures travel on separate
               internal paths. <code>dma_wmb()</code> compiles to <code>dmb oshst</code> (Outer Shareable Store Barrier),
               spanning the CPU cores and the coherent I/O root complex without stalling unrelated loads or across the

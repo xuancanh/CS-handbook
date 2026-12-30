@@ -69,23 +69,23 @@ function FheNoiseTrajectorySvg() {
 
 export const fheRlweSchemesTopic: Topic = {
   id: 'fhe-rlwe-schemes',
-  number: '9.1',
+  number: '11.1',
   title: 'FHE Foundations: LWE/RLWE Noise, RNS Arithmetic, Key-Switching & BGV/BFV/CKKS',
   summary:
-    'Synthesize ZKP (Ch 7), MPC (Ch 8), and FHE (Ch 9), build FHE intuition from noisy LWE ciphertexts and circular/IND-CPA^D security, and unpack RNS polynomial CRT limbs, SIMD slot packing, gadget relinearization, and BGV/BFV/CKKS scaling.',
+    'Synthesize ZKP (Ch 9), MPC (Ch 10), and FHE (Ch 11), build FHE intuition from noisy LWE ciphertexts and circular/IND-CPA^D security, and unpack RNS polynomial CRT limbs, SIMD slot packing, gadget relinearization, and BGV/BFV/CKKS scaling.',
   status: 'ready',
   sections: [
     {
       id: 'fhe-intuition-lwe-noise',
-      number: '9.1',
+      number: '11.1',
       title: 'Computing Blind: ZKP/MPC/FHE Synthesis, LWE Noise & IND-CPA^D',
       depth: 'concept',
       summary:
         'Contrast ZKP vs. MPC vs. FHE, understand why LWE noise is required for homomorphic secrecy, trace BFV MSB vs. BGV LSB noise growth, and avoid circular-security & CKKS IND-CPA^D traps.',
       prerequisites: [
-        'Chapter 6 (LWE, Module-LWE & NTT)',
-        'Chapter 7 (ZKP verifiable integrity)',
-        'Chapter 8 (MPC & threshold keys)',
+        'Chapter 8 (LWE, Module-LWE & NTT)',
+        'Chapter 9 (ZKP verifiable integrity)',
+        'Chapter 10 (MPC & threshold keys)',
       ],
       terms: [
         'Fully Homomorphic Encryption (FHE)',
@@ -104,13 +104,13 @@ export const fheRlweSchemesTopic: Topic = {
           tag: 'Stage 1 · Bridge & Intuition',
           fragments: 2,
           takeaway:
-            'ZKP (Ch 7) proves computation integrity when the prover sees secrets; MPC (Ch 8) splits trust across online peers; FHE (Ch 9) lets one untrusted cloud server compute blindly with zero client interaction.',
+            'ZKP (Ch 9) proves computation integrity when the prover sees secrets; MPC (Ch 10) splits trust across online peers; FHE (Ch 11) lets one untrusted cloud server compute blindly with zero client interaction.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="lab-grid-3">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    Ch 7 · ZKP (Verifiable Integrity)
+                    Ch 9 · ZKP (Verifiable Integrity)
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     Prover <strong>holds all secrets</strong> <MathFormula tex="w" /> and convinces public verifiers that{' '}
@@ -120,7 +120,7 @@ export const fheRlweSchemesTopic: Topic = {
 
                 <div className="panel-box" style={{ borderTop: '3px solid var(--teal)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                    Ch 8 · MPC (Shared Trust)
+                    Ch 10 · MPC (Shared Trust)
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     <MathFormula tex="n" /> parties stay online together to compute <MathFormula tex="f(x_1, \dots, x_n)" />{' '}
@@ -131,7 +131,7 @@ export const fheRlweSchemesTopic: Topic = {
                 <Fragment index={1}>
                   <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      Ch 9 · FHE (Blind Outsourcing)
+                      Ch 11 · FHE (Blind Outsourcing)
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Thin client uploads <MathFormula tex="\text{Enc}(x)" /> and goes <strong>offline</strong>; an
@@ -164,7 +164,7 @@ export const fheRlweSchemesTopic: Topic = {
                 <strong>Notice what FHE does NOT guarantee by itself:</strong> Standard FHE guarantees{' '}
                 <em>input confidentiality</em> against a curious server, NOT <em>computational integrity</em> (a malicious
                 server could ignore your encrypted ML query and return <MathFormula tex="\text{Enc}(0)" />). Pairing FHE
-                with a Ch 7 ZKP yields <strong>Verifiable FHE</strong>.
+                with a Ch 9 ZKP yields <strong>Verifiable FHE</strong>.
               </p>
             </>
           ),
@@ -196,7 +196,7 @@ export const fheRlweSchemesTopic: Topic = {
                       BFV (MSB) vs. BGV (LSB) RLWE Encodings
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Over ring <MathFormula tex="R_q = \mathbb{Z}_q[X]/(X^N + 1)" /> (extending Ch 6 LWE):
+                      Over ring <MathFormula tex="R_q = \mathbb{Z}_q[X]/(X^N + 1)" /> (extending Ch 8 LWE):
                       <ul style={{ margin: '0.2rem 0 0', paddingLeft: '1.1rem' }}>
                         <li>
                           <strong>BFV:</strong> <MathFormula tex="c_0 + c_1 s \equiv \Delta m + e \pmod q" /> where{' '}
@@ -334,7 +334,7 @@ export const fheRlweSchemesTopic: Topic = {
           id: 'check-fhe-foundations-indcpad',
           title: 'Retrieval Check: FHE Noise Ceilings & CKKS IND-CPA^D',
           subtitle: 'Predict → Observe → Explain on RLWE error bounds and shared decryption leaks',
-          tag: 'Check · Section 9.1',
+          tag: 'Check · Section 11.1',
           visual: (
             <CheckQuestion
               scenario="An ML platform runs CKKS inference on encrypted user features and returns raw decrypted scores m̃ = m + e directly to a client-facing debug API so users can inspect 6 decimal digits of precision."
@@ -373,12 +373,12 @@ export const fheRlweSchemesTopic: Topic = {
     },
     {
       id: 'fhe-rns-keyswitch-schemes',
-      number: '9.2',
+      number: '11.2',
       title: 'RNS Polynomial CRT, SIMD Packing, Key-Switching & BGV/BFV/CKKS Rescaling',
       depth: 'mechanism',
       summary:
         'Execute 400-bit polynomial arithmetic on 64-bit CPUs/GPUs via RNS CRT limbs and NTT, pack thousands of numbers per ciphertext via SIMD slots, relinearize degree-2 products with gadget key-switching, and rescale noise via Modulus Switching.',
-      prerequisites: ['Section 9.1 (RLWE noise & BFV/BGV/CKKS)'],
+      prerequisites: ['Section 11.1 (RLWE noise & BFV/BGV/CKKS)'],
       terms: [
         'RNS (Residue Number System)',
         'SIMD Slot Packing',
@@ -585,7 +585,7 @@ export const fheRlweSchemesTopic: Topic = {
           id: 'check-fhe-rns-modswitch',
           title: 'Retrieval Check: RNS, Relinearization & Modulus Switching',
           subtitle: 'Predict → Observe → Explain on gadget key-switching and CKKS rescaling',
-          tag: 'Check · Section 9.2',
+          tag: 'Check · Section 11.2',
           visual: (
             <CheckQuestion
               scenario="An engineer implements BFV multiplication without gadget decomposition (multiplying d₂ directly by Enc(s²)) and omits CKKS rescaling after multiplying two Δ=2⁴⁰ scaled ciphertexts."

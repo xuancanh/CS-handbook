@@ -401,7 +401,7 @@ export function ApiDeserAndRaceLab() {
   return (
     <CustomLab
       title="API Deserialization, Parser Differential & H2 Race Simulator"
-      badge="Ch 6 · API Security POE"
+      badge="Ch 7 · API Security POE"
       actions={
         <>
           <button

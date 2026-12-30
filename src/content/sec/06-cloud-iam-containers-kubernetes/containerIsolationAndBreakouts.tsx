@@ -21,7 +21,7 @@ kubectl auth can-i --as=system:serviceaccount:prod:api-sa --list -n prod`;
 
 export const containerIsolationAndBreakoutsTopic: Topic = {
   id: 'container-isolation-and-breakouts',
-  number: '7.2',
+  number: '8.2',
   title: 'Linux Container Isolation Internals & Breakouts',
   summary:
     'Deconstruct Linux namespaces, cgroups v2, Linux Capabilities, seccomp-bpf syscall filtering, and Linux Security Modules (LSM)—then trace classic container escapes via privileged mode, hostPID, docker.sock, and cgroup release_agent.',
@@ -29,12 +29,12 @@ export const containerIsolationAndBreakoutsTopic: Topic = {
   sections: [
     {
       id: 'linux-container-internals-breakouts',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Namespaces, Capabilities, seccomp-bpf, LSM & Container Escapes',
       depth: 'internals',
       summary:
         'Understand why containers share one host kernel, how five Linux isolation primitives constrain processes, how to audit them with bash/kubectl, and how misconfigurations collapse into host root.',
-      prerequisites: ['4.1.1', '7.1.1'],
+      prerequisites: ['5.1.1', '8.1.1'],
       terms: [
         'Linux Namespaces',
         'Control Groups v2 (cgroups v2)',
@@ -101,7 +101,7 @@ export const containerIsolationAndBreakoutsTopic: Topic = {
                 <Callout kind="invariant" title="Shared Kernel = Shared Memory-Corruption Blast Radius">
                   Unlike a hardware Virtual Machine (VM), an Open Container Initiative (OCI) container shares the{' '}
                   <strong>single host Linux kernel</strong>. If an attacker bypasses <code>seccomp-bpf</code> or hits an
-                  allowed syscall bug (like Dirty Pipe from Chapter 4), a kernel exploit compromises{' '}
+                  allowed syscall bug (like Dirty Pipe from Chapter 5), a kernel exploit compromises{' '}
                   <em>every container on the node</em>.
                 </Callout>
               </Fragment>
@@ -288,7 +288,7 @@ export const containerIsolationAndBreakoutsTopic: Topic = {
           id: 'check-container-isolation',
           title: 'Diagnostic Check: Container Isolation & Breakout Mechanics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2',
+          tag: 'Retrieval Check · Section 8.2',
           takeaway:
             'Pod namespaces, capabilities, and seccomp only govern processes inside the Pod; mounting docker.sock delegates host-root execution to the host daemon.',
           visual: (

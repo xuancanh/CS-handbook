@@ -115,7 +115,7 @@ function ZkVmPipelineSvg() {
 
 export const zkpFoldingZkvmsProductionTopic: Topic = {
   id: 'zkp-folding-zkvms-production',
-  number: '7.2',
+  number: '9.2',
   title: 'Folding/IVC, Soundness Bugs, RISC-V zkVMs & Production Engineering',
   summary:
     'Solve monolithic RAM cliffs via Nova/HyperNova folding, dissect Frozen Heart and Circom under-constrained bugs, survey 2024–2026 RISC-V zkVMs (SP1, RISC Zero, Jolt), zkTLS, and zkEmail, and size GPU provers, L1 gas, and Powers-of-Tau ceremonies.',
@@ -123,12 +123,12 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
   sections: [
     {
       id: 'zkp-folding-soundness-bugs',
-      number: '7.3',
+      number: '9.3',
       title: 'Nova/HyperNova Folding & Critical ZKP Soundness Bugs',
       depth: 'internals',
       summary:
         'Incrementally Verifiable Computation (IVC) via Nova relaxed-R1CS folding vs. monolithic FFT/MSM RAM cliffs; Frozen Heart weak Fiat–Shamir and Circom <-- under-constrained circuit exploits.',
-      prerequisites: ['Section 7.2 (R1CS, Plonkish, Sumcheck)'],
+      prerequisites: ['Section 9.2 (R1CS, Plonkish, Sumcheck)'],
       terms: [
         'IVC (Incrementally Verifiable Computation)',
         'Nova / HyperNova',
@@ -381,7 +381,7 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
           id: 'check-folding-soundness-bugs',
           title: 'Retrieval Check: Folding Schemes & Under-Constrained Circuits',
           subtitle: 'Predict → Observe → Explain on IVC, Frozen Heart, and Circom <--',
-          tag: 'Check · Section 7.3',
+          tag: 'Check · Section 9.3',
           visual: (
             <CheckQuestion
               scenario="A Circom circuit computes a 2-bit selector using out <-- (sel == 1) ? a : b and checks out === sel * a + (1 - sel) * b, while unit tests pass for sel = 0 and sel = 1."
@@ -419,12 +419,12 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
     },
     {
       id: 'zkp-zkvms-zktls-production',
-      number: '7.4',
+      number: '9.4',
       title: '2024–2026 SOTA: RISC-V zkVMs, zkTLS, zkEmail & Production Sizing',
       depth: 'sota',
       summary:
         'Unpack RISC-V zkVMs (SP1, RISC Zero, Jolt), zkTLS (DECO/TLSNotary) and zkEmail, KZG Powers-of-Tau ceremonies, and Staff-level prover GPU/RAM vs. verifier gas sizing.',
-      prerequisites: ['Section 7.2 (Lookups, AIR, Sumcheck, PCS)', 'Section 7.3 (IVC & Soundness Audits)'],
+      prerequisites: ['Section 9.2 (Lookups, AIR, Sumcheck, PCS)', 'Section 9.3 (IVC & Soundness Audits)'],
       terms: [
         'RISC-V zkVM',
         'SP1',
@@ -529,7 +529,7 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
                     <em>same</em> MAC key as the server—so a user could forge fake server responses!
                     <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.1rem' }}>
                       <li>
-                        <strong>2PC Key Splitting:</strong> Client &amp; Notary run MPC (Yao/OT, Ch 8) during the TLS
+                        <strong>2PC Key Splitting:</strong> Client &amp; Notary run MPC (Yao/OT, Ch 10) during the TLS
                         handshake to share the AES-GCM key <MathFormula tex="K = K_C \oplus K_N" />.
                       </li>
                       <li>
@@ -663,7 +663,7 @@ export const zkpFoldingZkvmsProductionTopic: Topic = {
           id: 'check-zkvm-production',
           title: 'Retrieval Check: zkVMs, zkTLS & Powers-of-Tau Sizing',
           subtitle: 'Predict → Observe → Explain on RISC-V zkVMs, MPC-TLS, and trusted setups',
-          tag: 'Check · Section 7.4',
+          tag: 'Check · Section 9.4',
           visual: (
             <CheckQuestion
               scenario="A protocol team deploys a KZG-based rollup verifier using a 500-participant Powers-of-Tau ceremony where 499 participants secretly colluded, and simultaneously builds a zkTLS service claiming users can prove HTTPS API responses with zero Notary or TEE."

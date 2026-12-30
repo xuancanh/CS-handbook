@@ -26,7 +26,7 @@ openssl pkeyutl -decrypt -inkey rsa3072.pem \\
   -pkeyopt rsa_mgf1_md:sha256 -in dek.enc -out dek.dec
 
 # 4. NEVER choose rsa_padding_mode:pkcs1 for encryption (Bleichenbacher oracle!)
-#    For signatures, use RSA-PSS (rsa_padding_mode:pss) or Ed25519 (Ch 4).`;
+#    For signatures, use RSA-PSS (rsa_padding_mode:pss) or Ed25519 (Ch 5).`;
 
 function EccChordTangentSvg() {
   // Exact curve y^2 = x^3 - x + 1 over R mapped to SVG left panel (x in [-1.35, 3.25], y in [-5.4, 5.4])
@@ -198,7 +198,7 @@ function EccChordTangentSvg() {
 
 export const publicKeyRsaAndDhTopic: Topic = {
   id: 'public-key-rsa-dh',
-  number: '3.1',
+  number: '4.1',
   title: 'Asymmetric Foundations, RSA & Diffie–Hellman / ECC Geometry',
   summary:
     'Build public-key cryptography from trapdoor one-way functions: RSA CRT speedups and Bellcore fault attacks, Bleichenbacher padding oracles vs. RSA-OAEP, Diffie–Hellman subgroups (CDH/DDH, GNFS vs. ECDLP), and Weierstrass/Jacobian elliptic curve geometry.',
@@ -206,12 +206,12 @@ export const publicKeyRsaAndDhTopic: Topic = {
   sections: [
     {
       id: 'asymmetric-foundations-rsa-internals',
-      number: '3.1',
+      number: '4.1',
       title: 'Asymmetric Foundations & RSA Internals',
       depth: 'concept',
       summary:
         'Understand trapdoor one-way functions, modular exponentiation, CRT-RSA 4× acceleration and the Bellcore fault attack, and why textbook RSA and PKCS#1 v1.5 fall to chosen-ciphertext attacks without RSA-OAEP (RFC 8017).',
-      prerequisites: ['Chapter 1 (IND-CPA / IND-CCA2)', 'Chapter 2 (Hashes, HMAC)'],
+      prerequisites: ['Chapter 1 (IND-CPA / IND-CCA2)', 'Chapter 3 (Hashes, HMAC)'],
       terms: [
         'Trapdoor One-Way Function',
         'RSA Modulus N=pq',
@@ -393,7 +393,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
 
                   <Callout kind="production" title="RSA Blinding Against Timing & Side Channels">
                     Even without faults, modular exponentiation can leak bits of <MathFormula tex="d_p, d_q" /> via
-                    cache/power timing (Ch 10). Before computing <MathFormula tex="c^d \bmod N" />, OpenSSL multiplies by
+                    cache/power timing (Ch 12). Before computing <MathFormula tex="c^d \bmod N" />, OpenSSL multiplies by
                     a fresh random mask <MathFormula tex="r^e" />: compute <MathFormula tex="(c \cdot r^e)^d \bmod N" />{' '}
                     and divide by <MathFormula tex="r" />, randomizing intermediate operands on every call.
                   </Callout>
@@ -575,7 +575,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
           id: 'check-rsa-crt-oaep',
           title: 'Diagnostic Check: CRT-RSA Faults & RSA-OAEP',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1',
+          tag: 'Retrieval Check · Section 4.1',
           takeaway:
             'A single transient fault in one CRT-RSA branch lets an attacker compute gcd((s′)^e − m mod N, N) to extract a prime factor of N unless the output is re-verified.',
           visual: (
@@ -618,12 +618,12 @@ export const publicKeyRsaAndDhTopic: Topic = {
     },
     {
       id: 'dh-subgroups-and-ecc-geometry',
-      number: '3.2',
+      number: '4.2',
       title: 'Diffie–Hellman, Subgroups & Elliptic Curve Geometry',
       depth: 'mechanism',
       summary:
         'Connect CDH/DDH security assumptions to index calculus vs. Pollard’s rho, stop small-subgroup confinement with RFC 7919 safe primes, and derive Weierstrass chord-and-tangent addition plus Jacobian inversion-free coordinates.',
-      prerequisites: ['Section 3.1 (Modular arithmetic)'],
+      prerequisites: ['Section 4.1 (Modular arithmetic)'],
       terms: [
         'CDH vs. DDH',
         'Index Calculus (GNFS)',
@@ -735,7 +735,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
                 (easiest to break if the group has flaws) and DLP is the <em>weakest</em>.
               </p>
               <p>
-                Remember from Chapter 2 that even when DDH holds in a prime-order group, the raw bit-encoding of{' '}
+                Remember from Chapter 3 that even when DDH holds in a prime-order group, the raw bit-encoding of{' '}
                 <MathFormula tex="g^{ab}" /> or an ECC <MathFormula tex="x" />-coordinate is <em>not</em> uniformly
                 distributed over <MathFormula tex="\{0,1\}^{256}" /> (e.g., half of <MathFormula tex="\mathbb{F}_p" />{' '}
                 values aren’t valid x-coordinates!). That is why we always feed the DH secret through{' '}
@@ -998,7 +998,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
                 addition formulas break (divide by zero or hit <MathFormula tex="0/0" />) when <MathFormula tex="P = Q" />,{' '}
                 <MathFormula tex="P = -Q" />, or <MathFormula tex="P = \mathcal{O}" />, requiring either{' '}
                 <em>complete addition formulas</em> (Renes–Costello–Batina 2016) or careful constant-time selection. That
-                motivates Montgomery curves in Section 3.3!
+                motivates Montgomery curves in Section 4.3!
               </p>
             </>
           ),
@@ -1007,7 +1007,7 @@ export const publicKeyRsaAndDhTopic: Topic = {
           id: 'check-dh-subgroups-ecc',
           title: 'Diagnostic Check: Finite-Field Subgroups & ECC Key Sizes',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.2',
+          tag: 'Retrieval Check · Section 4.2',
           takeaway:
             'Finite-field DH needs 3072-bit primes because GNFS index calculus runs in sub-exponential L_p[1/3] time, while elliptic curves have no factor base and only face generic O(2^(n/2)) Pollard’s rho.',
           visual: (
@@ -1039,8 +1039,8 @@ export const publicKeyRsaAndDhTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep in mind that on a <em>quantum</em> computer running Shor’s algorithm (Section 3.3), both 3072-bit
-                FFDHE and 256-bit ECC collapse in polynomial time—which is why Chapter 6 introduces post-quantum ML-KEM.
+                Keep in mind that on a <em>quantum</em> computer running Shor’s algorithm (Section 4.3), both 3072-bit
+                FFDHE and 256-bit ECC collapse in polynomial time—which is why Chapter 8 introduces post-quantum ML-KEM.
               </p>
             </>
           ),

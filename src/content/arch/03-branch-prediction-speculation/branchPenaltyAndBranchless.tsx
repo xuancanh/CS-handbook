@@ -185,14 +185,14 @@ function ControlHazardPipelineSvg() {
 
       {/* Bottom Section: Deep OoO Core */}
       <text x="16" y="246" fontSize="11.5" fontWeight="700" fill="var(--text)">
-        2. Modern 4–6 Wide Superscalar Out-of-Order Core (Ch. 4): Resolved Around Cycle 15–20!
+        2. Modern 4–6 Wide Superscalar Out-of-Order Core (Ch. 5): Resolved Around Cycle 15–20!
       </text>
 
       {[
         { x: 16, w: 102, title: 'C1–C2', sub: 'Fetch + BPU', fill: 'var(--accent-soft)', stroke: 'var(--accent)', fg: 'var(--accent)' },
         { x: 124, w: 136, title: 'C3–C5', sub: 'Decode / µop Cache', fill: 'var(--accent-soft)', stroke: 'var(--accent-border)', fg: 'var(--text)' },
-        { x: 266, w: 146, title: 'C6–C8', sub: 'Rename & ROB (Ch.4)', fill: 'var(--purple-soft)', stroke: 'var(--purple-border)', fg: 'var(--purple)' },
-        { x: 418, w: 222, title: 'C9–C15', sub: 'OoO Scheduler / Wait (Ch.4)', fill: 'var(--warn-soft)', stroke: 'var(--warn)', fg: 'var(--warn)' },
+        { x: 266, w: 146, title: 'C6–C8', sub: 'Rename & ROB (Ch.5)', fill: 'var(--purple-soft)', stroke: 'var(--purple-border)', fg: 'var(--purple)' },
+        { x: 418, w: 222, title: 'C9–C15', sub: 'OoO Scheduler / Wait (Ch.5)', fill: 'var(--warn-soft)', stroke: 'var(--warn)', fg: 'var(--warn)' },
         { x: 646, w: 178, title: 'C16: EX Resolve!', sub: 'Mispredict → ROB Flush', fill: 'var(--danger-soft)', stroke: 'var(--danger)', fg: 'var(--danger)' },
       ].map((seg) => (
         <g key={seg.title}>
@@ -226,11 +226,11 @@ function ControlHazardVisual() {
             className="panel-box"
             style={{ padding: '0.5rem 0.7rem', borderLeft: '3px solid var(--purple)', fontSize: '0.78rem', height: '100%' }}
           >
-            <strong style={{ color: 'var(--purple)' }}>Ch. 2 → Ch. 4 Bridge (Superscalar &amp; BPU):</strong>{' '}
+            <strong style={{ color: 'var(--purple)' }}>Ch. 3 → Ch. 5 Bridge (Superscalar &amp; BPU):</strong>{' '}
             <span style={{ color: 'var(--text-secondary)' }}>
-              Unlike Ch. 2’s 1-wide scalar core (<code>CPI ≥ 1.0</code>), modern <strong>superscalar</strong> cores
+              Unlike Ch. 3’s 1-wide scalar core (<code>CPI ≥ 1.0</code>), modern <strong>superscalar</strong> cores
               fetch &amp; retire <strong>4–6 instructions/cycle</strong> (<code>CPI_base ≈ 0.25</code>,{' '}
-              <code>IPC = 1/CPI ≈ 4.0</code>) via a speculative Reorder Buffer (ROB, Ch. 4). The{' '}
+              <code>IPC = 1/CPI ≈ 4.0</code>) via a speculative Reorder Buffer (ROB, Ch. 5). The{' '}
               <strong>Branch Prediction Unit (BPU)</strong> must steer fetch every cycle before decode even begins.
             </span>
           </div>
@@ -240,11 +240,11 @@ function ControlHazardVisual() {
             className="panel-box"
             style={{ padding: '0.5rem 0.7rem', borderLeft: '3px solid var(--accent)', fontSize: '0.78rem', height: '100%' }}
           >
-            <strong style={{ color: 'var(--accent)' }}>Chapter 3 Roadmap — Two Fetch-Stage Questions:</strong>{' '}
+            <strong style={{ color: 'var(--accent)' }}>Chapter 4 Roadmap — Two Fetch-Stage Questions:</strong>{' '}
             <span style={{ color: 'var(--text-secondary)' }}>
               Every taken branch requires two Cycle-0 guesses: <strong>(1) Direction</strong> (Taken vs. Not-Taken?
-              → 3.2.1–3.2.2 predictors; 3.3.1 Spectre v1) and <strong>(2) Target PC</strong> (Jump where? → 3.2.1
-              BTB/RAS; 3.3.2 Spectre v2 &amp; Retbleed).
+              → 4.2.1–4.2.2 predictors; 4.3.1 Spectre v1) and <strong>(2) Target PC</strong> (Jump where? → 4.2.1
+              BTB/RAS; 4.3.2 Spectre v2 &amp; Retbleed).
             </span>
           </div>
         </Fragment>
@@ -401,7 +401,7 @@ function StaticVsDynamicSvg() {
 
       <rect x="466" y="270" width="358" height="110" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
       <text x="480" y="290" fontSize="11" fontWeight="700" fill="var(--ok)">
-        Dynamic Hardware Predictors (Section 3.2)
+        Dynamic Hardware Predictors (Section 4.2)
       </text>
       <text x="480" y="309" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         • Track runtime outcomes in SRAM tables
@@ -629,7 +629,7 @@ size_t lower_bound_cmov(const int32_t *levels, size_t n, int32_t key) {
 
 export const branchPenaltyAndBranchlessTopic: Topic = {
   id: 'branch-penalty-branchless',
-  number: '3.1',
+  number: '4.1',
   title: 'The Branch Penalty & Branchless Programming',
   summary:
     'Why 15–20 cycle branch flushes devastate wide superscalar IPC, how CMOV and bitwise predication eliminate control hazards on high-entropy HFT and database workloads, and why predictable branches still beat CMOV.',
@@ -637,12 +637,12 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
   sections: [
     {
       id: 'branch-penalty-and-cmov',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Control Hazards, Static Prediction & Superscalar CPI',
       depth: 'concept',
       summary:
         'Why branches break pipelining across 5-stage and wide superscalar cores, why static heuristics plateau at ~65–70%, and how a 15–20 cycle flush collapses IPC even at 95% accuracy.',
-      prerequisites: ['Chapter 1 (ISA & Performance)', 'Chapter 2 (5-Stage Pipeline, Control Hazards & CPI)'],
+      prerequisites: ['Chapter 1 (ISA & Performance)', 'Chapter 3 (5-Stage Pipeline, Control Hazards & CPI)'],
       terms: [
         'control hazard',
         'BPU',
@@ -681,7 +681,7 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>In a classic 5-stage in-order pipeline (Ch. 2):</strong> <code>BEQ r1, r2, L1</code> is
+                  <strong>In a classic 5-stage in-order pipeline (Ch. 3):</strong> <code>BEQ r1, r2, L1</code> is
                   fetched at <strong>Cycle 1</strong>, decoded at <strong>Cycle 2</strong>, and its registers are
                   finally compared in the ALU during <code>EX</code> at <strong>Cycle 3</strong>. During Cycles 2
                   and 3, the frontend guesses fall-through (<code>PC+4</code>, <code>PC+8</code>); if the branch is
@@ -689,14 +689,14 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                   bubbles), losing 2 cycles.
                 </li>
                 <li>
-                  <strong>Ch. 2 → Ch. 4 Forward Bridge (4–6 Wide Superscalar Out-of-Order Core):</strong> Unlike
-                  Ch. 2’s 1-instruction-per-cycle scalar core (<code>CPI ≥ 1.0</code>), modern{' '}
+                  <strong>Ch. 3 → Ch. 5 Forward Bridge (4–6 Wide Superscalar Out-of-Order Core):</strong> Unlike
+                  Ch. 3’s 1-instruction-per-cycle scalar core (<code>CPI ≥ 1.0</code>), modern{' '}
                   <strong>superscalar</strong> CPUs fetch and retire 4–6 instructions every cycle (
                   <code>CPI_base ≈ 0.25</code>, <code>IPC = 1/CPI ≈ 4.0</code>). Before executing, a branch passes
                   through the <strong>Branch Prediction Unit (BPU)</strong>, multi-stage decode (or a decoded
                   micro-op cache, <code>µop Cache</code>), register renaming (eliminating false register
                   conflicts), Reorder Buffer (<code>ROB</code>) allocation, and the out-of-order scheduler queue
-                  (all covered deeply in Chapter 4). Reaching the ALU takes <strong>15–20 cycles</strong> (or 100+
+                  (all covered deeply in Chapter 5). Reaching the ALU takes <strong>15–20 cycles</strong> (or 100+
                   cycles if the condition waits on a DRAM cache miss), so a misprediction squashes{' '}
                   <strong>60 to 100+ speculative micro-ops</strong>!
                 </li>
@@ -799,9 +799,9 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                     className="panel-box"
                     style={{ padding: '0.45rem 0.7rem', borderLeft: '3px solid var(--purple)', fontSize: '0.78rem', height: '100%' }}
                   >
-                    <strong style={{ color: 'var(--purple)' }}>Why CPI_base = 0.25 (Ch. 2 → Ch. 4):</strong>{' '}
+                    <strong style={{ color: 'var(--purple)' }}>Why CPI_base = 0.25 (Ch. 3 → Ch. 5):</strong>{' '}
                     <span style={{ color: 'var(--text-secondary)' }}>
-                      Ch. 2’s 1-wide scalar floor is <code>CPI ≥ 1.0</code>. A <strong>4-wide superscalar</strong>{' '}
+                      Ch. 3’s 1-wide scalar floor is <code>CPI ≥ 1.0</code>. A <strong>4-wide superscalar</strong>{' '}
                       core retires 4 instructions/cycle ⇒ <code>CPI_base = 1/4 = 0.25</code> (
                       <code>IPC = 1/CPI = 4.0</code>).
                     </span>
@@ -826,9 +826,9 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                   title="Effective CPI & IPC Under 15–20 Cycle Modern Pipeline Flushes"
                   steps={[
                     {
-                      label: 'Extend the Chapter 2 CPI equation to dynamic branch prediction',
+                      label: 'Extend the Chapter 3 CPI equation to dynamic branch prediction',
                       tex: '\\text{CPI}_{\\text{eff}} = \\text{CPI}_{\\text{base}} + f_{\\text{br}} \\cdot p_{\\text{miss}} \\cdot C_{\\text{flush}}',
-                      note: 'In a classic 5-stage scalar pipeline (Ch. 2), base CPI is 1.0 and C_flush is 1–2 cycles. On a modern 4–6 wide out-of-order core (Intel Golden Cove, AMD Zen 4, Apple M-series), base CPI drops to ~0.25 (IPC = 4.0) while C_flush jumps to 15–20 cycles (~60–100+ speculative micro-ops discarded!).',
+                      note: 'In a classic 5-stage scalar pipeline (Ch. 3), base CPI is 1.0 and C_flush is 1–2 cycles. On a modern 4–6 wide out-of-order core (Intel Golden Cove, AMD Zen 4, Apple M-series), base CPI drops to ~0.25 (IPC = 4.0) while C_flush jumps to 15–20 cycles (~60–100+ speculative micro-ops discarded!).',
                     },
                     {
                       label: 'Plug in typical integer workload parameters (20% branches, 18-cycle flush)',
@@ -859,7 +859,7 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 2, a 5-stage scalar pipeline had a base CPI of 1.0 and resolved branches in 1–2 cycles.
+                In Chapter 3, a 5-stage scalar pipeline had a base CPI of 1.0 and resolved branches in 1–2 cycles.
                 Modern high-frequency out-of-order cores (Intel Golden Cove/Raptor Cove: ~15–20 cycles; AMD Zen 4:
                 ~13–18 cycles; Apple M-series: ~14–16 cycles) suffer a <strong>double penalty</strong>:
               </p>
@@ -868,8 +868,8 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                   <strong>Deeper pipelines inflate <MathFormula tex="C_{\text{flush}}" />:</strong> A branch
                   instruction must travel through fetch, branch-target steering, pre-decode (finding variable-length
                   instruction boundaries), multi-instruction decode (or decoded µop cache), register rename, dispatch
-                  into scheduler queues (Ch. 4), and ALU execution before the CPU knows whether its guess was right
-                  — and if the branch depends on a slow last-level L3 cache (Ch. 5) or DRAM load, effective
+                  into scheduler queues (Ch. 5), and ALU execution before the CPU knows whether its guess was right
+                  — and if the branch depends on a slow last-level L3 cache (Ch. 6) or DRAM load, effective
                   resolution delay can exceed <strong>50–200 cycles</strong>!
                 </li>
                 <li>
@@ -892,7 +892,7 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                 <code>400,000,000 branches</code>, and <code>12,400,000 branch-misses</code> (3.1% miss rate): then{' '}
                 <code>MPKI = (12.4M / 2,000M) × 1000 = 6.2 MPKI</code>. Above ~4–5 MPKI, run{' '}
                 <code>perf record -e branch-misses</code> + <code>perf report</code> to pinpoint the exact hot
-                branch for a branchless rewrite (Section 3.1.2) or PGO layout pass!
+                branch for a branchless rewrite (Section 4.1.2) or PGO layout pass!
               </Callout>
             </>
           ),
@@ -909,12 +909,12 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
     },
     {
       id: 'branchless-programming-cmov',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'Branchless Programming & the CMOV Trade-off',
       depth: 'mechanism',
       summary:
         'How CMOV and bitwise predication convert control dependencies into data dependencies, the cycle-level overlap vs. serialization trade-off, and the exact crossover math for HFT and database hot paths.',
-      prerequisites: ['Section 3.1.1 (Control Hazards & Superscalar CPI)'],
+      prerequisites: ['Section 4.1.1 (Control Hazards & Superscalar CPI)'],
       terms: [
         'CMOV',
         'EFLAGS',
@@ -1011,7 +1011,7 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                   tag: 'Database Scans',
                   lines: [13, 14, 15, 16, 17, 18, 19],
                   explanation:
-                    'Turning the boolean into arithmetic — x86 `cmp` + `setg` (set byte to 1 if greater, else 0) + `movzx` (zero-extend byte to 64-bit integer) + `add`, or SIMD vector compares (AVX2/AVX-512, Ch. 8) — removes the jump completely! Columnar engines (DuckDB, ClickHouse, MonetDB) use this to build a selection vector (compact array of matching row indices: `sel[out] = i; out += pred;`) at steady ~1 cyc/elem.',
+                    'Turning the boolean into arithmetic — x86 `cmp` + `setg` (set byte to 1 if greater, else 0) + `movzx` (zero-extend byte to 64-bit integer) + `add`, or SIMD vector compares (AVX2/AVX-512, Ch. 9) — removes the jump completely! Columnar engines (DuckDB, ClickHouse, MonetDB) use this to build a selection vector (compact array of matching row indices: `sel[out] = i; out += pred;`) at steady ~1 cyc/elem.',
                 },
                 {
                   title: 'HFT / Low-Latency Branchless Binary Search (CMOV)',
@@ -1050,7 +1050,7 @@ export const branchPenaltyAndBranchlessTopic: Topic = {
                   <strong>Go branchless (<code>15%–50%</code> mispredicts):</strong> Unsorted columnar database
                   filters (15%–85% selectivity), L1/L2-resident binary search (<code>lower_bound</code>), quicksort
                   partitioning on random keys, and min/max clamping — using <code>CMOV</code>,{' '}
-                  <code>setg + add</code>, bitwise masks, or SIMD masked vector instructions (Ch. 8).
+                  <code>setg + add</code>, bitwise masks, or SIMD masked vector instructions (Ch. 9).
                 </li>
               </ul>
               <Callout kind="production" title="Verify the Compiler Actually Emitted CMOV!">

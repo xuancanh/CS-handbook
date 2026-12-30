@@ -335,7 +335,7 @@ export function MpcGarbledAndThresholdLab() {
   return (
     <CustomLab
       title="MPC, Yao Garbled Gates, SPDZ α-MAC & Path ORAM Interactive Lab"
-      badge="Step-0 POE · Ch 8"
+      badge="Step-0 POE · Ch 10"
       actions={
         <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
           <button type="button" className="step-btn" onClick={() => selectPreset(presetId)}>

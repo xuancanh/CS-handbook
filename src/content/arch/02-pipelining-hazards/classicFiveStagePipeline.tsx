@@ -304,7 +304,7 @@ function StageTimingBudgetSvg() {
 
 export const classicFiveStagePipelineTopic: Topic = {
   id: 'classic-five-stage-pipeline',
-  number: '2.1',
+  number: '3.1',
   title: 'Classic 5-Stage Pipeline & Throughput vs. Latency',
   summary:
     'Decomposing Fetch–Decode–Execute into a 5-stage RISC pipeline (IF/ID/EX/MEM/WB) with inter-stage pipeline registers, contrasting ideal throughput speedup against worse single-instruction latency, and deriving the latch-overhead speedup ceiling.',
@@ -312,7 +312,7 @@ export const classicFiveStagePipelineTopic: Topic = {
   sections: [
     {
       id: 'five-stage-pipeline-basics',
-      number: '2.1.1',
+      number: '3.1.1',
       title: 'The 5-Stage RISC Pipeline, Latch Overhead & Latency vs. Throughput',
       depth: 'concept',
       summary:
@@ -535,7 +535,7 @@ export const classicFiveStagePipelineTopic: Topic = {
                         delays.
                       </li>
                       <li>
-                        Any unexpected jump (e.g., guessing a branch direction wrong — Topic 2.2) forces a{' '}
+                        Any unexpected jump (e.g., guessing a branch direction wrong — Topic 3.2) forces a{' '}
                         <strong>pipeline flush</strong>: discarding all <MathFormula tex="k" /> in-flight stages!
                       </li>
                     </ul>
@@ -581,7 +581,7 @@ export const classicFiveStagePipelineTopic: Topic = {
                 Revisit Chapter 1’s <strong>Iron Law of Processor Performance</strong>:{' '}
                 <MathFormula tex="\text{CPU Time} = \text{IC} \times \text{CPI} \times T_{\text{clk}}" />.
                 Pipelining does not reduce instruction count (<MathFormula tex="\text{IC}" />), and in fact
-                hazards (Topic 2.2) push <MathFormula tex="\text{CPI}" /> <em>above</em> 1.0. Pipelining wins
+                hazards (Topic 3.2) push <MathFormula tex="\text{CPI}" /> <em>above</em> 1.0. Pipelining wins
                 strictly by slashing clock cycle time <MathFormula tex="T_{\text{clk}}" /> — turning an assembly
                 line that takes longer per car into a factory that rolls a finished car off the line every
                 minute.
@@ -612,7 +612,7 @@ export const classicFiveStagePipelineTopic: Topic = {
                 efficiency: latch overhead consumed a huge fraction of every cycle,{' '}
                 <strong>clock-tree power</strong> (energy burned toggling the global clock distribution wires
                 feeding thousands of flip-flops every tick) exploded, and a single wrong branch guess (a{' '}
-                <em>branch misprediction</em>, Topic 2.2) flushed 31 stages of in-flight work. Modern flagship
+                <em>branch misprediction</em>, Topic 3.2) flushed 31 stages of in-flight work. Modern flagship
                 cores (Intel Lion Cove, AMD Zen 5, Apple M-series) converge around a balanced sweet spot of{' '}
                 <strong>~14–19 stages</strong>.
               </Callout>
@@ -700,7 +700,7 @@ export const classicFiveStagePipelineTopic: Topic = {
               />
               <p>
                 If hazards add just 1.0 stall cycle per instruction on average, your 3.70× speedup collapses in
-                half to 1.85× — which is why eliminating stalls is the central obsession of Topic 2.2.
+                half to 1.85× — which is why eliminating stalls is the central obsession of Topic 3.2.
               </p>
             </>
           ),

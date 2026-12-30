@@ -534,7 +534,7 @@ export const isaRiscVsCiscTopic: Topic = {
               </p>
               <Callout kind="invariant" title="Contract Stability vs. Implementation Freedom">
                 Hardware teams can completely redesign a processor’s internal execution engine every two years
-                (Chapters 2–4) while keeping software running unmodified — <em>as long as</em> the visible
+                (Chapters 3–5) while keeping software running unmodified — <em>as long as</em> the visible
                 architectural results of every instruction still obey the ISA contract.
               </Callout>
               <Callout kind="production" title="Privileged ISA Rings: The Foundation of OS & Container Isolation">
@@ -806,7 +806,7 @@ export const isaRiscVsCiscTopic: Topic = {
                   <li>
                     <strong>Memory ordering:</strong> ARM64 has a weaker hardware memory model than x86-64 —
                     buggy lock-free C++/Rust code missing proper atomic barriers often hides on x86-64 and
-                    crashes on ARM64 (covered in depth in Chapter 6!).
+                    crashes on ARM64 (covered in depth in Chapter 7!).
                   </li>
                 </ul>
               </Callout>
@@ -985,7 +985,7 @@ export const isaRiscVsCiscTopic: Topic = {
                 bus boundary forces two memory reads (or even traps with a hardware fault on strict-alignment
                 architectures). Sorting struct fields from <strong>largest to smallest</strong> in C, Go, or Rust
                 can shrink hot in-memory arrays by 25–50% — immediately packing more records into L1/L2 caches
-                (Chapter 5)!
+                (Chapter 6)!
               </p>
               <Callout kind="production" title="Inspect Real ELF Padding & ABI Layout: pahole, objdump & readelf">
                 Never guess struct padding from source declarations — inspect the compiled binary directly:
@@ -1092,7 +1092,8 @@ export const isaRiscVsCiscTopic: Topic = {
           notes: (
             <p>
               With the stored-program cycle (1.1), quantitative performance &amp; power laws (1.2), and the
-              ISA/ABI contract (1.3) firmly in place, we are ready for <strong>Chapter 2</strong>: opening up
+              ISA/ABI contract (1.3) firmly in place, we are ready for <strong>Chapter 2</strong> (Computer
+              Arithmetic Hardware &amp; Microcoded Control Datapaths) and <strong>Chapter 3</strong>: opening up
               the processor core to see how <strong>pipelining</strong> overlaps Fetch, Decode, and Execute!
             </p>
           ),

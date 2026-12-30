@@ -89,7 +89,7 @@ function PathOramTreeSvg() {
 
 export const mpcPsiPirOramThresholdTopic: Topic = {
   id: 'mpc-psi-pir-oram-threshold',
-  number: '8.2',
+  number: '10.2',
   title: 'PSI, Private Retrieval (PIR / ORAM) & Threshold Signatures (FROST / CGGMP21)',
   summary:
     'Compute intersections privately with OPRF-PSI, query public databases blindly via single-server RLWE PIR (FrodoPIR / Spiral), hide access patterns with Path ORAM, deploy FROST (RFC 9591) & CGGMP21 threshold signatures, and size WAN MPC fleets.',
@@ -97,14 +97,14 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
   sections: [
     {
       id: 'mpc-psi-pir-oram',
-      number: '8.3',
+      number: '10.3',
       title: 'Private Set Intersection (PSI), RLWE PIR & Path ORAM',
       depth: 'internals',
       summary:
         'Why naive hash intersection leaks low-entropy inputs, DH/VOLE OPRF-PSI at 10M+ items, single-server RLWE PIR (FrodoPIR / Spiral), and Path ORAM O(log N) stash/tree eviction.',
       prerequisites: [
-        'Section 8.2 (OT & SPDZ)',
-        'Chapter 6 (LWE & RLWE)',
+        'Section 10.2 (OT & SPDZ)',
+        'Chapter 8 (LWE & RLWE)',
       ],
       terms: [
         'Private Set Intersection (PSI)',
@@ -332,7 +332,7 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
           id: 'check-psi-pir-oram',
           title: 'Retrieval Check: OPRF-PSI, RLWE PIR & Path ORAM',
           subtitle: 'Predict → Observe → Explain on low-entropy dictionary leaks and oblivious storage',
-          tag: 'Check · Section 8.3',
+          tag: 'Check · Section 10.3',
           visual: (
             <CheckQuestion
               scenario="An encrypted cloud file store encrypts every 4 KB page with AES-256-GCM under a client key, while a breach-check API compares unsalted SHA-256(password) hashes sent by users against a 1B-entry breach table."
@@ -371,12 +371,12 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
     },
     {
       id: 'mpc-threshold-sota-production',
-      number: '8.4',
+      number: '10.4',
       title: '2024–2026 SOTA: FROST (RFC 9591), CGGMP21 & Production MPC Sizing',
       depth: 'sota',
       summary:
         'Master 2-round threshold Schnorr (FROST, RFC 9591), non-linear threshold ECDSA (CGGMP21) + proactive refresh, institutional custody quorums, Apple/Google password PSI, and WAN RTT vs. bandwidth cliffs.',
-      prerequisites: ['Section 8.1 (Shamir & Pedersen DKG)', 'Section 8.3 (OPRF-PSI)', 'Chapter 4 (Schnorr & ECDSA)'],
+      prerequisites: ['Section 10.1 (Shamir & Pedersen DKG)', 'Section 10.3 (OPRF-PSI)', 'Chapter 5 (Schnorr & ECDSA)'],
       terms: [
         'FROST (RFC 9591)',
         'Drijvers k-sum Attack',
@@ -491,7 +491,7 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
                     Why ECDSA Is Harder Than Schnorr (CGGMP21)
                   </div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    In Ch 4, ECDSA computes <MathFormula tex="s = k^{-1}(z + r \cdot d) \bmod q" />. Neither{' '}
+                    In Ch 5, ECDSA computes <MathFormula tex="s = k^{-1}(z + r \cdot d) \bmod q" />. Neither{' '}
                     <MathFormula tex="k^{-1}" /> nor <MathFormula tex="k^{-1} \cdot d" /> is linear in additive shares{' '}
                     <MathFormula tex="(k_i, d_i)" />!
                     <ul style={{ margin: '0.25rem 0 0', paddingLeft: '1.1rem' }}>
@@ -615,7 +615,7 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
                 <Callout kind="production" title="Operational Traps in Distributed MPC Fleets">
                   (1) <strong>Nonce DB Desync:</strong> In FROST/CGGMP21, pre-signed nonces MUST be marked spent atomically
                   (e.g., Raft/Postgres serializable txn) <em>before</em> broadcasting Round 2—a crash-replay reusing one{' '}
-                  <MathFormula tex="(d_i, e_i)" /> leaks share <MathFormula tex="s_i" /> identically to Ch 4&apos;s PS3 ECDSA bug!
+                  <MathFormula tex="(d_i, e_i)" /> leaks share <MathFormula tex="s_i" /> identically to Ch 5&apos;s PS3 ECDSA bug!
                   (2) <strong>TLS/mTLS Replay &amp; Clock Skew:</strong> Always bind session IDs + message digests into every
                   MPC transcript.
                 </Callout>
@@ -645,7 +645,7 @@ export const mpcPsiPirOramThresholdTopic: Topic = {
           id: 'check-threshold-production',
           title: 'Retrieval Check: FROST, CGGMP21 & Proactive Refresh',
           subtitle: 'Predict → Observe → Explain on nonce replay, Paillier MtA, and proactive refresh',
-          tag: 'Check · Section 8.4',
+          tag: 'Check · Section 10.4',
           visual: (
             <CheckQuestion
               scenario="A custody team runs a 3-of-5 FROST threshold Ed25519 service across 5 regions, caches 1,000 preprocessed Round-1 nonce pairs in Redis without durable write-ahead locking, and runs proactive share refresh every 30 days."

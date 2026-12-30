@@ -158,7 +158,7 @@ function ContainerVsMicroVmSvg() {
 
 export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
   id: 'k8s-rbac-pod-security-and-microvms',
-  number: '7.3',
+  number: '8.3',
   title: 'Kubernetes RBAC, Pod Security & MicroVM Sandboxing',
   summary:
     'Identify Kubernetes RBAC escalation traps (escalate, bind, impersonate, secrets, pods/exec), enforce Pod Security Standards (Restricted), compare gVisor and Firecracker microVM TCBs, and verify AWS Nitro Enclave PCR attestation.',
@@ -166,12 +166,12 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
   sections: [
     {
       id: 'k8s-rbac-pss-and-microvms',
-      number: '7.3.1',
+      number: '8.3.1',
       title: 'Kubernetes RBAC, Pod Security Standards, MicroVMs & Interactive Lab',
       depth: 'sota',
       summary:
         'Secure the Kubernetes API plane and multi-tenant compute nodes—then test Cloud IAM evaluation and Pod breakout vs. Firecracker containment in the interactive simulator.',
-      prerequisites: ['7.1.1', '7.2.1'],
+      prerequisites: ['8.1.1', '8.2.1'],
       terms: [
         'Kubernetes RBAC',
         'BoundServiceAccountToken',
@@ -322,8 +322,8 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how <strong>NetworkPolicy</strong> bridges Chapter 5 (SSRF against the Cloud Instance Metadata
-                Service at <code>169.254.169.254</code>) and Chapter 7: if a Pod does not block egress to{' '}
+                Notice how <strong>NetworkPolicy</strong> bridges Chapter 6 (SSRF against the Cloud Instance Metadata
+                Service at <code>169.254.169.254</code>) and Chapter 8: if a Pod does not block egress to{' '}
                 <code>169.254.169.254/32</code> (and the cloud node still permits Instance Metadata Service v1 or
                 unbounded hop limits), a Server-Side Request Forgery (SSRF) bug inside any web container can steal the
                 worker node&apos;s IAM role credentials!
@@ -485,7 +485,7 @@ export const k8sRbacPodSecurityAndMicroVmsTopic: Topic = {
           id: 'check-k8s-and-microvm-isolation',
           title: 'Diagnostic Check: Kubernetes RBAC, PSS & MicroVM Sandboxing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.3',
+          tag: 'Retrieval Check · Section 8.3',
           takeaway:
             'Standard containers share the host Linux kernel; isolating untrusted multi-tenant code against kernel 0-days requires gVisor Sentry or KVM microVMs such as Firecracker.',
           visual: (

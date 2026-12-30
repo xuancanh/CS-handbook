@@ -198,7 +198,7 @@ function MerrillAnd2dPartitionSvg() {
 
 export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
   id: 'connected-components-mst-mis-and-gpu-graphs',
-  number: '6.2',
+  number: '7.2',
   title: 'Connected Components, MST/MIS, GPU Load Balancing & GraphBLAS',
   summary:
     'Scale beyond BFS to core irregular graph kernels: Shiloach–Vishkin and Afforest Connected Components (neighbor sampling + giant-component skipping), Parallel Borůvka MST, Luby’s randomized MIS, Merrill GPU Warp/CTA scan-based expansion, SuiteSparse:GraphBLAS semirings, Gunrock/cuGraph, and 2D/METIS multi-GPU partitioning.',
@@ -206,14 +206,14 @@ export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
   sections: [
     {
       id: 'connected-components-boruvka-and-luby-mis',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Shiloach–Vishkin / Afforest CC, Parallel Borůvka MST & Luby’s MIS',
       depth: 'mechanism',
       summary:
         'Connect PRAM pointer jumping (Chapter 3) directly to real parallel graph algorithms: Shiloach–Vishkin hooking + shortcutting, Afforest giant-component skipping, Parallel Borůvka MST contraction, and Luby’s O(log V)-round Maximal Independent Set.',
       prerequisites: [
         'Chapter 3 (parallel-07-pram-bsp-logp): Wyllie Pointer Jumping & Rake/Compress',
-        'Topic 6.1 (CSR irregularity & Push–Pull frontiers)',
+        'Topic 7.1 (CSR irregularity & Push–Pull frontiers)',
       ],
       terms: [
         'Shiloach–Vishkin Connected Components',
@@ -396,7 +396,7 @@ export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
           id: 'check-afforest-and-boruvka',
           title: 'Diagnostic Check: Afforest Giant-Component Skipping & Parallel MST',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           takeaway:
             'Afforest remains 100% exact even when skipping vertices already in c_giant because non-giant endpoints still scan all their incident edges and hook into c_giant.',
           visual: (
@@ -441,12 +441,12 @@ export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
     },
     {
       id: 'gpu-load-balance-graphblas-and-partitioning',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'GPU Warp/CTA Load Balancing, GraphBLAS Semirings, Partitioning & Lab',
       depth: 'internals',
       summary:
         'Master Merrill scan-based GPU Warp/CTA frontier expansion, SuiteSparse:GraphBLAS semiring sparse linear algebra (A ⊕.⊗ x), Gunrock / NVIDIA cuGraph, profiling LLC & CAS bottlenecks, and 2D/METIS multi-GPU graph partitioning.',
-      prerequisites: ['Section 6.2.1 (CC/MST/MIS) & Section 6.1.2 (Push–Pull Duality)'],
+      prerequisites: ['Section 7.2.1 (CC/MST/MIS) & Section 7.1.2 (Push–Pull Duality)'],
       terms: [
         'Merrill Scan-Based Warp/CTA Load Balancing',
         'SuiteSparse:GraphBLAS (Semiring A ⊕.⊗ x)',
@@ -483,7 +483,7 @@ export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
           notes: (
             <>
               <p>
-                On a GPU (detailed further in Chapter 7), launching 1 thread per frontier vertex destroys SIMT
+                On a GPU (detailed further in Chapter 8), launching 1 thread per frontier vertex destroys SIMT
                 efficiency: if Thread 0 expands a 50,000-edge celebrity hub while Threads 1–31 finish 2 edges each, all 31
                 peer lanes in that warp sit idle for 49,998 iterations!
               </p>
@@ -608,7 +608,7 @@ for (int64_t depth = 1; nvals > 0; ++depth) {
           id: 'lab-parallel-graph-bfs',
           title: 'Interactive Lab: Push–Pull Crossover, Merrill Skew & Afforest Skip',
           subtitle: 'Simulate Beamer α/β BFS thresholds, hub-degree GPU balancing, and Afforest giant-component skipping',
-          tag: 'Interactive Lab · Section 6.2.2',
+          tag: 'Interactive Lab · Section 7.2.2',
           takeaway:
             'Combining Beamer Push–Pull direction switching, Merrill prefix-scan edge balancing, and Afforest neighbor sampling cuts irregular graph memory traffic by 4×–10×.',
           visual: <ParallelGraphBfsLab />,
@@ -638,7 +638,7 @@ for (int64_t depth = 1; nvals > 0; ++depth) {
           id: 'check-merrill-and-graphblas',
           title: 'Diagnostic Check: GPU Load Balancing & Multi-GPU Partitioning',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           takeaway:
             'Merrill scan-based expansion eliminates hub warp starvation via prefix-sum edge flattening; 2D checkerboard partitioning caps vertex replication at O(√P) across GPUs.',
           visual: (
@@ -673,7 +673,7 @@ for (int64_t depth = 1; nvals > 0; ++depth) {
           ),
           notes: (
             <p>
-              With irregular graph algorithms mastered, Chapter 7 dives directly into the GPU SIMT warp execution,
+              With irregular graph algorithms mastered, Chapter 8 dives directly into the GPU SIMT warp execution,
               32-bank shared-memory swizzling, Roofline bounds, and NVLink collective hardware that power cuGraph and
               Gunrock underneath!
             </p>

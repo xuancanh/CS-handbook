@@ -268,7 +268,7 @@ async def tus_patch_chunk(
 
 export const a11yFormsAndResilientUploadsTopic: Topic = {
   id: 'a11y-forms-and-resilient-uploads',
-  number: '7.1',
+  number: '8.1',
   title: 'Accessibility (WCAG 2.2 AA), Resilient Forms & Chunked Uploads',
   summary:
     'How Assistive Technology consumes the Accessibility Tree (AOM), WCAG 2.2 AA POUR & contrast math, keyboard roving tabindex, modal focus trapping, aria-live streaming for AI UIs, idempotent forms, and resumable tus / S3 chunked uploads with SHA-256 verification.',
@@ -276,7 +276,7 @@ export const a11yFormsAndResilientUploadsTopic: Topic = {
   sections: [
     {
       id: 'aom-wcag-pour-aria-basics',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Accessibility Tree (AOM), WCAG 2.2 AA POUR & First Rule of ARIA',
       depth: 'concept',
       summary:
@@ -586,7 +586,7 @@ export const a11yFormsAndResilientUploadsTopic: Topic = {
     },
     {
       id: 'keyboard-focus-traps-aria-live',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Keyboard Mechanics: Roving tabindex, Focus Trapping & aria-live Streaming',
       depth: 'mechanism',
       summary:
@@ -812,7 +812,7 @@ export const a11yFormsAndResilientUploadsTopic: Topic = {
           id: 'check-a11y-focus-and-live',
           title: 'Diagnostic Check: AOM, Focus Trapping & Streaming Live Regions',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Mount empty aria-live="polite" shells upfront, prefer <dialog>.showModal() + inert over manual aria-modal alone, and never replace native button semantics with un-keyboarded divs.',
@@ -860,7 +860,7 @@ export const a11yFormsAndResilientUploadsTopic: Topic = {
     },
     {
       id: 'resilient-forms-chunked-uploads',
-      number: '7.1.3',
+      number: '8.1.3',
       title: 'Resilient Forms, Idempotency Keys & Resumable Chunked Uploads (tus / S3)',
       depth: 'internals',
       summary:
@@ -1152,7 +1152,7 @@ export const a11yFormsAndResilientUploadsTopic: Topic = {
           id: 'check-tus-and-idempotency',
           title: 'Diagnostic Check: Resumable tus Uploads, S3 Bounds & Idempotency',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.3',
+          tag: 'Retrieval Check · Section 8.1.3',
           fragments: 0,
           takeaway:
             'Always query HEAD for authoritative Upload-Offset after a mid-chunk failure, pair form retries with a persistent UUID Idempotency-Key, and respect S3’s 5 MiB / 10,000-part invariants.',
@@ -1189,7 +1189,7 @@ export const a11yFormsAndResilientUploadsTopic: Topic = {
           notes: (
             <>
               <p>
-                You now have the full Accessibility + Resilient Forms + Chunked Uploads stack. Next, in Topic 7.2, we
+                You now have the full Accessibility + Resilient Forms + Chunked Uploads stack. Next, in Topic 8.2, we
                 examine real-time bidirectional and streaming transports from Polling and SSE to WebSockets, WebRTC, and
                 WebTransport!
               </p>

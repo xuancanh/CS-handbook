@@ -367,7 +367,7 @@ function MicroarchVulnMapSvg() {
 
       <rect x="431" y="152" width="389" height="80" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="625" y="173" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
-        Shared LLC &amp; DRAM Physical Layer (Covered in Ch. 5 &amp; 9)
+        Shared LLC &amp; DRAM Physical Layer (Covered in Ch. 6 &amp; 10)
       </text>
       <text x="625" y="195" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         • Flush+Reload / Prime+Probe (shared L3 cache slices)
@@ -759,7 +759,7 @@ function VectorRegisterLeakSvg() {
 
 export const siliconMemorySafetyTopic: Topic = {
   id: 'silicon-memory-safety-defenses',
-  number: '11.2',
+  number: '13.2',
   title: 'Silicon Memory-Safety & Control-Flow Defenses',
   summary:
     'How modern x86-64, ARM64, and capability processors enforce control-flow integrity and sub-page spatial/temporal memory safety directly in silicon: Intel CET, ARM PAC & BTI, ARM MTE, and 129-bit CHERI capabilities.',
@@ -767,12 +767,12 @@ export const siliconMemorySafetyTopic: Topic = {
   sections: [
     {
       id: 'hardware-cfi-mte-cheri',
-      number: '11.2.1',
+      number: '13.2.1',
       title: 'Intel CET, ARM PAC/BTI, ARM MTE & 129-Bit CHERI Capabilities',
       depth: 'internals',
       summary:
         'Register- and bit-level internals of hardware Shadow Stacks, cryptographic pointer signing, 4-bit memory tagging, and deterministic 129-bit hardware capabilities.',
-      prerequisites: ['Topic 11.1 (Heartbleed, Stack Overflows, ROP/JOP & Info-Leaks)'],
+      prerequisites: ['Topic 13.1 (Heartbleed, Stack Overflows, ROP/JOP & Info-Leaks)'],
       terms: [
         'Intel CET (SHSTK / IBT)',
         'ENDBR64',
@@ -1379,7 +1379,7 @@ export const siliconMemorySafetyTopic: Topic = {
 
 export const microarchVulnsAndRootsOfTrustTopic: Topic = {
   id: 'microarch-vulns-roots-of-trust',
-  number: '11.3',
+  number: '13.3',
   title: 'Modern Microarchitectural Vulnerabilities & Hardware Roots of Trust',
   summary:
     'The complete 2018–2025 CPU silicon vulnerability map (Foreshadow, MDS/ZombieLoad, Downfall, Zenbleed, Hertzbleed, Plundervolt), TPM 2.0 & Measured Boot, and Confidential Computing across AMD SEV-SNP, Intel TDX, ARM CCA, and NVIDIA Blackwell GPUs.',
@@ -1387,14 +1387,15 @@ export const microarchVulnsAndRootsOfTrustTopic: Topic = {
   sections: [
     {
       id: 'modern-cpu-microarch-vulnerability-map',
-      number: '11.3.1',
+      number: '13.3.1',
       title: 'Modern CPU Vulnerability Map (2018–2025): L1TF, MDS, Downfall, Zenbleed & Hertzbleed',
       depth: 'internals',
       summary:
         'Mapping how transient execution, shared SMT buffers, SIMD vector register files, and physical DVFS power/voltage loops bypass every software privilege boundary.',
       prerequisites: [
-        'Arch Ch. 3 (Speculative Execution, Spectre/Meltdown)',
-        'Arch Ch. 5 & 9 (VIPT L1D Cache, Flush+Reload, Constant-Time Crypto)',
+        'Arch Ch. 4 (Speculative Execution, Spectre/Meltdown)',
+        'Arch Ch. 6 & 10 (VIPT L1D Cache, Flush+Reload, Constant-Time Crypto)',
+        'Arch Ch. 11 (DVFS & Power/Thermal Control Loops)',
       ],
       terms: [
         'Foreshadow (L1TF)',
@@ -1458,7 +1459,7 @@ export const microarchVulnsAndRootsOfTrustTopic: Topic = {
           notes: (
             <>
               <p>
-                In Arch Chapters 3 and 8, we established Spectre v1/v2, Meltdown, Flush+Reload, and
+                In Arch Chapters 4 and 10, we established Spectre v1/v2, Meltdown, Flush+Reload, and
                 Prime+Probe. Between 2018 and 2025, researchers uncovered successive waves of hardware
                 vulnerabilities across Intel, AMD, and ARM CPUs: L1TF/MDS (fill/store buffers), Downfall/Zenbleed
                 (AVX/XMM vector files), Hertzbleed (<strong>DVFS</strong> = Dynamic Voltage and Frequency Scaling power throttling),
@@ -1782,12 +1783,12 @@ export const microarchVulnsAndRootsOfTrustTopic: Topic = {
     },
     {
       id: 'roots-of-trust-and-confidential-compute',
-      number: '11.3.2',
+      number: '13.3.2',
       title: 'Hardware Roots of Trust (TPM 2.0) & Confidential Computing (SEV-SNP, TDX, CCA, GPU TEE)',
       depth: 'sota',
       summary:
         'Establishing silicon-backed boot integrity via TPM 2.0 PCR chains and dedicated security coprocessors, the shift from Intel SGX to Confidential VMs (AMD SEV-SNP, Intel TDX, ARM CCA), and Confidential AI on NVIDIA Hopper/Blackwell GPUs.',
-      prerequisites: ['Section 11.3.1 (Microarchitectural Threats & SGX Limitations)'],
+      prerequisites: ['Section 13.3.1 (Microarchitectural Threats & SGX Limitations)'],
       terms: [
         'TPM 2.0 & PCR Hash-Extend',
         'Measured Boot vs. Secure Boot',
@@ -2106,8 +2107,8 @@ export const microarchVulnsAndRootsOfTrustTopic: Topic = {
           notes: (
             <>
               <p>
-                Confidential AI represents the convergence of Chapter 10 (AI accelerator silicon) and
-                Chapter 11 (hardware security). When a confidential inference server boots inside an
+                Confidential AI represents the convergence of Chapter 12 (AI accelerator silicon) and
+                Chapter 13 (hardware security). When a confidential inference server boots inside an
                 AMD SEV-SNP or Intel TDX VM, the guest OS runs the standard{' '}
                 <strong>SPDM (Security Protocol and Data Model)</strong> handshake with the GPU&apos;s
                 on-die Hardware Root of Trust (SEC2 / GSP), verifies its cryptographic certificate
@@ -2164,7 +2165,7 @@ export const microarchVulnsAndRootsOfTrustTopic: Topic = {
           ),
           notes: (
             <p>
-              This capstone ties the entire Chapter 11 arc together: from single-byte spatial pointer
+              This capstone ties the entire Chapter 13 arc together: from single-byte spatial pointer
               corruption (Heartbleed &amp; stack overflows) → hardware CFI &amp; capabilities (CET,
               PAC, MTE, CHERI) → microarchitectural &amp; physical-layer side channels (L1TF, MDS,
               Downfall, Zenbleed, Hertzbleed) → silicon Roots of Trust and integrity-protected
