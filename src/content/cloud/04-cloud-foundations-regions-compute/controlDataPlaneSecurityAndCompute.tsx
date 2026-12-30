@@ -548,7 +548,7 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
                 <li>
                   <strong>Defense-in-Depth Checklist:</strong> Enforce IMDSv2 (<code>http-tokens=required</code>),
                   block public S3 access at the AWS Organization level, isolate workloads in private subnets, and audit
-                  IAM policies with automated analyzers (Ch 7).
+                  IAM policies with automated analyzers (Ch 8–9).
                 </li>
               </ul>
             </>
@@ -745,7 +745,7 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      2. VM Memory Snapshots (Ch 5 Preview)
+                      2. VM Memory Snapshots (Ch 6 Preview)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Pairing Firecracker MicroVMs with copy-on-write memory snapshots (e.g., AWS Lambda SnapStart)
@@ -795,7 +795,7 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
           id: 'sota-cloud-foundations-frontier',
           title: 'State of the Art (2024–2026): Confidential Computing, Edge Isolates & Roadmap',
           subtitle:
-            'Hardware-encrypted Trusted Execution Environments (TEEs), sub-millisecond V8/WebAssembly (Wasm) edge sandboxes, and Chapters 2–8',
+            'Hardware-encrypted Trusted Execution Environments (TEEs), sub-millisecond V8/WebAssembly (Wasm) edge sandboxes, and Chapters 2–10',
           tag: 'SOTA · Frontier & Roadmap',
           fragments: 3,
           takeaway:
@@ -816,7 +816,7 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                    2. Edge V8 &amp; Wasm Isolates (Ch 5)
+                    2. Edge V8 &amp; Wasm Isolates (Ch 6)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     Platforms like Cloudflare Workers execute multi-tenant JavaScript and WebAssembly (
@@ -828,13 +828,14 @@ export const controlDataPlaneSecurityAndComputeTopic: Topic = {
               <Fragment index={3} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    3. Nitro DPUs &amp; Chapters 2–8
+                    3. Nitro DPUs &amp; Chapters 2–10
                   </div>
                   <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     Chapter 2 dives into <strong>AWS Nitro</strong> Peripheral Component Interconnect Express (
                     <strong>PCIe</strong>) Data Processing Units (<strong>DPUs</strong>) and VPC Geneve overlays,
-                    followed by Storage (Ch 3), LB/CDN/Mesh (Ch 4), Serverless/GPU (Ch 5), Kubernetes (Ch 6), IaC/IAM (Ch
-                    7), and FinOps/DR (Ch 8).
+                    followed by Storage (Ch 3), Managed DBaaS (Ch 4), LB/CDN/Mesh (Ch 5), Serverless/GPU (Ch 6),
+                    Kubernetes (Ch 7), IaC/IAM (Ch 8), Landing Zones &amp; Fleet Observability (Ch 9), and FinOps/DR
+                    (Ch 10).
                   </p>
                 </div>
               </Fragment>

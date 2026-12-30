@@ -187,7 +187,7 @@ vmstat 1 5`;
 
 export const distributedShardingAndOpsTopic: Topic = {
   id: 'distributed-sharding-and-ops',
-  number: '4.2',
+  number: '5.2',
   title: 'Distributed Sharding, Scatter–Gather & Staff Production Operations',
   summary:
     'Partition billion-doc indexes via Document-Partitioned Local Indexes, execute two-phase Scatter–Gather (QUERY_THEN_FETCH) with columnar doc_values, eliminate shard IDF skew and tail-latency spikes, explore 2024–2026 serverless object-storage search, and size JVM Heap vs. OS mmap Page Cache safely.',
@@ -195,13 +195,13 @@ export const distributedShardingAndOpsTopic: Topic = {
   sections: [
     {
       id: 'sharding-scatter-gather-doc-values',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'Document vs. Term Sharding, Scatter–Gather & doc_values',
       depth: 'mechanism',
       summary:
         'Why production search engines standardize on Document-Partitioned (Local Index) sharding over Term-Partitioned indexes, cross-node tail latency math, two-phase QUERY_THEN_FETCH priority queues, and columnar doc_values forward indexes.',
       prerequisites: [
-        'Section 4.1.2 (Immutable Segments & NRT Refresh)',
+        'Section 5.1.2 (Immutable Segments & NRT Refresh)',
         'ir-02-bm25-wand (Okapi BM25 & Block-Max WAND Pruning)',
       ],
       terms: [
@@ -414,7 +414,7 @@ export const distributedShardingAndOpsTopic: Topic = {
           id: 'check-sharding-and-doc-values',
           title: 'Diagnostic Check: Sharding, QUERY_THEN_FETCH & doc_values',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'Document-partitioned shards avoid cross-node posting transfers, QUERY_THEN_FETCH saves bandwidth by fetching _source only for final top-K hits, and keyword doc_values prevent JVM Fielddata heap explosions.',
@@ -450,7 +450,7 @@ export const distributedShardingAndOpsTopic: Topic = {
           ),
           notes: (
             <p>
-              With Document-Partitioned Scatter–Gather and columnar <code>doc_values</code> in place, Section 4.2.2
+              With Document-Partitioned Scatter–Gather and columnar <code>doc_values</code> in place, Section 5.2.2
               tackles distributed ranking skew, tail latency hedging, and 2024–2026 serverless disaggregated search!
             </p>
           ),
@@ -459,12 +459,12 @@ export const distributedShardingAndOpsTopic: Topic = {
     },
     {
       id: 'sota-distributed-serverless-search',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'IDF Skew, Hedged Replicas & 2024–2026 Serverless Search',
       depth: 'sota',
       summary:
         'Fix tenant-skewed local IDF/avgdl bias via dfs_query_then_fetch, tame cross-shard tail latency with Adaptive Replica Selection and Hedged Requests, examine 2024–2026 disaggregated object-storage search (Quickwit, OpenSearch remote-backed segments, Turbopuffer), and run the interactive POE lab.',
-      prerequisites: ['Section 4.2.1 (Scatter–Gather QUERY_THEN_FETCH & Cross-Node Tail Latency)'],
+      prerequisites: ['Section 5.2.1 (Scatter–Gather QUERY_THEN_FETCH & Cross-Node Tail Latency)'],
       terms: [
         'dfs_query_then_fetch',
         'Local vs. Global IDF Skew',
@@ -683,7 +683,7 @@ export const distributedShardingAndOpsTopic: Topic = {
                 expensive attached SSDs and days of shard-rebalancing network copy when scaling nodes!
               </p>
               <Callout kind="research" title="Why Immutable Lucene/Tantivy Segments Fit S3 Naturally">
-                Because Chapter 2 &amp; Topic 4.1 already proved that inverted segments are <strong>write-once and
+                Because Chapter 2 &amp; Topic 5.1 already proved that inverted segments are <strong>write-once and
                 immutable</strong>, uploading finished segments to S3/GCS requires zero distributed POSIX locking! S3
                 handles 11-nines durability, while searchers prefetch only the byte ranges needed by Block-Max WAND.
               </Callout>
@@ -698,7 +698,7 @@ export const distributedShardingAndOpsTopic: Topic = {
           tag: 'SOTA · Interactive Lab',
           fragments: 0,
           takeaway:
-            'Verify all four Chapter 4 invariants interactively: SPIMI isolates block RAM for O(T) linear merges, TieredMergePolicy bounds WA while purging .liv tombstones, dfs_query_then_fetch fixes skewed IDF, and <=31 GB heap protects OS mmap.',
+            'Verify all four Chapter 5 invariants interactively: SPIMI isolates block RAM for O(T) linear merges, TieredMergePolicy bounds WA while purging .liv tombstones, dfs_query_then_fetch fixes skewed IDF, and <=31 GB heap protects OS mmap.',
           visual: <SpimiMergeAndShardLab />,
           notes: (
             <>
@@ -728,12 +728,12 @@ export const distributedShardingAndOpsTopic: Topic = {
     },
     {
       id: 'staff-production-sizing-and-oom-forensics',
-      number: '4.2.3',
+      number: '5.2.3',
       title: 'Staff Production Sizing, OS mmap & OOM Forensics',
       depth: 'internals',
       summary:
         'Size JVM Heap (50% RAM cap <= 31 GB Compressed OOPs) vs. OS mmap Page Cache for .tim/.doc/doc_values, prevent oversharding heap explosions, configure vm.max_map_count, and triage Fielddata / Parent Circuit Breaker OOMs.',
-      prerequisites: ['Section 4.2.2 (Distributed IDF Skew, Tail Latency & Disaggregated Storage)'],
+      prerequisites: ['Section 5.2.2 (Distributed IDF Skew, Tail Latency & Disaggregated Storage)'],
       terms: [
         'Compressed OOPs (31 GB Cap)',
         'OS mmap Page Cache',
@@ -918,7 +918,7 @@ export const distributedShardingAndOpsTopic: Topic = {
           id: 'check-staff-oom-sizing-incident',
           title: 'Diagnostic Check: 64 GB Search Node Outage Forensics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.3',
+          tag: 'Retrieval Check · Section 5.2.3',
           fragments: 0,
           takeaway:
             'Crossing 31 GB disables Compressed OOPs and starves OS mmap; tiny daily shards exhaust vm.max_map_count and heap; fix with -Xmx30g, 20–40 GB shard rollover, and sysctl vm.max_map_count=262144.',
@@ -954,11 +954,11 @@ export const distributedShardingAndOpsTopic: Topic = {
           ),
           notes: (
             <p>
-              With Chapter 4 complete, you master the complete systems engine behind modern search: SPIMI external index
+              With Chapter 5 complete, you master the complete systems engine behind modern search: SPIMI external index
               builds, LSM immutable segments &amp; TieredMergePolicy, NRT refresh vs. translog durability, Document-Partitioned
               Scatter–Gather &amp; columnar <code>doc_values</code>, IDF skew &amp; hedged replicas, 2024–2026
               disaggregated object-store search, and Staff JVM/<code>mmap</code> production sizing—ready for Chapter
-              5&apos;s Web-Scale Crawling, SimHash Deduplication &amp; Link Authority!
+              6&apos;s Web-Scale Crawling, SimHash Deduplication &amp; Link Authority!
             </p>
           ),
         },

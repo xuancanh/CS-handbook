@@ -81,36 +81,50 @@
 
 ---
 
-## Chapter 8: Kernel Architectures, Virtualization & Containers *(System-Wide Synthesis)*
-*Prerequisites: Chapters 1–7 (now that every OS subsystem is understood).*
+## Chapter 8: OS Device Model, TTY/PTY & Userspace Subsystems (`sysfs`, `udev`, `FUSE`)
+*Prerequisites: Chapters 2–7 (Processes, Virtual Memory, Concurrency, VFS/Block Layer, and Traps/Syscalls/io_uring).*
 
-- **Topic 8.1: Kernel Architectures & Protection Domains** — Software modularity vs. hardware protection, Monolithic vs. Microkernel vs. Exokernel vs. Kernel-Bypass, TCB & IOMMU analysis, Copy vs. Page-Remap TLB shootdown crossover math, Rust-for-Linux, eBPF, seL4, IX & Demikernel.
-- **Topic 8.2: Hardware Virtualization & MicroVMs** — Consolidated 2-slide architectural overview & bridge to Chapter 9: Type 1 vs. Type 2 vs. KVM + Firecracker MicroVMs vs. OS Containers (trust boundaries, TCB, start latency, per-tenant overhead) + handoff diagnostic into Chapter 9's deep hypervisor internals.
-- **Topic 8.3: Namespaces, cgroup v2 & Container Security** — Linux namespaces, cgroup v2 unified hierarchy, CPU throttling & memory pressure, seccomp & defense-in-depth.
-- **Topic 8.4: Container Storage (OverlayFS) & eBPF Networking (Cilium)** — OCI image layers, OverlayFS copy-up & whiteouts, `veth`/bridge/`iptables` scaling limits, and Cilium eBPF datapaths (`XDP`/`tc`/`sockmap`).
-
----
-
-## Chapter 9: Hardware Virtualization & Hypervisor Internals (`src/content/os/11-virtualization-hypervisors-internals`)
-*Prerequisites: Chapters 4, 7 & 8 (virtual memory/paging, traps/IOMMUs, kernel architectures).*
-
-- **Topic 9.1: Virtualization Theory, Popek–Goldberg & Hardware-Assisted VT-x/AMD-V (`Concept` → `Mechanism`):** Type 1 vs. Type 2 vs. KVM, Popek–Goldberg theorem (`sensitive ⊆ privileged`), x86 17 unprivileged sensitive instructions, Binary Translation vs. Paravirtualization (`Xen`), `VMX` Root/Non-Root & `VMCS`, `/dev/kvm` `KVM_RUN` loop, VM-exit budgets & Lock-Holder Preemption (`PLE`, `%st` steal time).
-- **Topic 9.2: Memory Virtualization — Shadow Tables vs. 2D EPT/NPT, I/O (`virtio`/`VFIO`) & Live Migration (`Internals` → `SOTA`):** `GVA→GPA→HPA`, Shadow Page Tables vs. 24-access 2D `EPT`/`NPT` + `VPID` + 2 MiB huge pages, Ballooning/KSM, `virtio` split & packed virtqueues + `ioeventfd`/`irqfd` + `vhost-user`, `IOMMU`/`VT-d` DMA remapping + `VFIO` + `SR-IOV` PF/VF, Pre-copy vs. Post-copy Live Migration, `Firecracker` CoW snapshots & PRNG pitfall, Nested Virtualization (`VMCS` shadowing), and Confidential VMs (`AMD SEV-SNP`, `Intel TDX`); **Interactive Lab: `VirtualizationHypervisorLab`**.
+- **Topic 8.1: Device Abstractions, Bus Enumeration & Userspace Hotplug (`sysfs`, `devtmpfs`, `udev`)**
+  - **8.1.1 (`Concept`):** Character vs. block vs. network device files, major/minor numbers (`dev_t`), `mknod`, and terminal raw vs. canonical mode intuition.
+  - **8.1.2 (`Internals`):** ACPI / Device Tree (FDT) / PCIe ECAM & BAR enumeration, `kobject`/`kset`/`sysfs`, `devtmpfs`, `systemd-udevd` (`NETLINK_KOBJECT_UEVENT`), `ioctl` vs. `netlink`, and kernel–userspace device ownership & hotplug naming races (`/dev/sdX` vs. `/dev/disk/by-id/` & `/dev/disk/by-uuid/`).
+- **Topic 8.2: TTY Subsystems, Line Disciplines (`n_tty`) & Pseudoterminals (`PTY`)**
+  - **8.2.1 (`Internals`):** 3-layer TTY stack, `termios` canonical (`ICANON`/`ECHO`/`ISIG`) vs. raw modes, `n_tty` line discipline, PTY master/slave (`/dev/ptmx` ↔ `/dev/pts/N`, `docker exec -it`), foreground `PGID` job control (`tcsetpgrp`, `SIGINT`, `SIGTTIN`/`SIGTTOU`), `SIGWINCH`, and `stty`/`ps` hang triage.
+- **Topic 8.3: FUSE Internals, Reclaim Deadlock Theory, 2024–2026 SOTA & Production Triage**
+  - **8.3.1 (`Mechanism`):** `/dev/fuse` (`fuse_dev`) upcall queues, formal **FUSE memory-reclaim deadlock impossibility** (`PF_MEMALLOC`, `GFP_NOFS`, `BDI_CAP_STRICTLIMIT`, `mlockall`), page-cache coherence vs. `FOPEN_DIRECT_IO`/`writeback_cache`, and `D`-state uninterruptible sleeps.
+  - **8.3.2 (`State of the Art`):** 2024–2026 SOTA (**`FUSE_PASSTHROUGH`** Linux 6.9+, **FUSE-over-`io_uring`** Linux 6.14+, BPF-FUSE), FUSE `max_background`/CPU sizing math, live CLI forensics (`lsblk`, `udevadm info`, `stty -a`, `/sys/fs/fuse/connections/*/waiting`), and **Interactive Lab: `DeviceModelFuseLab`**.
 
 ---
 
-## Chapter 10: Production Observability, eBPF & Performance Methodology *(Staff / Principal Engineering)*
-*Prerequisites: Chapters 1–9 (now that every OS subsystem and hypervisor boundary can be instrumented, profiled, and debugged in production).*
+## Chapter 9: Kernel Architectures, Virtualization & Containers *(System-Wide Synthesis)*
+*Prerequisites: Chapters 1–8 (now that every OS subsystem and kernel–userspace device boundary is understood).*
 
-- **Topic 10.1: Performance Methodology, PMU Counters & Latency Decomposition** — Brendan Gregg's USE method, On-CPU vs. Runnable vs. Blocked wall-clock decomposition, Linux PSI (`/proc/pressure/{cpu,memory,io}`), hardware PMU counters (IPC, LLC misses, dTLB walk cycles), and queueing knees (Little's Law).
-- **Topic 10.2: Dynamic Tracing & eBPF Internals** — `kprobes`/`fentry`, static kernel tracepoints (`sched_switch`, `mm_page_alloc`), `uprobes`, eBPF bytecode verifier + JIT + lock-free ring buffer (`BPF_MAP_TYPE_RINGBUF`), and CO-RE / BTF portable observability.
-- **Topic 10.3: Kernel Forensics, Sanitizers & Production Failure Modes** — Decoding kernel Oops / panic traces, `kdump`/`crash`, `ftrace`, Lockdep/KASAN/KCSAN, and diagnosing OOM kills, soft/hard lockups, RCU CPU stalls, and cross-NUMA latency cliffs.
+- **Topic 9.1: Kernel Architectures & Protection Domains** — Software modularity vs. hardware protection, Monolithic vs. Microkernel vs. Exokernel vs. Kernel-Bypass, TCB & IOMMU analysis, Copy vs. Page-Remap TLB shootdown crossover math, Rust-for-Linux, eBPF, seL4, IX & Demikernel.
+- **Topic 9.2: Hardware Virtualization & MicroVMs** — Consolidated 2-slide architectural overview & bridge to Chapter 10: Type 1 vs. Type 2 vs. KVM + Firecracker MicroVMs vs. OS Containers (trust boundaries, TCB, start latency, per-tenant overhead) + handoff diagnostic into Chapter 10's deep hypervisor internals.
+- **Topic 9.3: Namespaces, cgroup v2 & Container Security** — Linux namespaces, cgroup v2 unified hierarchy, CPU throttling & memory pressure, seccomp & defense-in-depth.
+- **Topic 9.4: Container Storage (OverlayFS) & eBPF Networking (Cilium)** — OCI image layers, OverlayFS copy-up & whiteouts, `veth`/bridge/`iptables` scaling limits, and Cilium eBPF datapaths (`XDP`/`tc`/`sockmap`).
 
 ---
 
-## Chapter 11: Heterogeneous OS, Sandboxing & Fleet Integrity *(Modern OS Frontier)*
-*Prerequisites: Chapters 1–10 (User/Kernel mode, ELF/dynamic linking, Scheduling, Virtual Memory/NUMA, Concurrency, VFS/LSMs, Traps/Syscalls/io_uring, Architectures/Containers, Hardware Virtualization/VT-x/EPT, Observability/eBPF).*
+## Chapter 10: Hardware Virtualization & Hypervisor Internals (`src/content/os/11-virtualization-hypervisors-internals`)
+*Prerequisites: Chapters 4, 7 & 9 (virtual memory/paging, traps/IOMMUs, kernel architectures).*
 
-- **Topic 11.1: Kernel Extension Safety, BPF LSM & 4-Tier Cloud Sandboxing** — Ring-0 blast radius (CrowdStrike postmortem), BPF LSM, Rust-for-Linux, Landlock & `seccomp-unotify`, and the 4-tier cloud isolation spectrum (Containers, gVisor, Firecracker MicroVMs, WASI 0.2 SFI).
-- **Topic 11.2: OS Management of GPUs, Accelerators & CXL Tiered Memory** — PCIe BARs/DRM command queues, Linux HMM unified virtual memory, GPUDirect P2P DMA, MIG/MPS/Kubernetes DRA multi-tenancy, and `CXL.mem` tiered memory with DAMON.
-- **Topic 11.3: Verified Boot, Immutable OSs & Cross-OS Rosetta Stone (Linux / NT / XNU)** — UEFI Secure Boot, TPM 2.0 & `dm-verity`, XZ Utils (`CVE-2024-3094`) `STT_GNU_IFUNC` forensics, and architectural mapping across Linux, Windows NT (`IRP`/`IOCP`, VBS/HVCI), and macOS XNU (`Mach`/`BSD`/`kqueue`, PAC/PPL/SPTM).
+- **Topic 10.1: Virtualization Theory, Popek–Goldberg & Hardware-Assisted VT-x/AMD-V (`Concept` → `Mechanism`):** Type 1 vs. Type 2 vs. KVM, Popek–Goldberg theorem (`sensitive ⊆ privileged`), x86 17 unprivileged sensitive instructions, Binary Translation vs. Paravirtualization (`Xen`), `VMX` Root/Non-Root & `VMCS`, `/dev/kvm` `KVM_RUN` loop, VM-exit budgets & Lock-Holder Preemption (`PLE`, `%st` steal time).
+- **Topic 10.2: Memory Virtualization — Shadow Tables vs. 2D EPT/NPT, I/O (`virtio`/`VFIO`) & Live Migration (`Internals` → `SOTA`):** `GVA→GPA→HPA`, Shadow Page Tables vs. 24-access 2D `EPT`/`NPT` + `VPID` + 2 MiB huge pages, Ballooning/KSM, `virtio` split & packed virtqueues + `ioeventfd`/`irqfd` + `vhost-user`, `IOMMU`/`VT-d` DMA remapping + `VFIO` + `SR-IOV` PF/VF, Pre-copy vs. Post-copy Live Migration, `Firecracker` CoW snapshots & PRNG pitfall, Nested Virtualization (`VMCS` shadowing), and Confidential VMs (`AMD SEV-SNP`, `Intel TDX`); **Interactive Lab: `VirtualizationHypervisorLab`**.
+
+---
+
+## Chapter 11: Production Observability, eBPF & Performance Methodology *(Staff / Principal Engineering)*
+*Prerequisites: Chapters 1–10 (now that every OS subsystem and hypervisor boundary can be instrumented, profiled, and debugged in production).*
+
+- **Topic 11.1: Performance Methodology, PMU Counters & Latency Decomposition** — Brendan Gregg's USE method, On-CPU vs. Runnable vs. Blocked wall-clock decomposition, Linux PSI (`/proc/pressure/{cpu,memory,io}`), hardware PMU counters (IPC, LLC misses, dTLB walk cycles), and queueing knees (Little's Law).
+- **Topic 11.2: Dynamic Tracing & eBPF Internals** — `kprobes`/`fentry`, static kernel tracepoints (`sched_switch`, `mm_page_alloc`), `uprobes`, eBPF bytecode verifier + JIT + lock-free ring buffer (`BPF_MAP_TYPE_RINGBUF`), and CO-RE / BTF portable observability.
+- **Topic 11.3: Kernel Forensics, Sanitizers & Production Failure Modes** — Decoding kernel Oops / panic traces, `kdump`/`crash`, `ftrace`, Lockdep/KASAN/KCSAN, and diagnosing OOM kills, soft/hard lockups, RCU CPU stalls, and cross-NUMA latency cliffs.
+
+---
+
+## Chapter 12: Heterogeneous OS, Sandboxing & Fleet Integrity *(Modern OS Frontier)*
+*Prerequisites: Chapters 1–11 (User/Kernel mode, ELF/dynamic linking, Scheduling, Virtual Memory/NUMA, Concurrency, VFS/LSMs, Traps/Syscalls/io_uring, Device Model/sysfs/TTY/FUSE, Architectures/Containers, Hardware Virtualization/VT-x/EPT, Observability/eBPF).*
+
+- **Topic 12.1: Kernel Extension Safety, BPF LSM & 4-Tier Cloud Sandboxing** — Ring-0 blast radius (CrowdStrike postmortem), BPF LSM, Rust-for-Linux, Landlock & `seccomp-unotify`, and the 4-tier cloud isolation spectrum (Containers, gVisor, Firecracker MicroVMs, WASI 0.2 SFI).
+- **Topic 12.2: OS Management of GPUs, Accelerators & CXL Tiered Memory** — PCIe BARs/DRM command queues, Linux HMM unified virtual memory, GPUDirect P2P DMA, MIG/MPS/Kubernetes DRA multi-tenancy, and `CXL.mem` tiered memory with DAMON.
+- **Topic 12.3: Verified Boot, Immutable OSs & Cross-OS Rosetta Stone (Linux / NT / XNU)** — UEFI Secure Boot, TPM 2.0 & `dm-verity`, XZ Utils (`CVE-2024-3094`) `STT_GNU_IFUNC` forensics, and architectural mapping across Linux, Windows NT (`IRP`/`IOCP`, VBS/HVCI), and macOS XNU (`Mach`/`BSD`/`kqueue`, PAC/PPL/SPTM).

@@ -1797,7 +1797,7 @@ export const modernSchedulersTopic: Topic = {
                 (<code>ext_sched_class</code>) whose policy is implemented as a hot-loadable{' '}
                 <strong>eBPF <code>struct_ops</code></strong> program — a kernel C callback function-pointer table
                 implemented in verifier-checked sandboxed eBPF bytecode JIT-compiled to native machine code (eBPF
-                internals are covered in Chapter 9).
+                internals are covered in Chapter 11).
               </p>
               <ul>
                 <li>

@@ -758,7 +758,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
   number: '1.2',
   title: 'Data Models, Workloads & DBMS Architecture',
   summary:
-    'Learn how data is modeled (relational tables, normal forms, M:N join tables, and non-relational shapes), why declarative SQL and OLTP/OLAP workloads drive storage layout, and trace one real read and write across the full 11-chapter DBMS architecture.',
+    'Learn how data is modeled (relational tables, normal forms, M:N join tables, and non-relational shapes), why declarative SQL and OLTP/OLAP workloads drive storage layout, and trace one real read and write across the full 12-chapter DBMS architecture.',
   status: 'ready',
   sections: [
     {
@@ -1618,9 +1618,9 @@ export const dataModelsAndArchitectureTopic: Topic = {
         {
           id: 'single-node-dbms-map',
           title: 'The Big Map: Tracing SELECT name FROM users WHERE id = 42',
-          subtitle: 'Step through one real SQL read from client to NVMe SSD and back — every stop maps directly to Chapters 2–11.',
+          subtitle: 'Step through one real SQL read from client to NVMe SSD and back — every stop maps directly to Chapters 2–12.',
           tag: 'Course Map',
-          takeaway: 'Every chapter zooms into one exact stop on this architecture: SQL & Modeling (Ch 2), Storage & Buffer Pool (Ch 3), Indexes (Ch 4–5), Concurrency & WAL (Ch 6–7), Execution & Optimization (Ch 8–9), Distributed NewSQL (Ch 10), and Warehouses/Lakehouses/Vector DBs (Ch 11).',
+          takeaway: 'Every chapter zooms into one exact stop on this architecture: SQL & Modeling (Ch 2), Storage & Buffer Pool (Ch 3), Indexes (Ch 4–5), Concurrency & WAL (Ch 6–7), Execution & Optimization (Ch 8–9), Distributed NewSQL (Ch 10), Warehouses/Lakehouses/Vector DBs (Ch 11), and Specialized Engines (Ch 12).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <SequenceDiagram
@@ -1709,8 +1709,8 @@ export const dataModelsAndArchitectureTopic: Topic = {
                   Shards &amp; replicates this node across machines with Raft/Paxos &amp; distributed txns (Spanner, CockroachDB, TiDB, FDB, Calvin).
                 </div>
                 <div className="panel-box" style={{ borderLeft: '4px solid var(--purple)', padding: '0.42rem 0.65rem', fontSize: '0.75rem' }}>
-                  <strong style={{ color: 'var(--purple)' }}>Chapter 11 — Warehouses, Lakehouses &amp; Vector DBs:</strong>{' '}
-                  Decouples cloud object storage &amp; columnar compute (Iceberg, Spark/Flink) and adds HNSW/IVF AI vector indexes.
+                  <strong style={{ color: 'var(--purple)' }}>Chapters 11–12 — Lakehouses, Vectors &amp; Specialized Engines:</strong>{' '}
+                  Cloud OLAP &amp; HNSW vectors (Ch 11), plus TSDB, Graph, Spatial, Embedded SQLite WAL &amp; Redis/Valkey (Ch 12).
                 </div>
               </div>
             </div>
@@ -1719,7 +1719,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how all 11 chapters of this handbook build strictly bottom-up so every layer rests on
+                Notice how all 12 chapters of this handbook build strictly bottom-up so every layer rests on
                 mechanisms you already understand:
               </p>
               <ol>
@@ -1755,6 +1755,11 @@ export const dataModelsAndArchitectureTopic: Topic = {
                   <strong>Chapter 11 (Data Warehouses, Lakehouses, Big Data &amp; AI Vector Indexes):</strong>{' '}
                   Cloud OLAP (Snowflake/BigQuery), Apache Iceberg/Delta Lake, Spark/Flink streaming, and
                   HNSW/IVF/DiskANN vector search.
+                </li>
+                <li>
+                  <strong>Chapter 12 (Specialized Engines: Time-Series, Graph, Spatial, SQLite &amp; Redis/Valkey):</strong>{' '}
+                  Gorilla/Chimp TSDBs, Neo4j/Kùzu &amp; ISO GQL graphs, PostGIS GiST/S2/H3 spatial indexing, SQLite
+                  WAL/Litestream/libSQL, and Redis/Valkey epoll &amp; BGSAVE COW mechanics.
                 </li>
               </ol>
             </>
@@ -1966,7 +1971,7 @@ export const dataModelsAndArchitectureTopic: Topic = {
           notes: (
             <p>
               With this foundation — ACID transactions, normal forms &amp; M:N join tables, declarative SQL,
-              OLTP vs. OLAP layouts, WAL + Buffer Pool write paths, and the 11-chapter roadmap — you are ready
+              OLTP vs. OLAP layouts, WAL + Buffer Pool write paths, and the 12-chapter roadmap — you are ready
               for <strong>Chapter 2</strong>, where we master ER/EER schema modeling, relational calculi, 4NF/5NF,
               analytical windows, recursion, and bitemporal schemas before opening the Storage Manager in Chapter 3.
             </p>

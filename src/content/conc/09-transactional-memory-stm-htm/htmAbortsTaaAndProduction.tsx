@@ -719,7 +719,7 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
                     <code>orElse</code> blocking!), Rust’s <code>stm</code> crate provides <code>TVar&lt;T&gt;</code>{' '}
                     and <code>atomically(|tx| ...)</code>. Because Rust closures can still capture non-<code>TVar</code>{' '}
                     state or mutate interior types if misused, it fits low-TPS control planes rather than hot data
-                    paths (which use <code>scc</code>, <code>papaya</code>, or <code>crossbeam</code> in Ch 6).
+                    paths (which use <code>scc</code>, <code>papaya</code>, or <code>crossbeam</code> in Ch 7).
                   </p>
                 </div>
               </Fragment>
@@ -752,7 +752,7 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
           subtitle: 'Quantitative latency/throughput trade-offs across modern multi-core workloads',
           tag: 'SOTA · Decision Matrix',
           takeaway:
-            'Use RCU/Left-Right for 99% read control planes, Sharded Locks for simple bucketed state, OLC (Ch 6) for ordered trees, and reserve STM for rare composable multi-invariant logic.',
+            'Use RCU/Left-Right for 99% read control planes, Sharded Locks for simple bucketed state, OLC (Ch 7) for ordered trees, and reserve STM for rare composable multi-invariant logic.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <MetricChart
@@ -767,7 +767,7 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
                     tone: 'ok',
                   },
                   {
-                    label: 'Optimistic Lock Coupling (OLC, Ch 6)',
+                    label: 'Optimistic Lock Coupling (OLC, Ch 7)',
                     sublabel: 'Version check without atomic RMW on read path',
                     value: 2.5,
                     displayValue: '~2.5× (zero RFO)',
@@ -809,7 +809,7 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
                       <td>Partitioned KV caches, bucket locks</td>
                     </tr>
                     <tr>
-                      <td className="mono"><strong>OLC (Ch 6)</strong></td>
+                      <td className="mono"><strong>OLC (Ch 7)</strong></td>
                       <td>Parent-child versioned</td>
                       <td><strong>0 read RFOs</strong></td>
                       <td>Restart under write skew</td>
@@ -837,7 +837,7 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the bridge forward to <strong>Chapter 6</strong>: in-memory database engines (like HyPer/LeanStore{' '}
+                Notice the bridge forward to <strong>Chapter 7</strong>: in-memory database engines (like HyPer/LeanStore{' '}
                 <code>ART-OLC</code> and <code>B+Tree-OLC</code>) adopted <strong>Optimistic Lock Coupling (OLC)</strong>{' '}
                 precisely because it borrows TL2’s core idea—<em>optimistic version-stamped reads with zero read-side atomic
                 writes</em>—without paying generic STM read-set logging overhead on every memory load!
@@ -938,7 +938,7 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="When TAA mitigation (CVE-2019-11135) sets tsx=off (or the new cloud SKU drops RTM support), hardware transactions cannot commit (or the runtime detects !cpu_has_rtm() and routes 100% of traffic through the single global fallback mutex!). At 32+ cores, that single global fallback mutex serializes the entire index. The durable production fix is migrating from HTM to Sharded Locks, Optimistic Lock Coupling (OLC, Ch 6), or RCU/Left–Right."
+              explanation="When TAA mitigation (CVE-2019-11135) sets tsx=off (or the new cloud SKU drops RTM support), hardware transactions cannot commit (or the runtime detects !cpu_has_rtm() and routes 100% of traffic through the single global fallback mutex!). At 32+ cores, that single global fallback mutex serializes the entire index. The durable production fix is migrating from HTM to Sharded Locks, Optimistic Lock Coupling (OLC, Ch 7), or RCU/Left–Right."
             />
           ),
           notes: (
@@ -946,7 +946,8 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
               <p>
                 With Transactional Memory mastered—and its hardware limitations understood—we now turn in{' '}
                 <strong>Chapter 5</strong> to lock-free data structures built from single-word CAS and Safe Memory
-                Reclamation (HP/EBR), and in <strong>Chapter 6</strong> to how modern concurrent maps and ordered
+                Reclamation (HP/EBR), <strong>Chapter 6</strong> to Elimination, Wait-Free Helping &amp; Durable
+                Linearizability, and <strong>Chapter 7</strong> to how modern concurrent maps and ordered
                 indexes (<code>Split-Ordered Lists</code>, <code>SkipLists</code>, and <code>OLC</code>) achieve
                 scalable multicore performance without TSX.
               </p>

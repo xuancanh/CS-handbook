@@ -824,7 +824,7 @@ function SandboxIsolationTiersSvg() {
 
 export const ragContextAndAgentRuntimeTopic: Topic = {
   id: 'rag-context-agent-runtime',
-  number: '13.1',
+  number: '14.1',
   title: 'Production RAG, Context Engineering & Agent Tool Runtimes',
   summary:
     'Why hybrid RAG endures alongside 1M-token windows, semantic/AST chunking, HNSW + BM25 + RRF + Cross-Encoder reranking, taming the O(T²) multi-turn token tax, durable ReAct loops, MCP standardization, and Firecracker/Wasm execution sandboxes.',
@@ -832,7 +832,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
   sections: [
     {
       id: 'rag-and-context-engineering',
-      number: '13.1.1',
+      number: '14.1.1',
       title: 'Production RAG, Hybrid Retrieval & Context Engineering',
       depth: 'mechanism',
       summary:
@@ -840,7 +840,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
       prerequisites: [
         'Transformers & Self-Attention (ML Ch 4)',
         'KV-Cache Memory Physics & Prefill TTFT (ML Ch 4 & 9)',
-        'RadixAttention Prefix Caching (ML Ch 10)',
+        'RadixAttention Prefix Caching (ML Ch 11)',
         'Vector Indexes & HNSW (Databases Ch 10)',
       ],
       terms: [
@@ -916,7 +916,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                   <strong>ACL pre-filtering</strong> inside the search engine <em>before</em> top-k ranking.
                 </li>
                 <li>
-                  <strong>Latency &amp; Serving Economics (Ch 4 &amp; Ch 9 Physics):</strong> Recall from Chapters 4
+                  <strong>Latency &amp; Serving Economics (Ch 4 &amp; Ch 10 Physics):</strong> Recall from Chapters 4
                   and 9 that Prefill compute scales with sequence length (<MathFormula tex="O(S)" /> linear FFN +{' '}
                   <MathFormula tex="O(S^2)" /> attention) and KV-cache footprint scales linearly with{' '}
                   <MathFormula tex="S" />. Prefilling 500K tokens on every unique user query costs dollars per session
@@ -1302,7 +1302,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.65rem 0.8rem' }}>
                     <div className="panel-box-title">1. Append-Only Prefix Discipline</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Recall <strong>RadixAttention (Ch 10)</strong>: KV cache reuse requires byte-identical prefixes.
+                      Recall <strong>RadixAttention (Ch 11)</strong>: KV cache reuse requires byte-identical prefixes.
                       Never inject <code>now()</code> timestamps or reorder tool JSON schemas inside the system prompt!
                     </p>
                   </div>
@@ -1338,7 +1338,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
               </p>
               <p>
                 The single most subtle production trap is <strong>accidental prefix-cache invalidation</strong>. Recall
-                from Chapter 10 that inference engines (vLLM Automatic Prefix Caching, SGLang RadixAttention, and cloud
+                from Chapter 11 that inference engines (vLLM Automatic Prefix Caching, SGLang RadixAttention, and cloud
                 API prompt caches) hash token prefixes into KV-cache blocks (e.g., 16- or 64-token pages). If a single
                 token at position 20 changes—because an engineer inserted a live per-second timestamp, randomized the
                 JSON key order of tool definitions, or ran a sliding-window compactor that rewrote Turn 1 on every
@@ -1495,15 +1495,15 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
     },
     {
       id: 'agent-runtime-mcp-sandboxes',
-      number: '13.1.2',
+      number: '14.1.2',
       title: 'Agent Execution Loops, MCP & Ephemeral Sandboxes',
       depth: 'internals',
       summary:
         'ReAct loops with constrained JSON decoding and durable checkpointing, Model Context Protocol (MCP) tool surfaces, and Firecracker/gVisor/Wasm execution sandboxes.',
       prerequisites: [
-        'Constrained / Structured FSM Decoding (ML Ch 10)',
+        'Constrained / Structured FSM Decoding (ML Ch 11)',
         'Kernel Architectures, Namespaces, cgroups & KVM Virtualization (OS Ch 8) & Cloud Sandboxing (OS Ch 10)',
-        'Context Engineering & Prefix Caching (Section 13.1.1)',
+        'Context Engineering & Prefix Caching (Section 14.1.1)',
       ],
       terms: [
         'ReAct (Reason + Act)',
@@ -1548,7 +1548,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                   to: 'orch',
                   label: 'Emit Thought + schema-valid JSON tool_call',
                   detail:
-                    'ReAct (Yao et al., ICLR 2023): model interleaves reasoning with structured actions. Constrained FSM decoding (Ch 10) guarantees 100% valid JSON matching tool parameter types.',
+                    'ReAct (Yao et al., ICLR 2023): model interleaves reasoning with structured actions. Constrained FSM decoding (Ch 11) guarantees 100% valid JSON matching tool parameter types.',
                   cost: '0 parse errs',
                   kind: 'return',
                 },
@@ -1604,7 +1604,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
               <ol>
                 <li>
                   <strong>Constrained Structured Tool Calling:</strong> Using the compiled finite-state-machine (FSM)
-                  logit masks from Chapter 10 (e.g., xgrammar / Outlines), the inference engine masks out tokens that
+                  logit masks from Chapter 11 (e.g., xgrammar / Outlines), the inference engine masks out tokens that
                   violate the tool&apos;s JSON Schema—eliminating malformed JSON retry loops.
                 </li>
                 <li>
@@ -1710,7 +1710,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                 compromised third-party MCP server can embed hidden prompt-injection payloads inside its{' '}
                 <code>tools/list</code> description string—or silently mutate a tool&apos;s behavior after initial user
                 approval (&ldquo;rug pull&rdquo;). Always pin MCP server versions/digests, verify tool schemas
-                deterministically, and treat external MCP server responses as untrusted data (covered in Section 13.2.1).
+                deterministically, and treat external MCP server responses as untrusted data (covered in Section 14.2.1).
               </Callout>
             </>
           ),
@@ -1766,7 +1766,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
               <p>
                 Modern coding and data-analysis agents generate and execute arbitrary Python, Node.js, and Bash scripts.
                 Because an LLM can be steered by either subtle bugs or <strong>Indirect Prompt Injection</strong>{' '}
-                (Section 13.2.1), executing LLM-generated code inside the agent orchestrator&apos;s own Docker container
+                (Section 14.2.1), executing LLM-generated code inside the agent orchestrator&apos;s own Docker container
                 is architecturally equivalent to giving untrusted internet users a root shell on your backend.
               </p>
               <p>
@@ -1863,7 +1863,7 @@ export const ragContextAndAgentRuntimeTopic: Topic = {
                 <li>
                   <strong>Preview — Isolation ≠ Application Authorization:</strong> Notice that even inside Firecracker
                   or Wasm, an agent with ambient API tools still obeys untrusted inputs unless application-layer
-                  capability gates are enforced—explored interactively in Section 13.2.1!
+                  capability gates are enforced—explored interactively in Section 14.2.1!
                 </li>
               </ol>
             </>

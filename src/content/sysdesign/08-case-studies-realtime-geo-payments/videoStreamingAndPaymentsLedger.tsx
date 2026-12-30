@@ -204,7 +204,7 @@ function CdnTieringSvg() {
 
 export const videoStreamingAndPaymentsLedgerTopic: Topic = {
   id: 'video-streaming-and-payments-ledger',
-  number: '8.2',
+  number: '9.2',
   title: 'Case Studies 3 & 4: Video Streaming Pipeline & Global Payments Ledger',
   summary:
     'Worked Staff/Principal blueprints for chunked S3 multipart upload, GOP-aligned parallel transcoding DAGs, HLS/DASH ABR segments with CMAF at CDN edges, and immutable Double-Entry Global Payments Ledgers with idempotent PSP execution, K-bucket hot-account sharding, T+1 three-way reconciliation, and the GeoPaymentsArchitectureLab.',
@@ -212,7 +212,7 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
   sections: [
     {
       id: 'video-upload-and-dag-transcoding',
-      number: '8.2.1',
+      number: '9.2.1',
       title: 'Case Study 3: Video Upload, Chunking & Transcoding DAG',
       depth: 'concept',
       prerequisites: [
@@ -322,11 +322,11 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
     },
     {
       id: 'video-abr-cdn-and-edge',
-      number: '8.2.2',
+      number: '9.2.2',
       title: 'Adaptive Bitrate Streaming (HLS/DASH) & Multi-Tier CDN Edge',
       depth: 'mechanism',
       prerequisites: [
-        'Section 8.2.1 (Multipart Upload & Transcoding DAG)',
+        'Section 9.2.1 (Multipart Upload & Transcoding DAG)',
         'Section 1.1.2 (CDN Edge & Origin Shield)',
         'Section 4.1.2 (Request Coalescing / Singleflight)',
       ],
@@ -469,7 +469,7 @@ export const videoStreamingAndPaymentsLedgerTopic: Topic = {
     },
     {
       id: 'payments-double-entry-and-idempotency',
-      number: '8.2.3',
+      number: '9.2.3',
       title: 'Case Study 4: Global Double-Entry Payments Ledger & Idempotency',
       depth: 'internals',
       prerequisites: [
@@ -660,16 +660,16 @@ CREATE TABLE ledger_postings (
     },
     {
       id: 'payments-hot-shards-reconciliation-and-lab',
-      number: '8.2.4',
+      number: '9.2.4',
       title: 'Hot-Account Sub-Ledger Sharding, T+1 Reconciliation & Interactive Lab',
       depth: 'sota',
       prerequisites: [
-        'Section 8.2.3 (Double-Entry Ledger & PSP Decoupling)',
+        'Section 9.2.3 (Double-Entry Ledger & PSP Decoupling)',
         'Section 4.2.2 (Hot-Key Write Sharding)',
         'Section 6.1.2 (Priority Load Shedding)',
       ],
       summary:
-        'Breaking the single-row Transactions Per Second (TPS) lock wall with K-bucket sub-ledger sharding, Write-Ahead Log (WAL) batching engines (TigerBeetle), T+1 three-way Comma-Separated Values (CSV) / Foreign Exchange (FX) reconciliation, the GeoPaymentsArchitectureLab, and Chapter 8 synthesis check.',
+        'Breaking the single-row Transactions Per Second (TPS) lock wall with K-bucket sub-ledger sharding, Write-Ahead Log (WAL) batching engines (TigerBeetle), T+1 three-way Comma-Separated Values (CSV) / Foreign Exchange (FX) reconciliation, the GeoPaymentsArchitectureLab, and Chapter 9 synthesis check.',
       terms: ['Sub-Ledger Sharding', 'Hot Merchant Contention', 'T+1 Reconciliation', 'TigerBeetle'],
       slides: [
         {
@@ -764,9 +764,9 @@ CREATE TABLE ledger_postings (
         },
         {
           id: 'chapter-08-synthesis-check',
-          title: 'Retrieval Check: Double-Entry Ledger & Chapter 8 Synthesis',
+          title: 'Retrieval Check: Double-Entry Ledger & Chapter 9 Synthesis',
           subtitle: 'Synthesize double-entry invariants, PSP decoupling, hot-account sharding, and reconciliation',
-          tag: 'Check · Chapter 8 Synthesis',
+          tag: 'Check · Chapter 9 Synthesis',
           fragments: 0,
           takeaway:
             'Immutable balanced postings (ΣDebits = ΣCredits), decoupled PSP state machines, K-bucket sub-ledger sharding, and T+1 reconciliation make global payments both fast and provably auditable.',
@@ -803,9 +803,9 @@ CREATE TABLE ledger_postings (
           notes: (
             <>
               <p>
-                Congratulations on completing all 8 chapters of the System Design track—spanning capacity &amp; tail
-                latency math, contracts &amp; idempotency, caching &amp; multi-region failover, async messaging &amp;
-                sagas, resilience &amp; shuffle-sharded cells, and 8 complete worked Staff/Principal blueprints!
+                Next in <strong>Chapter 10 (Flagship Case Studies III)</strong>, we conclude the System Design track with{' '}
+                <strong>Cloud File Sync (FastCDC)</strong>, <strong>Collaborative Workspaces (OT/CRDT/Local-First)</strong>,
+                and a <strong>100M-DAU Multi-Channel Notification Engine</strong>!
               </p>
             </>
           ),

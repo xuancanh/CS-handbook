@@ -5,9 +5,9 @@ import { CgroupCpuThrottleLab } from './labs/CgroupCpuThrottleLab';
 
 function LinuxNamespacesVisual() {
   const nsItems = [
-    { name: 'mnt', flag: 'CLONE_NEWNS', isolates: 'Mount points & VFS root (pivot_root / overlayfs §8.4.1)', where: 'nsproxy' },
+    { name: 'mnt', flag: 'CLONE_NEWNS', isolates: 'Mount points & VFS root (pivot_root / overlayfs §9.4.1)', where: 'nsproxy' },
     { name: 'pid', flag: 'CLONE_NEWPID', isolates: 'Process ID numbering (container gets PID 1)', where: 'nsproxy' },
-    { name: 'net', flag: 'CLONE_NEWNET', isolates: 'Network stack: NICs, veth, routing, iptables (§8.4.2)', where: 'nsproxy' },
+    { name: 'net', flag: 'CLONE_NEWNET', isolates: 'Network stack: NICs, veth, routing, iptables (§9.4.2)', where: 'nsproxy' },
     { name: 'ipc', flag: 'CLONE_NEWIPC', isolates: 'SysV IPC & POSIX message queues / shared memory', where: 'nsproxy' },
     { name: 'uts', flag: 'CLONE_NEWUTS', isolates: 'Hostname & NIS (Network Info Service) domain (uname)', where: 'nsproxy' },
     { name: 'cgroup', flag: 'CLONE_NEWCGROUP', isolates: 'Virtualizes /proc/self/cgroup & /sys/fs/cgroup root view', where: 'nsproxy' },
@@ -104,7 +104,7 @@ function ContainerBirthAndPid1Visual() {
             from: 'init',
             to: 'kernel',
             label: '4. Drop POSIX caps + prctl(PR_SET_NO_NEW_PRIVS) + load seccomp-BPF',
-            detail: 'Drops dangerous capabilities (CAP_SYS_ADMIN, etc.), disables setuid privilege gain, and attaches the kernel syscall allowlist (§8.3.2).',
+            detail: 'Drops dangerous capabilities (CAP_SYS_ADMIN, etc.), disables setuid privilege gain, and attaches the kernel syscall allowlist (§9.3.2).',
           },
           {
             from: 'init',
@@ -706,7 +706,7 @@ function DefenseInDepthVisual() {
 
 export const namespacesCgroupsSecurityTopic: Topic = {
   id: 'namespaces-cgroups-containers',
-  number: '8.3',
+  number: '9.3',
   title: 'Namespaces, Control Groups & Container Security',
   summary:
     'Linux struct nsproxy & unprivileged user namespaces, cgroup v2 unified hierarchy & "no internal process" rule, interactive cpu.max multi-thread throttling simulator, memory watermarks, seccomp-BPF, gVisor, and Kata.',
@@ -714,7 +714,7 @@ export const namespacesCgroupsSecurityTopic: Topic = {
   sections: [
     {
       id: 'namespaces-and-cgroup-v2',
-      number: '8.3.1',
+      number: '9.3.1',
       title: 'Linux Namespaces and the cgroup v2 Unified Hierarchy',
       depth: 'mechanism',
       summary:
@@ -748,7 +748,7 @@ export const namespacesCgroupsSecurityTopic: Topic = {
                 implemented by pointers off <code>task_struct-&gt;nsproxy</code> (which holds references to the{' '}
                 <code>mnt</code>, <code>uts</code> [hostname &amp; legacy NIS Network Information Service domain],{' '}
                 <code>ipc</code>, <code>pid_for_children</code>, <code>net</code> [virtual <code>veth</code> pairs &amp;{' '}
-                <code>iptables</code>/<code>nftables</code>, §8.4.2], <code>cgroup</code>, and <code>time</code>{' '}
+                <code>iptables</code>/<code>nftables</code>, §9.4.2], <code>cgroup</code>, and <code>time</code>{' '}
                 namespaces), plus <code>cred-&gt;user_ns</code> for user/capability scoping.
               </p>
               <p>
@@ -757,7 +757,7 @@ export const namespacesCgroupsSecurityTopic: Topic = {
                 task in fresh namespaces, <code>unshare()</code> to disassociate an existing task, and{' '}
                 <code>setns()</code> (used by <code>docker exec</code> / <code>kubectl exec</code>) to join an existing
                 container’s namespaces via <code>/proc/&lt;pid&gt;/ns/*</code> file descriptors. For filesystem
-                isolation, runtimes mount a layered <strong>OverlayFS</strong> root (§8.4.1) and invoke{' '}
+                isolation, runtimes mount a layered <strong>OverlayFS</strong> root (§9.4.1) and invoke{' '}
                 <code>pivot_root()</code> (which atomically swaps the mount tree root and unmounts the old host root —
                 far stronger than legacy <code>chroot()</code>, which root processes can escape).
               </p>
@@ -832,7 +832,7 @@ export const namespacesCgroupsSecurityTopic: Topic = {
                 relied on creating an unprivileged user + network namespace to reach code paths previously reachable
                 only by host root. Production hosts therefore combine Kubernetes User Namespaces (
                 <code>hostUsers: false</code>, stable in K8s 1.33) with aggressive <strong>seccomp-BPF</strong>{' '}
-                syscall filtering (§8.3.2) that blocks nested <code>unshare</code>/<code>clone(CLONE_NEWUSER)</code>{' '}
+                syscall filtering (§9.3.2) that blocks nested <code>unshare</code>/<code>clone(CLONE_NEWUSER)</code>{' '}
                 from inside containers.
               </Callout>
             </>
@@ -905,12 +905,12 @@ export const namespacesCgroupsSecurityTopic: Topic = {
     },
     {
       id: 'throttling-memory-and-security',
-      number: '8.3.2',
+      number: '9.3.2',
       title: 'CPU Throttling Cliffs, Memory Watermarks & Container Defense-in-Depth',
       depth: 'internals',
       summary:
         'Work-conserving cpu.weight vs. hard cpu.max token buckets, interactive multi-thread burst throttling simulator, graduated memory watermarks (min/low/high/max), seccomp-BPF internals, and gVisor/Kata isolation.',
-      prerequisites: ['Section 8.3.1', 'Chapter 3 (CFS/EEVDF Scheduling)', 'Chapter 4 (Page Reclaim & OOM)'],
+      prerequisites: ['Section 9.3.1', 'Chapter 3 (CFS/EEVDF Scheduling)', 'Chapter 4 (Page Reclaim & OOM)'],
       terms: [
         'cpu.max',
         'cpu.weight',
@@ -1151,7 +1151,7 @@ export const namespacesCgroupsSecurityTopic: Topic = {
                   into guest physical address space to avoid double caching) and <code>virtio-net</code>.
                 </li>
               </ol>
-              <Callout kind="research" title="Hardware vs. Software Isolation Decision Matrix (Chapter 8 Synthesis)">
+              <Callout kind="research" title="Hardware vs. Software Isolation Decision Matrix (Chapter 9 Synthesis)">
                 <ul>
                   <li>
                     <strong>Trusted first-party microservices:</strong> Hardened Native Container (<code>runc</code>/

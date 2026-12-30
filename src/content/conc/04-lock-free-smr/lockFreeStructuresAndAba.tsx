@@ -583,7 +583,7 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
               </p>
               <Callout kind="production" title="HFT, Kernel & Thread-per-Core Usage">
                 Wait-free SPSC rings with shadow-cached indices power DPDK <code>rte_ring</code> (single-producer mode),
-                Linux <code>io_uring</code> submission/completion queues (Ch 8), LMAX Disruptor / Aeron IPC, and
+                Linux <code>io_uring</code> submission/completion queues (Ch 9), LMAX Disruptor / Aeron IPC, and
                 thread-per-core inter-shard mailboxes (Seastar, Redpanda, ScyllaDB). Remember to use unsigned wrap-around
                 subtraction (<code>tail - head &gt;= N</code>) with power-of-two capacity <code>N</code>!
               </Callout>

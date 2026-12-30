@@ -76,7 +76,7 @@ function DbmsFourPillarsSvg() {
       viewBox="0 0 780 342"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
-      aria-label="The four core pillars of a Database Management System (Chapters 3 through 9, plus SQL and Modeling in Chapter 2) and scale-out extensions for Distributed NewSQL (Chapter 10) and Warehouses, Lakehouses, and AI Vector Indexes (Chapter 11)"
+      aria-label="The four core pillars of a Database Management System (Chapters 3 through 9, plus SQL and Modeling in Chapter 2) and scale-out extensions for Distributed NewSQL (Chapter 10), Warehouses, Lakehouses, and AI Vector Indexes (Chapter 11), and Specialized Engines (Chapter 12)"
     >
       {/* Top: Applications */}
       <rect x="190" y="8" width="400" height="44" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
@@ -94,7 +94,7 @@ function DbmsFourPillarsSvg() {
       {/* Outer DBMS Shell */}
       <rect x="20" y="76" width="740" height="196" rx="12" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
       <text x="38" y="96" fontSize="11" fontWeight="700" letterSpacing="0.05em" fill="var(--accent)">
-        DATABASE MANAGEMENT SYSTEM (SQL &amp; STORAGE CORE: CH 2–9 · SCALE-OUT &amp; ANALYTICS: CH 10–11)
+        DATABASE MANAGEMENT SYSTEM (SQL &amp; STORAGE CORE: CH 2–9 · SCALE-OUT &amp; SPECIALIZED: CH 10–12)
       </text>
 
       {/* Pillar 1: Query Processor */}
@@ -168,10 +168,10 @@ function DbmsFourPillarsSvg() {
 
       <rect x="396" y="208" width="350" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
       <text x="410" y="227" fontSize="11" fontWeight="700" fill="var(--text)">
-        Ch 11: Warehouses, Lakehouses &amp; Vector DBs
+        Ch 11–12: Lakehouses, Vectors &amp; Specialized Engines
       </text>
       <text x="410" y="244" fontSize="10" fill="var(--text-secondary)">
-        Cloud OLAP, Apache Iceberg, Spark/Flink &amp; HNSW AI vector search
+        Cloud OLAP, Iceberg, HNSW/DiskANN · TSDB, Graph, Spatial, SQLite &amp; Redis
       </text>
 
       {/* Arrows down to Hardware */}
@@ -346,10 +346,10 @@ export const whyDatabasesExistTopic: Topic = {
         },
         {
           id: 'four-core-pillars',
-          title: 'Enter the DBMS: Four Core Pillars & the 11-Chapter Roadmap',
-          subtitle: 'Instead of every app reinventing pages, indexes, locks, and crash recovery, a DBMS provides all four — then scales them across clusters and cloud warehouses.',
+          title: 'Enter the DBMS: Four Core Pillars & the 12-Chapter Roadmap',
+          subtitle: 'Instead of every app reinventing pages, indexes, locks, and crash recovery, a DBMS provides all four — then scales them across clusters, cloud warehouses, and specialized engines.',
           tag: 'Mental Model',
-          takeaway: 'Every DBMS builds on four single-node pillars — Storage & Buffer Pool (Ch 3), Indexes (Ch 4–5), Transactions & WAL (Ch 6–7), Relational SQL & Query Processing (Ch 2, 8–9) — then scales out via NewSQL (Ch 10) and Warehouses/Lakehouses/Vector DBs (Ch 11).',
+          takeaway: 'Every DBMS builds on four single-node pillars — Storage & Buffer Pool (Ch 3), Indexes (Ch 4–5), Transactions & WAL (Ch 6–7), Relational SQL & Query Processing (Ch 2, 8–9) — then extends into NewSQL (Ch 10), Warehouses/Lakehouses/Vector DBs (Ch 11), and Specialized Engines (Ch 12).',
           visual: <DbmsFourPillarsSvg />,
           terms: ['DBMS', 'Query Processor', 'Transaction Manager', 'Index Engine', 'Buffer Pool', 'Page (8 KiB)', 'Data Independence'],
           notes: (
@@ -383,10 +383,11 @@ export const whyDatabasesExistTopic: Topic = {
                   you want) and automatically chooses an efficient execution plan (<em>how</em> to compute it).
                 </li>
                 <li>
-                  <strong>Scale-Out &amp; Analytics (Chapters 10–11):</strong> Replicates and shards transactions
-                  across machines in <strong>Distributed DBs &amp; NewSQL (Ch 10)</strong>, and separates storage
-                  from compute for petabyte-scale <strong>Cloud Data Warehouses, Lakehouses &amp; AI Vector
-                  Indexes (Ch 11)</strong>.
+                  <strong>Scale-Out, Analytics &amp; Specialized Engines (Chapters 10–12):</strong> Replicates and
+                  shards transactions across machines in <strong>Distributed DBs &amp; NewSQL (Ch 10)</strong>, separates
+                  storage from compute for petabyte-scale <strong>Cloud Data Warehouses, Lakehouses &amp; AI Vector
+                  Indexes (Ch 11)</strong>, and builds domain-specific <strong>TSDB, Graph, Spatial, Embedded SQLite
+                  &amp; In-Memory Redis/Valkey engines (Ch 12)</strong>.
                 </li>
               </ol>
               <Callout kind="invariant" title="Data Independence: Ask What, Not How">

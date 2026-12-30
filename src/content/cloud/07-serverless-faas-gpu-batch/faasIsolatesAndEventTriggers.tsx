@@ -285,7 +285,7 @@ def lambda_handler(event, context):
 
 export const faasIsolatesAndEventTriggersTopic: Topic = {
   id: 'faas-isolates-and-event-triggers',
-  number: '5.1',
+  number: '6.1',
   title: 'Serverless FaaS Execution, SnapStart, V8 Isolates & Event Triggers',
   summary:
     'First principles of Function-as-a-Service (FaaS) request-per-sandbox vs. multi-concurrency scaling, cold-start latency anatomy, Firecracker MicroVM snapshots (SnapStart), sub-5 ms V8 Isolates / WebAssembly (Wasm), and SQS/EventBridge retry amplification.',
@@ -293,7 +293,7 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
   sections: [
     {
       id: 'faas-execution-and-cold-starts',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'FaaS Execution Model, Sandbox Scaling & Cold-Start Anatomy',
       depth: 'concept',
       summary:
@@ -500,7 +500,7 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           id: 'check-faas-concurrency-cold-start',
           title: 'Diagnostic Check: FaaS Concurrency & Cold-Start Amplification',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'In request-per-sandbox FaaS, downstream latency spikes multiply active concurrency C = λ × D linearly, triggering cascading cold starts and database connection exhaustion.',
@@ -545,7 +545,7 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
     },
     {
       id: 'snapstart-isolates-and-event-triggers',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Firecracker SnapStart, V8 Edge Isolates & Event-Driven Concurrency Cliffs',
       depth: 'internals',
       summary:
@@ -836,7 +836,7 @@ export const faasIsolatesAndEventTriggersTopic: Topic = {
           id: 'check-isolates-snapstart-and-sqs',
           title: 'Diagnostic Check: SnapStart Hazards, V8 Isolates & SQS Quota Cliffs',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'SnapStart clones require runtime restore hooks for entropy/sockets, V8 Isolates trade Linux syscalls for sub-5 ms density, and SQS consumers need VisibilityTimeout >= 6× Timeout plus bounded concurrency.',

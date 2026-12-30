@@ -466,7 +466,7 @@ export const economicsServicesAndTopologyTopic: Topic = {
                 <li>
                   <strong>Hybrid Commitment Strategy (Staff FinOps Rule):</strong> Measure the P5–P10 trough of your
                   compute demand (say 40 nodes), cover that floor with 1-year or 3-year Compute Savings Plans, and run
-                  stateless worker tiers on diversified Spot pools (Chapter 8).
+                  stateless worker tiers on diversified Spot pools (Chapter 10).
                 </li>
               </ul>
               <Callout kind="pitfall" title="Hidden Data-Egress & Idle-EBS Multipliers">
@@ -534,7 +534,7 @@ export const economicsServicesAndTopologyTopic: Topic = {
                 </li>
                 <li>
                   <strong>FaaS (Function as a Service):</strong> Sub-second event-driven functions with scale-to-zero
-                  billing (Ch 5). Ideal for bursty webhooks and glue pipelines; poor fit for long-lived stateful
+                  billing (Ch 6). Ideal for bursty webhooks and glue pipelines; poor fit for long-lived stateful
                   connections or constant high-throughput APIs.
                 </li>
                 <li>

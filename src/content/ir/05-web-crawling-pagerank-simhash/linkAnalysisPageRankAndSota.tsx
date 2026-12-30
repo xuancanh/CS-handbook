@@ -280,7 +280,7 @@ def dedup_commoncrawl_dump(docs_shingles: list[set[int]], b: int = 14, r: int = 
 
 export const linkAnalysisPageRankAndSotaTopic: Topic = {
   id: 'link-analysis-pagerank-and-sota',
-  number: '5.2',
+  number: '6.2',
   title: 'Link Analysis: PageRank, HITS, Adversarial SEO & AI Data Pipelines',
   summary:
     'Formalize Random Surfer PageRank with dangling-node correction and alpha=0.85 teleportation, compare Personalized PageRank and Kleinberg HITS, defeat link spam with TrustRank, and curate 100T-token LLM pre-training datasets.',
@@ -288,12 +288,12 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
   sections: [
     {
       id: 'random-surfer-markov-and-pagerank',
-      number: '5.2.1',
+      number: '6.2.1',
       title: 'Random Surfer Markov Model, Dead Ends, Spider Traps & Power Iteration',
       depth: 'concept',
       summary:
         'Build PageRank from the Random Surfer Markov chain, diagnose dangling-node rank leaks and spider-trap rank sinks, and prove geometric convergence under alpha = 0.85.',
-      prerequisites: ['5.1.1'],
+      prerequisites: ['6.1.1'],
       terms: [
         'Random Surfer Model',
         'Column-Stochastic Matrix',
@@ -353,8 +353,8 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              Do not confuse the two uses of &quot;Spider Trap&quot; in IR: in <strong>Crawling (5.1.1)</strong>, a spider
-              trap is an infinite virtual URL generator (calendars/session IDs); in <strong>PageRank (5.2.1)</strong>, a
+              Do not confuse the two uses of &quot;Spider Trap&quot; in IR: in <strong>Crawling (6.1.1)</strong>, a spider
+              trap is an infinite virtual URL generator (calendars/session IDs); in <strong>PageRank (6.2.1)</strong>, a
               spider trap is a strongly connected sink component in the link graph with no out-edges to the rest of the
               web. Both are solved carefully—one by URL caps, the other by teleportation!
             </p>
@@ -502,7 +502,7 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
           id: 'check-pagerank-markov',
           title: 'Diagnostic Check: Dangling Mass Conservation & Convergence',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'Damping factor alpha controls both convergence speed (alpha^t) and resistance to sink components, while dangling mass must be redistributed explicitly to conserve L1 probability.',
@@ -548,12 +548,12 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
     },
     {
       id: 'personalized-pagerank-and-hits',
-      number: '5.2.2',
+      number: '6.2.2',
       title: 'Personalized PageRank, Topic-Sensitive Vectors & Kleinberg HITS',
       depth: 'mechanism',
       summary:
         'Specialize teleportation via Personalized PageRank and Topic-Sensitive linearity, contrast PageRank with Kleinberg HITS (Hubs and Authorities), and diagnose Topic Drift and TKC cliques.',
-      prerequisites: ['5.2.1'],
+      prerequisites: ['6.2.1'],
       terms: [
         'Personalized PageRank (PPR)',
         'Topic-Sensitive PageRank (TSPR)',
@@ -681,7 +681,7 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
           id: 'check-ppr-and-hits',
           title: 'Diagnostic Check: TSPR Linearity & HITS Singular Vectors',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'TSPR blends precomputed topic vectors via linearity, whereas HITS runs query-time bipartite iteration vulnerable to Topic Drift and TKC spam cliques.',
@@ -727,12 +727,12 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
     },
     {
       id: 'adversarial-seo-sota-llm-curation-and-lab',
-      number: '5.2.3',
+      number: '6.2.3',
       title: 'Adversarial SEO, Recrawl Scheduling, 2024–2026 LLM Curation & Lab',
       depth: 'sota',
       summary:
         'Counter adversarial link farms with TrustRank, optimize recrawl freshness via Poisson change rates, inspect 2024–2026 100T-token LLM MinHashLSH curation (FineWeb/Dolma/DCLM), and run the POE Lab.',
-      prerequisites: ['5.1.3', '5.2.2'],
+      prerequisites: ['6.1.3', '6.2.2'],
       terms: [
         'TrustRank',
         'Spam Mass',
@@ -957,7 +957,7 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
           id: 'check-sota-trustrank-and-llm-curation',
           title: 'Diagnostic Check: TrustRank, Optimal Recrawling & LLM Corpus Dedup',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.3',
+          tag: 'Retrieval Check · Section 6.2.3',
           fragments: 0,
           takeaway:
             'TrustRank catches link farms via SpamMass, optimal recrawl budgets avoid hyper-volatile traps, and per-dump MinHashLSH + classifier filtering anchors modern LLM curation.',
@@ -993,10 +993,11 @@ export const linkAnalysisPageRankAndSotaTopic: Topic = {
           ),
           notes: (
             <p>
-              With Chapters 1–5 complete, you span foundational Boolean/TF-IDF &amp; Cranfield evaluation, compressed
-              inverted indexes, Okapi BM25 + Block-Max WAND pruning, SPIMI/TieredMerge &amp; distributed sharding,
-              crawling &amp; frontier politeness, SimHash/MinHashLSH deduplication, and link authority &amp; TrustRank—ready
-              for Query Understanding &amp; LambdaMART (Chapter 6) and Hybrid HNSW + RRF + ColBERT (Chapter 7)!
+              With Chapters 1–6 complete, you span foundational Boolean/TF-IDF &amp; Cranfield evaluation, compressed
+              inverted indexes, Okapi BM25 + Block-Max WAND pruning, Corpus Statistics &amp; Query Likelihood/RM3,
+              SPIMI/TieredMerge &amp; distributed sharding, crawling &amp; frontier politeness, SimHash/MinHashLSH
+              deduplication, and link authority &amp; TrustRank—ready for Query Understanding &amp; LambdaMART (Chapter 7),
+              Hybrid HNSW + RRF + ColBERT (Chapter 8), and RAG, Chunking, ColPali &amp; Agentic Search (Chapter 9)!
             </p>
           ),
         },

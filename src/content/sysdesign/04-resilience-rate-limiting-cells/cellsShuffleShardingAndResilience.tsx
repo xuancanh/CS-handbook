@@ -595,11 +595,9 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           ),
           notes: (
             <p>
-              With Chapter 6 complete, you have finished the core building-blocks arc of System Design! Together,
-              Chapters 1–6 connect design framework &amp; storage selection, capacity math &amp; tail latency, safe
-              API/schema evolution &amp; idempotency, caching &amp; multi-region replication, async queues/logs &amp;
-              sagas, and blast-radius resilience—preparing directly for the 8 end-to-end Staff/Principal case studies in
-              Chapters 7–8.
+              With Chapter 6 complete, you have finished the core resilience arc—preparing directly for{' '}
+              <strong>Chapter 7 (Multi-Tenant SaaS Isolation, API Gateways &amp; Usage Metering / Billing)</strong> and
+              the 11 end-to-end Staff/Principal case studies across Chapters 8–10.
             </p>
           ),
         },

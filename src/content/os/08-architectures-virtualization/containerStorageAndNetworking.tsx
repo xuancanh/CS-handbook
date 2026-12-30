@@ -291,7 +291,7 @@ function EbpfNetworkingPrimerVisual() {
         <text x="529" y="48" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">Attached at Kernel Hooks</text>
         <text x="529" y="66" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">XDP · tc · cgroup · sockmap</text>
         <text x="529" y="81" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">Runs at native Ring 0 speed</text>
-        <text x="529" y="96" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">(Deep dive in Chapter 10)</text>
+        <text x="529" y="96" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">(Deep dive in Chapter 11)</text>
 
         <line x1="622" y1="62" x2="656" y2="62" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#ebpfArr)" />
 
@@ -1010,7 +1010,7 @@ const K8S_DATAPATH_METRICS: MetricBarItem[] = [
 
 export const containerStorageAndNetworkingTopic: Topic = {
   id: 'container-storage-and-networking',
-  number: '8.4',
+  number: '9.4',
   title: 'Container Storage (OverlayFS) & Container Networking',
   summary:
     'Kernel storage and network plumbing under every Kubernetes Pod: OverlayFS lowerdir/upperdir/merged mechanics, 500 MiB Copy-Up write amplification, 0/0 whiteouts, dentry/inode exhaustion, veth + Linux bridges + O(N) iptables collapse, and Cilium eBPF (cgroup/connect4, bpf_redirect_peer, sockmap).',
@@ -1018,12 +1018,12 @@ export const containerStorageAndNetworkingTopic: Topic = {
   sections: [
     {
       id: 'overlayfs-internals',
-      number: '8.4.1',
+      number: '9.4.1',
       title: 'OverlayFS Internals (lowerdir, upperdir, merged)',
       depth: 'internals',
       summary:
         'How OverlayFS stacks immutable OCI image layers beneath a per-container writable upperdir — and why file-level Copy-Up write amplification, 0/0 char-dev whiteouts, and VFS dentry/inode multiplication require stateful databases to bypass OverlayFS via raw Persistent Volumes.',
-      prerequisites: ['Section 6.1 (VFS Inodes & Dentries)', 'Section 6.2 (Page Cache)', 'Section 8.3 (Namespaces)'],
+      prerequisites: ['Section 6.1 (VFS Inodes & Dentries)', 'Section 6.2 (Page Cache)', 'Section 9.3 (Namespaces)'],
       terms: [
         'OverlayFS',
         'lowerdir',
@@ -1280,12 +1280,12 @@ export const containerStorageAndNetworkingTopic: Topic = {
     },
     {
       id: 'container-networking-veth-ebpf',
-      number: '8.4.2',
+      number: '9.4.2',
       title: 'Container Networking (netns, veth, Bridges, Cross-Node & Cilium eBPF)',
       depth: 'internals',
       summary:
         'From network namespaces, veth pairs, Linux bridges, the 5 Netfilter hooks, and kube-proxy’s O(N) iptables collapse to a self-contained eBPF networking primer, Cilium eBPF (cgroup/connect4, bpf_redirect_peer, sockmap), and cross-node VXLAN vs. BGP/VPC underlay routing.',
-      prerequisites: ['Section 8.3.1 (Linux Namespaces)', 'Chapter 7 (Linux Network Stack & sk_buff)'],
+      prerequisites: ['Section 9.3.1 (Linux Namespaces)', 'Chapter 7 (Linux Network Stack & sk_buff)'],
       terms: [
         'netns (CLONE_NEWNET)',
         'CNI',
@@ -1405,7 +1405,7 @@ export const containerStorageAndNetworkingTopic: Topic = {
         {
           id: 'ebpf-networking-primer',
           title: 'eBPF Networking Primer: Verifier, Maps & Kernel Hook Points',
-          subtitle: 'Self-contained bridge to Cilium: how Linux safely runs JIT-compiled eBPF programs and O(1) BPF Maps at 4 network hook layers (deep dive in Ch 10).',
+          subtitle: 'Self-contained bridge to Cilium: how Linux safely runs JIT-compiled eBPF programs and O(1) BPF Maps at 4 network hook layers (deep dive in Ch 11).',
           tag: 'Self-Contained Bridge',
           takeaway: 'eBPF lets a CNI attach verified, JIT-compiled Ring 0 programs backed by O(1) BPF Maps directly at XDP, tc, cgroup socket, and sockmap hooks — bypassing linear iptables rules and full-table reloads.',
           visual: <EbpfNetworkingPrimerVisual />,
@@ -1413,8 +1413,8 @@ export const containerStorageAndNetworkingTopic: Topic = {
           notes: (
             <>
               <p>
-                You do <em>not</em> need Chapter 10 yet to understand how Cilium replaces <code>kube-proxy</code> — four
-                concise Linux primitives explain the entire datapath (Chapter 10 explores eBPF verifier internals,
+                You do <em>not</em> need Chapter 11 yet to understand how Cilium replaces <code>kube-proxy</code> — four
+                concise Linux primitives explain the entire datapath (Chapter 11 explores eBPF verifier internals,
                 observability, and custom kernel programming in full depth):
               </p>
               <ol>

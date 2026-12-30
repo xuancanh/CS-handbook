@@ -150,7 +150,7 @@ export const bigMapOfOsTopic: Topic = {
           title: 'Follow One Line of Code: read(fd, buf, 4096)',
           subtitle: 'Program (static code on disk) → Process (running instance in RAM). Here fd = file handle, buf = RAM destination, 4096 = 4 KiB page/block.',
           tag: 'Course Map',
-          takeaway: 'Every chapter zooms into one link of this chain: Processes (Ch 2–3) → Memory (Ch 4) → Concurrency (Ch 5) → Files (Ch 6) → Hardware I/O (Ch 7) → Architecture/Containers (Ch 8) → Observability (Ch 9).',
+          takeaway: 'Every chapter zooms into one link of this chain: Processes (Ch 2–3) → Memory (Ch 4) → Concurrency (Ch 5) → Files (Ch 6) → Hardware I/O (Ch 7) → Devices/TTY/FUSE (Ch 8) → Architecture/Containers (Ch 9) → Virtualization (Ch 10) → Observability (Ch 11).',
           visual: (
             <SequenceDiagram
               title="Inside One Everyday read(fd, buf, 4096) Call — Every Return Goes Through the Kernel"
@@ -245,12 +245,13 @@ export const bigMapOfOsTopic: Topic = {
                   crash-safe disk writes work.
                 </li>
                 <li>
-                  <strong>Chapters 7 &amp; 8 (Hardware I/O, Syscall Security, Architectures &amp; Containers):</strong>{' '}
-                  Deep dives into device drivers, interrupts, kernel security, monolithic vs. microkernel designs,
-                  VMs, and containers.
+                  <strong>Chapters 7–9 (Hardware I/O, Device Model/TTY/FUSE, Architectures &amp; Containers):</strong>{' '}
+                  Deep dives into device drivers, interrupts, <code>sysfs</code>/<code>udev</code>/FUSE, kernel security,
+                  monolithic vs. microkernel designs, and containers.
                 </li>
                 <li>
-                  <strong>Chapter 9 (Observability &amp; Performance):</strong> How Staff engineers measure, trace,
+                  <strong>Chapters 10 &amp; 11 (Virtualization &amp; Observability):</strong> Hardware hypervisors
+                  (VT-x/EPT/VFIO) and how Staff engineers measure, trace,
                   and debug every subsystem in live production (<code>perf</code>, <code>strace</code>, eBPF, flame
                   graphs, and tail-latency analysis).
                 </li>
@@ -408,10 +409,10 @@ export const bigMapOfOsTopic: Topic = {
                 Because Docker and Kubernetes containers share the host’s single monolithic Linux kernel, they start
                 in milliseconds and have near-zero virtualization overhead. The trade-off is security blast radius:
                 multi-tenant clouds often add extra hardware boundaries (microVMs like Firecracker or sandboxed
-                kernels like gVisor — covered in Chapter 8) when running untrusted code.
+                kernels like gVisor — covered in Chapter 9) when running untrusted code.
               </Callout>
-              <Callout kind="research" title="Where the Full Architecture Deep Dive Lives (Chapter 8)">
-                In <strong>Chapter 8</strong> — after you understand Virtual Memory and Hardware I/O — we return to
+              <Callout kind="research" title="Where the Full Architecture Deep Dive Lives (Chapter 9)">
+                In <strong>Chapter 9</strong> — after you understand Virtual Memory and Hardware I/O — we return to
                 this trade-off quantitatively: comparing how much privileged code must be trusted, how OSes send
                 messages between isolated processes quickly, how hardware prevents rogue devices from overwriting RAM,
                 and how modern systems run safe custom programs inside the Linux kernel or bypass the kernel for

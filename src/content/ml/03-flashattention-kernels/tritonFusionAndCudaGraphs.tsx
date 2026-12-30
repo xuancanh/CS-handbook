@@ -1082,7 +1082,7 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
                     <td>20–150 LOC Python (days)</td>
                     <td className="mono" style={{ color: 'var(--accent)' }}>85–95%</td>
                     <td>
-                      Fused Cross-Entropy, W4A16/FP8 (Ch 6), PagedAttention (Ch 9), AMD/NVIDIA
+                      Fused Cross-Entropy, W4A16/FP8 (Ch 6), PagedAttention (Ch 10), AMD/NVIDIA
                     </td>
                   </tr>
                   <tr>
@@ -1135,7 +1135,7 @@ export const tritonFusionAndCudaGraphsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>NVIDIA CUTLASS (and its layout algebra CuTe)</strong> is a C++ template library providing building blocks for Tensor Core GEMMs, Hopper TMA/WGMMA pipelines, and Blackwell 5th-gen Tensor Core UMMA (<code>tcgen05.mma</code>) instructions, including <strong>persistent kernels</strong> (thread blocks stay resident on SMs looping over tiles) and <strong>cluster multicast</strong> (broadcasting one HBM load across multiple SMs in a thread-block cluster). Glossary pointers: <strong>W4A16</strong> (4-bit weights, 16-bit activations) is covered in Ch 6; <strong>PagedAttention</strong> is covered in Ch 9.
+                <strong>NVIDIA CUTLASS (and its layout algebra CuTe)</strong> is a C++ template library providing building blocks for Tensor Core GEMMs, Hopper TMA/WGMMA pipelines, and Blackwell 5th-gen Tensor Core UMMA (<code>tcgen05.mma</code>) instructions, including <strong>persistent kernels</strong> (thread blocks stay resident on SMs looping over tiles) and <strong>cluster multicast</strong> (broadcasting one HBM load across multiple SMs in a thread-block cluster). Glossary pointers: <strong>W4A16</strong> (4-bit weights, 16-bit activations) is covered in Ch 6; <strong>PagedAttention</strong> is covered in Ch 10.
               </p>
               <p>
                 <strong>Exact Profiling Commands for Production Debugging:</strong>

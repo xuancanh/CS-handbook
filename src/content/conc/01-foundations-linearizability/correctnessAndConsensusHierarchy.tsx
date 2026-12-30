@@ -1186,11 +1186,11 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                   <div className="kv-list" style={{ fontSize: '0.8rem', gap: '0.45rem' }}>
                     <div>
                       <strong>Preemption in CS (CFS quotas):</strong> Blocking proofs assume lock-holders keep running;
-                      container CPU throttling can freeze a holder for 100 ms (Ch 3 &amp; Ch 7).
+                      container CPU throttling can freeze a holder for 100 ms (Ch 3 &amp; Ch 8).
                     </div>
                     <div>
                       <strong>Aborted state machines:</strong> Dropping an async task mid-step breaks multi-step
-                      linearizability unless operations are cancellation-safe (Ch 8).
+                      linearizability unless operations are cancellation-safe (Ch 9).
                     </div>
                     <div>
                       <strong>Stalled reclamation:</strong> One paused thread in deferred-free schemes stalls memory
@@ -1198,7 +1198,7 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                     </div>
                     <div>
                       <strong>Shared-state race windows:</strong> Composing multi-key updates without transactional
-                      opacity (Ch 4) or versioned OLC (Ch 6) breaks multi-step invariants.
+                      opacity (Ch 4) or versioned OLC (Ch 7) breaks multi-step invariants.
                     </div>
                   </div>
                 </div>
@@ -1221,14 +1221,14 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                 </li>
                 <li>
                   <strong>Cancellation &amp; Reclamation Cliffs:</strong> In Rust async runtimes,{' '}
-                  <code>tokio::select!</code> can drop a future mid-<code>.await</code> (Ch 8), and in Epoch-Based
+                  <code>tokio::select!</code> can drop a future mid-<code>.await</code> (Ch 9), and in Epoch-Based
                   Reclamation (EBR, Ch 5), a single stalled reader pins retired nodes in memory until OOM. On GPUs
                   (<em>Parallel Computing</em> Ch 7), stride-32 shared-memory accesses trigger bank conflicts fixed by
                   index padding <code>idx + (idx &gt;&gt; 5)</code>.
                 </li>
                 <li>
                   <strong><code>loom</code> vs. <code>-fsanitize=thread</code> (TSan):</strong> TSan detects data races
-                  only along schedules that actually happen during a test run; Rust’s <code>loom</code> (Ch 9)
+                  only along schedules that actually happen during a test run; Rust’s <code>loom</code> (Ch 10)
                   systematically explores <em>all</em> valid thread interleavings for small unit tests.
                 </li>
                 <li>
@@ -1253,11 +1253,11 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
         {
           id: 'sota-correctness-and-hardware-frontier',
           title: 'State of the Art (2024–2026): Silicon Atomics, SMR & DST',
-          subtitle: 'Where hardware, language runtimes, and verification stand today—and your roadmap through Chapters 2–9',
+          subtitle: 'Where hardware, language runtimes, and verification stand today—and your roadmap through Chapters 2–10',
           tag: 'SOTA · Frontier & Roadmap',
           fragments: 3,
           takeaway:
-            'Modern concurrency pairs ARMv8.1 LSE / x86-64 far atomics with formal weak-memory models (Ch 2), transactional memory & SMR (Ch 4–6), M:N runtimes (Ch 7–8), and DST (Ch 9).',
+            'Modern concurrency pairs ARMv8.1 LSE / x86-64 far atomics with formal weak-memory models (Ch 2), transactional memory, SMR & durable/wait-free designs (Ch 4–7), M:N runtimes (Ch 8–9), and DST (Ch 10).',
           visual: (
             <div className="lab-grid-3">
               <Fragment index={1} focusMode="highlight">
@@ -1273,11 +1273,12 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
               </Fragment>
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box">
-                  <div className="panel-box-title">2. Scalable Locks, TM &amp; Lock-Free Indexes (Ch 3–6)</div>
+                  <div className="panel-box-title">2. Scalable Locks, TM &amp; Lock-Free Indexes (Ch 3–7)</div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Linux uses NUMA-aware <code>qspinlock</code> + CNA locks (Ch 3), optimistic transactions obey{' '}
-                    <strong>Opacity</strong> (Ch 4), while lock-free queues and concurrent indexes rely on{' '}
-                    <code>FAAArrayQueue</code>, <code>ART-OLC</code> (Ch 6), and C++26 <code>std::hazard_pointer</code>{' '}
+                    <strong>Opacity</strong> (Ch 4), wait-free/durable structures pair Elimination, <code>MCAS</code>, and{' '}
+                    <code>CXL.mem</code> persistency (Ch 6), while concurrent queues and indexes rely on{' '}
+                    <code>FAAArrayQueue</code>, <code>ART-OLC</code> (Ch 7), and C++26 <code>std::hazard_pointer</code>{' '}
                     / Rust <code>crossbeam-epoch</code> (Ch 5).
                   </p>
                 </div>
@@ -1285,7 +1286,7 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
               <Fragment index={3} focusMode="highlight">
                 <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    3. Runtimes, Async I/O &amp; DST (Ch 7–9)
+                    3. Runtimes, Async I/O &amp; DST (Ch 8–10)
                   </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     Modern fleets run work-stealing M:N schedulers (Go GMP, Tokio, Java 24 JEP 491 Virtual Threads),
@@ -1300,7 +1301,7 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
           notes: (
             <>
               <p>
-                Chapter 1 gave you the formal bedrock—everything in Chapters 2 through 9 builds directly on these
+                Chapter 1 gave you the formal bedrock—everything in Chapters 2 through 10 builds directly on these
                 axioms:
               </p>
               <ul>
@@ -1310,16 +1311,17 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                   <code>acquire</code>/<code>release</code>/<code>seq_cst</code>.
                 </li>
                 <li>
-                  <strong>Chapters 3–6:</strong> Scale blocking locks across NUMA sockets (Ch 3), formalize
+                  <strong>Chapters 3–7:</strong> Scale blocking locks across NUMA sockets (Ch 3), formalize
                   Transactional Memory &amp; Opacity (Ch 4), build lock-free stacks/queues with Safe Memory Reclamation
-                  (Ch 5), and scale concurrent maps, SkipLists &amp; Optimistic Lock Coupling (Ch 6).
+                  (Ch 5), deliver Elimination, Wait-Free Helping &amp; Durable Linearizability over NVRAM/<code>CXL.mem</code>{' '}
+                  (Ch 6), and scale concurrent maps, SkipLists &amp; Optimistic Lock Coupling (Ch 7).
                 </li>
                 <li>
-                  <strong>Chapters 7–8:</strong> Shift from correctness of single objects to scheduling millions of tasks
+                  <strong>Chapters 8–9:</strong> Shift from correctness of single objects to scheduling millions of tasks
                   (work-stealing deques, async state machines, and thread-per-core <code>io_uring</code>).
                 </li>
                 <li>
-                  <strong>Chapter 9:</strong> Teaches systematic verification—Vector Clocks (FastTrack), DPOR model
+                  <strong>Chapter 10:</strong> Teaches systematic verification—Vector Clocks (FastTrack), DPOR model
                   checkers (<code>loom</code>/<code>shuttle</code>), <code>TLA+</code>, and Deterministic Simulation Testing.
                 </li>
               </ul>

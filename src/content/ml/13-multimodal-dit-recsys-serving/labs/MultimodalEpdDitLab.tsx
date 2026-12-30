@@ -22,7 +22,7 @@ type DlrmSkew = 'uniform' | 'zipf';
 type DlrmSharding = 'tablewise' | 'colwise_cache';
 
 export interface MultimodalEpdDitLabProps {
-  /** Restrict visible simulator tabs so Topic 11.1 focuses on VLM EPD before DiT/RecSys are introduced. */
+  /** Restrict visible simulator tabs so Topic 12.1 focuses on VLM EPD before DiT/RecSys are introduced. */
   allowedTabs?: LabTab[];
   defaultTab?: LabTab;
 }
@@ -252,7 +252,7 @@ export function MultimodalEpdDitLab({
   return (
     <CustomLab
       title="Multimodal EPD, DiT Sequence Parallelism & DLRM Straggler Lab"
-      badge="Ch 11 Interactive"
+      badge="Ch 12 Interactive"
       actions={
         safeTabs.length > 1 ? (
           <div className="step-pills" style={{ gap: '0.3rem' }}>

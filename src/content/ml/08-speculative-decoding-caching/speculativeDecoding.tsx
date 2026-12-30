@@ -452,7 +452,7 @@ function DraftEvolutionSvg() {
       {[
         { y: 46, title: 'Tokenizer Lock-In', desc: 'Draft & Target MUST share identical BPE vocabulary IDs.' },
         { y: 82, title: 'Dual KV-Cache & Memory Pool', desc: 'PagedAttention must allocate, page & rollback TWO separate caches.' },
-        { y: 118, title: 'Checkpoint Maintenance Tax', desc: 'Every fine-tune (SFT/RLHF, Ch 12) of 70B drifts from 1B → α drops!' },
+        { y: 118, title: 'Checkpoint Maintenance Tax', desc: 'Every fine-tune (SFT/RLHF, Ch 13) of 70B drifts from 1B → α drops!' },
         { y: 154, title: 'High Sequential Draft Cost', desc: 'Full 16–24 layer draft forward passes cost 5–8 ms/step.' },
       ].map((item) => (
         <g key={item.title}>
@@ -604,7 +604,7 @@ function MedusaVsEagleSvg() {
 
 export const speculativeDecodingTopic: Topic = {
   id: 'speculative-decoding',
-  number: '10.1',
+  number: '11.1',
   title: 'Speculative Decoding (Exact Lossless Speedup)',
   summary:
     'Turning HBM-bandwidth-bound 1-token autoregressive decode into parallel multi-token verification with mathematically exact Modified Rejection Sampling, batch-size Roofline economics, tree attention masks, and SOTA Medusa/EAGLE/MTP/Prompt-Lookup architectures.',
@@ -612,7 +612,7 @@ export const speculativeDecodingTopic: Topic = {
   sections: [
     {
       id: 'speculative-foundations',
-      number: '10.1.1',
+      number: '11.1.1',
       title: 'The Autoregressive Wall, Draft-Then-Verify & Exact Rejection Sampling',
       depth: 'concept',
       summary:
@@ -678,7 +678,7 @@ export const speculativeDecodingTopic: Topic = {
                 Whenever total active tokens <code>B · (γ + 1)</code> stays well below the GPU&apos;s Roofline ridge point, evaluating <code>γ + 1</code> tokens in parallel costs virtually the same wall-clock latency as evaluating 1 token.
               </Callout>
               <p>
-                In Chapter 9 we filled those idle Tensor Core slots horizontally across <em>different users</em> (Continuous Batching). Speculative decoding fills them <em>vertically along time</em> for the <strong>same user</strong>, slashing per-user TPOT (Time Per Output Token) even at <code>B = 1</code>!
+                In Chapter 10 we filled those idle Tensor Core slots horizontally across <em>different users</em> (Continuous Batching). Speculative decoding fills them <em>vertically along time</em> for the <strong>same user</strong>, slashing per-user TPOT (Time Per Output Token) even at <code>B = 1</code>!
               </p>
             </>
           ),
@@ -1004,7 +1004,7 @@ d₁="if" is accepted. At position 2 (d₂=" x"): Target p(" x") = 0.30, Draft q
     },
     {
       id: 'speculative-mechanism',
-      number: '10.1.2',
+      number: '11.1.2',
       title: 'Expected Speedup Math, Batch-Size Crossover & Tree Verification',
       depth: 'mechanism',
       summary:
@@ -1270,7 +1270,7 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
     },
     {
       id: 'speculative-sota',
-      number: '10.1.3',
+      number: '11.1.3',
       title: 'SOTA Drafting: Medusa, EAGLE-1/2/3, DeepSeek MTP & Prompt-Lookup',
       depth: 'sota',
       summary:
@@ -1335,7 +1335,7 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
           notes: (
             <>
               <p>
-                Suppose your ML team ships a fine-tuned 70B reasoning model (or a 671B MoE like DeepSeek-V3). Often <strong>no compatible 1B sibling model exists</strong> with the exact same 128K BPE tokenizer! Even when one exists (e.g., Llama-3.2 1B drafting for Llama-3.1 70B), post-training Supervised Fine-Tuning (SFT) and Reinforcement Learning from Human Feedback (RLHF, covered in Chapter 12) shift the 70B model&apos;s phrasing, causing Draft&apos;s acceptance rate <code>α</code> to decay unless you continually re-distill the draft model.
+                Suppose your ML team ships a fine-tuned 70B reasoning model (or a 671B MoE like DeepSeek-V3). Often <strong>no compatible 1B sibling model exists</strong> with the exact same 128K BPE tokenizer! Even when one exists (e.g., Llama-3.2 1B drafting for Llama-3.1 70B), post-training Supervised Fine-Tuning (SFT) and Reinforcement Learning from Human Feedback (RLHF, covered in Chapter 13) shift the 70B model&apos;s phrasing, causing Draft&apos;s acceptance rate <code>α</code> to decay unless you continually re-distill the draft model.
               </p>
               <Callout kind="production" title="Hidden Engine Complexity of Dual Models">
                 Running two separate Transformers inside vLLM/SGLang requires coordinating two distinct KV-cache page tables, two Tensor-Parallel sharding plans (a 1B model has too few heads to shard across TP=8 efficiently!), and two sets of CUDA Graphs. Lightweight single-layer heads sidestep nearly all of that complexity.
@@ -1413,7 +1413,7 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
         {
           id: 'ml-08-mtp-and-prompt-lookup',
           title: 'Native Multi-Token Prediction (DeepSeek-V3 MTP) & Prompt-Lookup',
-          subtitle: 'Built-in pre-trained draft heads and zero-parameter N-gram matching for code edits & RAG (Ch 13)',
+          subtitle: 'Built-in pre-trained draft heads and zero-parameter N-gram matching for code edits & RAG (Ch 14)',
           tag: 'Frontier Systems',
           fragments: 2,
           takeaway:
@@ -1497,10 +1497,10 @@ Peak Production rollout (same config, B=96 concurrent users, mixed Chat α=0.72)
           notes: (
             <>
               <p>
-                <strong>DeepSeek-V3 MTP (2024):</strong> As introduced in Chapter 8, DeepSeek-V3 adds a sequential Multi-Token Prediction module during pre-training so the model plans further ahead (improving base benchmark accuracy). At serving time, instead of discarding the MTP module, engines like SGLang and vLLM repurpose it directly as a built-in EAGLE-like draft head—delivering ~1.8× TPOT speedup out of the box with 85–90% acceptance on 1 step (and higher when chaining MTP steps!).
+                <strong>DeepSeek-V3 MTP (2024):</strong> As introduced in Chapter 9, DeepSeek-V3 adds a sequential Multi-Token Prediction module during pre-training so the model plans further ahead (improving base benchmark accuracy). At serving time, instead of discarding the MTP module, engines like SGLang and vLLM repurpose it directly as a built-in EAGLE-like draft head—delivering ~1.8× TPOT speedup out of the box with 85–90% acceptance on 1 step (and higher when chaining MTP steps!).
               </p>
               <p>
-                <strong>Prompt-Lookup Decoding (Saxena 2023) &amp; Suffix-Tree N-Gram Drafting:</strong> Think about what happens in an IDE coding agent (&quot;refactor this 300-line file to add error handling&quot;) or an enterprise <strong>RAG</strong> pipeline (<em>Retrieval-Augmented Generation</em>, Ch 13—injecting retrieved documents into the prompt and asking &quot;extract all invoice dates as JSON&quot;). <strong>70–90% of the output tokens literally already exist in the prompt!</strong>
+                <strong>Prompt-Lookup Decoding (Saxena 2023) &amp; Suffix-Tree N-Gram Drafting:</strong> Think about what happens in an IDE coding agent (&quot;refactor this 300-line file to add error handling&quot;) or an enterprise <strong>RAG</strong> pipeline (<em>Retrieval-Augmented Generation</em>, Ch 14—injecting retrieved documents into the prompt and asking &quot;extract all invoice dates as JSON&quot;). <strong>70–90% of the output tokens literally already exist in the prompt!</strong>
               </p>
               <Callout kind="production" title="Fast Apply / Speculative Edits in Coding IDEs">
                 Production IDE copilots (like Cursor&apos;s Fast Apply) combine Prompt-Lookup / N-gram speculation with verbatim file context to stream entire 500-line code edits at <strong>500–1,000+ tokens/sec</strong> on large models—because Target accepts 8–16 unchanged lines in a single 40 ms verification pass, slowing down ONLY at the few modified lines!

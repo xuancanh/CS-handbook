@@ -158,7 +158,7 @@ def lambdamart_pair_lambda(
 
 export const multiStageFunnelAndLambdaMartTopic: Topic = {
   id: 'multi-stage-funnel-and-lambdamart',
-  number: '6.2',
+  number: '7.2',
   title: 'Multi-Stage Retrieval Funnels, LambdaMART & Production Debiasing',
   summary:
     'Design <80 ms p99 search cascades (L0 BM25 + HNSW ANN -> L1 GBDT LambdaMART -> L2 Cross-Encoder), derive Pointwise vs. Pairwise RankNet vs. Listwise LambdaMART |ΔNDCG| pseudo-gradients, and eliminate position bias, feature skew, and GPU tail-latency collapses.',
@@ -166,7 +166,7 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
   sections: [
     {
       id: 'multi-stage-cascades-and-ltr-formulations',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Multi-Stage Cascades & Learning-to-Rank Formulations',
       depth: 'internals',
       summary:
@@ -207,7 +207,7 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
                       <strong>Okapi BM25</strong> (Block-Max WAND) + <strong>Hierarchical Navigable Small World (HNSW)</strong>{' '}
                       dense ANN vectors, returning top-<em>k</em> to merge into 1,000 candidates. (HNSW constructs a
                       multi-layer proximity graph over precomputed embeddings for sub-linear nearest-neighbor hops—covered
-                      in full in Chapter 7.)
+                      in full in Chapter 8.)
                     </p>
                   </div>
                 </Fragment>
@@ -456,7 +456,7 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
           id: 'check-ltr-pointwise-vs-lambdamart',
           title: 'Diagnostic Check: Pointwise MSE vs. LambdaMART |ΔNDCG|',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             'Pointwise MSE optimizes absolute rating accuracy across tail ranks; LambdaMART optimizes NDCG@K directly by scaling within-query pairwise gradients by |ΔNDCG|.',
@@ -501,12 +501,12 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
     },
     {
       id: 'sota-reranking-and-staff-traps',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'SOTA Reranking (2024–2026) & Staff Production Traps',
       depth: 'sota',
       summary:
         '2024–2026 SOTA distilled Cross-Encoders and listwise Large Language Model (LLM) rerankers (RankGPT / RankZephyr), counterfactual Inverse Propensity Scoring (IPS) debiasing for click position bias, online/offline feature skew, deadline-aware L2 circuit breaking, and interactive POE lab.',
-      prerequisites: ['Section 6.2.1 (Multi-Stage Cascades & LambdaMART Formulations)'],
+      prerequisites: ['Section 7.2.1 (Multi-Stage Cascades & LambdaMART Formulations)'],
       terms: [
         'Cross-Encoder Distillation',
         'Listwise LLM Reranking (RankGPT / RankZephyr)',
@@ -792,7 +792,7 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
           id: 'check-sota-debiasing-and-circuit-breaking',
           title: 'Diagnostic Check: Click Debiasing, Feature Skew & L2 SLA Protection',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           fragments: 0,
           takeaway:
             'Combine IPS propensity clipping + serve-time feature logging for unbiased LTR training, and protect p99 search SLAs with deadline-aware L2 circuit breaking to calibrated L1 LambdaMART.',
@@ -828,10 +828,10 @@ export const multiStageFunnelAndLambdaMartTopic: Topic = {
           ),
           notes: (
             <p>
-              With Chapter 6 complete, you master Query Understanding, SymSpell &amp; Trie/FST Autocomplete, Multi-Stage
+              With Chapter 7 complete, you master Query Understanding, SymSpell &amp; Trie/FST Autocomplete, Multi-Stage
               Retrieval Funnels (L0 &rarr; L1 &rarr; L2), LambdaMART |ΔNDCG| optimization, 2024–2026 Cross-Encoder
               distillation, counterfactual IPS debiasing, and SLA-safe circuit breaking—setting the stage for Chapter
-              7&apos;s Hybrid Dense Vector, HNSW, RRF, and ColBERT Late-Interaction architectures!
+              8&apos;s Hybrid Dense Vector, HNSW, RRF, and ColBERT Late-Interaction architectures!
             </p>
           ),
         },

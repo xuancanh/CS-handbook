@@ -17,7 +17,8 @@ Ch 1: Foundations & Data Models (Why flat files fail → DBMS 4-layer architectu
                                 └─▶ Ch 8: Relational Algebra & Query Execution Engines (Joins, Vectorized, JIT)
                                       └─▶ Ch 9: Query Optimization, Cost Models & Production Tuning (EXPLAIN, AQE)
                                             ├─▶ Ch 10: Distributed Databases & NewSQL (Spanner, CockroachDB, TiDB, FDB, Calvin)
-                                            └─▶ Ch 11: Data Warehouses, Lakehouses, Big Data & Vector Storage (Snowflake, BigQuery, Iceberg, Spark, Flink, HNSW/DiskANN)
+                                            ├─▶ Ch 11: Data Warehouses, Lakehouses, Big Data & Vector Storage (Snowflake, BigQuery, Iceberg, Spark, Flink, HNSW/DiskANN)
+                                            └─▶ Ch 12: Specialized Database Engines (TSDB/Gorilla/Chimp, Graph/Neo4j/Kùzu/GQL, Spatial/PostGIS/S2/H3, SQLite WAL & Redis/Valkey)
 ```
 
 ---
@@ -25,7 +26,7 @@ Ch 1: Foundations & Data Models (Why flat files fail → DBMS 4-layer architectu
 ## Chapter 1: Database Foundations & Data Models (`src/content/db/01-foundations`)
 - **Prerequisites:** Basic programming (structs, arrays, hash maps, files on disk). Zero DB jargon assumed.
 - **Topic 1.1 — Why Databases Exist (`Concept`):** Flat files vs. crash safety, concurrent writers, and $O(N)$ scans; the 4 core DBMS responsibilities; **Interactive Lab: `FlatFileFailureLab`**.
-- **Topic 1.2 — Data Models & Workloads (`Concept` → `Mechanism`):** Relational tables, keys, foreign keys, normalization (1NF–BCNF, Armstrong's Axioms, Heath's Theorem) vs. denormalization; Bag Algebra & Kleene $K_3$; Document/KV/Wide-Column/Graph trade-offs; OLTP vs. OLAP access patterns; single-node DBMS query-lifecycle map across all 11 chapters.
+- **Topic 1.2 — Data Models & Workloads (`Concept` → `Mechanism`):** Relational tables, keys, foreign keys, normalization (1NF–BCNF, Armstrong's Axioms, Heath's Theorem) vs. denormalization; Bag Algebra & Kleene $K_3$; Document/KV/Wide-Column/Graph trade-offs; OLTP vs. OLAP access patterns; single-node DBMS query-lifecycle map across all 12 chapters.
 
 ## Chapter 2: Relational Modeling, SQL Mastery, Analytical Windows & Temporal Schemas (`src/content/db/11-relational-modeling-sql-windows-temporal`)
 - **Prerequisites:** Chapter 1 (Relational model, PK/FK, 1NF–BCNF, Armstrong's Axioms, Heath's Theorem, Bag Algebra & Kleene $K_3$, declarative SQL).
@@ -81,3 +82,14 @@ Ch 1: Foundations & Data Models (Why flat files fail → DBMS 4-layer architectu
 - **Prerequisites:** Chapters 1–10 (analytical SQL/windows from Ch 2, columnar Parquet/zone maps from Ch 5, vectorized/parallel joins from Ch 8, distributed sharding from Ch 10).
 - **Topic 11.1 — Cloud Data Warehouses & Open Lakehouse Formats (`Concept` → `Mechanism` → `Internals`):** Decoupled Compute & Object Storage: Snowflake (micro-partitions, Virtual Warehouses, SSD consistent-hash cache, Zero-Copy Cloning), BigQuery/Dremel (columnar shredding, Shuffle-as-a-Service), Real-Time OLAP (ClickHouse MergeTree, StarRocks/Pinot); Why raw S3 Data Lakes failed → **Apache Iceberg** (metadata tree, CoW vs. MoR deletes, Hidden Partitioning, Time Travel) vs. **Delta Lake** & **Apache Hudi**; **Interactive Lab: `LakehouseIcebergLab`**.
 - **Topic 11.2 — Big Data Compute, Stream Processing & AI Vector Indexes (`Mechanism` → `SOTA`):** MapReduce → Apache Spark (Catalyst/Tungsten/Shuffle/AQE) → Trino/Presto MPP; Stateful Streaming (**Apache Flink** event-time watermarks, Chandy–Lamport Asynchronous Barrier Snapshotting, exactly-once) & Streaming SQL (RisingWave / Materialize Differential Dataflow); Modern **Vector Databases & Hybrid Search** (`pgvector`, HNSW graphs, IVF-PQ quantization, DiskANN Vamana on NVMe, pre- vs. post-filtering).
+
+## Chapter 12: Specialized Database Engines: Time-Series, Graph, Spatial, Embedded & In-Memory Stores (`src/content/db/12-specialized-engines-tsdb-graph-sqlite-redis`)
+- **Prerequisites:** Chapters 1–11 (B+Trees & GiST previews from Ch. 3–4; LSM-Trees & Gorilla preview from Ch. 5; MVCC & WAL durability from Ch. 6–7; vectorized joins & `WITH RECURSIVE` from Ch. 2 & 8; distributed consensus from Ch. 10; Parquet/Lakehouses & HNSW vector graphs from Ch. 11).
+- **Topic 12.1 — Time-Series, Graph & Spatial Engines (`Concept` → `Internals` → `SOTA`):**
+  - *Section 12.1.1 (`Concept`):* Why general 1D B+Trees fracture on append-only telemetry, multi-hop graph traversals, and 2D spatial polygons; time-series monotonicity & Cartesian label cardinality bounds; Property Graph vs. RDF semantics & $O(1)$ adjacency; 2D/3D MBR overlap invariants & Filter-and-Refine.
+  - *Section 12.1.2 (`Internals`):* TSDB inverted roaring-bitmap label indexes + `TSM`/2h blocks + **Gorilla/Chimp128 XOR** float & delta-of-delta timestamp compression; Graph **Index-Free Adjacency** (`Neo4j`) vs. **CSR** & **ISO `GQL`**/`Cypher`; Spatial **`PostGIS` GiST R-Tree**, **Google `S2`**, & **Uber `H3`**; TSDB cardinality explosions & graph supernode skew.
+  - *Section 12.1.3 (`SOTA` & Staff Ops):* **Kùzu** embedded columnar CSR + WCOJ/factorized graph engine, **object-first Parquet TSDBs** (`InfluxDB 3` / `VictoriaMetrics`), Prometheus/TimescaleDB hypertable chunk sizing math, and Neo4j vs. Kùzu ops.
+- **Topic 12.2 — Embedded ACID (SQLite), In-Memory Stores (Redis/Valkey) & Capstone (`Mechanism` → `Internals` → `SOTA`):**
+  - *Section 12.2.1 (`Mechanism`):* Zero-hop in-process `SQLite` vs. sub-millisecond RAM `Redis`/`Valkey`; `SQLite` single-file B-Tree + 100-byte header + legacy `DELETE` rollback locking vs. **`WAL`/`-shm`** `wal-index` snapshots; `Redis`/`Valkey` single-threaded `epoll` loop, `RDB` `fork()` Copy-on-Write, & `AOF` `appendfsync` policies.
+  - *Section 12.2.2 (`Internals` → `SOTA`):* `SQLITE_BUSY` (`BEGIN DEFERRED` upgrade trap vs. `BEGIN IMMEDIATE`), long-reader WAL checkpoint starvation, & **Litestream / `libSQL` / Turso** edge replication & virtual VFS; Redis **`BGSAVE` Copy-on-Write 2× RAM OOM cliffs** (plus 2 MiB THP amplification) & **Valkey 8.0** async multi-threaded I/O.
+  - *Section 12.2.3 (`SOTA` & Interactive Lab):* Production `SQLite` pragmas (`journal_mode=WAL`, `synchronous=NORMAL`, `busy_timeout`, `cache_size`, `BEGIN IMMEDIATE`), Redis COW OOM postmortems (`INFO persistence` `rdb_last_cow_size`, `THP=never`, `vm.overcommit_memory=1`), and **Interactive Lab: `SpecializedEnginesLab`** (TSDB Gorilla & cardinality, SQLite WAL & `SQLITE_BUSY`, Redis `BGSAVE` COW).

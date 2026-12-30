@@ -429,7 +429,7 @@ function RingbufVsPerfArraySvg() {
 
 export const ebpfAndDynamicTracingTopic: Topic = {
   id: 'ebpf-and-dynamic-tracing',
-  number: '10.2',
+  number: '11.2',
   title: 'Dynamic Tracing & eBPF Internals',
   summary:
     'Understand the eBPF virtual machine, compare static tracepoints, fentry/fexit trampolines, kprobes, and uprobes at the instruction level, dissect the Verifier (tnum & null safety), JIT, BTF/CO-RE, and BPF_MAP_TYPE_RINGBUF, then walk line-by-line through a real CO-RE tracer.',
@@ -437,7 +437,7 @@ export const ebpfAndDynamicTracingTopic: Topic = {
   sections: [
     {
       id: 'kernel-instrumentation-mechanisms',
-      number: '10.2.1',
+      number: '11.2.1',
       title: 'The eBPF VM & Kernel Hooks: Tracepoints, fentry, kprobes & uprobes',
       depth: 'mechanism',
       summary:
@@ -743,12 +743,12 @@ export const ebpfAndDynamicTracingTopic: Topic = {
     },
     {
       id: 'ebpf-core-verifier-jit-ringbuf',
-      number: '10.2.2',
+      number: '11.2.2',
       title: 'eBPF Verifier, BTF/CO-RE, Zero-Copy Ringbuf & Code Walkthrough',
       depth: 'internals',
       summary:
         'Understand the full CO-RE, Verifier (tnum & pointer-type refinement), JIT, and BPF_MAP_TYPE_RINGBUF architecture first — then step line-by-line through a real production libbpf CO-RE fentry/fexit tracer.',
-      prerequisites: ['Section 10.2.1 (eBPF VM, Tracepoints, fentry & kprobes)', 'Chapter 6 (VFS & inodes)'],
+      prerequisites: ['Section 11.2.1 (eBPF VM, Tracepoints, fentry & kprobes)', 'Chapter 6 (VFS & inodes)'],
       terms: ['eBPF Verifier', 'tnum', 'PTR_TO_MAP_VALUE_OR_NULL', 'BPF_MAP_TYPE_RINGBUF', 'PERF_EVENT_ARRAY', 'BTF', 'CO-RE', 'vmlinux.h', 'eBPF JIT', 'libbpf', 'CAP_BPF'],
       slides: [
         {

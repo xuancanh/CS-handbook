@@ -235,7 +235,7 @@ function RankedFeedSotaSvg() {
 
 export const jobSchedulerAndNewsFeedTopic: Topic = {
   id: 'job-scheduler-and-news-feed',
-  number: '7.2',
+  number: '8.2',
   title: 'Distributed Job Scheduler & Social News Feed (Hybrid Fan-Out)',
   summary:
     'Two flagship operational systems: sharded cron scheduling with monotonic fencing lease tokens and retry-storm backoff, plus Twitter/Instagram hybrid fan-out timelines, post hydration, and interactive design simulation.',
@@ -243,7 +243,7 @@ export const jobSchedulerAndNewsFeedTopic: Topic = {
   sections: [
     {
       id: 'job-scheduler-sharding-and-leases',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Distributed Job Scheduler: Shard Polling & Fencing Lease Tokens',
       depth: 'mechanism',
       prerequisites: [
@@ -432,11 +432,11 @@ CREATE TABLE job_executions (
     },
     {
       id: 'scheduler-retry-storms-and-sota',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Retry Storms, Cron Jitter, Timing Wheels & SOTA Durable Execution',
       depth: 'internals',
       prerequisites: [
-        'Section 7.2.1 (Shard Polling & Fencing Leases)',
+        'Section 8.2.1 (Shard Polling & Fencing Leases)',
         'Section 5.1.3 (Dead Letter Queues & Backpressure)',
         'Section 5.2.2 (Temporal Durable Execution)',
         'Section 6.1.2 (Full Jitter & Retry Storm Defense)',
@@ -619,7 +619,7 @@ CREATE TABLE job_executions (
     },
     {
       id: 'news-feed-architecture-and-math',
-      number: '7.2.3',
+      number: '8.2.3',
       title: 'Social News Feed: Push vs. Pull vs. Celebrity Hybrid & Hydration',
       depth: 'mechanism',
       prerequisites: [
@@ -805,11 +805,11 @@ LIMIT 50;`}
     },
     {
       id: 'news-feed-sota-synthesis-and-lab',
-      number: '7.2.4',
+      number: '8.2.4',
       title: '2024–2026 SOTA Ranked Feeds, Failure Modes & Interactive Lab',
       depth: 'sota',
       prerequisites: [
-        'Section 7.2.3 (Hybrid Push/Pull Fan-Out & Hydration)',
+        'Section 8.2.3 (Hybrid Push/Pull Fan-Out & Hydration)',
         'Section 5.1.2 (Partitioned Event Logs)',
       ],
       summary:
@@ -905,7 +905,7 @@ LIMIT 50;`}
           id: 'news-feed-synthesis-check',
           title: 'Retrieval Check: Hybrid News Feed, Hydration & Pagination',
           subtitle: 'Synthesize fan-out bounds, ZSET storage, hydration caching, and cursor safety',
-          tag: 'Check · Chapter 7 Synthesis',
+          tag: 'Check · Chapter 8 Synthesis',
           fragments: 0,
           takeaway:
             'Hybrid fan-out (Push for normal users, Pull for celebrities), ID-only ZSETs + Redis MGET hydration, and keyset post_id cursors keep both write queues and read P99 within SLO.',
@@ -942,7 +942,7 @@ LIMIT 50;`}
           notes: (
             <>
               <p>
-                In Chapter 8, we extend these worked Staff/Principal blueprints to real-time WebSocket chat &amp;
+                In Chapter 9, we extend these worked Staff/Principal blueprints to real-time WebSocket chat &amp;
                 presence, geospatial ride-hailing indexes (<code>H3</code>/<code>Quadtree</code>), chunked adaptive video
                 pipelines, and double-entry payments ledgers.
               </p>

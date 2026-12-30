@@ -493,7 +493,7 @@ function ReactorVsProactorSvg() {
 
 export const heterogeneousGpuCxlTopic: Topic = {
   id: 'heterogeneous-gpu-cxl-memory',
-  number: '11.2',
+  number: '12.2',
   title: 'OS Management of GPUs, Accelerators & CXL Tiered Memory',
   summary:
     'How modern Linux manages AI-era hardware beyond "CPU + flat DRAM": PCIe BARs/DRM command queues, Linux HMM unified virtual memory, GPUDirect P2P DMA, MIG/MPS/Kubernetes DRA multi-tenancy, and CXL.mem tiered memory with DAMON.',
@@ -501,7 +501,7 @@ export const heterogeneousGpuCxlTopic: Topic = {
   sections: [
     {
       id: 'gpu-accelerators-and-cxl-tiering',
-      number: '11.2.1',
+      number: '12.2.1',
       title: 'GPUs, Unified Memory (HMM), GPUDirect, MIG/DRA & CXL.mem Tiering',
       depth: 'internals',
       summary:
@@ -998,7 +998,7 @@ ls /sys/kernel/mm/damon/admin/`}
 
 export const verifiedBootAndCrossOsTopic: Topic = {
   id: 'verified-boot-and-cross-os',
-  number: '11.3',
+  number: '12.3',
   title: 'Verified Boot, Immutable OSs & Cross-OS Rosetta Stone (Linux / NT / XNU)',
   summary:
     'Cryptographic fleet integrity from UEFI Secure Boot and TPM 2.0 to dm-verity Merkle rootfs, supply-chain execution forensics via XZ Utils (CVE-2024-3094), and a Staff-level architectural map across Linux, Windows NT, and macOS XNU.',
@@ -1006,7 +1006,7 @@ export const verifiedBootAndCrossOsTopic: Topic = {
   sections: [
     {
       id: 'fleet-integrity-and-cross-os-architecture',
-      number: '11.3.1',
+      number: '12.3.1',
       title: 'Verified Boot, XZ Utils IFUNC Forensics & Linux / NT / XNU Rosetta Stone',
       depth: 'sota',
       summary:
@@ -1161,7 +1161,7 @@ export const verifiedBootAndCrossOsTopic: Topic = {
                 ]}
               />
               <div className="lab-banner lab-banner--warn" style={{ padding: '0.42rem 0.72rem', fontSize: '0.78rem' }}>
-                <strong>Why This Connects Chapters 2, 10 &amp; 11:</strong> Every extra transitive shared library in a privileged daemon&rsquo;s <code>ldd</code> graph expands its Ring-3 TCB—and disciplined performance profiling (Chapter 10!) caught a nation-state backdoor purely from a 500 ms latency regression.
+                <strong>Why This Connects Chapters 2, 11 &amp; 12:</strong> Every extra transitive shared library in a privileged daemon&rsquo;s <code>ldd</code> graph expands its Ring-3 TCB—and disciplined performance profiling (Chapter 11!) caught a nation-state backdoor purely from a 500 ms latency regression.
               </div>
             </div>
           ),
@@ -1454,10 +1454,10 @@ export const verifiedBootAndCrossOsTopic: Topic = {
                 </li>
               </ul>
               <p>
-                On the security frontier, both Apple and Microsoft recognized the exact monolithic Ring-0 weakness we opened Chapter 11 with (CrowdStrike / kernel memory-corruption CVEs). Rather than rewriting monolithic kernels into slow microkernels, they leveraged silicon: Microsoft uses <strong>Hyper-V VBS/HVCI</strong> (Virtualization-Based Security, placing kernel page-table protection &amp; code integrity inside a higher-privilege hypervisor world, <strong>VTL1 — Virtual Trust Level 1</strong>), while Apple Silicon uses <strong>PAC</strong> (cryptographic pointer integrity) and <strong>PPL / SPTM</strong> (Secure Page Table Monitor, hardware memory-domain isolation enforcing page-table invariants even against a compromised XNU kernel!).
+                On the security frontier, both Apple and Microsoft recognized the exact monolithic Ring-0 weakness we opened Chapter 12 with (CrowdStrike / kernel memory-corruption CVEs). Rather than rewriting monolithic kernels into slow microkernels, they leveraged silicon: Microsoft uses <strong>Hyper-V VBS/HVCI</strong> (Virtualization-Based Security, placing kernel page-table protection &amp; code integrity inside a higher-privilege hypervisor world, <strong>VTL1 — Virtual Trust Level 1</strong>), while Apple Silicon uses <strong>PAC</strong> (cryptographic pointer integrity) and <strong>PPL / SPTM</strong> (Secure Page Table Monitor, hardware memory-domain isolation enforcing page-table invariants even against a compromised XNU kernel!).
               </p>
               <Callout kind="research" title="Convergence of OS Architecture (2025–2026)">
-                Notice the unifying arc across all 11 chapters of Operating Systems: we began in Chapter 1 with a single binary wall (Ring 3 vs. Ring 0) on a single CPU + DRAM box, and we conclude in Chapter 11 with <strong>multi-layered silicon and verified-software walls</strong>—eBPF Verifier, Rust-for-Linux, SFI 4 GiB guard pages, VT-x/EPT MicroVMs, Hardware MIG, CXL.mem tiers, TPM/dm-verity chains, and intra-kernel HVCI/PPL domains.
+                Notice the unifying arc across all 12 chapters of Operating Systems: we began in Chapter 1 with a single binary wall (Ring 3 vs. Ring 0) on a single CPU + DRAM box, and we conclude in Chapter 12 with <strong>multi-layered silicon and verified-software walls</strong>—eBPF Verifier, Rust-for-Linux, SFI 4 GiB guard pages, VT-x/EPT MicroVMs, Hardware MIG, CXL.mem tiers, TPM/dm-verity chains, and intra-kernel HVCI/PPL domains.
               </Callout>
             </>
           ),
@@ -1481,7 +1481,7 @@ export const verifiedBootAndCrossOsTopic: Topic = {
           id: 'slide-check-fleet-integrity-cross-os',
           title: 'Capstone Retrieval Check: Verified Boot, Supply Chain & Cross-OS I/O',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Capstone Check · 11.3.1',
+          tag: 'Capstone Check · 12.3.1',
           visual: (
             <CheckQuestion
               scenario="A fleet runs immutable Linux hosts booted with UEFI Secure Boot, TPM 2.0 Measured Boot, and a read-only dm-verity Merkle-tree rootfs. An attacker compromises an upstream open-source library’s release tarball (à la XZ Utils CVE-2024-3094) so the distro build server compiles an ELF STT_GNU_IFUNC backdoor into a shared library before packaging and signing the immutable OS image."
@@ -1514,7 +1514,7 @@ export const verifiedBootAndCrossOsTopic: Topic = {
           ),
           notes: (
             <p>
-              This capstone brings together the core security philosophy of modern systems engineering: <strong>every mechanism enforces a specific trust boundary and nothing more</strong>. <code>dm-verity</code> protects storage integrity after signing; <code>BPF LSM</code> and <code>Landlock</code> constrain runtime behavior; <code>Firecracker</code> and <code>WASI 0.2</code> contain untrusted workloads; and observability (Chapter 10—the exact +500 ms latency spike Andres Freund noticed!) catches anomalies when upstream trust assumptions fail.
+              This capstone brings together the core security philosophy of modern systems engineering: <strong>every mechanism enforces a specific trust boundary and nothing more</strong>. <code>dm-verity</code> protects storage integrity after signing; <code>BPF LSM</code> and <code>Landlock</code> constrain runtime behavior; <code>Firecracker</code> and <code>WASI 0.2</code> contain untrusted workloads; and observability (Chapter 11—the exact +500 ms latency spike Andres Freund noticed!) catches anomalies when upstream trust assumptions fail.
             </p>
           ),
         },

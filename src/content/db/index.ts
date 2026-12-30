@@ -10,13 +10,14 @@ import { dbModule07QueryExecution } from './07-query-execution-operators';
 import { dbModule08OptimizationProduction } from './08-query-optimization-production';
 import { dbModule09DistributedNewSql } from './09-distributed-db-newsql';
 import { dbModule10WarehousesLakehouse } from './10-data-warehouses-lakehouse-bigdata';
+import { dbModule12SpecializedEngines } from './12-specialized-engines-tsdb-graph-sqlite-redis';
 
 export const databasesStorageEnginesSubject: Subject = {
   id: 'databases-storage-engines',
   title: 'Databases & Storage Engines',
   shortTitle: 'Databases',
   description:
-    'Complete 11-chapter Graduate & Staff/Principal databases course: from flat-file failure modes, relational modeling/calculi/4NF-5NF/SQL windows/bitemporal schemas, and slotted pages/buffer pools through B+Trees & B-Link latches, LSM-Trees/Bloom filters/Parquet, 2PL/MVCC/SSI, WAL/ARIES/Aurora, Vectorized/JIT execution, Query Optimization/EXPLAIN, NewSQL (Spanner/CockroachDB/TiDB/FDB/Calvin), and Cloud Data Warehouses, Lakehouses (Iceberg/Spark/Flink) & AI Vector Indexes.',
+    'Complete 12-chapter Graduate & Staff/Principal databases course: from flat-file failure modes, relational modeling/calculi/4NF-5NF/SQL windows/bitemporal schemas, and slotted pages/buffer pools through B+Trees & B-Link latches, LSM-Trees/Bloom filters/Parquet, 2PL/MVCC/SSI, WAL/ARIES/Aurora, Vectorized/JIT execution, Query Optimization/EXPLAIN, NewSQL (Spanner/CockroachDB/TiDB/FDB/Calvin), Cloud Data Warehouses/Lakehouses (Iceberg/Spark/Flink) & AI Vector Indexes, and Specialized Engines (Time-Series/Gorilla/Chimp, Graph/Neo4j/Kùzu/ISO GQL, Spatial/PostGIS/S2/H3, Embedded SQLite WAL & In-Memory Redis/Valkey).',
   status: 'active',
   modules: [
     { ...dbModule01Foundations, number: 1 },
@@ -30,5 +31,6 @@ export const databasesStorageEnginesSubject: Subject = {
     { ...dbModule08OptimizationProduction, number: 9 },
     { ...dbModule09DistributedNewSql, number: 10 },
     { ...dbModule10WarehousesLakehouse, number: 11 },
+    { ...dbModule12SpecializedEngines, number: 12 },
   ],
 };

@@ -278,7 +278,7 @@ function EtcdBoltDbMvccSvg() {
 
 export const controlPlaneCoreTopic: Topic = {
   id: 'control-plane-core',
-  number: '6.1',
+  number: '7.1',
   title: 'Control Plane Core: Reconciliation, API Server & etcd MVCC',
   summary:
     'Understand how Kubernetes converges cluster state using level-triggered controllers, SharedInformer caches, kube-apiserver optimistic concurrency and admission webhooks, and etcd Raft + BoltDB MVCC storage.',
@@ -286,7 +286,7 @@ export const controlPlaneCoreTopic: Topic = {
   sections: [
     {
       id: 'declarative-reconciliation-model',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Declarative State, Spec vs. Status & Level-Triggered Loops',
       depth: 'concept',
       summary:
@@ -462,7 +462,7 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'check-level-triggered-reconcile',
           title: 'Diagnostic Check: Level-Triggered Reconciliation & Edge Loss',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           fragments: 0,
           takeaway:
             'Level-triggered Reconcile(key) inspects the full Indexer snapshot rather than raw delta payloads, so coalesced or dropped notifications never cause permanent drift.',
@@ -510,12 +510,12 @@ export const controlPlaneCoreTopic: Topic = {
     },
     {
       id: 'apiserver-occ-webhooks-and-watch-cache',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'kube-apiserver: Optimistic Concurrency, Admission & Watch Bookmarks',
       depth: 'mechanism',
       summary:
         'Dissect kube-apiserver optimistic concurrency control (resourceVersion / 409 Conflict), Mutating & Validating Admission webhook latency cliffs, Protobuf encoding, and Watch Bookmarks.',
-      prerequisites: ['Section 6.1.1 (Declarative State & SharedInformers)'],
+      prerequisites: ['Section 7.1.1 (Declarative State & SharedInformers)'],
       terms: [
         'Optimistic Concurrency Control (OCC)',
         'resourceVersion',
@@ -783,12 +783,12 @@ export const controlPlaneCoreTopic: Topic = {
     },
     {
       id: 'etcd-raft-boltdb-and-compaction',
-      number: '6.1.3',
+      number: '7.1.3',
       title: 'etcd Internals: Raft Quorum, BoltDB MVCC & the 8 GiB Quota Wall',
       depth: 'internals',
       summary:
         'Derive etcd Raft quorum fault tolerance, Write-Ahead Log fsync latency sensitivity, BoltDB Copy-on-Write B+tree compaction, and the 8 GiB space quota NOSPACE recovery playbook.',
-      prerequisites: ['Section 6.1.2 (kube-apiserver OCC & Watch Cache)'],
+      prerequisites: ['Section 7.1.2 (kube-apiserver OCC & Watch Cache)'],
       terms: ['etcd Raft Quorum', 'WAL fsync', 'BoltDB (bbolt)', 'MVCC Compaction', '8 GiB Space Quota'],
       slides: [
         {
@@ -931,7 +931,7 @@ export const controlPlaneCoreTopic: Topic = {
           id: 'check-etcd-mvcc-compaction',
           title: 'Diagnostic Check: etcd Quota Alarms & bbolt Recovery',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.3',
+          tag: 'Retrieval Check · Section 7.1.3',
           fragments: 0,
           takeaway:
             'Compaction frees logical MVCC revisions into bbolt’s internal freelist without shrinking file size; defragmentation rewrites the file and alarm disarm clears NOSPACE.',

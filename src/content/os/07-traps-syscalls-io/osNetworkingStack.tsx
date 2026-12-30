@@ -391,7 +391,7 @@ function SkBuffAndAutotuningVisual() {
 function XdpTcNetfilterVisual() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-      {/* 2-Sentence eBPF Primer Box (since Ch 9 teaches eBPF in full) */}
+      {/* 2-Sentence eBPF Primer Box (since Ch 11 teaches eBPF in full) */}
       <div
         className="panel-box"
         style={{
@@ -402,7 +402,7 @@ function XdpTcNetfilterVisual() {
           color: 'var(--text-secondary)',
         }}
       >
-        <strong style={{ color: 'var(--purple)' }}>Quick eBPF Primer (Full Internals in Ch 9):</strong>{' '}
+        <strong style={{ color: 'var(--purple)' }}>Quick eBPF Primer (Full Internals in Ch 11):</strong>{' '}
         <strong>eBPF</strong> lets userspace load tiny, statically verified programs into the Linux kernel that are
         JIT-compiled to native machine code and attach safely to networking hooks without writing C kernel modules.
         Programs share state with userspace via lock-free, <strong className="mono">O(1)</strong> kernel{' '}

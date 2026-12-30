@@ -264,7 +264,7 @@ out_packed = flash_attn_varlen_func(
 
 export const vlmServingAndMultimodalEpdTopic: Topic = {
   id: 'vlm-serving-and-multimodal-epd',
-  number: '11.1',
+  number: '12.1',
   title: 'Multimodal Serving Taxonomy, VLM Token Explosion & EPD Disaggregation',
   summary:
     'Contrasting Text LLM, VLM, DiT Video, and DLRM RecSys hardware profiles; M/G/1 queueing interference bounds; AnyRes/NaViT patch token explosion; 3-Tier Encode–Prefill–Decode (EPD) disaggregation over RDMA; FlashAttention-3 varlen unpadding; and Multimodal Radix image-hash caching.',
@@ -272,14 +272,14 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
   sections: [
     {
       id: 'workload-profiles-and-interference-bounds',
-      number: '11.1.1',
+      number: '12.1.1',
       title: 'Serving Workload Profiles & Queueing Interference Bounds',
       depth: 'concept',
       summary:
         'Why non-text AI serving (Vision-Language, Diffusion/Video, Sparse RecSys) breaks LLM-only schedulers, plus formal arithmetic intensity and M/G/1 Pollaczek–Khinchine latency interference bounds.',
       prerequisites: [
         'ML Ch 4 (Prefill GEMM vs. Decode GEMV Roofline & KV-Cache Math)',
-        'ML Ch 9 (Continuous Batching, PagedAttention & Prefill-Decode Disaggregation)',
+        'ML Ch 10 (Continuous Batching, PagedAttention & Prefill-Decode Disaggregation)',
       ],
       terms: [
         'Arithmetic Intensity (FLOP/Byte)',
@@ -364,7 +364,7 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
           notes: (
             <>
               <p>
-                Chapters 9 and 10 solved pure text LLM serving. In production, however, frontier AI infrastructure serves four radically different model families whose bottlenecks sit on opposite sides of the hardware roofline:
+                Chapters 10 and 11 solved pure text LLM serving. In production, however, frontier AI infrastructure serves four radically different model families whose bottlenecks sit on opposite sides of the hardware roofline:
               </p>
               <ul>
                 <li>
@@ -430,7 +430,7 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
           ),
           notes: (
             <p>
-              This M/G/1 derivation explains why a naive continuous-batching scheduler that colocates ViT encoding, long multimodal prefill, and text decode on the same GPU fails production SLAs long before 80% utilization. Even if Chunked Prefill (Ch 9) slices the LLM prefill into 512-token chunks, a monolithic ViT forward pass on a 16-frame video or 5-tile AnyRes image is <strong>not</strong> chunked across decode steps unless explicitly disaggregated or frame-pipelined — directly stalling every concurrent streaming user!
+              This M/G/1 derivation explains why a naive continuous-batching scheduler that colocates ViT encoding, long multimodal prefill, and text decode on the same GPU fails production SLAs long before 80% utilization. Even if Chunked Prefill (Ch 10) slices the LLM prefill into 512-token chunks, a monolithic ViT forward pass on a 16-frame video or 5-tile AnyRes image is <strong>not</strong> chunked across decode steps unless explicitly disaggregated or frame-pipelined — directly stalling every concurrent streaming user!
             </p>
           ),
           terms: ['Pollaczek–Khinchine M/G/1 Bound', 'Head-of-Line (HoL) Blocking'],
@@ -488,14 +488,14 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
     },
     {
       id: 'vlm-epd-and-varlen-packing',
-      number: '11.1.2',
+      number: '12.1.2',
       title: 'VLM Token Explosion, 3-Tier EPD Disaggregation & varlen Packing',
       depth: 'mechanism',
       summary:
         'How AnyRes/NaViT dynamic tiling expands one image into 2,880+ tokens; 3-Tier Encode–Prefill–Decode (EPD) pools with RDMA embedding transfer; FlashAttention-3 varlen unpadding; and Multimodal Radix image-hash caching.',
       prerequisites: [
-        'Section 11.1.1 (Workload Profiles & M/G/1 Interference)',
-        'ML Ch 5 (FlashAttention-3) & Ch 10 (RadixAttention Prefix Caching)',
+        'Section 12.1.1 (Workload Profiles & M/G/1 Interference)',
+        'ML Ch 5 (FlashAttention-3) & Ch 11 (RadixAttention Prefix Caching)',
       ],
       terms: [
         'AnyRes Dynamic Tiling',
@@ -656,7 +656,7 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
                   lines: [4, 5, 6],
                   tag: 'Bottleneck',
                   explanation:
-                    'Suppose a batch has 3 items of lengths [340, 912, 192] (e.g., native-aspect NaViT images or Ch 13 Cross-Encoder RAG reranker passages). Naive [3, 912] padding executes 2,736 token slots when only 1,444 are real — wasting 47.2% of Tensor Core FLOPs and SRAM bandwidth!',
+                    'Suppose a batch has 3 items of lengths [340, 912, 192] (e.g., native-aspect NaViT images or Ch 14 Cross-Encoder RAG reranker passages). Naive [3, 912] padding executes 2,736 token slots when only 1,444 are real — wasting 47.2% of Tensor Core FLOPs and SRAM bandwidth!',
                 },
                 {
                   title: 'Concatenate into 1D Packed Sequence',
@@ -760,7 +760,7 @@ export const vlmServingAndMultimodalEpdTopic: Topic = {
           notes: (
             <>
               <p>
-                In text-only RadixAttention (Ch 10), tree edges are keyed by integer token IDs. For multimodal requests, SGLang and vLLM assign a deterministic content hash (<code>mm_hash</code>, e.g., SHA-256 of raw image bytes or per-tile pixel tensor) to the placeholder vision token span inside the Radix Tree!
+                In text-only RadixAttention (Ch 11), tree edges are keyed by integer token IDs. For multimodal requests, SGLang and vLLM assign a deterministic content hash (<code>mm_hash</code>, e.g., SHA-256 of raw image bytes or per-tile pixel tensor) to the placeholder vision token span inside the Radix Tree!
               </p>
               <Callout kind="pitfall" title="Watch Out for Multi-Turn Image Position Shifts">
                 Exact KV-cache reuse in a causal Transformer requires the prefix <em>before</em> the image to match too (because RoPE position indices shift if prior text length changes). Therefore, place static system prompts + uploaded images <strong>first</strong> in the prompt, and append dynamic per-turn questions <strong>after</strong> the image tokens so <code>mm_hash</code> prefixes hit cleanly!

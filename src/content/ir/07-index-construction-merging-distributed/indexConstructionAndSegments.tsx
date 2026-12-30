@@ -214,7 +214,7 @@ const SPIMI_INVERT_CODE = `def spimi_invert(token_stream, ram_budget_bytes):
 
 export const indexConstructionAndSegmentsTopic: Topic = {
   id: 'index-construction-and-segments',
-  number: '4.1',
+  number: '5.1',
   title: 'Index Construction (BSBI / SPIMI), Dynamic Merging & NRT Durability',
   summary:
     'Scale inverted index builds past RAM limits with Blocked Sort-Based Indexing (BSBI), Single-Pass In-Memory Indexing (SPIMI), and MapReduce; then sustain live sub-second updates via LSM-style immutable segments, TieredMergePolicy, .liv tombstones, and Near-Real-Time (NRT) refresh vs. translog fsync.',
@@ -222,7 +222,7 @@ export const indexConstructionAndSegmentsTopic: Topic = {
   sections: [
     {
       id: 'ram-bounds-bsbi-spimi-foundations',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'External Inversion: BSBI, SPIMI & MapReduce Index Builds',
       depth: 'concept',
       summary:
@@ -440,7 +440,7 @@ export const indexConstructionAndSegmentsTopic: Topic = {
           id: 'check-bsbi-vs-spimi',
           title: 'Diagnostic Check: BSBI Global Dictionary vs. SPIMI Block Isolation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'BSBI’s shared term->termID dictionary leaks memory on unbounded high-cardinality streams; SPIMI isolates dictionaries per block and merges sorted term streams linearly.',
@@ -486,12 +486,12 @@ export const indexConstructionAndSegmentsTopic: Topic = {
     },
     {
       id: 'dynamic-segments-merging-and-nrt',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Dynamic LSM Segments, TieredMergePolicy & NRT Durability',
       depth: 'mechanism',
       summary:
         'Transition from batch SPIMI to live incremental indexing using Log-Structured Merge-tree (LSM) immutable segments, live tombstone delete bitsets (.liv), TieredMergePolicy write-amplification vs. segment-count trade-offs, and Near-Real-Time (NRT) OS page-cache refresh vs. translog fsync durability.',
-      prerequisites: ['Section 4.1.1 (BSBI vs. SPIMI External Index Construction)'],
+      prerequisites: ['Section 5.1.1 (BSBI vs. SPIMI External Index Construction)'],
       terms: [
         'Log-Structured Merge-Tree (LSM) Segment',
         'Tombstone Bitset (.liv)',
@@ -732,7 +732,7 @@ export const indexConstructionAndSegmentsTopic: Topic = {
           id: 'check-nrt-merge-durability',
           title: 'Diagnostic Check: NRT Visibility, Translog Durability & Merge Policies',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'Setting refresh_interval=30s delays visibility without losing translog durability, whereas switching translog.durability=async risks losing up to 5s of acknowledged writes on power loss.',
@@ -768,8 +768,8 @@ export const indexConstructionAndSegmentsTopic: Topic = {
           ),
           notes: (
             <p>
-              With Topic 4.1 complete, you understand how a single node builds, compresses, updates, merges, and
-              persists inverted indexes beyond RAM bounds. Topic 4.2 scales this engine across clusters of distributed
+              With Topic 5.1 complete, you understand how a single node builds, compresses, updates, merges, and
+              persists inverted indexes beyond RAM bounds. Topic 5.2 scales this engine across clusters of distributed
               shards!
             </p>
           ),

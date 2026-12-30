@@ -169,7 +169,7 @@ function TokioWorkerSvg() {
         Dedicated OS pool for sync FFI, std::fs,
       </text>
       <text x="542" y="171" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        compression, or heavy CPU loops (Ch 8).
+        compression, or heavy CPU loops (Ch 9).
       </text>
     </svg>
   );
@@ -279,7 +279,7 @@ function JavaLoomContinuationSvg() {
 
 export const productionRuntimesGoTokioLoomTopic: Topic = {
   id: 'production-runtimes-go-tokio-loom',
-  number: '7.2',
+  number: '8.2',
   title: 'Production Runtimes: Go GMP, Rust Tokio & Java Virtual Threads',
   summary:
     'How real-world M:N schedulers adapt work stealing for async I/O fairness, stackful vs. stackless continuations, cgroup GOMAXPROCS CFS throttling, JDK 24 JEP 491, and live profiling.',
@@ -287,7 +287,7 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
   sections: [
     {
       id: 'go-gmp-and-tokio-internals',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Go GMP Scheduler & Rust Tokio multi_thread Internals',
       depth: 'internals',
       summary:
@@ -504,7 +504,7 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
               <ul>
                 <li>
                   <strong>Zero-Allocation State Machine &amp; Intrusive <code>RawTask</code>:</strong> Each task’s{' '}
-                  <code>Future</code> compiles into a fixed-size Rust <code>enum</code> (Ch 8), eliminating stack-copy
+                  <code>Future</code> compiles into a fixed-size Rust <code>enum</code> (Ch 9), eliminating stack-copy
                   growth completely. Rather than boxing a separate trait object (<code>Pin&lt;Box&lt;dyn Future&gt;&gt;</code>),{' '}
                   <code>tokio::spawn</code> fuses the Arc-like atomic refcount/state header, waker vtable, and{' '}
                   <code>Future</code> state machine into a single intrusive <code>RawTask</code> (<code>NonNull&lt;Header&gt;</code>) heap allocation.
@@ -602,7 +602,7 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
           id: 'check-go-tokio-internals',
           title: 'Internals Check: Container Scheduling & Starvation Cliffs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           takeaway:
             'Over-provisioning worker threads relative to cgroup cpu.max burns CFS quota in milliseconds and triggers ~97 ms stalls across the entire container.',
           visual: (
@@ -648,7 +648,7 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
     },
     {
       id: 'java-virtual-threads-sota-diagnostics',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Java Virtual Threads (Loom), SOTA Runtimes & Live Diagnostics',
       depth: 'sota',
       summary:
@@ -809,7 +809,7 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
           tag: 'SOTA · Architecture Matrix',
           fragments: 2,
           takeaway:
-            'Choose stackful M:N (Go/Loom) for legacy/imperative I/O ergonomics, Chase–Lev fork-join (Rayon) for CPU DAGs, stackless Tokio for minimal footprint, and thread-per-core (Ch 8) for ultra-low tail latency.',
+            'Choose stackful M:N (Go/Loom) for legacy/imperative I/O ergonomics, Chase–Lev fork-join (Rayon) for CPU DAGs, stackless Tokio for minimal footprint, and thread-per-core (Ch 9) for ultra-low tail latency.',
           visual: (
             <div className="lab-card">
               <div className="panel-box" style={{ padding: '0.65rem 0.85rem', overflowX: 'auto' }}>
@@ -857,7 +857,7 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
                       <td>Pinned shard / Future</td>
                       <td><strong>No stealing!</strong> Shared-nothing SPSC</td>
                       <td>Coop / task quota</td>
-                      <td>Skewed partition overloads 1 core (Ch 8)</td>
+                      <td>Skewed partition overloads 1 core (Ch 9)</td>
                     </tr>
                   </tbody>
                 </table>
@@ -880,7 +880,7 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Cross-core stealing breaks L1/NUMA locality and requires atomics. Ultra-low-latency storage/HFT
                       engines (Seastar, ScyllaDB, Redpanda) eliminate stealing via <strong>Thread-per-Core</strong>{' '}
-                      (Ch 8!).
+                      (Ch 9!).
                     </p>
                   </div>
                 </Fragment>
@@ -890,11 +890,11 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the bridge to <strong>Chapter 8</strong>: Work-stealing is optimal when task durations are
+                Notice the bridge to <strong>Chapter 9</strong>: Work-stealing is optimal when task durations are
                 unpredictable or dynamically forked across unknown workloads (general web servers, parallel sorting, RPC
                 fan-out). However, when a data engine partitions state (e.g., shard-per-core B-trees or NVMe I/O queues),
                 stealing a task onto another core forces expensive remote cache-line invalidations (Ch 3) and locks on
-                shard state—motivating <strong>Thread-per-Core Shared-Nothing</strong> designs in Chapter 8.
+                shard state—motivating <strong>Thread-per-Core Shared-Nothing</strong> designs in Chapter 9.
               </p>
             </>
           ),
@@ -985,9 +985,9 @@ jfr print --events jdk.VirtualThreadPinned,jdk.VirtualThreadSubmitFailed loom.jf
         },
         {
           id: 'check-chapter5-synthesis',
-          title: 'Chapter 7 Synthesis Check: 3 AM Runtime Starvation Incident',
+          title: 'Chapter 8 Synthesis Check: 3 AM Runtime Starvation Incident',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           takeaway:
             'Blocking an executor OS thread—either via un-offloaded sync code in Tokio or pinned synchronized I/O on JDK 21–23 carriers—starves all queued tasks on that worker.',
           visual: (

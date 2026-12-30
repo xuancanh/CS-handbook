@@ -293,7 +293,7 @@ function OtelTailSamplingSvg() {
 
 export const cloudIamSecretsAndObservabilityTopic: Topic = {
   id: 'cloud-iam-secrets-observability',
-  number: '7.2',
+  number: '8.2',
   title: 'Cloud IAM, KMS Secrets & Fleet OpenTelemetry Pipelines',
   summary:
     'Master multi-layer Cloud IAM authorization lattices, OIDC workload federation, KMS Envelope Encryption with DEK caching, high-cardinality metric bounds, tail-based OTel sampling, and the interactive Staff synthesis lab.',
@@ -301,7 +301,7 @@ export const cloudIamSecretsAndObservabilityTopic: Topic = {
   sections: [
     {
       id: 'cloud-iam-oidc-scp-guardrails',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Cloud IAM Policy Lattice, OIDC Workload Identity & SCP Guardrails',
       depth: 'mechanism',
       summary:
@@ -546,12 +546,12 @@ export const cloudIamSecretsAndObservabilityTopic: Topic = {
     },
     {
       id: 'kms-envelope-encryption-and-otel',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'KMS Envelope Encryption & Fleet OpenTelemetry Pipelines',
       depth: 'internals',
       summary:
         'Trace two-tier Key Management Service (KMS) Envelope Encryption inside Federal Information Processing Standards (FIPS) 140-3 Hardware Security Modules (HSMs), and engineer OpenTelemetry (OTel) pipelines resilient to metric cardinality explosions and trace head-sampling blind spots.',
-      prerequisites: ['Section 7.2.1 (IAM & KMS Access Boundaries)'],
+      prerequisites: ['Section 8.2.1 (IAM & KMS Access Boundaries)'],
       terms: [
         'KMS Envelope Encryption',
         'Data Encryption Key (DEK)',
@@ -758,7 +758,7 @@ export const cloudIamSecretsAndObservabilityTopic: Topic = {
           id: 'check-iam-kms-otel-internals',
           title: 'Diagnostic Check: KMS Quotas & OpenTelemetry Sampling',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'Use local DEK caching with EncryptionContext for KMS scale, keep metric labels bounded, and hash by trace_id for OTel tail-based error capture.',
@@ -804,12 +804,12 @@ export const cloudIamSecretsAndObservabilityTopic: Topic = {
     },
     {
       id: 'sota-iac-iam-otel-lab-and-synthesis',
-      number: '7.2.3',
+      number: '8.2.3',
       title: '2024–2026 SOTA, Interactive IaC/GitOps/OTel Lab & Synthesis',
       depth: 'sota',
       summary:
         'Survey 2024–2026 State of the Art (SOTA) across OpenTofu client-side state encryption, SPIFFE/SPIRE cryptographic workload identity, and eBPF OpenTelemetry profiling, experiment in IacDriftAndGitOpsLab, and test Staff-level synthesis.',
-      prerequisites: ['Sections 7.1.1–7.2.2 (IaC, GitOps, IAM/KMS, OpenTelemetry)'],
+      prerequisites: ['Sections 8.1.1–8.2.2 (IaC, GitOps, IAM/KMS, OpenTelemetry)'],
       terms: [
         'OpenTofu State Encryption',
         'SPIFFE / SPIRE',
@@ -867,7 +867,7 @@ export const cloudIamSecretsAndObservabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how 2024–2026 platform engineering closes the last major blind spots in Chapter 7:
+                Notice how 2024–2026 platform engineering closes the last major blind spots in Chapter 8:
               </p>
               <ul>
                 <li>
@@ -912,7 +912,7 @@ export const cloudIamSecretsAndObservabilityTopic: Topic = {
             <>
               <p>
                 Use this Predict → Observe → Explain lab to test your operational reflexes across all four domains of
-                Chapter 7 before tackling the final Staff synthesis check:
+                Chapter 8 before tackling the final Staff synthesis check:
               </p>
               <ol>
                 <li>
@@ -939,7 +939,7 @@ export const cloudIamSecretsAndObservabilityTopic: Topic = {
           id: 'check-cloud-08-staff-synthesis',
           title: 'Diagnostic Check: End-to-End Platform Delivery & Telemetry Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.3',
+          tag: 'Retrieval Check · Section 8.2.3',
           fragments: 0,
           takeaway:
             'Secure cloud platforms pair pull-based GitOps + OIDC ephemeral federation with KMS DEK caching, bounded metric labels, and tail-sampled SLO gates.',
@@ -976,9 +976,10 @@ export const cloudIamSecretsAndObservabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                With Chapter 7 complete, you now hold the full control-plane, security, and observability toolkit that
-                connects infrastructure topology (Chapters 1–6) to automated scaling, unit economics, and multi-region
-                disaster recovery in Chapter 8.
+                With Chapter 8 complete, you now hold the full control-plane, security, and observability toolkit that
+                connects infrastructure topology (Chapters 1–7) through Multi-Account Landing Zones &amp; Fleet
+                Observability in Chapter 9 to automated scaling, unit economics, and multi-region disaster recovery in
+                Chapter 10.
               </p>
             </>
           ),

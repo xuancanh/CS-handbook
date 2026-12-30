@@ -710,7 +710,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
                       Inside guest VMs and Kubernetes nodes, <strong>Extended Berkeley Packet Filter (eBPF)</strong> and{' '}
                       <strong>eXpress Data Path (XDP)</strong> (used by Cilium and Katran) replace linear{' '}
                       <code>O(N)</code> <code>iptables</code> service rules with <code>O(1)</code> hash maps directly at
-                      the ENA/NIC driver RX hook (Ch 6!).
+                      the ENA/NIC driver RX hook (Ch 7!).
                     </p>
                   </div>
                 </Fragment>
@@ -730,7 +730,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
                 <li>
                   <strong>eBPF/XDP solves the Guest-OS-to-Pod boundary:</strong> Even with zero VMExit tax on Nitro, a
                   Kubernetes worker node running 5,000 ClusterIP Services inside <code>kube-proxy</code>{' '}
-                  <code>iptables</code> still wastes CPU walking linear rules—which Chapter 6 solves with Cilium eBPF!
+                  <code>iptables</code> still wastes CPU walking linear rules—which Chapter 7 solves with Cilium eBPF!
                 </li>
               </ul>
             </>
@@ -829,7 +829,7 @@ export const vpcOverlaySdnAndDataplaneTopic: Topic = {
             <>
               <p>
                 With bare-metal Nitro virtualization and VPC overlay dataplanes locked in, Chapter 3 builds Cloud Storage
-                (EBS, S3 &amp; EFS) atop Nitro NVMe/SRD, while Chapter 6 moves up to{' '}
+                (EBS, S3 &amp; EFS) atop Nitro NVMe/SRD, while Chapter 7 moves up to{' '}
                 <strong>Kubernetes Control Plane &amp; CNI/CSI Internals</strong> (<code>etcd</code> MVCC quotas,
                 API Server watch caches, scheduler filters, and Cilium eBPF socket bypass).
               </p>

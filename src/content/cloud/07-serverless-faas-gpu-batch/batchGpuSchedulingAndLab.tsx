@@ -204,7 +204,7 @@ function GpuTopologyLocalitySvg() {
 
 export const batchGpuSchedulingAndLabTopic: Topic = {
   id: 'batch-gpu-scheduling-and-lab',
-  number: '5.2',
+  number: '6.2',
   title: 'Managed Batch Queues, GPU Gang Scheduling & Topology Synthesis',
   summary:
     'Queue-backed batch compute (AWS Batch, Kubernetes Kueue, Slurm), Gang co-scheduling deadlock avoidance, NVLink/RDMA rack-locality placement, 2024-2026 SOTA Serverless GPU streaming & CUDA checkpointing, and the interactive ServerlessColdStartGpuLab.',
@@ -212,7 +212,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
   sections: [
     {
       id: 'batch-queues-gang-and-gpu-topology',
-      number: '5.2.1',
+      number: '6.2.1',
       title: 'Managed Batch Queues, Gang Scheduling & RDMA/NVLink Rack Locality',
       depth: 'mechanism',
       summary:
@@ -374,7 +374,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           id: 'check-gpu-gang-and-topology',
           title: 'Diagnostic Check: GPU Gang Scheduling & Network Topology Cliffs',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'Pod-by-pod FCFS scheduling deadlocks multi-node GPU training under partial occupancy, and cross-rack placement starves NCCL AllReduce on oversubscribed spine links.',
@@ -410,7 +410,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           ),
           notes: (
             <p>
-              In Section 5.2.2, we bridge from static cluster batch scheduling to <strong>2024–2026 SOTA Serverless GPUs</strong>,
+              In Section 6.2.2, we bridge from static cluster batch scheduling to <strong>2024–2026 SOTA Serverless GPUs</strong>,
               Ray elastic actors, and the interactive synthesis lab.
             </p>
           ),
@@ -419,7 +419,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
     },
     {
       id: 'sota-serverless-gpu-and-synthesis-lab',
-      number: '5.2.2',
+      number: '6.2.2',
       title: 'SOTA Serverless GPUs, Ray Elastic Actors & Synthesis Lab',
       depth: 'sota',
       summary:
@@ -709,7 +709,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           id: 'check-serverless-gpu-synthesis',
           title: 'Diagnostic Check: End-to-End Serverless & GPU Architecture Synthesis',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 5.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'Match each workload to its exact execution physics: V8 Isolates for global sub-5 ms HTTP glue, SnapStart + bounded SQS ESM for bursty FaaS consumers, and Gang + RDMA-local batch/Ray for multi-GPU compute.',
@@ -746,7 +746,7 @@ export const batchGpuSchedulingAndLabTopic: Topic = {
           notes: (
             <p>
               With Serverless FaaS, Edge V8 Isolates, Event Concurrency Cliffs, and Managed Batch/GPU Topology mastered,
-              Chapter 6 dives into <strong>Kubernetes Control Plane Internals (`etcd`, Scheduler, CNI &amp; CSI)</strong>.
+              Chapter 7 dives into <strong>Kubernetes Control Plane Internals (`etcd`, Scheduler, CNI &amp; CSI)</strong>.
             </p>
           ),
         },

@@ -6,11 +6,12 @@
 
 ---
 
-## 1. Executive Summary — All 28 Active Handbooks (`253` Live Chapters · `29/29 P0`s Closed + `Deep Learning & LLMs` 16 Ch)
+## 1. Executive Summary — All 28 Active Handbooks (`263` Live Chapters · `29/29 P0`s Closed + Wave-1 `P1`s + `Deep Learning & LLMs` 16 Ch)
 
 - **Baseline Verdict Breakdown (Pre-Milestone A, `209` Ch):** `2 Complete` (`net`, `dist`) · `15 Minor Gaps` · `10 Significant Gaps` → `84` gaps identified (`29 P0` · `37 P1` · `18 P2`).
 - **Milestone A Status (`DONE`):** Fixed all **4 structural housekeeping items** (`net`, `os`, `ml`, `ir`) and authored **`11` Wave-1 `P0` missing chapters** (`arch +1`, `conc +2`, `parallel +2`, `db +1`, `ir +1`, `crypto +2`, `sec +2`), growing the catalog from `209 → 220` chapters.
-- **Milestone C Status (`DONE`):** Authored and wired Active Handbook #28 (**Deep Learning & Large Language Models**, `16 ch`, `src/content/deeplearning/` + `curriculum/deep-learning-and-llms.md` — covering Mamba/SSMs, Diffusion/Flow Matching/`DiT`, Pre-Training Scaling, Reasoning, Alignment, Mechanistic Interp/`SAEs`, World Models/Video Simulators/VLAs, and 2025–2026 Frontier Architectures), bringing live coverage to **`28` active handbooks · `253` chapters** (`26` Tier-2 planned handbooks remaining).
+- **Milestone C Status (`DONE`):** Authored and wired Active Handbook #28 (**Deep Learning & Large Language Models**, `16 ch`, `src/content/deeplearning/` + `curriculum/deep-learning-and-llms.md` — covering Mamba/SSMs, Diffusion/Flow Matching/`DiT`, Pre-Training Scaling, Reasoning, Alignment, Mechanistic Interp/`SAEs`, World Models/Video Simulators/VLAs, and 2025–2026 Frontier Architectures), audited by 4 independent personas (`REVIEW_DEEP_LEARNING_4PERSONAS.md`) and P0-remediated, reaching **`28` active handbooks · `253` chapters**.
+- **Milestone D2 Status (`DONE`):** Authored **`10` Wave-1 `P1` missing chapters** across Systems, Networks/Cloud, Data Management, and AI Systems (`os +1`, `conc +1`, `db +1`, `sysdesign +2`, `cloud +2`, `ir +2`, `ml +1`), bringing live coverage to **`28` active handbooks · `263` chapters** (`26` Tier-2 planned handbooks remaining).
 
 | Area | Active Subject | Cur Ch | Verdict | P0 | P1 | P2 | Top Missing P0 / P1 Chapters |
 |---|---|---:|---|---:|---:|---:|---|

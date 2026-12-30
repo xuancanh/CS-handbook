@@ -189,7 +189,7 @@ Node *initialize_bucket(uint64_t b) {
 
 export const concurrentHashTablesAndSplitOrderTopic: Topic = {
   id: 'concurrent-hash-tables-and-resizing',
-  number: '6.1',
+  number: '7.1',
   title: 'Concurrent Hash Tables, Cooperative Resizing & Split-Ordered Lists',
   summary:
     'Why coarse-locked maps and linked lists collapse at 95/5 multicore load, Java CHM cooperative ForwardingNode resizing, LongAdder striped counters, false-sharing buckets, and Shalev–Shavit Split-Ordered Lists.',
@@ -197,7 +197,7 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
   sections: [
     {
       id: 'multicore-map-collapse-and-chm',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Why Coarse Maps Collapse, Cooperative Resizing & Counter Sharding',
       depth: 'concept',
       summary:
@@ -449,7 +449,7 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
           id: 'check-chm-and-longadder',
           title: 'Diagnostic Check: Cooperative Resizing & CounterCell Bouncing',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           takeaway:
             'Moving to a sharded map eliminates bucket lock contention, so remaining 64-core write bottlenecks usually trace to a shared atomic size counter or unpadded 16 B bucket structs.',
           visual: (
@@ -496,13 +496,13 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
     },
     {
       id: 'split-ordered-lists-and-resizing-invariants',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Linearizable Lock-Free Resizing & Split-Ordered Lists',
       depth: 'mechanism',
       summary:
         'Why lock-free resizing cannot move nodes between buckets, Shalev–Shavit (JACM 2006) bit-reversed Split-Ordered Lists, Harris mark-bit preservation across doubling, and lock-free open addressing.',
       prerequisites: [
-        'Section 6.1.1: Hash-table resizing pitfalls and bucket layouts',
+        'Section 7.1.1: Hash-table resizing pitfalls and bucket layouts',
         'Chapter 5: Harris lock-free linked list (LSB mark bit) and Safe Memory Reclamation (HP/EBR)',
       ],
       terms: [
@@ -757,7 +757,7 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
           id: 'check-split-order-invariant',
           title: 'Diagnostic Check: Split-Ordered List Bit-Reversal Invariant',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           takeaway:
             'Bit-reversal puts the low-order bucket bits at the MSB so every new bucket sentinel lands strictly between the keys it splits in the single global Harris list.',
           visual: (

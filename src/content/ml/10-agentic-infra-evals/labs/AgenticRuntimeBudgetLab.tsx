@@ -106,7 +106,7 @@ function fmtTokens(n: number): string {
 }
 
 export interface AgenticRuntimeBudgetLabProps {
-  /** When false, hides Prompt Injection & CaMeL HITL controls until Topic 13.2.1 introduces them. */
+  /** When false, hides Prompt Injection & CaMeL HITL controls until Topic 14.2.1 introduces them. */
   enableSecurityControls?: boolean;
 }
 

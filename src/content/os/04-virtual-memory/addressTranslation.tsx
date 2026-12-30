@@ -2536,7 +2536,7 @@ export const addressTranslationTopic: Topic = {
                 and <code>NX = OR(all levels)</code>. Clearing <code>U/S=0</code> or setting <code>NX=1</code> on
                 a single PML4 entry locks out 512 GiB of address space in one write.
               </Callout>
-              <Callout kind="production" title="Cloud VMs & Extended Page Tables (EPT): The 24-Read 2D Walk (Preview of Ch 8)">
+              <Callout kind="production" title="Cloud VMs & Extended Page Tables (EPT): The 24-Read 2D Walk (Preview of Ch 10)">
                 Inside a cloud VM (AWS EC2, GCP, KVM), the guest OS translates Guest Virtual Addresses → Guest
                 Physical Addresses via a 4-level guest walk, while the host hypervisor translates every Guest
                 Physical Address → Host Physical Address via a second 4-level <strong>Extended Page Table (EPT /
@@ -2544,7 +2544,7 @@ export const addressTranslationTopic: Topic = {
                 4-level host EPT walk, plus 4 reads to translate the final guest data frame: up to{' '}
                 <strong>4 × 4 + 4 + 4 = 24 sequential memory reads</strong> per miss! That 2D multiplication is
                 why huge pages (2 MiB / 1 GiB) yield even larger latency wins inside virtualized cloud instances
-                than on bare metal (explored fully in Chapter 8, Virtualization).
+                than on bare metal (explored fully in Chapter 10, Hardware Virtualization).
               </Callout>
             </>
           ),

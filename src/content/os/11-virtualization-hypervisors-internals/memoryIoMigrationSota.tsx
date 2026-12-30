@@ -331,7 +331,7 @@ function ConfidentialVmTcbSvg() {
 
 export const memoryIoMigrationSotaTopic: Topic = {
   id: 'memory-io-migration-sota',
-  number: '9.2',
+  number: '10.2',
   title: 'Memory Virtualization (EPT/NPT), virtio/VFIO I/O, Live Migration & Confidential VMs',
   summary:
     'Master 2D address translation (GVA → GPA → HPA), derive the 24-access EPT TLB miss walk and VPID/huge-page optimizations, compare virtio split/packed rings against IOMMU/VFIO pass-through, analyze Live Migration convergence and Firecracker snapshot pitfalls, and inspect Nested Virtualization and AMD SEV-SNP / Intel TDX.',
@@ -339,12 +339,12 @@ export const memoryIoMigrationSotaTopic: Topic = {
   sections: [
     {
       id: 'two-dim-memory-ept-overcommit',
-      number: '9.2.1',
+      number: '10.2.1',
       title: '2D Memory Virtualization (EPT/NPT), 24-Access Walk & Overcommit',
       depth: 'internals',
       summary:
         'Contrast Shadow Page Tables with hardware two-dimensional paging (Intel Extended Page Tables / AMD Nested Page Tables), derive the 24-memory-access TLB miss bound, apply VPID and 2 MiB huge pages, and evaluate ballooning, Kernel Samepage Merging (KSM), and host swap storms.',
-      prerequisites: ['Chapter 4 (4-Level x86-64 Page Tables & TLB)', 'Section 9.1.3 (VMX & VMCS)'],
+      prerequisites: ['Chapter 4 (4-Level x86-64 Page Tables & TLB)', 'Section 10.1.3 (VMX & VMCS)'],
       terms: [
         'Guest Virtual Address (GVA)',
         'Guest Physical Address (GPA)',
@@ -677,7 +677,7 @@ export const memoryIoMigrationSotaTopic: Topic = {
           id: 'check-ept-walk-vpid-ksm',
           title: 'Retrieval Check: 2D EPT Page Walks, VPID & KSM',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 9.2.1',
+          tag: 'Retrieval Check · Section 10.2.1',
           fragments: 0,
           takeaway:
             'A 4×4 EPT miss performs 24 page-table reads; 2 MiB huge pages cut it to 15; VPID avoids post-exit TLB flushes; and cross-tenant KSM leaks page contents via CoW write timing.',
@@ -723,12 +723,12 @@ export const memoryIoMigrationSotaTopic: Topic = {
     },
     {
       id: 'io-virtualization-virtio-vfio-sriov',
-      number: '9.2.2',
+      number: '10.2.2',
       title: 'I/O Virtualization Spectrum: MMIO, virtio Rings, vhost & VFIO/SR-IOV',
       depth: 'internals',
       summary:
         'Navigate the four-tier I/O virtualization spectrum from slow trap-and-emulate MMIO to virtio Split and Packed Virtqueues (ioeventfd/irqfd, vhost-net, vhost-user DPDK) and hardware pass-through via IOMMU (VT-d/AMD-Vi), VFIO, and SR-IOV PF/VF slicing.',
-      prerequisites: ['Chapter 7 (DMA & IOMMUs)', 'Section 9.1.3 (VM-Exits)'],
+      prerequisites: ['Chapter 7 (DMA & IOMMUs)', 'Section 10.1.3 (VM-Exits)'],
       terms: [
         'virtio Split & Packed Virtqueues',
         'ioeventfd / irqfd',
@@ -918,7 +918,7 @@ export const memoryIoMigrationSotaTopic: Topic = {
           id: 'check-virtio-vs-vfio-iommu',
           title: 'Retrieval Check: virtio Rings vs. VFIO / IOMMU Pass-Through',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 9.2.2',
+          tag: 'Retrieval Check · Section 10.2.2',
           fragments: 0,
           takeaway:
             'virtio + vhost keeps hardware abstracted for Live Migration while bypassing QEMU via ioeventfd/irqfd; VFIO + SR-IOV gives direct hardware access guarded by IOMMU DMA remapping.',
@@ -964,12 +964,12 @@ export const memoryIoMigrationSotaTopic: Topic = {
     },
     {
       id: 'live-migration-nested-confidential-sota',
-      number: '9.2.3',
+      number: '10.2.3',
       title: 'Live Migration, Firecracker Snapshots, Nested VMs & Confidential Computing',
       depth: 'sota',
       summary:
         'Analyze Pre-Copy vs. Post-Copy Live Migration convergence math, Firecracker CoW snapshots and the PRNG duplication pitfall, Turtles Nested Virtualization (VMCS shadowing & EPT flattening), SOTA Confidential Computing (AMD SEV-SNP & Intel TDX), and run the interactive VirtualizationHypervisorLab.',
-      prerequisites: ['Section 9.2.1 (EPT/NPT)', 'Section 9.2.2 (virtio/VFIO)'],
+      prerequisites: ['Section 10.2.1 (EPT/NPT)', 'Section 10.2.2 (virtio/VFIO)'],
       terms: [
         'Pre-Copy vs. Post-Copy Migration',
         'Page Modification Logging (PML)',
@@ -1296,7 +1296,7 @@ numactl --hardware && lscpu`}</code>
           id: 'check-memory-io-migration-sota',
           title: 'Retrieval Check: Migration, Snapshot Pitfalls & Confidential VMs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 9.2.3',
+          tag: 'Retrieval Check · Section 10.2.3',
           fragments: 0,
           takeaway:
             'Pre-Copy diverges when dirty rate exceeds bandwidth, Firecracker CoW snapshots require VMGENID CRNG re-seeding, and SEV-SNP RMP blocks hypervisor page-remapping attacks.',

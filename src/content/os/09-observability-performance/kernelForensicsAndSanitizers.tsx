@@ -406,7 +406,7 @@ function NumaFirstTouchSvg() {
 
 export const kernelForensicsAndSanitizersTopic: Topic = {
   id: 'kernel-forensics-and-sanitizers',
-  number: '10.3',
+  number: '11.3',
   title: 'Kernel Forensics, Sanitizers & Production Failure Modes',
   summary:
     'Decode x86-64 Kernel Oops/Panic dumps down to faulting opcodes and CR2 offsets, capture post-mortem RAM via kdump/crash, run live ftrace call graphs, catch deadlocks and races before prod with Lockdep/KASAN/MTE/KFENCE/KCSAN, and master Staff OOM, lockup, RCU stall, and NUMA triage.',
@@ -414,7 +414,7 @@ export const kernelForensicsAndSanitizersTopic: Topic = {
   sections: [
     {
       id: 'kernel-oops-kdump-ftrace',
-      number: '10.3.1',
+      number: '11.3.1',
       title: 'Decoding Kernel Oops / Panics, kdump / crash & Live ftrace',
       depth: 'internals',
       summary:
@@ -872,12 +872,12 @@ cat trace_pipe`}
     },
     {
       id: 'sanitizers-and-production-triage',
-      number: '10.3.2',
+      number: '11.3.2',
       title: 'Kernel Sanitizers (Lockdep, KASAN/MTE/KFENCE, KCSAN) & Staff Failure Playbook',
       depth: 'sota',
       summary:
         'Visualize how Lockdep proves deadlocks before they happen, how ARM64 MTE and x86-64 KFENCE bring memory safety to production fleets, how KCSAN traps data races, and master the dual-watchdog lockup, RCU stall, OOM, and NUMA triage playbooks.',
-      prerequisites: ['Chapter 4 (SLUB & Reclaim)', 'Chapter 5 (Spinlocks, Mutexes & RCU)', 'Section 10.3.1 (Kernel Oops & kdump)'],
+      prerequisites: ['Chapter 4 (SLUB & Reclaim)', 'Chapter 5 (Spinlocks, Mutexes & RCU)', 'Section 11.3.1 (Kernel Oops & kdump)'],
       terms: ['Lockdep', 'lock class', 'KASAN', 'shadow memory', 'ARM64 MTE', 'KFENCE', 'KCSAN', 'watchpoint', 'OOM killer', 'oom_score_adj', 'soft lockup', 'hard lockup', 'hrtimer', 'NMI watchdog', 'RCU CPU stall', 'jiffies', 'NUMA imbalance', 'zone_reclaim_mode'],
       slides: [
         {
@@ -1205,7 +1205,7 @@ cat trace_pipe`}
           terms: ['hard lockup', 'soft lockup', 'NMI watchdog', 'hrtimer', 'spin_lock_irqsave'],
           notes: (
             <p>
-              Congratulations on completing Chapter 10 — the Staff/Principal Systems Engineering capstone! You
+              Congratulations on completing Chapter 11 — the Staff/Principal Systems Engineering capstone! You
               now connect every layer of the OS stack from hardware PMU counters, page-table walks, and NMI
               watchdogs all the way up to cgroup v2 PSI, eBPF CO-RE/Verifier internals, and production incident
               forensics.

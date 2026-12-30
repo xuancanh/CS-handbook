@@ -31,7 +31,7 @@ Every persona explicitly checks for three systemic failure modes:
 
 > **Golden Independence Rule:** Never let the authoring agent grade its own chapter. Always spin up **independent, fresh-context read-only reviewer agents** (`type_name="research"`) so critiques are honest, verified against the actual `.tsx`/`.ts` files, and uncontaminated.
 
-### All 28 Active Subjects Audit Coverage Matrix (253 Chapters)
+### All 28 Active Subjects Audit Coverage Matrix (263 Chapters)
 
 | Subject | Ch | Audit & Remediation Status |
 |---|---:|---|
@@ -45,22 +45,22 @@ Every persona explicitly checks for three systemic failure modes:
 | **Formal Methods** | 7 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; P0/P1 temporal/program logic & SMT chapters live |
 | **Programming Language Semantics** | 7 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; P0/P1 types/effects & subtyping chapters live |
 | **Compilers** | 8 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; Ch 1–8 aligned & Wave-2 P0 fixes applied |
-| **Operating Systems** | 11 | `PHD_PROFESSOR_AUDIT.md`, `REVIEW_PLANS.md`, `PEDAGOGY_SLIDE_DESIGN_AUDIT.md`, `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md`, `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; Ch 9 Virtualization P0 fixes live |
+| **Operating Systems** | 12 | `PHD_PROFESSOR_AUDIT.md`, `REVIEW_PLANS.md`, `PEDAGOGY_SLIDE_DESIGN_AUDIT.md`, `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md`, `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-1 P1 Device Model/TTY/FUSE live |
 | **Computer Architecture** | 11 | Full 4-persona audit + frontier deltas fixed & live |
-| **Concurrency** | 9 | Full 4-persona audit P0/P1 fixes applied & deduplicated from `Parallel Computing` |
+| **Concurrency** | 10 | Full 4-persona audit P0/P1 fixes applied & deduplicated; +Wave-1 P1 Elimination/Wait-Free/Durable live |
 | **Parallel Computing** | 8 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; Ch 1–8 aligned & Wave-2 P0 fixes applied |
 | **Computer Networks** | 10 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; Ch 8 SDN & L1 live |
 | **Distributed Systems** | 10 | Full 4-persona audit + frontier deltas fixed & live |
-| **System Design** | 8 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; Wave-1 P0 fixes live |
-| **Cloud Computing** | 8 | `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; Ch 1–8 Wave-1 P0 fixes applied & live |
-| **Databases & Storage Engines** | 11 | Full 4-persona audit + NewSQL/Lakehouse/Vector DBs fixed & live |
-| **Information Retrieval** | 7 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; Ch 1–7 aligned & Wave-2 P0 fixes applied |
+| **System Design** | 10 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-1 P1 Multi-Tenant SaaS & Case Studies III live |
+| **Cloud Computing** | 10 | `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-1 P1 DBaaS & Landing Zones/Perimeter live |
+| **Databases & Storage Engines** | 12 | Full 4-persona audit + NewSQL/Lakehouse/Vector DBs + Wave-1 P1 Specialized Engines (`12`) live |
+| **Information Retrieval** | 9 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-1 P1 Corpus Stats/QL & RAG/ColPali/Agentic Search live |
 | **Software Testing** | 6 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; Ch 1–6 aligned & Wave-2 P0 fixes applied |
 | **Performance Engineering** | 6 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; Ch 1–6 aligned & Wave-2 P0 fixes applied |
 | **Web Development** | 7 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; Ch 1–7 aligned & Wave-2 P0 fixes applied |
 | **Cryptography** | 10 | `REVIEW_CRYPTOGRAPHY_4PERSONAS.md` P0/P1 fixes applied & live |
 | **Computer Security** | 10 | `REVIEW_COMPUTER_SECURITY_4PERSONAS.md` P0/P1 fixes applied & live |
-| **Machine Learning & Systems for AI** | 13 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; Ch 1–2 Classical/MLOps + Ch 12–13 P0 fixes live |
+| **Machine Learning & Systems for AI** | 14 | Full 4-persona audit + `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-1 P1 Cluster Orchestration/I/O/MLPerf (`14`) live |
 | **Deep Learning & Large Language Models** | 16 | `REVIEW_DEEP_LEARNING_4PERSONAS.md`; all P0 math/code/SVG/grid/CheckQuestion fixes applied & verified |
 | **Quantum Computing** | 9 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; Ch 1–9 aligned & Wave-2 P0 fixes applied |
 

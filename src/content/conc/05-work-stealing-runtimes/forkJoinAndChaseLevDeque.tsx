@@ -423,7 +423,7 @@ function ChaseLevLayoutSvg() {
 
 export const forkJoinAndChaseLevDequeTopic: Topic = {
   id: 'fork-join-chase-lev',
-  number: '7.1',
+  number: '8.1',
   title: 'Fork-Join DAGs, Brent’s Theorem & Chase–Lev Deques',
   summary:
     'Why 1:1 OS threads thrash on microsecond parallel tasks, how Work/Span DAG bounds justify randomized work stealing, and how the Chase–Lev lock-free deque achieves zero-CAS local operations.',
@@ -431,7 +431,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
   sections: [
     {
       id: 'fork-join-dag-work-span',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Fork-Join DAGs, Work/Span Bounds & Brent’s Theorem',
       depth: 'concept',
       summary:
@@ -772,7 +772,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
                 Fork-join runtimes (Rayon, Java <code>ForkJoinPool</code> async=false, Cilk) rely strictly on{' '}
                 <strong>Owner LIFO / Thief FIFO</strong>. By contrast, async I/O event-loop runtimes (Go GMP, Tokio)
                 must balance latency fairness against LIFO cache locality—using a 1-slot LIFO cache (<code>runnext</code>{' '}
-                / <code>lifo_slot</code>) backed by a bounded FIFO ring queue (covered in Topic 7.2!).
+                / <code>lifo_slot</code>) backed by a bounded FIFO ring queue (covered in Topic 8.2!).
               </Callout>
             </>
           ),
@@ -781,7 +781,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
           id: 'check-work-span-lifo',
           title: 'Concept Check: Work, Span & Work-Stealing Policy',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           takeaway:
             'Span T_∞ caps speedup regardless of core count, and stealing from top (FIFO) maximizes work per cross-core transfer while owner LIFO bounds stack memory.',
           visual: (
@@ -829,7 +829,7 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
     },
     {
       id: 'chase-lev-deque-mechanism',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'The Chase–Lev Lock-Free Work-Stealing Deque',
       depth: 'mechanism',
       summary:
@@ -1231,7 +1231,7 @@ Task* steal() {
           notes: (
             <>
               <p>
-                Here we see Chapters 5 and 7 click together directly:
+                Here we see Chapters 5 and 8 click together directly:
               </p>
               <ul>
                 <li>
@@ -1257,7 +1257,7 @@ Task* steal() {
           id: 'check-chase-lev-fence',
           title: 'Mechanism Check: The Mandatory SeqCst Fence in Chase–Lev',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           takeaway:
             'Without a SeqCst Store-Load barrier in pop(), store buffering lets Owner see a stale top (< b) and skip CAS while a Thief simultaneously steals the same final task.',
           visual: (

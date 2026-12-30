@@ -725,7 +725,7 @@ export const userAndKernelModeTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-muted)' }}>
                       When <code>top</code> shows a sudden <strong>%sy</strong> spike, <code>strace -c</code> (or
-                      low-overhead kernel tracing in Ch 9) exposes which syscall is hammering the boundary.
+                      low-overhead kernel tracing in Ch 11) exposes which syscall is hammering the boundary.
                     </p>
                   </div>
                 </Fragment>
@@ -780,7 +780,7 @@ export const userAndKernelModeTopic: Topic = {
                 Classic <code>strace</code> stops the target process <em>twice per syscall</em> (entry and exit) via
                 the <code>ptrace</code> debugging interface, which can slow a syscall-heavy service by 10×–50×! Use{' '}
                 <code>strace</code> in staging or briefly on cold processes, and prefer low-overhead kernel tracers
-                (like <code>perf</code> or eBPF-based tools covered in Chapter 9) in live production.
+                (like <code>perf</code> or eBPF-based tools covered in Chapter 11) in live production.
               </Callout>
             </>
           ),

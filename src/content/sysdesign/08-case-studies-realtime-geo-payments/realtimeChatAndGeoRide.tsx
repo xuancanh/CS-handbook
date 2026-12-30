@@ -206,7 +206,7 @@ function SpatialIndexComparisonSvg() {
 
 export const realtimeChatAndGeoRideTopic: Topic = {
   id: 'realtime-chat-and-geo-ride',
-  number: '8.1',
+  number: '9.1',
   title: 'Case Studies 1 & 2: Real-Time Chat & Geospatial Ride-Hailing',
   summary:
     'Worked Staff/Principal architectures for stateful WebSocket messaging (5M concurrent sockets, Redis Pub/Sub vs. Kafka fanout, per-conversation monotonic sequence IDs, heartbeat presence storm suppression) and geospatial ride-hailing (400k/s GPS writes, Geohash vs. Quadtree vs. Uber H3, ephemeral RAM index vs. persistent trip DB, and atomic dispatch locks).',
@@ -214,7 +214,7 @@ export const realtimeChatAndGeoRideTopic: Topic = {
   sections: [
     {
       id: 'chat-foundations-and-sizing',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Case Study 1: Real-Time Chat & Presence — Transport & Capacity',
       depth: 'concept',
       prerequisites: [
@@ -343,14 +343,14 @@ export const realtimeChatAndGeoRideTopic: Topic = {
     },
     {
       id: 'chat-routing-sequencing-and-presence',
-      number: '8.1.2',
+      number: '9.1.2',
       title: 'Sticky WebSocket Routing, Sequencing & Presence Storm Suppression',
       depth: 'mechanism',
       prerequisites: [
-        'Section 8.1.1 (WebSocket Capacity & 4-Tuple Sockets)',
+        'Section 9.1.1 (WebSocket Capacity & 4-Tuple Sockets)',
         'Section 1.2.2 (Wide-Column Cassandra/ScyllaDB)',
         'Section 5.1.2 (Partitioned Event Logs)',
-        'Section 7.1.2 (Time-Ordered IDs)',
+        'Section 8.1.2 (Time-Ordered IDs)',
       ],
       summary:
         'Cross-gateway message delivery via Redis Pub/Sub vs. Apache Kafka, Cassandra/ScyllaDB per-channel monotonic sequence IDs, heartbeat presence storm suppression, and End-to-End Encryption (E2EE) Messaging Layer Security (MLS).',
@@ -675,7 +675,7 @@ ORDER BY seq_id ASC LIMIT 100;`}
     },
     {
       id: 'geo-ride-hailing-foundations-and-index',
-      number: '8.1.3',
+      number: '9.1.3',
       title: 'Case Study 2: Geospatial Ride-Hailing — Spatial Indexing & Storage Split',
       depth: 'internals',
       prerequisites: [
@@ -795,11 +795,11 @@ ORDER BY seq_id ASC LIMIT 100;`}
     },
     {
       id: 'geo-dispatch-lock-and-failures',
-      number: '8.1.4',
+      number: '9.1.4',
       title: 'Atomic Dispatch Locking, Surge Windows & Edge-Case Failures',
       depth: 'sota',
       prerequisites: [
-        'Section 8.1.3 (Spatial Indexing & Ephemeral vs. Trip Storage)',
+        'Section 9.1.3 (Spatial Indexing & Ephemeral vs. Trip Storage)',
         'Section 3.2.1 (Distributed Leases & Optimistic Concurrency)',
         'Section 6.2.1 (Cell-Based Blast-Radius Isolation)',
       ],
@@ -1035,7 +1035,7 @@ ORDER BY seq_id ASC LIMIT 100;`}
           notes: (
             <>
               <p>
-                Next in Topic 8.2, we cover <strong>Video Upload, Chunked DAG Transcoding &amp; HLS/DASH CDN</strong>{' '}
+                Next in Topic 9.2, we cover <strong>Video Upload, Chunked DAG Transcoding &amp; HLS/DASH CDN</strong>{' '}
                 followed by <strong>Global Double-Entry Payments Ledger &amp; Sub-Account Sharding</strong> plus the
                 interactive <code>GeoPaymentsArchitectureLab</code>!
               </p>

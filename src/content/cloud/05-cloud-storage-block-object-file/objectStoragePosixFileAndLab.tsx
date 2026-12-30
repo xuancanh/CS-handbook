@@ -898,8 +898,9 @@ export const objectStoragePosixFileAndLabTopic: Topic = {
           ),
           notes: (
             <p>
-              With cloud storage tiers (Block, Object, and Distributed POSIX) mastered, Chapter 4 moves up to{' '}
-              <strong>Cloud Networking: L4/L7 Load Balancers, CDNs &amp; Service Mesh</strong>.
+              With cloud storage tiers (Block, Object, and Distributed POSIX) mastered, Chapter 4 explores{' '}
+              <strong>Managed Stateful Platforms &amp; DBaaS Control Planes</strong> (RDS/Aurora, Neon, connection
+              proxies, and Multi-AZ failover), followed by Cloud Networking in Chapter 5.
             </p>
           ),
         },

@@ -807,7 +807,7 @@ jeprof --show_bytes --pdf ./my_service jeprof.*.heap > smr_retention.pdf`}
                   lines: [1, 2, 3],
                   tag: 'Model Check + UB',
                   explanation:
-                    'loom (Ch 9) uses Dynamic Partial Order Reduction to test every valid C++11/Rust atomic interleaving (catching rare ABA & missing fences). MIRI verifies pointer provenance and Use-After-Free.',
+                    'loom (Ch 10) uses Dynamic Partial Order Reduction to test every valid C++11/Rust atomic interleaving (catching rare ABA & missing fences). MIRI verifies pointer provenance and Use-After-Free.',
                 },
                 {
                   title: 'C++26 SMR with TSan & ASan sanitizers',
@@ -846,12 +846,12 @@ jeprof --show_bytes --pdf ./my_service jeprof.*.heap > smr_retention.pdf`}
                 </li>
                 <li>
                   <strong>Rust Ecosystem:</strong> <code>crossbeam-epoch</code> remains the workhorse for lock-free
-                  maps/queues (<code>crossbeam-skiplist</code>, <code>scc</code>, Ch 6), while newer reclaimers like{' '}
-                  <code>seize</code> (used in <code>papaya</code> concurrent hash tables, Ch 6) adopt hybrid batch-based
+                  maps/queues (<code>crossbeam-skiplist</code>, <code>scc</code>, Ch 7), while newer reclaimers like{' '}
+                  <code>seize</code> (used in <code>papaya</code> concurrent hash tables, Ch 7) adopt hybrid batch-based
                   reclamation to reduce stalled-thread memory bloat.
                 </li>
                 <li>
-                  <strong>Lock-Free Resizable Hash Tables (Split-Ordered Lists, Ch 6):</strong> Shalev &amp; Shavit (JACM 2006)
+                  <strong>Lock-Free Resizable Hash Tables (Split-Ordered Lists, Ch 7):</strong> Shalev &amp; Shavit (JACM 2006)
                   build resizable lock-free hash maps on top of Harris’s sorted linked list using bit-reversed keys and
                   sentinel bucket nodes—allowing lock-free table doubling without moving existing nodes.
                 </li>

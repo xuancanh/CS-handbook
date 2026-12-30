@@ -34,7 +34,7 @@ function QuantDecisionFlowSvg() {
       <rect x="618" y="10" width="190" height="76" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
       <text x="713" y="30" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--warn)">Keep BF16/FP32 (&lt;2% FLOP)</text>
       <text x="713" y="48" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">Emb, Head, Norm, Router</text>
-      <text x="713" y="66" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">+ RL graders (Ch 12)</text>
+      <text x="713" y="66" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">+ RL graders (Ch 13)</text>
     </svg>
   );
 }
@@ -994,7 +994,7 @@ export const productionLlmQuantizationTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <strong>Online</strong> per-tile <code>max(|x|)/448</code> avoids <strong>Delayed Scaling</strong>{' '}
                       <code>amax_history</code> lag spikes; sensitive ops (<strong>Embeddings, Output Head, MoE Routers
-                      [Ch 8], Norms, Attn</strong>) stay BF16/FP32 (&lt;5% FLOPs), paired with 8-bit/FP8 optimizer states
+                      [Ch 9], Norms, Attn</strong>) stay BF16/FP32 (&lt;5% FLOPs), paired with 8-bit/FP8 optimizer states
                       (<code>bitsandbytes</code>/TorchAO). Blackwell <strong>FP4 training</strong> adds{' '}
                       <strong>stochastic rounding</strong> + <strong>Random Hadamard Transforms (RHT)</strong>!
                     </p>
@@ -1385,7 +1385,7 @@ export const productionLlmQuantizationTopic: Topic = {
                 </li>
                 <li>
                   Keep sensitive layers (Embeddings, <code>lm_head</code>, RMSNorm, and Sparse MoE Gating Routers from Ch
-                  8) in BF16/FP32 (&lt;2% FLOPs), and keep grading/RL reward models (Ch 12) in BF16. Calibrate on
+                  9) in BF16/FP32 (&lt;2% FLOPs), and keep grading/RL reward models (Ch 13) in BF16. Calibrate on
                   production-representative prompts (code, JSON schemas, long contexts), never Wikipedia prose alone.
                 </li>
                 <li>

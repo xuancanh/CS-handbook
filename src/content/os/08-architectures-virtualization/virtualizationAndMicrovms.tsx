@@ -96,7 +96,7 @@ function VirtualizationBoundariesSvg() {
 
       <rect x="446" y="121" width="178" height="23" rx="4" fill="var(--ok)" opacity="0.16" stroke="var(--ok)" />
       <text x="535" y="136" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--ok)">
-        ~50k LoC Rust VMM + jailer (§8.3)
+        ~50k LoC Rust VMM + jailer (§9.3)
       </text>
 
       <rect x="446" y="149" width="178" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" />
@@ -112,7 +112,7 @@ function VirtualizationBoundariesSvg() {
       {/* 4. OS Container */}
       <rect x="648" y="8" width="200" height="212" rx="8" fill="var(--bg-subtle)" stroke="var(--purple)" strokeWidth="1.5" />
       <text x="748" y="26" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">
-        4. OS Container (§8.3)
+        4. OS Container (§9.3)
       </text>
       <text x="748" y="40" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         runc · crun · containerd
@@ -176,7 +176,7 @@ function ArchitectureComparisonSlideVisual() {
     },
     {
       model: 'OS Container (runc)',
-      boundary: 'Namespaces + cgroup v2 + seccomp-BPF (§8.3)',
+      boundary: 'Namespaces + cgroup v2 + seccomp-BPF (§9.3)',
       tcb: '~30M+ LoC shared host Linux kernel ABI',
       boot: '~10–50 ms',
       overhead: '<1 MiB',
@@ -224,31 +224,31 @@ function ArchitectureComparisonSlideVisual() {
 function Chapter9BridgeVisual() {
   const pillars = [
     {
-      section: '§9.1.1 – §9.1.2',
+      section: '§10.1.1 – §10.1.2',
       title: 'Popek–Goldberg & x86 Holes',
       detail: 'Why Sensitive ⊆ Privileged failed on 17 x86 instructions (POPF, SGDT) and how Binary Translation vs. Paravirtualization bridged it.',
       color: 'var(--accent)',
     },
     {
-      section: '§9.1.3',
+      section: '§10.1.3',
       title: 'Intel VT-x, VMCS & /dev/kvm',
       detail: 'VMX Root vs. Non-Root, 4 KiB VMCS state transitions, real ioctl(KVM_RUN) loop, VM-exit budgets & Lock-Holder Preemption (%st, PLE).',
       color: 'var(--purple)',
     },
     {
-      section: '§9.2.1',
+      section: '§10.2.1',
       title: '2D EPT / NPT & Overcommit',
       detail: 'gVA → gPA → hPA translation, deriving the 24-access 2D page-walk penalty, VPID/huge-page fixes, and virtio-balloon / KSM trade-offs.',
       color: 'var(--warn)',
     },
     {
-      section: '§9.2.2',
+      section: '§10.2.2',
       title: 'virtio, vhost & VFIO/SR-IOV',
       detail: 'From slow MMIO emulation traps to split/packed virtqueues + ioeventfd, and zero-exit IOMMU hardware passthrough.',
       color: 'var(--ok)',
     },
     {
-      section: '§9.2.3',
+      section: '§10.2.3',
       title: 'Live Migration, Snapshots & SEV-SNP/TDX',
       detail: 'Pre-copy dirty convergence, Firecracker CoW snapshots (+ PRNG trap), Nested VMX (Turtles), and Confidential VMs removing the host from TCB.',
       color: 'var(--teal)',
@@ -259,7 +259,7 @@ function Chapter9BridgeVisual() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
       <CheckQuestion
         scenario="Your platform team runs multi-tenant AI agent code-execution sandboxes from untrusted users. You need sub-150 ms cold starts, thousands of tenants per server, and hardware-enforced isolation so a guest Linux kernel zero-day exploit cannot escape to sibling tenants on the same host."
-        prompt="Which architecture from Chapter 8 satisfies both the cold-start budget and the hardware isolation requirement?"
+        prompt="Which architecture from Chapter 9 satisfies both the cold-start budget and the hardware isolation requirement?"
         options={[
           {
             id: 'a',
@@ -283,12 +283,12 @@ function Chapter9BridgeVisual() {
           },
         ]}
         correctId="c"
-        explanation="Standard OS containers (§8.3) hit the latency target but expose ~300+ shared host-kernel syscalls—one host Ring-0 zero-day compromises all tenants. Full QEMU/KVM VMs isolate kernels in hardware but fail the <150 ms cold-start and high-density budget. KVM + Firecracker MicroVMs strip legacy BIOS/PCI/USB emulation down to a ~50k LoC Rust VMM with 4 minimal devices, achieving hardware VT-x/EPT isolation in <125 ms and <5 MiB overhead."
+        explanation="Standard OS containers (§9.3) hit the latency target but expose ~300+ shared host-kernel syscalls—one host Ring-0 zero-day compromises all tenants. Full QEMU/KVM VMs isolate kernels in hardware but fail the <150 ms cold-start and high-density budget. KVM + Firecracker MicroVMs strip legacy BIOS/PCI/USB emulation down to a ~50k LoC Rust VMM with 4 minimal devices, achieving hardware VT-x/EPT isolation in <125 ms and <5 MiB overhead."
       />
 
       <div className="panel-box" style={{ borderLeft: '4px solid var(--accent)', padding: '0.6rem 0.8rem' }}>
         <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.4rem' }}>
-          Architectural Bridge → Chapter 9: Hardware Virtualization &amp; Hypervisor Internals
+          Architectural Bridge → Chapter 10: Hardware Virtualization &amp; Hypervisor Internals
         </div>
         <div className="lab-grid-3" style={{ fontSize: '0.75rem', gap: '0.45rem' }}>
           {pillars.map((p) => (
@@ -312,20 +312,20 @@ function Chapter9BridgeVisual() {
 
 export const virtualizationAndMicrovmsTopic: Topic = {
   id: 'hardware-virtualization-microvms',
-  number: '8.2',
+  number: '9.2',
   title: 'Hardware Virtualization and MicroVMs',
   summary:
-    'Architectural overview of where hardware hypervisors and MicroVMs sit relative to OS kernels and containers (Type 1 vs. Type 2 vs. KVM/Firecracker vs. Containers), plus the handoff bridge to Chapter 9’s deep hypervisor internals.',
+    'Architectural overview of where hardware hypervisors and MicroVMs sit relative to OS kernels and containers (Type 1 vs. Type 2 vs. KVM/Firecracker vs. Containers), plus the handoff bridge to Chapter 10’s deep hypervisor internals.',
   status: 'ready',
   sections: [
     {
       id: 'popek-goldberg-and-techniques',
-      number: '8.2.1',
-      title: 'Where Virtualization Fits: Hypervisors, MicroVMs & Ch 9 Bridge',
+      number: '9.2.1',
+      title: 'Where Virtualization Fits: Hypervisors, MicroVMs & Ch 10 Bridge',
       depth: 'concept',
       summary:
-        'How Virtual Machine Monitors (Type 1, Type 2, and KVM + Firecracker MicroVMs) trade boot latency, memory footprint, and TCB surface against shared-kernel OS containers — bridging into Chapter 9.',
-      prerequisites: ['Section 8.1 (Kernel Architectures & Protection Domains)', 'Chapter 2 (User/Kernel Mode)'],
+        'How Virtual Machine Monitors (Type 1, Type 2, and KVM + Firecracker MicroVMs) trade boot latency, memory footprint, and TCB surface against shared-kernel OS containers — bridging into Chapter 10.',
+      prerequisites: ['Section 9.1 (Kernel Architectures & Protection Domains)', 'Chapter 2 (User/Kernel Mode)'],
       terms: [
         'hypervisor',
         'Virtual Machine Monitor',
@@ -349,7 +349,7 @@ export const virtualizationAndMicrovmsTopic: Topic = {
           notes: (
             <>
               <p>
-                Topic 8.1 examined how OS kernels place device drivers and subsystems inside or outside Ring 0.{' '}
+                Topic 9.1 examined how OS kernels place device drivers and subsystems inside or outside Ring 0.{' '}
                 <strong>Hardware virtualization</strong> adds a distinct architectural layer: a{' '}
                 <strong>Virtual Machine Monitor (VMM)</strong> — or <strong>hypervisor</strong> — multiplexes physical
                 CPU, physical memory (mapping each guest’s Guest Physical Addresses onto real Host Physical Addresses),
@@ -374,16 +374,16 @@ export const virtualizationAndMicrovmsTopic: Topic = {
                   hardware VM isolation to serverless and AI sandbox densities.
                 </li>
                 <li>
-                  <strong>OS Containers (§8.3):</strong> Run processes directly on a <em>single shared host Linux kernel</em>{' '}
+                  <strong>OS Containers (§9.3):</strong> Run processes directly on a <em>single shared host Linux kernel</em>{' '}
                   isolated by namespaces, cgroups, and seccomp filters (~10–50 ms start, &lt;1 MiB overhead), trading
                   hardware kernel isolation for maximum density.
                 </li>
               </ul>
               <Callout kind="invariant" title="When Containers Suffice vs. When Hardware VMs Are Mandatory">
                 Because a shared host kernel exposes ~300+ complex system calls, a single host Ring-0 vulnerability
-                breaks every container on the node. Use hardened containers (§8.3–§8.4) for trusted first-party
+                breaks every container on the node. Use hardened containers (§9.3–§9.4) for trusted first-party
                 microservices; step up to hardware-isolated MicroVMs or full VMs (whose CPU, 2D memory, I/O, live
-                migration, and Confidential Computing internals are taught in full in <strong>Chapter 9</strong>)
+                migration, and Confidential Computing internals are taught in full in <strong>Chapter 10</strong>)
                 whenever executing untrusted multi-tenant code or requiring heterogeneous guest kernels.
               </Callout>
             </>
@@ -399,27 +399,27 @@ export const virtualizationAndMicrovmsTopic: Topic = {
         },
         {
           id: 'virtualization-handoff-bridge',
-          title: 'Handoff Diagnostic & Synthesis Bridge to Chapter 9',
-          subtitle: 'Apply Chapter 8’s isolation trade-offs to select the right execution boundary — and preview the five hypervisor subsystems unpacked in Chapter 9.',
-          tag: 'Synthesis & Ch 9 Bridge',
+          title: 'Handoff Diagnostic & Synthesis Bridge to Chapter 10',
+          subtitle: 'Apply Chapter 9’s isolation trade-offs to select the right execution boundary — and preview the five hypervisor subsystems unpacked in Chapter 10.',
+          tag: 'Synthesis & Ch 10 Bridge',
           visual: <Chapter9BridgeVisual />,
           terms: ['MicroVM', 'Firecracker', 'KVM', 'VT-x', 'EPT', 'virtio', 'VFIO', 'SEV-SNP', 'Intel TDX'],
           notes: (
             <>
               <p>
-                Notice how Topic 8.2 fits cleanly between <strong>Topic 8.1 (Kernel Architectures)</strong> and{' '}
-                <strong>Topics 8.3–8.4 (Linux Containers, OverlayFS &amp; Cilium)</strong>:
+                Notice how Topic 9.2 fits cleanly between <strong>Topic 9.1 (Kernel Architectures)</strong> and{' '}
+                <strong>Topics 9.3–9.4 (Linux Containers, OverlayFS &amp; Cilium)</strong>:
               </p>
               <ul>
                 <li>
-                  <strong>Next in Chapter 8 (§8.3–§8.4):</strong> We inspect the exact Linux kernel mechanisms powering
+                  <strong>Next in Chapter 9 (§9.3–§9.4):</strong> We inspect the exact Linux kernel mechanisms powering
                   containers — namespaces, cgroup v2 CPU/memory throttling, seccomp-BPF syscall allowlists, union
                   filesystems (OverlayFS), and eBPF pod networking (note: Firecracker’s own <code>jailer</code> wraps
-                  each microVM process using these exact §8.3 primitives for defense-in-depth!).
+                  each microVM process using these exact §9.3 primitives for defense-in-depth!).
                 </li>
                 <li>
-                  <strong>Deep Dive in Chapter 9 (Hardware Virtualization &amp; Hypervisor Internals):</strong> Once
-                  Chapter 8’s architectural landscape is complete, Chapter 9 unpacks every hardware and kernel mechanism
+                  <strong>Deep Dive in Chapter 10 (Hardware Virtualization &amp; Hypervisor Internals):</strong> Once
+                  Chapter 9’s architectural landscape is complete, Chapter 10 unpacks every hardware and kernel mechanism
                   inside modern VMMs: Popek–Goldberg’s formal condition and x86’s 17 holes, Intel VT-x <code>VMCS</code>{' '}
                   and Linux <code>/dev/kvm</code> <code>KVM_RUN</code> loops, the 24-access 2D <code>EPT</code> page
                   walk, <code>virtio</code> vs. <code>VFIO</code>/<code>SR-IOV</code>, Live Migration, Nested VMX,

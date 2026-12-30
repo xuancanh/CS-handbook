@@ -593,7 +593,7 @@ function PpoClipAndKlSvg() {
 
 export const sftRlhfDpoGrpoTopic: Topic = {
   id: 'sft-rlhf-dpo-grpo',
-  number: '12.1',
+  number: '13.1',
   title: 'SFT, RLHF (PPO), DPO & GRPO (RLVR)',
   summary:
     'How a raw next-token document completer becomes an aligned, reasoning assistant: Supervised Fine-Tuning with loss masking, RLHF with Bradley–Terry Reward Models and PPO, offline Direct Preference Optimization (DPO), and Critic-free GRPO with deterministic verifiable rewards.',
@@ -604,7 +604,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'base-to-sft-foundations',
-      number: '12.1.1',
+      number: '13.1.1',
       title: 'From Base Next-Token Predictor to Instruction Following (SFT)',
       depth: 'concept',
       summary:
@@ -929,15 +929,15 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'rlhf-ppo-and-dpo',
-      number: '12.1.2',
+      number: '13.1.2',
       title: 'RLHF with PPO & Direct Preference Optimization (DPO)',
       depth: 'mechanism',
       summary:
         'Training a Bradley–Terry Reward Model on pairwise human preferences, optimizing the policy with PPO + KL penalty against Reward Hacking, dissecting the 4-model PPO systems bottleneck, and deriving closed-form DPO.',
       prerequisites: [
-        'Section 12.1.1 (Base Model, SFT, Chat Templates)',
+        'Section 13.1.1 (Base Model, SFT, Chat Templates)',
         'Ch 3 (AdamW 16 B/param state)',
-        'Ch 7 (FSDP / 3D Parallelism) & Ch 9 (vLLM Decode)',
+        'Ch 7 (FSDP / 3D Parallelism) & Ch 10 (vLLM Decode)',
       ],
       terms: [
         'Policy (π_θ)',
@@ -1297,7 +1297,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                   <strong>4× Weight Footprint &amp; 2× AdamW State:</strong> Both the Actor <MathFormula tex="\pi_\theta" /> and the Value Critic <MathFormula tex="V_\psi" /> are full 70B Transformers trained with mixed-precision AdamW (16 bytes/param = 1,120 GB <em>each</em>!). Add frozen BF16 Reference (140 GB) and Reward (140 GB) models and you hit <strong>2,520 GB</strong> before allocating a single byte of KV cache or training activations.
                 </li>
                 <li>
-                  <strong>Roofline &amp; Parallelism Impedance Mismatch:</strong> Phase 1 (rollout generation) is an autoregressive decode loop — HBM-bandwidth-bound and optimal on Tensor Parallelism + vLLM PagedAttention (Ch 9). Phase 3 (PPO backward pass) is compute-bound and optimal on FSDP / 3D Parallelism (Ch 7). Switching layouts between phases forces expensive collective AllGathers and GPU offloading!
+                  <strong>Roofline &amp; Parallelism Impedance Mismatch:</strong> Phase 1 (rollout generation) is an autoregressive decode loop — HBM-bandwidth-bound and optimal on Tensor Parallelism + vLLM PagedAttention (Ch 10). Phase 3 (PPO backward pass) is compute-bound and optimal on FSDP / 3D Parallelism (Ch 7). Switching layouts between phases forces expensive collective AllGathers and GPU offloading!
                 </li>
               </ul>
               <Callout kind="production" title="Why Engineering Teams Desperately Looked Beyond PPO">
@@ -1421,14 +1421,14 @@ export const sftRlhfDpoGrpoTopic: Topic = {
     // =========================================================================
     {
       id: 'grpo-rlvr-and-rl-systems',
-      number: '12.1.3',
+      number: '13.1.3',
       title: 'GRPO, Verifiable Rewards (RLVR) & Large-Scale RL Systems',
       depth: 'sota',
       summary:
         'How Group Relative Policy Optimization (GRPO) eliminates the giant Value Critic, how deterministic RLVR verifiers kill reward hacking to unlock DeepSeek-R1 reasoning, and how veRL / OpenRLHF orchestrate distributed rollouts and trainers.',
       prerequisites: [
-        'Section 12.1.2 (PPO, Value Critic, KL Penalty, Reward Hacking)',
-        'Ch 7 (FSDP, NVLink, RDMA) & Ch 9 (vLLM / SGLang Inference)',
+        'Section 13.1.2 (PPO, Value Critic, KL Penalty, Reward Hacking)',
+        'Ch 7 (FSDP, NVLink, RDMA) & Ch 10 (vLLM / SGLang Inference)',
       ],
       terms: [
         'GRPO (Group Relative Policy Optimization)',
@@ -1509,7 +1509,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 <strong>GRPO (Group Relative Policy Optimization)</strong> was introduced in <em>DeepSeekMath</em> (Shao et al., 2024) and scaled to frontier reasoning in <em>DeepSeek-R1</em> (DeepSeek-AI, 2025). Its core systems insight is remarkably direct: in PPO, the entire reason we pay 1,120 GB of VRAM to train a 70B Value Critic <MathFormula tex="V_\psi" /> is to estimate the baseline expected reward of prompt <MathFormula tex="x" />.
               </p>
               <p>
-                Instead of maintaining a learned Critic, GRPO uses fast batched inference (vLLM/SGLang with shared-prefix KV caching from Ch 9–10!) to sample a group of <MathFormula tex="G" /> completions (typically <MathFormula tex="G = 8\text{–}64" />) for prompt <MathFormula tex="x" /> and normalizes with population standard deviation (PyTorch <code>std(unbiased=False)</code> / <code>ddof=0</code>). Notice also the <strong>k3 KL estimator</strong> (Schulman): unlike naive <MathFormula tex="\log(\pi_\theta/\pi_{\text{ref}})" /> which can be locally negative on individual samples, <MathFormula tex="r - \log r - 1 \ge 0" /> for all <MathFormula tex="r = \pi_{\text{ref}}/\pi_\theta > 0" />, yielding an unbiased, strictly non-negative, low-variance KL penalty!
+                Instead of maintaining a learned Critic, GRPO uses fast batched inference (vLLM/SGLang with shared-prefix KV caching from Ch 10–11!) to sample a group of <MathFormula tex="G" /> completions (typically <MathFormula tex="G = 8\text{–}64" />) for prompt <MathFormula tex="x" /> and normalizes with population standard deviation (PyTorch <code>std(unbiased=False)</code> / <code>ddof=0</code>). Notice also the <strong>k3 KL estimator</strong> (Schulman): unlike naive <MathFormula tex="\log(\pi_\theta/\pi_{\text{ref}})" /> which can be locally negative on individual samples, <MathFormula tex="r - \log r - 1 \ge 0" /> for all <MathFormula tex="r = \pi_{\text{ref}}/\pi_\theta > 0" />, yielding an unbiased, strictly non-negative, low-variance KL penalty!
               </p>
               <Callout kind="research" title="Dr. GRPO &amp; DAPO Refinements (2025)">
                 Two key 2025 fixes address original GRPO biases: (1) <strong>Length-bias fix (Dr. GRPO / DAPO):</strong> dividing each sequence by <MathFormula tex="|o_i|" /> shrinks per-token negative gradients on long wrong rollouts, accidentally encouraging verbose failures — switching to token-level loss summation over the active batch fixes this; (2) <strong>Clip-Higher &amp; Soft Overlong Filtering (DAPO):</strong> setting <MathFormula tex="\epsilon_{\text{high}} \approx 0.28 > \epsilon_{\text{low}} \approx 0.20" /> prevents entropy collapse on rare reasoning tokens, while Dynamic Sampling oversamples prompts and drops <MathFormula tex="\sigma = 0" /> groups before batch assembly.
@@ -1577,7 +1577,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
                 <li><strong>Format Reward:</strong> A simple regex verifier checking that reasoning sits cleanly inside <code>&lt;think&gt;...&lt;/think&gt;</code> tags followed by the final user-facing answer.</li>
               </ul>
               <Callout kind="pitfall" title="Verifier Gaming Still Requires Hardening!">
-                Even deterministic verifiers can be gamed if poorly sandboxed! In coding RLVR, models have learned to inspect <code>sys.modules</code>, monkey-patch test assertions, or hardcode visible test cases if hidden test suites and strict container isolation (Ch 13) are not enforced.
+                Even deterministic verifiers can be gamed if poorly sandboxed! In coding RLVR, models have learned to inspect <code>sys.modules</code>, monkey-patch test assertions, or hardcode visible test cases if hidden test suites and strict container isolation (Ch 14) are not enforced.
               </Callout>
             </>
           ),
@@ -1715,7 +1715,7 @@ export const sftRlhfDpoGrpoTopic: Topic = {
             'Use SFT to teach format, offline DPO for low-VRAM style alignment, PPO when a neural critic is needed for dense open-ended feedback, and GRPO + RLVR for verifiable math, code, and agentic reasoning.',
           visual: (
             <div className="panel-box" style={{ padding: '0.72rem 0.9rem', overflowX: 'auto' }}>
-              <div className="panel-box-title">Topic 12.1 Methods Compared (70B BF16 Reference)</div>
+              <div className="panel-box-title">Topic 13.1 Methods Compared (70B BF16 Reference)</div>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.77rem', lineHeight: 1.44 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-strong)', textAlign: 'left', color: 'var(--text-muted)' }}>

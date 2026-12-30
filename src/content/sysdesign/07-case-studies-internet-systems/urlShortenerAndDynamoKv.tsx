@@ -280,7 +280,7 @@ function MerkleAntiEntropySvg() {
 
 export const urlShortenerAndDynamoKvTopic: Topic = {
   id: 'url-shortener-and-dynamo-kv',
-  number: '7.1',
+  number: '8.1',
   title: 'URL Shortener (Snowflake IDs) & Distributed Key-Value Store (Dynamo)',
   summary:
     'Two foundational internet-scale data designs with quantitative capacity math, SQL/storage internals, 64-bit Snowflake bit packing vs. UUIDv7, consistent hashing vnodes, sloppy quorums, and Merkle anti-entropy.',
@@ -288,7 +288,7 @@ export const urlShortenerAndDynamoKvTopic: Topic = {
   sections: [
     {
       id: 'url-shortener-scale-and-ids',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'URL Shortener: Capacity Math, HTTP Redirects & Schema',
       depth: 'concept',
       prerequisites: [
@@ -449,10 +449,10 @@ CREATE INDEX ix_short_urls_expires ON short_urls (expires_at)
     },
     {
       id: 'snowflake-id-internals-and-uuidv7',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Snowflake 64-Bit ID Internals, NTP Skew & SOTA UUIDv7',
       depth: 'internals',
-      prerequisites: ['Section 7.1.1 (URL Shortener Scale & Schema)', 'Section 1.2.1 (B-Tree Append Locality)'],
+      prerequisites: ['Section 8.1.1 (URL Shortener Scale & Schema)', 'Section 1.2.1 (B-Tree Append Locality)'],
       summary:
         'Bit-level dissection of Twitter Snowflake 64-bit IDs, worked encoding trace, Network Time Protocol (NTP) backward clock-step failure modes, and 2024–2026 RFC 9562 UUIDv7 comparison.',
       terms: ['Snowflake ID', 'Network Time Protocol (NTP)', 'UUIDv7 (RFC 9562)', 'B-Tree Locality'],
@@ -709,7 +709,7 @@ CREATE INDEX ix_short_urls_expires ON short_urls (expires_at)
     },
     {
       id: 'dynamo-kv-partitioning-and-quorums',
-      number: '7.1.3',
+      number: '8.1.3',
       title: 'Dynamo Key-Value Store: Vnodes, Quorum Math & Sloppy Quorums',
       depth: 'mechanism',
       prerequisites: [
@@ -866,11 +866,11 @@ CREATE INDEX ix_short_urls_expires ON short_urls (expires_at)
     },
     {
       id: 'dynamo-merkle-lsm-and-sota',
-      number: '7.1.4',
+      number: '8.1.4',
       title: 'Merkle Anti-Entropy, Vector Clocks, LSM Storage & SOTA Consensus',
       depth: 'internals',
       prerequisites: [
-        'Section 7.1.3 (Dynamo Vnodes & Quorums)',
+        'Section 8.1.3 (Dynamo Vnodes & Quorums)',
         'Section 1.2.1 (LSM-Tree Compaction & Write Amplification)',
         'Section 4.2.3 (Conflict Resolution: LWW vs. CRDTs)',
       ],

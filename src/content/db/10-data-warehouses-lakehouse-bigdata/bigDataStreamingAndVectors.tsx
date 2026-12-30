@@ -2677,13 +2677,12 @@ export const bigDataStreamingAndVectorsTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing <strong>Chapter 11</strong> and the entire{' '}
-                <strong>Databases &amp; Storage Engines</strong> track! From relational modeling, SQL windows &amp;
-                bitemporal schemas (Ch. 2), 8 KiB slotted pages and buffer pool clock sweeps (Ch. 3), B+Trees &amp;
-                LSM-Trees (Ch. 4–5), MVCC/SSI &amp; ARIES recovery (Ch. 6–7), vectorized joins &amp; cost-based
-                optimization (Ch. 8–9), globally consistent NewSQL (Ch. 10), to decoupled cloud warehouses, Apache
-                Iceberg Lakehouses, Spark/Trino/Flink, and DiskANN hybrid AI vector search (Ch. 11),
-                every modern data system is built from the exact same enduring hardware and algorithmic invariants.
+                Congratulations on completing <strong>Chapter 11</strong>! Next, in{' '}
+                <strong>Chapter 12 (Specialized Database Engines: Time-Series, Graph, Spatial, Embedded &amp;
+                In-Memory Stores)</strong>, we conclude the 12-chapter Databases &amp; Storage Engines track by examining
+                the specialized engines where general B+Trees and cloud lakehouses yield to Gorilla/Chimp TSDBs, Neo4j/Kùzu
+                graphs, PostGIS GiST/S2/H3 spatial indexes, single-file SQLite WAL, and sub-millisecond Redis/Valkey
+                event loops.
               </p>
             </>
           ),

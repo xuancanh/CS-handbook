@@ -819,7 +819,7 @@ export const booleanPostingsAndVsmTopic: Topic = {
                 </li>
                 <li>
                   <strong>SPLADE in Inverted Indexes:</strong> Unlike dense bi-encoders that need Hierarchical Navigable Small
-                  World (HNSW) RAM proximity graphs (multi-layer vector indexes covered in Chapter 7), SPLADE vectors are
+                  World (HNSW) RAM proximity graphs (multi-layer vector indexes covered in Chapter 8), SPLADE vectors are
                   ~99% zero—so they run inside Lucene/Qdrant sparse postings using the exact same dot-product accumulation!
                 </li>
                 <li>

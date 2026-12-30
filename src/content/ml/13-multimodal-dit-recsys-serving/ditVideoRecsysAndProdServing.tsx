@@ -239,7 +239,7 @@ NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=NET,COLL \\
 
 export const ditVideoRecsysAndProdServingTopic: Topic = {
   id: 'dit-video-recsys-and-prod-serving',
-  number: '11.2',
+  number: '12.2',
   title: 'Diffusion/Video (DiT), Sparse RecSys (DLRM) & Staff Fleet Production',
   summary:
     'DiT / Flow Matching 2× CFG batching, Ulysses & Ring Sequence Parallelism (xDiT / DistriFusion), 3D VAE spatial-tiling memory cliffs and quantized temporal flicker, TeaCache & FBCache step-skipping SOTA, DLRM hybrid Table-Sharded + Data-Parallel All-to-All stragglers, heterogeneous L40S→H100/B200 fleet sizing, and NCCL straggler forensics.',
@@ -247,13 +247,13 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
   sections: [
     {
       id: 'dit-video-and-dlrm-internals',
-      number: '11.2.1',
+      number: '12.2.1',
       title: 'DiT Video Parallelism, TeaCache, 3D VAE Cliffs & DLRM All-to-All',
       depth: 'internals',
       summary:
         'Sequence parallelism (Ulysses, Ring, xDiT, DistriFusion), 2× CFG batching, 3D VAE tiling & temporal flicker, TeaCache/FBCache SOTA, and DLRM hybrid MP+DP All-to-All straggler skew.',
       prerequisites: [
-        'Topic 11.1 (Multimodal Workloads & EPD)',
+        'Topic 12.1 (Multimodal Workloads & EPD)',
         'ML Ch 5 (FlashAttention Online Softmax) & Ch 7 (All-to-All & Ring Context Parallelism)',
       ],
       terms: [
@@ -547,14 +547,14 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
     },
     {
       id: 'heterogeneous-fleet-sizing-and-forensics',
-      number: '11.2.2',
+      number: '12.2.2',
       title: 'Staff Production: Heterogeneous Fleet Sizing & NCCL Forensics',
       depth: 'sota',
       summary:
         'End-to-end heterogeneous GPU pool sizing (L40S/A10G Encoders -> H100/B200 Prefill/Decode), nvidia-smi & NCCL All-to-All straggler attribution, and VLM P99 TTFT SLA enforcement.',
       prerequisites: [
-        'Sections 11.1.1–11.2.1 (EPD, AnyRes, TeaCache, DLRM All-to-All)',
-        'ML Ch 9 & 10 (Goodput, Prefill/Decode Sizing & Serving Economics)',
+        'Sections 12.1.1–12.2.1 (EPD, AnyRes, TeaCache, DLRM All-to-All)',
+        'ML Ch 10 & 11 (Goodput, Prefill/Decode Sizing & Serving Economics)',
       ],
       terms: [
         'Heterogeneous GPU Pool Sizing',
@@ -698,7 +698,7 @@ export const ditVideoRecsysAndProdServingTopic: Topic = {
           ),
           notes: (
             <p>
-              With Multimodal VLM EPD, DiT Video Sequence Parallelism + TeaCache, and DLRM Sparse RecSys mastered, Chapter 12 next moves up the stack to <strong>Post-Training, Alignment &amp; Reasoning Scaling</strong> (SFT, RLHF/PPO, DPO, GRPO, and Test-Time Compute) — where inference engines from Chapters 9–11 power massive RL rollout fleets!
+              With Multimodal VLM EPD, DiT Video Sequence Parallelism + TeaCache, and DLRM Sparse RecSys mastered, Chapter 13 next moves up the stack to <strong>Post-Training, Alignment &amp; Reasoning Scaling</strong> (SFT, RLHF/PPO, DPO, GRPO, and Test-Time Compute) — where inference engines from Chapters 10–12 power massive RL rollout fleets!
             </p>
           ),
         },

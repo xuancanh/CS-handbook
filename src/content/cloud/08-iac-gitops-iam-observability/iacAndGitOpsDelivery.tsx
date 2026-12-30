@@ -456,7 +456,7 @@ function BlueGreenVsCanarySvg() {
 
 export const iacAndGitOpsDeliveryTopic: Topic = {
   id: 'iac-gitops-delivery',
-  number: '7.1',
+  number: '8.1',
   title: 'Infrastructure as Code, Immutable Images & GitOps Delivery',
   summary:
     'From declarative convergence and Packer Golden Images to Terraform dependency DAGs, remote state locking, Crossplane control loops, and automated ArgoCD canary rollbacks.',
@@ -464,14 +464,14 @@ export const iacAndGitOpsDeliveryTopic: Topic = {
   sections: [
     {
       id: 'iac-declarative-vs-imperative-packer',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Declarative vs. Imperative IaC & Immutable Golden Images',
       depth: 'concept',
       summary:
         'Contrast order-dependent imperative scripts with idempotent declarative Infrastructure as Code (IaC), formalize configuration drift, and build deterministic Golden Images with HashiCorp Packer.',
       prerequisites: [
         'cloud-04-foundations (Ch 1: Control vs. Data Plane & Compute Isolation)',
-        'cloud-02-k8s-control-plane (Ch 6: Level-Triggered Reconciliation & Admission)',
+        'cloud-02-k8s-control-plane (Ch 7: Level-Triggered Reconciliation & Admission)',
       ],
       terms: ['Infrastructure as Code (IaC)', 'Idempotency', 'Configuration Drift', 'Packer Golden Image'],
       slides: [
@@ -678,12 +678,12 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
     },
     {
       id: 'terraform-dag-state-vs-crossplane',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Terraform Dependency DAG, State Locking & Crossplane Reconciliation',
       depth: 'mechanism',
       summary:
         'Construct Terraform’s Directed Acyclic Graph (DAG) for parallel topological execution, trace S3/DynamoDB remote state locking against concurrent apply races, and compare periodic Terraform drift checks with continuous Crossplane Kubernetes reconciliation.',
-      prerequisites: ['Section 7.1.1 (Declarative IaC & State Diffing)'],
+      prerequisites: ['Section 8.1.1 (Declarative IaC & State Diffing)'],
       terms: [
         'Directed Acyclic Graph (DAG)',
         'Remote State Locking',
@@ -912,7 +912,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           id: 'check-iac-dag-state-drift',
           title: 'Diagnostic Check: Terraform State Locking & Refactoring',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Refactoring HCL resource addresses without moved {} blocks triggers ForcesNew destruction, and disabling state locks risks split-brain state overwrites.',
@@ -960,12 +960,12 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
     },
     {
       id: 'progressive-delivery-argocd-gitops',
-      number: '7.1.3',
+      number: '8.1.3',
       title: 'Progressive Delivery: Blue-Green, Canary & ArgoCD GitOps',
       depth: 'mechanism',
       summary:
         'Evaluate Blue-Green instant cutover against weighted Canary blast-radius bounds, trace pull-based Git Operations (GitOps) with ArgoCD and Argo Rollouts, and derive Service Level Objective (SLO) rollback math.',
-      prerequisites: ['Section 7.1.2 (Declarative Control Loops)'],
+      prerequisites: ['Section 8.1.2 (Declarative Control Loops)'],
       terms: ['Blue-Green Deployment', 'Canary Rollout', 'GitOps Pull Reconciliation', 'SLO Error Budget Burn'],
       slides: [
         {
@@ -1170,7 +1170,7 @@ git commit -am "chore(ami): bump eks-node golden image to $AMI_ID"`}
           id: 'check-progressive-delivery-rollback',
           title: 'Diagnostic Check: Progressive Delivery & Automated Rollback',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.3',
+          tag: 'Retrieval Check · Section 8.1.3',
           fragments: 0,
           takeaway:
             'Low-QPS services require sufficient canary sample windows (or synthetic/shadow probing) and Expand-and-Contract DB migrations for safe rollback.',

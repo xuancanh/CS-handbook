@@ -227,7 +227,7 @@ perf stat -e cycles,instructions,L1-dcache-load-misses,LLC-load-misses,dTLB-load
 
 export const skiplistsOlcAndProductionEnginesTopic: Topic = {
   id: 'ordered-skiplists-olc-and-sota',
-  number: '6.2',
+  number: '7.2',
   title: 'Lock-Free SkipLists, Optimistic Lock Coupling & 2024–2026 Engines',
   summary:
     'Fraser/Herlihy–Shavit lock-free SkipLists, range-scan linearizability traps under SMR, Optimistic Lock Coupling (OLC), Bw-Tree delta-chain pitfalls (SIGMOD 2018), 2024–2026 engines, and perf c2c HITM attribution.',
@@ -235,13 +235,13 @@ export const skiplistsOlcAndProductionEnginesTopic: Topic = {
   sections: [
     {
       id: 'lock-free-skiplists-and-olc',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Lock-Free SkipLists, Range-Scan Traps & Optimistic Lock Coupling',
       depth: 'internals',
       summary:
         'Bottom-up SkipList linking and top-down mark deletion, why EBR/HP range scans violate linearizability without snapshots, Optimistic Lock Coupling (OLC) versioned nodes, and Interactive Index Lab.',
       prerequisites: [
-        'Topic 6.1: Concurrent hash maps and cooperative/lock-free resizing',
+        'Topic 7.1: Concurrent hash maps and cooperative/lock-free resizing',
         'Chapter 4: Optimistic version-clock validation (TL2)',
         'Chapter 5: Harris mark-bit lists, Hazard Pointers, and Epoch-Based Reclamation',
       ],
@@ -517,7 +517,7 @@ export const skiplistsOlcAndProductionEnginesTopic: Topic = {
           id: 'check-olc-and-skiplist',
           title: 'Diagnostic Check: OLC Obsolete Bit & SkipList Linearization',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           takeaway:
             'OLC readers need EBR/QSBR plus the OBSOLETE bit to prevent dereferencing freed/retired nodes or looping on unlinked nodes after a concurrent split/merge.',
           visual: (
@@ -564,13 +564,13 @@ export const skiplistsOlcAndProductionEnginesTopic: Topic = {
     },
     {
       id: 'bwtree-sota-engines-and-perf-c2c',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'Bw-Tree Pitfalls, 2024–2026 Engines & perf c2c HITM Attribution',
       depth: 'sota',
       summary:
         'Why Bw-Tree delta chains lost to OLC (Wang et al., SIGMOD 2018), 2024–2026 SOTA engines (Dash, folly, scc, papaya, crossbeam-skiplist, LeanStore/ART-OLC), resize tail stalls, and perf c2c 95/5 vs. 50/50 forensics.',
       prerequisites: [
-        'Section 6.2.1: Lock-Free SkipLists and Optimistic Lock Coupling (OLC)',
+        'Section 7.2.1: Lock-Free SkipLists and Optimistic Lock Coupling (OLC)',
       ],
       terms: [
         'Bw-Tree (Delta Chains)',
@@ -873,9 +873,9 @@ export const skiplistsOlcAndProductionEnginesTopic: Topic = {
         },
         {
           id: 'check-ch6-synthesis',
-          title: 'Chapter 6 Synthesis Check: perf c2c Attribution & Engine Selection',
+          title: 'Chapter 7 Synthesis Check: perf c2c Attribution & Engine Selection',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           takeaway:
             'When 95/5 ordered range scans scale poorly due to delta-chain LLC misses and reader lock RFOs, ART-OLC / B+Tree-OLC with EBR+MVCC or padded CounterCells fixes both.',
           visual: (
@@ -911,10 +911,11 @@ export const skiplistsOlcAndProductionEnginesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapters 1–6 now form a unified systems foundation: from Linearizability and memory models
+                Notice how Chapters 1–7 now form a unified systems foundation: from Linearizability and memory models
                 (Ch 1–2), locks and contention physics (Ch 3), Transactional Memory &amp; Opacity (Ch 4), lock-free
-                primitives &amp; SMR (Ch 5), to production concurrent hash tables and ordered indexes (Ch 6). Next,{' '}
-                <strong>Chapter 7</strong> moves up to work-stealing runtime schedulers (Go GMP, Tokio, Java Virtual
+                primitives &amp; SMR (Ch 5), Elimination, Wait-Free Helping &amp; Durable Linearizability (Ch 6), to
+                production concurrent hash tables and ordered indexes (Ch 7). Next,{' '}
+                <strong>Chapter 8</strong> moves up to work-stealing runtime schedulers (Go GMP, Tokio, Java Virtual
                 Threads)!
               </p>
             </>

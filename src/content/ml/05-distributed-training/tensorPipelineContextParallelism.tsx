@@ -1119,11 +1119,11 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                   </span>
                 </div>
                 <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
-                  <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>Zero-Bubble &amp; DualPipe (Ch 8)</div>
+                  <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>Zero-Bubble &amp; DualPipe (Ch 9)</div>
                   <span style={{ color: 'var(--text-secondary)' }}>
                     Backward splits into <strong>B</strong> (<MathFormula tex="\partial L/\partial X" />) &amp;{' '}
                     <strong>W</strong> (<MathFormula tex="\partial L/\partial W" />) to fill bubbles. DeepSeek-V3{' '}
-                    <strong>DualPipe</strong> (Ch 8) runs bidirectional pipelines to overlap MoE All-to-All!
+                    <strong>DualPipe</strong> (Ch 9) runs bidirectional pipelines to overlap MoE All-to-All!
                   </span>
                 </div>
               </div>
@@ -1557,7 +1557,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                 </table>
               </div>
               <Callout kind="invariant" title="Adding the 5th Axis: Expert Parallelism (EP)">
-                In Mixture-of-Experts models (Chapter 8), <strong>Expert Parallelism (EP)</strong> shards FFN experts across GPUs using{' '}
+                In Mixture-of-Experts models (Chapter 9), <strong>Expert Parallelism (EP)</strong> shards FFN experts across GPUs using{' '}
                 <code>All-to-All</code> token dispatch/combine—completing the 5D parallelism stack (DP × TP × PP × CP × EP).
               </Callout>
             </div>
@@ -1571,7 +1571,7 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                 <li><strong>Memory capacity bottleneck:</strong> ZeRO-1/2/3, HSDP, or PP.</li>
                 <li><strong>Per-layer GEMM &amp; activation explosion:</strong> TP + SP (inside NVLink).</li>
                 <li><strong>Long-context (128K–1M+) KV/attention explosion:</strong> CP (Ring, Ulysses, or AllGather-CP).</li>
-                <li><strong>Sparse MoE parameter scaling:</strong> EP (Chapter 8).</li>
+                <li><strong>Sparse MoE parameter scaling:</strong> EP (Chapter 9).</li>
               </ul>
             </>
           ),
@@ -1638,11 +1638,11 @@ export const tensorPipelineContextParallelismTopic: Topic = {
                     </div>
                   </div>
                   <div className="panel-box">
-                    <div className="panel-box-title">4. TorchTitan FSDP2 FP8 AllGather &amp; DualPipe (Ch 8)</div>
+                    <div className="panel-box-title">4. TorchTitan FSDP2 FP8 AllGather &amp; DualPipe (Ch 9)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <strong>FSDP2 FP8 AllGather</strong> casts sharded weights to 1-byte FP8 before{' '}
                       <code>AllGather</code>, cutting FSDP weight traffic in half (<code>2Ψ_BF16 → 1Ψ_FP8</code>).{' '}
-                      <strong>DualPipe</strong> (DeepSeek-V3, Ch 8) pairs bidirectional forward/backward chunks to hide
+                      <strong>DualPipe</strong> (DeepSeek-V3, Ch 9) pairs bidirectional forward/backward chunks to hide
                       MoE All-to-All completely!
                     </div>
                   </div>

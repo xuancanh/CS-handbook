@@ -372,7 +372,7 @@ function LockdepGraphSvg() {
 
 export const dynamicRaceDetectionAndDisastersTopic: Topic = {
   id: 'dynamic-race-detection-and-disasters',
-  number: '9.1',
+  number: '10.1',
   title: 'Dynamic Race Detection, Static Deadlocks & Historic Failures',
   summary:
     'Why stress tests miss exponential interleavings, dissected concurrency postmortems (Therac-25, Knight Capital, Linux futex/RCU CVEs), Vector Clocks, FastTrack O(1) epochs, Happens-Before false negatives, and Linux lockdep cycle detection.',
@@ -380,14 +380,14 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
   sections: [
     {
       id: 'concurrency-disasters-and-why-testing-fails',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'Why Concurrency Testing Fails & Historic Failures',
       depth: 'concept',
       summary:
         'Combinatorial interleaving explosion, Heisenbugs, and causal postmortems of Therac-25 (1985), Knight Capital (2012), and Linux kernel concurrency CVEs.',
       prerequisites: [
         'Chapters 1–3 (Lost updates, Critical Sections, Atomics, Memory Reordering)',
-        'Chapters 7–8 (OS preemption and async runtime scheduling)',
+        'Chapters 8–9 (OS preemption and async runtime scheduling)',
       ],
       terms: [
         'Heisenbug',
@@ -604,7 +604,7 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
           id: 'check-testing-and-disasters',
           title: 'Diagnostic Check: Why Stress Tests Miss Concurrency Bugs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 9.1.1',
+          tag: 'Retrieval Check · Section 10.1.1',
           takeaway:
             'Unguided stress testing samples a negligible slice of (nk)!/(k!)ⁿ schedules and skews timing away from narrow race windows.',
           visual: (
@@ -650,13 +650,13 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
     },
     {
       id: 'vector-clocks-fasttrack-and-lockdep',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'Vector Clocks, FastTrack & Static Lock-Graph Detectors',
       depth: 'mechanism',
       summary:
         'Tracking Happens-Before with Fidge–Mattern Vector Clocks, FastTrack O(1) scalar epochs, ThreadSanitizer shadow memory & false-negative blind spots, and Linux lockdep lock-class cycle graphs.',
       prerequisites: [
-        'Section 9.1.1: Why stress testing misses rare schedules',
+        'Section 10.1.1: Why stress testing misses rare schedules',
         'Chapter 2: Happens-Before (→hb), Sequenced-Before, Synchronizes-With',
         'Chapter 3: AB–BA circular wait deadlocks',
       ],
@@ -966,7 +966,7 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
           id: 'check-fasttrack-and-lockdep',
           title: 'Diagnostic Check: FastTrack & Happens-Before Blind Spots',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 9.1.2',
+          tag: 'Retrieval Check · Section 10.1.2',
           takeaway:
             'Dynamic Happens-Before sanitizers only analyze causal edges present in the observed run; incidental channel or lock ordering can hide real missing-lock bugs.',
           visual: (
@@ -1003,7 +1003,7 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
             <>
               <p>
                 Contrast this with <strong>Eraser Locksets</strong> or systematic model checkers (<code>loom</code> /{' '}
-                <code>shuttle</code>) covered next in Topic 9.2, which explore schedules where Goroutine B runs{' '}
+                <code>shuttle</code>) covered next in Topic 10.2, which explore schedules where Goroutine B runs{' '}
                 <em>without</em> waiting on the incidental path!
               </p>
             </>

@@ -11,7 +11,7 @@ import {
 import { MoeRoutingLoadLab } from './labs/MoeRoutingLoadLab';
 
 /* ============================================================================
-   Custom SVGs for Topic 8.1 (Sparse MoE & Expert Parallelism)
+   Custom SVGs for Topic 9.1 (Sparse MoE & Expert Parallelism)
    ============================================================================ */
 
 function DenseVsSparseScalingSvg() {
@@ -637,23 +637,23 @@ function DualPipeDeepEpTimelineSvg() {
 }
 
 /* ============================================================================
-   Topic 8.1 Export: Sparse Mixture-of-Experts & Expert Parallelism
+   Topic 9.1 Export: Sparse Mixture-of-Experts & Expert Parallelism
    ============================================================================ */
 
 export const sparseMoeAndExpertParallelismTopic: Topic = {
   id: 'sparse-moe-and-expert-parallelism',
-  number: '8.1',
+  number: '9.1',
   title: 'Sparse Mixture-of-Experts & Expert Parallelism',
   summary:
     'Decoupling total parameter capacity from per-token compute via conditional routing, solving routing collapse without perplexity penalties, dropless block-sparse GEMMs, and hiding cross-node All-to-All stragglers.',
   status: 'ready',
   sections: [
     /* ----------------------------------------------------------------------
-       Section 8.1.1 — Concept (5 Slides)
+       Section 9.1.1 — Concept (5 Slides)
        ---------------------------------------------------------------------- */
     {
       id: 'sparse-moe-foundations',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Sparse Mixture-of-Experts Foundations & Routing Collapse',
       depth: 'concept',
       summary:
@@ -985,7 +985,7 @@ export const sparseMoeAndExpertParallelismTopic: Topic = {
               <Callout kind="pitfall" title="Double Catastrophe: Quality Collapse + Hardware Collapse">
                 Routing collapse ruins <strong>both</strong> model quality (wasting 87.5% of your parameter
                 capacity) and distributed systems performance (in Expert Parallelism, every GPU waits at a
-                synchronous barrier for the single GPU hosting <MathFormula tex="E_1" />!). Section 8.1.2
+                synchronous barrier for the single GPU hosting <MathFormula tex="E_1" />!). Section 9.1.2
                 covers how modern systems break this loop.
               </Callout>
             </>
@@ -1033,14 +1033,14 @@ export const sparseMoeAndExpertParallelismTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Sparse MoE decouples total VRAM footprint from per-token FLOPs. All 671B FP8 weights (~671 GB) must stay resident across cluster GPUs (~10× Model B's ~70 GB) because any token can route to any expert. Yet per token, the router selects Top-k experts BEFORE running expert FFNs, so each token executes only 37B active weights (~1.9× fewer FLOPs than 70B dense). Caution on Roofline arithmetic intensity: AI_MoE(B) ≈ 2·B·(k/E) vs. AI_Dense(B) ≈ 2·B. With E=256 and Top-8 (32:1 sparsity), even B=256 yields only 256×8/256 = 8 tokens per expert (AI ≈ 8–16 FLOPs/Byte)—still ~20× below H100's ~295 FLOPs/Byte Ridge Point! Escaping the HBM bandwidth wall during MoE decode requires B > ~4,700 tokens or DP-Attention + Wide-EP (Section 8.1.3)."
+              explanation="Sparse MoE decouples total VRAM footprint from per-token FLOPs. All 671B FP8 weights (~671 GB) must stay resident across cluster GPUs (~10× Model B's ~70 GB) because any token can route to any expert. Yet per token, the router selects Top-k experts BEFORE running expert FFNs, so each token executes only 37B active weights (~1.9× fewer FLOPs than 70B dense). Caution on Roofline arithmetic intensity: AI_MoE(B) ≈ 2·B·(k/E) vs. AI_Dense(B) ≈ 2·B. With E=256 and Top-8 (32:1 sparsity), even B=256 yields only 256×8/256 = 8 tokens per expert (AI ≈ 8–16 FLOPs/Byte)—still ~20× below H100's ~295 FLOPs/Byte Ridge Point! Escaping the HBM bandwidth wall during MoE decode requires B > ~4,700 tokens or DP-Attention + Wide-EP (Section 9.1.3)."
             />
           ),
           notes: (
             <>
               <p>
                 This distinction—<strong>Total VRAM (671B)</strong> vs. <strong>Per-Token Compute (37B)</strong>
-                —explains every major MoE deployment decision you will see in Chapters 8–10:
+                —explains every major MoE deployment decision you will see in Chapters 9–11:
               </p>
               <ul>
                 <li>
@@ -1061,17 +1061,17 @@ export const sparseMoeAndExpertParallelismTopic: Topic = {
     },
 
     /* ----------------------------------------------------------------------
-       Section 8.1.2 — Mechanism (5 Slides)
+       Section 9.1.2 — Mechanism (5 Slides)
        ---------------------------------------------------------------------- */
     {
       id: 'moe-load-balancing-and-granularity',
-      number: '8.1.2',
+      number: '9.1.2',
       title: 'Load Balancing, Dropless MegaBlocks & Fine-Grained Experts',
       depth: 'mechanism',
       summary:
         'Preventing routing collapse with Auxiliary Load-Balancing Loss vs. Auxiliary-Loss-Free Dynamic Bias Routing (DeepSeek-V3), eliminating token dropping via MegaBlocks block-sparse GEMM, and specializing experts with Fine-Grained + Shared design.',
       prerequisites: [
-        'Sparse MoE Top-k routing & Routing Collapse (Section 8.1.1)',
+        'Sparse MoE Top-k routing & Routing Collapse (Section 9.1.1)',
         'Tensor Core tiled GEMM efficiency (Ch 5)',
       ],
       terms: [
@@ -1411,7 +1411,7 @@ export const sparseMoeAndExpertParallelismTopic: Topic = {
               <Callout kind="production" title="Systems Cost of Fine-Grained Experts">
                 The catch is systems overhead: activating Top-8 instead of Top-2 increases cross-GPU{' '}
                 <code>All-to-All</code> fan-out and shrinks per-expert GEMM tile height—requiring fused
-                Grouped GEMM kernels and Node-Limited Routing (Section 8.1.3) to keep Tensor Cores saturated!
+                Grouped GEMM kernels and Node-Limited Routing (Section 9.1.3) to keep Tensor Cores saturated!
               </Callout>
             </>
           ),
@@ -1489,18 +1489,18 @@ export const sparseMoeAndExpertParallelismTopic: Topic = {
     },
 
     /* ----------------------------------------------------------------------
-       Section 8.1.3 — Internals (4 Slides)
+       Section 9.1.3 — Internals (4 Slides)
        ---------------------------------------------------------------------- */
     {
       id: 'expert-parallelism-and-deepep',
-      number: '8.1.3',
+      number: '9.1.3',
       title: 'Expert Parallelism (EP), All-to-All Stragglers & DualPipe / DeepEP',
       depth: 'internals',
       summary:
         'Sharding distinct experts across GPUs via Dispatch/Combine All-to-All collectives, why a single hot expert stalls the entire cluster, hiding inter-node InfiniBand traffic with Node-Limited Routing & DualPipe/DeepEP, and hands-on simulation.',
       prerequisites: [
         'All-to-All collectives, NVLink vs. InfiniBand RDMA, 3D Parallelism (Ch 7)',
-        'MoE routing, load balancing & Grouped GEMM (Sections 8.1.1–8.1.2)',
+        'MoE routing, load balancing & Grouped GEMM (Sections 9.1.1–9.1.2)',
       ],
       terms: [
         'Expert Parallelism (EP)',

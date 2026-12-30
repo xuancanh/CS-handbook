@@ -397,7 +397,7 @@ const KVM_RUN_CODE = `int vcpu_loop(int vm_fd, void *guest_mem) {
 
 export const virtualizationTheoryCpuTopic: Topic = {
   id: 'virtualization-theory-cpu',
-  number: '9.1',
+  number: '10.1',
   title: 'Virtualization Foundations, Popek–Goldberg & CPU Virtualization',
   summary:
     'From hypervisor isolation boundaries and Type 1/Type 2/KVM taxonomy through the Popek–Goldberg (1974) theorem, classic x86’s 17 virtualization holes, Intel VT-x VMX Root/Non-Root & VMCS internals, Linux /dev/kvm KVM_RUN dispatch, to vCPU scheduling and Lock-Holder Preemption.',
@@ -405,12 +405,12 @@ export const virtualizationTheoryCpuTopic: Topic = {
   sections: [
     {
       id: 'hypervisor-isolation-taxonomy',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'Hypervisor Models & Isolation Boundaries',
       depth: 'concept',
       summary:
         'Contrast what a Virtual Machine Monitor (VMM) isolates compared to Operating System (OS) containers, and classify Type 1 bare-metal, Type 2 hosted, and Hybrid Linux Kernel-based Virtual Machine (KVM) designs.',
-      prerequisites: ['Chapter 1 (User/Kernel Mode)', 'Chapter 8 (Kernel Architectures & Containers)'],
+      prerequisites: ['Chapter 1 (User/Kernel Mode)', 'Chapter 9 (Kernel Architectures & Containers)'],
       terms: [
         'Virtual Machine Monitor (VMM)',
         'Type 1 Hypervisor',
@@ -609,12 +609,12 @@ export const virtualizationTheoryCpuTopic: Topic = {
     },
     {
       id: 'popek-goldberg-and-x86-holes',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'Popek–Goldberg (1974) Theorem & Classic x86 Holes',
       depth: 'mechanism',
       summary:
         'Derive the Popek–Goldberg formal virtualizability theorem (Sensitive ⊆ Privileged), inspect why classic x86 violated it with 17 sensitive-unprivileged instructions, and compare Binary Translation, Paravirtualization, and Hardware Extensions.',
-      prerequisites: ['Section 9.1.1 (VMM Isolation)'],
+      prerequisites: ['Section 10.1.1 (VMM Isolation)'],
       terms: [
         'Popek–Goldberg Theorem',
         'Trap-and-Emulate',
@@ -981,12 +981,12 @@ export const virtualizationTheoryCpuTopic: Topic = {
     },
     {
       id: 'vt-x-vmcs-kvm-and-vcpu-scheduling',
-      number: '9.1.3',
+      number: '10.1.3',
       title: 'Intel VT-x (VMX), VMCS, Linux /dev/kvm & vCPU Scheduling',
       depth: 'internals',
       summary:
         'Trace Intel Virtual Machine Extensions (VMX) Root vs. Non-Root modes, inspect the Virtual Machine Control Structure (VMCS), quantify VM-Exit cycle budgets, walk through the real C /dev/kvm KVM_RUN loop, and diagnose Lock-Holder Preemption (LHP), %st steal time, and Pause-Loop Exiting (PLE).',
-      prerequisites: ['Section 9.1.2 (Popek–Goldberg & Hardware Extensions)', 'Chapter 3 (CFS/EEVDF Scheduling)'],
+      prerequisites: ['Section 10.1.2 (Popek–Goldberg & Hardware Extensions)', 'Chapter 3 (CFS/EEVDF Scheduling)'],
       terms: [
         'VMX Root / Non-Root',
         'Virtual Machine Control Structure (VMCS)',

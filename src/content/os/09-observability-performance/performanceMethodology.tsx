@@ -34,7 +34,7 @@ function ObservabilityStackSvg() {
       {/* Layer 1: Always-On Counters */}
       <rect x="46" y="10" width="546" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
       <text x="60" y="29" fontSize="11.5" fontWeight="700" fill="var(--ok)">
-        1. Always-On Kernel Counters (~0% overhead) — Section 10.1
+        1. Always-On Kernel Counters (~0% overhead) — Section 11.1
       </text>
       <text x="60" y="45" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         /proc/* · /sys/fs/cgroup · Linux PSI · mpstat · vmstat · iostat · sar
@@ -50,7 +50,7 @@ function ObservabilityStackSvg() {
       {/* Layer 2: PMU Hardware Sampling */}
       <rect x="46" y="62" width="546" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
       <text x="60" y="81" fontSize="11.5" fontWeight="700" fill="var(--accent)">
-        2. Hardware PMU Sampling (&lt;1% overhead) — Section 10.1.2
+        2. Hardware PMU Sampling (&lt;1% overhead) — Section 11.1.2
       </text>
       <text x="60" y="97" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         perf stat (IPC, LLC, dTLB, TMA) · perf record -F 99 -g (Flamegraphs)
@@ -66,7 +66,7 @@ function ObservabilityStackSvg() {
       {/* Layer 3: Dynamic Tracing */}
       <rect x="46" y="114" width="546" height="44" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
       <text x="60" y="133" fontSize="11.5" fontWeight="700" fill="var(--purple)">
-        3. Dynamic In-Kernel Tracing (~1–2% budgeted) — Section 10.2
+        3. Dynamic In-Kernel Tracing (~1–2% budgeted) — Section 11.2
       </text>
       <text x="60" y="149" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         eBPF (tp_btf, fentry, kprobe, uprobe) · ftrace function_graph · runqlat / offcputime
@@ -82,7 +82,7 @@ function ObservabilityStackSvg() {
       {/* Layer 4: Forensics & Sanitizers */}
       <rect x="46" y="166" width="546" height="44" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.4" />
       <text x="60" y="185" fontSize="11.5" fontWeight="700" fill="var(--danger)">
-        4. Crash Forensics &amp; Runtime Sanitizers — Section 10.3
+        4. Crash Forensics &amp; Runtime Sanitizers — Section 11.3
       </text>
       <text x="60" y="201" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Kernel Oops/dmesg · kdump/crash · Lockdep · KASAN/MTE/KFENCE · KCSAN
@@ -409,7 +409,7 @@ function FlamegraphComparisonSvg() {
 
 export const performanceMethodologyTopic: Topic = {
   id: 'performance-methodology',
-  number: '10.1',
+  number: '11.1',
   title: 'Performance Methodology, PMU Counters & Latency Decomposition',
   summary:
     'Orient on the 4-layer Linux observability stack, apply Brendan Gregg’s USE method and Little’s Law queueing math, decompose request latency into On-CPU, Runnable, and Blocked buckets via PSI and hardware PMU counters, and master flamegraphs & Top-Down TMA.',
@@ -417,12 +417,12 @@ export const performanceMethodologyTopic: Topic = {
   sections: [
     {
       id: 'use-method-and-queueing-theory',
-      number: '10.1.1',
+      number: '11.1.1',
       title: 'The Observability Stack, USE Method & Queueing Latency Knee',
       depth: 'mechanism',
       summary:
         'See how Linux’s four observability layers fit together, replace ad-hoc debugging with Brendan Gregg’s USE checklist, and derive why tail latency explodes past ~80% utilization.',
-      prerequisites: ['Chapter 3 (CPU Scheduling)', 'Chapter 7 (I/O & Interrupts)', 'Chapter 8 (cgroups)'],
+      prerequisites: ['Chapter 3 (CPU Scheduling)', 'Chapter 7 (I/O & Interrupts)', 'Chapter 9 (cgroups)'],
       terms: ['observability stack', 'strace overhead', 'USE method', 'Utilization', 'Saturation', 'Errors', 'Little’s Law', 'Kendall notation', 'M/M/1 queue', 'queueing knee', 'Kingman VUT', 'Coordinated Omission'],
       slides: [
         {
@@ -442,7 +442,7 @@ export const performanceMethodologyTopic: Topic = {
                   <code>strace</code> uses <code>ptrace()</code> to halt the target thread with a <code>SIGTRAP</code>{' '}
                   signal <strong>twice per syscall</strong> (entry + exit), forcing two extra context switches into the
                   tracer process every single time — imposing <strong>10×–100× slowdown</strong>. Modern Staff engineers
-                  use in-kernel <strong>eBPF</strong> (Section 10.2) or <strong>ftrace</strong> (Section 10.3.1) instead:
+                  use in-kernel <strong>eBPF</strong> (Section 11.2) or <strong>ftrace</strong> (Section 11.3.1) instead:
                   zero process stops, ~20 ns overhead!
                 </p>
               </div>
@@ -452,7 +452,7 @@ export const performanceMethodologyTopic: Topic = {
           notes: (
             <>
               <p>
-                This capstone chapter synthesizes Chapters 1–9 into a disciplined production-triage workflow.
+                This capstone chapter synthesizes Chapters 1–10 into a disciplined production-triage workflow.
                 Notice the progression across our three topics:
               </p>
               <ul>
@@ -597,7 +597,7 @@ export const performanceMethodologyTopic: Topic = {
                 reports 100% as soon as <em>one</em> request is in flight on an NVMe drive capable of 64+
                 parallel queues — so <code>%util=100%</code> does <em>not</em> mean an NVMe SSD is saturated;
                 watch <code>await</code>, <code>aqu-sz</code> (average queue size), and <code>io.pressure</code>{' '}
-                (Linux PSI, covered in Section 10.1.2) instead. (2) <strong><code>top</code> CPU%</strong> counts
+                (Linux PSI, covered in Section 11.1.2) instead. (2) <strong><code>top</code> CPU%</strong> counts
                 stalled cycles waiting on remote DRAM as "busy CPU" — only hardware <strong>PMU</strong>{' '}
                 (Performance Monitoring Unit) <strong>CPU IPC</strong> (Instructions Per Cycle, distinct from
                 Inter-Process Communication; covered in 10.1.2) distinguishes productive compute from memory stalls!
@@ -851,12 +851,12 @@ export const performanceMethodologyTopic: Topic = {
     },
     {
       id: 'wall-clock-psi-and-pmu',
-      number: '10.1.2',
+      number: '11.1.2',
       title: 'Wall-Clock Decomposition, Linux PSI, PMU Counters & Flamegraphs',
       depth: 'internals',
       summary:
         'Partition every millisecond of request latency into On-CPU, Runnable, and Blocked time — then wield Linux PSI, hardware PMU counters (CPU IPC, LLC misses, dTLB walks), flamegraphs, and Top-Down TMA to isolate production bottlenecks.',
-      prerequisites: ['Section 10.1.1 (USE Method & Queueing)', 'Chapter 3 (CFS/EEVDF)', 'Chapter 4 (TLB/Reclaim)', 'Chapter 8 (cgroup v2)'],
+      prerequisites: ['Section 11.1.1 (USE Method & Queueing)', 'Chapter 3 (CFS/EEVDF)', 'Chapter 4 (TLB/Reclaim)', 'Chapter 9 (cgroup v2)'],
       terms: ['On-CPU', 'Runnable', 'Blocked', 'PSI', 'some vs full', 'PMU', 'CPU IPC', 'LLC-load-misses', 'dtlb_load_misses.walk_active', 'ORC unwinder', 'Top-Down TMA', 'off-CPU flamegraph'],
       slides: [
         {

@@ -484,7 +484,7 @@ function ElasticPdRatioSvg() {
 
 export const chunkedPrefillAndDisaggregationTopic: Topic = {
   id: '7-2-chunked-prefill-disaggregation',
-  number: '9.2',
+  number: '10.2',
   title: 'Prefill–Decode Interference, Chunked Prefill & Disaggregated Serving',
   summary:
     'Analyzes why colocating compute-bound Prefill and bandwidth-bound Decode creates a fundamental TTFT-vs-TPOT tug-of-war, how Sarathi-Serve Chunked Prefill piggybacks 512-token chunks onto Decode batches, why Goodput replaces raw tokens/sec, and how 2024–2026 Disaggregated Serving (DistServe, Splitwise, Mooncake, NVIDIA Dynamo) achieves zero-interference serving over RDMA.',
@@ -495,13 +495,13 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
        ========================================================================= */
     {
       id: '7-2-1-prefill-decode-interference-chunked-prefill',
-      number: '9.2.1',
+      number: '10.2.1',
       title: 'Prefill–Decode Interference, Chunked Prefill & Goodput',
       depth: 'internals',
       summary:
         'Explains the TTFT vs. TPOT (ITL) interference dilemma on colocated GPUs, dissects Sarathi-Serve Chunked Prefill and its long-context KV re-read tax, and formalizes SLO-bound Goodput vs. raw tokens/sec.',
       prerequisites: [
-        'Continuous Batching & PagedAttention (Topic 9.1)',
+        'Continuous Batching & PagedAttention (Topic 10.1)',
         'Prefill GEMM vs. Decode GEMV & TTFT/TPOT definitions (ML Ch 4)',
       ],
       terms: [
@@ -698,7 +698,7 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
               </ul>
               <Callout kind="invariant" title="Why Colocated GPUs Still Hit a Fundamental Wall">
                 <p>
-                  Even with perfect Chunked Prefill, a colocated GPU is forced to use a <em>single</em> parallelism strategy (e.g., TP=4) and a <em>single</em> hardware profile for both Prefill and Decode — and still suffers residual TTFT/TPOT coupling on long contexts. Breaking that coupling completely requires <strong>Disaggregated Prefill &amp; Decode Serving</strong> (Section 9.2.2)!
+                  Even with perfect Chunked Prefill, a colocated GPU is forced to use a <em>single</em> parallelism strategy (e.g., TP=4) and a <em>single</em> hardware profile for both Prefill and Decode — and still suffers residual TTFT/TPOT coupling on long contexts. Breaking that coupling completely requires <strong>Disaggregated Prefill &amp; Decode Serving</strong> (Section 10.2.2)!
                 </p>
               </Callout>
             </>
@@ -878,7 +878,7 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
           ),
           notes: (
             <p>
-              Notice how this diagnostic cleanly motivates Section 9.2.2: Chunked Prefill is an excellent single-node improvement over naive colocation, but at frontier scale (long contexts + strict p99 ITL + heterogeneous P/D parallelism), <strong>physical disaggregation</strong> eliminates both generation stalls and the KV re-read tax!
+              Notice how this diagnostic cleanly motivates Section 10.2.2: Chunked Prefill is an excellent single-node improvement over naive colocation, but at frontier scale (long contexts + strict p99 ITL + heterogeneous P/D parallelism), <strong>physical disaggregation</strong> eliminates both generation stalls and the KV re-read tax!
             </p>
           ),
         },
@@ -890,15 +890,15 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
        ========================================================================= */
     {
       id: '7-2-2-disaggregated-prefill-decode-serving',
-      number: '9.2.2',
+      number: '10.2.2',
       title: 'Disaggregated Prefill & Decode Serving (2024–2026 Industry Standard)',
       depth: 'sota',
       summary:
         'Covers the 2024–2026 production standard (DistServe, Splitwise, Mooncake, NVIDIA Dynamo, SGLang/vLLM Disaggregated): physically isolating compute-tuned Prefill pools from bandwidth-tuned Decode pools, layer-by-layer async RDMA KV transfer, exact transfer bandwidth math, and elastic P:D autoscaling.',
       prerequisites: [
-        'Prefill–Decode Interference & Goodput (Section 9.2.1)',
+        'Prefill–Decode Interference & Goodput (Section 10.2.1)',
         'KV-cache memory formula & GQA (ML Ch 4)',
-        'Tensor Parallelism, Expert Parallelism & DeepSeek MLA (ML Ch 7–8)',
+        'Tensor Parallelism, Expert Parallelism & DeepSeek MLA (ML Ch 7 & 9)',
       ],
       terms: [
         'Disaggregated Serving',
@@ -931,7 +931,7 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.8rem', lineHeight: 1.48, color: 'var(--text-secondary)' }}>
                       <li><strong>Prefill Pool:</strong> Compute-saturated at batch 1–4! Uses <strong>lower TP</strong>, <strong>Context Parallelism</strong>, or <strong>DeepSeek/Native Sparse Attention (DSA/NSA)</strong> for 128K–1M+ prompts.</li>
-                      <li><strong>Decode Pool:</strong> HBM-BW starved! Uses <strong>huge batches (B=128–512)</strong>, <strong>FP8/NVFP4 weights</strong>, and <strong>EP=72 on NVL72</strong> or <strong>wide EP=320</strong> for MoE (Ch 8)!</li>
+                      <li><strong>Decode Pool:</strong> HBM-BW starved! Uses <strong>huge batches (B=128–512)</strong>, <strong>FP8/NVFP4 weights</strong>, and <strong>EP=72 on NVL72</strong> or <strong>wide EP=320</strong> for MoE (Ch 9)!</li>
                     </ul>
                   </div>
                 </Fragment>
@@ -1107,9 +1107,9 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
                   note: 'Even for a full Llama-3 70B BF16 4,096-token prompt (1.28 GB total) sharded across 8 rail-aligned GPUs/NICs (400 GB/s aggregate): 1.28 GB / 400 GB/s = 3.2 ms!',
                 },
                 {
-                  label: 'Bonus Synergy with Ch 8 DeepSeek MLA (90%+ KV Compression)',
+                  label: 'Bonus Synergy with Ch 9 DeepSeek MLA (90%+ KV Compression)',
                   tex: '\\text{61-layer DeepSeek-V3 MLA (BF16: } 61 \\times 576 \\times 2\\text{ B} = 70.3\\text{ KB/tok)} \\times 4{,}096 = 288\\text{ MB} \\implies \\frac{288\\text{ MB}}{50\\text{ GB/s}} = \\mathbf{5.8\\text{ ms}}',
-                  note: '61 layers × 576 latent+RoPE dims (Ch 8) × 2 B BF16 = 70.3 KB/tok (35.1 KB/tok in FP8!). Combined with Ch 6 FP8 KV-cache, cross-node RDMA disaggregation becomes virtually free!',
+                  note: '61 layers × 576 latent+RoPE dims (Ch 9) × 2 B BF16 = 70.3 KB/tok (35.1 KB/tok in FP8!). Combined with Ch 6 FP8 KV-cache, cross-node RDMA disaggregation becomes virtually free!',
                 },
               ]}
             />
@@ -1120,7 +1120,7 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
                 Notice why Disaggregated Serving was <em>impractical</em> in 2021 on MHA GPT-3 over 10 Gbps Ethernet, yet became the <strong>gold standard in 2024–2026</strong>: three breakthroughs from earlier chapters converged simultaneously!
               </p>
               <ol>
-                <li><strong>GQA (Ch 4) &amp; DeepSeek MLA (Ch 8)</strong> shrank KV-cache size per token by <strong>8× to 14×</strong> compared to classic Multi-Head Attention.</li>
+                <li><strong>GQA (Ch 4) &amp; DeepSeek MLA (Ch 9)</strong> shrank KV-cache size per token by <strong>8× to 14×</strong> compared to classic Multi-Head Attention.</li>
                 <li><strong>FP8 KV-Cache Quantization (Ch 6)</strong> cut KV transfer bytes in half again (2 B → 1 B) with negligible accuracy loss.</li>
                 <li><strong>400 Gbps / 800 Gbps Rail-Optimized RDMA Fabrics</strong> (1 dedicated NIC per GPU, 400–800 GB/s per 8-GPU node) turned gigabyte KV transfers into single-digit milliseconds!</li>
               </ol>
@@ -1207,7 +1207,7 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="panel-box" style={{ padding: '0.62rem 0.78rem', overflowX: 'auto' }}>
                 <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.38rem' }}>
-                  Serving Mode Reference Matrix (Evolution Across Chapter 9)
+                  Serving Mode Reference Matrix (Evolution Across Chapter 10)
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.76rem', lineHeight: 1.4 }}>
                   <thead>
@@ -1266,7 +1266,7 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
                   </div>
                   <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                     <strong>vLLM V1:</strong> Broadest model coverage, async <code className="mono">EngineCore</code>, Piecewise CUDA Graphs, default APC, NIXL P/D.{' '}
-                    <strong>SGLang:</strong> RadixAttention tree-KV reuse (Ch 10), ultra-low CPU overhead, strong structured JSON FSM &amp; DP+EP DeepSeek MoE support.
+                    <strong>SGLang:</strong> RadixAttention tree-KV reuse (Ch 11), ultra-low CPU overhead, strong structured JSON FSM &amp; DP+EP DeepSeek MoE support.
                   </p>
                 </div>
                 <div className="panel-box" style={{ padding: '0.58rem 0.78rem' }}>
@@ -1435,7 +1435,7 @@ export const chunkedPrefillAndDisaggregationTopic: Topic = {
           ),
           notes: (
             <p>
-              With Continuous Batching, PagedAttention, Chunked Prefill, and Disaggregated P/D Serving mastered, one giant question remains for <strong>Chapter 10</strong>: even on a dedicated Decode GPU pool, autoregressive decoding still reads all model weights from HBM just to generate <em>1 token per request</em>. How do we break the 1-token-per-weight-load barrier mathematically without losing a single bit of output quality? Answer: <strong>Speculative Decoding</strong> + <strong>Radix Prefix Caching</strong>!
+              With Continuous Batching, PagedAttention, Chunked Prefill, and Disaggregated P/D Serving mastered, one giant question remains for <strong>Chapter 11</strong>: even on a dedicated Decode GPU pool, autoregressive decoding still reads all model weights from HBM just to generate <em>1 token per request</em>. How do we break the 1-token-per-weight-load barrier mathematically without losing a single bit of output quality? Answer: <strong>Speculative Decoding</strong> + <strong>Radix Prefix Caching</strong>!
             </p>
           ),
         },

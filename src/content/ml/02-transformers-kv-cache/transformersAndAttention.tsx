@@ -998,7 +998,7 @@ export const transformersAndAttentionTopic: Topic = {
                 batched dense <code className="mono">GEMM</code> — maps directly onto GPU Tensor Cores
                 (dedicated matrix-multiply execution units) and TPU systolic arrays (2D grids of streaming
                 multiply-accumulate ALUs) at &gt;50% hardware utilization during training. Notice that modern
-                State Space Models (SSMs like Mamba in Chapter 8) try to reclaim RNN-like{' '}
+                State Space Models (SSMs like Mamba in Chapter 9) try to reclaim RNN-like{' '}
                 <MathFormula tex="O(S)" /> inference cost while using parallel prefix-scans during training.
               </Callout>
             </>
@@ -1479,7 +1479,7 @@ export const transformersAndAttentionTopic: Topic = {
                 <strong>after</strong> applying <MathFormula tex="R(n\theta)" />. When a new token arrives
                 at step <MathFormula tex="m" />, we rotate only <MathFormula tex="q_m" /> by{' '}
                 <MathFormula tex="R(m\theta)" /> and immediately take dot products with all cached keys —
-                zero re-rotation of past tokens! (Notice in Chapter 8 how DeepSeek MLA must carefully
+                zero re-rotation of past tokens! (Notice in Chapter 9 how DeepSeek MLA must carefully
                 decouple RoPE dimensions to compress KV caches via low-rank projection.)
               </Callout>
             </>
@@ -1589,7 +1589,7 @@ export const transformersAndAttentionTopic: Topic = {
               <Callout kind="production" title="Effective Context ≠ Advertised Context">
                 Passing a synthetic <em>Needle-in-a-Haystack</em> retrieval check at 128K does not mean a
                 model reasons uniformly across all 128K tokens (the &ldquo;Lost-in-the-Middle&rdquo; /
-                context-rot phenomenon examined in Chapter 13). Furthermore, extending context to 128K
+                context-rot phenomenon examined in Chapter 14). Furthermore, extending context to 128K
                 immediately triggers the <strong>KV-cache memory explosion</strong> analyzed in Topic 4.2!
               </Callout>
             </>
@@ -1950,7 +1950,7 @@ export const transformersAndAttentionTopic: Topic = {
                       asymmetric exponential kernel! Query <MathFormula tex="q_i" /> interpolates values{' '}
                       <MathFormula tex="v_j" /> weighted by exponentiated key similarity—explaining in-context retrieval
                       and why swapping softmax for alternative kernels <MathFormula tex="\phi(q)^\top \phi(k)" /> yields linear
-                      attention (Ch 8).
+                      attention (Ch 9).
                     </p>
                   </div>
                 </Fragment>
@@ -1977,9 +1977,9 @@ export const transformersAndAttentionTopic: Topic = {
               </div>
               <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.79rem', padding: '0.48rem 0.8rem' }}>
                 <span>
-                  <strong>Systems Bridge to Ch 12:</strong> This <MathFormula tex="\mathsf{TC}^0 \to \mathsf{P}" /> theorem
+                  <strong>Systems Bridge to Ch 13:</strong> This <MathFormula tex="\mathsf{TC}^0 \to \mathsf{P}" /> theorem
                   explains mathematically why single-pass forward inference hits a hard reasoning wall on multi-step
-                  algebra/code verification—and why RLVR reasoning models (Ch 12) must generate long CoT scratchpads at
+                  algebra/code verification—and why RLVR reasoning models (Ch 13) must generate long CoT scratchpads at
                   inference time!
                 </span>
               </div>

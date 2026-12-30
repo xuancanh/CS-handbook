@@ -382,7 +382,7 @@ impl Drop for SafeSensorDevice {
 
 export const kernelSafetyAndSandboxingTopic: Topic = {
   id: 'kernel-safety-and-sandboxing',
-  number: '11.1',
+  number: '12.1',
   title: 'Kernel Extension Safety, BPF LSM & 4-Tier Cloud Sandboxing',
   summary:
     'Why monolithic Ring-0 bugs cause global outages (CrowdStrike postmortem), how BPF LSM, Rust-for-Linux, and Landlock shrink kernel blast radius, and the 4-tier cloud isolation spectrum from Containers to gVisor, Firecracker, and WASI 0.2.',
@@ -390,7 +390,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
   sections: [
     {
       id: 'ring0-blast-radius-extensibility',
-      number: '11.1.1',
+      number: '12.1.1',
       title: 'Ring-0 Blast Radius, BPF LSM, Rust-for-Linux & Landlock',
       depth: 'concept',
       summary:
@@ -398,7 +398,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
       prerequisites: [
         'Chapter 1 (Ring 3 vs. Ring 0 privilege separation)',
         'Chapter 6 (VFS & Linux Security Modules)',
-        'Chapter 10 (eBPF Verifier & JIT)',
+        'Chapter 11 (eBPF Verifier & JIT)',
       ],
       terms: [
         'Ring-0 Blast Radius',
@@ -479,7 +479,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
           tag: 'Concept · Kernel Safety',
           fragments: 3,
           takeaway:
-            'BPF LSM combines Chapter 6’s LSM security hooks with Chapter 10’s eBPF Verifier—letting fleets deploy dynamic Ring-0 security policy with static memory-safety and termination proofs.',
+            'BPF LSM combines Chapter 6’s LSM security hooks with Chapter 11’s eBPF Verifier—letting fleets deploy dynamic Ring-0 security policy with static memory-safety and termination proofs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <BpfLsmSafetySvg />
@@ -795,14 +795,14 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
     },
     {
       id: 'four-tier-cloud-isolation-spectrum',
-      number: '11.1.2',
+      number: '12.1.2',
       title: 'The 4-Tier Cloud Isolation Spectrum: Containers, gVisor, Firecracker & WASI',
       depth: 'sota',
       summary:
         'Quantitative and architectural trade-offs across Linux Containers, userspace kernels (gVisor), hardware MicroVMs (Firecracker/Kata), and Software Fault Isolation (WebAssembly / WASI 0.2).',
       prerequisites: [
-        'Chapters 8 & 9 (Namespaces, cgroups, seccomp, KVM, VT-x/EPT)',
-        'Section 11.1.1 (Ring-0 Blast Radius)',
+        'Chapters 9 & 10 (Namespaces, cgroups, seccomp, KVM, VT-x/EPT)',
+        'Section 12.1.1 (Ring-0 Blast Radius)',
       ],
       terms: [
         'gVisor Sentry',
@@ -847,7 +847,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
           notes: (
             <>
               <p>
-                As we saw in Chapter 8, a standard <strong>Linux Container</strong> is not a hardware security boundary: it is a set of Linux processes isolated by <code>namespaces</code> (visibility), <code>cgroups</code> (resource accounting), and <code>seccomp-bpf</code> (syscall filtering), all sharing the exact same Ring-0 host kernel. Even with Docker&rsquo;s default seccomp profile blocking ~44 syscalls, ~260–300+ complex kernel syscalls remain reachable—including high-CVE subsystems like <code>io_uring</code>, netfilter, and overlay/pipe page-cache paths. To close <code>io_uring</code> zero-day exposure globally without fragile per-pod filters, Linux 6.6+ added <code>sysctl kernel.io_uring_disabled</code> (<code>1</code> disables unprivileged <code>io_uring</code>; <code>2</code> disables it system-wide).
+                As we saw in Chapter 9, a standard <strong>Linux Container</strong> is not a hardware security boundary: it is a set of Linux processes isolated by <code>namespaces</code> (visibility), <code>cgroups</code> (resource accounting), and <code>seccomp-bpf</code> (syscall filtering), all sharing the exact same Ring-0 host kernel. Even with Docker&rsquo;s default seccomp profile blocking ~44 syscalls, ~260–300+ complex kernel syscalls remain reachable—including high-CVE subsystems like <code>io_uring</code>, netfilter, and overlay/pipe page-cache paths. To close <code>io_uring</code> zero-day exposure globally without fragile per-pod filters, Linux 6.6+ added <code>sysctl kernel.io_uring_disabled</code> (<code>1</code> disables unprivileged <code>io_uring</code>; <code>2</code> disables it system-wide).
               </p>
               <p>
                 Cloud providers running hostile or untrusted multi-tenant code therefore choose among three stronger tiers:

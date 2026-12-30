@@ -374,7 +374,7 @@ const COLLECTIVES: Record<CollectiveId, CollectiveSpec> = {
     id: 'alltoall',
     name: 'All-to-All',
     formula: 'Personalized transpose (Rank i sends chunk j → Rank j) · Vol: (N−1)/N · Ψ',
-    usedIn: 'Mixture-of-Experts (MoE) token dispatch/combine (Ch 8), Ulysses sequence-to-head switch',
+    usedIn: 'Mixture-of-Experts (MoE) token dispatch/combine (Ch 9), Ulysses sequence-to-head switch',
     summary:
       'Distributed matrix transpose: each rank sends a distinct slice to every other rank. Stress-tests switch bisection bandwidth (aggregate capacity across a 50/50 cluster cut).',
     before: [
@@ -1152,7 +1152,7 @@ export const collectivesAndZeroFsdpTopic: Topic = {
                 </li>
                 <li>
                   <strong>All-to-All:</strong> Every rank sends a distinct chunk to every other rank (a distributed
-                  matrix transpose). Used heavily in Mixture-of-Experts (Chapter 8) to route tokens to remote experts.
+                  matrix transpose). Used heavily in Mixture-of-Experts (Chapter 9) to route tokens to remote experts.
                 </li>
               </ul>
               <Callout kind="production" title="Why Decomposing AllReduce Matters">

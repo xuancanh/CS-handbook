@@ -339,7 +339,7 @@ function InKernelSafetySvg() {
         2. eBPF Verifier + JIT
       </text>
       <text x="430" y="50" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Load-Time Static Sandbox (Ch 10)
+        Load-Time Static Sandbox (Ch 11)
       </text>
       <rect x="310" y="64" width="240" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--purple)" />
       <text x="430" y="83" textAnchor="middle" fontSize="9.4" fontWeight="650" fill="var(--text)">In-Kernel Static Verifier</text>
@@ -462,7 +462,7 @@ function ControlDataPlaneSplitSvg() {
 
 export const kernelArchitecturesTopic: Topic = {
   id: 'kernel-architectures',
-  number: '8.1',
+  number: '9.1',
   title: 'Kernel Architectures and Protection Domains',
   summary:
     'Separating software modularity from hardware protection boundaries, TCB & IOMMU isolation, L4/seL4 IPC vs. copy/remap crossover math, and modern containment strategies.',
@@ -470,12 +470,12 @@ export const kernelArchitecturesTopic: Topic = {
   sections: [
     {
       id: 'architecture-families',
-      number: '8.1.1',
+      number: '9.1.1',
       title: 'Protection Domains vs. Modularity: Kernel Families',
       depth: 'mechanism',
       summary:
         'Why monolithic kernels can be modular without hardware isolation, and how Monolithic, Microkernel, Exokernel, and Kernel-Bypass systems place the Ring 0 boundary.',
-      prerequisites: ['Chapters 1–7 (Processes, Virtual Memory, File Systems, and Hardware I/O)'],
+      prerequisites: ['Chapters 1–8 (Processes, Virtual Memory, File Systems, Hardware I/O, and Device Subsystems)'],
       terms: ['monolithic kernel', 'microkernel', 'exokernel', 'LibOS', 'kernel bypass', 'protection domain'],
       slides: [
         {
@@ -586,12 +586,12 @@ export const kernelArchitecturesTopic: Topic = {
     },
     {
       id: 'tcb-iommu-and-crossover',
-      number: '8.1.2',
+      number: '9.1.2',
       title: 'TCB Analysis, IOMMU Isolation, Microkernel IPC & Copy vs. Remap Math',
       depth: 'internals',
       summary:
         'Why CPU rings alone cannot isolate DMA-capable devices, how L4/seL4 achieve 10–20× faster IPC than Mach via capabilities and register rendezvous, and the exact payload size where zero-copy beats memcpy.',
-      prerequisites: ['Section 8.1.1', 'Chapter 4 (TLB Shootdowns)', 'Chapter 7 (DMA & IOMMU)'],
+      prerequisites: ['Section 9.1.1', 'Chapter 4 (TLB Shootdowns)', 'Chapter 7 (DMA & IOMMU)'],
       terms: ['TCB', 'Trusted Computing Base', 'IOMMU', 'DMA', 'VFIO', 'IPC fastpath', 'capability', 'zero-copy', 'TLB shootdown'],
       slides: [
         {
@@ -623,7 +623,7 @@ export const kernelArchitecturesTopic: Topic = {
                 between PCIe devices and physical RAM. The kernel programs per-device I/O Virtual Address
                 (<strong>IOVA</strong>) mappings so a device can DMA <em>only</em> into explicitly granted memory
                 frames. This is what makes Linux <strong>VFIO</strong> (Virtual Function I/O — Linux’s IOMMU-backed
-                userspace driver &amp; VM passthrough framework, detailed in Ch 9 §9.2.2), DPDK/SPDK userspace drivers, and
+                userspace driver &amp; VM passthrough framework, detailed in Ch 10 §10.2.2), DPDK/SPDK userspace drivers, and
                 seL4 driver servers genuinely safe.
               </Callout>
             </>
@@ -741,12 +741,12 @@ export const kernelArchitecturesTopic: Topic = {
     },
     {
       id: 'modern-containment-and-sota',
-      number: '8.1.3',
+      number: '9.1.3',
       title: 'Modern Containment, Formal Verification, and User Dataplanes',
       depth: 'sota',
       summary:
         'How production monolithic kernels harden Ring 0 (Rust-for-Linux, eBPF), what seL4 formally proves in Isabelle/HOL, and how modern kernel-bypass systems redesign the control/data-plane split.',
-      prerequisites: ['Section 8.1.2 (TCB, Microkernel IPC & Copy vs. Remap Math)'],
+      prerequisites: ['Section 9.1.2 (TCB, Microkernel IPC & Copy vs. Remap Math)'],
       terms: ['Rust for Linux', 'eBPF', 'seL4', 'Isabelle/HOL', 'formal verification', 'DPDK', 'IX', 'Caladan', 'Demikernel', 'AF_XDP'],
       slides: [
         {
@@ -781,7 +781,7 @@ export const kernelArchitecturesTopic: Topic = {
                   in new device drivers while still executing natively in Ring 0 with zero IPC overhead.
                 </li>
                 <li>
-                  <strong>eBPF Verifier + JIT (explored deeply in Chapter 10) &amp; KFlex (SOSP 2024):</strong>{' '}
+                  <strong>eBPF Verifier + JIT (explored deeply in Chapter 11) &amp; KFlex (SOSP 2024):</strong>{' '}
                   eBPF runs verified observability, networking (<strong>XDP</strong>), and scheduling (
                   <code>sched_ext</code>) in Ring 0. <strong>KFlex</strong> (Dwivedi et al., SOSP 2024) relaxes
                   eBPF’s static-loop/verifier straitjacket using lightweight <strong>Software Fault Isolation (SFI)</strong>{' '}
@@ -849,7 +849,7 @@ export const kernelArchitecturesTopic: Topic = {
               <ul>
                 <li>
                   <strong>IX (OSDI 2014) &amp; Caladan (OSDI 2020):</strong> IX uses hardware virtualization (Intel{' '}
-                  <strong>VT-x</strong>, introduced in §8.2 and detailed in Ch 9) to isolate a high-throughput{' '}
+                  <strong>VT-x</strong>, introduced in §9.2 and detailed in Ch 10) to isolate a high-throughput{' '}
                   <strong>run-to-completion</strong> dataplane (processing each packet from NIC RX to app response on
                   one pinned core with zero thread handoffs) from the Linux control plane. Caladan solves DPDK’s
                   wasted-core problem by dynamically reallocating CPU cores between latency-critical and batch

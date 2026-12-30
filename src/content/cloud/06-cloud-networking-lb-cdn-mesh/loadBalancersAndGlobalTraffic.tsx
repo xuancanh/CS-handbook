@@ -250,7 +250,7 @@ const MAGLEV_PYTHON_CODE = `def populate_maglev_table(backends, M=7):
 
 export const loadBalancersAndGlobalTrafficTopic: Topic = {
   id: 'load-balancers-and-global-traffic',
-  number: '4.1',
+  number: '5.1',
   title: 'L4/L7 Load Balancers, Maglev DSR & Global Edge Traffic',
   summary:
     'First principles of Virtual IPs, Layer 4 (L4) packet multiplexing vs. Layer 7 (L7) reverse proxying, ECMP instability, Google Maglev consistent hashing, Direct Server Return (DSR), BGP Anycast vs. GeoDNS TTLs, and CDN Edge POP cache-key & Origin Shield math.',
@@ -258,7 +258,7 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
   sections: [
     {
       id: 'l4-vs-l7-load-balancing-foundations',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'L4 Transport Multiplexing vs. L7 Application Proxying',
       depth: 'concept',
       summary:
@@ -404,7 +404,7 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
           id: 'check-l4-vs-l7-grpc',
           title: 'Diagnostic Check: Choosing L4 NLB vs. L7 ALB',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'Use L4 NLB for ultra-low-latency raw TCP/UDP or TLS passthrough; use L7 ALB/Envoy whenever HTTP/2/gRPC streams must be rebalanced per request or routed by HTTP path/header.',
@@ -450,12 +450,12 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
     },
     {
       id: 'maglev-dsr-anycast-and-cdn-caching',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Maglev Consistent Hashing, Direct Server Return & Global Edge CDNs',
       depth: 'mechanism',
       summary:
         'Why naive ECMP modulo hashing breaks TCP flows on topology churn, Google Maglev O(1) consistent hashing, Direct Server Return (DSR) asymmetric encapsulation, BGP Anycast vs. GeoDNS TTLs, and CDN Edge POP cache-key normalization & Origin Shielding.',
-      prerequisites: ['4.1.1'],
+      prerequisites: ['5.1.1'],
       terms: [
         'Equal-Cost Multi-Path (ECMP)',
         'Maglev Consistent Hashing',
@@ -747,7 +747,7 @@ export const loadBalancersAndGlobalTrafficTopic: Topic = {
           id: 'check-maglev-dsr-cdn',
           title: 'Diagnostic Check: Maglev, Direct Server Return & CDN Shielding',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'Maglev stabilizes L4 backend selection, DSR bypasses the LB on heavy egress, and Origin Shielding + cache-key normalization collapse global POP misses into a single origin fetch.',

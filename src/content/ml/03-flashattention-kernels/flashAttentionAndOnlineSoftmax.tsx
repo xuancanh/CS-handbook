@@ -1355,7 +1355,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                       Why FlashDecoding Exists (Autoregressive Decode)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      At batch=1 decode with <MathFormula tex="N_q = 1" />, GQA-grouped FA-2 launches only <strong>8 KV-head blocks</strong> (ungrouped launches 32 Q-head blocks, reading KV 4× redundantly) — both starve a 132-SM H100! <strong>FlashDecoding</strong> splits the 128K KV cache across SMs (<em>Split-K</em>) and merges <MathFormula tex="(O_p, L_p)" /> via log-sum-exp (extended by <strong>FlashInfer</strong> in Ch 9).
+                      At batch=1 decode with <MathFormula tex="N_q = 1" />, GQA-grouped FA-2 launches only <strong>8 KV-head blocks</strong> (ungrouped launches 32 Q-head blocks, reading KV 4× redundantly) — both starve a 132-SM H100! <strong>FlashDecoding</strong> splits the 128K KV cache across SMs (<em>Split-K</em>) and merges <MathFormula tex="(O_p, L_p)" /> via log-sum-exp (extended by <strong>FlashInfer</strong> in Ch 10).
                     </p>
                   </div>
                 </Fragment>
@@ -1372,8 +1372,8 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                 <li><strong>Swapped loop order (Q-outer, KV-inner) &amp; Sequence-Length Parallelism:</strong> In FA-1, each thread block iterated over all <MathFormula tex="Q" /> blocks (reading and rewriting <MathFormula tex="O_i" /> to HBM repeatedly) and parallelized only across <code>batch × heads</code>. At long sequence lengths (small batch size, e.g., <code>B=1, H=32</code>), only 32 thread blocks ran on 108–132 SMs! FA-2 assigns each <MathFormula tex="Q_i" /> block its own independent thread block, keeping <MathFormula tex="\tilde{O}_i" /> pinned in registers and saturating every SM.</li>
                 <li><strong>Better intra-block warp partitioning (Split-Q vs. Split-K):</strong> Giving each warp its own slice of <MathFormula tex="Q_i" /> eliminates shared-memory synchronization and atomic/reduction overhead between warps.</li>
               </ol>
-              <Callout kind="production" title="FlashDecoding &amp; FlashInfer (Ch 9 Bridge)">
-                In production LLM serving, decode has <MathFormula tex="N_q = 1" /> (one new token per request) attending to a long KV cache (<MathFormula tex="N_{kv} = 32\text{K}\text{–}128\text{K}" />). With Llama-3-8B GQA (32 Q heads, 8 KV heads), ungrouped FA-2 launches <MathFormula tex="B \times H_q = 32" /> blocks (4× redundant KV reads), while GQA-grouped decode launches only <MathFormula tex="B \times H_{kv} = 8" /> blocks — both leave most of H100’s 132 SMs idle! FlashDecoding (Split-K across <MathFormula tex="N_{kv}" />) combines <MathFormula tex="L_{\text{total}} = \text{logsumexp}(L_1, \dots, L_P)" /> and <MathFormula tex="O = \sum_p e^{L_p - L_{\text{total}}} O_p" /> to saturate HBM3; Chapter 9 shows how <strong>FlashInfer</strong> generalizes this over non-contiguous PagedAttention KV blocks.
+              <Callout kind="production" title="FlashDecoding &amp; FlashInfer (Ch 10 Bridge)">
+                In production LLM serving, decode has <MathFormula tex="N_q = 1" /> (one new token per request) attending to a long KV cache (<MathFormula tex="N_{kv} = 32\text{K}\text{–}128\text{K}" />). With Llama-3-8B GQA (32 Q heads, 8 KV heads), ungrouped FA-2 launches <MathFormula tex="B \times H_q = 32" /> blocks (4× redundant KV reads), while GQA-grouped decode launches only <MathFormula tex="B \times H_{kv} = 8" /> blocks — both leave most of H100’s 132 SMs idle! FlashDecoding (Split-K across <MathFormula tex="N_{kv}" />) combines <MathFormula tex="L_{\text{total}} = \text{logsumexp}(L_1, \dots, L_P)" /> and <MathFormula tex="O = \sum_p e^{L_p - L_{\text{total}}} O_p" /> to saturate HBM3; Chapter 10 shows how <strong>FlashInfer</strong> generalizes this over non-contiguous PagedAttention KV blocks.
               </Callout>
             </>
           ),
@@ -1744,7 +1744,7 @@ export const flashAttentionAndOnlineSoftmaxTopic: Topic = {
                     <td className="mono" style={{ fontWeight: 700, color: 'var(--teal)' }}>FlashDecoding / FlashInfer</td>
                     <td className="mono">Decode (<MathFormula tex="N_q=1" />)</td>
                     <td>Split-K + Paged KV block-tables</td>
-                    <td>Autoregressive serving (vLLM / SGLang → Ch 9)</td>
+                    <td>Autoregressive serving (vLLM / SGLang → Ch 10)</td>
                   </tr>
                   <tr>
                     <td className="mono" style={{ fontWeight: 700, color: 'var(--warn)' }}>FlexAttention</td>

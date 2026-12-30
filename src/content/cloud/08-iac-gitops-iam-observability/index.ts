@@ -4,7 +4,7 @@ import { cloudIamSecretsAndObservabilityTopic } from './cloudIamSecretsAndObserv
 
 export const cloudModule08IacObs: Module = {
   id: 'cloud-08-iac-obs',
-  number: 7,
+  number: 8,
   title: 'Infrastructure as Code, GitOps Delivery, Cloud IAM & Fleet Observability',
   subtitle:
     'Declarative vs. Imperative Infrastructure as Code (IaC), Immutable Packer Golden Images, Terraform dependency DAGs, S3/DynamoDB remote state locking & drift vs. Crossplane continuous Kubernetes reconciliation, Blue-Green vs. Canary & ArgoCD GitOps automated SLO rollback, Cloud IAM policy lattices, OIDC workload identity federation & SCP guardrails, KMS Envelope Encryption with DEK caching, Fleet OpenTelemetry high-cardinality bounds & tail-based sampling, and interactive IacDriftAndGitOpsLab.',

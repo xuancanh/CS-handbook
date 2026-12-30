@@ -296,7 +296,7 @@ class PigeonholeSimHashIndex:
 
 export const crawlingFrontierAndSimHashTopic: Topic = {
   id: 'crawling-frontier-and-simhash',
-  number: '5.1',
+  number: '6.1',
   title: 'Web-Scale Crawling, Mercator Frontier & Near-Duplicate Detection',
   summary:
     'Architect polite, trap-resistant billion-page web crawlers using Mercator Front/Back Queues, asynchronous DNS caches, MinHash Jaccard estimators, and 64-bit SimHash with 4-table Pigeonhole Hamming <= 3 lookup.',
@@ -304,7 +304,7 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
   sections: [
     {
       id: 'web-crawling-basics-and-traps',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Crawler Loop, Politeness Contracts & Spider Traps',
       depth: 'concept',
       summary:
@@ -444,7 +444,7 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
           id: 'check-crawler-basics-and-traps',
           title: 'Diagnostic Check: Crawler Normalization, RFC 9309 & Spider Traps',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Effective crawl-budget protection combines URL canonicalization, structural trap quotas, and conditional HTTP 304 checks.',
@@ -490,12 +490,12 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
     },
     {
       id: 'mercator-frontier-and-minhash',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Mercator Frontier Architecture, Async DNS & MinHash Theory',
       depth: 'mechanism',
       summary:
         'Separate crawl priority from host politeness via Mercator Front/Back Queues and a Min-Heap timer, eliminate DNS thread stalls, and derive MinHash as an unbiased Jaccard estimator.',
-      prerequisites: ['5.1.1'],
+      prerequisites: ['6.1.1'],
       terms: [
         'Mercator Front Queues',
         'Mercator Back Queues',
@@ -610,7 +610,7 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     A 128-integer MinHash signature takes <code>512 bytes</code> per page (<code>4 TB</code> for 8B
                     pages) and requires <strong>LSH banding</strong> (<code>b</code> bands of <code>r</code> rows) to
-                    retrieve candidates. While MinHashLSH shines in offline corpus pipelines (see Topic 5.2), live web
+                    retrieve candidates. While MinHashLSH shines in offline corpus pipelines (see Topic 6.2), live web
                     crawlers often prefer a single <strong>64-bit (8-byte) SimHash</strong> fingerprint!
                   </p>
                 </div>
@@ -638,7 +638,7 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
           id: 'check-mercator-and-minhash',
           title: 'Diagnostic Check: Mercator Scheduling & MinHash Unbiasedness',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'Mercator keeps workers busy across hosts via Min-Heap Back Queues, and MinHash directly estimates Jaccard similarity without comparing full shingle sets.',
@@ -684,12 +684,12 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
     },
     {
       id: 'simhash-pigeonhole-and-crawl-sizing',
-      number: '5.1.3',
+      number: '6.1.3',
       title: "Charikar's 64-Bit SimHash, Pigeonhole Lookup & Crawl Sizing",
       depth: 'internals',
       summary:
         "Inspect Charikar's 64-bit random-hyperplane SimHash, trace Manku et al.'s 4-block Pigeonhole Hamming <= 3 lookup in Python, and size billion-page RAM/bandwidth budgets.",
-      prerequisites: ['5.1.2'],
+      prerequisites: ['6.1.2'],
       terms: [
         'SimHash (Charikar 2002)',
         'Hamming Distance',
@@ -968,7 +968,7 @@ export const crawlingFrontierAndSimHashTopic: Topic = {
           id: 'check-simhash-pigeonhole',
           title: 'Diagnostic Check: SimHash Bit Blocks & Pigeonhole Bounds',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.3',
+          tag: 'Retrieval Check · Section 6.1.3',
           fragments: 0,
           takeaway:
             'Pigeonhole 100%-recall guarantees depend strictly on (#blocks > max_hamming_flips); exceeding k forces either more blocks or multi-probe permutations.',

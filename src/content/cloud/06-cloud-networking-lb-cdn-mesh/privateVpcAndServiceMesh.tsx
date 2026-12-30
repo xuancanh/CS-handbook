@@ -307,7 +307,7 @@ function SidecarVsEbpfAmbientSvg() {
 
 export const privateVpcAndServiceMeshTopic: Topic = {
   id: 'private-vpc-and-service-mesh',
-  number: '4.2',
+  number: '5.2',
   title: 'Private VPC Connectivity, Service Mesh & eBPF Dataplanes',
   summary:
     'Comparing VPC Peering, Transit Gateway (TGW), and PrivateLink asymmetric endpoints; Envoy xDS control plane and SPIFFE mutual TLS; the Sidecar TCP tax vs. Cilium eBPF sockops and Istio Ambient Mesh; and interactive CloudLbMeshRoutingLab.',
@@ -315,12 +315,12 @@ export const privateVpcAndServiceMeshTopic: Topic = {
   sections: [
     {
       id: 'private-vpc-peering-tgw-privatelink',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'Private VPC Connectivity: Peering vs. Transit Gateway vs. PrivateLink',
       depth: 'internals',
       summary:
         'Why VPC Peering hits an O(N²) non-transitive wall and breaks on overlapping CIDRs, when Transit Gateway hub routing makes sense, and how PrivateLink asymmetric endpoints solve multi-tenant SaaS connectivity via Hyperplane NAT.',
-      prerequisites: ['cloud-01-nitro-vpc', '4.1.1'],
+      prerequisites: ['cloud-01-nitro-vpc', '5.1.1'],
       terms: [
         'VPC Peering',
         'Transit Gateway (TGW)',
@@ -455,7 +455,7 @@ export const privateVpcAndServiceMeshTopic: Topic = {
           id: 'check-private-vpc-connectivity',
           title: 'Diagnostic Check: Peering vs. Transit Gateway vs. PrivateLink',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'PrivateLink (Interface Endpoints) handles overlapping customer CIDRs and unidirectional SaaS service exposure cleanly without opening full L3 VPC routing.',
@@ -500,12 +500,12 @@ export const privateVpcAndServiceMeshTopic: Topic = {
     },
     {
       id: 'service-mesh-ebpf-ambient-and-lab',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'Service Mesh (xDS, SPIFFE mTLS), eBPF Ambient Mesh & Synthesis Lab',
       depth: 'sota',
       summary:
         'Envoy xDS dynamic configuration streams, SPIFFE SVID workload identity and mTLS rotation, the sidecar 4× TCP/IP traversal tax, Cilium eBPF socket splicing & Istio Ambient Mesh (ztunnel + Waypoint), interactive CloudLbMeshRoutingLab, and Staff synthesis check.',
-      prerequisites: ['4.1.2', '4.2.1'],
+      prerequisites: ['5.1.2', '5.2.1'],
       terms: [
         'Envoy xDS Control Plane',
         'SPIFFE / SVID mTLS',
@@ -740,7 +740,7 @@ export const privateVpcAndServiceMeshTopic: Topic = {
           id: 'check-cloud-networking-synthesis',
           title: 'Diagnostic Check: End-to-End Cloud Networking & Mesh Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'Staff cloud networking matches each hop to the leanest viable layer: Anycast+Shielded CDN at the edge, L4 DSR or L7 Envoy only where needed, PrivateLink across tenant boundaries, and eBPF/Ambient inside clusters.',

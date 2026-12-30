@@ -741,7 +741,7 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           notes: (
             <p>
               This tiny two-instruction gap is one of the most famous subtle interleavings in lock design—and is an ideal test case for
-              systematic concurrency model checkers like Rust <code>loom</code> (Chapter 9).
+              systematic concurrency model checkers like Rust <code>loom</code> (Chapter 10).
             </p>
           ),
         },
@@ -1040,8 +1040,8 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
               <Callout kind="research" title="Composable Alternative: Software & Hardware Transactional Memory (STM / HTM) & Opacity">
                 Unlike locks, <strong>Transactional Memory</strong> (HTM: Herlihy &amp; Moss 1993; STM: Shavit &amp; Touitou 1995) composes atomic blocks declaratively without explicit lock ordering. Correctness requires <strong>Opacity</strong> (Guerraoui &amp; Kapalka 2008): even aborted/in-flight transactions must never observe an inconsistent memory snapshot (avoiding divide-by-zero or infinite loops before abort).
               </Callout>
-              <Callout kind="production" title="Forward Preview (Ch 7–8): Blocking Mutexes in M:N & Async Runtimes">
-                In user-space task runtimes, never hold an OS-blocking mutex across a suspension point: in Rust Tokio (Ch 8), holding <code>std::sync::MutexGuard</code> across <code>.await</code> can deadlock the worker thread (drop sync guards first, or use <code>tokio::sync::Mutex</code> only when guards span <code>.await</code>). Similarly, on JVM 21 virtual threads (Ch 7), blocking inside <code>synchronized</code> pinned the carrier thread until JDK 24 JEP 491 fixed monitor unmounting.
+              <Callout kind="production" title="Forward Preview (Ch 8–9): Blocking Mutexes in M:N & Async Runtimes">
+                In user-space task runtimes, never hold an OS-blocking mutex across a suspension point: in Rust Tokio (Ch 9), holding <code>std::sync::MutexGuard</code> across <code>.await</code> can deadlock the worker thread (drop sync guards first, or use <code>tokio::sync::Mutex</code> only when guards span <code>.await</code>). Similarly, on JVM 21 virtual threads (Ch 8), blocking inside <code>synchronized</code> pinned the carrier thread until JDK 24 JEP 491 fixed monitor unmounting.
               </Callout>
             </>
           ),

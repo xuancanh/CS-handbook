@@ -610,7 +610,7 @@ const PAGED_ATTN_KERNEL_CODE = `__global__ void paged_attention_v1_kernel(
 
 export const continuousBatchingAndPagedAttentionTopic: Topic = {
   id: '7-1-continuous-batching-paged-attention',
-  number: '9.1',
+  number: '10.1',
   title: 'Continuous Batching & vLLM PagedAttention',
   summary:
     'Why classical fixed-shape ML serving collapses on autoregressive LLMs, how Orca iteration-level continuous batching eliminates GPU bubbles, how vLLM PagedAttention applies OS virtual memory to cut KV waste from 70% to <4%, and how custom gather-on-the-fly CUDA kernels execute paged attention with zero HBM copies.',
@@ -621,7 +621,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
        ========================================================================= */
     {
       id: '7-1-1-continuous-batching-and-fragmentation',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'Static Batching Bubbles, Continuous Batching & KV Fragmentation',
       depth: 'concept',
       summary:
@@ -977,7 +977,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
           ),
           notes: (
             <p>
-              This exact progression mirrors the historical evolution of LLM serving: Orca (2022) solved <em>compute-slot bubbles</em> via iteration-level continuous batching, which immediately exposed <em>contiguous KV-cache HBM fragmentation</em> as the primary bottleneck solved by vLLM PagedAttention (2023) in Section 9.1.2.
+              This exact progression mirrors the historical evolution of LLM serving: Orca (2022) solved <em>compute-slot bubbles</em> via iteration-level continuous batching, which immediately exposed <em>contiguous KV-cache HBM fragmentation</em> as the primary bottleneck solved by vLLM PagedAttention (2023) in Section 10.1.2.
             </p>
           ),
         },
@@ -989,13 +989,13 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
        ========================================================================= */
     {
       id: '7-1-2-vllm-paged-attention-mechanism',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'vLLM & PagedAttention: Virtual Memory for GPU HBM',
       depth: 'mechanism',
       summary:
         'Explains how vLLM PagedAttention adapts OS virtual memory paging to GPU HBM KV-caches via fixed-size 16-token KV blocks, per-request Block Tables, zero-copy Copy-on-Write (CoW) sharing, and Swap-vs-Recompute preemption under 100% HBM saturation.',
       prerequisites: [
-        'Contiguous KV reservation/internal/external fragmentation (Section 9.1.1)',
+        'Contiguous KV reservation/internal/external fragmentation (Section 10.1.1)',
         'Prefill GEMM vs. PCIe bandwidth intuition (ML Ch 4–5)',
       ],
       terms: [
@@ -1199,7 +1199,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
                       <li><strong>Parallel Sampling (<code className="mono">n=4</code> / Best-of-N):</strong> Samples <code className="mono">n</code> independent candidate outputs from one prompt so a verifier can pick the best; all <code className="mono">n</code> share the prompt blocks (<code className="mono">ref = n</code>).</li>
                       <li><strong>Beam Search:</strong> Keeps the top-<code className="mono">k</code> highest-probability partial sequences at each step, pruning losing beams (<code className="mono">ref--</code>, freed at <code className="mono">0</code>) and forking winning prefixes.</li>
-                      <li><strong>Shared System Prompts:</strong> 100 concurrent agents sharing a 2,048-token system prompt store it <em>once</em> (foundation for Ch 10 Prefix Caching!).</li>
+                      <li><strong>Shared System Prompts:</strong> 100 concurrent agents sharing a 2,048-token system prompt store it <em>once</em> (foundation for Ch 11 Prefix Caching!).</li>
                     </ul>
                   </div>
                 </Fragment>
@@ -1336,14 +1336,14 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
        ========================================================================= */
     {
       id: '7-1-3-paged-attention-internals-and-lab',
-      number: '9.1.3',
+      number: '10.1.3',
       title: 'PagedAttention CUDA Kernel Internals & Interactive Lab',
       depth: 'internals',
       summary:
         'Dissects the GPU warp-level PagedAttention kernel gathering non-contiguous KV blocks on the fly with coalesced 128-bit HBM loads, evaluates block-size trade-offs and FlashInfer, and provides the interactive PagedAttention & Scheduler Simulator lab.',
       prerequisites: [
         'Online Softmax & FlashAttention SRAM tiling (ML Ch 5)',
-        'Block Tables & CoW sharing (Section 9.1.2)',
+        'Block Tables & CoW sharing (Section 10.1.2)',
       ],
       terms: [
         'Gather-on-the-Fly',
@@ -1506,7 +1506,7 @@ export const continuousBatchingAndPagedAttentionTopic: Topic = {
               </p>
               <Callout kind="production" title="FlashInfer: Load-Balanced Paged & Cascade Attention">
                 <p>
-                  Modern <strong>FlashInfer</strong> (Ye et al., 2025) kernels eliminate almost all remaining paging overhead by pre-planning a load-balanced work schedule across GPU SMs on the CPU (balancing long-context and short-context requests across thread blocks) and compiling <strong>JIT (Just-In-Time) specialized kernels</strong> for GQA, FP8 KV-cache, DeepSeek MLA (Ch 8), and Cascade Prefix Attention. We dissect vLLM v1&apos;s full 2025 runtime architecture in Topic 9.2!
+                  Modern <strong>FlashInfer</strong> (Ye et al., 2025) kernels eliminate almost all remaining paging overhead by pre-planning a load-balanced work schedule across GPU SMs on the CPU (balancing long-context and short-context requests across thread blocks) and compiling <strong>JIT (Just-In-Time) specialized kernels</strong> for GQA, FP8 KV-cache, DeepSeek MLA (Ch 9), and Cascade Prefix Attention. We dissect vLLM v1&apos;s full 2025 runtime architecture in Topic 10.2!
                 </p>
               </Callout>
             </>

@@ -390,8 +390,8 @@ function DualScalingCliffSvg() {
       {[
         { x: 12, ch: 'Chapter 5', title: 'FlashAttention', l1: 'Avoids S×S HBM writes', l2: 'in Prefill via SRAM tiling', col: 'var(--teal)', bg: 'var(--teal-soft)' },
         { x: 215, ch: 'Chapter 6', title: 'FP8 / INT4 Quant', l1: 'Cuts weight & KV HBM', l2: 'bytes 2×–4× directly', col: 'var(--accent)', bg: 'var(--accent-soft)' },
-        { x: 418, ch: 'Chapter 8', title: 'DeepSeek MLA', l1: 'Low-rank KV compression', l2: 'cuts KV RAM by >90%', col: 'var(--purple)', bg: 'var(--purple-soft)' },
-        { x: 621, ch: 'Chapter 9', title: 'PagedAttention', l1: 'Virtual KV blocks +', l2: 'Disaggregated Prefill/Decode', col: 'var(--ok)', bg: 'var(--ok-soft)' },
+        { x: 418, ch: 'Chapter 9', title: 'DeepSeek MLA', l1: 'Low-rank KV compression', l2: 'cuts KV RAM by >90%', col: 'var(--purple)', bg: 'var(--purple-soft)' },
+        { x: 621, ch: 'Chapter 10', title: 'PagedAttention', l1: 'Virtual KV blocks +', l2: 'Disaggregated Prefill/Decode', col: 'var(--ok)', bg: 'var(--ok-soft)' },
       ].map((card) => (
         <g key={card.ch}>
           <rect x={card.x} y="148" width="187" height="58" rx="7" fill={card.bg} stroke={card.col} strokeWidth="1.4" />
@@ -627,11 +627,11 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
                   <code className="mono">63.0 GiB</code> (67.65 GB) at 128K!
                 </li>
               </ul>
-              <Callout kind="pitfall" title="Static Pre-Allocation Fragmentation (Why Ch 9 Exists)">
+              <Callout kind="pitfall" title="Static Pre-Allocation Fragmentation (Why Ch 10 Exists)">
                 In naive serving engines prior to 2023, each request pre-allocated a contiguous buffer for{' '}
                 <code className="mono">max_seq_len</code> (e.g., 128K tokens = 40 GiB) up front — even if
                 the user only asked a 500-token question! That wasted 60%–80% of GPU HBM in internal
-                fragmentation, directly motivating <strong>vLLM PagedAttention</strong> (Chapter 9).
+                fragmentation, directly motivating <strong>vLLM PagedAttention</strong> (Chapter 10).
               </Callout>
             </>
           ),
@@ -1114,7 +1114,7 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
                 Suppose 32 users are smoothly streaming decode tokens at 25 ms/tok on one GPU, and suddenly
                 a 33rd user submits a 32K-token prompt. If the engine runs that compute-heavy Prefill on
                 the same GPU, all 32 decoding users stall for 1,200 ms waiting for Prefill to finish —
-                destroying ITL p99! That exact interference is why Chapter 9 introduces{' '}
+                destroying ITL p99! That exact interference is why Chapter 10 introduces{' '}
                 <strong>Chunked Prefill</strong> (Sarathi-Serve) and{' '}
                 <strong>Disaggregated Prefill–Decode Serving</strong> (DistServe / Splitwise / Dynamo).
               </Callout>
@@ -1178,13 +1178,13 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
                 </li>
                 <li>
                   <strong>Wall 4 — GQA’s 8× KV compression still isn’t enough at 128K–1M context:</strong>{' '}
-                  Solved in <strong>Chapter 8</strong> by <strong>DeepSeek Multi-Head Latent Attention (MLA)</strong>,
+                  Solved in <strong>Chapter 9</strong> by <strong>DeepSeek Multi-Head Latent Attention (MLA)</strong>,
                   which projects K and V into a shared low-rank latent vector — cutting KV-cache &gt;90%
                   below standard MHA while keeping high expressive capacity!
                 </li>
                 <li>
                   <strong>Wall 5 — Fragmented KV-cache allocation &amp; Prefill–Decode interference:</strong>{' '}
-                  Solved in <strong>Chapter 9</strong> by <strong>vLLM PagedAttention</strong> (OS-style
+                  Solved in <strong>Chapter 10</strong> by <strong>vLLM PagedAttention</strong> (OS-style
                   virtual memory blocks for KV-cache) and <strong>Disaggregated Prefill–Decode serving</strong>!
                 </li>
               </ul>
@@ -1239,8 +1239,8 @@ export const prefillDecodeAndKvCacheTopic: Topic = {
               This incident is the textbook <strong>Dual Scaling Cliff</strong> experienced by nearly every
               engineering team rolling out 128K+ coding or document agents in production. Mitigation
               combines FP8/INT4 KV-cache quantization (Chapter 6), PagedAttention + Prefix Caching for
-              shared repo prompts (Chapters 9–10), and newer low-rank KV architectures like DeepSeek MLA
-              (Chapter 8).
+              shared repo prompts (Chapters 10–11), and newer low-rank KV architectures like DeepSeek MLA
+              (Chapter 9).
             </p>
           ),
         },

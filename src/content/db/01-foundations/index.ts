@@ -7,7 +7,7 @@ export const dbModule01Foundations: Module = {
   number: 1,
   title: 'Database Foundations & Data Models',
   subtitle:
-    'Start from plain files on disk: why flat files fail at scale, the four DBMS pillars, ACID transactions, normal forms & multi-model shapes, declarative SQL, OLTP vs. OLAP storage, and the full 11-chapter DBMS map.',
+    'Start from plain files on disk: why flat files fail at scale, the four DBMS pillars, ACID transactions, normal forms & multi-model shapes, declarative SQL, OLTP vs. OLAP storage, and the full 12-chapter DBMS map.',
   prerequisites:
     'Basic programming (structs, arrays, hash maps, reading/writing files on disk). Zero database jargon assumed.',
   status: 'ready',
