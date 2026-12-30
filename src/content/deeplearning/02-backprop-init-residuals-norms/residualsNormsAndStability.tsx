@@ -92,7 +92,7 @@ function ResidualHighwayComparisonSvg() {
       {/* Right: Residual Highway */}
       <rect x="420" y="10" width="388" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="436" y="32" fontSize="10.2" fontWeight="700" fill="var(--ok)">
-        B. Residual Identity Highway: x_{"{ℓ+1}"} = x_ℓ + F_ℓ(x_ℓ)
+        B. Residual Identity Highway: x_(ℓ+1) = x_ℓ + F_ℓ(x_ℓ)
       </text>
       <text x="436" y="48" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         ∂x₂/∂x₀ = (1 + w₂)(1 + w₁) = 1 + w₁ + w₂ + w₁w₂ = 2.25
@@ -145,7 +145,7 @@ function ResidualTopologiesSvg() {
         1. ResNet v1 (Post-Activation)
       </text>
       <text x="26" y="48" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_{"{ℓ+1}"} = ReLU(x_ℓ + F_ℓ(x_ℓ))
+        x_(ℓ+1) = ReLU(x_ℓ + F_ℓ(x_ℓ))
       </text>
       <rect x="26" y="62" width="224" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="38" y="82" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -166,7 +166,7 @@ function ResidualTopologiesSvg() {
         2. ResNet v2 / Pre-LN (Clean Identity)
       </text>
       <text x="298" y="48" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_{"{ℓ+1}"} = x_ℓ + F_ℓ(Norm(x_ℓ))
+        x_(ℓ+1) = x_ℓ + F_ℓ(Norm(x_ℓ))
       </text>
       <rect x="298" y="62" width="224" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="310" y="82" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -321,7 +321,7 @@ function NormPlacementSvg() {
         A. Post-LN (Original Vaswani 2017)
       </text>
       <text x="26" y="49" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_{"{ℓ+1}"} = LN(x_ℓ + F_ℓ(x_ℓ))
+        x_(ℓ+1) = LN(x_ℓ + F_ℓ(x_ℓ))
       </text>
       <rect x="26" y="64" width="224" height="110" rx="6" fill="var(--danger-soft)" />
       <text x="38" y="84" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -345,7 +345,7 @@ function NormPlacementSvg() {
         B. Pre-LN (GPT-2 / Llama Default)
       </text>
       <text x="298" y="49" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        x_{"{ℓ+1}"} = x_ℓ + F_ℓ(LN(x_ℓ))
+        x_(ℓ+1) = x_ℓ + F_ℓ(LN(x_ℓ))
       </text>
       <rect x="298" y="64" width="224" height="110" rx="6" fill="var(--warn-soft)" />
       <text x="310" y="84" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
@@ -572,7 +572,7 @@ export const residualsNormsAndStabilityTopic: Topic = {
           notes: (
             <>
               <p>
-                In mechanistic interpretability (Chapter 13), this clean additive bus structure is why researchers model
+                In mechanistic interpretability (Chapter 14), this clean additive bus structure is why researchers model
                 the Transformer hidden state as a <strong>residual stream</strong> where attention heads and MLP layers
                 read subspaces and write additive linear updates.
               </p>
@@ -663,19 +663,19 @@ export const residualsNormsAndStabilityTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Nothing changes because F_ℓ(x_ℓ) still receives full gradients',
+                  label: 'Nothing changes because residual branch F_ℓ(x_ℓ) still receives full gradients',
                 },
                 {
                   id: 'b',
-                  label: 'Gradients increase by 10× at early layers to compensate for 0.9',
+                  label: 'Gradients amplify by (1/0.9)⁹⁹ at early layers to offset the forward 0.9 scale',
                 },
                 {
                   id: 'c',
-                  label: 'Forward activations blow up to infinity while gradients stay equal to 1.0',
+                  label: 'Forward activations grow without bound while backward gradients stay near 1.0',
                 },
                 {
                   id: 'd',
-                  label: 'The direct identity highway decays as 0.9⁹⁹ ≈ 2.9×10⁻⁵, crippling early-layer gradient flow',
+                  label: 'The direct skip path decays as 0.9⁹⁹ ≈ 2.9×10⁻⁵, starving early-layer gradients',
                 },
               ]}
               correctId="d"
@@ -1077,19 +1077,19 @@ export const residualsNormsAndStabilityTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Pre-LN shrinks residual norms to zero; switch to BatchNorm to restore ||x_64||',
+                  label: 'Pre-LN shrinks residual norms toward zero while underflowing attention; switch to BatchNorm across (B,T)',
                 },
                 {
                   id: 'b',
-                  label: 'Unbounded residual additions cause √ℓ stream growth (Pre-LN curse), while unnormalized Q/K vectors allow qᵀk/√d_k spikes; add Peri-LN/post-branch norms and QK-Norm',
+                  label: 'Unbounded adds drive √ℓ stream growth while unnormalized Q/K spike logits; add post-branch norms and QK-Norm',
                 },
                 {
                   id: 'c',
-                  label: 'RMSNorm subtracts the batch mean incorrectly; switching to LayerNorm eliminates logit spikes',
+                  label: 'RMSNorm omits mean centering across batch tokens; switching back to LayerNorm eliminates both instabilities',
                 },
                 {
                   id: 'd',
-                  label: 'The identity skip blocked gradients to early layers; switch to plain Post-LN with α=1',
+                  label: 'The identity skip starves early layers of curvature; switch to plain Post-LN with α=1 and remove warmup',
                 },
               ]}
               correctId="b"
@@ -1361,7 +1361,7 @@ export const residualsNormsAndStabilityTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'g̃ = (1.0, 1.0), preserving equal L∞ step magnitude across coordinates',
+                  label: 'g̃ = (1.0, 1.0), preserving equal L∞ step magnitude along every parameter axis',
                 },
                 {
                   id: 'b',
@@ -1369,11 +1369,11 @@ export const residualsNormsAndStabilityTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: 'g̃ ≈ (0.949, 0.316), preserving the exact gradient direction (3 : 1 ratio) with ||g̃||₂ = 1.0',
+                  label: 'g̃ ≈ (0.949, 0.316), preserving the exact 3 : 1 direction with norm ||g̃||₂ = 1.0',
                 },
                 {
                   id: 'd',
-                  label: 'g̃ = (3.0, 1.0), halving the gradient norm to prevent overshooting',
+                  label: 'g̃ = (3.0, 1.0), halving every coordinate norm to prevent step overshooting',
                 },
               ]}
               correctId="c"

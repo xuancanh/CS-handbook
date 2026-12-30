@@ -884,7 +884,7 @@ export function FrontierArchitectureLab() {
                   Chameleon raster AR: {omniMetrics.totalPatches} sequential steps (1 patch/step)
                 </text>
                 <text x="422" y="138" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">
-                  VAR next-scale: {omniMetrics.varScales} scales (coarse 1×1 → {gridDim}×{gridDim})
+                  VAR next-scale: {omniMetrics.varScales} dyadic scales (1, 2, 4, …, {gridDim})
                 </text>
                 <text x="422" y="158" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--accent)">
                   Transfusion: 20 flow steps on continuous VAE latents
@@ -918,7 +918,7 @@ export function FrontierArchitectureLab() {
                 />
                 <text x="28" y="238" fontSize="7.6" fontFamily="var(--font-mono)" fill={injectInput ? 'var(--ok)' : 'var(--danger)'}>
                   {injectInput
-                    ? 'With input re-injection s_i = R(s_{i−1}, e): smooth latent compute scaling'
+                    ? 'With input re-injection sᵢ = R(sᵢ₋₁, e): smooth latent compute scaling'
                     : 'Without re-injection: state drift degrades accuracy for r > 8'}
                 </text>
 

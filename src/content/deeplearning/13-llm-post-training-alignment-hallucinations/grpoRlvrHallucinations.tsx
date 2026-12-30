@@ -358,7 +358,8 @@ export const grpoRlvrHallucinationsTopic: Topic = {
                   easy (<MathFormula tex="p = 0.9" />) and very hard (<MathFormula tex="p = 0.1" />) questions by{' '}
                   <MathFormula tex="1/\sqrt{0.09} \approx 1.67\times" /> relative to <MathFormula tex="p = 0.5" />!
                   Removing <MathFormula tex="\text{std}(r)" /> normalization (Dr. GRPO) makes every question contribute an
-                  unbiased RLOO-style baseline gradient.
+                  unbiased <strong>RLOO (REINFORCE Leave-One-Out)</strong> baseline gradient—equivalent to centering
+                  each rollout reward against the mean of the other <MathFormula tex="G - 1" /> rollouts in its group.
                 </Callout>
               </Fragment>
             </div>
@@ -479,23 +480,23 @@ export const grpoRlvrHallucinationsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Add a 32B Value Critic V_ψ trained with MSE while keeping 1/|o_i| and symmetric ε=0.2',
+                  label: 'Add a 32B Value Critic V_ψ trained with MSE while retaining 1/|o_i| averaging and symmetric ε = 0.2',
                   detail: 'Adding a Value Critic doubles trainable memory without fixing dead groups, length asymmetry, or Clip-Higher.',
                 },
                 {
                   id: 'b',
-                  label: 'Set β_KL = 10.0 and reduce group size to G = 1 so every rollout has nonzero advantage',
+                  label: 'Increase β_KL to 10.0 and shrink group size to G = 1 so every rollout keeps a nonzero advantage',
                   detail: 'At G = 1, r_1 − mean(r) = 0 identically for every prompt, killing all policy gradients.',
                 },
                 {
                   id: 'c',
-                  label: 'Switch from verifiable math grading to an unregularized neural Reward Model trained on prose length',
+                  label: 'Replace deterministic math grading with an unregularized neural Reward Model scored on prose length',
                   detail: 'Replacing RLVR with a length-biased neural RM worsens verbosity hacking and reintroduces Goodhart collapse.',
                 },
                 {
                   id: 'd',
-                  label: 'Apply DAPO/Dr. GRPO fixes: remove 1/|o_i| & std(r) scaling (token-level loss), filter dead 0/G and G/G groups via dynamic sampling, and raise ε_high > ε_low (Clip-Higher)',
-                  detail: 'Correct: token-level / fixed-denominator loss removes the length-inflation asymmetry on wrong rollouts, dynamic sampling eliminates zero-gradient dead groups, and Clip-Higher restores low-probability exploratory token growth.',
+                  label: 'Use token-level loss without std(r) scaling, filter dead 0/G and G/G groups, and raise ε_high > ε_low',
+                  detail: 'Correct (DAPO / Dr. GRPO): token-level / fixed-denominator loss removes the length-inflation asymmetry on wrong rollouts, dynamic sampling eliminates zero-gradient dead groups, and Clip-Higher restores low-probability exploratory token growth.',
                 },
               ]}
               correctId="d"
@@ -753,22 +754,22 @@ export const grpoRlvrHallucinationsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Arbitrary singleton facts (n₁/N) face an information-theoretic hallucination floor in parametric weights, and standard helpfulness/0-1 rewards penalize IDK; you need RAG/tool lookup plus abstention-aware scoring (λ_wrong > 0)',
-                  detail: 'Correct: general helpfulness DPO compresses confidence further without adding external facts or incentivizing abstention. Grounding via RAG/tools removes the parametric missing-mass floor, while penalizing wrong guesses (λ_wrong > 0) makes abstaining optimal when retrieval returns nothing.',
+                  label: 'Singleton facts face a missing-mass floor; pair RAG/tools with abstention penalties (λ_wrong > 0)',
+                  detail: 'Correct: arbitrary singleton facts (n₁/N) face an information-theoretic hallucination floor in parametric weights, and standard 0/1 helpfulness rewards penalize IDK. Grounding via RAG/tools removes the parametric floor, while λ_wrong > 0 makes abstaining optimal when retrieval returns nothing.',
                 },
                 {
                   id: 'b',
-                  label: 'DPO only works with Bradley–Terry reward models; switching to PPO with a larger Value Critic eliminates singleton-fact hallucinations without RAG',
+                  label: 'Switch from DPO to PPO with a larger Value Critic so RL eliminates singleton-fact guesses directly',
                   detail: 'PPO suffers the exact same information-theoretic bound on unseen/singleton arbitrary facts and compresses calibration even more via reverse-KL.',
                 },
                 {
                   id: 'c',
-                  label: 'Lower the sampling temperature to T = 0.0 (greedy decoding); greedy decoding guarantees 0% hallucination rate',
+                  label: 'Set decoding temperature T = 0.0 (greedy) so the model never samples fabricated directory numbers',
                   detail: 'Greedy decoding only selects the single modal guess; on an unknown arbitrary fact, the modal guess is still a confident fabrication.',
                 },
                 {
                   id: 'd',
-                  label: 'Switch from BF16 to FP32 weights; numerical rounding in BF16 causes the 28% fabrication rate',
+                  label: 'Cast model weights from BF16 to FP32 so floating-point rounding stops corrupting retrieved digits',
                   detail: 'The 28% error rate reflects missing training information (singleton facts) and missing abstention incentives, not floating-point precision.',
                 },
               ]}
@@ -995,22 +996,22 @@ export const grpoRlvrHallucinationsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Train 10 epochs of SFT on all 500K wiki dates + 200K logs, and skip RLVR and RAG completely',
+                  label: 'Run 10 epochs of SFT on all 500K wiki dates plus 200K logs, and skip RLVR and RAG completely',
                   detail: 'Over-epoching SFT on arbitrary changing dates violates LIMA/Kalai–Vempala bounds and cannot learn negative contrasts from thumbs-down logs.',
                 },
                 {
                   id: 'b',
-                  label: 'Use curated SFT (≤2–3 epochs, prompt-masked) for format/tools; KTO on the unpaired production thumbs-up/down logs; Dr. GRPO/DAPO RLVR on the sandboxed unit-test runner; and RAG + λ_wrong > 0 abstention for the changing internal wiki',
-                  detail: 'Correct: every signal goes to its native objective—unpaired logs match KTO, deterministic unit tests match critic-free RLVR (Dr. GRPO/DAPO), and changing arbitrary dates bypass parametric singleton bounds via RAG + abstention calibration.',
+                  label: 'Use prompt-masked SFT, KTO on unpaired logs, Dr. GRPO/DAPO on tests, and RAG + λ_wrong > 0',
+                  detail: 'Correct: curated SFT (≤2–3 epochs, prompt-masked) elicits format/tools; unpaired thumbs-up/down logs match KTO; deterministic sandboxed unit tests match critic-free RLVR (Dr. GRPO/DAPO); and changing arbitrary dates bypass parametric singleton bounds via RAG + λ_wrong > 0 abstention.',
                 },
                 {
                   id: 'c',
-                  label: 'Convert the 200K unpaired logs into fake pairs and run vanilla DPO with β = 0.001, then use a learned neural RM instead of unit tests',
+                  label: 'Pair the 200K logs artificially for β = 0.001 DPO, and train a neural RM instead of unit tests',
                   detail: 'Replacing deterministic unit tests with a neural RM invites Goodhart reward hacking, and tiny β without anchoring causes severe likelihood displacement.',
                 },
                 {
                   id: 'd',
-                  label: 'Run PPO with 4 copies of the model solely on the wiki dates using 0/1 binary grading',
+                  label: 'Run 4-model PPO solely on the changing wiki dates using 0/1 binary accuracy grading without RAG',
                   detail: 'Binary 0/1 grading sets p* = 0 (incentivizing guessing) and PPO cannot overcome missing/changing arbitrary facts without retrieval.',
                 },
               ]}

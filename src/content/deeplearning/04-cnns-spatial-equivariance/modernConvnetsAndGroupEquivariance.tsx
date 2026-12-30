@@ -237,8 +237,11 @@ function GroupEquivarianceSvg() {
           </g>
         );
       })}
-      <text x="399" y="178" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Rotating input by +90° cyclically shifts channels (0° → 90° → 180° → 270°)!
+      <text x="399" y="171" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Rotating input +90° cyclically shifts
+      </text>
+      <text x="399" y="185" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        orientation channels: 0° → 90° → 180° → 270°
       </text>
 
       {/* Right: Invariant Pooling */}
@@ -616,23 +619,23 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Running 7×7 depthwise conv at C instead of 4C increases FLOPs 4× to maximize GPU occupancy',
-                  detail: 'Running at C instead of 4C reduces depthwise FLOPs 4×, not increases them',
+                  label: '7×7 at narrow C increases FLOPs 4× for occupancy, while GRN adds spatial softmax attention',
+                  detail: 'Running at C reduces depthwise FLOPs 4×, and GRN aggregates spatial L2 norms across channels (not spatial attention)',
                 },
                 {
                   id: 'b',
-                  label: 'LayerNorm requires 4× more parameters than BatchNorm so the bottleneck must be inverted',
-                  detail: 'LayerNorm only has 2C parameters (gamma, beta), identical to BatchNorm',
+                  label: 'LayerNorm requires 4× wider input channels, while GRN replaces GELU in the hidden layer',
+                  detail: 'LayerNorm has 2C parameters just like BatchNorm, and ConvNeXt V2 keeps GELU while replacing LayerScale with GRN',
                 },
                 {
                   id: 'c',
-                  label: 'GRN computes softmax spatial attention across H×W to replace the 7×7 kernel',
-                  detail: 'GRN aggregates spatial L2 norms to normalize across channels, not spatial attention',
+                  label: '7×7 before expansion preserves translation invariance, while GRN normalizes batch variance',
+                  detail: '7×7 at C is purely for FLOP/memory efficiency, and GRN normalizes across channels per sample (not batch variance)',
                 },
                 {
                   id: 'd',
-                  label: 'Placing 7×7 depthwise conv at narrow C keeps spatial FLOPs tiny (<2%), while GRN enforces cross-channel competition to prevent feature collapse during masked pre-training',
-                  detail: 'Matches Liu et al. (2022) efficiency and Woo et al. (2023) GRN design',
+                  label: '7×7 at narrow C keeps FLOPs tiny, while GRN drives channel competition to prevent collapse',
+                  detail: 'Matches Liu et al. (2022) <2% spatial FLOPs and Woo et al. (2023) GRN design under FCMAE',
                 },
               ]}
               correctId="d"
@@ -940,22 +943,22 @@ export const modernConvnetsAndGroupEquivarianceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Shape (B, 16, 64, 64); activations remain completely invariant (unchanged)',
+                  label: 'Shape (B, 16, 64, 64); activations stay strictly rotation-invariant without orientation slots',
                   detail: 'Lifting layers are equivariant, not invariant, and explicitly index |G|=8 orientation channels',
                 },
                 {
                   id: 'b',
-                  label: 'Shape (B, 16, 8, 64, 64) (or flattened 128 channels); activations both rotate spatially by 90° and cyclically permute across the 8 group orientation slots',
-                  detail: 'Matches exact semidirect action L_g F(t, r) = F(g⁻¹(t, r)) on ℤ² ⋊ D₄',
+                  label: 'Shape (B, 16, 8, 64, 64); maps rotate 90° spatially and cyclically permute across 8 group slots',
+                  detail: 'Matches exact semidirect action L_g F(t, r) = F(g⁻¹(t, r)) on ℤ² ⋊ D₄ (or flattened 128 channels)',
                 },
                 {
                   id: 'c',
-                  label: 'Shape (B, 16, 8, 64, 64); it requires 8× more independent learnable weights than 16 standard filters',
+                  label: 'Shape (B, 16, 8, 64, 64); requires 8× more independent learnable weights than 16 standard filters',
                   detail: 'All 8 orientations share the exact same canonical kernel ψ',
                 },
                 {
                   id: 'd',
-                  label: 'Componentwise ReLU on spin-1 E(2) vector fields preserves continuous SO(2) equivariance',
+                  label: 'Shape (B, 16, 8, 64, 64); componentwise ReLU preserves continuous spin-1 SO(2) irrep equivariance',
                   detail: 'Componentwise ReLU breaks SO(2) covariance on non-scalar irreps; Norm/Gated non-linearities are needed',
                 },
               ]}

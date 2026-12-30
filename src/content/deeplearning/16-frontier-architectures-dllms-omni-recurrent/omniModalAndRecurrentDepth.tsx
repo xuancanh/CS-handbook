@@ -145,7 +145,7 @@ function DiscreteCotVsLatentRecurrenceSvg() {
         3. Huginn (Recurrent Depth)
       </text>
       <text x="562" y="84" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        s_i = R(s_&#123;i-1&#125;, e) for i = 1..r
+        sᵢ = R(sᵢ₋₁, e) for i = 1..r
       </text>
       <text x="562" y="106" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         • Shared Core R looped r times
@@ -163,22 +163,32 @@ function DiscreteCotVsLatentRecurrenceSvg() {
   );
 }
 
-const TRANSFUSION_CODE = `def transfusion_forward(tokens, img_latents, t_noise, is_image_mask):
-    # Embed discrete text tokens and noisy continuous VAE patches x_t
-    e_txt = text_embed(tokens)                              # [B, L_txt, D]
+const TRANSFUSION_CODE = `def transfusion_forward(tokens, img_latents, t_noise, is_image_mask, lambda_diff: float = 5.0):
+    # tokens: [B, L] (text IDs at ~is_image_mask), img_latents: [B, N_img, C, H, W]
+    eps   = torch.randn_like(img_latents)
     x_t   = sqrt_alpha(t_noise) * img_latents + sigma(t_noise) * eps
-    e_img = patch_unet_down(x_t, t_noise)                   # [B, L_img, D]
-    h     = interleave_sequence(e_txt, e_img, is_image_mask)
+    e_txt = text_embed(tokens)                              # [B, L, D]
+    e_img = patch_unet_down(x_t, t_noise)                   # [B, N_img, D]
+    h     = interleave_sequence(e_txt, e_img, is_image_mask)  # [B, L, D]
 
     # Hybrid attention mask: causal across turns, bidirectional within image block
     attn_mask = build_transfusion_mask(is_image_mask)
     h_out = shared_transformer_trunk(h, attn_mask=attn_mask)
 
-    # Dual modality heads & combined loss
-    logits_txt = lm_head(h_out[~is_image_mask])
-    loss_lm    = cross_entropy(logits_txt[:-1], tokens[1:])
-    v_pred     = patch_unet_up(h_out[is_image_mask], t_noise)
-    loss_diff  = mse_loss(v_pred, target_velocity(img_latents, eps))
+    # Dual modality heads & combined loss (shifted [B, L-1] for B > 1 & interleaved turns)
+    logits = lm_head(h_out)                                 # [B, L, V]
+    shift_logits = logits[:, :-1]                           # [B, L-1, V]
+    shift_labels = tokens[:, 1:]                            # [B, L-1]
+    txt_target_mask = ~is_image_mask[:, 1:]                 # mask out image targets
+    loss_per_tok = cross_entropy(
+        shift_logits.reshape(-1, shift_logits.size(-1)),
+        shift_labels.reshape(-1),
+        reduction='none',
+    ).view_as(shift_labels)
+    loss_lm = (loss_per_tok * txt_target_mask).sum() / txt_target_mask.sum().clamp_min(1)
+
+    v_pred    = patch_unet_up(h_out[is_image_mask], t_noise)
+    loss_diff = mse_loss(v_pred, target_velocity(img_latents, eps))
     return loss_lm + lambda_diff * loss_diff`;
 
 export const omniModalAndRecurrentDepthTopic: Topic = {
@@ -220,8 +230,8 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <OmniModalParadigmsSvg />
               <Fragment index={1}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Limits of Late-Fusion Adapters
                     </div>
@@ -231,7 +241,7 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                       layer-by-layer visual reasoning.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       The Core Design Choice
                     </div>
@@ -265,8 +275,8 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
             'Chameleon unifies text and VQGAN image tokens under pure cross-entropy, but competing modality logit scales trigger softmax norm divergence at scale—solved via QK-Norm, dropout, and z-loss.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Chameleon Architecture (Meta, 2024)
                   </div>
@@ -279,7 +289,7 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                     interleaved arbitrarily with text using one uniform autoregressive objective.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Scaling Cliff: Softmax Logit Explosion
                   </div>
@@ -353,7 +363,7 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                   },
                   {
                     label: 'Complexity Drop & Power-Law Scaling',
-                    tex: '\\text{Serial steps: } n^2 \\to K \\approx 10, \\qquad \\text{Attention compute: } \\mathcal{O}(n^4) \\to \\mathcal{O}(n^2 \\log n)',
+                    tex: '\\text{Uncached AR gen compute: } \\mathcal{O}(n^6) \\to \\mathcal{O}(n^4) \\;\\; (\\text{steps: } n^2 \\to K = \\mathcal{O}(\\log n))',
                     note: 'VAR exhibits clean Chinchilla-style power-law scaling (R² > 0.99) and surpasses Diffusion Transformers (DiT) in FID and wall-clock speed.',
                   },
                 ]}
@@ -403,23 +413,23 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                 steps={[
                   {
                     title: 'Separate lightweight modality interfaces',
-                    lines: [2, 3, 4, 5, 6],
+                    lines: [2, 3, 4, 5, 6, 7],
                     explanation:
-                      'Discrete text uses a standard token embedding table; noisy continuous VAE latents x_t pass through a small spatial patchify/U-Net down-block so one shared Transformer trunk operates on unified D-dim tokens.',
+                      'Discrete text uses a standard token embedding table; noisy continuous VAE latents x_t (perturbed with sampled eps) pass through a small spatial patchify/U-Net down-block so one shared Transformer trunk operates on unified D-dim tokens.',
                     tag: 'Tokenization',
                   },
                   {
                     title: 'Hybrid causal + intra-image bidirectional mask',
-                    lines: [8, 9, 10],
+                    lines: [9, 10, 11],
                     explanation:
                       'Text tokens attend strictly causally. Tokens belonging to the same image block attend bidirectionally to each other while remaining causal with respect to preceding text/image turns.',
                     tag: 'Omni-Mask',
                   },
                   {
                     title: 'Joint LM + continuous diffusion/flow loss',
-                    lines: [12, 13, 14, 15, 16, 17],
+                    lines: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26, 27],
                     explanation:
-                      'Text positions supervise next-token cross-entropy; image positions supervise velocity/noise MSE scaled by λ_diff, eliminating VQ quantization loss without splitting the backbone.',
+                      'Shifted [B, L-1] next-token cross-entropy is masked by ~is_image_mask[:, 1:] so batched interleaved text-image turns train cleanly, while image positions supervise velocity/noise MSE scaled by λ_diff.',
                     tag: 'Dual Loss',
                   },
                 ]}
@@ -474,22 +484,22 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Pure bidirectional attention across the entire sequence with a shared discrete VQ vocabulary',
+                  label: 'Global bidirectional attention across all interleaved turns over a shared discrete VQ-VAE and BPE token vocabulary',
                   detail: 'Pure bidirectional masking breaks autoregressive text generation and discrete VQ tokens reintroduce quantization loss.',
                 },
                 {
                   id: 'b',
-                  label: 'Pure 1D causal attention across every image latent patch with MSE loss',
+                  label: 'Strict 1D causal raster attention over every continuous VAE image patch paired with token-level MSE reconstruction loss',
                   detail: '1D causal masking inside a continuous diffusion image prevents denoising tokens from conditioning on right/bottom spatial context.',
                 },
                 {
                   id: 'c',
-                  label: 'Causal attention across text and prior turns, switched to bidirectional attention within each continuous image block, trained with LM cross-entropy + λ·diffusion/flow loss',
+                  label: 'Causal attention across text/turns with bidirectional attention inside each image block, plus LM cross-entropy and λ·flow loss',
                   detail: 'Correct: causal inter-turn masking lets text KV-cache cleanly while intra-block bidirectional attention enables joint spatial denoising.',
                 },
                 {
                   id: 'd',
-                  label: 'Frozen ViT prefix tokens projected via a 2-layer MLP into a frozen LLM without image loss',
+                  label: 'Frozen ViT visual prefix tokens mapped through a 2-layer MLP adapter into a frozen LLM backbone with text-only supervision',
                   detail: 'That is a late-fusion adapter (LLaVA-style), which cannot synthesize native continuous images.',
                 },
               ]}
@@ -642,8 +652,8 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
             'Iterating weight-tied Transformer blocks fails without input re-injection (state drift), randomized depth training (fixed-depth overfitting), and bounded-norm skip connections.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     1. State Drift Without Input Re-Injection
                   </div>
@@ -654,7 +664,7 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
                     the fixed point to the prompt.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     2. Truncated BPTT vs. Depth Horizon
                   </div>
@@ -806,17 +816,17 @@ export const omniModalAndRecurrentDepthTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Train only at fixed r = 4 and use unconstrained Hyper-Connections without input re-injection',
+                  label: 'Pretrain only at fixed loop depth r = 4 while replacing residual skips with unconstrained Hyper-Connections and no input anchor',
                   detail: 'Fixed r = 4 fails to generalize to r = 24, and missing input re-injection causes state drift at higher iterations.',
                 },
                 {
                   id: 'b',
-                  label: 'Project every intermediate recurrent state s_i through the vocabulary softmax and feed the 1-hot token back in',
+                  label: 'Project every intermediate latent state s_i through the vocabulary softmax head and feed the sampled 1-hot token back to layer 0',
                   detail: 'Projecting to 1-hot tokens recreates the discrete CoT bottleneck and abandons latent recurrence.',
                 },
                 {
                   id: 'c',
-                  label: 'Replace the recurrent core with a 1-step full-sequence masked diffusion pass at r = 1',
+                  label: 'Replace the weight-tied recurrent core with a 1-step full-sequence masked diffusion pass so every loop executes at fixed depth r = 1',
                   detail: 'A 1-step diffusion pass fixes serial depth and loses iterative latent refinement.',
                 },
                 {

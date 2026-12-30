@@ -225,7 +225,7 @@ function GoodhartCurveSvg() {
       <text x="238" y="64" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Peak Gold d*
       </text>
-      <text x="355" y="56" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="406" y="68" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
         R_proxy(d)
       </text>
       <text x="372" y="164" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
@@ -237,27 +237,30 @@ function GoodhartCurveSvg() {
 
       <rect x="538" y="10" width="268" height="186" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
       <text x="552" y="30" fontSize="9.8" fontWeight="700" fill="var(--text)">
-        Goodhart Scaling Law
+        Goodhart Scaling Laws (Gao et al.)
       </text>
-      <text x="552" y="56" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--accent)">
-        R_gold(d) = d·(α − β_RM · log d)
+      <text x="552" y="52" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--accent)">
+        RL (PPO): R_RL(d) = d(α_RL − β_RL log d)
       </text>
-      <text x="552" y="80" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="552" y="69" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Best-of-N: R_BoN(d) = d(α_BoN − β_BoN d)
+      </text>
+      <text x="552" y="90" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         1. Proxy RM has finite params/data
       </text>
-      <text x="552" y="100" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        2. Larger RM pushes β_RM down
+      <text x="552" y="109" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        2. Larger RM pushes β down (later d*)
       </text>
-      <text x="552" y="120" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="552" y="128" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         3. BoN KL ≈ log N − (N−1)/N
       </text>
-      <text x="552" y="140" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="552" y="147" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         4. RL reaches higher d faster,
       </text>
-      <text x="552" y="156" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="552" y="162" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         hacking length/style before gold.
       </text>
-      <text x="552" y="180" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="552" y="182" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--danger)">
         Fix: KL penalty + RM ensembles
       </text>
     </svg>
@@ -610,22 +613,22 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Under the Superficial Alignment Hypothesis, SFT over-epoched on unknown facts teaches confident fabrication while causing representation drift on coding',
-                  detail: 'Correct: SFT cannot reliably inject large volumes of ungrounded factual knowledge; forcing the model to imitate confident answers for unknown entities trains it to guess fluently, while 6 epochs erode base capabilities.',
+                  label: 'SFT over-epoched on unknown facts elicits confident guessing while drifting coding weights',
+                  detail: 'Correct: under the Superficial Alignment Hypothesis, SFT cannot reliably inject large volumes of ungrounded factual knowledge; forcing the model to imitate confident answers for unknown entities trains it to guess fluently, while 6 epochs erode base capabilities.',
                 },
                 {
                   id: 'b',
-                  label: 'Assistant-only loss masking caused the bug; unmasked user prompts are required to store biomedical facts',
+                  label: 'Assistant-only loss masking caused the bug; unmasked user prompts are needed to store facts',
                   detail: 'Prompt masking prevents wasting capacity on user query phrasing; unmasking prompts would not resolve factual memorization or forgetting.',
                 },
                 {
                   id: 'c',
-                  label: 'LIMA proved that SFT never changes model behavior unless at least 10 million preference pairs are added',
+                  label: 'LIMA proved SFT requires at least 10M preference pairs before behavior or format stabilizes',
                   detail: 'LIMA demonstrated the opposite: 1,000 high-quality curated SFT pairs suffice for style/format elicitation when knowledge is already in the base model.',
                 },
                 {
                   id: 'd',
-                  label: 'Increasing the SFT learning rate by 10× and training to 15 epochs will eliminate both errors',
+                  label: 'Raising the SFT learning rate by 10× and training to 15 epochs will prevent both regressions',
                   detail: 'Higher LR and more epochs worsen catastrophic forgetting and memorization of fabricated completions.',
                 },
               ]}
@@ -651,7 +654,7 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
       depth: 'mechanism',
       summary:
         'Pairwise preference modeling via Bradley–Terry, exact analytical derivation of the KL-regularized optimal policy π*_β, the four-model PPO training loop, and Gao et al. reward-overoptimization scaling laws.',
-      prerequisites: ['SFT Policy π_ref (13.1.1)', 'Policy Gradients & Variance Reduction'],
+      prerequisites: ['SFT Policy π_ref (13.1.1)', 'Log-Likelihood Gradients & Expectations (Ch 1, 9, 11)'],
       terms: ['Bradley–Terry Model', 'RLHF', 'PPO', 'KL Regularization', 'Goodhart Law', 'Reward Hacking'],
       slides: [
         {
@@ -747,14 +750,24 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
         },
         {
           id: 'ppo-four-model-internals',
-          title: 'PPO-RLHF Internals: Four-Model Memory Layout, Per-Token KL & Clipped Surrogate',
-          subtitle: 'Stage 3 · Actor, Critic, Reference & Reward models + GAE mechanics',
+          title: 'PPO-RLHF Internals: Policy Gradients, GAE, Four-Model Memory & Clipped Surrogate',
+          subtitle: 'Stage 3 · Policy-gradient baseline, GAE (Generalized Advantage Estimation) & Actor–Critic loop',
           tag: 'Stage 3 · Internals',
           fragments: 1,
           takeaway:
-            'Standard PPO-RLHF keeps four LLM-sized networks resident (Actor, Critic, frozen Reference, frozen Reward), shaping per-token rewards with −β·log(π_θ/π_ref) and clipping policy ratios within [1−ε, 1+ε].',
+            'Standard PPO-RLHF keeps four LLM-sized networks resident (Actor, Critic, frozen Reference, frozen Reward), using Generalized Advantage Estimation (GAE) and per-token −β·log(π_θ/π_ref) shaping with clipped policy ratios in [1−ε, 1+ε].',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <Callout kind="invariant" title="Policy Gradient & GAE (Generalized Advantage Estimation) Warmup">
+                <strong>1. Policy Gradient &amp; Baseline:</strong> Optimizing expected return via the score-function identity
+                gives <MathFormula tex="\nabla_\theta J(\theta) = \mathbb{E}[\sum_t \nabla_\theta \log \pi_\theta(y_t\mid s_t)\,\hat{A}_t]" />,
+                where subtracting a learned state-value baseline <MathFormula tex="V_\psi(s_t)" /> cuts gradient variance without bias.{' '}
+                <strong>2. Generalized Advantage Estimation (GAE):</strong> Compute 1-step TD residuals{' '}
+                <MathFormula tex="\delta_t = r_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)" /> and blend horizons via{' '}
+                <MathFormula tex="\hat{A}_t = \sum_{k \ge 0} (\gamma\lambda)^k \delta_{t+k}" /> (trading bias at{' '}
+                <MathFormula tex="\lambda = 0" /> against Monte Carlo variance at <MathFormula tex="\lambda = 1" />), then clip{' '}
+                <MathFormula tex="\rho_t = \pi_\theta/\pi_{\theta_{\text{old}}}" /> inside <MathFormula tex="[1-\varepsilon, 1+\varepsilon]" />.
+              </Callout>
               <SequenceDiagram
                 title="One PPO-RLHF Rollout & Optimization Step"
                 actors={[
@@ -851,10 +864,12 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
               <p>
                 In <em>Scaling Laws for Reward Model Overoptimization</em> (ICML 2023), Gao, Schulman, and Hilton
                 trained synthetic gold reward models (up to 3B parameters) to label preferences and measured how proxy
-                RMs (3M–3B) behaved under both Best-of-N sampling and PPO RL. They discovered an empirical functional
-                form parameterized by <MathFormula tex="d = \sqrt{D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}})}" />:
-                <MathFormula tex="\; R_{\text{gold}}(d) = d(\alpha_{\text{bof}} - \beta_{\text{bof}}\log d)" /> for
-                Best-of-N (and a closely related shifted form for RL).
+                RMs (3M–3B) behaved under both Best-of-N sampling and PPO RL. They discovered distinct empirical
+                functional forms parameterized by <MathFormula tex="d = \sqrt{D_{\text{KL}}(\pi_\theta \| \pi_{\text{ref}})}" />:
+                RL (PPO) follows{' '}
+                <MathFormula tex="R_{\text{RL}}(d) = d(\alpha_{\text{RL}} - \beta_{\text{RL}}\log d)" />, whereas
+                Best-of-N sampling is linear inside the parentheses,{' '}
+                <MathFormula tex="R_{\text{BoN}}(d) = d(\alpha_{\text{BoN}} - \beta_{\text{BoN}} d)" />.
               </p>
               <p>
                 Crucially, larger proxy RMs shift the Goodhart cliff rightward (higher <MathFormula tex="d^*" />),
@@ -888,22 +903,22 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Remove the KL penalty completely (β = 0) so the actor can optimize the reward model even faster',
+                  label: 'Set KL penalty β = 0 so the actor maximizes the proxy reward without trust-region constraints',
                   detail: 'Setting β = 0 eliminates the trust region altogether and accelerates collapse onto RM blind spots.',
                 },
                 {
                   id: 'b',
-                  label: 'Increase KL penalty β (e.g., 0.05–0.15) or apply adaptive KL control + length-debiased RM ensemble, and early-stop before d*',
+                  label: 'Raise β (e.g., 0.05–0.15) or use adaptive KL + length-debiased RM ensemble, stopping before d*',
                   detail: 'Correct: KL = 42 nats means d = √42 ≈ 6.5 is well past the Goodhart peak d*. Strengthening β restores the Gibbs trust region, while RM ensembling and length debiasing reduce proxy exploitation.',
                 },
                 {
                   id: 'c',
-                  label: 'Replace the frozen reference model π_ref with the current actor π_θ every 50 steps without re-training the RM',
+                  label: 'Reset the frozen reference π_ref to the current actor π_θ every 50 steps during PPO training',
                   detail: 'Resetting π_ref to the drifting actor allows unbounded cumulative drift away from the SFT prior.',
                 },
                 {
                   id: 'd',
-                  label: 'Switch from Bradley–Terry pairwise loss to unnormalized MSE on scalar RM outputs during PPO',
+                  label: 'Replace Bradley–Terry pairwise loss with unnormalized MSE on scalar RM outputs during PPO',
                   detail: 'The RM is already frozen during PPO; the failure is over-optimizing an imperfect proxy at excessive KL.',
                 },
               ]}
@@ -1255,22 +1270,22 @@ export const sftRlhfDpoAlignmentTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The partition function Z(x) failed to cancel in PyTorch; recompute Z(x) explicitly over the full vocabulary',
+                  label: 'The partition function Z(x) failed to cancel in PyTorch and must be estimated over the vocab',
                   detail: 'Z(x) cancels identically in the log-ratio difference and never needs explicit estimation.',
                 },
                 {
                   id: 'b',
-                  label: 'DPO requires an explicit Value Critic network V_ψ to center token-level advantages',
+                  label: 'DPO lacks a learned Value Critic V_ψ to center token-level advantages across shared prefixes',
                   detail: 'DPO is critic-free by design; adding a critic turns it into PPO rather than explaining the negative log-prob drift.',
                 },
                 {
                   id: 'c',
-                  label: 'Likelihood displacement pulled shared prefix/chosen tokens down alongside y_l; switch to DPO + SFT NLL anchor (or IPO/online rollouts) and raise β',
+                  label: 'Likelihood displacement pulled shared tokens down; add an SFT NLL anchor or IPO and raise β',
                   detail: 'Correct: shared prefix tokens cause negative gradients on y_l to depress y_w too while still widening Δr̂. Adding an NLL term −λ·log π(y_w|x), bounding margin (IPO), or using online pairs stops OOD mass leakage.',
                 },
                 {
                   id: 'd',
-                  label: 'Set label_smoothing = 0.5 in cDPO so both chosen and rejected responses receive equal positive gradients',
+                  label: 'Set label_smoothing = 0.5 in cDPO so chosen and rejected completions receive equal gradients',
                   detail: 'Setting ε = 0.5 zeroes out the preference signal completely: 0.5·(−log σ(z)) + 0.5·(−log σ(−z)) is symmetric.',
                 },
               ]}

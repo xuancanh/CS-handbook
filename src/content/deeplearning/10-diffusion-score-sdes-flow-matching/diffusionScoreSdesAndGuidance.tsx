@@ -452,8 +452,8 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
             'If ᾱ_T > 0 the model is trained on x_T that still leaks low-frequency signal (e.g. mean brightness) but sampled from pure noise — a train/test mismatch that silently caps the reachable output distribution.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Pathology 1: Non-Zero Terminal SNR (Lin et al., 2024)
                   </div>
@@ -464,7 +464,7 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
                   </p>
                   <MathFormula tex="\text{Fix: rescale so } \bar\alpha_T = 0,\ \text{use } v\text{-pred, trailing timesteps}" display />
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     Pathology 2: Wasted Steps &amp; Conflicting Gradients
                   </div>
@@ -523,22 +523,22 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The VAE decoder clips dark latents; retrain the autoencoder with a perceptual loss',
+                  label: 'The VAE decoder clips extreme dark latents toward zero; retrain the autoencoder with a perceptual LPIPS loss and wider latent range',
                   detail: 'The VAE reconstructs dark images fine; the issue is which latents the diffusion model can reach from pure noise.',
                 },
                 {
                   id: 'b',
-                  label: 'CFG scale is too low; raising w to 15 will push brightness to the extremes',
+                  label: 'The CFG scale is too conservative; raising guidance w to 15 amplifies conditional contrast and pushes image brightness to pure black',
                   detail: 'Higher CFG causes oversaturation in color but does not fix the missing low-frequency mean mode.',
                 },
                 {
                   id: 'c',
-                  label: 'Non-zero terminal SNR leaks the image mean into x_T during training while sampling starts from zero-mean noise; rescale to ᾱ_T = 0, switch to v-prediction and trailing timestep spacing',
-                  detail: 'Correct: Lin et al. (2024) — at SNR = 0 ε-prediction is degenerate (x_T = ε), hence the switch to v-prediction.',
+                  label: 'Non-zero terminal SNR leaks image mean into x_T during training; rescale schedule to ᾱ_T = 0, switch to v-pred and use trailing timesteps',
+                  detail: 'Correct: Lin et al. (2024) — sampling starts from zero-mean noise while x_T leaked the image mean; at SNR = 0 ε-prediction is degenerate (x_T = ε), hence the switch to v-prediction.',
                 },
                 {
                   id: 'd',
-                  label: 'Increase T from 1000 to 4000 steps with the same β range so x_T becomes pure noise',
+                  label: 'Increase T from 1000 to 4000 steps while keeping the same β endpoint range so the forward chain naturally reaches pure zero-mean noise',
                   detail: 'Rescaling T without fixing the endpoint still leaves a non-zero ᾱ_T unless the schedule is explicitly rescaled; it also quadruples sampling cost.',
                 },
               ]}
@@ -948,22 +948,22 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The reverse SDE and the PF-ODE transport noise to the same marginals p_t, so (i) and (ii) agree in distribution; (iii) returns the MMSE posterior mean, which at maximal noise is ≈ the data mean for every seed',
-                  detail: 'Correct: Tweedie gives E[x₀|x_T], the average over all images consistent with near-pure noise — a single blurry mean, not a sample.',
+                  label: 'Reverse SDE and PF-ODE share the same marginals p_t so (i) and (ii) match in distribution; (iii) gives the MMSE posterior mean ≈ data mean',
+                  detail: 'Correct: Tweedie gives E[x₀|x_T], the average over all images consistent with near-pure noise — a single blurry mean ≈ data mean for every seed, not a sample.',
                 },
                 {
                   id: 'b',
-                  label: 'DDIM is a different trained model with its own objective, so it happens to match DDPM by coincidence; (iii) fails because the score is zero at t = T',
+                  label: 'DDIM uses a separate objective and matches DDPM only empirically; (iii) collapses to gray because the VP score ∇log p_T vanishes at t = T',
                   detail: 'DDIM reuses the exact same network; at t = T the VP score is ≈ −x, not zero.',
                 },
                 {
                   id: 'c',
-                  label: 'The PF-ODE has different marginals from the SDE but higher likelihood; (iii) fails because ε-prediction is undefined at t = T',
+                  label: 'The PF-ODE transports different marginals p_t than the SDE with higher likelihood; (iii) fails because ε-prediction is undefined at t = T',
                   detail: 'Song et al. prove the PF-ODE shares all marginals p_t; ε-prediction is only degenerate at exactly zero terminal SNR.',
                 },
                 {
                   id: 'd',
-                  label: 'Tweedie’s formula only applies to Gaussian data, so (iii) is invalid for images',
+                  label: 'Tweedie’s identity holds strictly when p₀(x) itself is Gaussian, so single-step denoising (iii) is mathematically invalid for image priors',
                   detail: 'Tweedie holds for any p₀ under Gaussian corruption — the derivation never assumed Gaussian data.',
                 },
               ]}
@@ -1076,8 +1076,8 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
             'High guidance inflates the norm of the guided prediction and collapses diversity; modern fixes restrict WHEN guidance is applied (mid-noise intervals), WHICH direction is extrapolated (orthogonal/APG), or WHAT the negative model is (Autoguidance).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Symptoms at High w
                   </div>
@@ -1088,7 +1088,7 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
                     <li>High-noise guidance fixes layout too early → mode dropping</li>
                   </ul>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Fixes (verified publications)
                   </div>
@@ -1155,15 +1155,15 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
                   display
                 />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Low noise (σ → 0)</div>
                   <p style={{ fontSize: '0.84rem', margin: 0, lineHeight: 1.5 }}>
                     <MathFormula tex="c_{\text{skip}} \to 1,\ c_{\text{out}} \to 0" />: the denoiser passes x through and
                     the network predicts a small correction — like ε-prediction, avoiding error amplification.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>High noise (σ ≫ σ_d)</div>
                   <p style={{ fontSize: '0.84rem', margin: 0, lineHeight: 1.5 }}>
                     <MathFormula tex="c_{\text{skip}} \to 0,\ c_{\text{out}} \to \sigma_d" />: the network predicts x₀
@@ -1213,23 +1213,23 @@ export const diffusionScoreSdesAndGuidanceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Switch from DPM-Solver++ to 1000-step ancestral sampling; stochasticity restores diversity at any w',
+                  label: 'Switch from DPM-Solver++ to 1000-step ancestral DDPM sampling so fresh Langevin noise at every step restores seed diversity at w = 9',
                   detail: 'Ancestral noise does not undo the sharpened target distribution; it only multiplies cost by ~50×.',
                 },
                 {
                   id: 'b',
-                  label: 'Increase the condition-dropout rate p_uncond to 0.5 during sampling',
+                  label: 'Increase the condition-dropout rate p_uncond to 0.5 at inference time to inject extra unconditional score diversity across seeds',
                   detail: 'p_uncond is a training-time hyperparameter; it cannot be changed at sampling, and 0.5 would harm the conditional model.',
                 },
                 {
                   id: 'c',
-                  label: 'Remove the unconditional branch entirely and sample with w = 1 plus a sharper noise schedule',
+                  label: 'Drop the unconditional branch completely and sample strictly at w = 1 with a steeper cosine schedule to restore natural saturation',
                   detail: 'w = 1 typically gives poor adherence on web-scale text–image data; schedule tweaks do not replace guidance.',
                 },
                 {
                   id: 'd',
-                  label: 'Apply guidance only in a limited middle noise interval (and/or rescale/APG to control the parallel component), keeping w ≈ 1 at the highest noise levels where global layout is decided',
-                  detail: 'Correct: high-noise guidance collapses layouts (diversity), the parallel component drives oversaturation (Kynkäänniemi et al., 2024; Sadat et al., 2025).',
+                  label: 'Apply guidance only in a mid-noise interval (and/or CFG rescale or APG), keeping w ≈ 1 at high noise where global layout is decided',
+                  detail: 'Correct: high-noise guidance collapses layouts (diversity), while controlling the parallel component (CFG rescale / APG) removes oversaturation (Kynkäänniemi et al., 2024; Sadat et al., 2025).',
                 },
               ]}
               correctId="d"

@@ -459,15 +459,15 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
         {
           id: 'entropy-collapse-sinks-qknorm',
           title: 'Scaling Pathologies: Attention Entropy Collapse, Sinks & QK-Norm',
-          subtitle: 'Stage 4 · Why logits explode in >10B runs, why BOS acts as a no-op sink, and how QK-Norm fixes it',
+          subtitle: 'Stage 4 · Why logits explode in >10B runs, why <BOS> (Beginning-of-Sequence) acts as a no-op sink, and how QK-Norm fixes it',
           tag: 'Internals · Stability',
           fragments: 1,
           takeaway:
             'Unconstrained W_Q and W_K spectral norms grow monotonically during pre-training, causing attention entropy collapse and loss spikes; QK-Norm bounds query/key norms before the dot product.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Pathology 1: Logit Growth &amp; Entropy Collapse
                   </div>
@@ -480,14 +480,14 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
                   <MathFormula tex="\mathbf{z}_{\max} \to +\infty \;\implies\; H(\mathbf{a}) \to 0,\;\; \text{loss spike}" display />
                 </div>
 
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     Pathology 2: Attention Sinks (Xiao et al., 2024)
                   </div>
                   <p style={{ fontSize: '0.84rem', margin: '0 0 0.45rem 0', lineHeight: 1.5 }}>
                     Because softmax forces <MathFormula tex="\sum_{j \le t} a_{t,j} = 1" />, heads that want to remain
                     “inactive” (output near-zero residual delta) must dump surplus probability mass onto an early
-                    token—typically <code className="mono">&lt;BOS&gt;</code>—whose <MathFormula tex="v_0 \approx \mathbf{0}" />.
+                    token—typically the <em>Beginning-of-Sequence</em> token (<code className="mono">&lt;BOS&gt;</code>)—whose <MathFormula tex="v_0 \approx \mathbf{0}" />.
                   </p>
                   <MathFormula tex="\sum_j a_{t,j} = 1 \;\text{ & no-op desired} \implies a_{t,\mathrm{BOS}} \approx 0.7\!-\!0.95" display />
                 </div>
@@ -552,22 +552,22 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '1/√d_h makes logits zero-mean but doubles variance; switching to Post-LN removes logit growth',
+                  label: '1/√d_h centers logits at zero but doubles their variance over training; switching from Pre-LN to Post-LN eliminates logit growth',
                   detail: '1/√d_h divides variance by d_h (never doubles it), and Post-LN worsens gradient warmup instability.',
                 },
                 {
                   id: 'b',
-                  label: 'W_Q and W_K spectral norm growth inflated qᵀk/√d_h, collapsing softmax entropy and causing extreme Jacobian spikes; apply per-head QK-Norm',
+                  label: 'W_Q and W_K spectral norm growth inflated qᵀk/√d_h, collapsing softmax entropy and causing Jacobian spikes; apply per-head QK-Norm',
                   detail: 'Correct: QK-Norm applies RMSNorm/LayerNorm to Q and K per head before attention, bounding ||q|| and ||k|| norms directly.',
                 },
                 {
                   id: 'c',
-                  label: 'Softmax is scale-invariant, so logits of 48.0 have identical entropy to logits of 6.5; the spike came from causal masking',
+                  label: 'Softmax is scale-invariant, so logits of 48.0 keep identical entropy to 6.5; the spike came from causal masking instability',
                   detail: 'Softmax is shift-invariant, NOT scale-invariant: scaling logits by 7× sharply collapses entropy toward 0.',
                 },
                 {
                   id: 'd',
-                  label: 'Replacing 1/√d_h with 1/d_h² eliminates attention sinks permanently',
+                  label: 'Replacing 1/√d_h with 1/d_h² at initialization eliminates attention sinks and keeps logit norms bounded during BF16 training',
                   detail: '1/d_h² would make attention nearly uniform (maximum entropy) and cripple selective token lookup.',
                 },
               ]}
@@ -803,6 +803,14 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
             'Putting RoPE inside W^{UK} c_j^{KV} places a position-dependent rotation R_{j−t} between W^{UQ} and W^{UK}, blocking static absorption; splitting off a 64D decoupled rotary key k_t^R restores exact absorption.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <Callout kind="invariant" title="Forward Definition: What Is R_m? (Derived in Section 6.2.1)">
+                Rotary Position Embeddings (RoPE) multiply 2D query/key sub-vectors at position <MathFormula tex="m" />{' '}
+                by an orthogonal <MathFormula tex="2\times 2" /> block-diagonal rotation matrix{' '}
+                <MathFormula tex="R_m" /> satisfying <MathFormula tex="R_t^\top R_j = R_{j-t}" />. Because{' '}
+                <MathFormula tex="R_{j-t}" /> varies with relative offset <MathFormula tex="j - t" /> and does not
+                commute with dense matrices <MathFormula tex="W_h^{UK}" />, it blocks static absorption into{' '}
+                <MathFormula tex="W_h^{UQ}" />.
+              </Callout>
               <StateTrace
                 title="KV Mechanism State Trace (H_q = 64, d_h = 128, per-token per-layer)"
                 columns={['Property', 'Value', 'Transition']}
@@ -893,22 +901,22 @@ export const attentionMechanicsAndKvCompressionTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'W_h^{UQ T} R_{j−t} W_h^{UK} depends on relative offset (j−t), blocking static matrix absorption and forcing full K/V materialization; proper MLA caches 576 elements/token/layer',
+                  label: 'W_h^{UQ T} R_{j−t} W_h^{UK} varies with relative offset (j−t), blocking absorption and forcing full K/V cache; decoupled MLA caches 576 elems/tok/layer',
                   detail: 'Correct: because R_{j−t} varies with every key position j, you cannot absorb W_h^{UK} into W_h^{UQ}; decoupling a 64D rotary key k_j^R yields 512 + 64 = 576 cached scalars.',
                 },
                 {
                   id: 'b',
-                  label: 'RoPE commutes with arbitrary learned matrices W_h^{UK}, so absorption still works, and MLA stores 64 × (512 + 64) = 36,864 elements/token/layer',
+                  label: 'RoPE commutes with learned projections W_h^{UK}, so absorption still holds, and decoupled MLA caches 64 × (512 + 64) = 36,864 elems/tok/layer',
                   detail: 'RoPE is a 2×2 block-diagonal rotation that does NOT commute with dense learned matrices W_h^{UK}, and c_t^{KV} + k_t^R are shared across all heads (576 total, not ×64).',
                 },
                 {
                   id: 'c',
-                  label: 'Only the value projection W_h^{UV} breaks; MLA still stores 512 elements because k_j^R is recomputed from W^{DKV} c_j^{KV}',
+                  label: 'Only value absorption W_h^{UV} breaks during decoding; decoupled MLA caches 512 elems/tok/layer since k_j^R is recomputed from c_j^{KV}',
                   detail: 'k_j^R is projected from hidden state h_j via W^{KR}, not from c_j^{KV}, and it is the key dot product (where RoPE sits) that blocks absorption.',
                 },
                 {
                   id: 'd',
-                  label: 'Decoupled MLA stores 1,024 elements (512 for c_t^K + 512 for c_t^V) plus 64 × 64 = 4,096 for k_t^R',
+                  label: 'Absorption remains intact across all keys, while decoupled MLA caches 1,024 elems (c_t^K + c_t^V) plus 64 × 64 = 4,096 rotary scalars/tok/layer',
                   detail: 'MLA compresses K and V jointly into a single 512D latent c_t^{KV} and uses a single shared 64D rotary key k_t^R across heads.',
                 },
               ]}

@@ -679,10 +679,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
               scenario="A DeepSets model predicts molecular solvation energy (scalar) from N unordered atoms, replacing SUM pooling with MEAN pooling."
               prompt="Which statement accurately describes BOTH its symmetry class and the failure mode introduced by MEAN pooling?"
               options={[
-                { id: 'a', label: 'The layer is permutation-equivariant, and MEAN pooling fails only when N is odd.' },
-                { id: 'b', label: 'The model is permutation-invariant, and MEAN pooling collapses distinct multisets that share identical feature proportions (e.g., {a, b} vs. {a, a, b, b}).' },
-                { id: 'c', label: 'The model is E(3)-equivariant, and MEAN pooling preserves total atom counts accurately.' },
-                { id: 'd', label: 'Replacing SUM with MEAN breaks permutation symmetry entirely because division depends on node index.' },
+                { id: 'a', label: 'The layer is permutation-equivariant, and MEAN pooling loses information only when the atom count N is an odd prime integer.' },
+                { id: 'b', label: 'The model is permutation-invariant, and MEAN pooling merges multisets with identical ratios (e.g., {a, b} vs. {a, a, b, b}).' },
+                { id: 'c', label: 'The model is E(3)-equivariant, and MEAN pooling preserves exact total atom counts whenever input vectors are normalized.' },
+                { id: 'd', label: 'Replacing SUM with MEAN breaks permutation symmetry completely because dividing by N depends on the node index ordering.' },
               ]}
               correctId="b"
               explanation="A scalar readout over a set is permutation-invariant: f(PX) = f(X). MEAN pooling remains permutation-invariant, yet it destroys cardinality — {a, b} and {a, a, b, b} both average to [0.5, 0.5], making it impossible to distinguish dimers from monomers without feeding N explicitly."
@@ -992,10 +992,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
               scenario="A Staff engineer compares original GAT (2018) and GATv2 (2022) on a bipartite matching graph where each query node must select a different target key."
               prompt="Why does original GAT fundamentally fail this task while GATv2 succeeds?"
               options={[
-                { id: 'a', label: 'Original GAT omits softmax normalization, so attention weights explode to infinity.' },
-                { id: 'b', label: 'Original GAT lacks self-loops, preventing any eigenvalue from staying inside (−1, 1].' },
-                { id: 'c', label: 'Original GAT computes LeakyReLU(a₁ᵀWh_i + a₂ᵀWh_j), whose key ranking is independent of query node i; GATv2 puts LeakyReLU before aᵀ to make attention dynamic.' },
-                { id: 'd', label: 'GATv2 replaces message passing with cubic O(N³) Laplacian eigendecomposition.' },
+                { id: 'a', label: 'Original GAT omits row-wise softmax normalization across neighborhoods, so unnormalized edge logits explode with node degree.' },
+                { id: 'b', label: 'Original GAT removes self-loops from the normalized adjacency matrix, preventing Laplacian eigenvalues from staying in (−1, 1].' },
+                { id: 'c', label: 'Original GAT scores LeakyReLU(a₁ᵀWh_i + a₂ᵀWh_j), freezing key rank across queries; GATv2 moves LeakyReLU before aᵀ.' },
+                { id: 'd', label: 'GATv2 replaces sparse neighborhood aggregation with dense O(N³) normalized Laplacian eigendecomposition per forward pass.' },
               ]}
               correctId="c"
               explanation="Because a₁ᵀWh_i is an additive shift invariant to neighbor index j and LeakyReLU is monotonic, original GAT enforces a single static ranking of keys for all queries. Moving the nonlinearity between W and aᵀ in GATv2 lets every query condition which neighbor receives peak attention."
@@ -1263,10 +1263,10 @@ export const geometricBlueprintAndMpnnTopic: Topic = {
               scenario="You are designing a Graph Transformer for 80,000-node protein interaction graphs containing many symmetric cliques and triangles."
               prompt="Which positional encoding + global attention pairing avoids BOTH eigenvector sign ambiguity AND O(N²) memory blow-up?"
               options={[
-                { id: 'a', label: 'Raw un-augmented LapPE + dense Graphormer full attention.' },
-                { id: 'b', label: 'Flattened adjacency row index + absolute sinusoidal 1D positional encoding.' },
-                { id: 'c', label: 'All-pairs Floyd-Warshall SPD bias matrix materialized densely on GPU in FP32.' },
-                { id: 'd', label: 'Sign-invariant RWSE return probabilities (D⁻¹A)^k_ii + Exphormer sparse attention (local + virtual + expander edges).' },
+                { id: 'a', label: 'Raw un-augmented Laplacian eigenvector PE (LapPE) paired with dense all-pairs Graphormer global attention.' },
+                { id: 'b', label: 'Flattened adjacency row index concatenated with absolute sinusoidal 1D Transformer positional encodings.' },
+                { id: 'c', label: 'All-pairs Floyd-Warshall shortest-path distance (SPD) bias matrix materialized densely on GPU in FP32.' },
+                { id: 'd', label: 'Sign-invariant RWSE return probabilities (D⁻¹A)^k_ii paired with sparse Exphormer expander attention.' },
               ]}
               correctId="d"
               explanation="RWSE diagonal entries (D⁻¹A)^k_ii are strictly non-negative (zero ±1 sign or subspace-rotation ambiguity) and explicitly detect triangles/cycles starting at k=3. Exphormer scales strictly as O(N + E) via local edges, virtual hubs, and a constant-degree expander graph — eliminating the 80,000² = 6.4B-pair dense attention matrix."

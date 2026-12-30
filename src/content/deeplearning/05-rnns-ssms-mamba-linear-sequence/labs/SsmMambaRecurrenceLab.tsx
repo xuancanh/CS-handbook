@@ -47,9 +47,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     predictionPrompt:
       'In a 24-step Vanilla RNN with spectral radius ρ(W_hh) = 0.75 (and γ = sup|tanh′| = 1), what happens to the gradient norm ‖∂h₂₄ / ∂h₀‖₂ compared to an LSTM cell with forget gate f_t = 0.96?',
     options: [
-      { id: 'rnn-stable', label: 'Both preserve ~0.5 of the gradient back to t = 0' },
-      { id: 'rnn-vanish', label: 'Vanilla RNN collapses exponentially (~0.75²⁴ ≈ 10⁻³), while LSTM CEC retains 0.96²⁴ ≈ 0.38' },
-      { id: 'rnn-explode', label: 'Vanilla RNN gradients explode whenever ρ(W_hh) < 1' },
+      { id: 'rnn-stable', label: 'Both preserve ~0.5 of the gradient back to t = 0 through the recurrent transition' },
+      { id: 'rnn-vanish', label: 'Vanilla RNN collapses (~0.75²⁴ ≈ 10⁻³), while LSTM CEC retains 0.96²⁴ ≈ 0.38' },
+      { id: 'rnn-explode', label: 'Vanilla RNN gradients explode whenever ρ(W_hh) < 1 due to repeated tanh′ scaling' },
     ],
     truth: 'rnn-vanish',
     stepSummaries: [
@@ -70,9 +70,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     predictionPrompt:
       'For a diagonal S4 mode with continuous eigenvalue λ = −0.5 + i·3.0 and step size Δ = 0.4, what is the discrete pole magnitude |ā| = |exp(Δ·λ)|, and what happens if Re(λ) becomes +0.2?',
     options: [
-      { id: 'stable-blowup', label: '|ā| = exp(−0.2) ≈ 0.819 (stable decay); if Re(λ) = +0.2, |ā| > 1 and the state diverges exponentially' },
-      { id: 'osc-only', label: 'The imaginary part i·3.0 determines whether |ā| < 1 or |ā| > 1' },
-      { id: 'delta-invariant', label: 'Discretizing with ZOH always forces |ā| = 1 regardless of Re(λ)' },
+      { id: 'stable-blowup', label: '|ā| = exp(−0.2) ≈ 0.819 (stable); at Re(λ) = +0.2, |ā| > 1 and diverges' },
+      { id: 'osc-only', label: 'The imaginary part i·3.0 controls whether |ā| < 1 or |ā| > 1 diverges' },
+      { id: 'delta-invariant', label: 'ZOH discretization always forces |ā| = 1 on the unit circle for all λ' },
     ],
     truth: 'stable-blowup',
     stepSummaries: [
@@ -94,8 +94,8 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'In a 3-slot state tracking [A, _, _, B, _, _, C, _], why does an LTI SSM (fixed Δ) fail Selective Copying while Mamba succeeds?',
     options: [
       { id: 'lti-fft', label: 'LTI cannot use FFTs, whereas Mamba uses FFTs to jump over noise tokens' },
-      { id: 'lti-blind', label: 'LTI applies the same decay ā and input gain b̄ to both targets and filler noise, smearing/forgetting targets across variable gaps' },
-      { id: 'mamba-quad', label: 'Mamba computes quadratic attention scores between every pair of tokens' },
+      { id: 'lti-blind', label: 'LTI applies fixed (ā, b̄) to targets and noise, eroding signal across gaps' },
+      { id: 'mamba-quad', label: 'Mamba computes quadratic O(T²) attention scores between all token pairs' },
     ],
     truth: 'lti-blind',
     stepSummaries: [
@@ -116,9 +116,9 @@ const PRESETS: Record<PresetId, LabPreset> = {
     predictionPrompt:
       'When key k₁ reappears at t = 2 with a new value v = 4.0 (replacing v = 1.0 from t = 0), how does Gated DeltaNet S_t = αS_{t−1}(I − β k_t k_tᵀ) + β v_t k_tᵀ outperform pure additive linear attention (β=0 write / αS + vkᵀ)?',
     options: [
-      { id: 'delta-erases', label: 'DeltaNet projects out the stale component (α S_{t−1} k₁) along k₁ before writing 4.0, preventing additive interference' },
-      { id: 'delta-kv', label: 'DeltaNet stores every past key-value pair in an unbounded KV cache' },
-      { id: 'ssd-slower', label: 'Mamba-2 SSD matrix M = L ⊙ (CBᵀ) disagrees with the recurrent form h_t = a_t h_{t−1} + B_t x_t' },
+      { id: 'delta-erases', label: 'DeltaNet projects out α S_{t−1} k₁ along k₁ before writing 4.0 cleanly' },
+      { id: 'delta-kv', label: 'DeltaNet stores every past key-value pair in an unbounded O(T) KV cache' },
+      { id: 'ssd-slower', label: 'Mamba-2 SSD matrix L ⊙ (CBᵀ) disagrees with h_t = a_t h_{t−1} + B_t x_t' },
     ],
     truth: 'delta-erases',
     stepSummaries: [

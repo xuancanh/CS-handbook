@@ -562,22 +562,22 @@ export const universalApproxAndModernFfnsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Both claims are false: degree-3 polynomials can never exceed degree 3 for any width (Leshno iff condition), and g^(12) has 2¹² = 4,096 affine pieces while 500 shallow ReLU units yield ≤ 501 pieces',
-                  detail: 'Correct: polynomial activations stay bounded in degree regardless of width, and 501 < 4,096 makes exact matching impossible!',
+                  label: 'Both claims fail: cubic combinations stay degree ≤ 3 at any width, and g^(12) yields 4,096 pieces vs ≤ 501 shallow',
+                  detail: 'Correct: Leshno et al.’s iff condition rules out polynomial activations (degree-3 combinations never exceed degree 3), and g^(12) has 2¹² = 4,096 > 501 affine pieces!',
                 },
                 {
                   id: 'b',
-                  label: 'Claim 1 is true (z³ is continuous and unbounded), while Claim 2 is false because ReLU cannot approximate 1D waves',
+                  label: 'Claim 1 holds (z³ is continuous and unbounded), while Claim 2 fails because 1-layer ReLU cannot fit periodic waves',
                   detail: 'Even though z³ is continuous, any finite linear combination Σ vⱼ(wⱼx + bⱼ)³ remains a degree-≤3 polynomial and cannot match cos(x) within 10⁻⁴.',
                 },
                 {
                   id: 'c',
-                  label: 'Claim 1 is false, while Claim 2 is true because 500 > 36 gives more parameters than the deep network',
+                  label: 'Claim 1 fails (z³ stays polynomial), while Claim 2 holds because 500 units give more parameters than 36 deep units',
                   detail: 'Total parameter count does not determine linear-region count: 36 units across 12 layers generate 2¹² = 4,096 pieces vs. ≤ 501 for depth-2 width-500.',
                 },
                 {
                   id: 'd',
-                  label: 'Both claims are true as long as AdamW is used with cosine learning-rate decay',
+                  label: 'Both claims hold provided training uses AdamW with cosine decay and enough epochs to escape saddle points',
                   detail: 'Optimizer choice cannot overcome algebraic degree caps (Claim 1) or piecewise-linear piece-count ceilings (Claim 2).',
                 },
               ]}
@@ -1011,23 +1011,23 @@ export const universalApproxAndModernFfnsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'd_ffn = 12288 (4 · d_model); Xavier init doubles activation variance per ReLU layer',
+                  label: 'd_ffn = 12288 (4 · d_model); Xavier init doubles ReLU variance per layer and avoids dead-neuron drift',
                   detail: 'Keeping d_ffn = 4d with 3 matrices increases FFN parameters by 1.5× (12d² vs 8d²), and Xavier halves ReLU variance rather than doubling it.',
                 },
                 {
                   id: 'b',
-                  label: 'd_ffn = 6144 (2 · d_model); Xavier init causes zero dead ReLUs because variance stays 1.0',
+                  label: 'd_ffn = 6144 (2 · d_model); Xavier init preserves unit variance across depth and prevents dead ReLUs',
                   detail: 'd_ffn = 2d only gives 6d² parameters (25% smaller than 8d²), and Xavier init decays ReLU variance by 0.5 per layer.',
                 },
                 {
                   id: 'c',
-                  label: 'd_ffn = 4096 (4/3 · d_model); ReLU neurons automatically recover from dead states via second-order gradients',
+                  label: 'd_ffn = 4096 (4/3 · d_model); ReLU neurons recover from dead states via second-order Hessian curvature',
                   detail: '4/3 d gives only 4d² parameters (half budget), and dead ReLU neurons have 0 first- and second-order gradients.',
                 },
                 {
                   id: 'd',
-                  label: 'd_ffn = 8192 (⁸⁄₃ · 3072 = 8192, divisible by 256); Xavier init shrinks ReLU variance by 0.5^L and invites Dead-ReLU collapse',
-                  detail: 'Correct: 3 × 3072 × 8192 = 8 × 3072² exact parity (and 8192 = 32 × 256!), whereas Xavier 1/d_in decays ReLU variance by (½)^L across depth.',
+                  label: 'd_ffn = 8192 (⁸⁄₃ · d_model, 256-aligned); Xavier init shrinks ReLU variance by 0.5^L toward dead collapse',
+                  detail: 'Correct: (⁸⁄₃) × 3072 = 8192 gives exact 8d² parity (3 × 3072 × 8192 = 8 × 3072², and 8192 = 32 × 256!), whereas Xavier 1/d_in decays ReLU variance by (½)^L across depth.',
                 },
               ]}
               correctId="d"

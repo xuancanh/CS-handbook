@@ -19,9 +19,9 @@ const BARLOW_VICREG_CODE = `def barlow_twins_and_vicreg_losses(z1, z2, lambd=5e-
     z1_n = (z1 - z1.mean(dim=0)) / (z1.std(dim=0) + 1e-6)  # (B, D)
     z2_n = (z2 - z2.mean(dim=0)) / (z2.std(dim=0) + 1e-6)  # (B, D)
     c = (z1_n.T @ z2_n) / B                                # (D, D) cross-corr
-    on_diag = torch.diagonal(c).add_(-1.0).pow_(2).sum()   # invariance (C_ii -> 1)
+    on_diag = (torch.diagonal(c) - 1.0).pow(2).sum()      # invariance (C_ii -> 1)
     off_mask = ~torch.eye(D, dtype=torch.bool, device=z1.device)
-    off_diag = c[off_mask].pow_(2).sum()                   # redundancy (C_ij -> 0)
+    off_diag = c[off_mask].pow(2).sum()                    # redundancy (C_ij -> 0)
     loss_barlow = on_diag + lambd * off_diag
 
     # --- B. VICReg: NO stop-grad, NO EMA, NO BN required ---
@@ -664,22 +664,22 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'VICReg needs stop-gradient on z2 to avoid NaNs; SimSiam only collapses when you remove BatchNorm from the backbone',
+                  label: 'VICReg requires stop-gradient on the second branch z2 to prevent variance NaNs; SimSiam stays stable without stop-gradient whenever BatchNorm remains in the backbone',
                   detail: 'Wrong: VICReg is explicitly symmetric (no stop-grad needed), and SimSiam collapses to constant z = c immediately whenever stop-grad is turned off.',
                 },
                 {
                   id: 'b',
-                  label: 'VICReg NaN comes from computing MSE on unnormalized vectors; SimSiam works without stop-grad because the predictor acts as a negative-sample queue',
+                  label: 'VICReg NaNs arise from applying MSE loss to unnormalized embeddings; SimSiam avoids collapse without stop-gradient because predictor h acts as a negative-sample queue',
                   detail: 'Wrong: VICReg intentionally uses unnormalized MSE (variance hinge controls scale), and predictors do not store queued negative samples.',
                 },
                 {
                   id: 'c',
-                  label: 'VICReg NaN occurs because d/dx √(var) → ∞ whenever a feature dimension hits zero variance — place ε = 1e−4 inside sqrt(var + ε); and SimSiam strictly requires BOTH stop-gradient AND the predictor MLP h together (removing either collapses erank → 1)',
+                  label: 'VICReg NaNs arise because d/dx √(var) → ∞ at zero variance (put ε = 1e−4 inside sqrt(var + ε)); SimSiam needs BOTH stop-gradient and predictor h or erank → 1',
                   detail: 'Correct: sqrt(0) has infinite gradient even before ReLU kills it, and Chen & He (CVPR 2021) proved SimSiam collapses whenever either sg() or predictor h is removed.',
                 },
                 {
                   id: 'd',
-                  label: 'Barlow Twins and VICReg both collapse unless you set λ = 100 on the off-diagonal cross-correlation terms',
+                  label: 'VICReg NaNs occur when covariance regularization is too small; both Barlow Twins and VICReg collapse unless you set λ = 100 on off-diagonal cross-correlation terms',
                   detail: 'Wrong: setting λ = 100 with D(D−1) off-diagonal terms overwhelms invariance completely — Barlow Twins uses λ ≈ 5e−3.',
                 },
               ]}
@@ -991,22 +991,22 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '(1) Append 4 learnable register tokens to absorb global scratchpad summaries off background patches (Darcet et al., ICLR 2024); (2) Apply DINOv3 Gram anchoring regularizing pairwise patch similarities X_S X_Sᵀ to an earlier EMA teacher snapshot (Siméoni et al., 2025)',
-                  detail: 'Correct: register tokens remove background artifact spikes without harming global accuracy, and Gram anchoring preserves patch locality rotation-invariantly across long schedules.',
+                  label: '(1) Append 4 learnable register tokens to absorb global scratchpad summaries off background patches; (2) Add DINOv3 Gram anchoring matching X_S X_Sᵀ to an earlier EMA teacher',
+                  detail: 'Correct: register tokens (Darcet et al., ICLR 2024) remove background artifact spikes without harming global accuracy, and Gram anchoring (Siméoni et al., 2025) preserves patch locality rotation-invariantly across long schedules.',
                 },
                 {
                   id: 'b',
-                  label: '(1) Turn off teacher centering so one prototype absorbs all background mass; (2) Replace self-distillation with BERT 15% [MASK] tokens in pixel space',
+                  label: '(1) Turn off teacher centering so one prototype absorbs background norm; (2) Replace EMA self-distillation with BERT-style 15% [MASK] reconstruction directly in pixel space',
                   detail: 'Wrong: disabling centering causes dominant-dimension collapse, and 15% pixel masking leaves local patch shortcuts unsolved.',
                 },
                 {
                   id: 'c',
-                  label: '(1) Raise teacher temperature τ_t above student temperature τ_s; (2) Match student vectors directly to raw teacher pixels with MSE',
+                  label: '(1) Raise teacher temperature τ_t above student temperature τ_s to smooth maps; (2) Regress student patch tokens directly onto raw RGB teacher patches using L2 pixel MSE',
                   detail: 'Wrong: τ_t > τ_s induces uniform collapse, and raw pixel MSE pulls global features toward blurry texture averaging.',
                 },
                 {
                   id: 'd',
-                  label: '(1) Freeze the patch-embedding layer and remove all positional encodings; (2) Drop 90% of registers at inference and train only with InfoNCE',
+                  label: '(1) Freeze the linear patch-embedding projection and strip positional encodings; (2) Prune 90% of register tokens at test time and replace prototypes with batch InfoNCE',
                   detail: 'Freezing patch projection helped MoCo-v3 instability (not sky artifact scratchpad tokens), and removing positional encodings destroys spatial segmentation.',
                 },
               ]}
@@ -1198,7 +1198,7 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
               </div>
               <Fragment index={1}>
                 <Callout kind="research" title="World-Model Contrast: Sora/Video Diffusion vs. V-JEPA 2">
-                  Generative video diffusion simulators (Chapter 10/11) excel at photorealistic visual synthesis and
+                  Generative video diffusion simulators (Chapter 15) excel at photorealistic visual synthesis and
                   creative rollouts, yet spend huge inference FLOPs denoising every pixel. Latent world models like{' '}
                   <strong>V-JEPA 2-AC</strong> plan trajectories <em>directly in abstract latent space</em> — trading
                   pixel photorealism for speed, physical invariance, and closed-loop robotic control!
@@ -1372,23 +1372,23 @@ export const nonContrastiveDinoMaeJepaTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'V-JEPA generates sharper 4K photorealistic RGB video frames inside its decoder at every MPC planning rollout step',
+                  label: 'V-JEPA trains an autoregressive pixel decoder that synthesizes sharper 4K RGB rollouts at every MPC step so the planner scores candidate trajectories in image space',
                   detail: 'Wrong: V-JEPA has NO pixel decoder — it plans directly by minimizing L1 distance in abstract latent space, avoiding pixel rollouts entirely.',
                 },
                 {
                   id: 'b',
-                  label: 'Scattered small patches force deeper semantic reasoning than large contiguous blocks, so V-JEPA strictly uses 1% random pixel masking',
+                  label: 'Scattered tiny patches force deeper physical reasoning than large blocks, so V-JEPA masks 1% of individual pixels randomly and avoids contiguous spatio-temporal tubes',
                   detail: 'Wrong: scattered small patches allow trivial local neighbor interpolation; I-JEPA and V-JEPA deliberately mask large contiguous spatio-temporal blocks!',
                 },
                 {
                   id: 'c',
-                  label: 'V-JEPA replaces all self-attention layers with un-normalized cross-correlation Barlow matrices trained solely on ImageNet class labels',
+                  label: 'V-JEPA replaces ViT self-attention blocks with un-normalized Barlow cross-correlation matrices supervised purely by ImageNet class labels rather than EMA targets',
                   detail: 'Wrong: V-JEPA uses ViT encoders + narrow predictor trained self-supervised on unlabeled video with an EMA target encoder.',
                 },
                 {
                   id: 'd',
-                  label: 'Predicting contiguous multi-block EMA teacher latents prevents local interpolation shortcuts and discards unpredictable high-frequency texture entropy — so capacity focuses on physical dynamics, and V-JEPA 2-AC plans actions via latent energy minimization without decoding pixels',
-                  detail: 'Correct: multi-block masking + EMA latent targets capture intuitive physics cleanly, while V-JEPA 2.1 adds visible+masked dense loss and deep hierarchical supervision (+20-pt grasping gain).',
+                  label: 'Predicting contiguous multi-block EMA latents defeats local interpolation and drops unpredictable pixel entropy, letting V-JEPA 2-AC plan via latent energy without pixels',
+                  detail: 'Correct: multi-block masking + EMA latent targets capture intuitive physics cleanly so capacity focuses on physical dynamics, while V-JEPA 2.1 adds visible+masked dense loss and deep hierarchical supervision (+20-pt grasping gain).',
                 },
               ]}
               correctId="d"

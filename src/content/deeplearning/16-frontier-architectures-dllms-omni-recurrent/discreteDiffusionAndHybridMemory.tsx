@@ -186,22 +186,31 @@ function HybridMemorySpectrumSvg() {
 }
 
 const NSA_CODE = `def nsa_attention(q, k, v, block_size=64, top_k=16, win=512):
-    # q: [B, H, T, D], k/v: [B, H_kv, T, D] (grouped GQA heads)
+    B, H, T, D = q.shape
+    H_kv = k.shape[1]; G = H // H_kv; scale = D ** -0.5
+
     # 1) Coarse-grained block compression (learned MLP phi over each block)
-    k_cmp, v_cmp = compress_blocks(k, v, block_size)   # [B, H_kv, T//B, D]
-    p_cmp = softmax(q @ k_cmp.transpose(-1, -2) * scale, dim=-1)
-    o_cmp = p_cmp @ v_cmp
+    k_cmp, v_cmp = compress_blocks(k, v, block_size)   # [B, H_kv, N_blk, D]
+    q_grp = q.view(B, H_kv, G, T, D)
+    scores = (q_grp @ k_cmp.unsqueeze(2).transpose(-1, -2)) * scale
+    t_idx = torch.arange(T, device=q.device)[:, None]
+    blk_end = (torch.arange(k_cmp.shape[2], device=q.device)[None, :] + 1) * block_size - 1
+    causal_blk = blk_end <= t_idx                      # [T, N_blk]
+    scores = scores.masked_fill(~causal_blk, float('-inf'))
+    p_cmp = torch.where(causal_blk.any(-1, keepdim=True), softmax(scores, dim=-1), 0.0)
+    o_cmp = (p_cmp @ v_cmp.unsqueeze(2)).view(B, H, T, D)
 
     # 2) Fine-grained block selection driven by compressed attention scores
-    # Aggregate score across GQA query group so all heads share KV block loads
-    block_scores = p_cmp.sum(dim=1)                    # [B, T, T//B]
+    # Sum across query-group dim G so all heads in a KV group share block loads
+    block_scores = p_cmp.sum(dim=2)                    # [B, H_kv, T, N_blk]
     top_idx = topk(block_scores, k=top_k, dim=-1).indices
     k_slc, v_slc = gather_kv_blocks(k, v, top_idx, block_size)
-    o_slc = flash_sparse_attn(q, k_slc, v_slc)
+    o_slc = flash_sparse_attn(q, k_slc, v_slc, causal=True)
 
     # 3) Local sliding window + learned per-head gate fusion
     o_win = causal_window_attn(q, k, v, window_size=win)
-    g_cmp, g_slc, g_win = sigmoid(gate_proj(q)).unbind(-1)
+    gates = sigmoid(gate_proj(q)).unsqueeze(-1)        # [B, H, T, 3, 1]
+    g_cmp, g_slc, g_win = gates.unbind(-2)             # each [B, H, T, 1]
     return g_cmp * o_cmp + g_slc * o_slc + g_win * o_win`;
 
 export const discreteDiffusionAndHybridMemoryTopic: Topic = {
@@ -242,17 +251,17 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <DiscreteMaskingVsArSvg />
               <Fragment index={1}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.6rem' }}>
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.6rem' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Serial Decoding Ceiling
                     </div>
                     <p style={{ fontSize: '0.8rem', margin: 0, lineHeight: 1.45 }}>
-                      Emitting $L$ tokens takes $L$ full memory-bandwidth-bound forward passes. Speculative decoding
-                      helps only on predictable drafts.
+                      Emitting <MathFormula tex="L" /> tokens takes <MathFormula tex="L" /> full memory-bandwidth-bound
+                      forward passes. Speculative decoding helps only on predictable drafts.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       2. The Reversal Curse
                     </div>
@@ -261,7 +270,7 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                       child&quot;. Bidirectional denoising sees both directions natively.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       3. Global Infilling &amp; Planning
                     </div>
@@ -296,21 +305,21 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Derivation
-                title="From CTMC Forward Corruption to MDLM’s Exact ELBO"
+                title="From Continuous-Time Markov Chain (CTMC) Forward Corruption to MDLM’s Exact ELBO"
                 revealAllByDefault={false}
                 steps={[
                   {
-                    label: 'D3PM Absorbing-State Marginal (Austin et al., 2021)',
+                    label: 'D3PM (Discrete Denoising Diffusion Probabilistic Models) Absorbing-State Marginal (Austin et al., 2021)',
                     tex: 'q(x_t \\mid x_0) = \\alpha_t\\,\\delta_{x_t, x_0} + (1 - \\alpha_t)\\,\\delta_{x_t, m}, \\quad \\alpha_0 = 1,\\; \\alpha_1 = 0',
-                    note: 'Each token independently survives unchanged with probability α_t or transitions irreversibly to the absorbing [MASK] token m.',
+                    note: 'Each token independently survives unchanged with probability α_t or transitions irreversibly to the absorbing [MASK] token m under a Continuous-Time Markov Chain (CTMC).',
                   },
                   {
-                    label: 'SEDD Concrete Score Ratio (Lou, Meng & Ermon, ICML 2024)',
+                    label: 'SEDD (Score Entropy Discrete Diffusion) Concrete Score Ratio (Lou, Meng & Ermon, ICML 2024)',
                     tex: 's_\\theta(x_t, t)_y \\approx \\frac{p_t(y)}{p_t(x_t)}, \\qquad \\mathcal{L}_{\\text{SE}} = \\sum_{y \\neq x_t} w_{xy}\\Big(s_\\theta - \\frac{p_t(y)}{p_t(x_t)}\\log s_\\theta + K\\Big)',
                     note: 'Because ∇_x log p(x) is undefined on discrete sets, SEDD estimates probability ratios p_t(y)/p_t(x_t) via a non-negative Bregman-divergence Score Entropy loss.',
                   },
                   {
-                    label: 'MDLM SUBS Parameterization (Sahoo et al., NeurIPS 2024)',
+                    label: 'MDLM (Masked Diffusion Language Model) SUBS Parameterization (Sahoo et al., NeurIPS 2024)',
                     tex: 'p_\\theta(x_0^i \\mid x_t) = \\begin{cases} \\delta_{x_0^i, x_t^i} & x_t^i \\neq m \\\\ \\mathrm{softmax}(f_\\theta(x_t)^i)_{[\\neq m]} & x_t^i = m \\end{cases}',
                     note: 'Unmasked tokens are carried over verbatim and the [MASK] logit is pinned to -∞, ensuring clean tokens never re-corrupt in the reverse posterior.',
                   },
@@ -600,22 +609,22 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Increase the vocabulary size and switch from absorbing [MASK] to Gaussian noise on embeddings',
+                  label: 'Expand the vocabulary size and replace absorbing [MASK] corruption with continuous Gaussian noise on token embeddings',
                   detail: 'Gaussian noise on embeddings does not solve KV invalidation or joint correlation errors.',
                 },
                 {
                   id: 'b',
-                  label: 'Switch to Block Diffusion (BD3-LM) for cross-block KV caching and use multi-step confidence-ordered unmasking within the active block',
+                  label: 'Adopt Block Diffusion (BD3-LM) for cross-block KV caching and run multi-step confidence-ordered unmasking per block',
                   detail: 'Correct: causal cross-block attention preserves KV cache for prior turns/blocks, while confidence-ordered steps let coupled tokens condition on committed partners.',
                 },
                 {
                   id: 'c',
-                  label: 'Disable attention masking across all turns so the model can recompute the whole prompt on every token',
+                  label: 'Remove causal and block attention masks across all turns so every denoising pass recomputes the full prompt history',
                   detail: 'Recomputing the whole prompt worsens KV reuse and leaves simultaneous unmasking errors unchanged.',
                 },
                 {
                   id: 'd',
-                  label: 'Replace softmax with sigmoid gates on the logits so marginals sum to more than 1',
+                  label: 'Replace output softmax normalization with independent sigmoid gates so token probabilities need not sum to one',
                   detail: 'Logit normalization does not eliminate conditional mutual information I(X^i; X^j | x_t).',
                 },
               ]}
@@ -758,8 +767,8 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
             'Jamba interleaves Transformer and Mamba layers (1:7), Zamba shares a single periodic attention block across depth, and Hymba runs Attention and SSM heads in parallel inside the same layer with learnable meta-tokens.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.6rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.6rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Jamba (AI21, 2024)
                   </div>
@@ -768,7 +777,7 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                     MoE FFNs. Shrinks KV cache ~8× at 256K context while keeping exact in-context recall.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                     Zamba (Zyphra, 2024)
                   </div>
@@ -777,7 +786,7 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                     global attention block applied periodically every 6 layers, minimizing attention parameter cost.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Hymba (NVIDIA, ICLR 2025)
                   </div>
@@ -846,24 +855,24 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                 code={NSA_CODE}
                 steps={[
                   {
-                    title: 'Coarse-grained block compression',
-                    lines: [3, 4, 5, 6],
+                    title: 'Coarse-grained block compression with causal masking',
+                    lines: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
                     explanation:
-                      'Each contiguous KV block of size 64 is compressed by a learned intra-block MLP φ into a single summary token, giving cheap global attention o_cmp.',
+                      'Queries are grouped per KV head [B, H_kv, G, T, D], each contiguous KV block is compressed by MLP φ into k_cmp/v_cmp, and a causal block mask (blk_end <= t) prevents future block leakage before softmax.',
                     tag: 'Compression',
                   },
                   {
                     title: 'GQA-aligned top-k block selection',
-                    lines: [8, 9, 10, 11, 12, 13],
+                    lines: [16, 17, 18, 19, 20, 21],
                     explanation:
-                      'Importance scores from p_cmp are summed across query heads sharing a KV group so all heads load the exact same top-k contiguous KV blocks—critical for HBM coalescing!',
+                      'Importance scores p_cmp are summed across the query-group dim G to yield [B, H_kv, T, N_blk], so all query heads sharing a KV head load the exact same top-k contiguous blocks—critical for HBM coalescing!',
                     tag: 'Hardware-Aligned',
                   },
                   {
                     title: 'Sliding window + learned sigmoid gates',
-                    lines: [15, 16, 17, 18],
+                    lines: [23, 24, 25, 26, 27],
                     explanation:
-                      'A local window branch handles recency without polluting block selection; learned query-conditioned gates blend the three outputs end-to-end.',
+                      'A local causal window handles recency without polluting block selection; learned query-conditioned gates unsqueeze to [B, H, T, 1] to blend the three [B, H, T, D] branch outputs.',
                     tag: 'Fusion',
                   },
                 ]}
@@ -913,8 +922,8 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
             'Hyper-Connections widen the residual stream to n×d but break identity mapping, causing signal explosion at depth; mHC (DeepSeek, 2025/2026) projects residual mixing matrices onto the Birkhoff polytope via Sinkhorn–Knopp.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Why Unconstrained Hyper-Connections Explode
                   </div>
@@ -928,7 +937,7 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
                     identity invariant: eigenvalues &gt;1 compound exponentially across 60+ layers!
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     mHC Fix: Birkhoff Polytope Projection
                   </div>
@@ -988,22 +997,22 @@ export const discreteDiffusionAndHybridMemoryTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'mHC projects H_l^res onto the Birkhoff polytope (doubly stochastic matrices) via Sinkhorn–Knopp, bounding spectral norms ≤ 1 and ensuring products remain doubly stochastic',
+                  label: 'mHC projects H_l^res onto the Birkhoff polytope via Sinkhorn–Knopp, keeping spectral norms ≤ 1 and products doubly stochastic',
                   detail: 'Correct: doubly stochastic matrices are closed under multiplication and non-expansive, restoring the identity-preserving signal conservation of ResNets.',
                 },
                 {
                   id: 'b',
-                  label: 'mHC forces H_l^res = I at every layer, collapsing the 4 streams back into a single standard residual stream',
+                  label: 'mHC hard-sets H_l^res = I at every layer and zeros off-diagonal weights, collapsing all 4 parallel streams into one ResNet path',
                   detail: 'Setting H = I removes stream mixing altogether; mHC allows rich convex combinations of permutations.',
                 },
                 {
                   id: 'c',
-                  label: 'mHC replaces all residual connections with Titans MLP surprise updates so activations never pass across layers',
+                  label: 'mHC replaces multi-stream skip connections with Titans test-time MLP surprise updates so activations bypass cross-layer products',
                   detail: 'Titans is a sequence-axis long-term memory module, not a depth-axis residual projection.',
                 },
                 {
                   id: 'd',
-                  label: 'mHC constrains H_l^res to be skew-symmetric so every layer flips the sign of activations',
+                  label: 'mHC constrains H_l^res to be skew-symmetric with imaginary eigenvalues so cross-layer activations oscillate rather than grow',
                   detail: 'mHC constrains H_l^res to non-negative doubly stochastic matrices, not skew-symmetric matrices.',
                 },
               ]}

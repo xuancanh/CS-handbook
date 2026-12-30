@@ -550,8 +550,8 @@ export const iclInductionLongContextTopic: Topic = {
             'ICL emerges only under particular data statistics (bursty, long-tailed classes), can fade with longer training as in-weights learning takes over, and on long-context models keeps improving into the hundreds or thousands of shots, which also opens a many-shot jailbreak attack surface.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     Emergence Needs Bursty Data (Chan et al., NeurIPS 2022)
                   </div>
@@ -561,7 +561,7 @@ export const iclInductionLongContextTopic: Topic = {
                     data, models default to <em>in-weights</em> memorization instead.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     ICL Can Be Transient (Singh et al., NeurIPS 2023)
                   </div>
@@ -571,7 +571,7 @@ export const iclInductionLongContextTopic: Topic = {
                     more persistent. Lesson: use ICL probes as checkpoint-selection metrics, not only loss.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Many-Shot ICL (Agarwal et al., NeurIPS 2024)
                   </div>
@@ -581,7 +581,7 @@ export const iclInductionLongContextTopic: Topic = {
                     rationales, filtered for correctness, as the demonstrations.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                     Many-Shot Jailbreaking (Anil et al., NeurIPS 2024)
                   </div>
@@ -659,22 +659,22 @@ export const iclInductionLongContextTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The 1-layer model lacks positional encoding; random labels are ignored because LLMs do not use demonstrations at all',
+                  label: '1-layer attention lacks positional encoding to locate copies; label-noisy ICL works because LLMs ignore prompt labels',
                   detail: 'Positional encoding is not the bottleneck, and accuracy rising with k shows the demonstrations are being used.',
                 },
                 {
                   id: 'b',
-                  label: 'Induction heads need K-composition across two layers (previous-token head → induction head); demonstrations act as evidence whose log-odds still grow linearly in k under partial label noise',
-                  detail: 'Correct: one layer cannot compose a previous-token feature into the keys, and partially noisy evidence still concentrates the posterior with a smaller positive slope.',
+                  label: 'Induction needs 2-layer K-composition; Bayesian posterior log-odds still scale linearly in k under 20% label noise',
+                  detail: 'Correct: one layer cannot compose a previous-token feature into the keys (previous-token head → induction head), and partially noisy evidence still concentrates the posterior with a smaller positive slope.',
                 },
                 {
                   id: 'c',
-                  label: 'The 2-layer model memorized the random sequences during training; ICL scaling with k proves the LLM is running backpropagation at inference time',
+                  label: 'The 2-layer model memorized random tokens during training; ICL scaling with k shows backprop updates in the forward pass',
                   detail: 'Random sequences are fresh at evaluation, so memorization cannot explain it, and no weight gradients are computed at inference.',
                 },
                 {
                   id: 'd',
-                  label: 'Softmax temperature is too low in the 1-layer model; label noise improves ICL by acting as a regularizer',
+                  label: '1-layer softmax temperature is too low to copy cleanly; 20% label noise acts as dropout that sharpens ICL accuracy',
                   detail: 'Temperature does not create the missing composition, and label noise reduces the evidence per demonstration rather than helping.',
                 },
               ]}
@@ -969,8 +969,8 @@ export const iclInductionLongContextTopic: Topic = {
                   },
                 ]}
               />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Llama 3.1 RoPE Scaling (2024)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     Base 500,000, original window 8,192, factor 8, low_freq_factor 1, high_freq_factor 4. Wavelengths
@@ -979,7 +979,7 @@ export const iclInductionLongContextTopic: Topic = {
                     128K.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>LongRoPE (Ding et al., ICML 2024)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     Searches for <em>non-uniform</em> per-dimension rescale factors (and a number of initial positions
@@ -1025,8 +1025,8 @@ export const iclInductionLongContextTopic: Topic = {
             'Because softmax weights must sum to 1, heads with nothing useful to attend to dump mass onto the first tokens (attention sinks); evicting them in window attention redistributes that mass onto content tokens and breaks perplexity, while keeping 4 sink tokens plus a rolling window stays stable over millions of tokens.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     The Sink Constraint
                   </div>
@@ -1041,7 +1041,7 @@ export const iclInductionLongContextTopic: Topic = {
                     tokens.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     StreamingLLM (Xiao et al., ICLR 2024)
                   </div>
@@ -1118,22 +1118,22 @@ export const iclInductionLongContextTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'PI overflows high-frequency phases; temperature lowers attention entropy only on short prompts',
+                  label: 'PI overflows high-frequency RoPE angles on short prompts; YaRN temperature lowers attention entropy only at 2K',
                   detail: 'PI never overflows any phase (it divides all angles by s), and the temperature targets long-context entropy.',
                 },
                 {
                   id: 'b',
-                  label: 'Run A needs a larger base; temperature is equivalent to increasing the RoPE base',
+                  label: 'Run A needs a larger RoPE base to prevent aliasing; temperature rescaling acts identically to raising θ_base',
                   detail: 'Temperature rescales logits and has no effect on rotation frequencies; base scaling is a different mechanism.',
                 },
                 {
                   id: 'c',
-                  label: 'PI divides the high-frequency pairs by 16 too, blurring adjacent-token resolution (1 rad → 0.0625 rad); without √(1/t) = 0.1·ln16 + 1 = 1.277, attention over 16× more keys is too flat',
-                  detail: 'Correct: YaRN keeps pairs with r > 32 untouched (preserving local order) and restores entropy with the fitted temperature.',
+                  label: 'PI blurs high-frequency local order (÷16); without √(1/t) = 1.277, 64K attention stays over-flat (high entropy)',
+                  detail: 'Correct: PI shrinks adjacent-token separation (1 rad → 0.0625 rad), whereas YaRN keeps pairs with r > 32 untouched and restores entropy via √(1/t) = 0.1·ln 16 + 1 = 1.277.',
                 },
                 {
                   id: 'd',
-                  label: 'Both gaps come from evicted attention-sink tokens; adding 4 sink tokens fixes A and B',
+                  label: 'Both gaps stem from evicted attention-sink tokens; keeping 4 sink tokens restores 2K accuracy and 64K perplexity',
                   detail: 'Nothing is evicted here (full KV cache); sinks matter for windowed streaming, not frequency rescaling.',
                 },
               ]}
@@ -1314,8 +1314,8 @@ export const iclInductionLongContextTopic: Topic = {
             'RULER shows only about half of models claiming 32K+ context stay above a fixed quality threshold at 32K; BABILong finds models use only 10–20% of their context for reasoning; NoLiMa shows that removing literal lexical overlap collapses retrieval at long length; and 2025 context-rot studies find degradation with input length even on simple tasks.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>RULER (Hsieh et al., COLM 2024)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     13 synthetic tasks in four categories: retrieval (multi-key and multi-value needles), multi-hop
@@ -1324,7 +1324,7 @@ export const iclInductionLongContextTopic: Topic = {
                     needle-in-a-haystack scores, many models fall short of their claimed lengths.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>BABILong (Kuratov et al., NeurIPS 2024)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     Hides bAbI reasoning facts (multi-fact chains, counting, induction) inside PG-19 book text at
@@ -1332,7 +1332,7 @@ export const iclInductionLongContextTopic: Topic = {
                     reasoning complexity rises. Fine-tuned recurrent-memory models scale to far longer inputs.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>NoLiMa (Modarressi et al., ICML 2025)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     Needle and question share <strong>minimal lexical overlap</strong>, so the model needs a latent
@@ -1341,7 +1341,7 @@ export const iclInductionLongContextTopic: Topic = {
                     matches.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Context Rot (Hong et al., Chroma, 2025)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     Evaluates 18 frontier models while holding task difficulty fixed and growing input length.
@@ -1497,22 +1497,22 @@ export const iclInductionLongContextTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Attention dilution plus lost-in-the-middle bias, compounded over 3 hops; literal NIAH hides it because lexical overlap gives a large logit margin',
+                  label: 'Attention dilution + lost-in-the-middle compounded over 3 hops; literal NIAH hides it via big margins',
                   detail: 'Correct: the smooth perplexity curve rules out positional OOD, the depth dip is the U-curve, and per-hop decay compounds as a(n)^3.',
                 },
                 {
                   id: 'b',
-                  label: 'RoPE low-frequency phases are out of distribution; switch from PI to plain extrapolation',
+                  label: 'RoPE low-frequency phases went out of distribution past 8K; switch from PI back to plain extrapolation',
                   detail: 'Positional OOD would show a perplexity cliff past the trained length, and plain extrapolation makes OOD worse.',
                 },
                 {
                   id: 'c',
-                  label: 'Attention sinks were evicted; enable StreamingLLM with 4 sink tokens to restore recall',
+                  label: 'Attention sinks were evicted mid-document; enable StreamingLLM with 4 sink tokens to restore 128K recall',
                   detail: 'Nothing is evicted with a full cache, and StreamingLLM drops middle tokens, which would make recall worse.',
                 },
                 {
                   id: 'd',
-                  label: 'The model is too small; any 128K benchmark score above 90% guarantees task accuracy above 90%',
+                  label: 'Model capacity is saturated; any 128K literal NIAH score above 90% guarantees >90% multi-hop retrieval',
                   detail: 'Benchmark saturation on literal NIAH says little about paraphrased multi-hop retrieval, as RULER and NoLiMa show.',
                 },
               ]}

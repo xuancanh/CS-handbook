@@ -24,7 +24,7 @@ function PassiveVsVmcSvg() {
       {/* Left: Passive Video Prediction */}
       <rect x="14" y="10" width="384" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
       <text x="28" y="30" fontSize="9.8" fontWeight="700" fill="var(--danger)">
-        A. Passive Prediction: p(x_{'{t+1}'} | x_{'≤t'})
+        A. Passive Prediction: p(x<tspan baselineShift="sub" fontSize="7.2">t+1</tspan> | x<tspan baselineShift="sub" fontSize="7.2">≤t</tspan>)
       </text>
 
       <rect x="28" y="44" width="110" height="42" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
@@ -78,7 +78,7 @@ function PassiveVsVmcSvg() {
         M: MDN-RNN Memory
       </text>
       <text x="566" y="77" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        p(z_{'{t+1}'} | z_t, a_t, h_t)
+        p(z<tspan baselineShift="sub" fontSize="5.5">t+1</tspan> | z_t, a_t, h_t)
       </text>
 
       <line x1="686" y1="66" x2="704" y2="66" stroke="var(--ok)" strokeWidth="1.6" />
@@ -95,7 +95,7 @@ function PassiveVsVmcSvg() {
         Mental simulation loop (learning inside the dream):
       </text>
       <text x="446" y="140" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        • Given a_t = +1, z_{'{t+1}'} = +1.0 cleanly (zero mode blur!)
+        • Given a_t = +1, z<tspan baselineShift="sub" fontSize="5.5">t+1</tspan> = +1.0 cleanly (zero mode blur!)
       </text>
       <text x="446" y="157" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         • C has tiny footprint (~867 params in CarRacing) trained in M
@@ -129,7 +129,7 @@ function RssmArchitectureSvg() {
         Prev State &amp; Act
       </text>
       <text x="42" y="83" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        (h_{'{t-1}'}, z_{'{t-1}'}, a_{'{t-1}'})
+        (h<tspan baselineShift="sub" fontSize="5.5">t−1</tspan>, z<tspan baselineShift="sub" fontSize="5.5">t−1</tspan>, a<tspan baselineShift="sub" fontSize="5.5">t−1</tspan>)
       </text>
 
       <line x1="164" y1="72" x2="192" y2="72" stroke="var(--accent)" strokeWidth="1.6" />
@@ -140,7 +140,7 @@ function RssmArchitectureSvg() {
         GRU Recurrent Path
       </text>
       <text x="206" y="82" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        h_t = f_θ(h_{'{t-1}'}, z_{'{t-1}'}, a_{'{t-1}'})
+        h_t = f_θ(h<tspan baselineShift="sub" fontSize="5.5">t−1</tspan>, z<tspan baselineShift="sub" fontSize="5.5">t−1</tspan>, a<tspan baselineShift="sub" fontSize="5.5">t−1</tspan>)
       </text>
 
       {/* Prior branch */}
@@ -236,7 +236,7 @@ function JepaVsCausalDitSvg() {
         ViT-g + 3D RoPE
       </text>
       <text x="202" y="75" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        z_t ∈ ℝ^{'{N_p × d}'}
+        z_t ∈ ℝ<tspan baselineShift="super" fontSize="5.5">N_p × d</tspan>
       </text>
 
       <line x1="334" y1="64" x2="360" y2="64" stroke="var(--accent)" strokeWidth="1.5" />
@@ -245,7 +245,7 @@ function JepaVsCausalDitSvg() {
         Action Predictor P_ψ(z_t, a_t)
       </text>
       <text x="372" y="75" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        ‖ẑ_{'{t+1}'} − sg(E_EMA(x_{'{t+1}'}))‖₁
+        ‖ẑ<tspan baselineShift="sub" fontSize="5.5">t+1</tspan> − sg(E_EMA(x<tspan baselineShift="sub" fontSize="5.5">t+1</tspan>))‖₁
       </text>
 
       <line x1="544" y1="64" x2="570" y2="64" stroke="var(--ok)" strokeWidth="1.5" />
@@ -254,7 +254,7 @@ function JepaVsCausalDitSvg() {
         MPC / CEM Zero-Shot Planning
       </text>
       <text x="582" y="75" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--ok)">
-        arg min_a ‖ẑ_{'{t+H}'} − z_goal‖₁
+        arg min_a ‖ẑ<tspan baselineShift="sub" fontSize="5.5">t+H</tspan> − z_goal‖₁
       </text>
 
       {/* Bottom: 3D Causal VAE + Spacetime DiT */}
@@ -346,7 +346,7 @@ export const latentDynamicsAndJepaWorldModelsTopic: Topic = {
       title: 'World Models vs. Passive Video Prediction (V-M-C & POMDPs)',
       depth: 'concept',
       summary:
-        'Why passive p(x_{t+1}|x_{\\le t}) cannot support planning or counterfactual intervention, Ha & Schmidhuber’s V-M-C loop, POMDP belief-state ELBO factorization, and Dyna-style latent imagination rollouts.',
+        'Why passive p(x_{t+1}|x_{≤t}) cannot support planning or counterfactual intervention, Ha & Schmidhuber’s V-M-C loop, POMDP belief-state ELBO factorization, and Dyna-style latent imagination rollouts.',
       prerequisites: ['Chapter 5 (RNNs/SSMs)', 'Chapter 9 (VAEs & ELBO)'],
       terms: [
         'World Model',
@@ -363,7 +363,7 @@ export const latentDynamicsAndJepaWorldModelsTopic: Topic = {
           tag: 'First Principles · V-M-C',
           fragments: 1,
           takeaway:
-            'A passive video predictor models observational correlation p(x_{t+1}|x_{\\le t}), blurring incompatible futures; a world model conditions on actions p(z_{t+1}|z_t, a_t) to simulate counterfactual interventions.',
+            'A passive video predictor models observational correlation p(x_{t+1}|x_{≤t}), blurring incompatible futures; a world model conditions on actions p(z_{t+1}|z_t, a_t) to simulate counterfactual interventions.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <PassiveVsVmcSvg />
@@ -557,29 +557,29 @@ export const latentDynamicsAndJepaWorldModelsTopic: Topic = {
             'Action-conditioned world models isolate causal policy effects from background stochasticity and amortize RL inside compact latent trajectories.',
           visual: (
             <CheckQuestion
-              scenario="An autonomous robot learns from 50,000 video trajectories of random exploration. Team A trains an unconditional next-frame predictor p(x_{t+1}|x_{\le t}) with pixel L2 loss and tries to score candidate robot motions. Team B trains an action-conditioned latent transition model p(z_{t+1}|z_t, a_t) with a filtering posterior."
+              scenario="An autonomous robot learns from 50,000 video trajectories of random exploration. Team A trains an unconditional next-frame predictor p(x_{t+1}|x_{≤t}) with pixel L2 loss and tries to score candidate robot motions. Team B trains an action-conditioned latent transition model p(z_{t+1}|z_t, a_t) with a filtering posterior."
               prompt="Why does Team A's model fail during closed-loop planning even when its one-step validation PSNR looks high?"
               options={[
                 {
                   id: 'a',
-                  label: 'Next-frame predictors cannot process RGB images larger than 32×32 pixels',
+                  label: 'Unconditional pixel predictors degrade past 32×32 resolution and lose spatial alignment across multi-step rollouts',
                   detail: 'Resolution is not the structural flaw; the missing variable is the action intervention do(a_t).',
                 },
                 {
                   id: 'b',
                   label:
-                    'Without action conditioning, p(x_{t+1}|x_{\\le t}) averages across all possible actions in the dataset and cannot evaluate counterfactual do(a_t) trajectories',
+                    'Without action conditioning, p(x_{t+1}|x_{≤t}) averages over past policy actions and cannot score do(a_t) counterfactuals',
                   detail:
                     'Correct: observational prediction marginalizes over the behavior policy p(a_t|x_t), blurring incompatible futures and preventing counterfactual planning.',
                 },
                 {
                   id: 'c',
-                  label: 'Pixel L2 loss guarantees infinite latent variance in the decoder',
+                  label: 'Minimizing pixel L2 reconstruction loss drives decoder latent variance to infinity and causes posterior mode collapse',
                   detail: 'Pixel L2 encourages predicting the conditional expectation (mode averaging), not variance explosion.',
                 },
                 {
                   id: 'd',
-                  label: 'Filtering posteriors forbid using a replay buffer during training',
+                  label: 'Filtering posteriors require strictly on-policy rollouts and forbid sampling transition chunks from a replay buffer',
                   detail: 'World models explicitly sample sequence chunks from an off-policy replay buffer.',
                 },
               ]}
@@ -869,23 +869,23 @@ export const latentDynamicsAndJepaWorldModelsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Switch from categorical z_t to unbounded deterministic GRU states only',
-                  detail: 'Removing stochastic latents removes multimodal branching and does not fix +50,000 return scaling.',
+                  label: 'Replace categorical latents z_t with unbounded deterministic GRU hidden states and unclipped squared TD critic targets',
+                  detail: 'Removing stochastic latents removes multimodal branching and unclipped squared TD targets still explode at +50,000 returns.',
                 },
                 {
                   id: 'b',
-                  label: 'Remove the decoder and train the actor purely via behavioral cloning',
-                  detail: 'Behavioral cloning abandons world-model RL entirely.',
+                  label: 'Drop the observation decoder and train the actor via behavioral cloning while normalizing rewards with running batch variance',
+                  detail: 'Behavioral cloning abandons world-model RL, and running variance normalization fails under sparse +50,000 reward spikes.',
                 },
                 {
                   id: 'c',
-                  label: 'Increase KL weight β to 100.0 and replace symlog with raw L2 loss',
-                  detail: 'Raising β worsens posterior collapse, and raw L2 on +50,000 causes 10^9 gradient explosions.',
+                  label: 'Increase KL penalty weight β to 100.0 for sharper posteriors and replace critic symlog regression with raw MSE loss',
+                  detail: 'Raising β worsens posterior collapse, and raw MSE on +50,000 causes 10^9 gradient explosions.',
                 },
                 {
                   id: 'd',
                   label:
-                    'Apply 1-nat free bits + 0.8/0.2 KL balancing (for Task A collapse) and symlog two-hot categorical regression (for Task B scale)',
+                    'Apply 1-nat free bits with 0.8/0.2 KL balancing for Task A collapse, plus symlog two-hot regression for Task B scale',
                   detail:
                     'Correct: free bits + KL balancing stop the posterior from collapsing to the prior, while symlog two-hot keeps gradients O(1) at +50,000.',
                 },
@@ -1195,23 +1195,23 @@ export const latentDynamicsAndJepaWorldModelsTopic: Topic = {
                 {
                   id: 'a',
                   label:
-                    'Symmetric temporal convolutions couple frame t=5 with unseen future frames t=6,7,8 during encoding, causing train-test causal leakage and boundary artifacts when streaming frames',
+                    'Symmetric temporal kernels mix frame t=5 with unseen future frames t=6..8, causing causal leakage and streaming artifacts',
                   detail:
                     'Correct: non-causal 3D VAEs require future frames to encode the current latent slice and cannot encode frame 0 independently without temporal artifacts.',
                 },
                 {
                   id: 'b',
-                  label: '3D convolutions reduce spatial resolution by 8× only on odd-numbered frames',
+                  label: 'Symmetric 3D convolutions downsample spatial resolution by 8× on odd frames only, misaligning even-frame feature maps',
                   detail: 'Spatial downsampling is uniform across all frames.',
                 },
                 {
                   id: 'c',
-                  label: 'The joystick action forces the EMA target encoder of V-JEPA to output RGB pixels',
+                  label: 'Joystick conditioning forces the V-JEPA EMA target encoder to decode raw RGB pixels instead of invariant patch latents',
                   detail: 'V-JEPA does not use a pixel VAE decoder at all.',
                 },
                 {
                   id: 'd',
-                  label: 'Flow matching cannot integrate velocity fields if the latent tensor has a channel dimension d_z > 4',
+                  label: 'Flow matching cannot integrate velocity fields when a causal 3D VAE latent tensor uses channel dimension d_z > 4',
                   detail: 'Modern 3D Causal VAEs routinely use d_z = 16 or 32 latent channels for sharp reconstruction.',
                 },
               ]}

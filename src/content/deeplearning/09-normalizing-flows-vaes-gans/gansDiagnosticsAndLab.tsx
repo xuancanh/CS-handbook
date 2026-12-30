@@ -490,22 +490,22 @@ export const gansDiagnosticsAndLabTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The optimal global Nash equilibrium value has been reached since V(G, D*) = +log 2 means p_g = p_data',
+                  label: 'The optimal global Nash equilibrium has been reached since V(G, D*) = +log 2 indicates p_g = p_data and D*(x) = 1.0 on real face images',
                   detail: 'Global optimum is −log 4 ≈ −1.386 with D*(x) = 0.5 everywhere — NOT D(real) = 1, D(fake) = 0!',
                 },
                 {
                   id: 'b',
-                  label: 'The generator must switch from Adam to higher momentum β₁ = 0.99 to cancel the log 2 ceiling',
+                  label: 'Adam’s default β₁ under-damps rotational dynamics; switching the generator to momentum β₁ = 0.99 breaks past the log 2 saturation ceiling',
                   detail: 'High momentum amplifies rotational overshoot in zero-sum games and does not remove JS saturation.',
                 },
                 {
                   id: 'c',
-                  label: 'The JS divergence is strictly unbounded, so gradient explosion inside log(1 − D) caused NaNs',
+                  label: 'Jensen–Shannon divergence is strictly unbounded on disjoint distributions, so gradient explosion inside log(1 − D) triggers numerical NaNs',
                   detail: 'D_JS is strictly BOUNDED in [0, log 2]; it is KL divergence that explodes to +∞ on disjoint supports.',
                 },
                 {
                   id: 'd',
-                  label: 'Real and fake manifolds have measure-zero intersection, saturating D_JS ≡ log 2 with ∂D_JS/∂θ = 0; switching to WGAN-GP (W₁) or regularized R₁/R₂ relativistic loss restores meaningful gradients',
+                  label: 'Disjoint real and fake manifolds saturate D_JS ≡ log 2 with ∂D_JS/∂θ = 0; WGAN-GP (W₁) or R₁/R₂ relativistic loss restores informative gradients',
                   detail: 'Correct! Disjoint supports let D separate real/fake perfectly, pinning JS flat at log 2 and killing minimax logit gradients (−D → 0).',
                 },
               ]}
@@ -876,22 +876,22 @@ export const gansDiagnosticsAndLabTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Using LeakyReLU instead of sigmoid activations inside hidden critic layers',
+                  label: 'Using LeakyReLU instead of sigmoid activations inside hidden critic layers, which breaks smoothness of the KR dual potential',
                   detail: 'LeakyReLU is 1-Lipschitz and ideal for WGAN-GP critics; sigmoid causes vanishing gradients across depth.',
                 },
                 {
                   id: 'b',
-                  label: 'Keeping nn.BatchNorm2d inside the critic, which creates cross-sample dependencies that violate the per-sample gradient norm penalty',
+                  label: 'Keeping nn.BatchNorm2d inside the critic, which creates cross-sample dependencies that violate the per-sample gradient penalty',
                   detail: 'Correct! BatchNorm mixes statistics across the entire minibatch, so ∂f(x̂_i)/∂x̂_i is no longer independent of other samples; replace with LayerNorm or GroupNorm.',
                 },
                 {
                   id: 'c',
-                  label: 'Removing the final sigmoid on the critic output layer',
+                  label: 'Removing the final sigmoid on the critic output layer, allowing unbounded scores f(x) ∈ ℝ to diverge without probability bounds',
                   detail: 'Removing the final sigmoid IS mandatory in WGAN/WGAN-GP because the KR dual critic must be an unbounded scalar f(x) ∈ ℝ.',
                 },
                 {
                   id: 'd',
-                  label: 'Sampling a single scalar ε ~ U[0, 1] per sample instead of independent noise per pixel',
+                  label: 'Sampling a single scalar ε ~ U[0, 1] per sample instead of drawing independent interpolation weights per spatial pixel location',
                   detail: 'Sampling one scalar ε per sample is mandatory so x̂ lies on the straight line segment connecting x_real and x_fake!',
                 },
               ]}
@@ -1236,22 +1236,22 @@ export const gansDiagnosticsAndLabTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Model X is blurry and over-smoothed (VAE pathology), while Model Y suffered severe mode collapse (GAN pathology)',
+                  label: 'Model X is blurry and over-smoothed across modes (classic VAE pathology), while Model Y suffered severe mode collapse (classic GAN pathology)',
                   detail: 'Precision/Recall roles are swapped! High Precision = sharp samples inside real support; low Recall = missing modes (collapse).',
                 },
                 {
                   id: 'b',
-                  label: 'Model X is strictly better on both quality and diversity; Recall = 0.14 indicates zero memorization',
+                  label: 'Model X is strictly better on both quality and diversity since FID is lower, and Recall = 0.14 confirms low training-set memorization risk',
                   detail: 'Recall = 0.14 means 86% of the real data manifold is completely uncovered — catastrophic mode collapse!',
                 },
                 {
                   id: 'c',
-                  label: 'Model X suffered severe mode collapse (sharp but misses 86% of real modes), while Model Y covers modes broadly but spills blurry/off-manifold samples; FID conflates both into a single Gaussian W₂ scalar',
+                  label: 'Model X collapsed modes (sharp but misses 86% of real modes), while Model Y covers modes broadly with blurry samples; FID conflates both in W₂',
                   detail: 'Correct! FID fits one unimodal Gaussian (μ, Σ) and sums fidelity + diversity errors into one scalar, hiding opposite P/R failure modes.',
                 },
                 {
                   id: 'd',
-                  label: 'Both models must have collapsed Inception-v3 weights because Precision + Recall always equals 1.0',
+                  label: 'Both checkpoints must share corrupted Inception-v3 features because manifold Precision and Recall must always sum to 1.0 on healthy models',
                   detail: 'Precision and Recall are independent manifold coverage fractions; a healthy model achieves BOTH high Precision and high Recall (e.g., 0.80+, 0.70+).',
                 },
               ]}

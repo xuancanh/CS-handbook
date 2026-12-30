@@ -260,7 +260,10 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
       depth: 'mechanism',
       summary:
         'How linear continuous-time ODEs discretized via Zero-Order Hold unlock a recurrent–convolutional duality, why HiPPO Legendre projection cures forgetting, and how S4/S4D diagonalizes A.',
-      prerequisites: ['Section 5.1.3 (Recurrence–Attention Paradox)', 'Chapters 2–3 (Matrix Exponentials & Complex Diagonalization)'],
+      prerequisites: [
+        'Section 5.1.3 (Recurrence–Attention Paradox)',
+        'Linear Algebra Ch 5 (Matrix Exponentials & Complex Diagonalization) — self-contained warmup below',
+      ],
       terms: [
         'Linear Time-Invariant (LTI) SSM',
         'Zero-Order Hold (ZOH) Discretization',
@@ -293,7 +296,9 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Assuming input <MathFormula tex="u(t)" /> stays piecewise constant over step{' '}
                       <MathFormula tex="\Delta > 0" />, integrating the ODE analytically yields exact discrete matrices{' '}
-                      <MathFormula tex="(\bar{A}, \bar{B})" />.
+                      <MathFormula tex="(\bar{A}, \bar{B})" />, where the matrix exponential{' '}
+                      <MathFormula tex="\exp(M) := \sum_{k \ge 0} M^k / k!" /> reduces to scalar{' '}
+                      <MathFormula tex="e^{\Delta \lambda_n}" /> on each eigenvalue under diagonalization.
                     </div>
                   </div>
                 </Fragment>
@@ -546,22 +551,22 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '|ā_1| = exp(2.4) ≈ 11.0 (unstable); diagonalization breaks FFT convolution.',
+                  label: '|ā_1| = exp(2.4) ≈ 11.0 (unstable); complex diagonalization breaks FFT kernel evaluation.',
                   detail: 'Only the real part −0.5 determines magnitude: |exp(0.6·(−0.5 + 4i))| = exp(−0.3), not exp(0.6·4).',
                 },
                 {
                   id: 'b',
-                  label: '|ā_1| = 0.6; S4D fails because ZOH discretization is nonlinear in u_k.',
+                  label: '|ā_1| = 0.60 (stable); S4D fails because ZOH discretization is nonlinear in token input u_k.',
                   detail: 'ZOH yields a purely linear recurrence x_k = ā x_{k−1} + b̄ u_k; the bottleneck is time-invariance, not nonlinearity.',
                 },
                 {
                   id: 'c',
-                  label: '|ā_1| = exp(−0.3) ≈ 0.741; S4D fails because recurrent inference costs O(L²) per token.',
+                  label: '|ā_1| = exp(−0.3) ≈ 0.741 (stable); S4D fails because recurrent inference costs O(L²) per step.',
                   detail: 'Recurrent inference in diagonal S4D costs O(N) = O(1) in L per token, not O(L²).',
                 },
                 {
                   id: 'd',
-                  label: '|ā_1| = exp(−0.3) ≈ 0.741 (stable); because (Ā, B̄, C) are time-invariant, the layer cannot dynamically skip variable filler gaps.',
+                  label: '|ā_1| = exp(−0.3) ≈ 0.741 (stable); fixed LTI (Ā, B̄, C) cannot gate out variable filler gaps.',
                   detail: 'Correct: |exp(Δ(σ + iω))| = exp(Δσ) = exp(−0.3) ≈ 0.741 < 1, while fixed LTI parameters treat filler and target tokens identically.',
                 },
               ]}
@@ -748,7 +753,7 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
           tag: 'Internals · SSD Trace',
           fragments: 1,
           takeaway:
-            'Evaluating y₃ recursively in O(T) or via row 3 of L ⊙ (CBᵀ) yields the exact same scalar 1.540 to machine precision.',
+            'Evaluating y₃ recursively in O(T) or via row 3 of L ⊙ (CBᵀ) yields the exact same scalar 3.60 to machine precision.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <StateTrace
@@ -914,22 +919,22 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Mamba-2 computes (L ⊙ CBᵀ)X using softmax normalization, and hybrids add Attention only to speed up prefill.',
+                  label: 'Mamba-2 applies softmax over (L ⊙ CBᵀ)X, and hybrids add Attention solely to accelerate prefill GEMMs.',
                   detail: 'Mamba-2 SSD has NO softmax normalization; hybrids keep sparse Attention for unbounded exact copying/recall.',
                 },
                 {
                   id: 'b',
-                  label: 'M = L ⊙ (CBᵀ) with L_{ji} = ∏_{k=i+1}^j a_k (0 for j < i) equals the SSM recurrence y_t = C_tᵀ h_t, allowing Tensor-Core block matmuls; sparse Attention fixes bounded O(N·P) state copying limits.',
-                  detail: 'Correct: SSD proves exact equivalence between the 1-semiseparable matrix form and scalar-decay SSM recurrence, while sparse Attention covers exact string recall.',
+                  label: '(L ⊙ CBᵀ)X equals the scalar-decay SSM for Tensor-Core GEMMs; Attention fixes bounded-state copying.',
+                  detail: 'Correct: M = L ⊙ (CBᵀ) with L_{ji} = ∏_{k=i+1}^j a_k (0 for j < i) equals y_t = C_tᵀ h_t, while sparse Attention covers bounded O(N·P) state recall limits.',
                 },
                 {
                   id: 'c',
-                  label: 'Mamba-2 replaces Δ_t with FFT convolutions so all tokens share identical decay a_t = a.',
+                  label: 'Mamba-2 replaces Δ_t with static FFT convolutions so every token shares the exact same decay a_t = a.',
                   detail: 'Mamba-2 keeps input-dependent scalar decay a_t = exp(Δ_t a) per token; FFT cannot be used when a_t varies with t.',
                 },
                 {
                   id: 'd',
-                  label: 'Restricting A_t = a_t I forces Mamba-2’s inference KV cache to grow linearly as O(T).',
+                  label: 'Restricting A_t = a_t I forces Mamba-2’s autoregressive inference state cache to grow linearly as O(T).',
                   detail: 'Inference state remains fixed-size O(N·P) per head regardless of sequence length T.',
                 },
               ]}
@@ -1327,22 +1332,22 @@ export const ssmsHippoMambaAndLinearSequenceTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'β_t = 0.0 erases v_old; any β_t > 0 is unstable; BF16 state is identical to FP32.',
+                  label: 'β_t = 0.0 erases v_old; any β_t > 0 diverges; BF16 state matches FP32 precision with zero rounding loss.',
                   detail: 'At β_t = 0.0, S_t = S_{t−1} so nothing is erased or written at all!',
                 },
                 {
                   id: 'b',
-                  label: 'β_t = 2.0 erases v_old; β_t ∈ (−1, 1) is stable; BF16 prevents underflow.',
+                  label: 'β_t = 2.0 erases v_old; stability requires β_t ∈ (−1, 1); BF16 state prevents small-update underflow.',
                   detail: 'At β_t = 2.0, the eigenvalue along k_1 is 1 − 2 = −1 (reflection, flipping v_old to −v_old instead of erasing it).',
                 },
                 {
                   id: 'c',
-                  label: 'β_t = 1.0 erases v_old via orthogonal projection (I − k_1 k_1ᵀ); β_t ∈ (0, 2) keeps eigenvalues |1 − β_t| < 1; FP32 avoids BF16 mantissa stalling on small updates.',
-                  detail: 'Correct: S_{t−1}(I − k_1 k_1ᵀ)k_1 = 0 wipes v_old cleanly, β_t ∈ (0, 2) keeps spectral radius ≤ 1, and FP32 avoids 7-bit BF16 rounding stalls.',
+                  label: 'β_t = 1.0 projects out v_old; β_t ∈ (0, 2) keeps |1 − β_t| < 1; FP32 prevents BF16 rounding stalls.',
+                  detail: 'Correct: S_{t−1}(I − k_1 k_1ᵀ)k_1 = 0 wipes v_old cleanly via orthogonal projection, β_t ∈ (0, 2) keeps spectral radius ≤ 1, and FP32 avoids 7-bit BF16 mantissa stalls.',
                 },
                 {
                   id: 'd',
-                  label: 'β_t = 1.0 erases v_old, but Gated DeltaNet requires O(T²) inference compute because it uses online gradient descent.',
+                  label: 'β_t = 1.0 erases v_old; β_t ∈ (0, 2) is stable, yet online SGD forces O(T²) per-token inference cost.',
                   detail: 'Per-token inference is O(d_k d_v) = O(1) in sequence length T, identical in asymptotic order to an RNN matrix update.',
                 },
               ]}

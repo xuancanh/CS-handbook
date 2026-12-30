@@ -902,7 +902,7 @@ export function LongContextTestTimeLab() {
                 <text x="250" y="226" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">middle</text>
                 <text x="436" y="226" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">depth 1 (end)</text>
                 <text x="60" y="244" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  dashed = 1-hop per-hop accuracy · solid = per-hop^{rotHops} · middle = {(rot.mid * 100).toFixed(1)}%
+                  dashed = 1-hop per-hop accuracy · solid = per-hop<tspan baselineShift="super" fontSize="5.8">{rotHops}</tspan> · middle = {(rot.mid * 100).toFixed(1)}%
                 </text>
 
                 <rect x="548" y="10" width="258" height="244" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />

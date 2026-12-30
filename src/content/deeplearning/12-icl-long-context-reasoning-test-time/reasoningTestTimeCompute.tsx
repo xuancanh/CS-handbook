@@ -447,8 +447,8 @@ export const reasoningTestTimeComputeTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <CotUnrolledDepthSvg />
               <Fragment index={1}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Compute per Answer</div>
                     <MathFormula
                       tex="C_{\text{answer}} \approx 2 N_{\text{params}} (P + T) + \underbrace{4 L\, d \sum_{t=1}^{P+T} t}_{\text{attention over cache}}"
@@ -460,7 +460,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                       multiplications alone, roughly 10,000× a direct one-token answer.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Shapes per Decode Step</div>
                     <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                       Query <MathFormula tex="[B, H, 1, d_h]" /> attends to cached keys{' '}
@@ -514,8 +514,8 @@ export const reasoningTestTimeComputeTopic: Topic = {
             'CoT traces can be unfaithful (the stated reasoning is not what drove the answer), cost grows linearly with trace length even on trivial problems, and serial text is a narrow channel, which motivates continuous latent reasoning and length-efficiency training.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Unfaithful CoT (Turpin et al., NeurIPS 2023)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     Biasing features in the prompt (for example &quot;the answer is always (A)&quot; in the few-shot
@@ -524,7 +524,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                     minority of the time.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Overthinking (Chen et al., 2024)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     o1-style models spend hundreds of tokens re-verifying trivial problems (&quot;2 + 3 = ?&quot;), with
@@ -533,7 +533,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                     and &quot;long2short&quot; distillation (Kimi k1.5).
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Latent Reasoning (Coconut, Hao et al., 2024)</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     Feeds the last hidden state back as the next input embedding (&quot;continuous thought&quot;)
@@ -542,7 +542,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                     Covered in depth in the frontier-architectures chapter.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>When CoT Does Not Help</div>
                   <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                     For tasks already inside <MathFormula tex="\mathsf{TC}^0" /> with short dependency chains, such as
@@ -618,23 +618,23 @@ export const reasoningTestTimeComputeTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Y is in AC⁰, so it should be solvable without CoT; the failure must be a training-data artifact',
+                  label: 'Y lies in AC⁰ and needs only one parallel pass; its failure at n = 128 reflects length generalization bias',
                   detail: 'Composing S₅ permutations is NC¹-complete (Barrington), so it is not in AC⁰, and believed outside TC⁰.',
                 },
                 {
                   id: 'b',
-                  label: 'CoT increases the model width, letting it store more parameters per token',
+                  label: 'CoT effectively widens each Transformer layer, giving the network extra hidden dimensions for state storage',
                   detail: 'CoT does not change parameters or width; it adds forward passes (serial depth) that read previous results.',
                 },
                 {
                   id: 'c',
-                  label: 'Sentiment requires polynomial-length CoT, so the gains on X should be largest',
+                  label: 'Sentiment aggregation is outside TC⁰ and needs polynomial CoT length, so gains on X should exceed gains on Y',
                   detail: 'Sentiment classification is a shallow aggregation task inside TC⁰; CoT gives it no expressive gain.',
                 },
                 {
                   id: 'd',
-                  label: 'Y composes S₅ permutations (NC¹-complete), beyond fixed-depth TC⁰ for large n; linear-length CoT supplies n serial O(1) updates, while X is already within TC⁰',
-                  detail: 'Correct: linear CoT recognizes all regular languages / finite-state tracking (Merrill & Sabharwal 2024), and X does not need serial depth.',
+                  label: 'Y composes S₅ swaps (NC¹-complete, outside TC⁰); linear CoT gives n serial steps, while X is already in TC⁰',
+                  detail: 'Correct: linear CoT supplies n serial O(1) updates and recognizes all regular languages / finite-state tracking (Merrill & Sabharwal 2024), while X does not need serial depth.',
                 },
               ]}
               correctId="d"
@@ -698,8 +698,8 @@ export const reasoningTestTimeComputeTopic: Topic = {
                 footnote="Coverage assumes a perfect oracle picks the correct sample. Real systems need a verifier, a vote, or unit tests."
               />
               <Fragment index={1}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Self-Consistency (Wang et al., ICLR 2023)
                     </div>
@@ -709,7 +709,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                       to the <strong>wrong</strong> answer as N grows. The lab&apos;s fourth preset shows exactly this.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       Unbiased pass@k Estimator (Chen et al., 2021)
                     </div>
@@ -860,8 +860,8 @@ export const reasoningTestTimeComputeTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <PrmBeamTreeSvg />
               <Fragment index={1}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>PUCT Selection (AlphaZero-style MCTS)</div>
                     <MathFormula
                       tex="a^\star = \arg\max_a \; Q(s, a) + c_{\text{puct}}\, \pi_\theta(a \mid s)\, \frac{\sqrt{N(s)}}{1 + N(s, a)}"
@@ -872,7 +872,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                       likelihood, and Q is backed up from PRM values or verified rollouts.
                     </p>
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Why Token-Level MCTS Is Hard for LLMs</div>
                     <p style={{ fontSize: '0.82rem', margin: 0, lineHeight: 1.5 }}>
                       Unlike Go, the branching factor is huge and &quot;steps&quot; are not canonical. Value models are
@@ -1004,22 +1004,22 @@ export const reasoningTestTimeComputeTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Majority vote failed because N is too small; at N = 4096 it would approach oracle coverage',
+                  label: 'Majority vote failed only because N = 256 is too small; at N = 4096 voting converges toward oracle pass@N',
                   detail: 'Majority vote converges to the modal answer; with the wrong answer at 35% > 25%, larger N makes it more reliably wrong.',
                 },
                 {
                   id: 'b',
-                  label: 'Majority vote locks onto the modal wrong answer (0.35 > 0.25); the ORM is over-optimized past its peak (Goodhart); the PRM’s step-level checks reject right-answer-wrong-reasoning and exploit samples, so it keeps converting coverage into accuracy',
-                  detail: 'Correct: each curve matches its selector’s failure mode, as in the lab simulation.',
+                  label: 'Majority vote picks the 35% modal error; ORM over-optimizes past its peak; PRM filters flawed-step traps',
+                  detail: 'Correct: majority vote locks onto the modal wrong answer (0.35 > 0.25), ORM suffers Goodhart over-optimization past N = 32, and PRM step-level checks reject right-answer-wrong-reasoning and exploit samples.',
                 },
                 {
                   id: 'c',
-                  label: 'The ORM declines because BoN KL grows linearly in N, destroying fluency',
+                  label: 'ORM declines at N = 256 because Best-of-N KL grows linearly in N, collapsing generation fluency and logic',
                   detail: 'BoN KL grows only as ln N − (N−1)/N (4.55 nats at N = 256); the decline is proxy exploitation, not fluency loss.',
                 },
                 {
                   id: 'd',
-                  label: 'PRMs are always strictly better than oracle pass@N, so oracle numbers are irrelevant',
+                  label: 'PRMs beat oracle pass@N by synthesizing better traces, making oracle upper-bound coverage metrics obsolete',
                   detail: 'Oracle pass@N is an upper bound on any selector over the same samples; a PRM cannot exceed it.',
                 },
               ]}
@@ -1070,8 +1070,8 @@ export const reasoningTestTimeComputeTopic: Topic = {
             'The best way to spend inference compute depends on problem difficulty: an adaptive "compute-optimal" policy is more than 4× more efficient than best-of-N, can beat a 14× larger model in FLOPs-matched comparisons on problems of moderate difficulty, and repeated-sampling coverage follows an exponentiated power law in the number of samples.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.7rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Compute-Optimal Strategy (Snell et al., 2024)
                   </div>
@@ -1085,7 +1085,7 @@ export const reasoningTestTimeComputeTopic: Topic = {
                     favor parallel sampling or search.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Coverage Law (Brown et al., 2024)
                   </div>
@@ -1434,22 +1434,22 @@ export const reasoningTestTimeComputeTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Always serve the 7B with maximum search; test-time compute is strictly superior to parameters at matched FLOPs',
+                  label: 'Always serve 7B with maximum PRM search; test-time compute strictly dominates parameters at matched FLOPs',
                   detail: 'Snell et al. find test-time compute does not substitute for scale on the hardest problems, which the 19% vs. 4% gap confirms.',
                 },
                 {
                   id: 'b',
-                  label: 'Always serve the 70B; search with PRMs only helps when the verifier is perfect',
+                  label: 'Always serve the 70B single-sample; PRM tree search helps only when the step verifier has near-zero error',
                   detail: 'The medium bin shows a large search gain (71% vs. 58%) with an imperfect PRM, so discarding it wastes budget.',
                 },
                 {
                   id: 'c',
-                  label: 'Route by estimated difficulty: 7B + PRM search for easy/medium queries, escalate the hardest queries to the 70B (or a stronger reasoner), and report accuracy versus compute curves',
-                  detail: 'Correct: this is the compute-optimal, difficulty-adaptive policy. Search pays off when pass@1 is non-trivial; scale is needed when coverage is near zero.',
+                  label: 'Route by difficulty: run 7B + PRM search on medium queries, escalate the hardest queries to the 70B model',
+                  detail: 'Correct: this difficulty-adaptive policy reports accuracy-vs-compute curves, uses search when pass@1 is non-trivial, and escalates to a larger model (or stronger reasoner) when coverage is near zero.',
                 },
                 {
                   id: 'd',
-                  label: 'Use majority voting instead of PRM search on the hardest bin, since voting amplifies rare correct answers',
+                  label: 'Switch to majority voting on the hardest bin, since voting amplifies rare 1% valid answers over noise',
                   detail: 'Voting amplifies the modal answer; at pass@1 = 1% the correct answer is almost never modal.',
                 },
               ]}

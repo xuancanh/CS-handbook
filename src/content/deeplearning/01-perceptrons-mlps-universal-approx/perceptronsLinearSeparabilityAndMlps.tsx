@@ -691,12 +691,12 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Perceptron terminates in ≤ (10/0.5)² = 400 mistakes in ℝ¹⁰⁰⁰ (independent of d=1000), while XOR never converges',
-                  detail: 'Correct: Novikoff gives (R/γ)² = 20² = 400 regardless of d, whereas XOR has Conv(C₀) ∩ Conv(C₁) = {(0.5, 0.5)} ≠ ∅.',
+                  label: 'Perceptron stops in ≤ (10/0.5)² = 400 mistakes in ℝ¹⁰⁰⁰ (dimension-free), while XOR never converges',
+                  detail: 'Correct: Novikoff gives (R/γ)² = 20² = 400 independent of d=1000, whereas XOR has Conv(C₀) ∩ Conv(C₁) = {(0.5, 0.5)} ≠ ∅.',
                 },
                 {
                   id: 'c',
-                  label: 'Perceptron terminates in ≤ R/γ = 20 mistakes and solves XOR if bias b is trainable',
+                  label: 'Perceptron stops in ≤ R/γ = 20 mistakes in ℝ¹⁰⁰⁰ and solves XOR once bias b is trained alongside weights',
                   detail: 'The bound is quadratic (R/γ)², not linear, and trainable bias is already included in the XOR contradiction.',
                 },
                 {
@@ -1071,22 +1071,22 @@ export const perceptronsAndMlpArchitecturesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '16 regions (2⁴) and ∂L/∂b₃ = −2.0',
+                  label: '16 regions (all 2⁴ sign patterns) and ∂L/∂b₃ = −2.0',
                   detail: 'Only m ≤ d allows 2ᵐ regions; when m=4 > d=2, not all 16 sign patterns are feasible in ℝ².',
                 },
                 {
                   id: 'b',
-                  label: '4 regions and ∂L/∂b₃ = +0.8',
+                  label: '4 regions (one per hidden neuron) and ∂L/∂b₃ = +0.8',
                   detail: 'Hyperplanes intersect pairwise in 2D to form many more than m regions, and ReLU′(−0.4) = 0.',
                 },
                 {
                   id: 'c',
-                  label: '11 regions [C(4,0)+C(4,1)+C(4,2) = 1+4+6] and ∂L/∂b₃ = 0.0',
-                  detail: 'Correct: Zaslavsky gives 1 + 4 + 6 = 11 max regions in ℝ², and z₃ = −0.4 < 0 sets ReLU′(z₃) = 0 so ∂L/∂b₃ = 0.0!',
+                  label: '11 regions (2D hyperplane ceiling) and ∂L/∂b₃ = 0.0',
+                  detail: 'Correct: Zaslavsky gives C(4,0)+C(4,1)+C(4,2) = 1+4+6 = 11 max regions in ℝ², and z₃ = −0.4 < 0 sets ReLU′(z₃) = 0 so ∂L/∂b₃ = 0.0!',
                 },
                 {
                   id: 'd',
-                  label: '11 regions and ∂L/∂b₃ = −2.0 (bias gradient bypasses ReLU)',
+                  label: '11 regions and ∂L/∂b₃ = −2.0 (bias skips ReLU mask)',
                   detail: 'Bias b₃ sits inside z₃ = w₃ᵀx + b₃ BEFORE ReLU, so ∂L/∂b₃ = δ₃ = (∂L/∂h₃)·ReLU′(z₃) = 0.0.',
                 },
               ]}

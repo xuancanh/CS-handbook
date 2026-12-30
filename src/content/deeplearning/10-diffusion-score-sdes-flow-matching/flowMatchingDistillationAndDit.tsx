@@ -410,8 +410,8 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
             'With an independent coupling, v(x₀, 0) = E[x₁] − x₀, so a single Euler step maps every noise sample to the data mean; reflow and OT couplings reduce crossing, lowering curvature and the NFE needed.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Pathology: One Step Lands on the Mean
                   </div>
@@ -423,7 +423,7 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                   </p>
                   <MathFormula tex="\text{Euler error} \propto \text{curvature} \times \Delta t" display />
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Fix: Re-Couple, Then Retrain (k-Rectified Flow)
                   </div>
@@ -477,22 +477,22 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The network is underfit; training 10× longer will make the 1-step samples exact',
+                  label: 'The velocity network is underfit on straight segments; training 10× longer with lower learning rate makes 1-step Euler samples exact',
                   detail: 'Even the exact minimizer gives v(x₀, 0) = E[x₁] − x₀, so perfect training still lands on the mean.',
                 },
                 {
                   id: 'b',
-                  label: 'Conditional paths cross, so the learned marginal velocity averages them (v(x₀,0) = E[x₁] − x₀); re-couple via reflow / minibatch-OT or distill to make few-step sampling accurate',
+                  label: 'Conditional paths cross so v(x₀, 0) = E[x₁] − x₀ averages targets; re-couple via reflow / minibatch-OT or distill for few-step accuracy',
                   detail: 'Correct: the optimal field is a posterior average; only couplings without crossings make the marginal flow straight.',
                 },
                 {
                   id: 'c',
-                  label: 'Euler is unstable for flow ODEs; replacing it with a 4th-order Runge–Kutta step at N = 1 fixes it',
+                  label: 'First-order Euler is numerically unstable for linear flow ODEs; replacing it with a single 4th-order Runge–Kutta step at N = 1 fixes it',
                   detail: 'RK4 needs 4 NFEs and still integrates the curved marginal field; with N = 1 the issue is the field’s curvature, not solver stability.',
                 },
                 {
                   id: 'd',
-                  label: 'Flow matching must use t = 1 as noise; flipping the time convention gives exact 1-step samples',
+                  label: 'Rectified flow requires t = 1 as noise and t = 0 as data; flipping the time convention eliminates path crossings for exact 1-step jumps',
                   detail: 'The time convention is arbitrary; flipping it only negates v and does not remove path crossing.',
                 },
               ]}
@@ -547,15 +547,15 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                   display
                 />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Hand Trace of Step Budget</div>
                   <p style={{ fontSize: '0.84rem', margin: 0, lineHeight: 1.5 }}>
                     Round 1: 1024 → 512 · Round 2: 512 → 256 · … · Round 8: 8 → 4. Each round initializes the student
                     from the previous student, so total distillation compute is a small fraction of pre-training.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Why v-Prediction Was Introduced Here</div>
                   <p style={{ fontSize: '0.84rem', margin: 0, lineHeight: 1.5 }}>
                     At 1–4 steps the student must act at SNR ≈ 0, where ε-prediction cannot produce x̂ (division by
@@ -756,8 +756,8 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
             'Trajectory-matching methods (PD, CM) copy the teacher’s ODE map and inherit its mode coverage; distribution-matching methods (DMD2, ADD/LADD) only need the right output distribution, buying sharper 1–4 step samples at a risk of mode dropping.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Trajectory Matching</div>
                   <ul style={{ fontSize: '0.84rem', margin: 0, paddingLeft: '1.1rem', lineHeight: 1.55 }}>
                     <li><strong>PD / LCM / sCM</strong>: regress onto teacher ODE steps or self-consistency</li>
@@ -765,7 +765,7 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
                     <li><strong>MeanFlow</strong> (Geng et al., 2025): learn average velocity u(z,r,t) via u = v − (t − r)·du/dt</li>
                   </ul>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Distribution Matching</div>
                   <ul style={{ fontSize: '0.84rem', margin: 0, paddingLeft: '1.1rem', lineHeight: 1.55 }}>
                     <li><strong>DMD / DMD2</strong> (Yin et al., CVPR 2024 / NeurIPS 2024): reverse-KL gradient = s_fake − s_real scores</li>
@@ -824,22 +824,22 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Q is strictly better on every axis because its FID is lower',
+                  label: 'Student Q is strictly superior on every generation axis because its lower clean-FID proves better fidelity and diversity combined',
                   detail: 'FID collapses fidelity and diversity into one number (Chapter 9); Q’s Recall drop reveals lost coverage.',
                 },
                 {
                   id: 'b',
-                  label: 'P must have diverged — consistency models cannot match teacher Recall',
+                  label: 'Student P must have diverged during distillation because consistency models inherently collapse diversity below teacher Recall',
                   detail: 'P’s Recall (0.58) is close to the teacher’s 0.60; trajectory matching inherits the teacher’s coverage.',
                 },
                 {
                   id: 'c',
-                  label: 'Q traded coverage for sharpness: reverse-KL/adversarial objectives are mode-seeking (Precision ↑, Recall ↓), while P’s trajectory matching preserves the teacher’s mode coverage at slightly lower sharpness',
-                  detail: 'Correct: this is the canonical distribution-matching vs. trajectory-matching trade-off.',
+                  label: 'Q traded coverage for sharpness (reverse-KL/GAN is mode-seeking: P ↑, R ↓), while P’s trajectory matching keeps teacher mode coverage',
+                  detail: 'Correct: this is the canonical distribution-matching vs. trajectory-matching trade-off (P achieves 0.58 Recall at slightly lower sharpness than Q).',
                 },
                 {
                   id: 'd',
-                  label: 'Both students are equivalent because 4 steps is the same NFE budget',
+                  label: 'Both 4-step students represent the same target distribution up to noise because their inference NFE budget is identical at 4 steps',
                   detail: 'Equal NFE does not imply equal distributions; the objectives differ fundamentally.',
                 },
               ]}
@@ -1201,22 +1201,22 @@ export const flowMatchingDistillationAndDitTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Non-zero adaLN init means blocks start far from identity (random gated residuals stack across 28 blocks), slowing early training; the 1024² divergence is attention-logit growth with 16× more tokens — fix with zero-init gates and QK-Norm',
-                  detail: 'Correct: adaLN-Zero makes each block an identity at init; QK-Norm bounds query/key norms (SD3).',
+                  label: 'Non-zero adaLN init stacks random gated residuals across 28 blocks, while 16× more tokens grow attention logits; fix with zero-init gates and QK-Norm',
+                  detail: 'Correct: adaLN-Zero makes each block an identity at init (avoiding slow early training from random residuals across 28 blocks), and QK-Norm bounds query/key norms at 1024² (SD3).',
                 },
                 {
                   id: 'b',
-                  label: 'DiT requires cross-attention conditioning; adaLN cannot carry timestep information',
+                  label: 'DiT requires cross-attention layers for conditioning because scalar adaLN modulation cannot encode high-resolution timestep embeddings accurately',
                   detail: 'adaLN-Zero is DiT’s best-performing conditioning for timestep and class; cross-attention is optional for long text sequences.',
                 },
                 {
                   id: 'c',
-                  label: 'Patch size 2 is too small at 1024²; switching to p = 16 will fix the divergence with no quality loss',
+                  label: 'Patch size p = 2 produces too many spatial tokens at 1024²; switching to p = 16 cures the attention divergence with zero loss in fine detail',
                   detail: 'Larger patches cut tokens but lose detail (DiT shows FID worsens with larger p); it would not address logit growth at the root.',
                 },
                 {
                   id: 'd',
-                  label: 'Rectified flow is unstable at high resolution; switching back to ε-prediction DDPM removes the divergence',
+                  label: 'Rectified flow velocity targets become numerically unstable at 1024²; reverting the loss to ε-prediction DDPM eliminates the logit divergence',
                   detail: 'The objective is not the cause; SD3 trains rectified flow at 1024² stably once QK-Norm is added.',
                 },
               ]}

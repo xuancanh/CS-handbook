@@ -35,8 +35,8 @@ function PositionalTaxonomySvg() {
     },
     {
       name: 'RoPE (2021/2024)',
-      where: 'Rotate Q, K in ℂ^{d/2}',
-      rel: 'Exact: R_mᵀ R_n = R_{n−m}',
+      where: 'Rotate Q, K in ℂ^(d/2)',
+      rel: 'Exact: R_mᵀ R_n = R_(n−m)',
       extrap: 'Needs NTK / YaRN',
       color: 'var(--ok)',
     },
@@ -263,7 +263,7 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                   {
                     label: '1. Pair Head Dimensions into Complex Subspaces',
                     tex: '\\mathbf{q}_m^{(i)} = q_{m, 2i} + \\mathrm{i}\\, q_{m, 2i+1} \\in \\mathbb{C}, \\qquad \\theta_i = \\theta_{\\text{base}}^{-2i/d_h} \\;\\; (0 \\le i < d_h/2)',
-                    note: 'Each head vector in ℝ^{d_h} is treated as d_h/2 independent 2D vectors rotating at geometric frequencies θ_i.',
+                    note: 'Each d_h-dimensional head vector is treated as d_h/2 independent 2D vectors rotating at geometric frequencies θ_i.',
                   },
                   {
                     label: '2. Apply Position-Dependent Complex Phase Rotation',
@@ -273,7 +273,7 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                   {
                     label: '3. Compute Real Inner Product via Complex Conjugate',
                     tex: '\\langle f_q(\\mathbf{x}_m, m), f_k(\\mathbf{x}_n, n) \\rangle = \\sum_{i=0}^{d_h/2 - 1} \\mathrm{Re}\\!\\left[ \\left(\\mathbf{q}_m^{(i)} e^{\\mathrm{i} m \\theta_i}\\right) \\left(\\mathbf{k}_n^{(i)} e^{\\mathrm{i} n \\theta_i}\\right)^* \\right]',
-                    note: 'Conjugating e^{i n θ_i} flips the sign to e^{-i n θ_i}, combining phases into e^{i(m-n)θ_i}.',
+                    note: 'Conjugating exp(i·n·θ_i) flips the phase sign to exp(-i·n·θ_i), combining both phases into exp(i·(m - n)·θ_i).',
                   },
                   {
                     label: '4. Exact Relative Position Invariance',
@@ -367,8 +367,8 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
             'ALiBi enforces hard head-specific recency slopes −m_h(i − j), while NoPE relies on the lower-triangular causal mask alone to break permutation symmetry and learn relative counters with strong length generalization.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                     ALiBi (Press et al., ICLR 2022)
                   </div>
@@ -384,7 +384,7 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                   </p>
                 </div>
 
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                     NoPE: No Positional Encoding (Kazemnejad et al., 2023)
                   </div>
@@ -452,22 +452,22 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'RoPE breaks norm preservation beyond 4,096 tokens, inflating ||q_m|| by m/4096; linear interpolation restores unit norms',
+                  label: 'RoPE loses orthogonality beyond 4,096 tokens, inflating ||q_m|| by m/4096; uniform linear interpolation restores unit key/query norms',
                   detail: 'R_m is orthogonal at EVERY position m (even m = 10^9), so vector norms never grow under RoPE.',
                 },
                 {
                   id: 'b',
-                  label: 'Causal masking fails beyond L_train, so YaRN switches the model to bidirectional ALiBi attention',
+                  label: 'Causal attention masks saturate past L_train = 4,096, so YaRN replaces rotary phases with bidirectional ALiBi linear recency slopes at 16K',
                   detail: 'Causal masking works at any sequence length T, and YaRN modifies RoPE frequencies rather than switching to ALiBi.',
                 },
                 {
                   id: 'c',
-                  label: 'Low-frequency planes (λ_i > 4,096) enter unseen phase quadrants at 16K; YaRN leaves high-frequency local planes unscaled while scaling slow bands + adjusting attention temperature',
+                  label: 'Slow planes (λ_i > 4,096) enter unseen phase quadrants at 16K; YaRN keeps high-frequency local bands unscaled while scaling slow bands + temp',
                   detail: 'Correct: naive uniform interpolation compresses high-frequency planes (blurring adjacent token distinction), whereas YaRN partitions frequency bands by wavelength and rescales attention temperature.',
                 },
                 {
                   id: 'd',
-                  label: 'RoPE depends on absolute index (m + n) rather than (m − n), causing attention scores to diverge linearly',
+                  label: 'RoPE dot products depend on absolute sum (m + n) rather than (m − n), causing attention logits to grow linearly beyond L_train = 4,096 tokens',
                   detail: 'RoPE dot products depend strictly on relative offset (m − n) via R_m^T R_n = R_{n−m}.',
                 },
               ]}
@@ -586,8 +586,8 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
             'DeepSeek-V3 decouples load balancing from cross-entropy optimization by adding a dynamic bias b_i ONLY to Top-k selection (s_{i,t} + b_i), updating b_i via load-error sign outside backprop while keeping gating weights pure.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Fine-Grained + Shared Experts (Dai et al., 2024)
                   </div>
@@ -603,7 +603,7 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                   </p>
                 </div>
 
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Auxiliary-Loss-Free Bias Update (Wang et al., 2024)
                   </div>
@@ -668,8 +668,8 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
             'Constant-depth log-precision Transformers reside in uniform TC^0 (parallelizable in O(1) threshold depth, unable to solve Parity or Boolean Formula Eval in one pass); Chain-of-Thought breaks TC^0 via O(T) serial tokens, while RASP-L predicts algorithmic length generalization.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Theorem: Log-Precision Transformers ⊆ Uniform TC⁰
                   </div>
@@ -687,7 +687,7 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                   </p>
                 </div>
 
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Breakthrough: Chain-of-Thought &amp; RASP-L Generalization
                   </div>
@@ -710,7 +710,7 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
                   A fixed-depth Transformer trades <em>sequential depth</em> for <MathFormula tex="O(1)" /> parallel
                   pre-training throughput. For hard multi-hop reasoning (state machines, backtracking, formal verification),
                   you must either increase physical layer depth or allocate sequential <strong>Chain-of-Thought tokens</strong>{' '}
-                  (Chapter 11)—explaining test-time scaling mathematically from circuit complexity!
+                  (Chapter 12)—explaining test-time scaling mathematically from circuit complexity!
                 </Callout>
               </Fragment>
             </div>
@@ -903,22 +903,22 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '(1) α = 0.05 causes expert collapse; (2) Boolean formula evaluation is in AC^0 so increasing d_model alone solves any nesting depth in 1 pass',
+                  label: '(1) High α = 0.05 causes expert collapse via gradient clipping; (2) Nested boolean formulas sit in AC⁰, so wider d_model solves them in 1 pass',
                   detail: 'Higher α forces uniformity (prevents collapse) at the cost of LM loss conflict, and boolean formula evaluation is NC^1-complete—outside TC^0 (and AC^0) for fixed depth L.',
                 },
                 {
                   id: 'b',
-                  label: '(1) Switch aux loss must be applied only during inference; (2) Replacing SwiGLU with ReLU lifts the Transformer from TC^0 to PSPACE',
+                  label: '(1) Switch aux loss should be applied only during greedy decoding; (2) Swapping SwiGLU for ReLU lifts fixed-depth Transformers from TC⁰ to PSPACE',
                   detail: 'Load-balancing loss is a training regularizer (not applied at inference), and activation function choice does not escape uniform TC^0 for fixed depth L.',
                 },
                 {
                   id: 'c',
-                  label: '(1) Using MQA instead of GQA fixes MoE load imbalance; (2) RASP-L proves fixed-depth Transformers can evaluate arbitrary NC^1 circuits without CoT',
+                  label: '(1) Switching GQA to MQA eliminates MoE routing imbalance; (2) RASP-L proves fixed-depth Transformers evaluate arbitrary NC¹ circuits without CoT',
                   detail: 'Attention KV sharing does not balance FFN expert routing, and Merrill & Sabharwal proved log-precision fixed-depth Transformers sit inside TC^0.',
                 },
                 {
                   id: 'd',
-                  label: '(1) Switch α = 0.05 injects conflicting gradients into router/expert weights — replace with DeepSeek-V3 aux-free bias b_i updated outside backprop; (2) Fixed-depth log-precision Transformers sit in TC^0 (cannot solve NC^1-complete formula evaluation in 1 pass), so allocate sequential Chain-of-Thought tokens',
+                  label: '(1) Switch α = 0.05 conflicts with LM loss — use DeepSeek aux-free bias b_i; (2) Fixed-depth Transformers sit in TC⁰ (below NC¹), so add CoT tokens',
                   detail: 'Correct: aux-free bias b_i balances Top-k selection without LM gradient interference, and O(T) Chain-of-Thought tokens break the constant-depth TC^0 circuit barrier.',
                 },
               ]}
@@ -930,8 +930,9 @@ export const positionalGeometryMoeExpressivityTopic: Topic = {
             <>
               <p>
                 This concludes Chapter 6: we now have the complete mathematical, geometric, memory-compression, sparse
-                routing, and circuit-complexity toolkit for Transformer architectures. Chapter 7 builds directly on this
-                foundation to examine post-attention sequence models (SSMs/Mamba) and pre-training scaling laws.
+                routing, and circuit-complexity toolkit for Transformer architectures—building alongside State Space
+                Models (Ch 5) toward Pre-Training Scaling Laws (Ch 11), while Chapter 7 turns to Graph Neural Networks
+                and Geometric Deep Learning.
               </p>
             </>
           ),

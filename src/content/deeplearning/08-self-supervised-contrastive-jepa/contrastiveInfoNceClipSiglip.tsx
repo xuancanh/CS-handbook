@@ -695,22 +695,22 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The InfoNCE lower bound rises smoothly to ~20 nats at τ = 0.02 while gradients become uniform across all 126 negatives',
+                  label: 'The InfoNCE lower bound climbs smoothly past ~20 nats at τ = 0.02 because 1/τ rescales logit margins while repulsion stays uniform across all 126 negatives',
                   detail: 'Wrong: the bound log(K+1) depends strictly on K (here log(127) ≈ 4.84 nats ≈ 7 bits), not τ, and lower τ sharpens gradients rather than flattening them.',
                 },
                 {
                   id: 'b',
-                  label: 'The bound stays rigidly capped at log(127) ≈ 4.84 nats (regardless of τ), while ∂L/∂s_j⁻ = p_j⁻/τ concentrates almost all repulsion onto the hardest negative (magnifying false-negative collisions)',
+                  label: 'The bound stays capped at log(127) ≈ 4.84 nats regardless of τ, while ∂L/∂s_j⁻ = p_j⁻/τ concentrates repulsion on the hardest negative (false-negative collisions)',
                   detail: 'Correct: Poole et al. (2019) proved I_NCE ≤ log(K+1), completely independent of τ; τ = 0.02 exponentially spikes p_j⁻/τ on the closest negative in cosine space.',
                 },
                 {
                   id: 'c',
-                  label: 'Lowering τ zeroes out the positive gradient ∂L/∂s⁺ permanently because softmax becomes shift-invariant',
+                  label: 'Lowering τ permanently zeroes out the positive gradient ∂L/∂s⁺ because softmax is shift-invariant and saturates all normalized dot products identically',
                   detail: 'Softmax is shift-invariant, NOT scale-invariant; when s⁺ is not already dominating at τ = 0.02, 1/τ actually amplifies the gradient spike sharply.',
                 },
                 {
                   id: 'd',
-                  label: 'Adding a pixel MSE decoder fixes the log(K+1) bound because RGB reconstruction always increases semantic invariance',
+                  label: 'Adding an auxiliary pixel MSE decoder breaks through the log(K+1) ceiling because RGB reconstruction directly enforces semantic invariance across negatives',
                   detail: 'Pixel MSE wastes capacity on unpredictable high-frequency entropy and does not alter the negative-sample partition function log(K+1) inside InfoNCE.',
                 },
               ]}
@@ -1071,22 +1071,22 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Eval using z = g(h) (the MLP projector output) outperforms h for bird color, and complete collapse gives L_uniform = −∞',
+                  label: 'Evaluate z = g(h) rather than h because the MLP projector concentrates color features, while complete constant collapse drives L_uniform toward −∞',
                   detail: 'Wrong: g(h) explicitly discards color/pose to satisfy color-jitter invariance, and complete collapse sets ||z_i − z_j|| = 0 so L_uniform = log(exp(0)) = 0 (worst possible!).',
                 },
                 {
                   id: 'b',
-                  label: 'Complete collapse drives L_align → 2.0 and L_uniform → −4.0; MoCo fixes it by updating θ_k with exact SGD gradients every step',
+                  label: 'Complete collapse drives L_align → 2.0 and L_uniform → −4.0, and MoCo prevents it by updating the key encoder θ_k with exact SGD gradients at every step',
                   detail: 'Wrong: complete collapse drives L_align → 0 and L_uniform → 0, and MoCo updates θ_k via slow stop-gradient EMA (m = 0.999) so past queue keys remain consistent.',
                 },
                 {
                   id: 'c',
-                  label: 'In CLIP, matched image-text pairs always have higher absolute cosine similarity than two unrelated images, proving zero modality gap',
+                  label: 'Matched CLIP image-text pairs always exhibit higher absolute cosine similarity than two unrelated images, confirming zero modality gap between encoders',
                   detail: 'Wrong: the cone effect separates image and text cones (Liang et al., 2022), so two unrelated images often share higher cosine similarity (~0.6) than a matched image-text pair (~0.28).',
                 },
                 {
                   id: 'd',
-                  label: 'Discard g(h) and evaluate h = f_θ(x) so color information discarded by projector invariance survives; complete collapse yields L_align = 0 and L_uniform = 0 (worst possible uniformity)',
+                  label: 'Discard g(h) and evaluate h = f_θ(x) so color cues stripped by projector invariance survive; constant collapse gives L_align = 0 and worst L_uniform = 0',
                   detail: 'Correct: SimCLR’s nonlinear projector absorbs augmentation invariance, preserving richer features in h, while constant collapse minimizes alignment trivially (0) and maximizes Gaussian RBF energy (log 1 = 0).',
                 },
               ]}
@@ -1369,7 +1369,7 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
           notes: (
             <>
               <p>
-                This connects directly to Chapter 9 / Multimodal VLMs: when you feed a frozen CLIP ViT into an LLM,
+                This connects directly to Chapters 15–16 (Multimodal VLMs / Omni-Models): when you feed a frozen CLIP ViT into an LLM,
                 visual hallucinations ("is there a red car left of the blue bike?") frequently trace back to the frozen
                 vision encoder rather than the LLM! Switching from vanilla CLIP to SigLIP 2 (or fusing DINOv2/v3 dense
                 tokens alongside SigLIP) eliminates a large share of spatial blindness.
@@ -1392,22 +1392,22 @@ export const contrastiveInfoNceClipSiglipTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'With 32,767 negatives per 1 positive, b = 0 causes easy negatives to dominate step-0 gradients and push embeddings apart; proper b ≈ −10 silences easy negatives early, while pairwise sigmoid removes global softmax synchronization so workers use chunked ring exchange',
-                  detail: 'Correct: at b = −10 and s = 0, σ(−z) ≈ 1.0000 (loss ≈ 0), focusing initial updates on pulling positives up; removing the row/col softmax denominator eliminates cross-node normalization sync.',
+                  label: 'With 32,767 negatives per positive, b = 0 lets easy negatives dominate step-0 gradients; b ≈ −10 silences them early, and pairwise sigmoid enables chunked ring exchange',
+                  detail: 'Correct: at b = −10 and s = 0, σ(−z) ≈ 1.0000 (loss ≈ 0), focusing initial updates on pulling positives up; removing the row/col softmax denominator eliminates cross-node normalization sync so workers use chunked ring exchange.',
                 },
                 {
                   id: 'b',
-                  label: 'b = 0 forces the sigmoid to output strictly negative probabilities; SigLIP works faster because it drops the text encoder completely',
+                  label: 'Setting b = 0 forces sigmoid outputs to become strictly negative probabilities on step 0, while SigLIP scales faster mainly by dropping the separate text encoder',
                   detail: 'Sigmoid outputs lie in (0, 1), never negative, and SigLIP retains both image and text dual encoders.',
                 },
                 {
                   id: 'c',
-                  label: 'SigLIP requires a larger global all-gather than CLIP because each pair must be normalized by the sum of all N² pairs in the batch',
+                  label: 'SigLIP requires a larger cross-GPU all-gather than CLIP because each pair score must be normalized by the global partition sum across all N² batch pairs',
                   detail: 'That describes global softmax normalization; SigLIP explicitly removes inter-pair normalization so every pair (i, j) is completely independent.',
                 },
                 {
                   id: 'd',
-                  label: 'Initializing b = +10 makes all negatives yield zero loss and eliminates the bag-of-words attribute-binding limitation automatically',
+                  label: 'Initializing b = +10 forces all 32,767 negative logits into zero-loss saturation and automatically resolves CLIP’s bag-of-words attribute-binding failure',
                   detail: 'b = +10 would mark every pair as positive (y = +1), maximizing negative loss! And attribute binding requires dense/captioning objectives (like SigLIP 2).',
                 },
               ]}

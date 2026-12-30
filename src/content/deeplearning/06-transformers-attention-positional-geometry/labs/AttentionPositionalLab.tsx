@@ -46,7 +46,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
     id: 'scaling-entropy',
     shortLabel: '1. 1/√d_k & Entropy Collapse',
     title: 'Dot-Product Variance Growth, Softmax Saturation & QK-Norm',
-    subtitle: '6 causal keys with i.i.d. unit-variance q, k ∈ ℝ^{d_k}',
+    subtitle: '6 causal keys with i.i.d. unit-variance q, k (dim d_k)',
     predictionPrompt:
       'At d_k = 128 without 1/√d_k scaling, what happens to pre-softmax logit variance, attention entropy H(a), and softmax gradient magnitude ∂a/∂z?',
     options: [
@@ -881,13 +881,17 @@ export function AttentionPositionalLab() {
                   Total footprint: {kvStats.selected.gb.toFixed(2)} GB (vs {kvStats.enriched[0].gb.toFixed(2)} GB)
                 </text>
                 <text x="526" y="95" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                  {kvArch === 'mla'
-                    ? 'Stores compressed c_t^{KV} (512) + k_t^R (64) only!'
-                    : kvArch === 'gqa8'
-                    ? '8 query heads share each KV head (8× savings)'
-                    : kvArch === 'mqa'
-                    ? 'All 64 Q heads share 1 KV head (capacity bottleneck)'
-                    : 'Full 64 K/V heads cached (HBM bandwidth bound)'}
+                  {kvArch === 'mla' ? (
+                    <>
+                      Stores compressed c<tspan dy="2" fontSize="5.5">t</tspan><tspan dy="-4.5" fontSize="5.5">KV</tspan><tspan dy="2.5"> (512) + k</tspan><tspan dy="2" fontSize="5.5">t</tspan><tspan dy="-4.5" fontSize="5.5">R</tspan><tspan dy="2.5"> (64) only!</tspan>
+                    </>
+                  ) : kvArch === 'gqa8' ? (
+                    '8 query heads share each KV head (8× savings)'
+                  ) : kvArch === 'mqa' ? (
+                    'All 64 Q heads share 1 KV head (capacity bottleneck)'
+                  ) : (
+                    'Full 64 K/V heads cached (HBM bandwidth bound)'
+                  )}
                 </text>
 
                 <rect x="512" y="116" width="278" height="124" rx="7" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
@@ -895,16 +899,16 @@ export function AttentionPositionalLab() {
                   MLA Inference Matrix Absorption Trick
                 </text>
                 <text x="526" y="156" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  1. Cache c_t^{'{KV}'} = W^{'{DKV}'} h_t  (no K, V stored!)
+                  1. Cache c<tspan dy="2" fontSize="5.5">t</tspan><tspan dy="-4.5" fontSize="5.5">KV</tspan><tspan dy="2.5"> = W</tspan><tspan dy="-2.5" fontSize="5.5">DKV</tspan><tspan dy="2.5"> h</tspan><tspan dy="2" fontSize="5.5">t</tspan><tspan dy="-2"> (no K, V stored!)</tspan>
                 </text>
                 <text x="526" y="174" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  2. Fold W^{'{UK}'} into Q: q_abs = (W^{'{UQ}'} c_t^Q)^T W^{'{UK}'}
+                  2. Fold W<tspan dy="-2.5" fontSize="5.5">UK</tspan><tspan dy="2.5"> into Q: q_abs = (W</tspan><tspan dy="-2.5" fontSize="5.5">UQ</tspan><tspan dy="2.5"> c</tspan><tspan dy="2" fontSize="5.5">t</tspan><tspan dy="-4.5" fontSize="5.5">Q</tspan><tspan dy="2.5">)ᵀ W</tspan><tspan dy="-2.5" fontSize="5.5">UK</tspan>
                 </text>
                 <text x="526" y="192" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  3. Score = q_abs · c_j^{'{KV}'} + (q_t^R)^T k_j^R
+                  3. Score = q_abs · c<tspan dy="2" fontSize="5.5">j</tspan><tspan dy="-4.5" fontSize="5.5">KV</tspan><tspan dy="2.5"> + (q</tspan><tspan dy="2" fontSize="5.5">t</tspan><tspan dy="-4.5" fontSize="5.5">R</tspan><tspan dy="2.5">)ᵀ k</tspan><tspan dy="2" fontSize="5.5">j</tspan><tspan dy="-4.5" fontSize="5.5">R</tspan>
                 </text>
                 <text x="526" y="214" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--ok)">
-                  4. Fold W^{'{UV}'} into W^O after softmax!
+                  4. Fold W<tspan dy="-2.5" fontSize="5.5">UV</tspan><tspan dy="2.5"> into W</tspan><tspan dy="-2.5" fontSize="5.5">O</tspan><tspan dy="2.5"> after softmax!</tspan>
                 </text>
               </>
             )}

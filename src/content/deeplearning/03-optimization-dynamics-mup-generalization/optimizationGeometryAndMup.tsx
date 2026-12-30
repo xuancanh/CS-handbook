@@ -121,11 +121,11 @@ function AdamVsAdamwSvg() {
         1. Inject into gradient:  g̃_t = g_t + λ · θ_t
       </text>
       <text x="28" y="67" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        2. Accumulate into v_t:   v_t = β₂v_{'{t-1}'} + (1−β₂)g̃_t²
+        2. Accumulate into v_t:   v_t = β₂v_(t−1) + (1−β₂)g̃_t²
       </text>
       <rect x="28" y="82" width="358" height="44" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="40" y="101" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        θ_{'{t+1}'} = θ_t − η·(m̂_t / (√v̂_t + ε)) − η·(λθ_t / √v̂_t)
+        θ_(t+1) = θ_t − η·(m̂_t / (√v̂_t + ε)) − η·(λθ_t / √v̂_t)
       </text>
       <text x="40" y="117" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Large-gradient params get LARGE v̂_t ⇒ decay shrinks!
@@ -150,7 +150,7 @@ function AdamVsAdamwSvg() {
       </text>
       <rect x="434" y="82" width="358" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="446" y="101" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        θ_{'{t+1}'} = (1 − η·λ)θ_t − η·(m̂_t / (√v̂_t + ε))
+        θ_(t+1) = (1 − η·λ)θ_t − η·(m̂_t / (√v̂_t + ε))
       </text>
       <text x="446" y="117" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Uniform multiplicative shrinkage (1 − ηλ) on ALL coords
@@ -186,7 +186,7 @@ function MupWidthScalingSvg() {
         Step 1 update: ΔW_ij ≈ −η · sign(g_ij) = Θ(η)
       </text>
       <text x="40" y="102" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Aligned sum: Δh_out = ΔW · x = Σ_{'{j=1}'}^n Θ(η) = Θ(η·n)!
+        Aligned sum: Δh_out = ΔW · x = Σ_(j=1)^n Θ(η) = Θ(η·n)!
       </text>
       <text x="28" y="138" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         • If η = Θ(1): activations explode as width n → ∞
@@ -573,13 +573,13 @@ export const optimizationGeometryAndMupTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'SAM divides every parameter update by λ_max(H) explicitly using Lanczos eigenvalues',
+                  label: 'SAM computes λ_max(H) via Lanczos iterations and divides every parameter step by local curvature',
                   detail: 'First-order SAM never computes Hessian eigenvalues explicitly; it uses a 1-step gradient perturbation.',
                 },
                 {
                   id: 'b',
-                  label: 'Perturbing w → w + ρ ∇L/‖∇L‖₂ samples nearby loss L(w) + ρ‖∇L‖₂ + ½ρ² ĝᵀHĝ, making Valley A incur huge worst-case loss',
-                  detail: 'Along λ_max = 120, even a tiny ρ = 0.05 perturbation spikes L(w+ε̂) sharply, yielding large outer gradients pushing toward Valley B.',
+                  label: 'Evaluating at w + ρ ∇L/‖∇L‖₂ adds a ½ρ² ĝᵀHĝ sharpness penalty, giving Valley A huge worst-case loss',
+                  detail: 'Correct: L(w+ε̂) ≈ L(w) + ρ‖∇L‖₂ + ½ρ² ĝᵀHĝ spikes sharply along λ_max = 120 even for ρ = 0.05, yielding large outer gradients pushing toward Valley B.',
                 },
                 {
                   id: 'c',
@@ -588,8 +588,8 @@ export const optimizationGeometryAndMupTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'SAM drops weight decay completely and relies on ℓ₀ sparsity',
-                  detail: 'SAM optimizes worst-case ℓ₂ neighborhood loss and is orthogonal to weight decay.',
+                  label: 'SAM drops weight decay completely and adds ℓ₀ parameter pruning to eliminate high-curvature axes',
+                  detail: 'SAM optimizes worst-case ℓ₂ neighborhood loss and is orthogonal to weight decay or ℓ₀ pruning.',
                 },
               ]}
               correctId="b"
@@ -952,18 +952,18 @@ export const optimizationGeometryAndMupTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'AdamW orthogonalizes the full 1024×1024 matrix M into UVᵀ using its second moment v_t',
+                  label: 'AdamW orthogonalizes the full 1024×1024 momentum matrix M into UVᵀ using its diagonal second moment v_t',
                   detail: 'AdamW’s v_t is strictly element-wise (diagonal in the standard coordinate basis) and cannot rotate away off-axis singular anisotropy.',
                 },
                 {
                   id: 'b',
-                  label: 'Muon requires storing both first and second moment matrices (m and v) plus an explicit SVD',
+                  label: 'Muon must store both first and second moment buffers (m and v) plus compute an exact per-step SVD',
                   detail: 'Muon stores only 1 momentum buffer M and avoids SVD entirely via 5 matrix-multiply Newton–Schulz steps.',
                 },
                 {
                   id: 'c',
-                  label: 'Muon’s Newton–Schulz iteration compresses all nonzero singular values of M/‖M‖_F toward ~1 (approximating UVᵀ), advancing rotated ill-conditioned directions equally while storing only 1 buffer M',
-                  detail: 'Correct! Quintic NS maps σ_i/‖M‖_F → ~1 in bfloat16 MatMuls, giving rotation-invariant spectral conditioning.',
+                  label: 'Muon’s Newton–Schulz maps nonzero σ_i(M)/‖M‖_F toward ~1 with only 1 buffer M, equalizing rotated directions',
+                  detail: 'Correct! Quintic NS maps nonzero σ_i/‖M‖_F → ~1 (approximating polar factor UVᵀ) in bfloat16 MatMuls, giving rotation-invariant spectral conditioning with 1 buffer M.',
                 },
                 {
                   id: 'd',
@@ -1063,7 +1063,7 @@ export const optimizationGeometryAndMupTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Derivation
-                title="Deriving μP Scaling for AdamW (Yang et al., ICML 2022)"
+                title="Deriving μP Scaling for AdamW (Yang et al., NeurIPS 2022)"
                 revealAllByDefault={false}
                 steps={[
                   {
@@ -1114,8 +1114,8 @@ export const optimizationGeometryAndMupTopic: Topic = {
           references: [
             {
               label: 'Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer',
-              authors: 'Yang, Yu, Babuschkin, Sidor, Pachocki',
-              venue: 'ICML',
+              authors: 'Yang, Hu, Babuschkin, Sidor, Liu, Farhi, Ryder, Pachocki, Chen & Gao',
+              venue: 'NeurIPS / arXiv:2203.03466',
               year: 2022,
             },
           ],
@@ -1132,7 +1132,9 @@ export const optimizationGeometryAndMupTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <div className="panel-box" style={{ overflowX: 'auto' }}>
-                <div className="panel-box-title">μP Width-Scaling Exponents (Base Width n₀ → Target Width n = s · n₀)</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  μP Width-Scaling Exponents (Base Width n₀ → Target Width n = s · n₀)
+                </div>
                 <table className="state-trace-table" style={{ fontSize: '0.78rem' }}>
                   <thead>
                     <tr>
@@ -1156,7 +1158,7 @@ export const optimizationGeometryAndMupTopic: Topic = {
                       <td className="mono">Θ(1/n)</td>
                       <td className="mono">Θ(1) [η_base]</td>
                       <td className="mono">Θ(1/n)</td>
-                      <td className="mono">Θ(√(d_out/d_in)) / √n</td>
+                      <td className="mono">Θ(√(d_out/d_in)) [Θ(1) if n×n]</td>
                     </tr>
                     <tr>
                       <td className="mono">Output Readout (n → V)</td>
@@ -1317,17 +1319,17 @@ export const optimizationGeometryAndMupTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Both W_hid and W_in keep η = 1.6e-3 because AdamW normalizes all gradients automatically',
+                  label: 'Both W_hid and W_in keep η = 1.6e-3 because AdamW normalizes gradients per axis',
                   detail: 'That is Standard Parametrization (SP), which causes hidden Δh to blow up 8× due to coherent sums.',
                 },
                 {
                   id: 'c',
-                  label: 'Hidden W_hid increases LR 8× to 1.28e-2 while Input W_in divides by 8',
+                  label: 'Hidden W_hid scales up 8× to η = 1.28e-2 while Input W_in divides by 8 to 2e-4',
                   detail: 'Increasing hidden LR by 8× causes immediate divergence (64× activation delta growth!).',
                 },
                 {
                   id: 'd',
-                  label: 'Hidden W_hid scales by 1/√8 ≈ 5.66e-4 because random sums scale as √n',
+                  label: 'Hidden W_hid scales by 1/√8 ≈ 5.66e-4 because width sums grow as √n not n',
                   detail: 'Only random uncorrelated init sums scale as √n; gradient-aligned updates scale as n, requiring 1/n.',
                 },
               ]}

@@ -616,23 +616,23 @@ export const backpropAndInitializationTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'dh = dZ · Uᵀ · Wᵀ',
+                  label: 'dh = (dZ · Uᵀ) · Wᵀ',
                   detail: 'Only multiplies through the branch weights, ignoring the skip edge',
                 },
                 {
                   id: 'b',
-                  label: 'dh = dZ + (dZ · Uᵀ) · Wᵀ',
+                  label: 'dh = dZ + dZ · Uᵀ · Wᵀ',
                   detail: 'Sums the direct skip adjoint dZ with the branch adjoint (dZ Uᵀ) Wᵀ',
                 },
                 {
                   id: 'c',
-                  label: 'dh = dZ ⊙ (U · W)',
-                  detail: 'Elementwise product of dZ and composed weights',
+                  label: 'dh = dZ · (W · U) + dZ',
+                  detail: 'Sums the skip edge but forgets to transpose W and U when pulling back through Z = h W U + h',
                 },
                 {
                   id: 'd',
                   label: 'dh = (W · U)ᵀ · dZᵀ',
-                  detail: 'Left-multiplies transposed weight product without summing skip',
+                  detail: 'Left-multiplies transposed weight product without summing skip and flips batch axis',
                 },
               ]}
               correctId="b"
@@ -945,11 +945,11 @@ export const backpropAndInitializationTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'Yes — Sigmoid boosts small gradients back to 1.0 at each layer',
+                  label: 'Yes — Sigmoid rescales small gradients back toward 1.0 at every hidden layer',
                 },
                 {
                   id: 'c',
-                  label: 'No — D_ℓ = diag(σ′(z_ℓ)) has ||D_ℓ||₂ ≤ 0.25, forcing ||g₀||₂ ≤ 0.25³² ||g₃₂||₂ ≈ 10⁻¹⁹',
+                  label: 'No — D_ℓ = diag(σ′(z_ℓ)) satisfies ||D_ℓ||₂ ≤ 0.25, shrinking ||g₀||₂ by 0.25³²',
                 },
                 {
                   id: 'd',
@@ -1256,12 +1256,12 @@ export const backpropAndInitializationTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Initialize input/QKV weights at std = 1/√d and scale each sublayer’s output projection by 1/√(2N) = 1/8',
+                  label: 'Use std = 1/√d on QKV/FFN-in and scale each output projection by 1/√(2N) = 1/8',
                   detail: 'Each of the 64 additions contributes variance 1/64, keeping total stream variance ≈ 2.0',
                 },
                 {
                   id: 'b',
-                  label: 'Multiply every layer’s weights by √(2N) = 8 to amplify signal across depth',
+                  label: 'Use std = 1/√d on QKV/FFN-in and scale output projections up by √(2N) = 8',
                   detail: 'Causes residual variance to explode exponentially across blocks',
                 },
                 {
@@ -1271,7 +1271,7 @@ export const backpropAndInitializationTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'Initialize all output projections to identity matrices I',
+                  label: 'Initialize input projections with std = 1/√d and set all output projections to I',
                   detail: 'Adds x + x repeatedly, blowing up norm as 2^N',
                 },
               ]}

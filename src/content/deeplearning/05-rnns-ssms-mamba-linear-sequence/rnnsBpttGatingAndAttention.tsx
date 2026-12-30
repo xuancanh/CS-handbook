@@ -54,23 +54,23 @@ function UnrolledRnnBpttSvg() {
         A. Folded Recurrent Cell
       </text>
 
-      <rect x="78" y="84" width="88" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <rect x="70" y="84" width="104" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
       <text x="122" y="104" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         h_t = tanh(...)
       </text>
       <text x="122" y="119" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        shared (W_hh, W_xh)
+        shared W_hh, W_xh
       </text>
 
       {/* Self loop */}
       <path
-        d="M 166 96 C 198 64, 198 148, 166 118"
+        d="M 174 96 C 204 64, 204 148, 174 118"
         fill="none"
         stroke="var(--accent)"
         strokeWidth="1.8"
         markerEnd="url(#dl05-arr-acc)"
       />
-      <text x="195" y="109" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="200" y="109" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         W_hh
       </text>
 
@@ -716,22 +716,22 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Gradients explode to >10⁴ because tanh′ amplifies small eigenvalues; lowering τ fixes memorization.',
+                  label: 'Gradients explode above 10⁴ because tanh′ amplifies eigenvalues; lowering τ fixes memorization.',
                   detail: 'tanh′(z) = 1 − tanh²(z) ≤ 1 always contracts (never amplifies) gradients.',
                 },
                 {
                   id: 'b',
-                  label: 'Gradients vanish exponentially (≤ 0.8⁴⁰ ≈ 1.3 × 10⁻⁴); lowering τ only caps large norms and cannot rescue vanishing gradients.',
+                  label: 'Gradients vanish (≤ 0.8⁴⁰ ≈ 1.3×10⁻⁴); lowering τ only caps large norms and cannot boost decay.',
                   detail: 'Correct: ‖J_k‖₂ ≤ γ‖W_hh‖₂ = 0.8 < 1 bounds the 40-step product by 0.8⁴⁰, and clipping is a no-op when ‖g‖₂ ≪ τ.',
                 },
                 {
                   id: 'c',
-                  label: 'Gradients stay constant at 1.0 because shared weights W_hh cancel out across time.',
+                  label: 'Gradients stay constant near 1.0 because shared weights W_hh cancel across steps, making τ unused.',
                   detail: 'Shared weights multiply repeatedly (W_hh^40), compounding decay rather than canceling.',
                 },
                 {
                   id: 'd',
-                  label: 'Truncated BPTT with K = 10 recovers the gradient from t = 0 back to t = 40 automatically.',
+                  label: 'Truncated BPTT with K = 10 recovers the 40-step gradient by detaching older hidden states cleanly.',
                   detail: 'Truncated BPTT detaches the graph at K = 10 steps, zeroing gradients from t < 30.',
                 },
               ]}
@@ -1085,22 +1085,22 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'LSTM has 3·512·(512+256) weights; b_f = +1.5 forces the cell state c_t to reset every step.',
+                  label: 'LSTM has 3·512·768 = 1,179,648 weights vs. GRU’s 4 gates; b_f = +1.5 resets cell state c_t each step.',
                   detail: 'LSTM has 4 gates (i, f, o, g), not 3, and positive b_f increases σ(b_f) toward 1 (retain, not reset).',
                 },
                 {
                   id: 'b',
-                  label: 'LSTM and GRU have identical parameter counts; b_f = +1.5 removes the need for tanh on g_t.',
+                  label: 'LSTM and GRU share identical 4·512·768 weight counts; b_f = +1.5 removes the tanh nonlinearity on g_t.',
                   detail: 'LSTM has 4 gate projections vs. GRU’s 3 (33% more weights in LSTM, or 25% fewer in GRU).',
                 },
                 {
                   id: 'c',
-                  label: 'LSTM has 4·512·768 = 1,572,864 weights vs. GRU’s 3·512·768 = 1,179,648; b_f = +1.5 sets f_t ≈ 0.82 at init, keeping ∂c_t/∂c_{t−1} ≈ diag(f_t) near 1.',
-                  detail: 'Correct: 4 gates vs. 3 gates, and σ(1.5) ≈ 0.818 keeps the additive Constant-Error Carousel open from step 0.',
+                  label: 'LSTM has 1,572,864 weights vs. GRU’s 1,179,648 (4 vs. 3 gates); b_f = +1.5 sets f_t ≈ 0.82 at init.',
+                  detail: 'Correct: 4·512·768 = 1,572,864 vs. 3·512·768 = 1,179,648, and σ(1.5) ≈ 0.818 keeps ∂c_t/∂c_{t−1} ≈ diag(f_t) near 1.',
                 },
                 {
                   id: 'd',
-                  label: 'LSTM is fully parallelizable across sequence length T because c_t is additive.',
+                  label: 'LSTM has 1,572,864 weights and parallelizes over T via FFT because its cell update c_t is additive.',
                   detail: 'Because f_t, i_t, o_t, g_t depend nonlinearly on h_{t−1}, standard LSTM training still requires O(T) sequential steps.',
                 },
               ]}
@@ -1433,22 +1433,22 @@ export const rnnsBpttGatingAndAttentionTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The decoder dynamically retrieves any encoder state h_j via e_{ij} = s_iᵀ W_a h_j in O(1) path length, replacing the O(d) h_T bottleneck at O(T²·d) scoring cost.',
+                  label: 'Decoder queries every h_j via s_iᵀ W_a h_j in O(1) hops, bypassing the h_T bottleneck at O(T²·d) cost.',
                   detail: 'Correct: direct scoring connects every target step to all T source states at quadratic O(T²) pairwise complexity.',
                 },
                 {
                   id: 'b',
-                  label: 'Luong attention shrinks the encoder hidden state h_T into fewer dimensions, reducing memory to O(1).',
+                  label: 'Luong attention compresses the final encoder vector h_T even further, cutting decoder memory down to O(1).',
                   detail: 'Attention retains all T encoder states h₁…h_T in memory, increasing memory from O(d) to O(T·d).',
                 },
                 {
                   id: 'c',
-                  label: 'Luong attention uses an elementwise tanh MLP on broadcast (s_i + h_j) pairs, whereas Bahdanau uses a single dot product.',
+                  label: 'Luong uses a broadcast tanh MLP on (s_i + h_j) pairs at O(T²·d) cost, while Bahdanau uses dot products.',
                   detail: 'That is reversed: Bahdanau uses the additive tanh MLP v_aᵀ tanh(W_a s_{i−1} + U_a h_j), while Luong uses multiplicative s_iᵀ W_a h_j.',
                 },
                 {
                   id: 'd',
-                  label: 'Luong attention eliminates all O(T) recurrent steps in both the encoder and decoder.',
+                  label: 'Luong attention removes all O(T) sequential recurrence in both encoder and decoder at O(T·d) total cost.',
                   detail: 'In Seq2Seq + Luong attention, the encoder and decoder LSTMs remain sequential; only self-attention drops the RNN.',
                 },
               ]}

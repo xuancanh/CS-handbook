@@ -370,23 +370,23 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '16,384 neurons exceeded the interpolation threshold, forcing weights to oscillate forever',
+                  label: '16,384 neurons exceeded the interpolation threshold, forcing weights to oscillate without converging',
                   detail: 'Training loss reached zero smoothly; the issue is frozen features, not instability.',
                 },
                 {
                   id: 'b',
-                  label: 'SGD with η = 0.05 lacked momentum, making it impossible to fit training labels',
+                  label: 'SGD with η = 0.05 lacked momentum, preventing hidden layers from fitting any training label structure',
                   detail: 'Momentum is not required for feature learning, and training loss already hit zero.',
                 },
                 {
                   id: 'c',
-                  label: 'Hidden representations collapsed to zero because 1/√n scaled down activations',
+                  label: 'Hidden activations collapsed toward zero because the 1/√n readout scaling attenuated layer variances',
                   detail: '1/√n scales the output summation, not the hidden layer activations.',
                 },
                 {
                   id: 'd',
-                  label: 'With 1/√n output scaling and constant SGD LR, each hidden weight shifts only O(n⁻¹/²) ≈ 0.0078×, placing the model in the lazy NTK regime where hidden features stay frozen',
-                  detail: 'Correct! Output moves Θ(1) as the sum of n tiny O(n⁻¹/²) nudges, solving kernel regression on fixed random features without learning new representations.',
+                  label: '1/√n readout with O(1) SGD LR restricts hidden shifts to O(n⁻¹/²), freezing features in the lazy NTK regime',
+                  detail: 'Correct! Each weight moves only O(n⁻¹/²) ≈ 0.0078× while output moves Θ(1) across n terms, solving kernel regression on fixed random features without learning representations.',
                 },
               ]}
               correctId="d"
@@ -727,22 +727,22 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Exp A peaks at p = 500 due to memorization; Exp B jumps because AdamW turns off weight decay after epoch 5,000',
+                  label: 'Exp A peaks at p = 500 due to overfitting; Exp B jumps late because AdamW disables weight decay after epoch 5,000',
                   detail: 'Exp A peaks at p = N = 100 (not 500), and AdamW never disables weight decay.',
                 },
                 {
                   id: 'b',
-                  label: 'Exp A peaks at p = N = 100 because σ_min(X) → 0 forces huge ‖ŵ‖₂ to interpolate noise; Exp B jumps late because λ = 0.05 slowly prunes the high-norm lookup circuit in favor of a lower-norm Fourier circuit',
-                  detail: 'Exact! Condition-number blowup at p = N explains the double-descent spike, while norm-minimization competition explains grokking.',
+                  label: 'Exp A spikes at p = N via σ_min(X) → 0 noise blowup; Exp B jumps once λ = 0.05 prunes lookup weights for Fourier circuits',
+                  detail: 'Exact! At p = N = 100, σ_min(X) → 0 forces huge ‖ŵ‖₂ to interpolate noise, while λ = 0.05 slowly prunes the high-norm lookup circuit in favor of a lower-norm Fourier circuit.',
                 },
                 {
                   id: 'c',
-                  label: 'Both phenomena only occur when learning rate η exceeds the Edge of Stability 2/λ_max',
-                  detail: 'Both happen cleanly at stable learning rates well below divergence.',
+                  label: 'Exp A peaks when η crosses 2/λ_max at p = N; Exp B jumps only after Edge of Stability oscillations flatten the loss basin',
+                  detail: 'Both happen cleanly at stable learning rates well below the Edge of Stability 2/λ_max.',
                 },
                 {
                   id: 'd',
-                  label: 'Exp A requires Newton–Schulz Muon to descend after p > N; Exp B requires label noise to trigger grokking',
+                  label: 'Exp A needs Newton–Schulz Muon to descend past p > N; Exp B requires Gaussian label noise before grokking can emerge',
                   detail: 'Standard GD already produces minimum-ℓ₂-norm double descent, and grokking occurs on clean deterministic modular tasks.',
                 },
               ]}
@@ -904,7 +904,7 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Switch all 1D RMSNorm gains from AdamW to Muon and raise β₂ from 0.95 to 0.9999',
+                  label: 'Move all 1D RMSNorm gains from AdamW onto Muon and raise β₂ from 0.95 to 0.9999 to damp logits',
                   detail: 'Running Muon on 1D norm vectors collapses them to unit vectors, and β₂=0.9999 worsens Adam lag.',
                 },
                 {
@@ -914,12 +914,12 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: 'Apply μP width LR scaling to hidden/readout layers (canceling the 8× coherent sum) and use 1/d_head attention scaling (plus QK-Norm if needed)',
-                  detail: 'Correct! Restoring the missing 1/s μP width factor stops the 8× Δh blowup, and 1/d_head bounds correlated QKᵀ attention logits.',
+                  label: 'Apply μP width LR scaling to hidden/readout layers and use 1/d_head attention scaling (plus QK-Norm)',
+                  detail: 'Correct! Restoring the missing 1/s μP width factor cancels the 8× coherent sum, and 1/d_head (plus QK-Norm if needed) bounds correlated QKᵀ attention logits.',
                 },
                 {
                   id: 'd',
-                  label: 'Increase SAM perturbation radius ρ by 8× and stop training right at EMC ≈ N',
+                  label: 'Increase SAM perturbation radius ρ by 8× and stop training near the interpolation threshold EMC ≈ N',
                   detail: 'Stopping at EMC ≈ N hits the double-descent peak, and SAM does not fix missing μP width scaling.',
                 },
               ]}
@@ -1008,7 +1008,7 @@ export const ntkDoubleDescentGrokkingTopic: Topic = {
             { label: 'Sharpness-Aware Minimization (SAM)', authors: 'Foret et al.', venue: 'ICLR', year: 2021 },
             { label: 'Decoupled Weight Decay Regularization (AdamW)', authors: 'Loshchilov, Hutter', venue: 'ICLR', year: 2019 },
             { label: 'Muon: An optimizer for hidden layers in neural networks', authors: 'Jordan et al.', venue: 'arXiv', year: 2024 },
-            { label: 'Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer (μP)', authors: 'Yang et al.', venue: 'ICML', year: 2022 },
+            { label: 'Tensor Programs V: Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer (μP)', authors: 'Yang et al.', venue: 'NeurIPS / arXiv:2203.03466', year: 2022 },
             { label: 'Neural Tangent Kernel (NTK)', authors: 'Jacot, Gabriel, Hongler', venue: 'NeurIPS', year: 2018 },
             { label: 'Deep Double Descent', authors: 'Nakkiran et al.', venue: 'ICLR', year: 2020 },
             { label: 'Progress measures for grokking via mechanistic interpretability', authors: 'Nanda et al.', venue: 'ICLR', year: 2023 },

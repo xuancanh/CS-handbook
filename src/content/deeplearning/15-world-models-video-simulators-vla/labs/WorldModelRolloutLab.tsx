@@ -48,16 +48,15 @@ const PRESETS: Record<PresetId, LabPreset> = {
     options: [
       {
         id: 'stable',
-        label: 'Gradient norms remain invariant because AdamW divides out reward magnitude automatically',
+        label: 'Gradient norms stay invariant because AdamW automatically normalizes out arbitrary reward scales',
       },
       {
         id: 'explode-collapse',
-        label:
-          'Critic MSE gradients scale by 10^8 and either the prior collapses to ignore observations or the posterior memorizes noise without world dynamics',
+        label: 'Critic MSE gradients scale by 10^8 while prior/posterior KL collapses or memorizes raw noise',
       },
       {
         id: 'faster-plan',
-        label: 'Imagination horizon H doubles automatically to compensate for larger returns',
+        label: 'Imagination horizon H automatically doubles to absorb larger sparse returns across rollouts',
       },
     ],
     truth: 'explode-collapse',
@@ -81,16 +80,15 @@ const PRESETS: Record<PresetId, LabPreset> = {
     options: [
       {
         id: 'cond-mean',
-        label:
-          'Pixel L2 predicts the conditional expectation E[x_{t+H}|x_{\\le t}], averaging incompatible stochastic futures and spending capacity on unpredictable leaves',
+        label: 'Pixel L2 predicts E[x_{t+H}|x_{≤t}], averaging branching futures and wasting bits on leaves',
       },
       {
         id: 'too-many-latents',
-        label: 'Pixel space has fewer dimensions than latent ViT patch embeddings',
+        label: 'Raw RGB pixel space has far fewer dimensions than invariant ViT patch embeddings do',
       },
       {
         id: 'no-conv',
-        label: 'Blurring only occurs if 3D convolutions lack batch normalization',
+        label: 'Temporal blurring only arises when 3D convolutional encoders omit batch normalization layers',
       },
     ],
     truth: 'cond-mean',
@@ -114,16 +112,15 @@ const PRESETS: Record<PresetId, LabPreset> = {
     options: [
       {
         id: 'freeze-weights',
-        label: 'Diffusion Forcing freezes all attention weights after frame 4 so error cannot accumulate',
+        label: 'Diffusion Forcing freezes attention weights after frame 4 so prediction errors cannot grow',
       },
       {
         id: 'independent-noise',
-        label:
-          'Teacher forcing never exposes the model to imperfect predictions; Diffusion Forcing trains with independent per-token noise k_t and denoises via causal pyramid schedules',
+        label: 'Teacher forcing assumes clean history; Diffusion Forcing trains with per-token noise k_t',
       },
       {
         id: 'drop-causal',
-        label: 'It removes causal masking and always generates infinitely long videos in one step',
+        label: 'It drops causal masking altogether and always synthesizes infinite videos in one forward pass',
       },
     ],
     truth: 'independent-noise',
@@ -147,16 +144,15 @@ const PRESETS: Record<PresetId, LabPreset> = {
     options: [
       {
         id: 'no-vision',
-        label: 'Discrete token VLAs cannot accept RGB camera images as input',
+        label: 'Discrete token VLAs like OpenVLA cannot ingest multi-view RGB camera images as context',
       },
       {
         id: 'continuous-hz',
-        label:
-          'Autoregressive 7-token decoding per step bottlenecks control loop frequency (< 5 Hz) and discretizes smooth trajectories; Flow Matching samples continuous 50 Hz chunks in ~10 ODE steps',
+        label: '7-token AR decoding caps control below 5 Hz; Flow Matching samples 50 Hz chunks in ~10 steps',
       },
       {
         id: 'mse-better',
-        label: 'Single-step L2 regression models multimodal left-vs-right obstacle grasps better than flow matching',
+        label: 'Single-step L2 regression captures multimodal left-vs-right grasps cleaner than flow matching',
       },
     ],
     truth: 'continuous-hz',
@@ -913,11 +909,12 @@ export function WorldModelRolloutLab() {
               <div style={{ fontSize: '0.77rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
                 Active 6-token sliding window noise profile k_t:
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '0.3rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: '0.3rem' }}>
                 {dfData.windowNoise.map((kVal, idx) => (
                   <div
                     key={idx}
                     style={{
+                      minWidth: 0,
                       padding: '0.35rem 0.25rem',
                       borderRadius: 'var(--radius-xs)',
                       border: '1px solid var(--border)',

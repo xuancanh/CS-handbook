@@ -546,8 +546,8 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
             'By replacing dense MLPs with Cross-Layer Transcoders (CLTs) and freezing attention weights, Attribution Graphs trace prompt-specific causal DAGs—exposing multi-step latent reasoning, backward planning in poetry, and unfaithful CoT.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Local Replacement Model Construction (Lindsey et al., 2025)
                   </div>
@@ -567,7 +567,7 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                     </li>
                   </ol>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Empirical Phenomena Revealed in Claude 3.5 Haiku
                   </div>
@@ -623,23 +623,23 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Direct Logit Attribution (DLA) must be added to the loss function during pre-training',
+                  label: 'Direct Logit Attribution (DLA) must be added directly to the pre-training cross-entropy loss',
                   detail: 'DLA is an inference diagnostic tool, not a pre-training loss.',
                 },
                 {
                   id: 'b',
-                  label: 'The MLP layer was actually part of the Hydra Backup circuit and had zero causal effect',
+                  label: 'The MLP layer belonged to a Hydra backup circuit and exerted zero causal mediation on logits',
                   detail: 'The scenario states full Activation Patching restored +1.8 logits, proving strong causal mediation.',
                 },
                 {
                   id: 'c',
-                  label: 'Zero-ablation pushed the residual norm to infinity, so Tuned Lens is required',
+                  label: 'Zero-ablation inflated the residual norm to infinity, requiring a Tuned Lens projection',
                   detail: 'Tuned Lens projects intermediate layers to vocab space; it does not compute edge attribution.',
                 },
                 {
                   id: 'd',
-                  label: 'The clean activation sits on a flat/saturated gradient plateau (∂L/∂h ≈ 0), and Integrated Gradients EAP-IG recovers the causal effect in O(steps) backward passes',
-                  detail: 'Correct: single-point Taylor expansion (h_clean − h_corr)ᵀ∇_h L vanishes if ∇_h L ≈ 0 at the endpoint; integrating gradients along h_corr → h_clean captures non-local curvature.',
+                  label: 'Clean activations sit on a saturated plateau (∂L/∂h ≈ 0); EAP-IG integrates along the path',
+                  detail: 'Correct: single-point Taylor expansion (h_clean − h_corr)ᵀ∇_h L vanishes if ∇_h L ≈ 0 at the endpoint; Integrated Gradients EAP-IG averages gradients along h_corr → h_clean to recover the causal effect in O(steps) backward passes.',
                 },
               ]}
               correctId="d"
@@ -887,22 +887,22 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '‖α·v‖ rivals or exceeds ‖h‖, so downstream RMSNorm(h′) = h′ / RMS(h′) divides every orthogonal syntax and reasoning component by the inflated norm, wiping them out',
-                  detail: 'Correct: RMSNorm rescales the entire vector to unit RMS; making one direction huge shrinks all perpendicular components toward zero and pushes the activation off the trained manifold.',
+                  label: '‖α·v‖ overwhelms ‖h‖, so RMSNorm divides orthogonal syntax and reasoning features toward zero',
+                  detail: 'Correct: RMSNorm(h′) = h′ / RMS(h′) rescales the entire vector to unit RMS; making one direction huge shrinks all perpendicular components toward zero and pushes the activation off the trained manifold.',
                 },
                 {
                   id: 'b',
-                  label: 'Adding a vector to the residual stream changes the model’s BPE tokenizer vocabulary size',
+                  label: 'Adding a steering vector to the residual stream alters the model’s discrete BPE vocabulary size',
                   detail: 'Activation steering only modifies continuous hidden states h_ℓ; the discrete BPE vocabulary is fixed.',
                 },
                 {
                   id: 'c',
-                  label: 'Causal inner product Σ_U⁻¹ forces α > 2 to become complex-valued',
+                  label: 'The causal inner product Σ_U⁻¹ forces steering magnitudes α > 2 to become complex-valued',
                   detail: 'Σ_U⁻¹ is a symmetric positive-definite real covariance inverse; all values remain real.',
                 },
                 {
                   id: 'd',
-                  label: 'At α = 5.0, attention causal masks turn upper-triangular and leak future tokens',
+                  label: 'At α = 5.0, causal attention masks flip upper-triangular and leak future token positions',
                   detail: 'Causal attention masks depend only on sequence positions, never on hidden-state scale α.',
                 },
               ]}
@@ -1179,8 +1179,8 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
             'Never trust surface benchmark accuracy after unlearning, steering, or merging: inspect task-vector cosine matrices, SAE feature activation diffs, and DLA logit margins to catch superficial suppression vs. genuine capability changes.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--warn-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     1. Unlearning &amp; Refusal Audit (Don’t Ship Illusions)
                   </div>
@@ -1197,7 +1197,7 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
                     </li>
                   </ul>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     2. Pre-Merge &amp; Post-Merge Diagnostic Checklist
                   </div>
@@ -1255,22 +1255,22 @@ export const circuitsSteeringAndModelMergingTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'TIES computes (+0.90 + 0.60 − 0.08) / 3 = +0.473; DARE divides by (1 − p) to shrink the weight norm to zero',
+                  label: 'TIES averages all three (+0.90 + 0.60 − 0.08)/3 = +0.473; DARE divides by (1 − p) to shrink norms',
                   detail: 'That is naive linear averaging, which keeps the noisy −0.08 entry and dilutes the signal by 1/3; DARE divides by (1 − p) to preserve expectation, not shrink it.',
                 },
                 {
                   id: 'b',
-                  label: 'TIES trims τ₁ and τ₂ and outputs −0.08; DARE multiplies by (1 − p) to minimize variance',
+                  label: 'TIES trims τ₁ and τ₂ to output −0.08; DARE scales survivors by (1 − p) to reduce variance',
                   detail: 'TIES trims SMALL magnitude entries (|τ₃| = 0.08 < 0.15), not the large signal entries.',
                 },
                 {
                   id: 'c',
-                  label: 'TIES trims τ₃ → 0, elects sign +1, and averages only the 2 surviving aligned entries (+0.90 + 0.60)/2 = +0.75; DARE divides survivors by (1 − p) so E[(m ⊙ τ)/(1 − p)] = τ remains unbiased',
-                  detail: 'Correct: disjoint merging divides by 2 (the count of aligned survivors), avoiding dilution from trimmed zeros, while DARE’s 1/(1−p) maintains unbiased expectation.',
+                  label: 'TIES trims τ₃ → 0, averages (+0.90 + 0.60)/2 = +0.75; DARE divides by (1 − p) for unbiased E[τ̃]',
+                  detail: 'Correct: TIES trims τ₃ → 0, elects sign +1, and disjoint-merges only the 2 surviving aligned entries (+0.90 + 0.60)/2 = +0.75, avoiding dilution from trimmed zeros; DARE divides survivors by (1 − p) so E[(m ⊙ τ)/(1 − p)] = τ remains unbiased.',
                 },
                 {
                   id: 'd',
-                  label: 'TIES sums all entries (+1.42) without dividing; DARE requires re-running AdamW after every drop step',
+                  label: 'TIES sums all deltas (+1.42) without dividing; DARE requires re-running AdamW after every drop',
                   detail: 'TIES performs a disjoint mean (dividing by aligned count 2) in Step 3, and DARE is completely training-free.',
                 },
               ]}

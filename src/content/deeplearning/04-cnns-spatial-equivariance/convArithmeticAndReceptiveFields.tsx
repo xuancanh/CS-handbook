@@ -133,9 +133,9 @@ function CrossCorrTraceSvg() {
         Output Y (3×3)
       </text>
       {[
-        [5, 4, 2],
+        [5, 4, 3],
         [2, 7, 4],
-        [0, 6, 1],
+        [0, 5, -2],
       ].map((row, r) =>
         row.map((val, c) => {
           const isTopLeft = r === 0 && c === 0;
@@ -428,10 +428,7 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
                 meaning it has no spatial inductive bias.
               </p>
               <p>
-                Notice a small arithmetic detail on the SVG vs the hand trace: in row 0, column 2 of{' '}
-                <MathFormula tex="X" />, the patch is <MathFormula tex="[[0, 1], [2, 0]]" />, yielding{' '}
-                <MathFormula tex="0(1) + 1(-1) + 2(2) + 0(0) = 3" /> (checking each cell manually catches off-by-one
-                kernel indexing immediately). Multi-channel convolution sums this 2D cross-correlation over all{' '}
+                Multi-channel convolution sums this 2D cross-correlation over all{' '}
                 <MathFormula tex="C_{\text{in}}" /> input channels for each of the <MathFormula tex="C_{\text{out}}" />{' '}
                 output filters, producing weight tensor shape <MathFormula tex="(C_{\text{out}}, C_{\text{in}}, k_H, k_W)" />.
               </p>
@@ -915,38 +912,6 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
           ],
         },
         {
-          id: 'conv-receptive-field-lab-slide',
-          title: 'Interactive Lab: ERF Gaussian Decay, BlurPool Equivariance & Arithmetic',
-          subtitle: 'Stage 6 · Run live discrete-convolution ERF, shift-aliasing, and block-FLOP simulations',
-          tag: 'Interactive Lab · Section 4.1.2',
-          fragments: 0,
-          takeaway:
-            'Explore how depth L, kernel size k, dilation d, and residual skips reshape exact ERF decay, and verify BlurPool shift consistency interactively.',
-          visual: <ConvReceptiveFieldLab />,
-          notes: (
-            <>
-              <p>
-                Use the three modes in <strong>ConvReceptiveFieldLab</strong> to test theoretical bounds directly:
-              </p>
-              <ol>
-                <li>
-                  <strong>Tab 1 (ERF Decay):</strong> Increase Depth <MathFormula tex="L" /> from 2 to 14 at{' '}
-                  <MathFormula tex="k=3" />. Watch the TRF grow linearly to 29×29 while the 95% ERF amber ring shrinks
-                  as a percentage of the box—then toggle <strong>k=7</strong> to see how kernel width scales ERF linearly.
-                </li>
-                <li>
-                  <strong>Tab 2 (BlurPool Shift):</strong> Compare <em>MaxPool s=2</em> vs. <em>BlurPool</em> on a
-                  1-pixel shift of a Sharp Spike or High-Freq pattern.
-                </li>
-                <li>
-                  <strong>Tab 3 (Params &amp; FLOPs):</strong> Compare Standard 3×3 vs. Depthwise-Separable vs. ResNet
-                  Bottleneck vs. ConvNeXt 7×7 inverted bottleneck.
-                </li>
-              </ol>
-            </>
-          ),
-        },
-        {
           id: 'erf-check',
           title: 'Retrieval Check: ERF Scaling vs. Kernel Size & Depth',
           subtitle: 'Compare depth scaling O(√L) against kernel scaling O(k)',
@@ -959,22 +924,22 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Doubling depth L doubles σ_ERF, while doubling k quadruples σ_ERF',
+                  label: 'Doubling depth L doubles σ_ERF directly, whereas doubling kernel size k quadruples σ_ERF',
                   detail: 'Confuses TRF linear scaling with ERF square-root scaling',
                 },
                 {
                   id: 'b',
-                  label: 'ResNet skip connections double σ_ERF automatically without changing L or k',
+                  label: 'Adding ResNet skip connections doubles σ_ERF automatically without changing depth L or k',
                   detail: 'Skip connections bias toward shorter paths, making the central peak sharper',
                 },
                 {
                   id: 'c',
-                  label: 'Doubling σ_ERF via 3×3 depth requires 4× more layers (L → 4L), whereas widening kernel k scales σ_ERF ≈ linearly with k',
+                  label: 'Depth must quadruple (4L) to double σ_ERF, while widening kernel k scales it linearly',
                   detail: 'Because σ_ERF ∝ √L · k, 4× depth gives √4 = 2× while ~2× kernel gives ~2× directly',
                 },
                 {
                   id: 'd',
-                  label: 'ERF is strictly uniform across the TRF once ReLU nonlinearities are added',
+                  label: 'ReLU gating flattens the Gaussian impulse decay so the ERF spans the full TRF uniformly',
                   detail: 'Experimental ERFs remain strongly Gaussian-peaked even after training',
                 },
               ]}
@@ -1214,6 +1179,38 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
           ],
         },
         {
+          id: 'conv-receptive-field-lab-slide',
+          title: 'Interactive Lab: ERF Gaussian Decay, BlurPool Equivariance & Arithmetic',
+          subtitle: 'Stage 6 · Run live discrete-convolution ERF, shift-aliasing, and block-FLOP simulations',
+          tag: 'Interactive Lab · Sections 4.1.1–4.1.3',
+          fragments: 0,
+          takeaway:
+            'Explore how depth L, kernel size k, dilation d, and residual skips reshape exact ERF decay, and verify BlurPool shift consistency interactively.',
+          visual: <ConvReceptiveFieldLab />,
+          notes: (
+            <>
+              <p>
+                Use the three modes in <strong>ConvReceptiveFieldLab</strong> to test theoretical bounds directly:
+              </p>
+              <ol>
+                <li>
+                  <strong>Tab 1 (ERF Decay):</strong> Increase Depth <MathFormula tex="L" /> from 2 to 14 at{' '}
+                  <MathFormula tex="k=3" />. Watch the TRF grow linearly to 29×29 while the 95% ERF amber ring shrinks
+                  as a percentage of the box—then toggle <strong>k=7</strong> to see how kernel width scales ERF linearly.
+                </li>
+                <li>
+                  <strong>Tab 2 (BlurPool Shift):</strong> Compare <em>MaxPool s=2</em> vs. <em>BlurPool</em> on a
+                  1-pixel shift of a Sharp Spike or High-Freq pattern.
+                </li>
+                <li>
+                  <strong>Tab 3 (Params &amp; FLOPs):</strong> Compare Standard 3×3 vs. Depthwise-Separable vs. ResNet
+                  Bottleneck vs. ConvNeXt 7×7 inverted bottleneck.
+                </li>
+              </ol>
+            </>
+          ),
+        },
+        {
           id: 'equivariance-blurpool-check',
           title: 'Retrieval Check: Strided Subsampling & Anti-Aliased BlurPool',
           subtitle: 'Identify why stride-2 layers alias and how BlurPool repairs shift consistency',
@@ -1226,22 +1223,22 @@ export const convArithmeticAndReceptiveFieldsTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Stride-2 subsampling aliases frequencies above π/2; split into stride-1 operation followed by a low-pass BlurPool([1,2,1]/4) and stride-2 decimation',
-                  detail: 'Enforces Nyquist band-limiting prior to downsampling (Zhang, 2019)',
+                  label: 'Subsampling aliases frequencies above π/2; evaluate at stride 1, apply BlurPool, then decimate',
+                  detail: 'Enforces Nyquist band-limiting via low-pass [1,2,1]/4 BlurPool prior to stride-2 downsampling (Zhang, 2019)',
                 },
                 {
                   id: 'b',
-                  label: 'Convolution itself is not translation-equivariant even at stride 1; switch to an MLP',
+                  label: 'Stride-1 convolution already lacks translation equivariance; replace the stem with a dense MLP',
                   detail: 'Stride-1 convolution IS strictly translation-equivariant; MLPs have zero shift equivariance',
                 },
                 {
                   id: 'c',
-                  label: 'Replace MaxPool with unblurred stride-2 AvgPool(k=1, s=2) to remove nonlinearity',
+                  label: 'Replace MaxPool with unblurred stride-2 AvgPool(k=1, s=2) to eliminate nonlinear harmonics',
                   detail: 'AvgPool with k=1, s=2 is pure point subsampling with zero low-pass filtering',
                 },
                 {
                   id: 'd',
-                  label: 'Increase BatchNorm momentum to 0.999 so running statistics freeze across shifts',
+                  label: 'Raise BatchNorm running momentum to 0.999 so feature statistics stay frozen across 1-px shifts',
                   detail: 'BatchNorm statistics do not eliminate spatial aliasing inside strided feature maps',
                 },
               ]}

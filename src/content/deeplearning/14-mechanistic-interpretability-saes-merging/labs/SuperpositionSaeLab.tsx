@@ -916,7 +916,7 @@ export function SuperpositionSaeLab() {
               <>
                 <rect x="14" y="10" width="320" height="244" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
                 <text x="28" y="30" fontSize="9.6" fontWeight="700" fill="var(--text)">
-                  Learned 2D Feature Vectors w₁..w_{numFeatures}
+                  Learned 2D Feature Vectors w₁..w<tspan baselineShift="sub" fontSize="7">{numFeatures}</tspan>
                 </text>
                 {/* Coordinate circle */}
                 <circle cx="174" cy="142" r="76" fill="none" stroke="var(--border-strong)" strokeDasharray="3 3" />

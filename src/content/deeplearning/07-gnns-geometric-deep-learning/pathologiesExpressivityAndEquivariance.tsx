@@ -375,7 +375,7 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
   number: '7.2',
   title: 'GNN Pathologies, 1-WL Expressivity & E(3)/SE(3) Equivariant Networks',
   summary:
-    'Over-smoothing exponential Dirichlet collapse (Oono & Suzuki), over-squashing & Balanced Forman / Ollivier–Ricci curvature rewiring (SDRF, FoSR, BORF), interactive GnnMessagePassingLab, 1-WL color refinement & GIN injectivity (Xu et al.), and E(3)/SE(3) equivariant 3D architectures (EGNN, NequIP, MACE, EquiformerV2, eSEN, UMA, AlphaFold 3).',
+    'Over-smoothing exponential Dirichlet collapse (Oono & Suzuki), over-squashing & Balanced Forman / Ollivier–Ricci curvature rewiring (SDRF, FoSR, BORF), 1-WL color refinement & GIN injectivity (Xu et al.), E(3)/SE(3) equivariant 3D architectures (EGNN, NequIP, MACE, EquiformerV2, eSEN, UMA, AlphaFold 3), and capstone interactive GnnMessagePassingLab.',
   status: 'ready',
   sections: [
     {
@@ -384,7 +384,7 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
       title: 'Over-Smoothing, Over-Squashing & Curvature-Based Rewiring',
       depth: 'internals',
       summary:
-        'Why deep GNNs collapse exponentially (Dirichlet energy proof), separating positive-curvature over-smoothing from negative-curvature over-squashing, SDRF/FoSR/BORF rewiring, and the interactive GnnMessagePassingLab.',
+        'Why deep GNNs collapse exponentially (Dirichlet energy proof), separating positive-curvature over-smoothing from negative-curvature over-squashing, and SDRF/FoSR/BORF curvature rewiring.',
       prerequisites: ['Section 7.1.2 (GCN Normalized Laplacian)'],
       terms: [
         'Over-Smoothing',
@@ -570,26 +570,6 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           ],
         },
         {
-          id: 'interactive-gnn-message-passing-lab',
-          title: 'Interactive Lab: Over-Smoothing, Curvature Rewiring, 1-WL & E(3)/SE(3)',
-          subtitle: 'Live simulator running exact normalized adjacency, Balanced Forman curvature, 1-WL & 3D transforms',
-          tag: 'Stage 6 · Interactive Lab',
-          visual: <GnnMessagePassingLab />,
-          notes: (
-            <div>
-              <p>
-                Use all four presets hands-on:
-              </p>
-              <ol>
-                <li><strong>Over-Smoothing:</strong> Drag Depth L from 0 → 16 at α = 0 and watch Dirichlet energy plunge toward 0; toggle α = 0.15 or PairNorm to rescue community contrast.</li>
-                <li><strong>Over-Squashing:</strong> Add +1 and +2 SDRF/BORF cross-bridge shortcuts on the 8-node dumbbell and watch exact <code>Ric(3,4)</code> rise and cross-bridge Jacobian <code>(Ãᴸ)₇,₀</code> surge!</li>
-                <li><strong>1-WL &amp; GIN:</strong> Step k = 0 → 3 on C₆ vs. 2×C₃ (perpetually indistinguishable!), then switch to Multiset mode comparing SUM, MEAN, and MAX.</li>
-                <li><strong>E(3)/SE(3):</strong> Rotate, translate, and toggle Mirror Reflection P on the chiral tetrahedron to compare raw MLP drift, EGNN mirror-blindness, and SE(3) pseudoscalar handedness sensitivity.</li>
-              </ol>
-            </div>
-          ),
-        },
-        {
           id: 'check-oversmoothing-vs-oversquashing',
           title: 'Retrieval Check: Diagnosing Over-Smoothing vs. Over-Squashing',
           subtitle: 'Distinguish curvature sign, Jacobian flow, and correct mitigation',
@@ -599,10 +579,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
               scenario="A 6-layer GNN trained on long-range peptide graphs fails to pass a signal from atom 0 to atom 14 across a single carbon-carbon bridge connecting two rings, even though nodes inside each ring still have distinct embeddings."
               prompt="Which pathology dominates here, what is its curvature signature, and which fix directly targets it?"
               options={[
-                { id: 'a', label: 'Over-squashing across a negatively curved bridge (Ric < 0); mitigate via curvature/spectral rewiring (SDRF/FoSR/BORF) or global Graph Transformer attention.' },
-                { id: 'b', label: 'Over-smoothing inside a positively curved clique (Ric > 0); mitigate by raising PairNorm temperature and shrinking hidden width.' },
-                { id: 'c', label: 'Self-loop eigenvalue explosion; mitigate by removing all self-loops and deleting the bridge edge.' },
-                { id: 'd', label: 'Softmax entropy collapse; mitigate exclusively with 1/√d_k scaling.' },
+                { id: 'a', label: 'Over-squashing across a negatively curved bridge (Ric < 0); fix via rewiring (SDRF/FoSR/BORF) or global attention.' },
+                { id: 'b', label: 'Over-smoothing inside a positively curved clique (Ric > 0); fix by raising PairNorm scale and shrinking hidden width.' },
+                { id: 'c', label: 'Self-loop eigenvalue explosion (λ > 1); fix by removing every self-loop and pruning the inter-ring bridge edge.' },
+                { id: 'd', label: 'Softmax attention entropy collapse from large logits; fix exclusively with 1/√d_k scaling and zero residual weight.' },
               ]}
               correctId="a"
               explanation="Distinct intra-ring embeddings rule out global over-smoothing! Failing to transmit signals across a narrow inter-ring bridge is classic over-squashing at a negatively curved edge (Ric < 0). Rewiring (SDRF/FoSR/BORF) or adding a global attention branch (GraphGPS/Exphormer) restores Jacobian sensitivity across the cut."
@@ -860,10 +840,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
               scenario="A molecular GNN uses GINE (edge-aware GIN) without RWSE or ring features to classify unlabeled 2-regular hydrocarbon skeletons."
               prompt="Which pair of statements is mathematically guaranteed by Xu et al. (ICLR 2019)?"
               options={[
-                { id: 'a', label: 'GINE can always distinguish C₆ from C₃ ⊔ C₃ once depth L ≥ 6, because 6 hops traverse the full cycle.' },
-                { id: 'b', label: 'GINE achieves full 1-WL expressivity via injective SUM + MLP aggregation, yet still assigns identical embeddings to C₆ and C₃ ⊔ C₃ at every depth.' },
-                { id: 'c', label: 'Replacing SUM with MAX strictly surpasses 1-WL because MAX ignores duplicate neighbors.' },
-                { id: 'd', label: 'Adding random unique node IDs preserves exact permutation equivariance on unseen test molecules.' },
+                { id: 'a', label: 'GINE reliably separates C₆ from C₃ ⊔ C₃ once depth L ≥ 6, because six message hops traverse each cycle completely.' },
+                { id: 'b', label: 'GINE reaches 1-WL power via injective SUM + MLP, yet outputs identical embeddings for C₆ and C₃ ⊔ C₃ at all depths.' },
+                { id: 'c', label: 'Replacing SUM with MAX strictly surpasses the 1-WL bound because MAX discards duplicate neighbor feature counts.' },
+                { id: 'd', label: 'Appending random unique integer node IDs breaks 1-WL ties while preserving exact equivariance on unseen test graphs.' },
               ]}
               correctId="b"
               explanation="Every node in both C₆ and C₃ ⊔ C₃ has degree 2 and sees the exact same neighbor-color multiset forever, so even an infinitely deep, infinitely wide GIN outputs identical representations on both graphs. Within 1-WL, SUM + MLP is strictly more expressive than MAX (which collapses multisets to support sets)."
@@ -883,7 +863,7 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
       title: 'E(3)/SE(3)-Equivariant Networks, Spherical Harmonics & Production Forensics',
       depth: 'sota',
       summary:
-        'Chirality and E(3) vs. SE(3), EGNN scalarization proof (Satorras et al. 2021), NequIP irreducible representations & Clebsch–Gordan spherical harmonics (Nature Comm. 2022), 2022–2025 frontier (MACE, EquiformerV2, eSEN, OMat24, UMA, AlphaFold 3), and Staff/Principal forensics.',
+        'Chirality and E(3) vs. SE(3), EGNN scalarization proof (Satorras et al. 2021), NequIP irreducible representations & Clebsch–Gordan spherical harmonics (Nature Comm. 2022), 2022–2025 frontier (MACE, EquiformerV2, eSEN, OMat24, UMA, AlphaFold 3), Staff/Principal forensics, and the capstone interactive GnnMessagePassingLab.',
       prerequisites: ['Section 7.1.1 (Group Equivariance)', '3D Linear Algebra (SO(3), Orthogonal Matrices)'],
       terms: [
         'E(3) vs. SE(3)',
@@ -1224,6 +1204,26 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
           ),
         },
         {
+          id: 'interactive-gnn-message-passing-lab',
+          title: 'Interactive Lab: Over-Smoothing, Curvature Rewiring, 1-WL & E(3)/SE(3)',
+          subtitle: 'Live simulator running exact normalized adjacency, Balanced Forman curvature, 1-WL & 3D transforms',
+          tag: 'Stage 6 · Interactive Lab',
+          visual: <GnnMessagePassingLab />,
+          notes: (
+            <div>
+              <p>
+                Use all four presets hands-on:
+              </p>
+              <ol>
+                <li><strong>Over-Smoothing:</strong> Drag Depth L from 0 → 16 at α = 0 and watch Dirichlet energy plunge toward 0; toggle α = 0.15 or PairNorm to rescue community contrast.</li>
+                <li><strong>Over-Squashing:</strong> Add +1 and +2 SDRF/BORF cross-bridge shortcuts on the 8-node dumbbell and watch exact <code>Ric(3,4)</code> rise and cross-bridge Jacobian <code>(Ãᴸ)₇,₀</code> surge!</li>
+                <li><strong>1-WL &amp; GIN:</strong> Step k = 0 → 3 on C₆ vs. 2×C₃ (perpetually indistinguishable!), then switch to Multiset mode comparing SUM, MEAN, and MAX.</li>
+                <li><strong>E(3)/SE(3):</strong> Rotate, translate, and toggle Mirror Reflection P on the chiral tetrahedron to compare raw MLP drift, EGNN mirror-blindness, and SE(3) pseudoscalar handedness sensitivity.</li>
+              </ol>
+            </div>
+          ),
+        },
+        {
           id: 'check-e3-se3-equivariance',
           title: 'Retrieval Check: E(3)/SE(3), Conservative Forces & 2025 Frontier',
           subtitle: 'Verify chirality, NVE energy conservation, and AlphaFold 3 vs. eSEN trade-offs',
@@ -1233,10 +1233,10 @@ export const pathologiesExpressivityAndEquivarianceTopic: Topic = {
               scenario="A team trains an EGNN with a direct force-prediction head on molecular dynamics trajectories of chiral L- vs. D-drug enantiomers."
               prompt="Which two bugs will surface in production evaluation, and how do you fix them?"
               options={[
-                { id: 'a', label: 'Neighbor explosion OOM (fix with GraphSAGE) and LapPE sign flips (fix with SignNet).' },
-                { id: 'b', label: '1-WL collision on triangles (fix with MAX pooling) and static attention ranking (fix with GAT).' },
-                { id: 'c', label: 'Mirror-blindness between L/D enantiomers (distance-only E(3) symmetry) and non-conservative energy drift during MD (fix via F = −∇E and SE(3)/odd-parity terms or chiral features).' },
-                { id: 'd', label: 'Exponential over-smoothing from using spherical harmonics instead of 2D convolutions.' },
+                { id: 'a', label: 'Exponential neighbor explosion OOM (fix via GraphSAGE fanout) and LapPE eigenvector sign flips (fix via SignNet).' },
+                { id: 'b', label: '1-WL collision on 3-node triangles (fix via MAX readout) and static neighbor attention ranking (fix via original GAT).' },
+                { id: 'c', label: 'L/D enantiomer mirror-blindness and non-conservative MD energy drift (fix via SE(3)/chiral terms and F = −∇E).' },
+                { id: 'd', label: 'Exponential over-smoothing across atoms caused by using SO(3) spherical harmonics instead of 2D grid convolutions.' },
               ]}
               correctId="c"
               explanation="Pairwise squared distances ||x_i − x_j||² are strictly reflection-invariant (E(3)), so vanilla EGNN cannot distinguish L- from D-enantiomers (requires SE(3)-only pseudoscalars / odd-parity irreps). Likewise, a direct vector force head need not be curl-free (∇×F ≠ 0), injecting or draining energy in NVE MD simulations — deriving conservative forces F = −∇_r E (as in NequIP/MACE/eSEN) fixes energy drift identically."

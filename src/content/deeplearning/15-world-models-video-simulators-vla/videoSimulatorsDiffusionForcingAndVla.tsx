@@ -33,7 +33,7 @@ function GenieLamSvg() {
         Unlabelled Frames
       </text>
       <text x="40" y="84" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        x₁, ..., x_t, x_{'{t+1}'}
+        x₁, ..., x_t, x<tspan baselineShift="sub" fontSize="5.5">t+1</tspan>
       </text>
 
       {/* LAM */}
@@ -46,7 +46,7 @@ function GenieLamSvg() {
         VQ Bottleneck |A| = 8 codes
       </text>
       <text x="208" y="94" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        (x_{'≤t'}, x_{'{t+1}'}) → ã_t ∈ {'{1..8}'}
+        (x<tspan baselineShift="sub" fontSize="5.5">≤t</tspan>, x<tspan baselineShift="sub" fontSize="5.5">t+1</tspan>) → ã_t ∈ {'{1..8}'}
       </text>
 
       {/* Dynamics */}
@@ -56,7 +56,7 @@ function GenieLamSvg() {
         MaskGIT Dynamics Model
       </text>
       <text x="436" y="79" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        p(z_{'{t+1}'} | z_{'≤t'}, ã_{'≤t'})
+        p(z<tspan baselineShift="sub" fontSize="5.5">t+1</tspan> | z<tspan baselineShift="sub" fontSize="5.5">≤t</tspan>, ã<tspan baselineShift="sub" fontSize="5.5">≤t</tspan>)
       </text>
       <text x="436" y="94" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         ST-Transformer + Video VQ
@@ -78,7 +78,7 @@ function GenieLamSvg() {
       {/* Bottom explanation */}
       <rect x="28" y="120" width="762" height="62" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
       <text x="42" y="140" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Why the tiny |A|=8 VQ bottleneck prevents trivial copying of x_{'{t+1}'}:
+        Why the tiny |A|=8 VQ bottleneck prevents trivial copying of x<tspan baselineShift="sub" fontSize="5.8">t+1</tspan>:
       </text>
       <text x="42" y="158" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         • 3 bits/frame cannot encode pixel textures; it must encode the single global control factor (jump/left/right)
@@ -158,7 +158,7 @@ function DiffusionForcingSvg() {
         </g>
       ))}
       <text x="296" y="132" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--danger)">
-        • Exposure bias: errors in x̂_{'{<t}'}
+        • Exposure bias: errors in x̂<tspan baselineShift="sub" fontSize="5.5">&lt;t</tspan>
       </text>
       <text x="296" y="149" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--danger)">
         • Sit outside k=0 train manifold
@@ -261,7 +261,7 @@ function Pi0VlaSvg() {
         Block 3: Action Expert (Separate Weights)
       </text>
       <text x="494" y="83" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Noisy chunk A_t^τ ∈ ℝ^{'{50 × d_a}'} + τ_emb
+        Noisy chunk A_t^τ ∈ ℝ<tspan baselineShift="super" fontSize="5.5">50 × d_a</tspan> + τ_emb
       </text>
       <text x="494" y="99" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Bidirectional within chunk; attends to B1+B2
@@ -273,7 +273,7 @@ function Pi0VlaSvg() {
       {/* Footer note */}
       <rect x="28" y="144" width="762" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
       <text x="42" y="162" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-        Loss: E_{'{τ, ε}'} ‖ v_θ(A_t^τ, o_t, ℓ, q_t, τ) − (A_t − ε) ‖₂²   where A_t^τ = τ A_t + (1−τ)ε
+        Loss: 𝔼<tspan baselineShift="sub" fontSize="5.5">τ, ε</tspan> ‖ v_θ(A_t^τ, o_t, ℓ, q_t, τ) − (A_t − ε) ‖₂²   where A_t^τ = τ A_t + (1−τ)ε
       </text>
       <text x="42" y="178" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         VLM weights preserve semantic reasoning without discrete tokenization bottlenecks; Action Expert runs fast ODE steps.
@@ -341,7 +341,7 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           tag: 'Architecture · Genie LAM',
           fragments: 1,
           takeaway:
-            'Genie discovers discrete controllable actions from unlabelled video by compressing transitions (x_{\\le t}, x_{t+1}) through a tight |A|=8 VQ bottleneck so the Dynamics Model becomes interactively playable.',
+            'Genie discovers discrete controllable actions from unlabelled video by compressing transitions (x_{≤t}, x_{t+1}) through a tight |A|=8 VQ bottleneck so the Dynamics Model becomes interactively playable.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <GenieLamSvg />
@@ -618,23 +618,23 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Increase the Genie LAM codebook size from |A|=8 to |A|=1,048,576',
+                  label: 'Expand the Genie LAM codebook from |A|=8 to |A|=1,048,576 entries so latent actions encode finer per-frame textures',
                   detail: 'An oversized LAM codebook lets the latent action memorize raw pixel frames rather than discovering compact actions, and does not fix AR exposure bias.',
                 },
                 {
                   id: 'b',
-                  label: 'Switch to bidirectional full-clip attention without any causal masking',
+                  label: 'Replace causal masking with full bidirectional clip attention across all T=60 frames so future context stabilizes drift',
                   detail: 'Full bidirectional attention breaks streaming interactivity because frame t=1 depends on frame t=60.',
                 },
                 {
                   id: 'c',
-                  label: 'Train with Diffusion Forcing (independent per-frame noise k_t ~ U{0..K} under causal masking) and decode with a rolling pyramid noise schedule',
+                  label: 'Train with Diffusion Forcing (independent k_t ~ U{0..K} under causal masking) and decode via a rolling pyramid schedule',
                   detail:
                     'Correct: independent k_t exposes the causal denoiser to noisy histories during training, and a rolling pyramid schedule stabilizes streaming inference.',
                 },
                 {
                   id: 'd',
-                  label: 'Remove the 3D Causal VAE and predict raw 1080p RGB pixels with L1 loss',
+                  label: 'Drop the 3D Causal VAE latent bottleneck and regress raw 1080p RGB pixels directly with deterministic L1 frame loss',
                   detail: 'Deterministic pixel L1 causes severe mode-averaging blur and costs orders of magnitude more compute.',
                 },
               ]}
@@ -681,7 +681,7 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           tag: 'Failure Modes · Diagnostics',
           fragments: 0,
           takeaway:
-            'Even high-FVD video simulators break down under compounding exposure drift, finite-window 3D forgetting, non-physical contact/momentum violations, and causal action confusion.',
+            'Even strong Fréchet Video Distance (FVD) video simulators break down under compounding exposure drift, finite-window 3D forgetting, non-physical contact/momentum violations, and causal action confusion.',
           visual: (
             <StateTrace
               title="Forensic Taxonomy of World-Model Rollout Failures"
@@ -736,8 +736,9 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
           ),
           notes: (
             <p>
-              A recurring production mistake is evaluating a world model purely with <strong>FID / FVD</strong> on
-              short 2-second clips. FVD rewards crisp textures while barely penalizing subtle contact interpenetration,
+              A recurring production mistake is evaluating a world model purely with <strong>FID / FVD</strong> (Fréchet
+              Inception Distance / Fréchet Video Distance) on short 2-second clips. FVD rewards crisp textures while barely
+              penalizing subtle contact interpenetration,
               forgotten occluded objects, or ignored action inputs. Always pair visual metrics with{' '}
               <strong>action-following accuracy</strong> (counterfactual L1 under swapped actions),{' '}
               <strong>multi-view geometric reprojection error</strong>, and closed-loop policy reward correlation.
@@ -956,24 +957,24 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'π0 removes the vision encoder completely and navigates solely using joint torques',
+                  label: 'π0 drops the SigLIP vision encoder at deployment and predicts 50-step chunks solely from joint-torque proprioception',
                   detail: 'π0 relies on PaliGemma (SigLIP + Gemma) multi-view RGB images.',
                 },
                 {
                   id: 'b',
                   label:
-                    'π0 caches the VLM prefix KV once per 50-step chunk and uses continuous Flow Matching to sample one sharp, jerk-free mode from multimodal demonstrations at 50 Hz',
+                    'π0 caches the VLM prefix KV once per chunk and uses Flow Matching to sample one sharp, continuous mode at 50 Hz',
                   detail:
                     'Correct: OpenVLA is bottlenecked by 7-token AR latency and discretization, while deterministic L2 averages left-first and right-first demonstrations into an invalid midpoint.',
                 },
                 {
                   id: 'c',
-                  label: 'Deterministic L2 regression samples multi-modal actions faster than flow matching',
+                  label: 'Deterministic L2 chunk regression generates sharper multimodal grasps than flow matching but runs slower than 5 Hz',
                   detail: 'Deterministic L2 predicts the conditional expectation E[A|o], averaging incompatible modes.',
                 },
                 {
                   id: 'd',
-                  label: 'Block-wise causal masking allows future noisy action tokens to overwrite the VLM image tokens',
+                  label: 'Block-wise causal masking lets noisy action tokens overwrite VLM image keys and refine visual perception mid-step',
                   detail: 'The block-wise mask specifically PREVENTS noisy action tokens from attending into or altering the VLM prefix.',
                 },
               ]}
@@ -1098,23 +1099,23 @@ export const videoSimulatorsDiffusionForcingAndVlaTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Switch from 50 Hz π0 flow chunks to 1 Hz discrete 8-bin tokens and drop the 3D VAE',
+                  label: 'Quantize the π0 VLA policy down to 1 Hz discrete 8-bin tokens and drop the 3D VAE to encode raw 1080p frames directly',
                   detail: 'Slowing the VLA does not fix simulator fps, 3D bowl erasure, or DiT saturation drift.',
                 },
                 {
                   id: 'b',
-                  label: 'Replace the DiT loss with pixel-space L2 deterministic regression and remove action conditioning',
+                  label: 'Replace the DiT flow-matching objective with pixel-space L2 regression and remove robot action conditioning entirely',
                   detail: 'Removing action conditioning destroys policy evaluation, and pixel L2 produces blurry mode averages.',
                 },
                 {
                   id: 'c',
-                  label: 'Train the simulator solely on FID optimization with larger spatial patch size p=16',
+                  label: 'Optimize the bidirectional DiT directly against short-clip FID with larger p=16 spatial patches to boost inference fps',
                   detail: 'FID neither fixes causal drift nor restores 3D object permanence.',
                 },
                 {
                   id: 'd',
                   label:
-                    'Use a 3D Causal VAE + Diffusion Forcing training, distill to a 4-step KV-cached causal student (CausVid), and add Plücker pose / 3DGS spatial memory',
+                    'Use 3D Causal VAE + Diffusion Forcing, distill to a 4-step KV-cached student (CausVid), and add Plücker pose / 3DGS',
                   detail:
                     'Correct: CausVid cuts latency to real-time causal streaming, Diffusion Forcing stops exposure-bias noise saturation, and pose/3DGS preserves the occluded bowl.',
                 },

@@ -318,12 +318,12 @@ function VqVaeArchitectureSvg() {
       <line x1="276" y1="86" x2="328" y2="86" stroke="var(--warn)" strokeWidth="1.8" />
       <rect x="330" y="56" width="152" height="60" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
       <text x="406" y="76" textAnchor="middle" fontSize="7.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">argmin_k ‖z_e − e_k‖₂</text>
-      <text x="406" y="92" textAnchor="middle" fontSize="7.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Codebook E ∈ ℝ^{'{K×D}'}</text>
+      <text x="406" y="92" textAnchor="middle" fontSize="7.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Codebook E ∈ ℝ<tspan baselineShift="super" fontSize="5.2">K×D</tspan></text>
       <text x="406" y="106" textAnchor="middle" fontSize="6.9" fontFamily="var(--font-mono)" fill="var(--danger)">∇ argmin = 0 (blocked!)</text>
 
       <line x1="482" y1="86" x2="534" y2="86" stroke="var(--text-secondary)" strokeWidth="1.6" />
       <rect x="536" y="64" width="96" height="44" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="584" y="83" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">z_q = e_{'{k*}'}</text>
+      <text x="584" y="83" textAnchor="middle" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">z<tspan baselineShift="sub" fontSize="5.6">q</tspan> = e<tspan baselineShift="sub" fontSize="5.6">k*</tspan></text>
       <text x="584" y="98" textAnchor="middle" fontSize="7.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">discrete tok</text>
 
       <line x1="632" y1="86" x2="676" y2="86" stroke="var(--text-secondary)" strokeWidth="1.6" />
@@ -703,22 +703,22 @@ export const normalizingFlowsAndVaesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Nothing breaks because invertibility automatically conserves density; computing log|det J| costs O(D³) via dense LU decomposition',
+                  label: 'Nothing breaks because bijective invertibility automatically conserves probability mass; computing log|det J| costs O(D³) via dense LU',
                   detail: 'Invertibility ensures a bijection, NOT unit volume (|det J| = 1). Scaling by 2× changes density height by 1/2×. And coupling Jacobians are triangular, not dense.',
                 },
                 {
                   id: 'b',
-                  label: 'The flow collapses every data point x toward z = 0 to maximize log p_Z(g(x)) = −½‖z‖² + const; keeping log|det J| = Σ s_j costs only O(D)',
+                  label: 'The flow collapses every data point x toward z = 0 to maximize log p_Z(g(x)) = −½‖z‖² + const; keeping log|det J| = Σ s_j costs O(D)',
                   detail: 'Correct! Without the Jacobian expansion penalty, shrinking s → −∞ maps all data to the Gaussian mode z = 0 with arbitrarily high fake likelihood.',
                 },
                 {
                   id: 'c',
-                  label: 'The flow pushes every data point to ‖z‖ → ∞; log|det J| costs O(D²) using Hutchinson trace estimation',
+                  label: 'The flow pushes every data point outward to ‖z‖ → ∞ to escape the prior; computing log|det J| costs O(D²) via Hutchinson trace estimation',
                   detail: 'Maximizing log N(z; 0, I) = −½‖z‖² pulls z toward 0, not ∞; Hutchinson trace estimation is for Neural ODE CNFs, not discrete coupling layers.',
                 },
                 {
                   id: 'd',
-                  label: 'Only sampling speed slows down by 1024×; log|det J| is zero for affine coupling layers',
+                  label: 'Training stays valid and only inverse sampling slows down by 1024×; computing log|det J| is identically zero for affine coupling layers',
                   detail: 'Only volume-preserving layers (NICE additive coupling, s=0) have log|det J| = 0; RealNVP affine coupling has nonzero diag(exp(s)).',
                 },
               ]}
@@ -1151,22 +1151,22 @@ export const normalizingFlowsAndVaesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'The ELBO tightness gap D_KL(q‖p(z|x)) has exploded to +∞ because logvar is too large; fix by removing reparameterization',
+                  label: 'The ELBO tightness gap D_KL(q‖p(z|x)) has exploded to +∞ because posterior log-variance is too wide; fix by removing the reparameterization trick',
                   detail: 'When the decoder ignores z, p_θ(z|x) ≈ p(z), so q_φ(z|x) = p(z) actually makes the KL gap NEAR ZERO — the pathology is zero mutual information I(X;Z) ≈ 0.',
                 },
                 {
                   id: 'b',
-                  label: 'The prior penalty β = 1.0 is too weak; raise β to 10.0 to force the encoder to store more bits per sentence',
+                  label: 'The prior weight β = 1.0 is too weak to regularize the latent space; raise β to 10.0 to force the encoder to encode richer per-sentence bits',
                   detail: 'Raising β penalizes Rate = D_KL(q‖p) even harder, worsening collapse toward 0 nats!',
                 },
                 {
                   id: 'c',
-                  label: 'Classic posterior collapse: autoregressive decoder models p(x_t|x_<t) without z, making q_φ(z|x) ≈ p(z) optimal for KL; fix with KL annealing, free bits, or decoder token dropout',
+                  label: 'Posterior collapse: decoder models p(x_t|x_<t) without z, making q_φ(z|x) ≈ p(z) optimal for KL; fix with KL annealing, free bits, or token dropout',
                   detail: 'Correct! Lowering early KL pressure (annealing), flooring per-dim KL (free bits), or weakening teacher-forced context forces the decoder to rely on z.',
                 },
                 {
                   id: 'd',
-                  label: 'The closed-form Gaussian KL formula must have a sign error because KL should be negative at convergence',
+                  label: 'The closed-form Gaussian KL implementation must have a flipped sign bug because a converged VAE latent penalty should be strictly negative',
                   detail: 'KL divergence is strictly non-negative by Gibbs’ inequality (D_KL ≥ 0 always); values near 0 indicate q ≈ p.',
                 },
               ]}
@@ -1515,22 +1515,22 @@ export const normalizingFlowsAndVaesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'K = 8 × 8 × 8 × 4 × 4 = 8,192 implicit codes in d = 5 dims; delete the learned K×D embedding table, argmin lookup, commitment loss, EMA updates, and dead-code resets',
+                  label: 'K = 8×8×8×4×4 = 8,192 implicit codes in d = 5 dims; delete the learned K×D table, argmin lookup, commitment loss, EMA, and dead-code resets',
                   detail: 'Correct! FSQ bounds 5 scalar axes and rounds independently onto fixed levels, yielding 8,192 codes with zero codebook parameters or auxiliary collapse heuristics.',
                 },
                 {
                   id: 'b',
-                  label: 'K = 8 + 8 + 8 + 4 + 4 = 32 codes; keep commitment loss β = 0.25 and double EMA decay',
+                  label: 'K = 8 + 8 + 8 + 4 + 4 = 32 discrete codes summed across axes; keep commitment loss β = 0.25, double EMA decay, and run periodic dead-code resets',
                   detail: 'FSQ takes the Cartesian PRODUCT of per-axis levels (8,192), not the sum (32), and completely removes commitment loss and EMA.',
                 },
                 {
                   id: 'c',
-                  label: 'K = 2⁵ = 32 binary codes; requires running k-means before every epoch',
+                  label: 'K = 2⁵ = 32 binary sign codes over five latent channels; requires running k-means clustering before every epoch to prevent codebook collapse',
                   detail: '2^d binary codes describe LFQ/BSQ with sign(), whereas FSQ allows arbitrary integer level counts L_i per axis and needs zero k-means.',
                 },
                 {
                   id: 'd',
-                  label: 'K = 8,192 learned codes; still requires exact |det J| Jacobian logging per frame',
+                  label: 'K = 8,192 learned embedding vectors stored in a lookup table; still requires exact |det J| Jacobian determinant logging for every video frame',
                   detail: 'FSQ is a discrete autoencoder tokenizer (not a normalizing flow bijection) and has no learned codebook table or Jacobian determinant term.',
                 },
               ]}

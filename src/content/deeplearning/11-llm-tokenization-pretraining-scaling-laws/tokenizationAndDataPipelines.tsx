@@ -447,8 +447,8 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
             'Larger V compresses text (fewer tokens per byte, cheaper attention) but adds 2·V·d parameters, a larger output softmax and more rarely-updated rows; Tao et al. (NeurIPS 2024) show the compute-optimal vocabulary grows with model size, and frontier vocabularies grew from 32K to 128K–256K.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Parameter & FLOP Accounting
                   </div>
@@ -459,7 +459,7 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                     which is why small models often tie input and output embeddings.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Compute-Optimal Vocabulary (Tao et al., NeurIPS 2024)
                   </div>
@@ -530,22 +530,22 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Team A — its per-token loss is 0.35 nats lower, and per-token loss is tokenizer-independent',
+                  label: 'Team A — its per-token cross-entropy is 0.35 nats lower, and token loss measures compression directly',
                   detail: 'Per-token loss depends directly on how much text each token covers; it is not comparable across tokenizers.',
                 },
                 {
                   id: 'b',
-                  label: 'Team B — normalized per byte, A ≈ 0.630 nats/byte vs. B ≈ 0.588 nats/byte, so B assigns higher likelihood to the same bytes',
+                  label: 'Team B — normalized per byte, A ≈ 0.630 vs. B ≈ 0.588 nats/byte, so B predicts raw text better',
                   detail: 'Correct: 2.10 × 0.30 = 0.630 and 2.45 × 0.24 = 0.588 nats per byte (≈0.909 vs. 0.848 bits per byte).',
                 },
                 {
                   id: 'c',
-                  label: 'They are identical, because both tokenizers are lossless',
+                  label: 'They are tied — both tokenizers are lossless bijections, so total cross-entropy over text must match',
                   detail: 'Losslessness guarantees invertibility, not equal likelihood. The normalized losses differ.',
                 },
                 {
                   id: 'd',
-                  label: 'Impossible to compare unless both used Unigram tokenization',
+                  label: 'Incomparable — Unigram and byte-level BPE define incompatible event spaces unless vocab sizes match',
                   detail: 'Bits per byte compares any two lossless tokenizers on the same raw text.',
                 },
               ]}
@@ -651,8 +651,8 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
             'Left-to-right 3-digit chunking misaligns place value (12345 → [123][45]), hurting carry propagation; single-digit or right-to-left chunking fixes alignment. Glitch tokens arise when a token exists in the vocabulary but almost never appears in model training data, leaving its embedding near initialization.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                     Place-Value Misalignment (Hand Trace)
                   </div>
@@ -669,7 +669,7 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                     that forcing right-to-left 3-digit chunking markedly improves frontier-model addition accuracy.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Glitch / Under-Trained Tokens
                   </div>
@@ -803,23 +803,23 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Learning rate too high; halve it and retrain without changing the tokenizer',
+                  label: 'Peak learning rate is destabilizing rare embeddings and arithmetic carries; halve LR and retrain the same BPE',
                   detail: 'A learning-rate issue would not target specific vocabulary items or digit grouping.',
                 },
                 {
                   id: 'b',
-                  label: 'The vocabulary is too small; increase it to 400K to cover more usernames',
+                  label: 'Vocabulary under-segments forum strings and multi-digit integers; expand BPE merges to 400K to cover rare tokens',
                   detail: 'More vocabulary adds even more rare, under-trained rows and does not fix digit alignment.',
                 },
                 {
                   id: 'c',
-                  label: 'RoPE base is too low; raise θ_base to 1M',
+                  label: 'RoPE base frequency is too low for multi-digit token spans; raise θ_base to 1M and keep current digit chunking',
                   detail: 'Positional frequency affects long-context behavior, not specific tokens or digit chunking.',
                 },
                 {
                   id: 'd',
-                  label: 'Usernames became tokens that are rare in model-training data (under-trained embeddings); detect them via unembedding similarity/norm and drop or retrain them, and split digits individually or right-to-left',
-                  detail: 'Correct: both symptoms trace to tokenizer–data mismatch and place-value misalignment.',
+                  label: 'Under-trained embeddings plus L2R place-value mismatch; prune/audit rare merges and split digits R2L or singly',
+                  detail: 'Correct: detect under-trained tokens via unembedding cosine similarity/norm, drop or retrain them, and split digits singly or right-to-left.',
                 },
               ]}
               correctId="d"
@@ -1101,8 +1101,8 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
             'Up to ~4 epochs of repeated data are nearly as good as fresh data, with value decaying toward zero by ~16 epochs; synthetic data (rephrasing, textbooks, verified reasoning traces) extends supply, but training recursively on unfiltered model output collapses distribution tails.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Data-Constrained Scaling (Muennighoff et al., NeurIPS 2023)
                   </div>
@@ -1112,7 +1112,7 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
                     D′ ≈ U_D(1 + 15.4 × 0.177) ≈ 3.7 U_D — almost the full 4×. Returns saturate as R_D grows.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     Model Collapse (Shumailov et al., Nature 2024)
                   </div>
@@ -1187,22 +1187,22 @@ export const tokenizationAndDataPipelinesTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: '28 bands × 4 rows: threshold ≈ (1/28)^{1/4} ≈ 0.43, and Pr = 1 − (1 − 0.6⁴)²⁸ ≈ 0.98',
-                  detail: 'Correct: fewer rows per band and more bands lower the threshold. 0.6⁴ = 0.1296; (0.8704)²⁸ ≈ 0.021.',
+                  label: '28 bands × 4 rows: threshold ≈ (1/28)^(1/4) ≈ 0.43, raising recall at s = 0.6 to ≈ 0.98',
+                  detail: 'Correct: fewer rows per band and more bands lower the threshold. 0.6⁴ = 0.1296; (0.8704)²⁸ ≈ 0.021, so Pr = 1 − (1 − 0.6⁴)²⁸ ≈ 0.98.',
                 },
                 {
                   id: 'b',
-                  label: '7 bands × 16 rows: a higher threshold catches more lower-similarity pairs',
+                  label: '7 bands × 16 rows: raising rows per band sharpens the S-curve and catches more s = 0.6 pairs',
                   detail: 'Threshold (1/7)^{1/16} ≈ 0.89 — this catches far fewer pairs at s = 0.6.',
                 },
                 {
                   id: 'c',
-                  label: 'Keep 14 × 8 but switch from 5-gram to 50-gram shingles',
+                  label: 'Keep 14 × 8 banding but switch from 5-gram to 50-gram shingles to catch long template runs',
                   detail: 'Longer shingles make Jaccard similarity of templated pages lower, not higher.',
                 },
                 {
                   id: 'd',
-                  label: 'Banding does not affect recall; only the number of hashes does',
+                  label: 'Keep 14 × 8 banding; recall depends only on total hashes k = 112, not how bands are split',
                   detail: 'Banding defines the S-curve; with fixed k it is the primary recall/precision knob.',
                 },
               ]}

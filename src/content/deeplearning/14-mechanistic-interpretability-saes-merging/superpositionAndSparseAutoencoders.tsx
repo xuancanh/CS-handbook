@@ -72,11 +72,11 @@ function PrivilegedBasisSvg() {
 
       <line x1="596" y1="68" x2="622" y2="68" stroke="var(--danger)" strokeWidth="1.6" />
       <rect x="622" y="46" width="168" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="634" y="64" fontSize="7.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Rotate 45°: Qz = [0, −1.41]ᵀ
+      <text x="631" y="64" fontSize="7.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Rotate +45°: Qz = [1.41, 0]ᵀ
       </text>
-      <text x="634" y="80" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Qᵀ ReLU(Qz) = [−0.71, 0.71]ᵀ!
+      <text x="631" y="80" fontSize="7.0" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Qᵀ ReLU(Qz) = [1.0, −1.0]ᵀ ≠ [1,0]ᵀ
       </text>
 
       <rect x="436" y="106" width="354" height="74" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
@@ -267,32 +267,66 @@ const SAE_VARIANTS_CODE = `import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+def rect_kernel(u: torch.Tensor) -> torch.Tensor:
+    return ((u > -0.5) & (u < 0.5)).to(u.dtype)
+
+class StepSTE(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, z, theta, eps):
+        ctx.save_for_backward(z, theta)
+        ctx.eps = eps
+        return (z > theta).to(z.dtype)
+    @staticmethod
+    def backward(ctx, grad_out):
+        z, theta = ctx.saved_tensors
+        k = rect_kernel((z - theta) / ctx.eps)
+        dims = tuple(range(z.ndim - 1))
+        grad_theta = (-(1.0 / ctx.eps) * k * grad_out).sum(dim=dims)
+        return None, grad_theta, None  # ∂L0/∂z = 0 (no shrinkage)
+
+class JumpReLUSTE(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, z, theta, eps):
+        ctx.save_for_backward(z, theta)
+        ctx.eps = eps
+        return z * (z > theta).to(z.dtype)
+    @staticmethod
+    def backward(ctx, grad_out):
+        z, theta = ctx.saved_tensors
+        k = rect_kernel((z - theta) / ctx.eps)
+        dims = tuple(range(z.ndim - 1))
+        grad_z = grad_out * (z > theta).to(z.dtype)
+        grad_theta = (-(theta / ctx.eps) * k * grad_out).sum(dim=dims)
+        return grad_z, grad_theta, None
+
 class UnifiedSAE(nn.Module):
-    def __init__(self, d_model: int, n_latents: int, mode: str = "topk", k: int = 32):
+    def __init__(self, d_model: int, n_latents: int, mode: str = "topk",
+                 k: int = 32, l1_coeff: float = 1e-3, l0_coeff: float = 1e-3, eps: float = 0.01):
         super().__init__()
         self.mode, self.k = mode, k
+        self.l1_coeff, self.l0_coeff, self.eps = l1_coeff, l0_coeff, eps
         self.W_enc = nn.Parameter(torch.randn(n_latents, d_model) * 0.02)
         self.b_enc = nn.Parameter(torch.zeros(n_latents))
-        self.W_dec = nn.Parameter(self.W_enc.data.t().clone()) # unit-norm cols
+        self.W_dec = nn.Parameter(F.normalize(self.W_enc.data.t().clone(), dim=0))
         self.b_dec = nn.Parameter(torch.zeros(d_model))
-        self.log_theta = nn.Parameter(torch.full((n_latents,), -1.0)) # JumpReLU
+        self.log_theta = nn.Parameter(torch.full((n_latents,), -1.0))
 
     def forward(self, x: torch.Tensor):
+        W_dec = F.normalize(self.W_dec, dim=0)  # unit-norm cols ||d_j||_2 = 1
         x_cent = x - self.b_dec
         pre = x_cent @ self.W_enc.t() + self.b_enc
         if self.mode == "relu_l1":
             z = F.relu(pre)
-            loss_sparse = z.abs().sum(dim=-1).mean()
+            loss_sparse = self.l1_coeff * z.abs().sum(dim=-1).mean()
         elif self.mode == "topk":
             vals, idx = torch.topk(F.relu(pre), self.k, dim=-1)
             z = torch.zeros_like(pre).scatter(-1, idx, vals)
-            loss_sparse = pre.new_tensor(0.0) # exact L0 = k, no shrinkage!
+            loss_sparse = pre.new_tensor(0.0)  # exact L0 = k, no shrinkage!
         elif self.mode == "jumprelu":
             theta = torch.exp(self.log_theta)
-            # Straight-Through Estimator (STE) for step threshold & L0 loss
-            z = pre * (pre > theta).float()
-            loss_sparse = (pre > theta).float().sum(dim=-1).mean()
-        x_hat = z @ self.W_dec.t() + self.b_dec
+            z = JumpReLUSTE.apply(pre, theta, self.eps)
+            loss_sparse = self.l0_coeff * StepSTE.apply(pre, theta, self.eps).sum(dim=-1).mean()
+        x_hat = z @ W_dec.t() + self.b_dec
         return x_hat, z, F.mse_loss(x_hat, x) + loss_sparse`;
 
 export const superpositionAndSparseAutoencodersTopic: Topic = {
@@ -466,7 +500,7 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <SuperpositionGeometrySvg />
               <Fragment index={1}>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Exact Toy Model Objective &amp; Interference Decomposition
                   </div>
@@ -596,22 +630,22 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Linear activation f(z) = z and L₂ weight decay on W only',
+                  label: 'Linear activation f(z) = z combined with L₂ weight decay on the encoder–decoder matrix W',
                   detail: 'A purely linear bottleneck WᵀW is rank-2 and strictly recovers 2D PCA—it never exhibits superposition.',
                 },
                 {
                   id: 'b',
-                  label: 'Nonlinear ReLU thresholding f(z) = ReLU(z) with negative bias b < 0, plus low co-activation p² ≪ 1',
-                  detail: 'Correct: ReLU + negative bias filters out the +0.309 cos(72°) interference from neighbors, while sparsity p = 0.08 makes pairwise collisions rare.',
+                  label: 'Nonlinear ReLU thresholding with negative bias b < 0, plus low co-activation p² ≪ 1',
+                  detail: 'Correct: f(z) = ReLU(z) with negative bias filters out the +0.309 cos(72°) interference from neighbors, while sparsity p = 0.08 makes pairwise collisions rare.',
                 },
                 {
                   id: 'c',
-                  label: 'Enforcing strict orthogonality WᵀW = I₅ in ℝ²',
+                  label: 'Enforcing strict column orthogonality WᵀW = I₅ across all 5 features inside ℝ²',
                   detail: 'You cannot place 5 mutually orthogonal unit vectors in ℝ²; the Welch bound forces max|cos θ| ≥ √((5−2)/(2·4)) ≈ 0.612 for equal-angle frames, or 0.309 adjacent in a pentagon.',
                 },
                 {
                   id: 'd',
-                  label: 'Increasing activation density to p = 0.90 so every feature fires on every sample',
+                  label: 'Increasing feature density to p = 0.90 so every feature activates on nearly all samples',
                   detail: 'High density p = 0.90 drives p² → 0.81, making interference catastrophic and collapsing the model back to d = 2 orthogonal features.',
                 },
               ]}
@@ -731,27 +765,27 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                 steps={[
                   {
                     title: 'Centered residual input & unit-norm decoder',
-                    lines: [14, 15],
+                    lines: [50, 51, 52, 64],
                     explanation:
-                      'Subtracting b_dec centers activations before W_enc; decoder columns W_dec[:, j] are normalized to ||d_j||₂ = 1 (or penalized via ||d_j||₂) so the encoder cannot cheat L₁ by shrinking z and blowing up W_dec.',
+                      'Subtracting b_dec centers activations before W_enc; decoder columns W_dec[:, j] are normalized via F.normalize(..., dim=0) to ||d_j||₂ = 1 so the encoder cannot cheat L₁ by shrinking z and blowing up W_dec.',
                   },
                   {
                     title: 'Classic ReLU + L₁ (Shrinkage Bias)',
-                    lines: [16, 17, 18],
+                    lines: [53, 54, 55],
                     explanation:
-                      'Penalty λ‖z‖₁ encourages sparsity L₀, but also shrinks active amplitudes z_i downward by ≈ λ/2, forcing the decoder to under-reconstruct true norms.',
+                      'Penalty l1_coeff·‖z‖₁ encourages sparsity L₀, but also shrinks active amplitudes z_i downward by ≈ λ/2, forcing the decoder to under-reconstruct true norms.',
                   },
                   {
                     title: 'TopK SAE (Gao et al., 2024)',
-                    lines: [19, 20, 21, 22],
+                    lines: [56, 57, 58, 59],
                     explanation:
                       'Keeps exactly the top k positive pre-activations with zero L₁ penalty on survivors—eliminating shrinkage bias and letting engineers fix compute/sparsity L₀ = k directly.',
                   },
                   {
                     title: 'JumpReLU + STE (Rajamanoharan et al., 2024b)',
-                    lines: [23, 24, 25, 26],
+                    lines: [8, 19, 20, 22, 34, 60, 61, 62, 63],
                     explanation:
-                      'Applies discontinuous step gate z · 1(z > θ) with learnable per-latent thresholds θ = exp(log_θ). Kernel-smoothed Straight-Through Estimator (STE) backpropagates ∂L₀/∂θ without shrinking z > θ.',
+                      'Applies discontinuous step gate z · 1(z > θ) with learnable per-latent thresholds θ = exp(log_θ). Rectangle-kernel StepSTE and JumpReLUSTE backpropagate ∂L₀/∂θ and ∂MSE/∂θ to log_theta without shrinking z > θ.',
                   },
                 ]}
               />
@@ -939,8 +973,8 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
             '2024–2026 scaled SAEs to 16M+ latents on Claude 3 Sonnet, GPT-4, and Gemma 2, while Transcoders and Cross-Layer Transcoders (CLTs) replace opaque MLPs with sparse linear-to-linear feature wiring.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--accent-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Frontier Open &amp; Closed SAE Suites (2024–2025)
                   </div>
@@ -961,7 +995,7 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
                     </li>
                   </ul>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Why Transcoders &amp; CLTs Beat Single-Layer SAEs for Circuits
                   </div>
@@ -1066,22 +1100,22 @@ export const superpositionAndSparseAutoencodersTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Increase λ by 5× on the L₁ penalty and remove decoder norm constraints',
+                  label: 'Increase λ by 5× on the L₁ penalty while removing decoder column norm constraints',
                   detail: 'Raising λ worsens amplitude shrinkage and kills even more latents; removing decoder norm constraints lets W_dec blow up while z shrinks to 0.',
                 },
                 {
                   id: 'b',
-                  label: 'Replace the SAE with 2D PCA over the residual stream',
+                  label: 'Replace the overcomplete SAE dictionary with rank-k PCA over the residual stream',
                   detail: 'PCA cannot recover M ≫ d superposed features and drops the vast majority of variance in a 4096-D residual stream.',
                 },
                 {
                   id: 'c',
-                  label: 'Switch to TopK + AuxK (or JumpReLU STE) so active magnitudes are unpenalized by L₁ and dead latents receive gradient from reconstruction residuals',
-                  detail: 'Correct: TopK / JumpReLU decouples sparsity gating from amplitude shrinkage, while AuxK trains inactive latents on the residual error e = x − x̂.',
+                  label: 'Switch to TopK + AuxK (or JumpReLU STE) so active norms escape L₁ shrinkage bias',
+                  detail: 'Correct: TopK / JumpReLU decouples sparsity gating from amplitude shrinkage so active magnitudes are unpenalized by L₁, while AuxK revives dead latents using gradient from reconstruction residuals e = x − x̂.',
                 },
                 {
                   id: 'd',
-                  label: 'Replace the ReLU encoder with a linear matrix without any sparsity constraint',
+                  label: 'Replace the ReLU encoder with a dense linear projection without sparsity gating',
                   detail: 'A dense linear autoencoder simply recovers the top-d subspace (or identity if M ≥ d) and loses all monosemantic decomposition.',
                 },
               ]}

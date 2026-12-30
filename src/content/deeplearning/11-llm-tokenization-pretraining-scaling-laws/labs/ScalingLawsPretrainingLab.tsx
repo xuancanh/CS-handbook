@@ -874,7 +874,7 @@ export function ScalingLawsPretrainingLab() {
                   D/N = {(iso.opt.D / iso.opt.N).toFixed(1)} tok/param · L* = {iso.opt.L.toFixed(4)}
                 </text>
                 <text x="524" y="92" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-                  N ∝ C^{iso.opt.a.toFixed(3)} · D ∝ C^{(1 - iso.opt.a).toFixed(3)}
+                  N ∝ C<tspan baselineShift="super" fontSize="5.8">{iso.opt.a.toFixed(3)}</tspan> · D ∝ C<tspan baselineShift="super" fontSize="5.8">{(1 - iso.opt.a).toFixed(3)}</tspan>
                 </text>
                 <text x="524" y="104" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
                   G = {iso.opt.G.toFixed(3)} (closed form)
@@ -1068,7 +1068,7 @@ export function ScalingLawsPretrainingLab() {
                   Mitigations active
                 </text>
                 <text x="574" y="181" fontSize="7.6" fontFamily="var(--font-mono)" fill={qkNorm ? 'var(--ok)' : 'var(--text-muted)'}>
-                  QK-Norm: {qkNorm ? 'logits bounded' : 'OFF (logits ∝ e^{0.88·S₁})'}
+                  QK-Norm: {qkNorm ? 'logits bounded' : <>OFF (logits ∝ e<tspan baselineShift="super" fontSize="5.8">0.88·S₁</tspan>)</>}
                 </text>
                 <text x="574" y="197" fontSize="7.6" fontFamily="var(--font-mono)" fill={zLoss ? 'var(--ok)' : 'var(--text-muted)'}>
                   z-loss: {zLoss ? 'log Z pinned near 0' : 'OFF (log Z drifts up)'}

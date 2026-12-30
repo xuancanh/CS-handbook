@@ -344,8 +344,8 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
             'The Kaplan–Chinchilla gap is largely methodological: Kaplan used a learning-rate schedule not matched to each run’s length, counted only non-embedding parameters at small scale, and under-tuned small models; corrected analyses (Porian et al., NeurIPS 2024; Besiroglu et al., 2024) recover Chinchilla-like ≈0.5 exponents.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.6rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.6rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Approach 1: Training-Curve Envelope
                   </div>
@@ -354,7 +354,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                     fit N_opt ∝ C^a. Result: a ≈ 0.50.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Approach 2: IsoFLOP Profiles
                   </div>
@@ -363,7 +363,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                     the minima. Result: a ≈ 0.49. The most robust method in practice.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                     Approach 3: Parametric Fit
                   </div>
@@ -430,8 +430,8 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
             'Chinchilla minimizes training FLOPs only. Once a model serves trillions of tokens, total cost 6ND + 2N·D_inf favors a smaller model trained far longer — Llama 3 8B saw 15T tokens (~1,875 tokens/param) at a loss penalty of only ~0.02 nats under the Chinchilla fit.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     Inference-Aware Objective (Sardana et al., ICML 2024)
                   </div>
@@ -444,7 +444,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                     optimum slides to smaller N and much larger D/N; the training loss target is still met.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     Hand Trace at C = 7.2 × 10²³ (Llama 3 8B budget)
                   </div>
@@ -530,22 +530,22 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'N = 512B, D = 640B: put all extra compute into parameters (Kaplan-style)',
+                  label: 'N = 512B, D = 640B: allocate all 16× extra compute to parameters while keeping token count fixed (Kaplan-style)',
                   detail: 'This keeps D fixed and yields ~1.25 tok/param — the Gopher-style under-training Chinchilla corrected.',
                 },
                 {
                   id: 'b',
-                  label: 'N = 32B, D = 10.24T: keep the model fixed and train 16× longer — that is exactly compute-optimal',
+                  label: 'N = 32B, D = 10.24T: hold model width fixed and train 16× longer, which is the exact Chinchilla-optimal point',
                   detail: 'Close to what inference demand suggests, but it is not the compute-optimal point (320 tok/param).',
                 },
                 {
                   id: 'c',
-                  label: 'Compute-optimal is N = 128B, D = 2.56T (both ×√16 = 4); with heavy serving, shift toward a smaller N (e.g., 30–70B) trained on proportionally more tokens',
-                  detail: 'Correct: N ∝ C^0.5 and D ∝ C^0.5, then the inference term 2N·D_inf pulls the optimum to smaller N.',
+                  label: 'Chinchilla-optimal is N = 128B, D = 2.56T (×4 each); heavy serving then shifts optimum to smaller N, more D',
+                  detail: 'Correct: N ∝ C^0.5 and D ∝ C^0.5, then the inference term 2N·D_inf pulls the optimum to smaller N (e.g., 30–70B trained on proportionally more tokens).',
                 },
                 {
                   id: 'd',
-                  label: 'N = 128B, D = 640B: scaling laws say data never needs to grow',
+                  label: 'N = 128B, D = 640B: scale parameters by √16 = 4 while leaving D unchanged, as data scaling saturates early',
                   detail: 'This violates C = 6ND (it spends only 4× compute) and ignores the data term B/D^β.',
                 },
               ]}
@@ -810,23 +810,23 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'WSD is worse; constant LR always yields higher final loss than cosine',
+                  label: 'WSD is strictly worse; a constant peak LR traps iterates in higher-loss basins than cosine decay at any budget',
                   detail: 'Empirically, a ~20% WSD cooldown matches or beats cosine at the same budget.',
                 },
                 {
                   id: 'b',
-                  label: 'The gap proves the WSD run has diverged; rewind to the last checkpoint',
+                  label: 'The 0.07-nat gap proves early divergence under sustained peak LR; rewind immediately to an earlier checkpoint',
                   detail: 'A stable 0.07-nat gap without spikes is the expected noise floor, not divergence.',
                 },
                 {
                   id: 'c',
-                  label: 'Switch the WSD run to cosine immediately to recover the 0.07 nats',
+                  label: 'Switch the main WSD trajectory onto cosine decay now to recover the 0.07 nats without wasting remaining steps',
                   detail: 'Unnecessary — the WSD cooldown will remove the excess, and switching wastes the horizon-free property.',
                 },
                 {
                   id: 'd',
-                  label: 'The gap is mostly the LR-proportional noise floor (excess ∝ η); branch a short cooldown from the current WSD checkpoint to measure its annealed loss before deciding',
-                  detail: 'Correct: a branch cooldown gives an apples-to-apples annealed comparison at low cost.',
+                  label: 'The gap reflects the LR-proportional noise floor (∝ η); branch a short cooldown to compare annealed loss',
+                  detail: 'Correct: a 10–20% branch cooldown from the current WSD checkpoint gives an apples-to-apples annealed comparison at low cost.',
                 },
               ]}
               correctId="d"
@@ -1016,8 +1016,8 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
             'Recent open reports converge on the same toolkit — RMSNorm with reordered or extra norms, QK-Norm, z-loss, careful init and weight-decay exclusions, logit soft-caps — and Muon-trained models add QK-Clip, rescaling W_Q and W_K whenever a head’s max logit exceeds a threshold.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-                <div className="panel-box" style={{ borderColor: 'var(--accent-border)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--accent-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     OLMo 2 (AI2, 2024)
                   </div>
@@ -1027,7 +1027,7 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
                     markedly smoother loss and gradient-norm curves.
                   </p>
                 </div>
-                <div className="panel-box" style={{ borderColor: 'var(--teal-border)' }}>
+                <div className="panel-box" style={{ borderColor: 'var(--teal-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                     Gemma 2 (2024) & Qwen3 (2025)
                   </div>
@@ -1212,27 +1212,27 @@ export const scalingLawsAndTrainingStabilityTopic: Topic = {
               options={[
                 {
                   id: 'a',
-                  label: 'Attention-logit growth; add QK-Norm',
+                  label: 'Attention-logit explosion in deep layers; enable stronger QK-Norm or lower QK-Clip threshold τ to cap head logits',
                   detail: 'QK-Norm is already on and attention logits are flat at ≈ 9 — this mechanism is ruled out.',
                 },
                 {
                   id: 'b',
-                  label: 'A corrupted data shard; blacklist it and continue',
+                  label: 'Corrupted data shards interacting with AdamW momentum; blacklist the offending batch shards and replay from step 0',
                   detail: 'Replays from earlier checkpoints do not reproduce the spike, so data alone is not the cause.',
                 },
                 {
                   id: 'c',
-                  label: 'Output-logit divergence: softmax shift-invariance lets log Z drift into a range where bf16 loses precision; add z-loss (λ ≈ 1e−4) or final-logit soft-capping and resume from a pre-spike checkpoint',
-                  detail: 'Correct: the drifting log Z signature is exactly what z-loss is designed to pin.',
+                  label: 'Output-logit drift where rising log Z loses bf16 precision; add z-loss or soft-capping and rewind pre-spike',
+                  detail: 'Correct: softmax shift-invariance lets log Z drift unconstrained; adding z-loss (λ ≈ 1e−4) or final-logit soft-capping pins log Z and fixes the root cause.',
                 },
                 {
                   id: 'd',
-                  label: 'The WSD stable phase is too long; switch to cosine and keep everything else the same',
+                  label: 'The WSD stable phase exceeded its safe LR-area horizon; switch the run to cosine decay with identical loss terms',
                   detail: 'Schedule changes may slow the drift, but they do not remove the unconstrained log Z degree of freedom.',
                 },
               ]}
               correctId="c"
-              explanation="Cross-entropy cannot see a common shift of all output logits, so nothing prevents log Z from drifting. At log Z ≈ 41, bf16's 8-bit mantissa represents logits with a spacing of 0.25 between 32 and 64, causing noisy softmax probabilities and gradient spikes. z-loss adds 2λ·log Z·softmax(z) to the gradient, pulling log Z back toward 0; final-logit soft-capping bounds the logits directly."
+              explanation="Cross-entropy cannot see a common shift of all output logits, so nothing prevents log Z from drifting. At log Z ≈ 41, bf16's 7-bit explicit mantissa (8-bit significand including the implicit leading 1) represents logits with a spacing of 32 · 2⁻⁷ = 0.25 between 32 and 64, causing noisy softmax probabilities and gradient spikes. z-loss adds 2λ·log Z·softmax(z) to the gradient, pulling log Z back toward 0; final-logit soft-capping bounds the logits directly."
             />
           ),
           notes: (
