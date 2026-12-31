@@ -1,8 +1,8 @@
 # Curriculum: Algorithms
 
-> **Area:** 02 · Algorithms and Theory · **Track:** Foundational Sorting/Graphs, Correctness & Amortized Bounds, FFT & Selection, Dynamic Programming, Matroids, Shortest Paths & A*, Max-Flow/Matching, String Compression & ReDoS, Randomized Sketches, Online Algorithms & Learning-Augmented Bounds, External-Memory/Cache-Oblivious, NP-Hardness/Vector ANN, LP/Primal-Dual/SDP Rounding & Complexity Theory  
+> **Area:** 02 · Algorithms and Theory · **Track:** Foundational Sorting/Graphs, Correctness & Amortized Bounds, FFT & Selection, Dynamic Programming, Matroids, Shortest Paths & A*, Max-Flow/Matching, String Compression & ReDoS, Randomized Sketches, Online Algorithms & Learning-Augmented Bounds, External-Memory/Cache-Oblivious, NP-Hardness/Vector ANN, LP/Primal-Dual/SDP Rounding, Parameterized Complexity (FPT)/Treewidth/Combinatorial Games & Complexity Theory  
 > **Audience:** Graduate students & Staff/Principal Engineers  
-> **Format:** 14 Chapters · 14 Bespoke Interactive Labs · Slide Mode & Reference Mode
+> **Format:** 15 Chapters · 15 Bespoke Interactive Labs · Slide Mode & Reference Mode
 
 ---
 
@@ -22,7 +22,8 @@ Ch 1 Foundational Sorting, Binary Search & Graph Traversals
         └──► Ch 11 External-Memory & Cache-Oblivious Algorithms
 Ch 4..11 ──► Ch 12 NP-Completeness, Approximation & Vector ANN (HNSW / DiskANN)
                └──► Ch 13 LP Relaxations, Primal-Dual & Randomized/SDP Rounding
-                      └──► Ch 14 Complexity Theory: Hierarchies, Space, PH, IP, PCP & Fine-Grained
+                      └──► Ch 14 Parameterized Complexity (FPT), Kernelization, Treewidth & Games
+                             └──► Ch 15 Complexity Theory: Hierarchies, Space, PH, IP, PCP & Fine-Grained
 ```
 
 ---
@@ -42,4 +43,5 @@ Ch 4..11 ──► Ch 12 NP-Completeness, Approximation & Vector ANN (HNSW / Dis
 11. **`09-external-memory-cache-oblivious` (`algoModule09ExternalMemory`) [Ch 11]** — External-Memory ($M, B$) I/O model ($\log_{M/B}(N/B)$), $k$-way Replacement Selection & External Merge Sort, Cache-Oblivious Matrix Transpose ($O(n^2/B)$), Funnel Sort, and static van Emde Boas (`vEB`) tree layouts. Lab: `ExternalMemoryIoLab`.
 12. **`10-np-completeness-approx-ann` (`algoModule10NpAndAnn`) [Ch 12]** — P, NP, Cook–Levin SAT, Karp reductions (`3-SAT -> CLIQUE/VERTEX-COVER/HAM-CYCLE`), Approximation (`2`-approx Vertex Cover, Christofides `1.5`-approx Metric TSP, FPTAS Knapsack), and High-Dimensional Vector ANN (**HNSW** navigable small worlds vs. **DiskANN / Vamana** SSD graphs). Lab: `HnswAndApproxLab`.
 13. **`14-lp-relaxations-primal-dual-rounding` (`algoModule14LpRounding`) [Ch 13]** — ILP hardness & fractional LP relaxations, Integrality Gaps (Vertex Cover $2\times$ vs. Held–Karp TSP), Weak/Strong LP Duality & Total Unimodularity (`TUM`), Deterministic Half-Integral Rounding ($2$-approx Weighted Vertex Cover), Randomized Rounding + Chernoff ($O(\log n)$ Set Cover & GW $3/4$-approx MAX-SAT), Primal-Dual Schema (Set Cover / Steiner Forest), Goemans–Williamson $0.878$ SDP Hyperplane Rounding, Sherali–Adams / Sum-of-Squares (`SoS`) hierarchies, `Karlin–Klein–Oveis Gharan` TSP & $m^{1+o(1)}$ flows, and Cloud VM Config-LP packing / dependent placement / routing. Lab: `LpRoundingApproxLab`.
-14. **`12-complexity-theory-hierarchies-pcp` (`algoModule12ComplexityTheory`) [Ch 14]** — Formal DTM/NTM `TIME`/`SPACE` classes, Ladner's Theorem, Time & Space Hierarchy Theorems, Savitch's Theorem (`PSPACE = NPSPACE`), `TQBF`, `L`/`NL`/`co-NL` (Immerman–Szelepcsényi), `BPP`/`RP`/`ZPP` (Sipser–Gács–Lautemann), Polynomial Hierarchy (`PH`), Proof Barriers (Relativization, Natural Proofs, Algebrization), `IP = PSPACE`, `PCP` Theorem & Approximation Hardness, `#P`, and Fine-Grained Complexity (`ETH`/`SETH`/`3SUM`/`APSP`). Lab: `ComplexityHierarchyAndPcpLab`.
+14. **`15-parameterized-fpt-treewidth-games` (`algoModule15FptTreewidthGames`) [Ch 14]** — Parameterized Complexity (`FPT`: $O(f(k)\cdot n^{O(1)})$ vs. `XP`), W-Hierarchy (`FPT ⊆ W[1] ⊆ W[2]`) & `ETH` $2^{o(k)} / n^{o(k)}$ bounds, Bounded Search Trees ($O(1.2738^k + kn)$ Vertex Cover), Polynomial Kernelization (Buss rules, Crown decomposition, Nemhauser–Trotter $2k$, Erdős–Rado Sunflower Lemma) vs. cross-composition (`coNP ⊆ NP/poly`) impossibility, Color Coding ($2^{O(k)}$ $k$-path + perfect hash derandomization), Iterative Compression (`3^k` OCT), Treewidth / Nice Tree Decompositions + Courcelle's $\mathrm{MSO}_2$ theorem vs. grid/expander cliffs, Impartial game `N`/`P` backward induction, Sprague–Grundy Theorem ($\mathcal{G}(G) = \operatorname{mex}\{\mathcal{G}(G')\}$, Nim XOR-sum) & Misère/Partizan/PSPACE-completeness limits, `PACE 2024–2026` solvers, Yannakakis / Worst-Case Optimal Joins (`WCOJ`, Shredded Yannakakis) & Thorup low-treewidth CFG register allocation. Lab: `FptTreewidthGamesLab`.
+15. **`12-complexity-theory-hierarchies-pcp` (`algoModule12ComplexityTheory`) [Ch 15]** — Formal DTM/NTM `TIME`/`SPACE` classes, Ladner's Theorem, Time & Space Hierarchy Theorems, Savitch's Theorem (`PSPACE = NPSPACE`), `TQBF`, `L`/`NL`/`co-NL` (Immerman–Szelepcsényi), `BPP`/`RP`/`ZPP` (Sipser–Gács–Lautemann), Polynomial Hierarchy (`PH`), Proof Barriers (Relativization, Natural Proofs, Algebrization), `IP = PSPACE`, `PCP` Theorem & Approximation Hardness, `#P`, and Fine-Grained Complexity (`ETH`/`SETH`/`3SUM`/`APSP`). Lab: `ComplexityHierarchyAndPcpLab`.

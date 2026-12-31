@@ -399,7 +399,7 @@ function TqbfGameTreeSvg() {
 
 export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
   id: 'turing-machines-hierarchies-and-space',
-  number: '14.1',
+  number: '15.1',
   title: 'Turing Machine Complexity Classes, Hierarchy Theorems & Space Bounds',
   summary:
     'Formal Deterministic and Nondeterministic Turing Machines (DTM/NTM), TIME/SPACE classes and inclusion chains, Time and Space Hierarchy diagonalization, Ladner’s NP-Intermediate theorem, Savitch’s Theorem (PSPACE = NPSPACE), TQBF completeness, and Logspace / Immerman–Szelepcsényi (NL = co-NL).',
@@ -407,7 +407,7 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
   sections: [
     {
       id: 'tm-models-and-inclusion-chain',
-      number: '14.1.1',
+      number: '15.1.1',
       title: 'Turing Machine Models, Time/Space Bounds & The Inclusion Chain',
       depth: 'concept',
       summary:
@@ -589,7 +589,7 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           id: 'check-inclusion-config-counting',
           title: 'Diagnostic Check: Configuration Graphs & Space-vs-Time Inclusions',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 14.1.1',
+          tag: 'Retrieval Check · Section 15.1.1',
           fragments: 0,
           takeaway:
             'A space-s(n) machine has 2^{O(s(n))} distinct configurations; BFS/reachability on that graph puts NL ⊆ P and PSPACE ⊆ EXP.',
@@ -626,7 +626,7 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           notes: (
             <p>
               This exact configuration-graph reachability viewpoint is the bridge to Savitch&apos;s Theorem,{' '}
-              <code>TQBF</code>, and Immerman–Szelepcsényi later in Topic 14.1.
+              <code>TQBF</code>, and Immerman–Szelepcsényi later in Topic 15.1.
             </p>
           ),
         },
@@ -634,12 +634,12 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
     },
     {
       id: 'hierarchy-theorems-and-ladner',
-      number: '14.1.2',
+      number: '15.1.2',
       title: 'Time & Space Hierarchy Theorems and Ladner’s Theorem',
       depth: 'mechanism',
       summary:
         'Strict separation proofs via diagonalization (Time Hierarchy P ⊊ EXP, Space Hierarchy L ⊊ PSPACE) and Ladner’s delayed-diagonalization theorem proving NP-Intermediate (NPI) problems exist whenever P ≠ NP.',
-      prerequisites: ['Section 14.1.1 (DTM/NTM configurations and universal simulation)'],
+      prerequisites: ['Section 15.1.1 (DTM/NTM configurations and universal simulation)'],
       terms: [
         'Time-Constructible Function',
         'Diagonalization',
@@ -864,7 +864,7 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           id: 'check-hierarchy-ladner',
           title: 'Diagnostic Check: Diagonalization Overheads & Ladner’s Theorem',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 14.1.2',
+          tag: 'Retrieval Check · Section 15.1.2',
           fragments: 0,
           takeaway:
             'Time Hierarchy requires time-constructible bounds with g(n) log g(n) = o(f(n)); Ladner’s delayed diagonalization yields NP-Intermediate languages whenever P ≠ NP.',
@@ -909,12 +909,12 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
     },
     {
       id: 'savitch-and-pspace-completeness',
-      number: '14.1.3',
+      number: '15.1.3',
       title: 'Space Complexity: Savitch’s Theorem & PSPACE-Completeness (TQBF)',
       depth: 'mechanism',
       summary:
         'Recursive midpoint search proving Savitch’s Theorem (NSPACE(s(n)) ⊆ DSPACE(s(n)²) and PSPACE = NPSPACE), plus Stockmeyer–Meyer’s reduction proving True Quantified Boolean Formula (TQBF) is PSPACE-Complete.',
-      prerequisites: ['Section 14.1.1 (Configuration graphs)', 'Section 14.1.2 (Space Hierarchy)'],
+      prerequisites: ['Section 15.1.1 (Configuration graphs)', 'Section 15.1.2 (Space Hierarchy)'],
       terms: [
         'Savitch’s Theorem',
         'PSPACE = NPSPACE',
@@ -1135,7 +1135,7 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
           id: 'check-savitch-tqbf',
           title: 'Diagnostic Check: Savitch Recursion & TQBF Formula Compression',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 14.1.3',
+          tag: 'Retrieval Check · Section 15.1.3',
           fragments: 0,
           takeaway:
             'Universal quantification (∀) folds Savitch’s two half-path checks into one subformula—preventing exponential formula blowup in the PSPACE → TQBF reduction.',
@@ -1180,12 +1180,12 @@ export const turingMachinesHierarchiesAndSpaceTopic: Topic = {
     },
     {
       id: 'logspace-immerman-and-solver-internals',
-      number: '14.1.4',
+      number: '15.1.4',
       title: 'Logspace Classes (L, NL, co-NL) & Solver / Verifier Internals',
       depth: 'internals',
       summary:
         'Read-only input logspace transducers, PATH as NL-Complete, Immerman–Szelepcsényi’s inductive counting proof (NL = co-NL), and Staff/Principal production internals of SAT/QBF solvers and model checkers.',
-      prerequisites: ['Section 14.1.3 (Savitch and configuration reachability)'],
+      prerequisites: ['Section 15.1.3 (Savitch and configuration reachability)'],
       terms: [
         'Logspace Transducer',
         'PATH (s-t Reachability)',
@@ -1540,7 +1540,7 @@ z3 -st memory_max_size=16384 model_check.smt2 | grep -E "max-memory|conflicts|qu
           id: 'check-nl-and-solver-sizing',
           title: 'Diagnostic Check: Immerman–Szelepcsényi & Production Space Cliffs',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 14.1.4',
+          tag: 'Retrieval Check · Section 15.1.4',
           fragments: 0,
           takeaway:
             'Immerman–Szelepcsényi proves NL = co-NL via inductive reachability counts c_d in O(log n) bits; explicit model checkers trade 2^s RAM for fast BFS whereas CDCL SAT uses LBD clause eviction.',

@@ -6,13 +6,14 @@
 
 ---
 
-## 1. Executive Summary — All 28 Active Handbooks (`277` Live Chapters · `29/29 P0`s + Waves 1–2 `P1`s + `Deep Learning & LLMs` 16 Ch)
+## 1. Executive Summary — All 28 Active Handbooks (`289` Live Chapters · `29/29 P0`s & `37/37 P1`s Closed + `Deep Learning & LLMs` 16 Ch)
 
 - **Baseline Verdict Breakdown (Pre-Milestone A, `209` Ch):** `2 Complete` (`net`, `dist`) · `15 Minor Gaps` · `10 Significant Gaps` → `84` gaps identified (`29 P0` · `37 P1` · `18 P2`).
-- **Milestone A Status (`DONE`):** Fixed all **4 structural housekeeping items** (`net`, `os`, `ml`, `ir`) and authored **`11` Wave-1 `P0` missing chapters** (`arch +1`, `conc +2`, `parallel +2`, `db +1`, `ir +1`, `crypto +2`, `sec +2`), growing the catalog from `209 → 220` chapters.
+- **Milestone A Status (`DONE`):** Fixed all **4 structural housekeeping items** (`net`, `os`, `ml`, `ir`) and authored **`11` Wave-1 `P0` missing chapters** (`arch +1`, `conc +2`, `parallel +2`, `db +1`, `ir +1`, `crypto +2`, `sec +2`), growing the catalog from `209 → 220` chapters (`crypto` FHE `P1` also closed).
 - **Milestone C Status (`DONE`):** Authored and wired Active Handbook #28 (**Deep Learning & Large Language Models**, `16 ch`, `src/content/deeplearning/` + `curriculum/deep-learning-and-llms.md` — covering Mamba/SSMs, Diffusion/Flow Matching/`DiT`, Pre-Training Scaling, Reasoning, Alignment, Mechanistic Interp/`SAEs`, World Models/Video Simulators/VLAs, and 2025–2026 Frontier Architectures), audited by 4 independent personas (`REVIEW_DEEP_LEARNING_4PERSONAS.md`) and P0-remediated, reaching **`28` active handbooks · `253` chapters**.
-- **Milestone D2 Status (`DONE`):** Authored **`10` Wave-1 `P1` missing chapters** (`os +1`, `conc +1`, `db +1`, `sysdesign +2`, `cloud +2`, `ir +2`, `ml +1`), reaching **`28` active handbooks · `263` chapters** (`crypto` FHE `P1` also closed in Milestone A -> `11/37 P1`s closed).
-- **Milestone E1 Status (`DONE`):** Authored **`14` Wave-2 `P1` missing chapters** (`arch +2`, `parallel +2`, `testing +1`, `perf +1`, `webdev +1`, `compilers +3`, `crypto +2`, `sec +2`) folded with `content/sheets` Staff gaps, reaching **`28` active handbooks · `277` chapters** (`25/37 P1`s closed; `12 P1` chapters remaining for Milestone E2).
+- **Milestone D2 Status (`DONE`):** Authored **`10` Wave-1 `P1` missing chapters** (`os +1`, `conc +1`, `db +1`, `sysdesign +2`, `cloud +2`, `ir +2`, `ml +1`), reaching **`28` active handbooks · `263` chapters** (`11/37 P1`s closed).
+- **Milestone E1 Status (`DONE`):** Authored **`14` Wave-2 `P1` missing chapters** (`arch +2`, `parallel +2`, `testing +1`, `perf +1`, `webdev +1`, `compilers +3`, `crypto +2`, `sec +2`) folded with `content/sheets` Staff gaps, reaching **`28` active handbooks · `277` chapters** (`25/37 P1`s closed).
+- **Milestone E2 Status (`DONE`):** Authored the final **`12` Wave-3 `P1` missing chapters** (`discrete +1`, `linalg +1`, `probstat +1`, `optim +2`, `infotheory +2`, `quantum +1`, `ds +1`, `algo +1`, `formal +1`, `plsem +1`) plus targeted `sysdesign`/`db` Staff sheet enrichments (`NALSD`, Static Stability/`FMEA`, Dual-Write Reconciliation/Time Invariants, PG `MultiXact`, and Online Schema Changes), closing **`37/37 P1`s** and bringing live coverage to **`28` active handbooks · `289` chapters** (`26` Tier-2 planned handbooks remaining).
 
 ### Cross-Check Delta vs. `content/sheets` (Verified Gaps Folded Into Waves E1–E2)
 Auditing `/Users/xuancanh/workspace/interview_prep_react/content/sheets` (51 populated folders) surfaced verified Staff-level gaps that are folded directly into the Milestone E1–E2 `P1` waves:

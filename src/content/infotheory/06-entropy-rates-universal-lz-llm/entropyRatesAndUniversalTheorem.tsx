@@ -219,7 +219,7 @@ function UniversalCodingSvg() {
 
 export const entropyRatesAndUniversalTheoremTopic: Topic = {
   id: 'entropy-rates-and-universal-theorem',
-  number: '4.1',
+  number: '5.1',
   title: 'Entropy Rates, Markov Sources & Ziv–Lempel Universality',
   summary:
     'Why memoryless i.i.d. Huffman/ANS leaves huge redundancy on correlated text, code, and JSON streams; formalizing Stationary & Markov Entropy Rate H(𝒳), Shannon–McMillan–Breiman AEP, and proving the Ziv–Lempel Universality Theorem via the LZ78 parsing lemma.',
@@ -227,7 +227,7 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
   sections: [
     {
       id: 'markov-entropy-rate-and-smb',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'Correlated Streams, Markov Entropy Rate & Shannon–McMillan–Breiman',
       depth: 'concept',
       summary:
@@ -451,7 +451,7 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           id: 'check-markov-entropy-rate',
           title: 'Diagnostic Check: Markov Entropy Rate vs. i.i.d. Marginal Coding',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'Conditioning on Markov memory captures temporal predictability, shrinking both achievable bits/symbol and the typical set exponent from marginal H(X₁) down to H(𝒳).',
@@ -492,7 +492,7 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
                 exposes that <MathFormula tex="0.500\text{ bits/bit}" /> floor for this chain: <MathFormula tex="D_t" />{' '}
                 is i.i.d. Bernoulli(<MathFormula tex="0.11" />), which ANS immediately compresses to{' '}
                 <MathFormula tex="0.500\text{ bits/bit}" />! Real-world data has unknown variable-order dependencies,
-                which takes us directly to Universal Source Coding in Section 4.1.2.
+                which takes us directly to Universal Source Coding in Section 5.1.2.
               </p>
             </>
           ),
@@ -501,12 +501,12 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
     },
     {
       id: 'universal-coding-and-lz78-theorem',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'Universal Source Coding & Ziv–Lempel Universality Theorem',
       depth: 'concept',
       summary:
         'Define universal compression without knowing the source distribution P, prove the Ziv–Lempel Universality Theorem via the LZ78 distinct-phrase parsing lemma and Ziv’s inequality, and hand-trace LZ78 dictionary trie construction.',
-      prerequisites: ['Section 4.1.1 (Markov Entropy Rate & Shannon–McMillan–Breiman AEP)'],
+      prerequisites: ['Section 5.1.1 (Markov Entropy Rate & Shannon–McMillan–Breiman AEP)'],
       terms: [
         'Universal Source Coding',
         'Ziv–Lempel Universality Theorem',
@@ -530,7 +530,7 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Why Static Parametric Coding Breaks</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Chapter 3’s Huffman and ANS assume you already know <MathFormula tex="P" /> (or pay a second pass
+                      Chapter 4’s Huffman and ANS assume you already know <MathFormula tex="P" /> (or pay a second pass
                       plus a table header). Worse, if you try to hardcode an order-<MathFormula tex="k" /> Markov table
                       for bytes (<MathFormula tex="|\Sigma| = 256" />), even <MathFormula tex="k = 4" /> needs{' '}
                       <MathFormula tex="256^4 \approx 4.3 \times 10^9" /> context buckets!
@@ -736,7 +736,7 @@ export const entropyRatesAndUniversalTheoremTopic: Topic = {
           id: 'check-universal-lz78',
           title: 'Diagnostic Check: Why LZ78 Parsing Achieves Universal Compression',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'Because LZ78 enforces strictly distinct phrases, phrase count c(n) ≤ O(n / log n); Ziv’s inequality then bounds coded bits by −log₂ Q_k(X₁ⁿ) + o(n), forcing convergence to H(𝒳) without knowing P.',

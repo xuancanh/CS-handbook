@@ -85,7 +85,7 @@ print(triage_quantum_claim("unstructured", False, "quadratic", clock_slowdown=1e
 
 export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
   id: 'lower-bounds-forrelation-rcs-triage',
-  number: '9.2',
+  number: '10.2',
   title: 'Query Lower Bounds, BQP vs. PH (Forrelation), RCS/XEB & Staff Speedup Triage',
   summary:
     'Prove Grover’s Ω(√N) lower bound via the Polynomial Method and Ambainis Adversary Method, examine NP ⊈ BQP conjectures and Raz–Tal’s Forrelation oracle separation (BQP ⊄ PH), analyze 2024–2026 RCS/XEB spoofing cliffs & Peaked Circuits, and apply Staff speedup triage.',
@@ -93,7 +93,7 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
   sections: [
     {
       id: 'polynomial-method-adversary-forrelation',
-      number: '9.2.1',
+      number: '10.2.1',
       title: 'Polynomial Method, Adversary Method & BQP vs. NP / PH (Forrelation)',
       depth: 'mechanism',
       summary:
@@ -255,7 +255,7 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
           id: 'check-poly-method-and-forrelation',
           title: 'Diagnostic Check: Polynomial Method & Raz–Tal Separation',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 9.2.1',
+          tag: 'Retrieval Check · Section 10.2.1',
           fragments: 0,
           takeaway:
             'Beals et al.’s Polynomial Method proves T = Ω(√N) via degree-2T symmetrization + Markov’s inequality, while Raz–Tal (2019) proved BQP^O ⊄ PH^O using 1-query Forrelation against AC⁰.',
@@ -291,7 +291,7 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
           ),
           notes: (
             <p>
-              In Section 9.2.2, we connect complexity theory to 2024–2026 quantum supremacy benchmarks (RCS/XEB, Peaked
+              In Section 10.2.2, we connect complexity theory to 2024–2026 quantum supremacy benchmarks (RCS/XEB, Peaked
               Circuits) and build a Staff Engineer’s triage framework for evaluating quantum speedup claims!
             </p>
           ),
@@ -301,7 +301,7 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
     },
     {
       id: 'rcs-xeb-peaked-and-staff-triage-lab',
-      number: '9.2.2',
+      number: '10.2.2',
       title: '2024–2026 Quantum Advantage (RCS/XEB, Peaked Circuits) & Staff Triage Lab',
       depth: 'sota',
       summary:
@@ -478,7 +478,7 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
           id: 'quantum-complexity-interactive-lab',
           title: 'Interactive Lab: Polynomial Method, Forrelation, XEB & Quadratic Breakeven',
           subtitle: 'Predict–Observe–Explain (POE) Lab synthesizing query lower bounds, BQP vs. PH, RCS spoofing cliffs, and FTQC breakeven math',
-          tag: 'Interactive Lab · Chapter 9',
+          tag: 'Interactive Lab · Chapter 10',
           fragments: 0,
           takeaway:
             'Sweep degree-2T polynomials against N in Beals et al.’s lower bound, watch 1-query Forrelation interference, probe the XEB spoofing window, and compute Babbush quadratic breakeven N.',
@@ -496,7 +496,7 @@ export const lowerBoundsBqpVsPhAndAdvantageTopic: Topic = {
           id: 'check-staff-speedup-triage',
           title: 'Diagnostic Check: Staff Triage of Quantum Advantage Claims',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 9.2.2',
+          tag: 'Retrieval Check · Section 10.2.2',
           fragments: 0,
           takeaway:
             'Surface-code clock penalties erase quadratic O(√N) gains unless N exceeds ~10¹²+; early FTQC wins belong to superpolynomial/structured problems like QSVT chemistry and Shor.',

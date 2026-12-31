@@ -499,6 +499,101 @@ function XidWraparoundClockSvg() {
   );
 }
 
+function MultiXactInternalsSvg() {
+  return (
+    <svg
+      viewBox="0 0 780 184"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
+      role="img"
+      aria-label="PostgreSQL MultiXact row-lock architecture mapping a tuple t_xmax MultiXactId through pg_multixact/offsets into pg_multixact/members with quadratic O(N^2) append amplification"
+    >
+      <defs>
+        <marker id="mx-arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,1 L6,3.5 L0,6 Z" fill="var(--accent)" />
+        </marker>
+        <marker id="mx-arr-warn" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,1 L6,3.5 L0,6 Z" fill="var(--warn)" />
+        </marker>
+      </defs>
+
+      {/* Left: Heap Tuple Header */}
+      <rect x="10" y="10" width="222" height="164" rx="9" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="121" y="30" textAnchor="middle" fontSize="10.4" fontWeight="750" fill="var(--accent)">
+        Heap Tuple (Parent Row)
+      </text>
+      <rect x="24" y="42" width="194" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="121" y="59" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+        t_xmax = mxid #4812
+      </text>
+      <text x="121" y="75" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+        HEAP_XMAX_IS_MULTI
+      </text>
+      <text x="121" y="90" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        + HEAP_XMAX_LOCK_ONLY
+      </text>
+      <text x="121" y="121" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        1 locker fits in 32-bit t_xmax;
+      </text>
+      <text x="121" y="135" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        2+ lockers (e.g. FK FOR KEY
+      </text>
+      <text x="121" y="149" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        SHARE) allocate MultiXactId!
+      </text>
+
+      <line x1="232" y1="71" x2="262" y2="71" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#mx-arr)" />
+
+      {/* Middle: pg_multixact/offsets */}
+      <rect x="266" y="10" width="214" height="164" rx="9" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="373" y="30" textAnchor="middle" fontSize="10.2" fontWeight="750" fontFamily="var(--font-mono)" fill="var(--purple)">
+        pg_multixact/offsets
+      </text>
+      <rect x="280" y="42" width="186" height="32" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="373" y="62" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+        #4812 → offset 90,120
+      </text>
+      <rect x="280" y="81" width="186" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="373" y="101" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        #4813 → offset 90,123
+      </text>
+      <text x="373" y="135" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        SLRU cache (MultiXactOffsetSLRU)
+      </text>
+      <text x="373" y="151" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--warn)">
+        32-bit space (max_age 400M)
+      </text>
+
+      <line x1="480" y1="58" x2="510" y2="58" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#mx-arr-warn)" />
+
+      {/* Right: pg_multixact/members */}
+      <rect x="514" y="10" width="256" height="164" rx="9" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.6" />
+      <text x="642" y="30" textAnchor="middle" fontSize="10.2" fontWeight="750" fontFamily="var(--font-mono)" fill="var(--danger)">
+        pg_multixact/members
+      </text>
+      <rect x="528" y="42" width="228" height="44" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="642" y="58" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+        [90,120] XID 501 (FOR KEY SH)
+      </text>
+      <text x="642" y="72" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+        [90,121] XID 502 (FOR KEY SH)
+      </text>
+      <rect x="528" y="92" width="228" height="36" rx="5" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="642" y="108" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--danger)">
+        +XID 503 joins → new #4813 copies
+      </text>
+      <text x="642" y="121" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--danger)">
+        501, 502, 503 → O(N²) members!
+      </text>
+      <text x="642" y="147" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--danger)">
+        Members near 2³¹ (~2.14B) →
+      </text>
+      <text x="642" y="161" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
+        Emergency autovacuum freeze!
+      </text>
+    </svg>
+  );
+}
+
 function InnoDbUndoMvccSvg() {
   return (
     <svg
@@ -1667,6 +1762,9 @@ export const concurrencyControlProtocolsTopic: Topic = {
         'HOT (Heap-Only Tuple)',
         'VACUUM / Autovacuum',
         'XID Wraparound',
+        'MultiXactId',
+        'pg_multixact/offsets & members',
+        'vacuum_multixact_freeze_min_age',
         'ReadView',
         'History List Length',
       ],
@@ -2089,6 +2187,123 @@ export const concurrencyControlProtocolsTopic: Topic = {
                 replicas running <strong><code>hot_standby_feedback = on</code></strong> (a setting where a read replica
                 tells the primary its oldest active query XID so the primary won’t vacuum rows the replica still needs —
                 which lets a slow replica query bloat the primary!).
+              </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'postgresql-multixact-internals',
+          title: 'PostgreSQL MultiXact Row-Lock Internals & Member-Space Wraparound',
+          subtitle:
+            'Why concurrent FOR KEY SHARE / FOR SHARE locks on one tuple overflow t_xmax into pg_multixact/offsets & members — causing O(N²) member amplification and 2³¹ emergency freezes.',
+          tag: 'Staff Internals',
+          fragments: 2,
+          takeaway:
+            '2+ concurrent row lockers on the same tuple allocate a synthetic MultiXactId in pg_multixact/offsets & members with O(N²) copy-on-join amplification; monitor mxid_age(datminmxid) and tune vacuum_multixact_freeze_min_age before hitting the 2³¹ member freeze wall.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <MultiXactInternalsSvg />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.6rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.52rem 0.7rem', borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', marginBottom: '0.25rem' }}>
+                      1. Why MultiXact Allocates &amp; Amplifies O(N²)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                      <li>
+                        A single row locker (including implicit <code>FOR KEY SHARE</code> on a parent PK during a child{' '}
+                        <code>FOREIGN KEY</code> insert) fits in 32-bit <code>t_xmax</code> +{' '}
+                        <code>HEAP_XMAX_LOCK_ONLY</code>.
+                      </li>
+                      <li>
+                        When a <strong>2nd</strong> concurrent txn locks the same tuple (<code>FOR KEY SHARE</code>,{' '}
+                        <code>FOR SHARE</code>, or <code>FOR KEY SHARE</code> + non-key <code>UPDATE</code>), Postgres
+                        writes a synthetic 32-bit <code>MultiXactId</code> (<code>HEAP_XMAX_IS_MULTI</code>) mapped
+                        via <code>pg_multixact/offsets</code> to a member array in <code>pg_multixact/members</code>.
+                      </li>
+                      <li>
+                        <strong>Copy-on-Join Amplification:</strong> Each new concurrent locker allocates a{' '}
+                        <strong>brand-new</strong> <code>MultiXactId</code> copying all existing members (
+                        <code>1 + 2 + ... + N = O(N²)</code> member entries!), burning member space orders of
+                        magnitude faster than <code>MultiXactId</code>s.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', padding: '0.52rem 0.7rem', borderColor: 'var(--danger-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.25rem' }}>
+                      2. 2³¹ Member Freeze Wall &amp; Tuning / Monitoring
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                      <li>
+                        <strong>Emergency Autovacuum Freeze:</strong> When <code>MultiXact</code> members approach{' '}
+                        <code>2³¹</code> (~2.14B entries) or <code>mxid_age(datminmxid)</code> exceeds{' '}
+                        <code>autovacuum_multixact_freeze_max_age</code> (default 400M), PostgreSQL triggers aggressive
+                        emergency freeze vacuums (and stops accepting new MultiXacts at the hard limit).
+                      </li>
+                      <li>
+                        <strong>Freeze Age GUCs:</strong> Lower <code>vacuum_multixact_freeze_min_age</code> (default 5M)
+                        and <code>vacuum_multixact_freeze_table_age</code> (150M) on hot FK parent tables so{' '}
+                        <code>VACUUM</code> clears dead <code>MultiXactId</code>s early and truncates{' '}
+                        <code>pg_multixact/</code>.
+                      </li>
+                      <li>
+                        <strong>Live Triage:</strong> Alert on <code>mxid_age(datminmxid)</code>,{' '}
+                        <code>mxid_age(relminmxid)</code>, <code>txid_current()</code> /{' '}
+                        <code>pg_current_xact_id()</code>, and <code>MultiXactMemberSLRU</code> waits.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          terms: [
+            'MultiXactId',
+            'pg_multixact/offsets',
+            'pg_multixact/members',
+            'HEAP_XMAX_IS_MULTI',
+            'vacuum_multixact_freeze_min_age',
+            'mxid_age(datminmxid)',
+          ],
+          notes: (
+            <>
+              <p>
+                Engineers who already alert on 32-bit <code>XID</code> wraparound (<code>age(datfrozenxid)</code>) are
+                often blindsided by <strong>MultiXact member-space wraparound</strong>! Remember from the previous
+                slide that PostgreSQL has only one 32-bit <code>t_xmax</code> field per tuple header. A single{' '}
+                <code>SELECT ... FOR UPDATE</code> or <code>FOR KEY SHARE</code> stamps that transaction&apos;s XID
+                directly into <code>t_xmax</code>.
+              </p>
+              <p>
+                Every <code>INSERT</code> or <code>UPDATE</code> on a child table with a <code>FOREIGN KEY</code>{' '}
+                implicitly acquires a <code>FOR KEY SHARE</code> lock on the referenced parent primary-key tuple so a
+                concurrent <code>DELETE</code> cannot orphan the child before commit. If 80 worker connections
+                concurrently insert orders for the same hot tenant/parent row, all 80 hold <code>FOR KEY SHARE</code>{' '}
+                simultaneously: PostgreSQL creates 80 successive <code>MultiXactId</code>s inside{' '}
+                <code>pg_multixact/offsets</code> and writes <code>1 + 2 + ... + 80 = 3,240</code> entries into{' '}
+                <code>pg_multixact/members</code>! Under heavy hot-row FK or <code>FOR SHARE</code> contention, two
+                distinct failures hit: first, backends thrash on <code>MultiXactOffsetSLRU</code> /{' '}
+                <code>MultiXactMemberSLRU</code> LWLocks; second, member offsets race toward <code>2³¹</code> (~2.14B)
+                while <code>MultiXactId</code> count is still tiny, forcing emergency anti-wraparound{' '}
+                <code>autovacuum</code> across every table with unfrozen <code>relminmxid</code>.
+              </p>
+              <Callout kind="production" title="Staff MultiXact Monitoring &amp; Mitigation Playbook">
+                <p>
+                  Monitor both XID and MultiXact horizons together alongside live txid burn rate:
+                  <br />
+                  <code>SELECT datname, age(datfrozenxid) AS xid_age, mxid_age(datminmxid) AS mxid_age FROM pg_database ORDER BY 3 DESC;</code>
+                  <br />
+                  <code>SELECT relname, mxid_age(relminmxid) FROM pg_class WHERE relkind = &apos;r&apos; ORDER BY 2 DESC LIMIT 10;</code>
+                  <br />
+                  <code>SELECT pg_current_xact_id();</code> (or <code>txid_current()</code> on PG &lt; 13) +{' '}
+                  <code>pg_stat_activity</code> for <code>wait_event LIKE &apos;MultiXact%&apos;</code>. Tune{' '}
+                  <code>vacuum_multixact_freeze_min_age</code> (e.g. <code>500000</code>–<code>1000000</code> on hot
+                  tables), lower <code>autovacuum_multixact_freeze_max_age</code> only with caution (lowering it triggers
+                  anti-wraparound vacuums earlier), and eliminate hot single-row FK bottlenecks (shard hot parent rows
+                  or drop redundant FKs on high-ingest telemetry tables).
+                </p>
               </Callout>
             </>
           ),
@@ -2757,7 +2972,7 @@ export const concurrencyControlProtocolsTopic: Topic = {
                     <div>FROM pg_stat_activity WHERE state != &apos;idle&apos; ORDER BY age DESC;</div>
                     <div style={{ marginTop: '0.2rem' }}><strong style={{ color: 'var(--warn)' }}>-- Un-granted locks &amp; XID wraparound / bloat backlog</strong></div>
                     <div>SELECT pid, relation::regclass, mode, granted FROM pg_locks WHERE NOT granted;</div>
-                    <div>SELECT datname, age(datfrozenxid) AS xid_age FROM pg_database ORDER BY 2 DESC;</div>
+                    <div>SELECT datname, age(datfrozenxid) AS xid_age, mxid_age(datminmxid) AS mxid_age FROM pg_database ORDER BY 2 DESC;</div>
                     <div>SELECT relname, n_dead_tup, last_autovacuum FROM pg_stat_user_tables ORDER BY 2 DESC LIMIT 10;</div>
                   </div>
                 </div>

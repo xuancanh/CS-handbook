@@ -900,7 +900,7 @@ export const complexSpectralSchurAndJordanTopic: Topic = {
                 Notice how Cayley–Hamilton gives an instant algebraic formula for <MathFormula tex="A^{-1}" /> (when{' '}
                 <MathFormula tex="\det(A) \neq 0" />) as a polynomial in <MathFormula tex="A" /> of degree{' '}
                 <MathFormula tex="\le n - 1" />—the exact theoretical foundation behind Krylov subspace solvers in
-                Chapter 7!
+                Chapter 8!
               </p>
             </>
           ),

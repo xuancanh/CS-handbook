@@ -103,7 +103,7 @@ for n in [10_000, 1_000_000, 10_000_000]:
 
 export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
   id: 'qkd-protocols-repeaters-security',
-  number: '7.2',
+  number: '8.2',
   title: 'QKD Protocols (BB84, E91), Quantum Repeaters, Side-Channels & DI-QKD',
   summary:
     'Trace BB84 prepare-and-measure and E91 entanglement QKD through sifting, QBER estimation, and privacy amplification; overcome exponential fiber loss with quantum repeaters; defeat PNS and detector-blinding side channels; examine 2024–2026 DI-QKD; and size finite-key parameters.',
@@ -111,7 +111,7 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
   sections: [
     {
       id: 'bb84-e91-sifting-and-repeaters',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'BB84, E91, Sifting, Privacy Amplification & Quantum Repeaters',
       depth: 'mechanism',
       summary:
@@ -292,7 +292,7 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
           id: 'check-bb84-e91-and-repeaters',
           title: 'Diagnostic Check: BB84 QBER & Optical Amplifier Impossibility',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 7.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           fragments: 0,
           takeaway:
             'Intercept-resend in BB84 induces 25% QBER, while classical optical amplifiers fail on QKD links because No-Cloning adds spontaneous-emission noise.',
@@ -339,7 +339,7 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
     },
     {
       id: 'side-channels-di-qkd-and-staff-lab',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Side-Channel Attacks, 2024–2026 DI-QKD & Finite-Key Engineering Lab',
       depth: 'sota',
       summary:
@@ -568,7 +568,7 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
           id: 'bell-nonlocality-qkd-interactive-lab',
           title: 'Interactive Lab: CHSH Tsirelson, BB84 Sifting, Decoy PNS & Finite-Key QBER',
           subtitle: 'Predict–Observe–Explain (POE) Lab exploring Bell nonlocality, eavesdropping QBER, fiber attenuation, and finite-key security cliffs',
-          tag: 'Interactive Lab · Chapter 7',
+          tag: 'Interactive Lab · Chapter 8',
           fragments: 0,
           takeaway:
             'Explore how θ = 22.5° hits Tsirelson’s 2√2 ceiling, how Eve’s intercept-resend injects 25% QBER, how Decoy States expose PNS, and why small N blocks kill finite-key extractable bits.',
@@ -586,7 +586,7 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
           id: 'check-side-channels-and-finite-key',
           title: 'Diagnostic Check: Side-Channel Defenses & Finite-Key Sizing',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 7.2.2',
+          tag: 'Retrieval Check · Section 8.2.2',
           fragments: 0,
           takeaway:
             'Decoy states defeat PNS on weak coherent lasers, MDI-QKD eliminates detector-blinding side channels, and DI-QKD certifies security via loophole-free Bell tests without trusting hardware.',
@@ -622,8 +622,8 @@ export const qkdProtocolsRepeatersAndSecurityTopic: Topic = {
           ),
           notes: (
             <p>
-              With Quantum Information Theory and QKD complete, Chapter 8 shifts to today’s Noisy Intermediate-Scale
-              Quantum (NISQ) variational hardware—before Chapter 9 closes the course with rigorous Quantum Complexity
+              With Quantum Information Theory and QKD complete, Chapter 9 shifts to today’s Noisy Intermediate-Scale
+              Quantum (NISQ) variational hardware—before Chapter 10 closes the course with rigorous Quantum Complexity
               Theory!
             </p>
           ),

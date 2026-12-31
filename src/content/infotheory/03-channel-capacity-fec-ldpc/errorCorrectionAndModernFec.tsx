@@ -190,7 +190,7 @@ function LdpcTannerSvg() {
 
 export const errorCorrectionAndModernFecTopic: Topic = {
   id: 'infotheory-03-fec-ldpc',
-  number: '5.2',
+  number: '6.2',
   title: 'Forward Error Correction: Hamming, Reed–Solomon & LDPC',
   summary:
     'Move from Shannon’s existential proofs to concrete algebraic and graphical Forward Error Correction (FEC): Hamming (7,4) syndromes & SECDED DRAM ECC, Reed–Solomon Galois Field GF(2⁸) MDS erasure coding for Ceph/S3, and Low-Density Parity-Check (LDPC) sparse Belief Propagation.',
@@ -198,12 +198,12 @@ export const errorCorrectionAndModernFecTopic: Topic = {
   sections: [
     {
       id: 'hamming-and-reed-solomon-mds',
-      number: '5.2.1',
+      number: '6.2.1',
       title: 'Hamming (7,4) Syndromes, SECDED & Reed–Solomon MDS Codes',
       depth: 'mechanism',
       summary:
         'Connect minimum Hamming distance d_min to detection/correction radii, step through Hamming (7,4) syndrome lookup and 8-bit SECDED extension, and derive Reed–Solomon Maximum Distance Separable (MDS) polynomial erasure coding over GF(2⁸).',
-      prerequisites: ['Section 5.1.1 (BSC & BEC Channel Models)'],
+      prerequisites: ['Section 6.1.1 (BSC & BEC Channel Models)'],
       terms: [
         'Hamming Distance',
         'Syndrome Decoding',
@@ -530,7 +530,7 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           id: 'check-hamming-rs',
           title: 'Diagnostic Check: Hamming (7,4) Distance & Reed–Solomon MDS Overhead',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'RS(k+m, k) is MDS (surviving any m shard erasures at (k+m)/k storage cost), whereas unextended Hamming (7,4) has d_min = 3 and miscorrects 2-bit flips.',
@@ -579,14 +579,14 @@ export const errorCorrectionAndModernFecTopic: Topic = {
     },
     {
       id: 'ldpc-tanner-graphs-and-sota',
-      number: '5.2.2',
+      number: '6.2.2',
       title: 'LDPC Sparse Belief Propagation, Production FEC & Interactive Lab',
       depth: 'sota',
       summary:
         'Decode Low-Density Parity-Check (LDPC) codes via sparse Tanner graphs and Log-Likelihood Ratio (LLR) Min-Sum Belief Propagation, survey 2024–2026 NVMe/Wi-Fi 7/5G NR/ISA-L production pipelines, and experiment in ChannelCapacityFecLab.',
       prerequisites: [
-        'Section 5.1.2 (Shannon–Hartley AWGN Channel)',
-        'Section 5.2.1 (Parity-Check Matrix H & Syndrome Checks)',
+        'Section 6.1.2 (Shannon–Hartley AWGN Channel)',
+        'Section 6.2.1 (Parity-Check Matrix H & Syndrome Checks)',
       ],
       terms: [
         'Low-Density Parity-Check (LDPC) Code',
@@ -831,7 +831,7 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           id: 'channel-capacity-fec-interactive-lab',
           title: 'Interactive Lab: Channel Capacity, Shannon–Hartley, Hamming & LDPC',
           subtitle: 'Predict–Observe–Explain (POE) across BSC/BEC capacity, AWGN power limits, Hamming (7,4) aliasing, and LDPC Min-Sum decoding',
-          tag: 'Interactive Lab · Section 5.2.2',
+          tag: 'Interactive Lab · Section 6.2.2',
           fragments: 0,
           takeaway:
             'Channel limits (C_BSC, C_BEC, Shannon–Hartley) tell you what rates are physically possible, while algebraic codes (Hamming, Reed–Solomon) and sparse graphical decoders (LDPC) construct practical systems approaching those limits.',
@@ -877,7 +877,7 @@ export const errorCorrectionAndModernFecTopic: Topic = {
           id: 'check-ldpc-sota',
           title: 'Diagnostic Check: Sparse LDPC Belief Propagation & Production FEC',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.2',
+          tag: 'Retrieval Check · Section 6.2.2',
           fragments: 0,
           takeaway:
             'LDPC exploits sparse Tanner graphs and continuous soft LLR messages (avoiding self-feedback via extrinsic updates and girth ≥ 6) to approach Shannon capacity in O(n) hardware complexity.',

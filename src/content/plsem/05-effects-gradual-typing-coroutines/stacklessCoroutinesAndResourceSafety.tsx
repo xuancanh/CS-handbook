@@ -207,7 +207,7 @@ function StructuredConcurrencySvg() {
 
 export const stacklessCoroutinesAndResourceSafetyTopic: Topic = {
   id: 'stackless-coroutines-resource-safety',
-  number: '7.2',
+  number: '8.2',
   title: 'Stackless State Machines, Stackful Coroutines & Linear Resource Safety',
   summary:
     'Desugaring async/await into Rust pinned Finite-State Machines vs. Go goroutines and Java Project Loom virtual threads, scaling to 10^6 concurrent tasks (RAM and Foreign Function Interface stack-switching costs), Structured Concurrency nurseries, and Rust Affine AsyncDrop / cancellation-safety escape hatches.',
@@ -215,13 +215,13 @@ export const stacklessCoroutinesAndResourceSafetyTopic: Topic = {
   sections: [
     {
       id: 'stackless-vs-stackful-coroutines',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Stackless State Machines vs. Stackful Coroutines',
       depth: 'mechanism',
       summary:
         'How compilers transform async/await into flat pinned state machines (Rust, C++20) versus user-space relocatable stacks (Go, Project Loom), why Pin<&mut T> prevents self-referential corruption, and quantitative RAM/FFI trade-offs at 10^6 concurrent tasks.',
       prerequisites: [
-        'Chapter 6 (Rust Affine Ownership, Pin/Borrow Checker)',
+        'Chapter 7 (Rust Affine Ownership, Pin/Borrow Checker)',
         'Basic call stack registers (Stack Pointer SP, Base Pointer BP)',
       ],
       terms: [
@@ -351,7 +351,7 @@ enum ReadHeaderFsm<'a> {
           notes: (
             <>
               <p>
-                Notice how cleanly this connects Chapter 6 (Ownership &amp; Moves) to Chapter 7 (Async Coroutines): in
+                Notice how cleanly this connects Chapter 7 (Ownership &amp; Moves) to Chapter 8 (Async Coroutines): in
                 C++, moving a non-trivial object runs a custom move constructor, whereas in Rust every move is a bitwise{' '}
                 <code>memcpy</code>! That bitwise-move assumption forced Rust to introduce <code>Pin&lt;P&gt;</code> so
                 self-referential async state machines remain sound without losing fast bitwise moves everywhere else.
@@ -453,7 +453,7 @@ enum ReadHeaderFsm<'a> {
           id: 'check-stackless-vs-stackful',
           title: 'Diagnostic Check: Self-Referential Pinning, 10⁶ Tasks & FFI Cost',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           fragments: 0,
           takeaway:
             'Rust requires `Pin<&mut F>` because local borrows held across `.await` create self-referential state machines; Go pays a `g0` stack-switch tax across `cgo` FFI boundaries while Rust runs C FFI directly on the worker OS stack.',
@@ -505,14 +505,14 @@ enum ReadHeaderFsm<'a> {
     },
     {
       id: 'structured-concurrency-linear-safety',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Structured Concurrency & Linear/Affine Resource Safety',
       depth: 'sota',
       summary:
         'Preventing orphaned background tasks and leaked locks via Structured Concurrency nurseries (Python TaskGroup, Kotlin CoroutineScope, Java StructuredTaskScope), and diagnosing the Affine escape hatch in Rust async (`AsyncDrop` leaks, `mem::forget`, and cancellation-safety bugs).',
       prerequisites: [
-        'Section 7.2.1 (Stackless FSMs & Pin)',
-        'Chapter 6 (Affine <= 1 vs. Linear = 1 Substructural Types)',
+        'Section 8.2.1 (Stackless FSMs & Pin)',
+        'Chapter 7 (Affine <= 1 vs. Linear = 1 Substructural Types)',
       ],
       terms: [
         'Structured Concurrency',
@@ -672,12 +672,12 @@ enum ReadHeaderFsm<'a> {
     },
     {
       id: 'effects-gradual-coroutines-capstone',
-      number: '7.2.3',
+      number: '8.2.3',
       title: 'Staff Synthesis, Interactive POE Lab & Final Check',
       depth: 'sota',
       summary:
         'Synthesizing Staff/Principal architectural decisions across Algebraic Effects, Gradual Typing, and Coroutine runtimes, exploring all mechanisms hands-on in the Step-0 POE EffectsAndGradualTypingLab, and verifying mastery with a concluding diagnostic check.',
-      prerequisites: ['Sections 7.1.1–7.2.2'],
+      prerequisites: ['Sections 8.1.1–8.2.2'],
       terms: [
         'Predict–Observe–Explain (POE)',
         'Tail-Resumptive Fast Path',
@@ -734,14 +734,15 @@ enum ReadHeaderFsm<'a> {
               />
 
               <Fragment index={1}>
-                <Callout kind="production" title="Connecting Chapters 1–7: The Full PL Semantics Stack">
+                <Callout kind="production" title="Connecting Chapters 1–8: The Full PL Semantics Stack">
                   Notice how every chapter built toward this synthesis: Chapter 2&apos;s{' '}
                   <strong>continuations &amp; closures</strong> and Chapter 3&apos;s{' '}
-                  <strong>denotational refinement &amp; ITrees</strong> became Chapter 7&apos;s{' '}
+                  <strong>denotational refinement &amp; ITrees</strong> became Chapter 8&apos;s{' '}
                   <strong>delimited effect handlers &amp; async state machines</strong>; Chapter 4&apos;s{' '}
-                  <strong>Progress &amp; Preservation</strong> and Chapter 5&apos;s{' '}
-                  <strong>System F / existential boundaries</strong> explained <strong>effect rows</strong> and{' '}
-                  <strong>gradual blame soundness</strong>; and Chapter 6&apos;s{' '}
+                  <strong>Progress &amp; Preservation</strong>, Chapter 5&apos;s{' '}
+                  <strong>System F / existential boundaries</strong>, and Chapter 6&apos;s{' '}
+                  <strong>semantic logical relations</strong> explained <strong>effect rows</strong>,{' '}
+                  <strong>gradual blame soundness</strong>, and <code>unsafe</code> library invariants; and Chapter 7&apos;s{' '}
                   <strong>Affine ownership &amp; Pin</strong> explained both zero-copy FFI and why{' '}
                   <code>AsyncDrop</code> leaks when linear cleanup is missing!
                 </Callout>
@@ -803,7 +804,7 @@ enum ReadHeaderFsm<'a> {
           id: 'check-coroutines-resource-safety',
           title: 'Diagnostic Check: AsyncDrop, Cancellation Safety & Structured Concurrency',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.2.3',
+          tag: 'Retrieval Check · Section 8.2.3',
           fragments: 0,
           takeaway:
             'Because Rust has Affine (not strict Linear) types and synchronous `Drop`, cancelling a future via `select!` or forgetting it cannot await asynchronous cleanup—making explicit Structured Concurrency scopes and completion-buffer ownership essential.',
@@ -845,8 +846,8 @@ enum ReadHeaderFsm<'a> {
             <>
               <p>
                 This brings together the entire PL Semantics curriculum: <strong>Affine vs. Linear</strong> substructural
-                types (Chapter 6) directly govern what invariants an async runtime can safely expose at the OS kernel
-                boundary (Chapter 7)!
+                types (Chapter 7) directly govern what invariants an async runtime can safely expose at the OS kernel
+                boundary (Chapter 8)!
               </p>
             </>
           ),

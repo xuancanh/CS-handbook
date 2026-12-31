@@ -5,14 +5,16 @@ import { optimModule02LinearIntegerProg } from './02-linear-integer-programming'
 import { optimModule03DualityKktFirstOrder } from './03-duality-kkt-first-order-methods';
 import { optimModule06ConicQpSocpSdpDcp } from './06-conic-qp-socp-sdp-dcp';
 import { optimModule07OperatorSplittingAdmmFistaFw } from './07-operator-splitting-admm-fista-fw';
+import { optimModule08TrustRegionSqp } from './08-trust-region-self-concordant-sqp';
 import { optimModule05SvrgMirrorNonconvex } from './05-stochastic-svrg-mirror-nonconvex';
+import { optimModule09ZerothOrderBayesian } from './09-zeroth-order-cmaes-bayesian-opt';
 
 export const optimizationSubject: Subject = {
   id: 'optimization',
   title: 'Optimization',
   shortTitle: 'Optimization',
   description:
-    'Complete 7-chapter Optimization course: Multivariable Gradients, Hessians, Saddles, Armijo Line Search & L-BFGS Basics, Convex Sets/Functions, Subgradients & Proximal Projection, LP (Simplex/IPM) & Mixed-Integer Cluster Scheduling, Lagrangian Duality, KKT Optimality & First-Order Convergence, Conic Optimization (QP, SOCP, SDP, DCP, HSD/NT IPMs, Chordal Sparsity, Clarabel/COSMO & Control/LipSDP), Operator Splitting (Monotone Resolvents, ISTA/FISTA Restarts, Frank–Wolfe, ADMM, PDHG/Ruíz, PDLP/cuOpt & OSQP MPC), and Stochastic SVRG, Mirror Descent, Strict-Saddle Escape & Foundation-Model Optimizers (AdamW/Lion/Muon).',
+    'Complete 9-chapter Optimization course: Multivariable Gradients, Hessians, Saddles, Armijo Line Search & L-BFGS Basics, Convex Sets/Functions, Subgradients & Proximal Projection, LP (Simplex/IPM) & Mixed-Integer Cluster Scheduling, Lagrangian Duality, KKT Optimality & First-Order Convergence, Conic Optimization (QP, SOCP, SDP, DCP, HSD/NT IPMs, Chordal Sparsity, Clarabel/COSMO & Control/LipSDP), Operator Splitting (Monotone Resolvents, ISTA/FISTA Restarts, Frank–Wolfe, ADMM, PDHG/Ruíz, PDLP/cuOpt & OSQP MPC), Trust-Region Methods, Self-Concordant Newton, Nonlinear Least Squares (GN/LM), L-BFGS & SQP (Theseus/Ceres/acados), Stochastic SVRG, Mirror Descent, Strict-Saddle Escape & Foundation-Model Optimizers (AdamW/Lion/Muon), and Zeroth-Order, CMA-ES & Bayesian Optimization (GP-UCB/EI, ASHA/BOHB, TuRBO & MeZO).',
   status: 'active',
   modules: [
     { ...optimModule04GradientsLineSearch, number: 1 },
@@ -21,6 +23,8 @@ export const optimizationSubject: Subject = {
     { ...optimModule03DualityKktFirstOrder, number: 4 },
     { ...optimModule06ConicQpSocpSdpDcp, number: 5 },
     { ...optimModule07OperatorSplittingAdmmFistaFw, number: 6 },
-    { ...optimModule05SvrgMirrorNonconvex, number: 7 },
+    { ...optimModule08TrustRegionSqp, number: 7 },
+    { ...optimModule05SvrgMirrorNonconvex, number: 8 },
+    { ...optimModule09ZerothOrderBayesian, number: 9 },
   ],
 };

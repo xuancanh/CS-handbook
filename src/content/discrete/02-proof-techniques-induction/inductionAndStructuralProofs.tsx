@@ -1137,7 +1137,7 @@ fn rev_acc<T: Clone>(xs: &[T], mut acc: Vec<T>) -> Vec<T> {
                 Congratulations on completing Chapter 2! With Direct, Contrapositive, Contradiction, Weak/Strong
                 Induction, Well-Ordering, and Structural Induction in hand, you have every proof engine used in
                 Chapter 3 (Cantor uncountability &amp; posets/lattices), Chapter 4 (combinatorial identities), and
-                Chapter 8 (Master Theorem &amp; recurrence proofs).
+                Chapter 9 (Master Theorem &amp; recurrence proofs).
               </p>
             </>
           ),

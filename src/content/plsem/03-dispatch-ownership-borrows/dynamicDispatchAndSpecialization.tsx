@@ -339,7 +339,7 @@ function MultipleDispatchLatticeSvg() {
 
 export const dynamicDispatchAndSpecializationTopic: Topic = {
   id: 'dynamic-dispatch-and-specialization',
-  number: '6.1',
+  number: '7.1',
   title: 'Dynamic Dispatch, Fat Pointers & Multiple Dispatch',
   summary:
     'How compilers trade code size for indirection across static monomorphization, C++ vptr vs. Rust dyn Trait fat pointers, object safety rules, and Julia’s JIT multiple dispatch + Polymorphic Inline Caches (PIC).',
@@ -347,7 +347,7 @@ export const dynamicDispatchAndSpecializationTopic: Topic = {
   sections: [
     {
       id: 'static-vs-dynamic-dispatch-sec',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Static Monomorphization vs. Dynamic Dispatch (vtable & Fat Pointers)',
       depth: 'concept',
       summary:
@@ -502,12 +502,12 @@ export const dynamicDispatchAndSpecializationTopic: Topic = {
     },
     {
       id: 'vtable-and-multiple-dispatch-sec',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Trait Object Mechanics, Julia Multiple Dispatch & Inline Caches',
       depth: 'mechanism',
       summary:
         'Stepping through Rust static vs. dyn Trait codegen, Julia’s symmetric multiple dispatch method table and ambiguity errors, and Polymorphic Inline Cache (PIC) state transitions.',
-      prerequisites: ['Section 6.1.1 (vtable vs. Monomorphization)'],
+      prerequisites: ['Section 7.1.1 (vtable vs. Monomorphization)'],
       terms: [
         'Multiple Dispatch',
         'Method Specificity Lattice',
@@ -767,7 +767,7 @@ fn scene(c: Circle, b: Box<dyn Draw>) {
           id: 'check-dispatch-and-vtables',
           title: 'Diagnostic Check: Fat Pointers, Object Safety & Multiple Dispatch',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             'Generic trait methods prevent fixed-size vtable construction (violating dyn-compatibility), and Julia rejects incomparable multi-argument specializations with an ambiguity MethodError.',

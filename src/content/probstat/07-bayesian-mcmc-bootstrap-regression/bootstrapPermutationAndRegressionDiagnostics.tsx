@@ -221,7 +221,7 @@ function CausalDagTriadSvg() {
 
 export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
   id: 'bootstrap-permutation-and-regression-diagnostics',
-  number: '8.2',
+  number: '9.2',
   title: 'Nonparametric Bootstrap, Permutation Tests & Regression Diagnostics',
   summary:
     'Construct distribution-free Confidence Intervals (CIs) for tail metrics like 99th percentile (p99) latency, fix clustered/time-series resampling via Block & Cluster Bootstrap, diagnose Confounders/Colliders (Berkson’s Paradox), Multicollinearity (VIF), HC3 standard errors, and Difference-in-Differences (DiD), and complete McmcBootstrapAndRegressionLab.',
@@ -229,14 +229,14 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
   sections: [
     {
       id: 'bootstrap-and-permutation-tests',
-      number: '8.2.1',
+      number: '9.2.1',
       title: 'Nonparametric Bootstrap, Permutation Tests & Dependent-Data Failures',
       depth: 'mechanism',
       summary:
         'Use nonparametric bootstrap resampling to build Confidence Intervals (CIs) for skewed tail percentiles like p99 latency, run exact-valid permutation tests, and diagnose when naive i.i.d. bootstrap fails on clustered sessions or autocorrelated time series.',
       prerequisites: [
         'Chapter 3 (probstat-02-distributions): Heavy-Tail & Skewed Latency Distributions',
-        'Chapter 7 (probstat-05-inference-ab): Hypothesis Testing & Confidence Intervals',
+        'Chapter 8 (probstat-05-inference-ab): Hypothesis Testing & Confidence Intervals',
       ],
       terms: [
         'Nonparametric Bootstrap',
@@ -258,7 +258,7 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 7 we relied on the Central Limit Theorem (CLT) for sample means. For{' '}
+                In Chapter 8 we relied on the Central Limit Theorem (CLT) for sample means. For{' '}
                 <strong>99th percentile (p99) Service Level Objective (SLO) latency</strong> or ratio metrics (revenue per
                 click = <MathFormula tex="\sum R_i / \sum C_i" />), closed-form analytical Standard Errors (SEs) are
                 either ugly (order-statistic densities) or fragile under extreme skewness.
@@ -377,7 +377,7 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
           id: 'check-bootstrap-failure',
           title: 'Diagnostic Check: Nonparametric Bootstrap & Dependent Data',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 8.2.1',
+          tag: 'Retrieval Check · Section 9.2.1',
           fragments: 0,
           takeaway:
             'Resample at the independent unit (user/session cluster or temporal block), and never trust a naive i.i.d. bootstrap on clustered telemetry or sample maxima.',
@@ -425,14 +425,14 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
     },
     {
       id: 'regression-diagnostics-causal-did',
-      number: '8.2.2',
+      number: '9.2.2',
       title: 'Regression Diagnostics: Causal DAGs, VIF, HC3 & Difference-in-Differences (DiD)',
       depth: 'internals',
       summary:
         'Use Causal Directed Acyclic Graphs (DAGs) to separate Confounders, Mediators, and Colliders (Berkson’s Paradox), detect Multicollinearity via Variance Inflation Factor (VIF), apply Heteroscedasticity-Consistent (HC3) Standard Errors, and estimate causal lift via Difference-in-Differences (DiD).',
       prerequisites: [
-        'Chapter 6 (probstat-08-estimation-exp-families-glms): Gauss–Markov OLS & GLMs',
-        'Chapter 7 (probstat-05-inference-ab): Simpson’s Paradox & Observational Confounding',
+        'Chapter 7 (probstat-08-estimation-exp-families-glms): Gauss–Markov OLS & GLMs',
+        'Chapter 8 (probstat-05-inference-ab): Simpson’s Paradox & Observational Confounding',
         'Linear Algebra Basics (X⊤X Matrix Invertibility)',
       ],
       terms: [
@@ -657,7 +657,7 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
           id: 'check-regression-diagnostics',
           title: 'Diagnostic Check: Colliders, VIF, HC3 & Difference-in-Differences',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 8.2.2',
+          tag: 'Retrieval Check · Section 9.2.2',
           fragments: 0,
           takeaway:
             'Always map variables onto a Causal DAG before adding regression controls, check VIF for collinearity, use HC3/clustered SEs, and verify pre-trends in DiD.',
@@ -706,14 +706,14 @@ export const bootstrapPermutationAndRegressionDiagnosticsTopic: Topic = {
     },
     {
       id: 'lab-sota-and-synthesis-check',
-      number: '8.2.3',
+      number: '9.2.3',
       title: 'Interactive Lab, 2024–2026 SOTA Causal/Resampling & Synthesis Check',
       depth: 'sota',
       summary:
         'Interact with McmcBootstrapAndRegressionLab (Step-0 POE across Beta–Binomial shrinkage, MH vs. HMC–NUTS mixing, p99 Cluster Bootstrap, and Collider bias), explore 2024–2026 State-of-the-Art (SOTA) Synthetic DiD and Double Machine Learning (DML), audit HC3 + Cluster Bootstrap in Python, and complete the chapter check.',
       prerequisites: [
-        'Sections 8.1.1–8.1.3 (Bayesian Updating, MCMC & VI)',
-        'Sections 8.2.1–8.2.2 (Bootstrap, Permutation & Regression Diagnostics)',
+        'Sections 9.1.1–9.1.3 (Bayesian Updating, MCMC & VI)',
+        'Sections 9.2.1–9.2.2 (Bootstrap, Permutation & Regression Diagnostics)',
       ],
       terms: [
         'Synthetic Difference-in-Differences (SDID)',
@@ -948,7 +948,7 @@ print(f"Slope b1={b1:.3f} | Naive OLS SE={ols_se:.3f} vs. HC3 SE={hc3_se:.3f}")`
           id: 'check-ch7-synthesis',
           title: 'Concluding Synthesis Check: End-to-End Staff Inference Architecture',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 8.2.3',
+          tag: 'Retrieval Check · Section 9.2.3',
           fragments: 0,
           takeaway:
             'Combine Empirical Bayes shrinkage for sparse entities, HMC–NUTS for calibrated hierarchical posteriors, Block/Cluster Bootstrap for dependent tail metrics, and Causal DAG + DiD/HC3 checks for observational modeling.',
@@ -985,7 +985,7 @@ print(f"Slope b1={b1:.3f} | Naive OLS SE={ols_se:.3f} vs. HC3 SE={hc3_se:.3f}")`
           notes: (
             <>
               <p>
-                Congratulations on completing <strong>Chapter 8: Bayesian Updating, MCMC, Bootstrap &amp; Regression
+                Congratulations on completing <strong>Chapter 9: Bayesian Updating, MCMC, Bootstrap &amp; Regression
                 Diagnostics</strong>! You now have the complete computational inference stack—from conjugate shrinkage
                 and gradient-driven HMC–NUTS / Variational ELBO, through distribution-free Block/Cluster Bootstrap and
                 Permutation testing, to Causal DAGs, VIF/HC3 diagnostics, Difference-in-Differences, and Double Machine

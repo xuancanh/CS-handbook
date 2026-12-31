@@ -132,7 +132,7 @@ function ChshBellGameSvg() {
 
 export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
   id: 'quantum-info-entropy-nonlocality',
-  number: '7.1',
+  number: '8.1',
   title: 'POVMs, Schmidt Purification, Entropy, Bell Nonlocality & Holevo’s Bound',
   summary:
     'Generalize projective measurements to POVMs, distinguish classical ensembles from entangled mixed states via Schmidt Decomposition and Purification, quantify entanglement with Von Neumann Entropy, prove Tsirelson’s 2√2 Bell violation, and establish Holevo’s n-bit communication ceiling.',
@@ -140,7 +140,7 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
   sections: [
     {
       id: 'povms-schmidt-purification-entropy',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'POVMs, Classical Ensembles vs. Entangled States, Schmidt & Von Neumann Entropy',
       depth: 'concept',
       summary:
@@ -277,7 +277,7 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
           id: 'check-schmidt-entropy-purification',
           title: 'Diagnostic Check: Schmidt Rank, Partial Trace & Von Neumann Entropy',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'A pure bipartite state is separable iff its Schmidt rank is 1 (S(ρ_A) = 0); an entangled Bell state has Schmidt rank 2 with S(ρ_A) = 1 bit despite global S(ρ_AB) = 0.',
@@ -324,7 +324,7 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
     },
     {
       id: 'chsh-tsirelson-and-holevo',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'CHSH Bell Inequality, Tsirelson Bound 2√2 & Holevo’s Bound',
       depth: 'mechanism',
       summary:
@@ -506,7 +506,7 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
           id: 'check-tsirelson-holevo-nosignaling',
           title: 'Diagnostic Check: Tsirelson’s 2√2 Bound & Holevo’s Ceiling',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Quantum mechanics violates Bell’s |S| ≤ 2 up to Tsirelson’s 2√2 without enabling FTL signaling, and Holevo’s bound restricts n transmitted qubits (without pre-shared ebits) to ≤ n classical bits.',
@@ -542,7 +542,7 @@ export const quantumInfoEntropyAndNonlocalityTopic: Topic = {
           ),
           notes: (
             <p>
-              In Topic 7.2, we turn these exact principles—no-cloning, measurement disturbance, and Bell nonlocality—into
+              In Topic 8.2, we turn these exact principles—no-cloning, measurement disturbance, and Bell nonlocality—into
               unconditionally secure <strong>Quantum Key Distribution (QKD)</strong>!
             </p>
           ),

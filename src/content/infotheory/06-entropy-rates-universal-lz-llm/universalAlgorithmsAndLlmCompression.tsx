@@ -242,7 +242,7 @@ function BwtMtfPipelineSvg() {
 
 export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
   id: 'universal-algorithms-and-llm-compression',
-  number: '4.2',
+  number: '5.2',
   title: 'Universal Compressors, Context Mixing & LLM Arithmetic Coding',
   summary:
     'Internals of LZ77 vs. LZ78/LZW, Burrows–Wheeler Transform (BWT) + Move-to-Front (MTF), Prediction by Partial Matching (PPM) & Context-Tree Weighting (CTW), finite-window O(1/log n) warmup & memory cliffs, 2024–2026 LLM compression (Delétang et al. ICLR 2024), and Staff production zstd dictionary / BPB tooling.',
@@ -250,12 +250,12 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
   sections: [
     {
       id: 'lz-bwt-ppm-ctw-and-cliffs',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'LZ77 vs. LZ78/LZW, BWT+MTF, PPM/CTW & Scaling Cliffs',
       depth: 'internals',
       summary:
         'Compare sliding-window LZ77 against explicit-trie LZ78/LZW, trace reversible BWT+MTF context sorting, examine variable-order PPM and Bayesian CTW context mixing, and diagnose finite-window O(1/log n) lag, short-block header bloat, and context-memory cliffs.',
-      prerequisites: ['Section 4.1.2 (Universal Source Coding & Ziv–Lempel Theorem)'],
+      prerequisites: ['Section 5.1.2 (Universal Source Coding & Ziv–Lempel Theorem)'],
       terms: [
         'LZ77 Sliding Window',
         'Lempel–Ziv–Welch (LZW)',
@@ -612,7 +612,7 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           id: 'check-universal-mechanisms',
           title: 'Diagnostic Check: LZ77, BWT+MTF, CTW & Short-Block Cliffs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'LZ77 uses sliding-window ring-buffer copies, BWT+MTF clusters contexts before entropy coding, CTW mixes trees in Bayesian fashion, and cold LZ suffers O(1/log n) + header expansion on short frames.',
@@ -651,7 +651,7 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
               <p>
                 Notice how cleanly the hierarchy sits: <code>LZ4</code> (speed, 64 KiB window) → <code>zstd</code>{' '}
                 (LZ77 + repcodes + FSE/tANS) → <code>bzip2</code> (BWT + MTF) → <code>PPMd</code>/<code>CTW</code>/<code>paq8</code>{' '}
-                (deep statistical context mixing). Next, Section 4.2.2 pushes context modeling to its 2024–2026 limit
+                (deep statistical context mixing). Next, Section 5.2.2 pushes context modeling to its 2024–2026 limit
                 with Large Language Models!
               </p>
             </>
@@ -661,14 +661,14 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
     },
     {
       id: 'llm-compression-and-prod-telemetry',
-      number: '4.2.2',
+      number: '5.2.2',
       title: '2024–2026 SOTA: LLM Compression, Production Telemetry & Interactive Lab',
       depth: 'sota',
       summary:
         'Explore Delétang et al. (ICLR 2024) "Language Modeling Is Compression" and Transformer-driven Arithmetic Coding (ts_zip / LLMZip), Staff production tools for empirical entropy-rate telemetry diagnostics, zstd --train dictionary ROI, LLM perplexity-as-BPB benchmarking, and EntropyRateUniversalLzLab.',
       prerequisites: [
-        'Section 4.2.1 (LZ77, BWT+MTF, Context Mixing & Short-Block Cliffs)',
-        'Chapter 3 (infotheory-02-source-coding: Arithmetic Coding)',
+        'Section 5.2.1 (LZ77, BWT+MTF, Context Mixing & Short-Block Cliffs)',
+        'Chapter 4 (infotheory-02-source-coding: Arithmetic Coding)',
       ],
       terms: [
         'Language Modeling Is Compression',
@@ -735,7 +735,7 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
                   <div className="panel-box">
                     <div className="panel-box-title">1. Equivalence: Predict = Compress</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Chapter 3’s Arithmetic Coder only needs a causal Cumulative Distribution Function (CDF) over
+                      Chapter 4’s Arithmetic Coder only needs a causal Cumulative Distribution Function (CDF) over
                       next tokens <MathFormula tex="P_\theta(x_t \mid x_{&lt;t})" />. Evaluating the exact same
                       deterministic LLM softmax on encoder and decoder compresses a stream to its exact cross-entropy{' '}
                       <MathFormula tex="-\sum \log_2 P_\theta(x_t \mid x_{&lt;t})" /> bits!
@@ -894,7 +894,7 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           id: 'entropy-rate-universal-lz-lab',
           title: 'Interactive Lab: Markov Entropy Rate, LZ78, BWT+MTF & LLM Compression',
           subtitle: 'Predict–Observe–Explain (POE) with live Markov persistence slider, LZ78 trie builder, BWT matrix sort, and short-block vs. LLM BPB comparison',
-          tag: 'Interactive Lab · Section 4.2.2',
+          tag: 'Interactive Lab · Section 5.2.2',
           fragments: 0,
           takeaway:
             'Correlated streams hide huge redundancy below marginal H(X₁); universal LZ78/BWT learn structure online over long blocks, while zstd dictionaries and LLM arithmetic coding inject prior context for short frames and deep semantics.',
@@ -937,7 +937,7 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           id: 'check-llm-bpb-and-zstd-dict',
           title: 'Diagnostic Check: LLM Compression, Tokenizer BPB & zstd --train ROI',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'Pairing LLM next-token probabilities with Arithmetic Coding yields lossless compression at cross-entropy rate, Bits Per Byte (BPB) normalizes across distinct tokenizers, and zstd --train eliminates cold-start lag on small messages.',
@@ -974,11 +974,11 @@ export const universalAlgorithmsAndLlmCompressionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 4 unifies classical information theory and modern AI: Shannon’s{' '}
+                Notice how Chapter 5 unifies classical information theory and modern AI: Shannon’s{' '}
                 <MathFormula tex="H(\mathcal{X})" />, Ziv–Lempel’s universal parsing, BWT/CTW context models,{' '}
                 <code>zstd --train</code> production dictionaries, and Delétang et al.’s (ICLR 2024) LLM arithmetic
                 coding all chase the exact same fundamental limit—minimizing expected codelength{' '}
-                <MathFormula tex="-\frac{1}{n}\log_2 P(X_1^n)" />! Next, Chapter 5 turns from <em>source compression</em>{' '}
+                <MathFormula tex="-\frac{1}{n}\log_2 P(X_1^n)" />! Next, Chapter 6 turns from <em>source compression</em>{' '}
                 to <em>noisy channels</em> and forward error correction.
               </p>
             </>

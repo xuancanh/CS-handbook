@@ -289,7 +289,7 @@ function SequentialBoundariesSvg() {
 
 export const multipleComparisonsSequentialAndAbPitfallsTopic: Topic = {
   id: 'probstat-05-multiple-sequential-ab-pitfalls',
-  number: '7.2',
+  number: '8.2',
   title: 'Multiple Comparisons, Sequential Testing & Production A/B Pitfalls',
   summary:
     'Controlling error rates across many metrics via Bonferroni Family-Wise Error Rate (FWER) vs. Benjamini–Hochberg (BH) False Discovery Rate (FDR), stopping optional-stopping inflation via Group Sequential alpha-spending and Mixture SPRT (mSPRT), and diagnosing Sample Ratio Mismatch (SRM), Simpson’s Paradox, and Network Interference.',
@@ -297,13 +297,13 @@ export const multipleComparisonsSequentialAndAbPitfallsTopic: Topic = {
   sections: [
     {
       id: 'multiple-comparisons-fwer-fdr',
-      number: '7.2.1',
+      number: '8.2.1',
       title: 'Multiple Comparisons: Bonferroni FWER vs. Benjamini–Hochberg FDR',
       depth: 'mechanism',
       summary:
         'Prevent false-positive explosions when scoring m metrics or variants simultaneously: compare strict Family-Wise Error Rate (FWER) control (Bonferroni / Holm) against higher-power False Discovery Rate (FDR) control via the Benjamini–Hochberg (BH) procedure.',
       prerequisites: [
-        'Section 7.1.2 (p-Values & Type I Error)',
+        'Section 8.1.2 (p-Values & Type I Error)',
         'Chapter 2 (Boole’s Union Bound)',
       ],
       terms: [
@@ -454,7 +454,7 @@ export const multipleComparisonsSequentialAndAbPitfallsTopic: Topic = {
           id: 'check-fwer-vs-fdr',
           title: 'Diagnostic Check: Bonferroni FWER vs. Benjamini–Hochberg FDR',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.1',
+          tag: 'Retrieval Check · Section 8.2.1',
           fragments: 0,
           takeaway:
             'Benjamini–Hochberg (BH) controls expected false-discovery proportion E[V/max(R,1)] ≤ q via step-up threshold (k/m)q, yielding far greater power than Bonferroni α/m on large discovery batteries.',
@@ -502,14 +502,14 @@ export const multipleComparisonsSequentialAndAbPitfallsTopic: Topic = {
     },
     {
       id: 'sequential-testing-and-ab-pitfalls',
-      number: '7.2.2',
+      number: '8.2.2',
       title: 'Sequential Testing, Alpha-Spending & Production A/B Pitfalls',
       depth: 'internals',
       summary:
         'Understand why optional stopping (peeking) inflates Type I error via the Law of the Iterated Logarithm (LIL), restore anytime-valid control with Group Sequential alpha-spending and Mixture SPRT (mSPRT), and diagnose Sample Ratio Mismatch (SRM), Simpson’s Paradox, and Network Interference.',
       prerequisites: [
-        'Section 7.1.2 (Two-Sample z-Tests)',
-        'Section 7.2.1 (Union Bounds & Multiple Testing)',
+        'Section 8.1.2 (Two-Sample z-Tests)',
+        'Section 8.2.1 (Union Bounds & Multiple Testing)',
       ],
       terms: [
         'Optional Stopping (Peeking)',
@@ -903,14 +903,14 @@ print(f"SRM chi2={chi2:.1f}, p_srm={p_srm:.2e}")`}
     },
     {
       id: 'lab-sota-and-ab-check',
-      number: '7.2.3',
+      number: '8.2.3',
       title: 'Interactive Sequential Lab, SOTA Experimentation & Diagnostic Check',
       depth: 'sota',
       summary:
         'Explore peeking inflation, mSPRT martingale bounds, O’Brien–Fleming (OBF) alpha-spending, and Sample Ratio Mismatch (SRM) in AbSequentialTestingLab, review State-of-the-Art (SOTA) confidence sequences and switchback designs, and complete the chapter synthesis check.',
       prerequisites: [
-        'Section 7.2.1 (Multiple Comparisons)',
-        'Section 7.2.2 (Sequential Testing & A/B Pitfalls)',
+        'Section 8.2.1 (Multiple Comparisons)',
+        'Section 8.2.2 (Sequential Testing & A/B Pitfalls)',
       ],
       terms: [
         'Time-Uniform Confidence Sequences',
@@ -1047,7 +1047,7 @@ print(f"SRM chi2={chi2:.1f}, p_srm={p_srm:.2e}")`}
           id: 'check-sequential-ab-pitfalls',
           title: 'Diagnostic Check: Sequential Inference & Production A/B Failures',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.2.3',
+          tag: 'Retrieval Check · Section 8.2.3',
           fragments: 0,
           takeaway:
             'Always run an SRM χ² gate before reading lift metrics; use mSPRT or alpha-spending for interim peeking; switch to cluster/switchback randomization when SUTVA marketplace spillover exists.',
@@ -1084,11 +1084,11 @@ print(f"SRM chi2={chi2:.1f}, p_srm={p_srm:.2e}")`}
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 7! Across Chapters 1–7 you progressed from combinatorics and
+                Congratulations on completing Chapter 8! Across Chapters 1–8 you progressed from combinatorics and
                 Kolmogorov axioms, Bayes’ theorem, heavy-tail distributions and CLT, exponential concentration bounds
-                (Chernoff/Hoeffding), Markov chains &amp; queueing theory, and parametric estimation theory &amp; GLMs,
-                all the way to MLE/MAP, FDR, always-valid sequential testing, and trustworthy production experimentation.
-                Next in Chapter 8, we turn to{' '}
+                (Chernoff/Hoeffding), Markov chains &amp; queueing theory, martingales, renewal theory &amp; continuous
+                processes, and parametric estimation theory &amp; GLMs, all the way to MLE/MAP, FDR, always-valid
+                sequential testing, and trustworthy production experimentation. Next in Chapter 9, we turn to{' '}
                 <strong>Bayesian Updating, MCMC, Bootstrap &amp; Regression Diagnostics</strong>!
               </p>
             </>

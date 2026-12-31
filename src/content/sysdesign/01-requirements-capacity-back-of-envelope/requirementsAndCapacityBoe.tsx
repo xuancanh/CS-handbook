@@ -99,6 +99,137 @@ function ReliabilityStackSvg() {
   );
 }
 
+function NalsdHardwareBomSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 282"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Non-Abstract Large System Design hardware Bill of Materials mapping workload QPS and bytes to per-node ceilings, Top-of-Rack and Spine-Leaf switch tiers, and 3-AZ quorum failure-domain sizing"
+    >
+      <defs>
+        <marker id="nalsd-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="nalsd-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left: Per-Node & Rack Network Ceilings */}
+      <rect x="14" y="10" width="396" height="224" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.7" />
+      <text x="212" y="32" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--accent)">
+        1. Hardware Ceilings &amp; Switch Tiers (1 Rack)
+      </text>
+      <text x="212" y="48" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+        Spine-Leaf Clos fabric + Top-of-Rack (ToR) bandwidth limits
+      </text>
+
+      {/* Spine Switch */}
+      <rect x="54" y="58" width="316" height="32" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.4" />
+      <text x="212" y="78" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Spine Tier: 100/400 GbE Clos (Cross-AZ / Rack)
+      </text>
+
+      {/* Uplinks */}
+      <line x1="164" y1="90" x2="164" y2="108" stroke="var(--accent)" strokeWidth="1.8" />
+      <line x1="260" y1="90" x2="260" y2="108" stroke="var(--accent)" strokeWidth="1.8" />
+      <text x="212" y="103" textAnchor="middle" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        2 × 100GbE (3:1–4:1 oversub)
+      </text>
+
+      {/* ToR Switch */}
+      <rect x="54" y="110" width="316" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.4" />
+      <text x="212" y="130" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        ToR Switch: 24 × 25 GbE Host Ports (1 Rack = 1 Fault Domain)
+      </text>
+
+      {/* Server Nodes */}
+      <line x1="112" y1="142" x2="112" y2="156" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#nalsd-arr)" />
+      <line x1="312" y1="142" x2="312" y2="156" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#nalsd-arr)" />
+
+      <rect x="28" y="158" width="174" height="64" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="115" y="175" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Cache / Compute Node
+      </text>
+      <text x="115" y="191" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        64 vCPU (60% cap = 38)
+      </text>
+      <text x="115" y="206" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        256 GB RAM · 25GbE NIC
+      </text>
+
+      <rect x="218" y="158" width="178" height="64" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="307" y="175" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        NVMe Storage Node
+      </text>
+      <text x="307" y="191" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        4 × 7.68TB NVMe (30TB)
+      </text>
+      <text x="307" y="206" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        150k IOPS · 18 Gbps cap
+      </text>
+
+      {/* Right: Quorum Replica & BOM Translation */}
+      <rect x="426" y="10" width="400" height="224" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="626" y="32" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+        2. 3-AZ Quorum BOM (For 800k R/s, 5.68 PB/yr)
+      </text>
+      <text x="626" y="48" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+        Size for limiting bottleneck + survive 1 AZ loss (N+1)
+      </text>
+
+      {/* AZ boxes */}
+      {[
+        { az: 'AZ-1 (Replica A)', nodes: '70 NVMe + 8 Cache', load: 'Steady 33% → Loss: 0%' },
+        { az: 'AZ-2 (Replica B)', nodes: '70 NVMe + 8 Cache', load: 'Steady 33% → 50% (OK)' },
+        { az: 'AZ-3 (Replica C)', nodes: '70 NVMe + 8 Cache', load: 'Steady 33% → 50% (OK)' },
+      ].map((item, idx) => {
+        const y = 60 + idx * 42;
+        const lost = idx === 0;
+        return (
+          <g key={item.az}>
+            <rect
+              x="442"
+              y={y}
+              width="368"
+              height="34"
+              rx="6"
+              fill={lost ? 'var(--warn-soft)' : 'var(--ok-soft)'}
+              stroke={lost ? 'var(--warn)' : 'var(--ok-border)'}
+              strokeWidth="1.3"
+            />
+            <text x="454" y={y + 21} fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill={lost ? 'var(--warn)' : 'var(--ok)'}>
+              {item.az}
+            </text>
+            <text x="588" y={y + 21} fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+              {item.nodes}
+            </text>
+            <text x="800" y={y + 21} textAnchor="end" fontSize="8.3" fontWeight="700" fontFamily="var(--font-mono)" fill={lost ? 'var(--warn)' : 'var(--ok)'}>
+              {item.load}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* BOM Calculation Box */}
+      <rect x="442" y="188" width="368" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
+      <text x="626" y="203" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        BOM: max(5.68PB/30TB=190, 25.6Gbps/18=2) → 210 NVMe + 24 Cache
+      </text>
+      <text x="626" y="217" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Quorum W=2, R=2 across 3 AZs + 10% N+1 headroom (zero single-AZ saturation)
+      </text>
+
+      {/* Bottom Invariant Banner */}
+      <rect x="14" y="244" width="812" height="30" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="420" y="263" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        NALSD Invariant: Count machines by max(CPU, RAM, SSD, NIC) across rack/AZ fault domains—not abstract boxes
+      </text>
+    </svg>
+  );
+}
+
 export const requirementsAndCapacityBoeTopic: Topic = {
   id: 'requirements-slos-capacity-boe',
   number: '2.1',
@@ -312,6 +443,9 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
         'Size peak Requests Per Second (RPS), network bandwidth, 3× replicated storage, and Random Access Memory (RAM) hot working sets, then isolate hardware vs. service bottlenecks using USE and RED.',
       terms: [
         'Back-of-the-Envelope (BOE)',
+        'Non-Abstract Large System Design (NALSD)',
+        'Bill of Materials (BOM)',
+        'Failure Domain',
         'Requests Per Second (RPS)',
         'Hot Working Set',
         'USE Method',
@@ -434,6 +568,91 @@ page_med  = should_page(long_err_ratio=0.0062, short_err_ratio=0.0065, threshold
               </Callout>
             </>
           ),
+        },
+        {
+          id: 'nalsd-hardware-bom-and-failure-domains',
+          title: 'NALSD: Turning QPS & Bytes Into a Hardware Bill of Materials (BOM)',
+          subtitle:
+            'Google SRE Non-Abstract Large System Design (NALSD): machine NIC/RAM/SSD/CPU ceilings, switch tiers, and 3-AZ quorum failure-domain sizing',
+          tag: 'Staff · NALSD & Hardware BOM',
+          fragments: 2,
+          takeaway:
+            'An architecture is incomplete until abstract QPS/TB become concrete host counts sized by max(CPU, RAM, SSD, NIC) across ToR/Spine switch tiers and N+1 quorum failure domains.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <NalsdHardwareBomSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Machine Ceilings &amp; Switch-Tier Bottlenecks</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Convert every BOE metric into concrete hardware units:{' '}
+                      <MathFormula tex="\text{Nodes} = \max\!\left(\lceil\frac{\text{CPU}}{\text{vCPU cap}}\rceil,\lceil\frac{\text{RAM}}{\text{DIMM cap}}\rceil,\lceil\frac{\text{TB}}{\text{NVMe cap}}\rceil,\lceil\frac{\text{Gbps}}{\text{NIC cap}}\rceil\right)" />.
+                      Watch <strong>Top-of-Rack (ToR) uplinks</strong>: 24 servers on 25GbE generate 600 Gbps east-west,
+                      yet share <code>2 × 100GbE</code> uplinks to the Spine—saturating during 3× replication or shard
+                      rebalances if left unpartitioned!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Quorum Topology &amp; Failure-Domain Cost Sizing
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Spread <code>N = 3</code> replicas across 3 disjoint <strong>Availability Zones (AZs)</strong> or
+                      power racks so quorum (<MathFormula tex="W = 2, R = 2" />) survives any single AZ/ToR failure.
+                      Price in <strong>N+1 headroom</strong>: losing 1 of 3 AZs shifts 50% more traffic onto each
+                      survivor (<MathFormula tex="3/2 = 1.5\times" />), requiring steady-state utilization{' '}
+                      <code>&le; 60%</code> per AZ plus SSD Drive Writes Per Day (DWPD) endurance headroom.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Non-Abstract Large System Design (NALSD)</strong>—coined in Google’s Site Reliability Engineering
+                curriculum—forces you to move past hand-drawn boxes labeled “Cache” or “DB Cluster” and prove your
+                design physically fits on real servers, racks, and network fabrics within latency and dollar budgets.
+              </p>
+              <p>
+                For the event feed from the previous slide (<code>5.68 PB/yr</code> replicated storage,{' '}
+                <code>25.6 Gbps</code> peak egress, <code>864 GB</code> hot RAM), notice how different resources govern
+                different tiers:
+              </p>
+              <ul>
+                <li>
+                  <strong>Storage tier is capacity-bound:</strong> <code>5.68 PB ÷ 30 TB/node ≈ 190 NVMe nodes</code>{' '}
+                  (rounded to <code>210 nodes = 70 per AZ</code> for 3-AZ symmetry and 10% N+1 headroom). Even though 2
+                  hosts could physically push <code>25.6 Gbps</code>, disk capacity dictates ~210 hosts.
+                </li>
+                <li>
+                  <strong>Cache tier is RAM + failure-domain bound:</strong> <code>864 GB</code> hot set fits on{' '}
+                  <code>4 × 256 GB</code> hosts, yet running only 4 nodes leaves thin NIC/failure-domain margins under
+                  rebalance—sizing <code>24 smaller 64 GB nodes (8 per AZ)</code> keeps single-node loss to{' '}
+                  <code>4.2%</code> cache miss spike and keeps ToR uplinks uncongested.
+                </li>
+              </ul>
+              <Callout kind="production" title="Staff Design Review Rule: Always Price Your BOM">
+                Finish every NALSD walkthrough with a quick monthly BOM sanity check (compute + NVMe + cross-AZ egress at
+                ~$0.01–$0.02/GB). Cross-AZ replication traffic for <code>50k writes/s × 1 KB × 2 cross-AZ hops</code>{' '}
+                moves <code>~100 MB/s ≈ 260 TB/month</code>—often costing more per month than the disk drives
+                themselves unless writes batch/compress or stay AZ-local where durability permits!
+              </Callout>
+            </>
+          ),
+          terms: ['Non-Abstract Large System Design (NALSD)', 'Bill of Materials (BOM)', 'Failure Domain'],
+          references: [
+            {
+              label: 'The Site Reliability Workbook: Non-Abstract Large System Design',
+              authors: 'Beyer, B., Murphy, N. R., Rensin, D. K., Kawahara, K., & Thorne, S.',
+              venue: "O'Reilly Media",
+              year: 2018,
+            },
+          ],
         },
         {
           id: 'use-and-red-bottlenecks',

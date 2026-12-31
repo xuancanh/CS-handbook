@@ -769,7 +769,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                 A clause <MathFormula tex="c" /> is <em>inductive relative to</em> frame <MathFormula tex="F_i" /> when{' '}
                 <MathFormula tex="F_i \land c \land T \implies c'" />. Dropping unnecessary literals from a blocking
                 cube via UNSAT-core queries to a black-box SAT oracle yields remarkably compact inductive invariants
-                automatically (we unpack CDCL implication graphs and 1-UIP clause learning inside that oracle in Chapter 4).
+                automatically (we unpack CDCL implication graphs and 1-UIP clause learning inside that oracle in Chapter 5).
               </Callout>
             </>
           ),
@@ -817,7 +817,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           tag: 'SOTA · Production Bridge',
           fragments: 3,
           takeaway:
-            'Use Alloy/Kodkod for structural/policy graphs, TLC for distributed protocol design, OBDD for small control FSMs, and IC3/PDR (plus SMT in Ch 4) for unbounded safety proofs.',
+            'Use Alloy/Kodkod for structural/policy graphs, TLC for distributed protocol design, OBDD for small control FSMs, and IC3/PDR (plus SMT in Ch 5) for unbounded safety proofs.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <EngineLandscapeSvg />
@@ -838,7 +838,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Alloy / Kodkod</strong> models network routing, Chord/Raft topology invariants, and
                       access-control graphs in minutes, while cloud IAM analyzers (like AWS Zelkova) compile policies
-                      to SAT and Satisfiability Modulo Theories (SMT, Ch 4) to reject overly permissive buckets at deploy time.
+                      to SAT and Satisfiability Modulo Theories (SMT, Ch 5) to reject overly permissive buckets at deploy time.
                     </p>
                   </div>
                 </Fragment>
@@ -872,7 +872,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                 </li>
                 <li>
                   When you need an <em>unbounded</em> proof across all execution depths (no scope cliff!), invoke{' '}
-                  <strong>IC3/PDR</strong> (for bit-level/FSM safety) or <strong>SMT/Z3 inductive proofs</strong> (Chapter 4!).
+                  <strong>IC3/PDR</strong> (for bit-level/FSM safety) or <strong>SMT/Z3 inductive proofs</strong> (Chapter 5!).
                 </li>
               </ul>
               <Callout kind="production" title="Portfolio Solvers in Industry">
@@ -926,7 +926,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
                 </li>
                 <li>
                   <strong>Unbounded IC3/PDR:</strong> Observe how frame fixed-point convergence{' '}
-                  <code>F2 == F1</code> yields an inductive invariant covering all depths—setting up Chapter 4’s
+                  <code>F2 == F1</code> yields an inductive invariant covering all depths—setting up Chapter 5’s
                   SMT/Z3 inductive proofs!
                 </li>
               </ol>
@@ -974,7 +974,7 @@ export const modelCheckingEnginesAndPdrTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 4, we lift these SAT-based ideas beyond pure Booleans into <strong>SMT (Satisfiability Modulo Theories)</strong>{' '}
+                In Chapter 5, we lift these SAT-based ideas beyond pure Booleans into <strong>SMT (Satisfiability Modulo Theories)</strong>{' '}
                 with <strong>Z3</strong>—handling unbounded integers, bitvectors, arrays, and Hoare-logic crash-safety
                 proofs for real kernels and storage engines!
               </p>

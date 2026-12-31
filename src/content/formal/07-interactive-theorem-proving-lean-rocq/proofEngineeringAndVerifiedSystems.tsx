@@ -107,7 +107,7 @@ theorem forbid_overrides_permit (r : Request) (e : Entities) (ps : Policies) (p 
 
 export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
   id: 'proof-engineering-verified-systems',
-  number: '6.2',
+  number: '7.2',
   title: 'Proof Engineering, Production Systems & Staff Decision ROI',
   summary:
     'Manage proof maintenance and brittle scripts, enforce CI axiom hygiene (`sorry`/`Admitted`), contrast Proof by Reflection (`bv_decide`) with SMT hammers, examine 2024–2026 production systems (AWS Cedar in Lean 4, Fiat-Crypto/HACL*, CompCert/seL4, neuro-symbolic LLM+Lean), and audit TCB boundaries.',
@@ -115,12 +115,12 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
   sections: [
     {
       id: 'proof-maintenance-axioms-reflection',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Proof Maintenance, Axiom Hygiene & Proof Reflection vs. SMT Hammers',
       depth: 'internals',
       summary:
         'Address the 5×–20× proof-engineering maintenance cost, audit `sorry`/`Admitted` and custom axioms via `#print axioms`, and compare Proof by Reflection (`bv_decide` LRAT certificates) against SMT hammers (`lean-auto`, `Sledgehammer`).',
-      prerequisites: ['Topic 6.1 (Curry–Howard, Tactics, Termination & De Bruijn TCB)'],
+      prerequisites: ['Topic 7.1 (Curry–Howard, Tactics, Termination & De Bruijn TCB)'],
       terms: [
         'Proof Rot',
         'Axiom Hygiene (sorryAx / Admitted)',
@@ -231,7 +231,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare this with Chapter 4 (Z3 directly in Boogie/Dafny/Verus): in SMT-based verifiers, Z3 itself sits
+                Compare this with Chapter 5 (Z3 directly in Boogie/Dafny/Verus): in SMT-based verifiers, Z3 itself sits
                 inside the Trusted Computing Base (a Z3 soundness bug accepts false programs). In Lean 4{' '}
                 <code>bv_decide</code> and Isabelle <code>Sledgehammer</code>, the SAT/SMT solver is strictly an{' '}
                 <strong>untrusted oracle</strong>—the kernel replays a certificate!
@@ -258,7 +258,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           id: 'check-reflection-and-axioms',
           title: 'Diagnostic Check: Proof Reflection vs. Trusted Oracles & Axiom Hygiene',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             'Certificate-checked reflection (`bv_decide` + LRAT) and proof-reconstructing hammers keep external SAT/SMT solvers outside the TCB, while `#print axioms` catches transitive `sorryAx` holes.',
@@ -305,12 +305,12 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
     },
     {
       id: 'sota-cedar-fiat-compcert-llm',
-      number: '6.2.2',
+      number: '7.2.2',
       title: '2024–2026 SOTA: AWS Cedar in Lean 4, Fiat-Crypto/HACL*, CompCert/seL4 & LLM+Lean',
       depth: 'sota',
       summary:
         'Study landmark production systems verified in proof assistants: AWS Cedar verified in Lean 4 (OOPSLA 2024), Fiat-Crypto and HACL* shipping in BoringSSL/Firefox/Linux, CompCert & seL4, and 2024–2026 neuro-symbolic LLM + Lean 4 proof synthesis.',
-      prerequisites: ['Section 6.2.1 (Proof Reflection, Hammers & Axiom Hygiene)'],
+      prerequisites: ['Section 7.2.1 (Proof Reflection, Hammers & Axiom Hygiene)'],
       terms: [
         'AWS Cedar (Lean 4)',
         'Fiat-Crypto',
@@ -477,12 +477,12 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
     },
     {
       id: 'staff-roi-tcb-extraction-lab',
-      number: '6.2.3',
+      number: '7.2.3',
       title: 'ITP vs. SMT vs. Model Checking ROI, TCB Audits & Interactive Lab',
       depth: 'sota',
       summary:
         'Decide when to choose Interactive Theorem Proving over SMT or Model Checking, audit extraction/FFI TCB boundaries for verified crypto and parsers, and explore Curry–Howard, termination, LRAT reflection, and axiom hygiene in CurryHowardDependentTypeLab.',
-      prerequisites: ['Section 6.1.1–6.2.2 (Dependent Types, Reflection, Cedar, Fiat-Crypto & Neuro-Symbolic)'],
+      prerequisites: ['Section 7.1.1–7.2.2 (Dependent Types, Reflection, Cedar, Fiat-Crypto & Neuro-Symbolic)'],
       terms: ['Verification ROI Matrix', 'FFI & Extraction TCB Boundary', 'Predict-Observe-Explain (POE)'],
       slides: [
         {
@@ -605,7 +605,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           id: 'check-final-itp-synthesis',
           title: 'Diagnostic Check: Selecting ITP vs. SMT vs. Model Checking & Auditing TCBs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.3',
+          tag: 'Retrieval Check · Section 7.2.3',
           fragments: 0,
           takeaway:
             'Reserve ITPs (Lean 4 / Rocq) for compact, high-assurance algebraic, compiler, or authorization cores; audit both `#print axioms` and the FFI/extraction boundary.',
@@ -642,7 +642,7 @@ export const proofEngineeringAndVerifiedSystemsTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 6! Next, in Chapter 7, you will apply the full Formal Methods
+                Congratulations on completing Chapter 7! Next, in Chapter 8, you will apply the full Formal Methods
                 toolkit—TLA+, Alloy, SMT/Zelkova, and Rust Stateright—to real-world Staff/Principal production case
                 studies.
               </p>

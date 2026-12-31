@@ -322,7 +322,7 @@ function BlochSphereMapSvg() {
         Pure States Live on Surface (||r|| = 1); Mixed States Inside (||r|| &lt; 1)
       </text>
       <text x="589" y="207" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
-        Maximally mixed state I/2 sits at origin r = (0,0,0) (Ch 6 decoherence)
+        Maximally mixed state I/2 sits at origin r = (0,0,0) (Ch 7 decoherence)
       </text>
     </svg>
   );
@@ -869,7 +869,7 @@ export const qubitsAndBlochSphereTopic: Topic = {
               </ul>
               <p>
                 The density matrix <MathFormula tex="\rho = |\psi\rangle\langle\psi|" /> (which generalizes to noisy mixed
-                states inside the sphere in Chapter 6) is literally{' '}
+                states inside the sphere in Chapter 7) is literally{' '}
                 <MathFormula tex="\rho = \frac{1}{2}(I + xX + yY + zZ)" />!
               </p>
             </>

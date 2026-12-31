@@ -377,7 +377,7 @@ function FineGrainedWebSvg() {
 
 export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
   id: 'polynomial-hierarchy-barriers-pcp-and-fine-grained',
-  number: '14.2',
+  number: '15.2',
   title: 'Polynomial Hierarchy, Randomness, Proof Barriers, IP/PCP & Fine-Grained Complexity',
   summary:
     'Alternating Polynomial Hierarchy (PH), Karp–Lipton (NP ⊆ P/poly), Randomized classes (BPP/RP/ZPP) and Sipser–Gács–Lautemann, the 3 Barriers (Relativization, Natural Proofs, Algebrization), Shamir’s IP = PSPACE, PCP Theorem & 7/8 MAX-3SAT hardness, #P & Toda’s Theorem, Fine-Grained ETH/SETH/3SUM/APSP, 2024–2026 SOTA, and Staff applications.',
@@ -385,12 +385,12 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
   sections: [
     {
       id: 'ph-ppoly-and-randomized-bpp',
-      number: '14.2.1',
+      number: '15.2.1',
       title: 'Polynomial Hierarchy (PH), P/poly & Randomized Complexity (BPP)',
       depth: 'mechanism',
       summary:
         'Alternating quantifier games (Σ_k^P, Π_k^P), non-uniform circuits P/poly and Karp–Lipton collapse, plus randomized BPP/RP/ZPP error amplification and Sipser–Gács–Lautemann (BPP ⊆ Σ_2^P ∩ Π_2^P).',
-      prerequisites: ['Topic 14.1 (P, NP, co-NP, PSPACE, and TQBF)'],
+      prerequisites: ['Topic 15.1 (P, NP, co-NP, PSPACE, and TQBF)'],
       terms: [
         'Polynomial Hierarchy (PH)',
         'Polynomial-Size Boolean Circuits (P/poly)',
@@ -664,7 +664,7 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           id: 'check-ph-bpp-karp-lipton',
           title: 'Diagnostic Check: Polynomial Hierarchy Collapse & Randomized Classes',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 14.2.1',
+          tag: 'Retrieval Check · Section 15.2.1',
           fragments: 0,
           takeaway:
             'Karp–Lipton proves NP ⊆ P/poly ⇒ PH = Σ₂ᵖ; Sipser–Gács–Lautemann places BPP inside Σ₂ᵖ ∩ Π₂ᵖ via XOR-translates.',
@@ -711,12 +711,12 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
     },
     {
       id: 'three-proof-barriers',
-      number: '14.2.2',
+      number: '15.2.2',
       title: 'Why P vs. NP Is Hard: Relativization, Natural Proofs & Algebrization',
       depth: 'internals',
       summary:
         'The three formal meta-theorems ruling out entire classes of P ≠ NP proof techniques: Baker–Gill–Solovay relativization, Razborov–Rudich natural proofs, and Aaronson–Wigderson algebrization.',
-      prerequisites: ['Section 14.1.2 (Diagonalization)', 'Section 14.2.1 (P/poly and PH)'],
+      prerequisites: ['Section 15.1.2 (Diagonalization)', 'Section 15.2.1 (P/poly and PH)'],
       terms: [
         'Relativization Barrier',
         'Oracle Turing Machine',
@@ -899,7 +899,7 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           id: 'check-three-barriers',
           title: 'Diagnostic Check: Classifying Proof Techniques Against the 3 Barriers',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 14.2.2',
+          tag: 'Retrieval Check · Section 15.2.2',
           fragments: 0,
           takeaway:
             'Relativization blocks black-box TM proofs, Natural Proofs blocks constructive+large circuit properties (assuming PRFs), and Algebrization blocks low-degree polynomial extensions.',
@@ -945,12 +945,12 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
     },
     {
       id: 'ip-pcp-and-counting-sharp-p',
-      number: '14.2.3',
+      number: '15.2.3',
       title: 'Interactive Proofs (IP = PSPACE), PCP Theorem & Counting (#P, Toda)',
       depth: 'internals',
       summary:
         'Shamir’s IP = PSPACE via arithmetization and the Sum-Check protocol, the PCP Theorem (NP = PCP[O(log n), O(1)]) and MAX-3SAT 7/8 inapproximability, plus #P, Valiant’s Permanent, and Toda’s Theorem.',
-      prerequisites: ['Section 14.1.3 (TQBF)', 'Section 14.2.1 (PH and BPP)'],
+      prerequisites: ['Section 15.1.3 (TQBF)', 'Section 15.2.1 (PH and BPP)'],
       terms: [
         'Interactive Proof (IP)',
         'Sum-Check Protocol',
@@ -1296,7 +1296,7 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           id: 'check-ip-pcp-toda',
           title: 'Diagnostic Check: IP Sum-Check, PCP Soundness & #P Counting',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 14.2.3',
+          tag: 'Retrieval Check · Section 15.2.3',
           fragments: 0,
           takeaway:
             'Sum-Check bounds cheating by d/|𝔽|, PCP constant-bit spot checks prove 7/8 + ε MAX-3SAT hardness, and Permanent is #P-Complete even when existence is in P.',
@@ -1342,12 +1342,12 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
     },
     {
       id: 'fine-grained-sota-and-lab',
-      number: '14.2.4',
+      number: '15.2.4',
       title: 'Fine-Grained Complexity (ETH/SETH), 2024–2026 SOTA, Staff Apps & Lab',
       depth: 'sota',
       summary:
         'Fine-grained conditional lower bounds under ETH, SETH, 3SUM, and APSP (Orthogonal Vectors, Edit Distance, LCS, Fréchet), 2024–2026 SOTA in sum-check zk-SNARK provers and non-algebrizing circuit bounds, Staff sizing/defenses, and the interactive POE lab.',
-      prerequisites: ['Sections 14.2.1–14.2.3 (NP, Circuit bounds, Sum-Check, PCP)'],
+      prerequisites: ['Sections 15.2.1–15.2.3 (NP, Circuit bounds, Sum-Check, PCP)'],
       terms: [
         'Exponential Time Hypothesis (ETH)',
         'Strong Exponential Time Hypothesis (SETH)',
@@ -1668,7 +1668,7 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           tag: 'Interactive Lab · POE',
           fragments: 0,
           takeaway:
-            'Stepping through Savitch’s reused stack, NL inductive counters, Karp–Lipton self-reducibility, Sum-Check Schwartz–Zippel soundness, 3-bit PCP 7/8 gap, and SETH split-in-the-middle unifies Chapter 14.',
+            'Stepping through Savitch’s reused stack, NL inductive counters, Karp–Lipton self-reducibility, Sum-Check Schwartz–Zippel soundness, 3-bit PCP 7/8 gap, and SETH split-in-the-middle unifies Chapter 15.',
           visual: <ComplexityHierarchyAndPcpLab />,
           notes: (
             <p>
@@ -1683,7 +1683,7 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           id: 'check-seth-sota-capstone',
           title: 'Diagnostic Check: SETH Lower Bounds & Production Sum-Check Sizing',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 14.2.4',
+          tag: 'Retrieval Check · Section 15.2.4',
           fragments: 0,
           takeaway:
             'SETH forbids strongly subquadratic O(n^{2−ε}) exact Edit Distance/LCS in general, forcing bounded/sketch bypasses in production—while Sum-Check IOPs scale linearly O(N) over small fields.',
@@ -1719,7 +1719,7 @@ export const polynomialHierarchyBarriersPcpAndFineGrainedTopic: Topic = {
           ),
           notes: (
             <p>
-              This concludes Chapter 14 and the Algorithms track: from <MathFormula tex="\mathbf{L}" /> and{' '}
+              This concludes Chapter 15 and the Algorithms track: from <MathFormula tex="\mathbf{L}" /> and{' '}
               <MathFormula tex="\mathbf{NL}" /> up through <MathFormula tex="\mathbf{PSPACE}" />,{' '}
               <MathFormula tex="\mathbf{PH}" />, <MathFormula tex="\mathbf{IP}" />, <MathFormula tex="\mathbf{PCP}" />,{' '}
               <MathFormula tex="\#\mathbf{P}" />, and fine-grained <MathFormula tex="\mathbf{SETH}" /> engineering.

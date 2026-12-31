@@ -145,7 +145,7 @@ function ComplexityZooVennSvg() {
 
 export const oracleSeparationsAndComplexityClassesTopic: Topic = {
   id: 'oracle-separations-bqp-qma-qip',
-  number: '9.1',
+  number: '10.1',
   title: 'Oracle Separations, BQP, QMA & QIP = PSPACE',
   summary:
     'Trace the canonical oracle separations (Deutsch–Jozsa, Bernstein–Vazirani, and Simon’s exponential birthday gap), formalize BQP and prove BQP ⊆ PP via Feynman path integrals, establish Kitaev’s k-Local Hamiltonian QMA-completeness, and explain QIP = PSPACE.',
@@ -153,7 +153,7 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
   sections: [
     {
       id: 'oracle-model-dj-bv-simon',
-      number: '9.1.1',
+      number: '10.1.1',
       title: 'Oracle Query Separations: Deutsch–Jozsa, Bernstein–Vazirani & Simon’s Algorithm',
       depth: 'concept',
       summary:
@@ -255,7 +255,7 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
           id: 'check-dj-bv-simon-bounds',
           title: 'Diagnostic Check: Deutsch–Jozsa, Bernstein–Vazirani & Simon',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 9.1.1',
+          tag: 'Retrieval Check · Section 10.1.1',
           fragments: 0,
           takeaway:
             'Deutsch–Jozsa only separates BQP from P (not BPP), Bernstein–Vazirani gives a 1-vs-n gap, and Simon’s problem gives the first exponential BQP vs. BPP oracle separation via GF(2) linear equations.',
@@ -291,7 +291,7 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
           ),
           notes: (
             <p>
-              Having seen concrete oracle separations, Section 9.1.2 formalizes the structural complexity classes{' '}
+              Having seen concrete oracle separations, Section 10.1.2 formalizes the structural complexity classes{' '}
               <strong>BQP</strong>, <strong>PP</strong>, <strong>QMA</strong>, and <strong>QIP</strong> without oracles.
             </p>
           ),
@@ -301,7 +301,7 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
     },
     {
       id: 'bqp-pp-qma-local-ham-qip',
-      number: '9.1.2',
+      number: '10.1.2',
       title: 'Formal BQP, BQP ⊆ PP, QMA (Local Hamiltonian) & QIP = PSPACE',
       depth: 'mechanism',
       summary:
@@ -424,7 +424,7 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the huge implication of Kitaev’s theorem for quantum chemistry (Chapter 5 &amp; Chapter 8): if an
+                Notice the huge implication of Kitaev’s theorem for quantum chemistry (Chapter 5 &amp; Chapter 9): if an
                 arbitrary molecule’s ground-state energy problem were solvable in <MathFormula tex="\mathrm{BQP}" />, then{' '}
                 <MathFormula tex="\mathrm{QMA} = \mathrm{BQP}" /> (and <MathFormula tex="\mathrm{NP} \subseteq \mathrm{BQP}" />)!
                 Why does QPE still work for FeMoco? Because QPE needs a <strong>warm-start trial state</strong>{' '}
@@ -454,7 +454,7 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
           id: 'check-bqp-pp-qma-qip',
           title: 'Diagnostic Check: BQP ⊆ PP, QMA-Completeness & QIP = PSPACE',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 9.1.2',
+          tag: 'Retrieval Check · Section 10.1.2',
           fragments: 0,
           takeaway:
             'BQP ⊆ PP ⊆ PSPACE via Feynman path sums; Kitaev’s k-Local Hamiltonian is QMA-complete (beyond conjectured BQP); and multi-round QIP collapses to PSPACE.',
@@ -491,7 +491,7 @@ export const oracleSeparationsAndComplexityClassesTopic: Topic = {
           notes: (
             <p>
               With structural upper bounds (<MathFormula tex="\mathrm{BQP} \subseteq \mathrm{PP} \subseteq \mathrm{PSPACE} = \mathrm{QIP}" />)
-              in place, Topic 9.2 turns to the machinery for proving <strong>lower bounds</strong> and separating{' '}
+              in place, Topic 10.2 turns to the machinery for proving <strong>lower bounds</strong> and separating{' '}
               <MathFormula tex="\mathrm{BQP}" /> from <MathFormula tex="\mathrm{PH}" />!
             </p>
           ),

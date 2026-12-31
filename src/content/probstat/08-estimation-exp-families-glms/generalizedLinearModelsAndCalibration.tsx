@@ -185,7 +185,7 @@ function SeparationHauckDonnerSvg() {
 
 export const generalizedLinearModelsAndCalibrationTopic: Topic = {
   id: 'probstat-08-glms-and-calibration',
-  number: '6.2',
+  number: '7.2',
   title: 'Generalized Linear Models (GLMs), IRLS, Overdispersion & Calibrated Production Inference',
   summary:
     'Build Generalized Linear Models (GLMs) from Exponential Dispersion Families and canonical link functions, run Iteratively Reweighted Least Squares (IRLS), diagnose linear separation, Poisson overdispersion, collinearity, and link misspecification, explore FisherCrlbGlmLab, master 2024–2026 Split Conformal Prediction & glmnet coordinate descent, and deploy Staff-level Ads CTR calibration & ANOVA F-gates.',
@@ -193,14 +193,14 @@ export const generalizedLinearModelsAndCalibrationTopic: Topic = {
   sections: [
     {
       id: 'glms-canonical-links-deviance-irls',
-      number: '6.2.1',
+      number: '7.2.1',
       title: 'Generalized Linear Models (GLMs), Canonical Links, Deviance & IRLS Solver',
       depth: 'mechanism',
       summary:
         'Connect Exponential Families to regression via canonical links g(μ) = θ, measure fit with Deviance, and solve GLMs in quadratic Newton steps via Iteratively Reweighted Least Squares (IRLS).',
       prerequisites: [
-        'Section 6.1.2 (Canonical Exponential Families)',
-        'Section 6.1.3 (Fisher Information & Gauss–Markov OLS)',
+        'Section 7.1.2 (Canonical Exponential Families)',
+        'Section 7.1.3 (Fisher Information & Gauss–Markov OLS)',
       ],
       terms: [
         'Generalized Linear Model (GLM)',
@@ -364,7 +364,7 @@ for step in range(1, 6):
           id: 'check-glm-links-irls',
           title: 'Diagnostic Check: Canonical Links, Deviance & IRLS',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.1',
+          tag: 'Retrieval Check · Section 7.2.1',
           fragments: 0,
           takeaway:
             'Canonical links equate θ = Xβ, IRLS weights equal V(μ) for canonical links (p(1−p) for Logit, μ for Poisson), and Deviance generalizes RSS to all EDFs.',
@@ -412,12 +412,12 @@ for step in range(1, 6):
     },
     {
       id: 'glm-failure-modes-separation-overdispersion',
-      number: '6.2.2',
+      number: '7.2.2',
       title: 'GLM Failure Modes: Separation, Overdispersion, Collinearity & Link Misspecification',
       depth: 'internals',
       summary:
         'Diagnose complete/quasi-complete separation and Hauck–Donner Wald collapse in Logistic regression, fix Poisson overdispersion via Quasi-Poisson and Negative Binomial, and catch collinearity and link misspecification.',
-      prerequisites: ['Section 6.2.1 (GLMs, Canonical Links & IRLS)'],
+      prerequisites: ['Section 7.2.1 (GLMs, Canonical Links & IRLS)'],
       terms: [
         'Linear / Quasi-Complete Separation',
         'Hauck–Donner Effect & Firth Penalization',
@@ -592,7 +592,7 @@ for step in range(1, 6):
           id: 'check-glm-failures',
           title: 'Diagnostic Check: Separation, Overdispersion & Link Selection',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.2',
+          tag: 'Retrieval Check · Section 7.2.2',
           fragments: 0,
           takeaway:
             'Separation causes β̂ → ∞ and Hauck–Donner Wald failure (fixed by LRT + Ridge/Firth); Poisson φ̂ > 1.5 requires Quasi-Poisson or Negative Binomial to prevent false-positive p-values.',
@@ -639,14 +639,14 @@ for step in range(1, 6):
     },
     {
       id: 'lab-sota-and-staff-glm-prod',
-      number: '6.2.3',
+      number: '7.2.3',
       title: 'Interactive Fisher/GLM Lab, 2024–2026 SOTA & Staff Production Telemetry',
       depth: 'sota',
       summary:
         'Explore Cauchy tails, Rao–Blackwell CRLB, Logistic separation, and Poisson overdispersion in FisherCrlbGlmLab; master 2024–2026 Split Conformal Prediction & glmnet coordinate descent; and deploy Staff-level Ads CTR calibration, offset count telemetry, and nested ANOVA F-gates.',
       prerequisites: [
-        'Sections 6.1.1–6.1.3 (Estimation Theory, Exponential Families & CRLB)',
-        'Sections 6.2.1–6.2.2 (GLMs, IRLS & Failure Modes)',
+        'Sections 7.1.1–7.1.3 (Estimation Theory, Exponential Families & CRLB)',
+        'Sections 7.2.1–7.2.2 (GLMs, IRLS & Failure Modes)',
       ],
       terms: [
         'Split Conformal Prediction',
@@ -921,7 +921,7 @@ print(f"Nested F({q}, {n-p}) = {f_stat:.2f}  (gate threshold ~ 2.69 at alpha=0.0
           id: 'check-ch6-synthesis',
           title: 'Concluding Synthesis Check: Estimation Theory, GLMs & Production Calibration',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.2.3',
+          tag: 'Retrieval Check · Section 7.2.3',
           fragments: 0,
           takeaway:
             'Combine CRLB/sufficiency foundations, canonical GLM calibration, negative-downsampling logit correction, exposure offsets, and distribution-free Split Conformal intervals in production ML & telemetry.',
@@ -958,11 +958,11 @@ print(f"Nested F({q}, {n-p}) = {f_stat:.2f}  (gate threshold ~ 2.69 at alpha=0.0
           notes: (
             <>
               <p>
-                Congratulations on completing <strong>Chapter 6: Parametric Estimation Theory, Exponential Families &amp;
+                Congratulations on completing <strong>Chapter 7: Parametric Estimation Theory, Exponential Families &amp;
                 Generalized Linear Models</strong>! You now bridge exact sampling laws (<MathFormula tex="\chi^2, t, F" />),
                 Sufficiency &amp; Rao–Blackwell, Fisher Information &amp; CRLB, and Gauss–Markov BLUE directly into IRLS
                 GLMs, separation/overdispersion diagnostics, Split Conformal Prediction, and production telemetry. Next in
-                Chapter 7, we apply these foundations to{' '}
+                Chapter 8, we apply these foundations to{' '}
                 <strong>Statistical Inference, Sequential Testing &amp; Production A/B Pitfalls</strong>!
               </p>
             </>

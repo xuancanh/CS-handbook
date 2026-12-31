@@ -609,7 +609,7 @@ export const systemFParametricityAndRecursiveTypesTopic: Topic = {
                 and GHC Core) remain 100% type-checked all the way down to machine registers!
               </p>
               <Callout kind="production" title="Rust `dyn Trait` Fat Pointers Are Existential Packages">
-                Look at a Rust trait object <code>&amp;dyn Fn(i32) -&gt; i32</code> (Chapter 6): its two machine words
+                Look at a Rust trait object <code>&amp;dyn Fn(i32) -&gt; i32</code> (Chapter 7): its two machine words
                 are <code>(data_ptr, vtable_ptr)</code>. That is literally an existential package{' '}
                 <MathFormula tex="\exists\,\text{Env}.\; (\text{\&amp;Env} \times \text{VTable}(\text{Env}))" />!
               </Callout>

@@ -324,7 +324,7 @@ function GradualLandscapeSvg() {
 
 export const algebraicEffectsAndGradualTypingTopic: Topic = {
   id: 'algebraic-effects-gradual-typing',
-  number: '7.1',
+  number: '8.1',
   title: 'Algebraic Effect Systems & Gradual Typing Soundness',
   summary:
     'Tracking side effects (Input/Output, Asynchronous execution, Exceptions, State) in row-polymorphic types to eliminate colored-function duplication, compiling handlers via delimited continuations, and evaluating Sound Gradual Typing wrapper taxes against industrial type erasure.',
@@ -332,7 +332,7 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
   sections: [
     {
       id: 'colored-functions-and-effect-handlers',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'The "Colored Function" Problem & Algebraic Effect Handlers',
       depth: 'concept',
       summary:
@@ -573,7 +573,7 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
           id: 'check-algebraic-effects',
           title: 'Diagnostic Check: Effect Polymorphism & Resumable Handlers',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'Effect polymorphism lets a single higher-order function preserve the caller’s effect row ε, and calling `resume(v)` inside a handler delivers `v` back to the exact `perform` suspension point.',
@@ -625,12 +625,12 @@ export const algebraicEffectsAndGradualTypingTopic: Topic = {
     },
     {
       id: 'effect-handlers-internals-sota',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Effect Handler Internals: OCaml 5 Fibers vs. Koka Evidence Passing',
       depth: 'internals',
       summary:
         'Under the hood of production effect handler runtimes: OCaml 5 one-shot segmented stack fibers vs. Koka evidence-passing compilation, tail-resumptive C-call optimization, and 2024–2026 SOTA developments (OxCaml, WasmFX).',
-      prerequisites: ['Section 7.1.1 (Algebraic Effect Handlers)', 'Basic call stack & Application Binary Interface (ABI) frames'],
+      prerequisites: ['Section 8.1.1 (Algebraic Effect Handlers)', 'Basic call stack & Application Binary Interface (ABI) frames'],
       terms: [
         'One-Shot Continuation',
         'Segmented Fiber Stack',
@@ -823,7 +823,7 @@ int koka_ask_tail_resumptive(evv_t* evv) {
     },
     {
       id: 'gradual-typing-soundness-tradeoffs',
-      number: '7.1.3',
+      number: '8.1.3',
       title: 'Gradual Typing Soundness: Contracts, Wrappers & Erasure Trade-Offs',
       depth: 'sota',
       summary:
@@ -1059,7 +1059,7 @@ int koka_ask_tail_resumptive(evv_t* evv) {
           id: 'check-gradual-typing',
           title: 'Diagnostic Check: Gradual Typing Blame, Wrapper Tax & Erasure',
           subtitle: 'Predict → Observe → Explain (POE)',
-          tag: 'Retrieval Check · Section 7.1.3',
+          tag: 'Retrieval Check · Section 8.1.3',
           fragments: 0,
           takeaway:
             'Sound gradual systems enforce boundaries via runtime casts and blame (incurring wrapper overhead at mixed boundaries), whereas erased systems like TypeScript emit zero runtime checks and allow `any` values to violate static types silently.',

@@ -211,7 +211,7 @@ function SimplexMirrorVsPgdSvg() {
 
 export const varianceReductionAndMirrorDescentTopic: Topic = {
   id: 'variance-reduction-and-mirror-descent',
-  number: '7.1',
+  number: '8.1',
   title: 'Stochastic Variance Reduction (SVRG) & Mirror Descent Geometry',
   summary:
     'Why mini-batch Stochastic Gradient Descent (SGD) stalls at an O(σ²/T) / O(1/√T) noise floor, how Stochastic Variance Reduced Gradient (SVRG) and SAGA restore linear convergence via anchor snapshots, and how Bregman Divergences and Kullback–Leibler (KL) Mirror Descent yield dimension-free Multiplicative Weights for online Hedge and RLHF.',
@@ -219,7 +219,7 @@ export const varianceReductionAndMirrorDescentTopic: Topic = {
   sections: [
     {
       id: 'sgd-noise-floor-and-svrg',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Stochastic Gradient Variance & SVRG Anchor Snapshots',
       depth: 'concept',
       summary:
@@ -557,7 +557,7 @@ export const varianceReductionAndMirrorDescentTopic: Topic = {
           id: 'check-svrg-noise-floor',
           title: 'Diagnostic Check: Variance Reduction & SGD Noise Floor',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'SVRG preserves unbiasedness via a periodic full-gradient anchor and cancels per-sample variance at x*, whereas constant-step SGD stalls in an O(ησ*²) ball.',
@@ -604,7 +604,7 @@ export const varianceReductionAndMirrorDescentTopic: Topic = {
     },
     {
       id: 'mirror-descent-bregman-geometry',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Bregman Divergences, Mirror Descent & Simplex Geometry',
       depth: 'mechanism',
       summary:
@@ -921,7 +921,7 @@ export const varianceReductionAndMirrorDescentTopic: Topic = {
           id: 'check-mirror-descent-kl',
           title: 'Diagnostic Check: Mirror Descent & Bregman Geometry',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Kullback–Leibler (KL) Mirror Descent matches the ℓ₁/simplex geometry via negative Shannon entropy, shrinking regret dimension scaling from √d (Euclidean PGD) to √(ln d).',

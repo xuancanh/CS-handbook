@@ -385,7 +385,7 @@ export const dependentRefinementTypesAndSotaTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <strong>Verus</strong> (Lattuada et al., OOPSLA 2023; SOSP 2024) embeds SMT-checked{' '}
                       <code>requires</code>/<code>ensures</code> refinement contracts directly into Rust: because Rust’s
-                      borrow checker already guarantees aliasing exclusivity (Chapter 6), Z3 verifies concurrent lock-free
+                      borrow checker already guarantees aliasing exclusivity (Chapter 7), Z3 verifies concurrent lock-free
                       page tables and storage engines at ~10× higher automation than manual separation logic! Meanwhile{' '}
                       <strong>F*</strong> powers production crypto in Windows/Firefox/Linux, and{' '}
                       <strong>Liquid Haskell</strong> verifies GHC Core via Z3/CVC5.
@@ -481,7 +481,7 @@ fn parse_u32_be(buf: &[u8], off: usize) -> u32
                     lines: [6, 7, 8, 9, 10, 11, 12, 13, 14],
                     title: 'Pattern 2: Phantom Typestate State Machine',
                     explanation:
-                      'Parameterized by phantom state tags (zero bytes at runtime!), `auth(self)` consumes `Conn<Disconnected>` via affine move (Ch 6) and returns `Conn<Authenticated>`. Calling `query` before `auth` is a compile error, not a runtime 401 panic.',
+                      'Parameterized by phantom state tags (zero bytes at runtime!), `auth(self)` consumes `Conn<Disconnected>` via affine move (Ch 7) and returns `Conn<Authenticated>`. Calling `query` before `auth` is a compile error, not a runtime 401 panic.',
                   },
                   {
                     lines: [16, 17, 18, 19],
@@ -506,7 +506,7 @@ fn parse_u32_be(buf: &[u8], off: usize) -> u32
                 <Fragment index={2}>
                   <Callout kind="invariant" title="Typestate Needs Both Phantom Types AND Affine Moves">
                     Notice why typestate works cleanly in Rust yet breaks in Java/Go: without affine move semantics
-                    (Chapter 6), a caller could hold a stale reference to the old <code>Disconnected</code> handle and
+                    (Chapter 7), a caller could hold a stale reference to the old <code>Disconnected</code> handle and
                     reuse it after <code>auth()</code> transitions the underlying socket!
                   </Callout>
                 </Fragment>
@@ -516,7 +516,7 @@ fn parse_u32_be(buf: &[u8], off: usize) -> u32
           notes: (
             <>
               <p>
-                Notice how seamlessly Chapter 5 bridges Type Theory to Chapter 6 (Ownership, Dynamic Dispatch &amp;
+                Notice how seamlessly Chapter 5 bridges Type Theory to Chapter 6 (Semantic Type Soundness &amp; RustBelt) and Chapter 7 (Ownership, Dynamic Dispatch &amp;
                 Borrows)! Existential hiding, GADT/typestate protocols, and affine moves reinforce each other in modern
                 systems languages.
               </p>

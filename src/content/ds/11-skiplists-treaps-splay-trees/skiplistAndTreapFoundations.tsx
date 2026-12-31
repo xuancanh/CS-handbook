@@ -884,7 +884,7 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
                       <code>merge(merge(L, x), R)</code>. Extracting an entire range{' '}
                       <code>[a, b]</code> in <MathFormula tex="O(\log n)" /> is just two{' '}
                       <code>split</code> calls! Adding path-copying inside <code>split/merge</code>{' '}
-                      makes the Treap <strong>fully persistent</strong> (Ch 10)!
+                      makes the Treap <strong>fully persistent</strong> (Ch 11)!
                     </p>
                   </div>
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
@@ -896,7 +896,7 @@ export const skiplistAndTreapFoundationsTopic: Topic = {
                       implicit 0-based index! Now <code>split(t, pos)</code> +{' '}
                       <code>merge(L, R)</code> supports <MathFormula tex="O(\log n)" /> middle-of-array
                       insertion, deletion, block cut-and-paste, and lazy range reversal (like an
-                      Editor Rope in Ch 10).
+                      Editor Rope in Ch 11).
                     </p>
                   </div>
                 </div>

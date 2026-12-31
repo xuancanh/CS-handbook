@@ -10,6 +10,117 @@ import {
 } from '@/primitives';
 import { CellBlastRadiusLoadShedLab } from './labs/CellBlastRadiusLoadShedLab';
 
+function StaticStabilitySvg() {
+  return (
+    <svg
+      viewBox="0 0 840 274"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison of fragile reactive autoscaling recovery that relies on control planes during an Availability Zone outage versus Static Stability with pre-provisioned N+1 capacity and zero control-plane calls"
+    >
+      <defs>
+        <marker id="ss-arr-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--danger)" />
+        </marker>
+        <marker id="ss-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left: Reactive Recovery (Fragile) */}
+      <rect x="14" y="10" width="396" height="218" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.7" />
+      <text x="212" y="33" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
+        A. Reactive Recovery (Control Plane on Critical Path)
+      </text>
+      <text x="212" y="49" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
+        Steady-state run hot (80% util) → relies on autoscaler during outage
+      </text>
+
+      <rect x="34" y="64" width="118" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="93" y="83" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        AZ-1 Fails
+      </text>
+      <text x="93" y="98" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+        33% capacity lost
+      </text>
+
+      <rect x="230" y="64" width="160" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="310" y="83" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Control Plane API
+      </text>
+      <text x="310" y="98" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        Autoscaler / K8s / DNS
+      </text>
+
+      <line x1="152" y1="86" x2="224" y2="86" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#ss-arr-bad)" />
+      <text x="188" y="79" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--danger)">
+        API flood!
+      </text>
+
+      <rect x="34" y="138" width="356" height="74" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="212" y="159" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Control Plane Throttles / Stalls (10–30 min)
+      </text>
+      <text x="212" y="177" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Every tenant calls Launch/Schedule simultaneously; AZ-2 &amp; AZ-3
+      </text>
+      <text x="212" y="193" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        jump 80% → 120% load → M/M/1 collapse before new pods boot!
+      </text>
+
+      {/* Right: Static Stability */}
+      <rect x="430" y="10" width="396" height="218" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="628" y="33" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+        B. Static Stability (Pre-Provisioned AZ Headroom)
+      </text>
+      <text x="628" y="49" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
+        Data plane recovers locally with ZERO control-plane API calls
+      </text>
+
+      {[
+        { az: 'AZ-1', status: 'DARK / EVACUATED', util: '0%', bad: true },
+        { az: 'AZ-2', status: '45% → 67.5% Load', util: 'Pre-warmed', bad: false },
+        { az: 'AZ-3', status: '45% → 67.5% Load', util: 'Pre-warmed', bad: false },
+      ].map((z, idx) => {
+        const y = 64 + idx * 38;
+        return (
+          <g key={z.az}>
+            <rect
+              x="448"
+              y={y}
+              width="360"
+              height="31"
+              rx="6"
+              fill={z.bad ? 'var(--warn-soft)' : 'var(--ok-soft)'}
+              stroke={z.bad ? 'var(--warn)' : 'var(--ok-border)'}
+            />
+            <text x="462" y={y + 20} fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill={z.bad ? 'var(--warn)' : 'var(--ok)'}>
+              {z.az}
+            </text>
+            <text x="530" y={y + 20} fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+              {z.status}
+            </text>
+            <text x="794" y={y + 20} textAnchor="end" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill={z.bad ? 'var(--warn)' : 'var(--ok)'}>
+              {z.util}
+            </text>
+          </g>
+        );
+      })}
+
+      <rect x="448" y="182" width="360" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--ok-border)" />
+      <text x="628" y="202" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Cached routes/certs + local LB drain → sub-second failover!
+      </text>
+
+      {/* Bottom Invariant */}
+      <rect x="14" y="236" width="812" height="30" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="420" y="255" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Static Stability Law: Never depend on a control-plane write/scale API to restore a failing data plane
+      </text>
+    </svg>
+  );
+}
+
 function ShuffleShardingCellsSvg() {
   return (
     <svg
@@ -180,6 +291,7 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
       terms: [
         'Blast Radius',
         'Bulkhead Pattern',
+        'Static Stability',
         'Cell-Based Architecture',
         'Shuffle Sharding',
         'Poison Pill',
@@ -282,6 +394,72 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           ],
         },
         {
+          id: 'static-stability-az-preprovisioning',
+          title: 'Static Stability: Keeping Control Planes Off the Outage Critical Path',
+          subtitle:
+            'Why reactive autoscaling and dynamic config pushes fail during Availability Zone (AZ) grey failures—and how pre-provisioned capacity recovers locally',
+          tag: 'Staff · Static Stability',
+          fragments: 2,
+          takeaway:
+            'A statically stable data plane survives losing an Availability Zone with zero control-plane API calls by pre-provisioning N/(N − 1) spare capacity and caching routing/auth state locally.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StaticStabilitySvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Control Plane vs. Data Plane Independence</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Control planes (autoscalers, Kubernetes schedulers, VM launch APIs, dynamic DNS writers) have lower
+                      availability than data planes and suffer <strong>thundering-herd congestion</strong> right when an
+                      AZ fails. Data planes must continue serving and draining unhealthy AZs even if the control plane
+                      is completely unreachable.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Pre-Provisioned AZ Capacity Math
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Across <MathFormula tex="N" /> equal AZs, losing 1 AZ multiplies survivor load by{' '}
+                      <MathFormula tex="\frac{N}{N-1}" /> (<code>1.5×</code> for 3 AZs; <code>2.0×</code> for 2 AZs).
+                      Running 3 AZs at <code>&le; 45%–50%</code> steady-state utilization caps post-evacuation load at{' '}
+                      <code>67.5%–75%</code>—staying below the M/M/1 tail cliff with <strong>zero</strong> scaling API
+                      calls.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Static Stability</strong> (AWS Builders’ Library) is one of the highest-leverage Staff/Principal
+                resilience checks: trace your recovery path during an AZ outage and strike out every step that requires
+                creating new compute, mutating IAM/routing tables, or querying a central control-plane database.
+              </p>
+              <Callout kind="invariant" title="Static Stability Checklist: Cached State & Pre-Warmed Pools">
+                Data-plane proxies and cells must hold locally cached routing maps, TLS certificates, and auth/quota
+                snapshots with long fallback TTLs (hours, not seconds). If the control plane freezes during an incident,
+                stale-but-valid local state keeps existing customers online while passive health checks route around the
+                broken AZ.
+              </Callout>
+            </>
+          ),
+          terms: ['Static Stability'],
+          references: [
+            {
+              label: 'Static Stability Using Availability Zones',
+              authors: 'Amazon Web Services (AWS)',
+              venue: "Amazon Builders' Library",
+              year: 2020,
+            },
+          ],
+        },
+        {
           id: 'deterministic-shuffle-sharding-combinatorics',
           title: 'Deterministic Shuffle Sharding: C(N, K) Virtual Isolation Without N× Cost',
           subtitle:
@@ -350,6 +528,72 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
           ],
         },
         {
+          id: 'static-stability-az-preprovisioning',
+          title: 'Static Stability: Keeping Control Planes Off the Outage Critical Path',
+          subtitle:
+            'Why reactive autoscaling and dynamic config pushes fail during Availability Zone (AZ) grey failures—and how pre-provisioned capacity recovers locally',
+          tag: 'Staff · Static Stability',
+          fragments: 2,
+          takeaway:
+            'A statically stable data plane survives losing an Availability Zone with zero control-plane API calls by pre-provisioning N/(N − 1) spare capacity and caching routing/auth state locally.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StaticStabilitySvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Control Plane vs. Data Plane Independence</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Control planes (autoscalers, Kubernetes schedulers, VM launch APIs, dynamic DNS writers) have lower
+                      availability than data planes and suffer <strong>thundering-herd congestion</strong> right when an
+                      AZ fails. Data planes must continue serving and draining unhealthy AZs even if the control plane
+                      is completely unreachable.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Pre-Provisioned AZ Capacity Math
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Across <MathFormula tex="N" /> equal AZs, losing 1 AZ multiplies survivor load by{' '}
+                      <MathFormula tex="\frac{N}{N-1}" /> (<code>1.5×</code> for 3 AZs; <code>2.0×</code> for 2 AZs).
+                      Running 3 AZs at <code>&le; 45%–50%</code> steady-state utilization caps post-evacuation load at{' '}
+                      <code>67.5%–75%</code>—staying below the M/M/1 tail cliff with <strong>zero</strong> scaling API
+                      calls.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                <strong>Static Stability</strong> (AWS Builders’ Library) is one of the highest-leverage Staff/Principal
+                resilience checks: trace your recovery path during an AZ outage and strike out every step that requires
+                creating new compute, mutating IAM/routing tables, or querying a central control-plane database.
+              </p>
+              <Callout kind="invariant" title="Static Stability Checklist: Cached State & Pre-Warmed Pools">
+                Data-plane proxies and cells must hold locally cached routing maps, TLS certificates, and auth/quota
+                snapshots with long fallback TTLs (hours, not seconds). If the control plane freezes during an incident,
+                stale-but-valid local state keeps existing customers online while passive health checks route around the
+                broken AZ.
+              </Callout>
+            </>
+          ),
+          terms: ['Static Stability'],
+          references: [
+            {
+              label: 'Static Stability Using Availability Zones',
+              authors: 'Amazon Web Services (AWS)',
+              venue: "Amazon Builders' Library",
+              year: 2020,
+            },
+          ],
+        },
+        {
           id: 'check-shuffle-sharding-blast-radius',
           title: 'Diagnostic Check: Cell Sizing & Shuffle Sharding Combinatorics',
           subtitle: 'Predict → Observe → Explain (POE)',
@@ -409,6 +653,8 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
         'Chaos Engineering',
         'Steady-State Hypothesis',
         'Game Day Drill',
+        'FMEA (Failure Modes & Effects Analysis)',
+        'STAMP / STPA Hazard Analysis',
       ],
       slides: [
         {
@@ -519,6 +765,119 @@ export const cellsShuffleShardingAndResilienceTopic: Topic = {
               authors: 'Rosenthal, C., & Jones, N.',
               venue: "O'Reilly Media",
               year: 2020,
+            },
+          ],
+        },
+        {
+          id: 'systematic-hazard-analysis-fmea-stamp',
+          title: 'Systematic Hazard Analysis: FMEA vs. STAMP / STPA Checklists',
+          subtitle:
+            'Combining bottom-up component checklists (FMEA) with top-down control-loop hazard analysis (STAMP/STPA) before incidents occur',
+          tag: 'Staff · Hazard Analysis',
+          fragments: 2,
+          takeaway:
+            'Use FMEA to audit single-component failures (timeouts, certs, disks) and STAMP/STPA to catch emergent feedback-loop failures (retry storms, flapping health checks) where every component is healthy in isolation.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.75rem 0.9rem', borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.45rem' }}>
+                  Bottom-Up FMEA Matrix (Component → Failure Mode → Blast Radius → Mitigation)
+                </div>
+                <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.77rem' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid var(--border-strong)', textAlign: 'left', color: 'var(--text-muted)' }}>
+                        <th style={{ padding: '0.3rem 0.45rem' }}>Component</th>
+                        <th style={{ padding: '0.3rem 0.45rem' }}>Failure Mode</th>
+                        <th style={{ padding: '0.3rem 0.45rem' }}>System Effect</th>
+                        <th style={{ padding: '0.3rem 0.45rem' }}>Detection</th>
+                        <th style={{ padding: '0.3rem 0.45rem' }}>Deterministic Mitigation</th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ color: 'var(--text-secondary)' }}>
+                      <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '0.32rem 0.45rem', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>Redis RLS</td>
+                        <td style={{ padding: '0.32rem 0.45rem' }}>100 ms network stall</td>
+                        <td style={{ padding: '0.32rem 0.45rem', color: 'var(--danger)' }}>Proxy worker threads block</td>
+                        <td style={{ padding: '0.32rem 0.45rem', fontFamily: 'var(--font-mono)' }}>RLS p99 &gt; 5 ms</td>
+                        <td style={{ padding: '0.32rem 0.45rem', color: 'var(--ok)' }}>5 ms timeout + fail-open local bucket</td>
+                      </tr>
+                      <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '0.32rem 0.45rem', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>Autoscaler</td>
+                        <td style={{ padding: '0.32rem 0.45rem' }}>API 503 on AZ evacuation</td>
+                        <td style={{ padding: '0.32rem 0.45rem', color: 'var(--danger)' }}>Surviving AZs saturate</td>
+                        <td style={{ padding: '0.32rem 0.45rem', fontFamily: 'var(--font-mono)' }}>Scale lag &gt; 60 s</td>
+                        <td style={{ padding: '0.32rem 0.45rem', color: 'var(--ok)' }}>Static stability N+1 pre-provisioning</td>
+                      </tr>
+                      <tr>
+                        <td style={{ padding: '0.32rem 0.45rem', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>Cell Router</td>
+                        <td style={{ padding: '0.32rem 0.45rem' }}>Corrupt config push</td>
+                        <td style={{ padding: '0.32rem 0.45rem', color: 'var(--danger)' }}>100% fleet 5xx outage</td>
+                        <td style={{ padding: '0.32rem 0.45rem', fontFamily: 'var(--font-mono)' }}>Canary burn &gt; 14.4×</td>
+                        <td style={{ padding: '0.32rem 0.45rem', color: 'var(--ok)' }}>Canary rings + frozen local config</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. FMEA: Component-Level Failure Checklists</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <strong>Failure Modes and Effects Analysis (FMEA)</strong> walks every box in your architecture
+                      diagram (DB primary, TLS cert, DNS TTL, WAL disk, queue consumer) and scores{' '}
+                      <code>Severity × Occurrence × Detection</code>. Ideal for catching missing timeouts, expired certs,
+                      and unmonitored single points of failure.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      2. STAMP / STPA: Control-Loop Feedback Hazards
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <strong>STAMP / STPA</strong> (Leveson) treats outages as <em>unsafe control actions</em> across
+                      feedback loops when <strong>no component broke</strong>: (1) shedder acts too late, (2) blind
+                      retries amplify load, (3) flapping health checks oscillate traffic, or (4) stale circuit breaker
+                      stays open too long. Feed both FMEA &amp; STPA directly into Chaos Game Days!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice why Staff/Principal design reviews pair <strong>FMEA</strong> with <strong>STAMP/STPA</strong>:
+                FMEA excels at enumerating broken parts (e.g., “what if Redis returns <code>ECONNREFUSED</code>?”), yet
+                some of the worst production outages happen when <em>every part is operating within its unit spec</em>—for
+                example, a brief garbage-collection pause trips a client retry loop, which saturates the connection pool,
+                which trips a health check, which drains healthy pods and cascades into a metastable collapse.
+              </p>
+              <Callout kind="research" title="From Hazard Checklists to Game Day Invariants">
+                Every row in your FMEA table and every unsafe control action in your STPA loop review becomes a concrete{' '}
+                <strong>Game Day test case</strong>: inject the exact stall, verify telemetry detects it within budget,
+                and confirm automated static-stability / shedding guardrails hold without human intervention.
+              </Callout>
+            </>
+          ),
+          terms: ['FMEA (Failure Modes & Effects Analysis)', 'STAMP / STPA Hazard Analysis'],
+          references: [
+            {
+              label: 'Engineering a Safer World: Systems Thinking Applied to Safety (STAMP / STPA)',
+              authors: 'Leveson, N. G.',
+              venue: 'MIT Press',
+              year: 2011,
+            },
+            {
+              label: 'Chaos Engineering',
+              authors: 'Basiri, A., Behnam, N., de Rooij, R., Hochstein, L., Kosewski, L., Reynolds, J., & Rosenthal, C.',
+              venue: 'IEEE Software, 33(3), 35–41',
+              year: 2016,
             },
           ],
         },

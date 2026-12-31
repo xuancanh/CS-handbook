@@ -769,7 +769,7 @@ export const shorsAlgorithmAndCryptanalysisTopic: Topic = {
             <p>
               With Chapter 4 complete, you have seen how phase interference + QFT unlocks exponential speedups for
               structured Abelian problems—and after exploring fault-tolerant QSVT and Hamiltonian simulation in Chapter 5,
-              <strong>Quantum Error Correction (QEC)</strong> (Chapter 6) reveals the decisive engineering barrier
+              <strong>Quantum Error Correction (QEC)</strong> (Chapter 7) reveals the decisive engineering barrier
               separating today’s noisy qubits from the ~20 million physical qubits needed for Shor at cryptographic scale.
             </p>
           ),

@@ -261,7 +261,7 @@ function NyquistIsiSvg() {
 
 export const noisyChannelsAndShannonLimitTopic: Topic = {
   id: 'infotheory-03-noisy-channels',
-  number: '5.1',
+  number: '6.1',
   title: 'Noisy Channels, Channel Capacity & Physical Limits',
   summary:
     'Formalize Discrete Memoryless Channels (BSC & BEC), derive Channel Capacity C = max I(X;Y) and Shannon’s Noisy-Channel Coding Theorem (R < C), and connect Nyquist’s 2B Inter-Symbol Interference ceiling to the Shannon–Hartley AWGN bound.',
@@ -269,7 +269,7 @@ export const noisyChannelsAndShannonLimitTopic: Topic = {
   sections: [
     {
       id: 'dmc-and-channel-coding-theorem',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Discrete Memoryless Channels (DMC) & Channel Coding Theorem',
       depth: 'concept',
       summary:
@@ -417,7 +417,7 @@ export const noisyChannelsAndShannonLimitTopic: Topic = {
                 driving error probability exponentially toward zero!
               </p>
               <Callout kind="production" title="Source–Channel Separation Theorem">
-                Shannon also proved that compressing a source down to its entropy <MathFormula tex="H(S)" /> (Chapter 3:
+                Shannon also proved that compressing a source down to its entropy <MathFormula tex="H(S)" /> (Chapter 4:
                 Huffman / Asymmetric Numeral Systems (ANS)) and then protecting it with a channel code at rate{' '}
                 <MathFormula tex="R &lt; C" /> is asymptotically optimal whenever{' '}
                 <MathFormula tex="H(S) &lt; C" />—justifying separate compression (<code>zstd</code>) and Forward Error
@@ -507,7 +507,7 @@ export const noisyChannelsAndShannonLimitTopic: Topic = {
           id: 'check-dmc-capacity',
           title: 'Diagnostic Check: BSC vs. BEC Capacity & Coding Rate',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'Because BEC reveals erasure indices, its capacity 1 − ε exceeds BSC capacity 1 − H₂(p) at any non-trivial noise rate—and reliable coding requires rate R < C.',
@@ -557,12 +557,12 @@ export const noisyChannelsAndShannonLimitTopic: Topic = {
     },
     {
       id: 'nyquist-isi-and-shannon-hartley',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Nyquist ISI Ceiling, Shannon–Hartley & Bandwidth–Power Trade-Off',
       depth: 'mechanism',
       summary:
         'Connect Nyquist’s noiseless 2B Inter-Symbol Interference (ISI) symbol limit to the Additive White Gaussian Noise (AWGN) Shannon–Hartley capacity C = B log₂(1 + SNR), and analyze bandwidth-limited vs. power-limited systems.',
-      prerequisites: ['Section 5.1.1 (Channel Capacity C = max I(X;Y))'],
+      prerequisites: ['Section 6.1.1 (Channel Capacity C = max I(X;Y))'],
       terms: [
         'Inter-Symbol Interference (ISI)',
         'Nyquist Rate',
@@ -804,7 +804,7 @@ export const noisyChannelsAndShannonLimitTopic: Topic = {
           id: 'check-shannon-hartley',
           title: 'Diagnostic Check: Nyquist Rate vs. Shannon–Hartley Trade-Off',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'Increasing transmit power cannot eliminate Nyquist Inter-Symbol Interference at fixed bandwidth B, and widening B at fixed power P hits the finite C_∞ = P/(N₀ ln 2) asymptote.',

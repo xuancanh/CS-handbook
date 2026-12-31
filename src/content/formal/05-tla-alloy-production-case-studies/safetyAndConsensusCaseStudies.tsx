@@ -188,7 +188,7 @@ function RaftLeaseTimelineSvg() {
 
 export const safetyAndConsensusCaseStudiesTopic: Topic = {
   id: 'safety-consensus-case-studies',
-  number: '7.1',
+  number: '8.1',
   title: 'Safety & Consensus Production Case Studies',
   summary:
     'Formalize and trace real-world Staff/Principal distributed correctness bugs: Distributed Lock Garbage Collection (GC) pause split-brain with Fencing Tokens, Raft Leader Read Leases vs. bounded clock drift, and Two-Phase Commit (2PC) coordinator-crash blocking.',
@@ -196,7 +196,7 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
   sections: [
     {
       id: 'distributed-locks-gc-fencing',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Distributed Locks, GC Pause Split-Brain & Fencing Tokens',
       depth: 'concept',
       summary:
@@ -410,12 +410,12 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
     },
     {
       id: 'raft-leader-leases-clock-drift',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Raft Leader Read Leases vs. Bounded Clock Drift',
       depth: 'internals',
       summary:
         'Compare Raft ReadIndex quorum checks against local Leader Read Leases, derive the exact clock-skew inequality bounding linearizable read safety, and test edge cases under virtualization freezes.',
-      prerequisites: ['Section 7.1.1 (Asynchrony & Split-Brain Traces)'],
+      prerequisites: ['Section 8.1.1 (Asynchrony & Split-Brain Traces)'],
       terms: [
         'Raft ReadIndex',
         'Leader Read Lease',
@@ -585,7 +585,7 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           id: 'check-locks-and-raft-leases',
           title: 'Diagnostic Check: Fencing Tokens & Raft Leader Lease Bounds',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 7.1.1–7.1.2',
+          tag: 'Retrieval Check · Section 8.1.1–8.1.2',
           fragments: 0,
           takeaway:
             'Fencing tokens protect against unbounded client pauses at the storage layer, whereas Raft leader leases remain vulnerable if clock skew or VM pauses exceed the margin between lease expiry and follower election.',
@@ -633,12 +633,12 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
     },
     {
       id: 'two-phase-commit-blocking',
-      number: '7.1.3',
+      number: '8.1.3',
       title: 'Two-Phase Commit (2PC) Coordinator-Crash Blocking States',
       depth: 'internals',
       summary:
         'Model Two-Phase Commit (2PC) in TLA+-style state transitions, trace the exact coordinator-crash blocking state where participants hold locks indefinitely, and evaluate Paxos/Raft-replicated coordinators vs. Three-Phase Commit (3PC).',
-      prerequisites: ['Section 7.1.2 (Quorum Consensus & Failure Models)'],
+      prerequisites: ['Section 8.1.2 (Quorum Consensus & Failure Models)'],
       terms: [
         'Two-Phase Commit (2PC)',
         'Prepared (Uncertain) State',
@@ -769,7 +769,7 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           id: 'check-twopc-blocking',
           title: 'Diagnostic Check: Two-Phase Commit (2PC) & Coordinator Failure',
           subtitle: 'Predict -> Observe -> Explain',
-          tag: 'Retrieval Check · Section 7.1.3',
+          tag: 'Retrieval Check · Section 8.1.3',
           fragments: 0,
           takeaway:
             'In 2PC, participants stuck in PREPARED must block until the coordinator (or its replicated Raft/Paxos group) recovers, because unilateral decisions can violate atomic commit.',
@@ -806,7 +806,7 @@ export const safetyAndConsensusCaseStudiesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Topic 7.1 connects three pillars of production distributed systems: (1) Fencing Tokens fix
+                Notice how Topic 8.1 connects three pillars of production distributed systems: (1) Fencing Tokens fix
                 asynchronous client pauses at storage, (2) Leader Leases show where physical clock skew breaks
                 consensus reads, and (3) Consensus-replicated 2PC fixes single-coordinator blocking!
               </p>

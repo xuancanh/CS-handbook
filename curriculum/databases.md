@@ -56,7 +56,7 @@ Ch 1: Foundations & Data Models (Why flat files fail → DBMS 4-layer architectu
 ## Chapter 6: Transactions, Isolation & Concurrency Control (`src/content/db/05-transactions-isolation`)
 - **Prerequisites:** Chapters 1–5 (pages, tuples, constraints, B+Trees/LSMs, concurrent access).
 - **Topic 6.1 — ACID, Serializability & Isolation Anomalies (`Concept` → `Mechanism`):** Unpacking ACID; schedules, conflict serializability & precedence graphs; Dirty Read, Non-Repeatable Read, Phantom, Lost Update, and Write Skew; ANSI SQL levels vs. Berenson et al. (1995) & Snapshot Isolation; **Interactive Lab: `MvccIsolationLab`**.
-- **Topic 6.2 — 2PL, OCC, MVCC & Serializable Snapshot Isolation (`Mechanism` → `Internals` → `SOTA`):** Strict 2PL, wait-for deadlock detection vs. Wait-Die/Wound-Wait, intent & InnoDB next-key gap locks; OCC & Silo; MVCC (PostgreSQL `xmin`/`xmax`/VACUUM & XID wraparound vs. InnoDB Undo Logs); PostgreSQL SSI (`SIREAD` rw-antidependency cycles).
+- **Topic 6.2 — 2PL, OCC, MVCC & Serializable Snapshot Isolation (`Mechanism` → `Internals` → `SOTA`):** Strict 2PL, wait-for deadlock detection vs. Wait-Die/Wound-Wait, intent & InnoDB next-key gap locks; OCC & Silo; MVCC (PostgreSQL `xmin`/`xmax`/VACUUM, XID wraparound & `MultiXact` `pg_multixact/offsets` + `members` $2^{31}$ wraparound vs. InnoDB Undo Logs); PostgreSQL SSI (`SIREAD` rw-antidependency cycles).
 
 ## Chapter 7: Write-Ahead Logging, Crash Recovery & ARIES (`src/content/db/06-logging-crash-recovery`)
 - **Prerequisites:** Chapters 1–6 (buffer pool dirty pages, transactions, commit/abort).
@@ -71,7 +71,7 @@ Ch 1: Foundations & Data Models (Why flat files fail → DBMS 4-layer architectu
 ## Chapter 9: Query Optimization, Cost Models & Production Tuning (`src/content/db/08-query-optimization-production`)
 - **Prerequisites:** Chapters 1–8 (SQL CTEs/windows, full storage, index, concurrency, recovery, and execution stack).
 - **Topic 9.1 — Logical Rewrites, Statistics & Plan Search (`Concept` → `Mechanism` → `Internals`):** Heuristic rewrites (predicate/projection pushdown, decorrelation); histograms, MCVs, NDV, independence assumption traps; System R DP (Selinger 1979) vs. Cascades top-down memoization (Graefe 1995); **Interactive Lab: `QueryOptimizerLab`**.
-- **Topic 9.2 — Production EXPLAIN, Adaptive Execution & DB Security (`Internals` → `SOTA`):** Reading PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` like a Principal Engineer; nested-loop misestimate catastrophes, parameter sniffing, Adaptive Query Execution (AQE); PgBouncer connection pooling; SQL injection prevention, Row-Level Security (RLS), and envelope KMS encryption.
+- **Topic 9.2 — Production EXPLAIN, Adaptive Execution & DB Security (`Internals` → `SOTA`):** Reading PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` like a Principal Engineer; nested-loop misestimate catastrophes, parameter sniffing, Adaptive Query Execution (AQE); PgBouncer connection pooling & RAM sizing; zero-downtime online DDL & lock-queue poisoning (`lock_timeout` retry traps, `gh-ost`/`pt-osc`/`pgroll`, `CREATE INDEX CONCURRENTLY`, `pg_repack`); SQL injection prevention, Row-Level Security (RLS), and envelope KMS encryption.
 
 ## Chapter 10: Distributed Databases & NewSQL Architectures (`src/content/db/09-distributed-db-newsql`)
 - **Prerequisites:** Chapters 1–9 (full single-node SQL, storage, MVCC, WAL/ARIES, joins, optimization). Self-contained primers on replication/consensus/2PC so the chapter stands cleanly on its own.

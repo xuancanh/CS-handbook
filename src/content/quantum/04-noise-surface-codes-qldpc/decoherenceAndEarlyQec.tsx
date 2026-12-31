@@ -221,7 +221,7 @@ const SHOR_SYNDROME_PYTHON = `def decode_shor_9_qubit(z_syndromes, x_syndromes):
 
 export const decoherenceAndEarlyQecTopic: Topic = {
   id: 'decoherence-and-early-qec',
-  number: '6.1',
+  number: '7.1',
   title: 'Quantum Noise, Density Matrices & Discrete Error Syndromes',
   summary:
     'Understand physical qubit decoherence (T₁ energy relaxation and T₂ dephasing), represent open-system mixed states via Density Matrices (Tr(ρ²) < 1) and Kraus channels, and see how Knill–Laflamme conditions and stabilizer syndrome measurement digitize continuous noise in 3-qubit and Shor 9-qubit codes.',
@@ -229,7 +229,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
   sections: [
     {
       id: 't1-t2-decoherence-density-matrices',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Physical Decoherence (T₁, T₂) & Density Matrix Channels',
       depth: 'concept',
       summary:
@@ -419,7 +419,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
           id: 'check-t1-t2-density-matrix',
           title: 'Diagnostic Check: Decoherence Timescales & Density Matrix Purity',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           fragments: 0,
           takeaway:
             'Dephasing erases off-diagonal entries ρ₀₁ without altering Z-basis populations ρ₀₀, ρ₁₁, dropping purity Tr(ρ²) below 1.',
@@ -467,7 +467,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
     },
     {
       id: 'syndrome-collapse-three-qubit-shor',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Discrete Syndrome Collapse: 3-Qubit & Shor 9-Qubit Codes',
       depth: 'mechanism',
       summary:
@@ -750,7 +750,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
                 Notice an important subtlety: the outer phase stabilizers <MathFormula tex="X_0\cdots X_5" /> are{' '}
                 <em>weight-6</em>, and 3-qubit codes cannot match the 2D planar nearest-neighbor locality of physical
                 hardware. To scale fault-tolerantly on planar chips, we need local checks—which brings us to Surface
-                Codes in Section 6.2.
+                Codes in Section 7.2.
               </p>
             </>
           ),
@@ -774,7 +774,7 @@ export const decoherenceAndEarlyQecTopic: Topic = {
           id: 'check-syndrome-discretization-shor',
           title: 'Diagnostic Check: Syndrome Measurement & Shor 9-Qubit Recovery',
           subtitle: 'Predict–Observe–Explain (POE) Retrieval Check',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             'Measuring stabilizers projects continuous noise onto discrete Pauli eigenstates without leaking α or β, and commuting X/Z checks resolve Y = iXZ independently.',

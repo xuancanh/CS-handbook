@@ -1,8 +1,8 @@
-# Curriculum: Data Structures (Expanded 11-Chapter Foundations-First Track)
+# Curriculum: Data Structures (Expanded 12-Chapter Foundations-First Track)
 
-> **Area:** 02 · Algorithms and Theory · **Track:** Linear/Linked Basics & Hash Tables through Hardware-Sympathetic SIMD Layouts, Randomized/Self-Adjusting Search Structures, Trees/Heaps/Tries, Persistent HAMT/Prolly & Succinct Sketches  
+> **Area:** 02 · Algorithms and Theory · **Track:** Linear/Linked Basics & Hash Tables through Hardware-Sympathetic SIMD Layouts, Randomized/Self-Adjusting Search Structures, Trees/Heaps/Tries, Dynamic Trees & Static Range Queries, Persistent HAMT/Prolly & Succinct Sketches  
 > **Audience:** Graduate students & Staff/Principal Engineers  
-> **Format:** 11 Chapters · 11 Bespoke Interactive Labs · Slide Mode & Reference Mode
+> **Format:** 12 Chapters · 12 Bespoke Interactive Labs · Slide Mode & Reference Mode
 
 ---
 
@@ -17,5 +17,6 @@
 7. **Ch 7 · Cache-Aware In-RAM B-Trees, Eytzinger & Adaptive Radix Tries (`03-trees-btrees-art-in-ram` · `dsModule03TreesArt`)** — Cache-line B-Trees (`BTreeMap`), Eytzinger branchless `cmov` layout, Cache-Oblivious vEB trees, and Adaptive Radix Trees (`Node4/16/48/256`, `ART-OLC`, `HOT`, `Linux Maple Tree`). Lab: `ArtAndInRamBtreeLab`.
 8. **Ch 8 · Binary Heaps, Prefix Tries, Graphs & Disjoint-Set Union (`10-binary-heaps-tries-graphs-dsu` · `dsModule10HeapsTriesGraphs`)** — Binary Heap implicit array (`2i+1`, `2i+2`), sift-up/sift-down & Floyd $O(n)$ `build_heap`, Top-$K$/Merge-$K$, Prefix Tries & Radix Trees, Graph Matrix/List/Edge-List trade-offs, and Disjoint-Set Union (`Union-Find` rank + path compression). Lab: `HeapTrieDsuBasicsLab`.
 9. **Ch 9 · $d$-ary Heaps, Timing Wheels, Fenwick & Segment Trees (`04-heaps-ranges-fenwick-segment` · `dsModule04HeapsRanges`)** — Cache-friendly $d$-ary heaps, Fibonacci heaps, Hierarchical Timing Wheels, Fenwick (`i & -i`), Iterative/Lazy Segment Trees & $O(1)$ Sparse Tables. Lab: `SegmentAndFenwickLab`.
-10. **Ch 10 · Persistent Structures, HAMTs, Ropes & Prolly Trees (`05-persistent-prolly-rope-structures` · `dsModule05PersistentProlly`)** — Immutability & path copying, 32-way `popcnt` HAMTs, Editor Ropes & Piece Tables, and Prolly Trees ($O(\text{diff})$ CDC Merkle sync). Lab: `PersistentHamtProllyLab`.
-11. **Ch 11 · Succinct Bitvectors, Wavelet Trees & Streaming Sketches (`06-succinct-graphs-sketches` · `dsModule06SuccinctGraphs`)** — Jacobson Rank/Select `o(n)` + `LOUDS`/`DFUDS`, Wavelet Trees, CSR/Aspen graphs, Count-Min Sketch, HyperLogLog++ & KLL/DDSketch. Lab: `SuccinctRankSelectLab`.
+10. **Ch 10 · Dynamic Trees, Path/Subtree Decompositions & Static Range Queries (`12-dynamic-trees-hld-euler-link-cut` · `dsModule12DynamicTreesHld`)** — Rooted tree DFS flattening (`tin`/`tout`), Static Range Toolkit (Sparse Table $O(1)$ idempotent RMQ, Binary Lifting $O(\log n)$ LCA & $k$-th ancestor, Sqrt Decomposition & Mo's Offline Algorithm), Light-Edge Lemma ($\le \lfloor \log_2 n \rfloor$ light hops) & Four-Russians $\pm 1$ RMQ-LCA reduction, Heavy-Light Decomposition (`HLD`), Euler-Tour Trees (`ETT`), Link-Cut Trees (`LCT`, Sleator–Tarjan preferred-path potential, `access`/`makeroot`/`link`/`cut`), Top Trees, Holm–de Lichtenberg–Thorup $O(\log^2 n)$ dynamic connectivity, and batch-parallel `ETT`/`RC-Trees` (`ParlayLib`/`Aspen`). Lab: `DynamicTreesRangeLab`.
+11. **Ch 11 · Persistent Structures, HAMTs, Ropes & Prolly Trees (`05-persistent-prolly-rope-structures` · `dsModule05PersistentProlly`)** — Immutability & path copying, 32-way `popcnt` HAMTs, Editor Ropes & Piece Tables, and Prolly Trees ($O(\text{diff})$ CDC Merkle sync). Lab: `PersistentHamtProllyLab`.
+12. **Ch 12 · Succinct Bitvectors, Wavelet Trees & Streaming Sketches (`06-succinct-graphs-sketches` · `dsModule06SuccinctGraphs`)** — Jacobson Rank/Select `o(n)` + `LOUDS`/`DFUDS`, Wavelet Trees, CSR/Aspen graphs, Count-Min Sketch, HyperLogLog++ & KLL/DDSketch. Lab: `SuccinctRankSelectLab`.

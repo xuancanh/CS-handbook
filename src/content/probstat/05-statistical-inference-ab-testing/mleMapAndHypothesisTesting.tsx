@@ -245,7 +245,7 @@ function HypothesisTestingErrorsSvg() {
 
 export const mleMapAndHypothesisTestingTopic: Topic = {
   id: 'probstat-05-mle-map-hypothesis-testing',
-  number: '7.1',
+  number: '8.1',
   title: 'Point Estimation (MLE vs. MAP) & Hypothesis Testing',
   summary:
     'Maximum Likelihood Estimation (MLE) vs. Maximum A Posteriori (MAP) estimation and its L1/L2 regularization duality, followed by Null Hypothesis Significance Testing (NHST), p-values, Type I/II errors, statistical power, Minimum Detectable Effect (MDE) sample sizing, and CUPED variance reduction.',
@@ -253,7 +253,7 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
   sections: [
     {
       id: 'mle-vs-map-estimation',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Maximum Likelihood Estimation (MLE) vs. Maximum A Posteriori (MAP)',
       depth: 'concept',
       summary:
@@ -261,7 +261,7 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
       prerequisites: [
         'Chapter 2 (Bayes’ Theorem)',
         'Chapter 3 (Bernoulli & Gaussian Distributions, CLT)',
-        'Chapter 6 (Fisher Information, CRLB & Exponential Families)',
+        'Chapter 7 (Fisher Information, CRLB & Exponential Families)',
       ],
       terms: [
         'Maximum Likelihood Estimation (MLE)',
@@ -454,7 +454,7 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
           id: 'check-mle-vs-map',
           title: 'Diagnostic Check: MLE vs. MAP Shrinkage & Prior Geometry',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.1',
+          tag: 'Retrieval Check · Section 8.1.1',
           fragments: 0,
           takeaway:
             'MAP equals penalized MLE with log p(θ) acting as a finite-sample regularizer (L2 for Gaussian, L1 for Laplace, pseudocounts for Beta), vanishing relative to O(n) data likelihood as n → ∞.',
@@ -502,15 +502,15 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
     },
     {
       id: 'hypothesis-testing-power-mde',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Hypothesis Testing: p-Values, Type I/II Errors, Power & CUPED',
       depth: 'mechanism',
       summary:
         'Formulate Null Hypothesis Significance Testing (NHST), interpret p-values without inverse-probability fallacies, compute sample sizes from Minimum Detectable Effect (MDE) and Power (1 − β), and cut required traffic using Controlled-Experiment Using Pre-Experiment Data (CUPED).',
       prerequisites: [
-        'Section 7.1.1 (MLE & Asymptotic Normality)',
+        'Section 8.1.1 (MLE & Asymptotic Normality)',
         'Chapter 3 (Central Limit Theorem)',
-        'Chapter 6 (t & χ² Sampling Distributions)',
+        'Chapter 7 (t & χ² Sampling Distributions)',
       ],
       terms: [
         'Null Hypothesis Significance Testing (NHST)',
@@ -719,7 +719,7 @@ export const mleMapAndHypothesisTestingTopic: Topic = {
           id: 'check-power-mde-pvalue',
           title: 'Diagnostic Check: Power, MDE Scaling & p-Value Interpretation',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Halving Minimum Detectable Effect (MDE) requires 4× sample size per arm; CUPED reduces variance by (1 − ρ²) using pre-experiment covariates; p-values measure P(data | H₀), never P(H₀ | data).',

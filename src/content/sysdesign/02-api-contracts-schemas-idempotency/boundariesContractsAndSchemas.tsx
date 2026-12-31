@@ -336,6 +336,178 @@ function ExpandContractDdlSvg() {
   );
 }
 
+function MoneyUnitsTimeSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 264"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Contract invariants for Money and Physical Units using fixed-point minor units and explicit unit suffixes, and Time using UTC instants versus local IANA timezone wall-clocks across Daylight Saving Time transitions"
+    >
+      {/* Left: Money & Physical Units */}
+      <rect x="14" y="10" width="396" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.7" />
+      <text x="212" y="33" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--accent)">
+        1. Money &amp; Unit-Safe Schema Contracts
+      </text>
+      <text x="212" y="49" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
+        Ban binary floating point &amp; ambiguous unitless scalars
+      </text>
+
+      <rect x="30" y="62" width="364" height="58" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="42" y="81" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        HAZARD: float64 price = 0.1 + 0.2 → 0.30000000000000004
+      </text>
+      <text x="42" y="99" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        HAZARD: timeout = 30 (ms? sec? min?) → silent 1000× outage
+      </text>
+      <text x="42" y="113" fontSize="8.2" fill="var(--danger)">
+        Rounding drift breaks ledger balance; unit mismatch breaks SLAs
+      </text>
+
+      <rect x="30" y="130" width="364" height="74" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="42" y="149" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        SAFE: int64 amount_minor + string currency (ISO 4217)
+      </text>
+      <text x="42" y="166" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        USD=10⁻² (1999=$19.99) · JPY=10⁰ · KWD=10⁻³ · DECIMAL(19,4) FX
+      </text>
+      <text x="42" y="183" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        SAFE: timeout_ms / payload_bytes / google.protobuf.Duration
+      </text>
+      <text x="42" y="198" fontSize="8.2" fill="var(--text-secondary)">
+        Explicit unit suffix + deterministic HALF_EVEN rounding mode
+      </text>
+
+      {/* Right: Time & Timezone Invariants */}
+      <rect x="430" y="10" width="396" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.7" />
+      <text x="628" y="33" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--purple)">
+        2. UTC Instant vs. Future Local Zoned Time
+      </text>
+      <text x="628" y="49" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
+        Why &quot;+ 24 hours&quot; != &quot;same local time tomorrow&quot; across DST
+      </text>
+
+      <rect x="446" y="62" width="364" height="58" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="458" y="81" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        DST Jump (America/New_York Spring Forward):
+      </text>
+      <text x="458" y="98" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        2026-03-08 01:30 EST + 86,400s = 2026-03-09 02:30 EDT!
+      </text>
+      <text x="458" y="113" fontSize="8.2" fill="var(--text-secondary)">
+        23-hour day shifts naive +24h alarms &amp; billing cycles by 1 hour
+      </text>
+
+      <rect x="446" y="130" width="364" height="74" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="458" y="149" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Past/Instant: UTC TIMESTAMPTZ / RFC 3339 (...Z)
+      </text>
+      <text x="458" y="166" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Future Schedule: local_time + IANA tzid (&quot;America/New_York&quot;)
+      </text>
+      <text x="458" y="183" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        Elapsed TTLs: CLOCK_MONOTONIC (immune to NTP leaps)
+      </text>
+      <text x="458" y="198" fontSize="8.2" fill="var(--text-secondary)">
+        Resolve future wall-clocks via live tzdb at execution time
+      </text>
+
+      {/* Bottom Invariant */}
+      <rect x="14" y="226" width="812" height="30" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="420" y="245" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        Invariant: Fixed-point minor units for money · unit-suffixed fields · UTC for history, (wall_time, tzid) for future schedules
+      </text>
+    </svg>
+  );
+}
+
+function DualWriteReconciliationSvg() {
+  return (
+    <svg
+      viewBox="0 0 840 274"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 840, margin: '0 auto' }}
+      role="img"
+      aria-label="Zero-downtime migration verification using App v2 dual-writes, asynchronous shadow reads, bounded backfill rate limiter with idempotent keyset cursors, and continuous online plus offline reconciliation"
+    >
+      <defs>
+        <marker id="dw-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="dw-arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Lane 1: Online Dual-Write & Shadow Reads */}
+      <rect x="14" y="10" width="812" height="72" rx="9" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="28" y="30" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+        1. Online Path: Dual-Write + Asynchronous Shadow Reads
+      </text>
+      <rect x="28" y="40" width="150" height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="103" y="60" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        App v2 Router
+      </text>
+      <line x1="178" y1="56" x2="226" y2="56" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#dw-arr)" />
+      <rect x="232" y="40" width="180" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="322" y="60" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        Source (Authoritative R/W)
+      </text>
+      <line x1="412" y1="56" x2="462" y2="56" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#dw-arr-ok)" />
+      <rect x="468" y="40" width="176" height="32" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="556" y="60" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">
+        Target (Shadow R/W)
+      </text>
+      <rect x="658" y="36" width="154" height="38" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="735" y="52" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Shadow Diff Metric
+      </text>
+      <text x="735" y="66" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">
+        Return Source; log diffs
+      </text>
+
+      {/* Lane 2: Bounded Zero-Downtime Backfill */}
+      <rect x="14" y="92" width="812" height="72" rx="9" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.6" />
+      <text x="28" y="112" fontSize="10.5" fontWeight="700" fill="var(--teal)">
+        2. Zero-Downtime Backfill: Chunked Idempotent Cursors + Adaptive Rate Limiter
+      </text>
+      <rect x="28" y="122" width="236" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="146" y="142" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text)">
+        Keyset Cursor: WHERE id &gt; $c LIMIT 1k
+      </text>
+      <line x1="264" y1="138" x2="304" y2="138" stroke="var(--accent)" strokeWidth="1.7" markerEnd="url(#dw-arr)" />
+      <rect x="310" y="122" width="230" height="32" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="425" y="142" textAnchor="middle" fontSize="8.7" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Rate Limiter (Lag &lt; 100ms, IOPS)
+      </text>
+      <line x1="540" y1="138" x2="580" y2="138" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#dw-arr-ok)" />
+      <rect x="586" y="122" width="226" height="32" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="699" y="142" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Fence: WHERE ver &lt; $src_ver
+      </text>
+
+      {/* Lane 3: Continuous Online + Offline Reconciliation */}
+      <rect x="14" y="174" width="812" height="58" rx="9" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="28" y="194" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+        3. Continuous Drift Repair: Online Event Reconciler + Offline Bulk Checksum Audit
+      </text>
+      <rect x="28" y="201" width="378" height="24" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="217" y="217" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        Online Repair: CDC/Shadow mismatch → idempotent patch
+      </text>
+      <rect x="424" y="201" width="388" height="24" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="618" y="217" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Offline Audit: Read-replica range hash → 0 drift cutover gate
+      </text>
+
+      {/* Bottom Banner */}
+      <rect x="14" y="238" width="812" height="28" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="420" y="256" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Cutover Rule: Never switch primary reads until Shadow Read parity ≥ 99.999% AND Offline Reconciler reports 0 drift
+      </text>
+    </svg>
+  );
+}
+
 export const boundariesContractsAndSchemasTopic: Topic = {
   id: 'boundaries-contracts-schemas',
   number: '3.1',
@@ -357,6 +529,8 @@ export const boundariesContractsAndSchemasTopic: Topic = {
         'Distributed Monolith',
         'Remote Procedure Call (RPC)',
         'Keyset / Cursor Pagination',
+        'ISO 4217 Minor Units',
+        'IANA Timezone (tzid)',
       ],
       slides: [
         {
@@ -602,6 +776,78 @@ export const boundariesContractsAndSchemasTopic: Topic = {
           ),
           terms: ['Keyset / Cursor Pagination'],
         },
+        {
+          id: 'money-units-and-time-invariants',
+          title: 'Contract Value Invariants: Money, Units & Time/Timezone Semantics',
+          subtitle:
+            'Eliminating IEEE-754 floating-point ledger drift, unitless scalar disasters, and Daylight Saving Time (DST) scheduling bugs in schemas and APIs',
+          tag: 'Staff · Contract Value Invariants',
+          fragments: 2,
+          takeaway:
+            'Store money in integer minor units + ISO 4217 currency (or fixed DECIMAL), suffix every physical scalar with its unit, and separate UTC instants from future (local_time, IANA tzid) schedules.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <MoneyUnitsTimeSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Fixed-Point Money &amp; Explicit Units</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Binary <code>float64</code> cannot represent base-10 decimals like <code>0.10</code> exactly,
+                      breaking double-entry ledger invariants. Store <code>int64 amount_minor</code> +{' '}
+                      <code>currency</code> (respecting currency exponents: <code>USD = 2</code>, <code>JPY = 0</code>,{' '}
+                      <code>KWD = 3</code>) or fixed <code>DECIMAL(19, 4)</code> for sub-cent rates, and suffix every
+                      scalar field with its unit (<code>timeout_ms</code>, <code>size_bytes</code>).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--purple-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      2. UTC Instant vs. Future Local Wall-Clock
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <strong>&ldquo;24 hours from now&rdquo; != &ldquo;same local time tomorrow&rdquo;</strong> across
+                      Daylight Saving Time (DST) transitions (a 23-hour or 25-hour day!). Store UTC{' '}
+                      <code>instant</code> (<code>TIMESTAMPTZ</code>) for past events, <code>CLOCK_MONOTONIC</code> for
+                      elapsed TTLs/leases, and <code>(local_wall_time, iana_tzid)</code> for future human schedules.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice how cleanly two temporal rules prevent subtle production incidents:
+              </p>
+              <ul>
+                <li>
+                  <strong>Never convert future recurring schedules to UTC at write time:</strong> If a user schedules a
+                  daily 09:00 AM alert in <code>America/Sao_Paulo</code> or <code>Europe/London</code> and the
+                  government alters DST rules next month, a pre-computed UTC timestamp fires an hour early or late.
+                  Storing <code>(&quot;09:00:00&quot;, &quot;Europe/London&quot;)</code> and resolving via current{' '}
+                  <code>tzdb</code> keeps local wall-clock intent intact—while explicitly documenting how nonexistent
+                  spring-forward times (<code>02:30</code>) and ambiguous fall-back times (<code>01:30</code> twice)
+                  resolve.
+                </li>
+                <li>
+                  <strong>Never subtract wall clocks for lease timeouts:</strong> Network Time Protocol (NTP) steps or
+                  slew adjustments can jump <code>CLOCK_REALTIME</code> backward; always compute lease TTLs and rate-limit
+                  windows using monotonic clocks.
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="Unitless Numbers & Rounding Drift Silently Corrupt Contracts">
+                A caller passing <code>timeout: 5</code> expecting seconds to a server reading milliseconds silently
+                triggers instant timeouts. Prefer typed Protobuf <code>google.protobuf.Duration</code> or explicit
+                unit suffixes (<code>_ms</code>, <code>_bytes</code>, <code>_minor</code>), and specify deterministic
+                rounding (<code>HALF_EVEN</code> / banker’s rounding) at currency-conversion boundaries.
+              </Callout>
+            </>
+          ),
+          terms: ['ISO 4217 Minor Units', 'IANA Timezone (tzid)'],
+        },
       ],
     },
     {
@@ -838,7 +1084,13 @@ export const boundariesContractsAndSchemasTopic: Topic = {
       summary:
         'Eliminate rolling-deploy schema skew and PostgreSQL/MySQL table-lock outages using the 4-phase Expand–Contract Data Definition Language (DDL) pattern, batched backfills, and CONCURRENTLY / NOT VALID lock hygiene.',
       prerequisites: ['Section 3.1.2 (Compatibility Modes)'],
-      terms: ['Expand–Contract Migration', 'Data Definition Language (DDL)', 'ACCESS EXCLUSIVE Lock'],
+      terms: [
+        'Expand–Contract Migration',
+        'Data Definition Language (DDL)',
+        'ACCESS EXCLUSIVE Lock',
+        'Shadow Read',
+        'Dual-Write Reconciliation',
+      ],
       slides: [
         {
           id: 'expand-contract-ddl-pattern',
@@ -904,7 +1156,13 @@ export const boundariesContractsAndSchemasTopic: Topic = {
               </ul>
             </>
           ),
-          terms: ['Expand–Contract Migration', 'Data Definition Language (DDL)', 'ACCESS EXCLUSIVE Lock'],
+          terms: [
+        'Expand–Contract Migration',
+        'Data Definition Language (DDL)',
+        'ACCESS EXCLUSIVE Lock',
+        'Shadow Read',
+        'Dual-Write Reconciliation',
+      ],
         },
         {
           id: 'expand-contract-sql-walkthrough',
@@ -989,6 +1247,65 @@ ALTER TABLE users DROP COLUMN phone;`}
               </Callout>
             </>
           ),
+        },
+        {
+          id: 'dual-write-reconciliation-and-backfills',
+          title: 'Dual-Write Reconciliation, Drift Repair & Zero-Downtime Backfills',
+          subtitle:
+            'Proving data parity across Phase 2 migrations using shadow reads, bounded backfill rate limiters, chunked idempotent cursors, and continuous reconcilers',
+          tag: 'Staff · Migration Integrity',
+          fragments: 2,
+          takeaway:
+            'Pair asynchronous shadow reads and throttled keyset backfill cursors (guarded by monotonic versions) with continuous online + offline reconciliation jobs before cutting over primary reads.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <DualWriteReconciliationSvg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">1. Shadow Reads &amp; Version-Fenced Backfills</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      During Phase 2 dual-writes, <strong>Shadow Reads</strong> asynchronously compare{' '}
+                      <code>Source</code> vs. <code>Target</code> responses and log field diffs without risking user
+                      latency or errors. Backfill workers iterate <strong>chunked idempotent keyset cursors</strong>{' '}
+                      (<code>WHERE id &gt; $c LIMIT 1000</code>) with monotonic fencing (
+                      <code>WHERE target_ver &lt; $src_ver</code>) so a slow backfill never overwrites a newer live write!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Bounded Rate Limiters &amp; Dual Reconciliation
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Gate backfill throughput with a <strong>bounded token-bucket rate limiter</strong> that reads
+                      database <code>replica_lag_ms</code> and disk IOPS headroom—pausing automatically during peak
+                      traffic. Combine an <strong>online drift repairer</strong> (fixing shadow-read mismatches in
+                      seconds) with a periodic <strong>offline range-checksum reconciler</strong> across the full table.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Dual-writes and backfills fail in subtle ways even when every SQL query looks valid: a transient timeout
+                writes to <code>Source</code> and misses <code>Target</code>, or a backfill reads row <code>42</code>{' '}
+                at version <code>v1</code> just before a live user request bumps row <code>42</code> to <code>v2</code>,
+                then the stale backfill overwrites <code>v2</code> back to <code>v1</code>!
+              </p>
+              <Callout kind="invariant" title="Staff Cutover Gate: Parity Proof + Instant Rollback">
+                Never switch authoritative reads in Phase 3 until: (1) 100% shadow reads report{' '}
+                <code>&le; 0.001%</code> unexplained mismatch rate, (2) the offline full-keyspace reconciler confirms{' '}
+                <strong>0</strong> missing or drifted rows, and (3) dual-writing <em>backwards</em> into the old schema
+                stays active during the bake window so a 1-flag rollback loses zero writes.
+              </Callout>
+            </>
+          ),
+          terms: ['Shadow Read', 'Dual-Write Reconciliation'],
         },
       ],
     },

@@ -221,7 +221,7 @@ const BIABDUCTION_CODE = `// Symbolic heap step for: void free_pair(Node *x, Nod
 
 export const separationLogicAndFrameRuleTopic: Topic = {
   id: 'separation-logic-frame-rule',
-  number: '5.1',
+  number: '6.1',
   title: 'Separation Logic, Frame Rule & Concurrent Ownership',
   summary:
     'Move from global-heap aliasing failures to partial-heaplet ownership (⊎), Separating Conjunction (*), Magic Wand (-*), Reynolds/O’Hearn Frame Rule soundness, Concurrent Separation Logic (CSL), Bi-Abduction, Fractional Permissions, and Iris ghost state.',
@@ -229,13 +229,13 @@ export const separationLogicAndFrameRuleTopic: Topic = {
   sections: [
     {
       id: 'hoare-aliasing-partial-heaplets',
-      number: '5.1.1',
+      number: '6.1.1',
       title: 'Why Classical Hoare Logic Fails on Aliased Pointers & Partial Heaplets',
       depth: 'concept',
       summary:
         'Trace a two-line pointer snippet (`*x = 1; *y = 2`) to see why global-heap Hoare logic collapses under pointer aliasing, and introduce partial heaplets, the points-to assertion (`x ↦ v`), and disjoint union (`⊎`).',
       prerequisites: [
-        'formal-03-smt-z3 (Chapter 4: Hoare Triples {P} c {Q}, Weakest Preconditions & McCarthy Array Axioms)',
+        'formal-03-smt-z3 (Chapter 5: Hoare Triples {P} c {Q}, Weakest Preconditions & McCarthy Array Axioms)',
       ],
       terms: [
         'Pointer Aliasing',
@@ -286,7 +286,7 @@ export const separationLogicAndFrameRuleTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle shift from Chapter 4: in classical Hoare logic, an assertion{' '}
+                Notice the subtle shift from Chapter 5: in classical Hoare logic, an assertion{' '}
                 <MathFormula tex="x = y" /> is <em>pure</em> (it depends only on stack variables). In{' '}
                 <strong>Separation Logic</strong> (Reynolds 2002; O&rsquo;Hearn, Reynolds &amp; Yang 2001), assertions
                 also carry <strong>spatial ownership</strong> of specific heap addresses.
@@ -319,7 +319,7 @@ export const separationLogicAndFrameRuleTopic: Topic = {
           id: 'check-aliasing-heaplets',
           title: 'Diagnostic Check: Disjoint Heaplets & Points-To Semantics',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.1',
+          tag: 'Retrieval Check · Section 6.1.1',
           fragments: 0,
           takeaway:
             'In Separation Logic, `x ↦ 1 * y ↦ 2` inherently forbids `x = y` because disjoint union requires `dom(h1) ∩ dom(h2) = ∅`.',
@@ -368,12 +368,12 @@ export const separationLogicAndFrameRuleTopic: Topic = {
     },
     {
       id: 'separating-conjunction-wand-frame-csl',
-      number: '5.1.2',
+      number: '6.1.2',
       title: 'Separating Conjunction (*), Magic Wand (-*), Frame Rule & CSL',
       depth: 'mechanism',
       summary:
         'Define partial-heaplet semantics for `*` and `-*`, prove why the Reynolds/O’Hearn Frame Rule is sound under fault-avoiding small-footprint semantics, and extend to Concurrent Separation Logic (CSL) lock and channel invariants.',
-      prerequisites: ['Section 5.1.1 (Partial Heaplets & Points-To Ownership)'],
+      prerequisites: ['Section 6.1.1 (Partial Heaplets & Points-To Ownership)'],
       terms: [
         'Separating Conjunction (P * Q)',
         'Magic Wand (P -* Q)',
@@ -548,7 +548,7 @@ export const separationLogicAndFrameRuleTopic: Topic = {
           id: 'check-frame-and-csl',
           title: 'Diagnostic Check: Frame Rule & CSL Resource Invariant Transfer',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.2',
+          tag: 'Retrieval Check · Section 6.1.2',
           fragments: 0,
           takeaway:
             'In CSL, a mutex invariant `R` belongs to the lock when unlocked and moves exclusively into the owning thread between `lock(m)` and `unlock(m)`—so threads cannot touch `R` outside the critical section.',
@@ -597,12 +597,12 @@ export const separationLogicAndFrameRuleTopic: Topic = {
     },
     {
       id: 'biabduction-fractional-iris',
-      number: '5.1.3',
+      number: '6.1.3',
       title: 'Bi-Abduction (Meta Infer), Fractional Permissions & Iris Ghost State',
       depth: 'internals',
       summary:
         'See how Meta Infer automates Separation Logic via compositional Bi-Abduction (`A * M ⊢ B * F`), how Fractional Permissions (`π ∈ (0, 1]`) enable parallel shared reads without data races, and how Iris unifies higher-order ghost state, view shifts, and impredicative invariants.',
-      prerequisites: ['Section 5.1.2 (Frame Rule & CSL Resource Invariants)'],
+      prerequisites: ['Section 6.1.2 (Frame Rule & CSL Resource Invariants)'],
       terms: [
         'Local-Footprint Reasoning',
         'Bi-Abduction (Antiframe & Frame)',
@@ -781,7 +781,7 @@ export const separationLogicAndFrameRuleTopic: Topic = {
           id: 'check-biabduction-and-fractional',
           title: 'Diagnostic Check: Bi-Abduction & Fractional Permissions',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.1.3',
+          tag: 'Retrieval Check · Section 6.1.3',
           fragments: 0,
           takeaway:
             'Bi-abduction decomposes mismatches into Antiframe M (missing caller requirement) and Frame F (preserved leftover); fractional permissions permit concurrent reads for π > 0 and require π = 1 for writes.',

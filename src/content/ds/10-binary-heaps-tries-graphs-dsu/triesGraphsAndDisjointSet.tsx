@@ -724,7 +724,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                       <strong>Bellman-Ford</strong> relaxes all edges—both prefer a flat{' '}
                       <strong>Edge List</strong> (<MathFormula tex="O(E)" />). For static read-heavy
                       graphs, flattening <code>Vec&lt;Vec&lt;u32&gt;&gt;</code> into{' '}
-                      <strong>Compressed Sparse Row (CSR)</strong> (Ch 11) eliminates{' '}
+                      <strong>Compressed Sparse Row (CSR)</strong> (Ch 12) eliminates{' '}
                       <MathFormula tex="V" /> separate heap allocations!
                     </p>
                   </div>
@@ -1101,7 +1101,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                 >
                   <code>{`// 1. Binary Heap (2 children) -> 4-ary / 8-ary Heap (Ch 9): packs 8 children in 1x 64 B line (2x fewer LLC misses!)
 // 2. Pointer Prefix Trie -> Adaptive Radix Tree (ART, Ch 7): Node4/16/48/256 + SIMD 16-byte compare
-// 3. Vec<Vec<Edge>> -> Compressed Sparse Row (CSR, Ch 11): 2 flat arrays row_ptr[V+1] + col_idx[E]
+// 3. Vec<Vec<Edge>> -> Compressed Sparse Row (CSR, Ch 12): 2 flat arrays row_ptr[V+1] + col_idx[E]
 //
 // Measure cache & branch bottlenecks on heapify / trie / BFS benchmarks:
 // perf stat -e cycles,instructions,L1-dcache-load-misses,LLC-load-misses,branch-misses ./bench`}</code>
@@ -1162,7 +1162,7 @@ export const triesGraphsAndDisjointSetTopic: Topic = {
                   <strong>Level-1 Data Cache (L1D)</strong>.
                 </li>
                 <li>
-                  <strong>Adjacency List → Compressed Sparse Row (Ch 11):</strong> Eliminates{' '}
+                  <strong>Adjacency List → Compressed Sparse Row (Ch 12):</strong> Eliminates{' '}
                   <MathFormula tex="V" /> heap allocations and enables zero-copy memory-mapped
                   graph analytics.
                 </li>

@@ -742,8 +742,9 @@ export const admmDpdhgAndProductionSolversTopic: Topic = {
             <>
               <p>
                 With deterministic gradients, convexity, LP/ILP, duality/KKT, conic SDP/DCP, and operator splitting now
-                in place, <strong>Chapter 7</strong> completes the course by moving into{' '}
-                <strong>stochastic variance reduction (SVRG), non-Euclidean mirror descent, and non-convex LLM optimizers</strong>!
+                in place, <strong>Chapter 7</strong> advances to second-order{' '}
+                <strong>Trust-Region Newton, Self-Concordance, Nonlinear Least Squares &amp; SQP</strong>, before
+                Chapters 8 and 9 tackle stochastic LLM optimization and black-box Bayesian/evolutionary search!
               </p>
             </>
           ),

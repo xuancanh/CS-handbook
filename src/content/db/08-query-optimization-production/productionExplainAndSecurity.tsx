@@ -377,6 +377,83 @@ function EnvelopeEncryptionSvg() {
   );
 }
 
+function OnlineSchemaLockPoisoningSvg() {
+  return (
+    <svg
+      viewBox="0 0 800 186"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 800, margin: '0 auto' }}
+      role="img"
+      aria-label="Lock-queue poisoning where ALTER TABLE waiting behind a long SELECT blocks subsequent app queries, the lock_timeout retry sawtooth trap, and zero-downtime shadow-table or concurrent index alternatives"
+    >
+      <defs>
+        <marker id="ddl-arr-danger" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,1 L6,3.5 L0,6 Z" fill="var(--danger)" />
+        </marker>
+        <marker id="ddl-arr-ok" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,1 L6,3.5 L0,6 Z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Top: FIFO Lock-Queue Poisoning + Retry Sawtooth */}
+      <rect x="8" y="8" width="784" height="84" rx="9" fill="var(--bg-subtle)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <text x="22" y="26" fontSize="10.2" fontWeight="750" fill="var(--danger)">
+        FIFO Lock-Queue Poisoning &amp; The Naive lock_timeout Retry Trap
+      </text>
+
+      <rect x="20" y="35" width="170" height="46" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.4" />
+      <text x="105" y="53" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--warn)">1. Analytical SELECT</text>
+      <text x="105" y="69" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Holds ACCESS SHARE (180s)</text>
+
+      <line x1="218" y1="58" x2="194" y2="58" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#ddl-arr-danger)" />
+
+      <rect x="222" y="35" width="194" height="46" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.6" />
+      <text x="319" y="53" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--danger)">2. ALTER TABLE (Waiting)</text>
+      <text x="319" y="69" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">Wants ACCESS EXCLUSIVE</text>
+
+      <line x1="444" y1="58" x2="420" y2="58" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#ddl-arr-danger)" />
+
+      <rect x="448" y="35" width="330" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeDasharray="4 2" strokeWidth="1.4" />
+      <text x="613" y="52" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">3. All App Reads/Writes Stall Behind DDL!</text>
+      <text x="613" y="68" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Tight lock_timeout=2s retry loop → 2s latency sawtooth!
+      </text>
+
+      {/* Bottom: Zero-Downtime Paths */}
+      <rect x="8" y="100" width="386" height="78" rx="9" fill="var(--bg-subtle)" stroke="var(--accent-border)" strokeWidth="1.4" />
+      <text x="201" y="119" textAnchor="middle" fontSize="9.8" fontWeight="750" fill="var(--accent)">
+        CREATE INDEX CONCURRENTLY (2-Snapshot Build)
+      </text>
+      <rect x="20" y="128" width="108" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="74" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">Pass 1: Snap 1</text>
+      <text x="74" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">SHARE UPD EXCL</text>
+      <line x1="128" y1="147" x2="144" y2="147" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#ddl-arr-ok)" />
+      <rect x="148" y="128" width="106" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="201" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">Wait + Pass 2</text>
+      <text x="201" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">Snap 2 catches delta</text>
+      <line x1="254" y1="147" x2="270" y2="147" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#ddl-arr-ok)" />
+      <rect x="274" y="128" width="108" height="38" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="328" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">Wait + VALID</text>
+      <text x="328" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">0 read/write blocks</text>
+
+      <rect x="406" y="100" width="386" height="78" rx="9" fill="var(--bg-subtle)" stroke="var(--ok-border)" strokeWidth="1.4" />
+      <text x="599" y="119" textAnchor="middle" fontSize="9.8" fontWeight="750" fill="var(--ok)">
+        Shadow Table / Online Swap (gh-ost · pt-osc · pgroll · pg_repack)
+      </text>
+      <rect x="418" y="128" width="112" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--teal)" />
+      <text x="474" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">Shadow / View</text>
+      <text x="474" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">Chunked copy</text>
+      <line x1="530" y1="147" x2="546" y2="147" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#ddl-arr-ok)" />
+      <rect x="550" y="128" width="112" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--teal)" />
+      <text x="606" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">Delta Stream</text>
+      <text x="606" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">Binlog / Triggers</text>
+      <line x1="662" y1="147" x2="678" y2="147" stroke="var(--ok)" strokeWidth="1.7" markerEnd="url(#ddl-arr-ok)" />
+      <rect x="682" y="128" width="98" height="38" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="731" y="144" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">Atomic Swap</text>
+      <text x="731" y="158" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">RENAME / relfilenode</text>
+    </svg>
+  );
+}
+
 /* =========================
    EXPLAIN Walkthrough Snippet
    ========================= */
@@ -1057,6 +1134,11 @@ export const productionExplainAndSecurityTopic: Topic = {
         'PgBouncer',
         'transaction pooling',
         'ProcArray',
+        'lock-queue poisoning',
+        'lock_timeout retry trap',
+        'CREATE INDEX CONCURRENTLY',
+        'gh-ost / pt-osc / pgroll',
+        'pg_repack',
         'SQL injection (SQLi)',
         'parameterized query',
         'Row-Level Security (RLS)',
@@ -1310,6 +1392,127 @@ export const productionExplainAndSecurityTopic: Topic = {
                 <code>anon + file (page cache)</code> RSS. Keep <code>shared_buffers</code> at 25–40% of pod limit (or
                 disable THP and set <code>vm.swappiness = 1</code>) and monitor <code>/sys/fs/cgroup/memory.stat</code>{' '}
                 so OS page cache pressure doesn&apos;t starve backend private <code>work_mem</code>!
+              </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'zero-downtime-online-schema-and-lock-poisoning',
+          title: 'Zero-Downtime Online Schema Changes & Lock-Queue Poisoning',
+          subtitle:
+            'Why a waiting ALTER TABLE blocks the entire fleet, how naive lock_timeout retries cause latency sawtooths, and when to reach for CIC, gh-ost, pt-osc, pgroll, or pg_repack.',
+          tag: 'Online DDL & SRE',
+          fragments: 3,
+          takeaway:
+            'Pair short lock_timeout (50–200ms) + jittered backoff + statement_timeout to avoid lock-queue poisoning, and choose between CREATE INDEX CONCURRENTLY (2-snapshot non-blocking index build), shadow migrations (gh-ost / pt-osc / pgroll), and pg_repack (online bloat swap).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <OnlineSchemaLockPoisoningSvg />
+              <div className="lab-grid-3" style={{ gap: '0.52rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--danger-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.24rem' }}>
+                      1. Lock-Queue Poisoning &amp; Retry Trap
+                    </div>
+                    <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>
+                      <code>ALTER TABLE</code> requests <code>ACCESS EXCLUSIVE</code>; waiting behind one 3-min BI{' '}
+                      <code>SELECT</code> (<code>ACCESS SHARE</code>) stalls every subsequent app query in FIFO order.{' '}
+                      <strong>Retry Trap:</strong> a tight <code>lock_timeout = &apos;2s&apos;</code> loop re-poisons the
+                      queue for 2s on every retry! Use <code>100–250ms</code> + jittered backoff +{' '}
+                      <code>statement_timeout</code>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--accent-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.24rem' }}>
+                      2. Shadow Tables: gh-ost, pt-osc &amp; pgroll
+                    </div>
+                    <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>
+                      <strong><code>pt-online-schema-change</code></strong> uses synchronous triggers (write
+                      amplification); <strong><code>gh-ost</code></strong> tails the MySQL binlog asynchronously with
+                      dynamic replica-lag throttling + atomic <code>RENAME TABLE</code>. On Postgres,{' '}
+                      <strong><code>pgroll</code></strong> creates dual-versioned schemas/views + backfill triggers so old
+                      and new app pods run concurrently!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ height: '100%', padding: '0.52rem 0.68rem', borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.24rem' }}>
+                      3. CIC Two-Phase Snapshots vs. pg_repack
+                    </div>
+                    <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>
+                      <strong><code>CREATE INDEX CONCURRENTLY</code></strong> takes <code>SHARE UPDATE EXCLUSIVE</code>{' '}
+                      across <strong>two snapshots</strong> + two wait barriers so reads/writes never block (beware
+                      aborted <code>INVALID</code> indexes!). For heap bloat, <strong><code>pg_repack</code></strong>{' '}
+                      replaces blocking <code>VACUUM FULL</code> with trigger-logged copy + brief{' '}
+                      <code>relfilenode</code> swap.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          terms: [
+            'lock-queue poisoning',
+            'lock_timeout retry trap',
+            'CREATE INDEX CONCURRENTLY',
+            'gh-ost / pt-osc / pgroll',
+            'pg_repack',
+          ],
+          notes: (
+            <>
+              <p>
+                Even metadata-only PostgreSQL migrations (<code>ADD COLUMN ... DEFAULT</code>,{' '}
+                <code>ADD CONSTRAINT ... NOT VALID</code>) acquire a brief <code>ACCESS EXCLUSIVE</code> lock. Because
+                the PostgreSQL lock manager enqueues conflicting requests in strict <strong>FIFO order</strong> to
+                prevent DDL starvation, an <code>ALTER TABLE</code> stuck behind a single long-running analytical query
+                immediately poisons the queue for every incoming OLTP <code>SELECT</code>, <code>INSERT</code>, and{' '}
+                <code>UPDATE</code>.
+              </p>
+              <Callout kind="pitfall" title="The lock_timeout Retry Trap &amp; Long-Txn Barriers">
+                Setting <code>SET lock_timeout = &apos;2s&apos;;</code> and immediately retrying in a tight{' '}
+                <code>while</code> loop does <em>not</em> eliminate outages — each retry sits in the FIFO queue for up
+                to 2 full seconds, freezing application traffic in a recurring 2-second sawtooth! Always pair a short{' '}
+                <code>SET LOCAL lock_timeout = &apos;150ms&apos;;</code> with randomized exponential backoff, set{' '}
+                <code>statement_timeout</code> so post-lock operations cannot run away, and check{' '}
+                <code>pg_stat_activity</code> / <code>pg_blocking_pids()</code> before retrying.
+              </Callout>
+              <p>
+                <strong>How <code>CREATE INDEX CONCURRENTLY</code> (CIC) Works Without Blocking:</strong> CIC holds only{' '}
+                <code>SHARE UPDATE EXCLUSIVE</code> (allows concurrent reads and DML) and runs in two snapshot phases:
+                (1) Phase 1 takes Snapshot 1, scans the heap, and builds the initial B+Tree, then waits for all
+                transactions with XIDs older than Snapshot 1 to finish; (2) Phase 2 takes Snapshot 2, re-scans the heap
+                to insert tuples missed during Phase 1, and waits for transactions holding snapshots older than Phase 2
+                before flipping <code>pg_index.indisvalid = true</code>. Note two production traps: any long-running
+                transaction (even on an unrelated table!) stalls CIC&apos;s wait barriers indefinitely, and if Phase 2
+                hits a duplicate key on a <code>UNIQUE</code> index, Postgres leaves behind an{' '}
+                <code>INVALID</code> index that still slows writes until you run <code>DROP INDEX CONCURRENTLY</code>.
+              </p>
+              <Callout kind="production" title="Choosing Between gh-ost, pt-osc, pgroll &amp; pg_repack">
+                <ul>
+                  <li>
+                    <strong>MySQL (<code>gh-ost</code> vs. <code>pt-online-schema-change</code>):</strong> Both copy rows
+                    into a shadow table and cut over via atomic <code>RENAME TABLE</code>. <code>pt-osc</code> uses
+                    synchronous SQL triggers (doubling primary write-path latency), whereas <code>gh-ost</code> streams
+                    the row-based binlog asynchronously, enabling zero-trigger throttling and live cutover pauses.
+                  </li>
+                  <li>
+                    <strong>PostgreSQL Expand-and-Contract (<code>pgroll</code>):</strong> Orchestrates multi-step
+                    breaking changes using dual-write backfill triggers, <code>NOT VALID</code> →{' '}
+                    <code>VALIDATE CONSTRAINT</code>, and versioned PostgreSQL schemas/views so old and new application
+                    deployments read/write their exact contract simultaneously.
+                  </li>
+                  <li>
+                    <strong>Online Bloat Reclamation (<code>pg_repack</code> vs. <code>REINDEX CONCURRENTLY</code>):</strong>{' '}
+                    Never run <code>VACUUM FULL</code> in production (holds <code>ACCESS EXCLUSIVE</code> for the full
+                    table rewrite). Use built-in <code>REINDEX INDEX CONCURRENTLY</code> (PG 12+) for index-only bloat,
+                    and <code>pg_repack</code> for heap + index bloat: it attaches a delta trigger log, copies live
+                    tuples into a clean shadow table online, replays deltas, and holds <code>ACCESS EXCLUSIVE</code>{' '}
+                    only for the final sub-second <code>pg_class.relfilenode</code> swap (requires ~2× free disk space).
+                  </li>
+                </ul>
               </Callout>
             </>
           ),

@@ -700,7 +700,7 @@ export const relationalLogicAndAlloyTopic: Topic = {
                 {
                   label: 'Tseitin Gate Flattening to Linear-Size 3-CNF',
                   tex: 'g \\leftrightarrow (a \\land b) \\;\\equiv\\; (\\neg g \\lor a) \\land (\\neg g \\lor b) \\land (g \\lor \\neg a \\lor \\neg b)',
-                  note: 'Introducing one fresh auxiliary variable g per gate avoids exponential distributive blowup, handing clean 3-CNF clauses to a black-box SAT solver oracle (e.g., MiniSat, CaDiCaL—whose internal Conflict-Driven Clause Learning mechanics we unpack in Chapter 4).',
+                  note: 'Introducing one fresh auxiliary variable g per gate avoids exponential distributive blowup, handing clean 3-CNF clauses to a black-box SAT solver oracle (e.g., MiniSat, CaDiCaL—whose internal Conflict-Driven Clause Learning mechanics we unpack in Chapter 5).',
                 },
               ]}
             />
@@ -776,7 +776,7 @@ export const relationalLogicAndAlloyTopic: Topic = {
                 solver backtracks or enumerates instances, there are <MathFormula tex="\binom{6}{2} \times 4! = 360" />{' '}
                 relabeled variants of the exact same bug. Even when proving UNSAT (no bug in scope 6), a SAT solver
                 without SBP can re-discover the same contradiction under thousands of atom permutations (we unpack
-                internal CDCL implication-graph and 1-UIP clause learning in Chapter 4).
+                internal CDCL implication-graph and 1-UIP clause learning in Chapter 5).
               </p>
               <Callout kind="invariant" title="Soundness of SBP">
                 Symmetry-breaking predicates are added as <em>conjunctive constraints</em> to the SAT problem. Because

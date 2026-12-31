@@ -584,7 +584,7 @@ export const entropyAndJointChainRuleTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how the binary guessing tree above previews <strong>Chapter 3 (Source Coding)</strong>: for our
+                Notice how the binary guessing tree above previews <strong>Chapter 4 (Source Coding)</strong>: for our
                 dyadic source <MathFormula tex="P = [1/2, 1/4, 1/8, 1/8]" />, asking "Is it A?" first resolves 50% of
                 trials in 1 question, "Is it B?" resolves 25% in 2 questions, and "Is it C?" resolves the last 25% in 3
                 questions—averaging exactly <MathFormula tex="1.75 = H(X)" /> questions!

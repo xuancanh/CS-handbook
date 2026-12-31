@@ -208,7 +208,7 @@ def build_decode_lut(codewords: dict[str, str], max_len: int) -> list[tuple[str,
 
 export const prefixCodesAndHuffmanTopic: Topic = {
   id: 'prefix-codes-and-huffman',
-  number: '3.1',
+  number: '4.1',
   title: 'Prefix-Free Codes, Kraft–McMillan & Huffman Optimality',
   summary:
     'From variable-length self-delimiting trees to the Kraft–McMillan length budget, Shannon’s H(X) ≤ L̄ < H(X) + 1 limit, optimal Huffman merges, Canonical Lookup Tables (LUTs), and the 1-bit integer quantization floor.',
@@ -216,7 +216,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
   sections: [
     {
       id: 'prefix-free-and-kraft-mcmillan',
-      number: '3.1.1',
+      number: '4.1.1',
       title: 'Prefix-Free Codes, Kraft–McMillan & Shannon Source Coding Bound',
       depth: 'concept',
       summary:
@@ -421,7 +421,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           notes: (
             <>
               <p>
-                Step 2 unifies Chapters 2 and 3 into a single identity:{' '}
+                Step 2 unifies Chapters 2 and 4 into a single identity:{' '}
                 <MathFormula tex="\bar{L} - H(X) = D_{\mathrm{KL}}(P \| Q) + \log_2(1/Z)" />. A prefix-free code with
                 integer lengths <MathFormula tex="\ell_i" /> is literally forced to bet on a <strong>dyadic model</strong>{' '}
                 <MathFormula tex="q_i = 2^{-\ell_i}" />!
@@ -462,7 +462,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           id: 'check-kraft-and-shannon-bound',
           title: 'Diagnostic Check: Kraft–McMillan & Uniquely Decodable Bounds',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.1',
+          tag: 'Retrieval Check · Section 4.1.1',
           takeaway:
             'Any valid uniquely decodable binary code must obey Σ 2^(−ℓᵢ) ≤ 1 and achieve expected length L̄ ≥ H(X), regardless of whether it is prefix-free.',
           visual: (
@@ -510,12 +510,12 @@ export const prefixCodesAndHuffmanTopic: Topic = {
     },
     {
       id: 'huffman-optimality-and-canonical',
-      number: '3.1.2',
+      number: '4.1.2',
       title: 'Optimal Huffman Trees, Canonical Lookup Tables (LUTs) & the 1-Bit Floor',
       depth: 'mechanism',
       summary:
         'Derive Huffman’s greedy optimality via the sibling-exchange lemma, engineer Canonical Huffman codes and O(1) Lookup Tables (LUTs) used in DEFLATE and Zstandard (zstd), and quantify the 1-bit integer bottleneck.',
-      prerequisites: ['Section 3.1.1 (Kraft–McMillan & Shannon Bound)'],
+      prerequisites: ['Section 4.1.1 (Kraft–McMillan & Shannon Bound)'],
       terms: [
         'Huffman Coding',
         'Canonical Huffman Code',
@@ -782,7 +782,7 @@ export const prefixCodesAndHuffmanTopic: Topic = {
           id: 'check-huffman-canonical-redundancy',
           title: 'Diagnostic Check: Huffman Optimality & Canonical Lookup Tables',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 3.1.2',
+          tag: 'Retrieval Check · Section 4.1.2',
           takeaway:
             'Canonical Huffman transmits only bit-lengths L[sym] rather than tree pointers, and its redundancy comes from dyadic rounding 2^(−ℓᵢ) rather than suboptimal tree construction.',
           visual: (

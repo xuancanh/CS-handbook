@@ -358,7 +358,7 @@ if s_bv.check() == sat:
 
 export const satCdclAndSmtTheoriesTopic: Topic = {
   id: 'sat-cdcl-and-smt-theories',
-  number: '4.1',
+  number: '5.1',
   title: 'CDCL SAT Solvers & DPLL(T) SMT in Z3',
   summary:
     'How modern SAT engines turn exponential backtracking into CDCL with 1-UIP clause learning, how DPLL(T) combines CDCL with EUF, Linear Arithmetic, Bitvectors, and Arrays, and how to model real integer-overflow bugs in Python Z3.',
@@ -366,7 +366,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
   sections: [
     {
       id: 'cdcl-sat-dpll-uip',
-      number: '4.1.1',
+      number: '5.1.1',
       title: 'From DPLL Backtracking to CDCL SAT & 1-UIP Clause Learning',
       depth: 'mechanism',
       summary:
@@ -374,6 +374,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
       prerequisites: [
         'formal-04-logic-transitions (Chapter 1: Propositional & Predicate Logic)',
         'formal-02-alloy-mc (Chapter 3: Kodkod SAT compilation, boolean formulas, bounded scopes)',
+        'formal-08-abstract-interp-cbmc (Chapter 4: CEGAR SMT Feasibility & CBMC/Kani Bitvector Queries)',
       ],
       terms: [
         'Boolean Satisfiability (SAT)',
@@ -557,7 +558,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           id: 'check-cdcl-1uip',
           title: 'Diagnostic Check: 1-UIP Clause Learning & Backjumping',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.1',
+          tag: 'Retrieval Check · Section 5.1.1',
           fragments: 0,
           takeaway:
             'CDCL backjumps to the highest decision level among the non-asserting literals in the 1-UIP learned clause, immediately unit-propagating the flipped 1-UIP literal.',
@@ -604,12 +605,12 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
     },
     {
       id: 'dpll-t-smt-theories-z3',
-      number: '4.1.2',
+      number: '5.1.2',
       title: 'DPLL(T) Satisfiability Modulo Theories & Z3 Solver Architecture',
       depth: 'mechanism',
       summary:
         'Lift Boolean CDCL into Satisfiability Modulo Theories (SMT) via Davis–Putnam–Logemann–Loveland Modulo Theories (DPLL(T)), examine the core theories (EUF, Linear Arithmetic, Bitvectors, Arrays), and verify integer-overflow bugs in Python Z3.',
-      prerequisites: ['Section 4.1.1 (CDCL SAT, 1-UIP clauses, BCP)'],
+      prerequisites: ['Section 5.1.1 (CDCL SAT, 1-UIP clauses, BCP)'],
       terms: [
         'Satisfiability Modulo Theories (SMT)',
         'DPLL(T)',
@@ -932,7 +933,7 @@ export const satCdclAndSmtTheoriesTopic: Topic = {
           id: 'check-smt-theories-z3',
           title: 'Diagnostic Check: DPLL(T) Theory Conflicts & BitVector vs. LIA',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.1.2',
+          tag: 'Retrieval Check · Section 5.1.2',
           fragments: 0,
           takeaway:
             'In Z3, BitVec(32) models modular 2^32 wraparound and signed vs. unsigned operators (`ULT` vs `<`), whereas `Int` assumes unbounded arithmetic with no overflow.',

@@ -581,7 +581,7 @@ export const lpRelaxationsDualityAndRoundingTopic: Topic = {
           ),
           notes: (
             <p>
-              Wait: remember Chapter 14’s PCP hardness for MAX-3SAT (<MathFormula tex="7/8 + \varepsilon" />)? With pure
+              Wait: remember Chapter 15’s PCP hardness for MAX-3SAT (<MathFormula tex="7/8 + \varepsilon" />)? With pure
               3-clauses, random coin flips already hit <MathFormula tex="7/8 = 0.875" />! It is <em>general</em>{' '}
               MAX-SAT (mixing 1-clauses, 2-clauses, and <MathFormula tex="k" />-clauses) that needs LP/SDP rounding—and
               Goemans–Williamson later pushed general MAX-SAT to <MathFormula tex="\approx 0.796" /> via SDP!

@@ -1011,7 +1011,8 @@ export const polynomialArithmeticNttProductionTopic: Topic = {
               Congratulations on completing Chapter 6! You now command the full algebraic stack from Monoids and
               Tropical shortest-path semirings through Lagrange’s Theorem, Galois fields <MathFormula tex="GF(p^k)" />,
               hardware carryless / SIMD acceleration, NTTs, and 2024–2026 ZK &amp; storage systems—ready for Chapter 7
-              (Graph Theory, Trees &amp; Matchings) and Chapter 8 (Asymptotic Bounds &amp; Recurrences).
+              (Graph Theory, Trees &amp; Matchings), Chapter 8 (Probabilistic Method, Extremal &amp; Expander Graph Theory),
+              and Chapter 9 (Asymptotic Bounds &amp; Recurrences).
             </p>
           ),
         },

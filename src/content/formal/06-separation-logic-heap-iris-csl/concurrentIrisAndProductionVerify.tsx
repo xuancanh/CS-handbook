@@ -85,7 +85,7 @@ verus! {
 
 export const concurrentIrisAndProductionVerifyTopic: Topic = {
   id: 'concurrent-iris-production-verify',
-  number: '5.2',
+  number: '6.2',
   title: 'Footprint Bugs, RustBelt/Verus SOTA & Production CI',
   summary:
     'Analyze how Separation Logic and Iris catch Use-After-Free (UAF), double-free, data races, and lock-free ABA bugs; explore 2024–2026 SOTA (Iris, RustBelt, Tree Borrows, Verus, RefinedC, Meta Infer Pulse); and verify allocators and run Infer in CI.',
@@ -93,12 +93,12 @@ export const concurrentIrisAndProductionVerifyTopic: Topic = {
   sections: [
     {
       id: 'uaf-aba-datarace-footprints',
-      number: '5.2.1',
+      number: '6.2.1',
       title: 'UAF, Double-Free, Data Races & Lock-Free ABA vs. Ghost Invariants',
       depth: 'internals',
       summary:
         'Trace how linear heaplet ownership eliminates Use-After-Free (UAF), double-free, and data races by construction, and why subtle lock-free ABA pointer reuse requires Iris monotonic ghost protocols or hazard-pointer tokens.',
-      prerequisites: ['Topic 5.1 (Separation Logic, Fractional Permissions & Iris Ghost State)'],
+      prerequisites: ['Topic 6.1 (Separation Logic, Fractional Permissions & Iris Ghost State)'],
       terms: [
         'Use-After-Free (UAF)',
         'Double-Free',
@@ -236,7 +236,7 @@ export const concurrentIrisAndProductionVerifyTopic: Topic = {
           id: 'check-aba-ghost-invariant',
           title: 'Diagnostic Check: Lock-Free ABA & Ghost Ownership',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.1',
+          tag: 'Retrieval Check · Section 6.2.1',
           fragments: 0,
           takeaway:
             'Treiber stack ABA occurs because reusing an address breaks the logical identity between reads and CAS; monotonic tags or hazard-pointer ghost permissions prevent premature reclamation.',
@@ -284,12 +284,12 @@ export const concurrentIrisAndProductionVerifyTopic: Topic = {
     },
     {
       id: 'sota-iris-rustbelt-verus-pulse',
-      number: '5.2.2',
+      number: '6.2.2',
       title: '2024–2026 SOTA: Iris, RustBelt, Tree Borrows, Verus, RefinedC & Pulse',
       depth: 'sota',
       summary:
         'Survey the modern verification ecosystem built on Separation Logic: RustBelt & Tree Borrows formalizing Rust unsafe code in Iris/Rocq, Verus combining linear ghost types with Z3 SMT for systems Rust, RefinedC, and Meta Infer Pulse.',
-      prerequisites: ['Section 5.2.1 (Footprint Bugs & Ghost-State Invariants)'],
+      prerequisites: ['Section 6.2.1 (Footprint Bugs & Ghost-State Invariants)'],
       terms: [
         'RustBelt',
         'Tree Borrows',
@@ -416,12 +416,12 @@ export const concurrentIrisAndProductionVerifyTopic: Topic = {
     },
     {
       id: 'production-allocators-ci-lab',
-      number: '5.2.3',
+      number: '6.2.3',
       title: 'Verifying Allocators, CI Bi-Abduction & Interactive Frame Lab',
       depth: 'sota',
       summary:
         'Apply Separation Logic to verify `unsafe` Rust / C slab allocators and lock-free queues, integrate Meta Infer Pulse into CI pipelines, and explore all 4 ownership mechanics interactively in SeparationLogicFrameLab.',
-      prerequisites: ['Section 5.1.1–5.2.2 (Frame Rule, CSL, Bi-Abduction, Iris & Verus)'],
+      prerequisites: ['Section 6.1.1–6.2.2 (Frame Rule, CSL, Bi-Abduction, Iris & Verus)'],
       terms: ['Slab Allocator Invariant', 'PointsToRaw Token', 'CI Pulse Gate', 'Predict-Observe-Explain (POE)'],
       slides: [
         {
@@ -538,7 +538,7 @@ export const concurrentIrisAndProductionVerifyTopic: Topic = {
           id: 'check-final-sep-logic-synthesis',
           title: 'Diagnostic Check: Choosing Separation Logic Tooling in Production',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 5.2.3',
+          tag: 'Retrieval Check · Section 6.2.3',
           fragments: 0,
           takeaway:
             'Match verification depth to the component’s criticality: Verus or RefinedC/Iris for small unsafe memory kernels; Meta Infer Pulse for large C/C++ codebases in CI.',
@@ -575,8 +575,8 @@ export const concurrentIrisAndProductionVerifyTopic: Topic = {
           notes: (
             <>
               <p>
-                Congratulations on completing Chapter 5! You now understand how Separation Logic unlocks modular heap
-                and concurrency proofs—and next, in Chapter 6, you will see how <strong>Interactive Theorem Proving</strong>{' '}
+                Congratulations on completing Chapter 6! You now understand how Separation Logic unlocks modular heap
+                and concurrency proofs—and next, in Chapter 7, you will see how <strong>Interactive Theorem Proving</strong>{' '}
                 (Lean 4 &amp; Rocq) underpins foundational systems like Iris, Cedar, and CompCert!
               </p>
             </>

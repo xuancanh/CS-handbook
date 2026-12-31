@@ -171,7 +171,7 @@ def revLen {α} : {n : Nat} → Vec α n → Nat
 
 export const curryHowardAndDependentTypesTopic: Topic = {
   id: 'curry-howard-dependent-types',
-  number: '6.1',
+  number: '7.1',
   title: 'Curry–Howard, Dependent Types & Trusted Kernel Architecture',
   summary:
     'Understand why automated SMT solvers stall on arbitrary induction and alternating quantifiers, build Martin–Löf dependent type theory (Π-types, Σ-types, inductive families, Prop vs. Type universes) and the De Bruijn TCB, and trace Lean 4 / Rocq tactic elaboration, termination checks, and verified extraction.',
@@ -179,13 +179,13 @@ export const curryHowardAndDependentTypesTopic: Topic = {
   sections: [
     {
       id: 'smt-limits-vs-proof-assistants',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Limits of Automated SMT Solvers vs. Interactive Proof Assistants',
       depth: 'concept',
       summary:
         'See why push-button SMT solvers hit undecidability (`unknown`) on unbounded structural induction, alternating quantifiers, and non-linear algebraic identities—and how Interactive Theorem Provers (Lean 4, Rocq) overcome them.',
       prerequisites: [
-        'formal-03-smt-z3 (Chapter 4: CDCL, DPLL(T)/Z3 SMT Theories & Loop Invariants)',
+        'formal-03-smt-z3 (Chapter 5: CDCL, DPLL(T)/Z3 SMT Theories & Loop Invariants)',
       ],
       terms: [
         'Interactive Theorem Proving (ITP)',
@@ -234,7 +234,7 @@ export const curryHowardAndDependentTypesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the trade-off: in Chapter 4 we gave Z3 loop-free verification conditions and let it search. Here,
+                Notice the trade-off: in Chapter 5 we gave Z3 loop-free verification conditions and let it search. Here,
                 we step into <strong>Interactive Theorem Proving (ITP)</strong>—systems like <strong>Lean 4</strong> and{' '}
                 <strong>Rocq</strong> (formerly Coq)—where the user (assisted by automation and AI) guides the proof
                 structure while a tiny kernel guarantees mathematical certainty.
@@ -247,7 +247,7 @@ export const curryHowardAndDependentTypesTopic: Topic = {
           id: 'check-smt-vs-itp-limits',
           title: 'Diagnostic Check: SMT Undecidability vs. Proof Assistants',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           fragments: 0,
           takeaway:
             'SMT shines on quantifier-free decidable theories (QF_BV, LIA, EUF); ITPs excel when proofs require structural induction, higher-order invariants, or non-linear algebraic lemmas.',
@@ -294,12 +294,12 @@ export const curryHowardAndDependentTypesTopic: Topic = {
     },
     {
       id: 'curry-howard-dependent-types-tcb',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Curry–Howard, Dependent Types (Π, Σ), Universes & De Bruijn TCB',
       depth: 'mechanism',
       summary:
         'Derive the Curry–Howard Isomorphism, Martin–Löf Dependent Type Theory (Π-types, Σ-types, inductive families), `Prop` vs. `Type` universe hierarchy preventing Girard’s paradox, and the De Bruijn Trusted Computing Base (TCB).',
-      prerequisites: ['Section 6.1.1 (Why Proof Assistants Exist)'],
+      prerequisites: ['Section 7.1.1 (Why Proof Assistants Exist)'],
       terms: [
         'Curry–Howard Isomorphism',
         'Dependent Function Type (Π-type)',
@@ -442,7 +442,7 @@ export const curryHowardAndDependentTypesTopic: Topic = {
           id: 'check-curry-howard-tcb',
           title: 'Diagnostic Check: Dependent Types, `Prop` Erasure & De Bruijn TCB',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             '`Prop` enables zero-overhead proof erasure, `Π`/`Σ` unify specifications with types, and the De Bruijn TCB means untrusted tactics cannot forge proofs past the small kernel.',
@@ -490,12 +490,12 @@ export const curryHowardAndDependentTypesTopic: Topic = {
     },
     {
       id: 'tactics-termination-extraction',
-      number: '6.1.3',
+      number: '7.1.3',
       title: 'Tactic vs. Term Mode, Termination Checkers & Code Extraction',
       depth: 'internals',
       summary:
         'Contrast direct term-mode proof construction against backward tactic metaprogramming (`simp`, `Aesop`, `Ltac2`), inspect structural termination & strict-positivity guards, and trace verified extraction to C, Rust, and native executables.',
-      prerequisites: ['Section 6.1.2 (Curry–Howard, CIC & De Bruijn TCB)'],
+      prerequisites: ['Section 7.1.2 (Curry–Howard, CIC & De Bruijn TCB)'],
       terms: [
         'Term Mode vs. Tactic Mode',
         'Lean 4 Elaborator',
@@ -646,7 +646,7 @@ export const curryHowardAndDependentTypesTopic: Topic = {
           id: 'check-termination-and-extraction',
           title: 'Diagnostic Check: Termination, Positivity & Extraction TCB',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.3',
+          tag: 'Retrieval Check · Section 7.1.3',
           fragments: 0,
           takeaway:
             'Total type theory forbids non-terminating loops and negative inductive occurrences because both allow constructing an inhabitant of `False`.',

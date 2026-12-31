@@ -99,19 +99,19 @@ Never force every slide into one static template. Compose the right primitive fo
 
 ## 5. Subject Roadmap (10 Subject Areas · 54 Handbooks)
 
-The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **28 handbooks (277 chapters · 29/29 `P0` gaps + Waves 1–2 `P1` engineering expansions closed)** are live active today (after Milestone A Wave-1 `P0`s, Concurrency deduplication, Milestone B Wave-2 `P0`s, Milestone C's 16-chapter **Deep Learning & Large Language Models**, Milestone D2's `+10` Wave-1 `P1`s, and Milestone E1's `+14` Wave-2 `P1`s), tracked with **zero artificial chapter-count limits** in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
+The live registry organizes **54 handbooks across 10 Subject Areas** (`01 Mathematics` → `10 Specialized Computing` — see [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md) for the full breakdown). **28 handbooks (289 chapters · `29/29 P0` + `37/37 P1` gaps + `content/sheets` Staff gaps closed)** are live active today, tracked with **zero artificial chapter-count limits** in [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md):
 
 | Area | Active Subject | Blueprint | Status |
 |---|---|---|---|
-| `01 · Mathematics` | Discrete Math (8 ch), Linear Algebra (7 ch), Probability & Statistics (8 ch), Optimization (7 ch), Information Theory (6 ch) | `curriculum/discrete-mathematics.md` etc. | Live · 29/29 P0s Done |
-| `02 · Algorithms & Theory` | Data Structures (11 ch), Algorithms (14 ch), Formal Methods (7 ch) | `curriculum/data-structures.md`, `algorithms.md`, `formal-methods.md` | Live · 29/29 P0s Done |
-| `03 · Programming Languages` | PL Semantics (7 ch), Compilers (11 ch) | `curriculum/programming-language-semantics.md`, `compilers.md` | Live · Wave-2 P1 Done |
+| `01 · Mathematics` | Discrete Math (9 ch), Linear Algebra (8 ch), Probability & Statistics (9 ch), Optimization (9 ch), Information Theory (8 ch) | `curriculum/discrete-mathematics.md` etc. | Live · All P0 + P1s Done |
+| `02 · Algorithms & Theory` | Data Structures (12 ch), Algorithms (15 ch), Formal Methods (8 ch) | `curriculum/data-structures.md`, `algorithms.md`, `formal-methods.md` | Live · All P0 + P1s Done |
+| `03 · Programming Languages` | PL Semantics (8 ch), Compilers (11 ch) | `curriculum/programming-language-semantics.md`, `compilers.md` | Live · All P0 + P1s Done |
 | `04 · Systems` | Operating Systems (12 ch), Computer Architecture (13 ch), Concurrency (10 ch), Parallel Computing (10 ch) | `curriculum/operating-systems.md` etc. | Live · All P1s Done |
 | `05 · Networks & Dist` | Computer Networks (10 ch), Distributed Systems (10 ch), System Design (10 ch), Cloud Computing (10 ch) | `curriculum/computer-networks.md` etc. | Live · All P1s Done |
 | `06 · Data Management` | Databases & Storage Engines (12 ch), Information Retrieval (9 ch) | `curriculum/databases.md`, `information-retrieval.md` | Live · All P1s Done |
 | `07 · Software Engineering` | Software Testing (7 ch), Performance Engineering (7 ch), Web Development (8 ch) | `curriculum/software-testing.md` etc. | Live · All P1s Done |
 | `08 · Security & Privacy` | Cryptography (12 ch), Computer Security (12 ch) | `curriculum/cryptography.md`, `computer-security.md` | Live · All P1s Done |
 | `09 · Artificial Intelligence` | ML & Systems for AI (14 ch), Deep Learning & LLMs (16 ch) | `curriculum/ml-systems.md`, `deep-learning-and-llms.md` | Live · All P1 + DL/LLM 16 ch Done |
-| `10 · Specialized Computing` | Quantum Computing (9 ch) | `curriculum/quantum-computing.md` | Live · Wave-2 P0s Done |
+| `10 · Specialized Computing` | Quantum Computing (10 ch) | `curriculum/quantum-computing.md` | Live · All P0 + P1s Done |
 
 All **26 remaining Tier-2 handbooks** carry **unconstrained, syllabus-driven scopes** (with zero chapter-count caps or fixed chapter quotas) and undergo 6-Stage Full-Spectrum audits before authoring.

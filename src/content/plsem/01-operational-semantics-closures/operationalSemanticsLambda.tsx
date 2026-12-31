@@ -370,7 +370,7 @@ export const operationalSemanticsLambdaTopic: Topic = {
                 <MathFormula tex="\langle e, \sigma \rangle" /> built structurally by induction on the AST.
               </p>
               <Callout kind="production" title="Executable Specs in the Real World">
-                The WebAssembly core specification, Rust’s Miri interpreter (Stacked/Tree Borrows, Ch 6), and formal
+                The WebAssembly core specification, Rust’s Miri interpreter (Stacked/Tree Borrows, Ch 7), and formal
                 reference interpreters (PLT Redex, K-Framework) are written directly as operational semantics rules.
               </Callout>
             </>

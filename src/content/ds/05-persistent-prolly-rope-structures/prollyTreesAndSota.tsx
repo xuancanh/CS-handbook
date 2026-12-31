@@ -220,7 +220,7 @@ void prolly_diff(ProllyCursor *a, ProllyCursor *b,
 
 export const prollyTreesAndSotaTopic: Topic = {
   id: 'prolly-trees-and-sota',
-  number: '10.2',
+  number: '11.2',
   title: 'Prolly Trees, Content-Defined Chunking & SOTA Merkle Sync',
   summary:
     'Why fixed-size B-trees lose structural equality on prefix edits, how Prolly (Probabilistic B-) Trees achieve history-independent O(diff) Merkle sync via rolling hashes, and production engines (Dolt, Noms, Zed, Clojure).',
@@ -228,7 +228,7 @@ export const prollyTreesAndSotaTopic: Topic = {
   sections: [
     {
       id: 'history-dependence-problem',
-      number: '10.2.1',
+      number: '11.2.1',
       title: 'Why Fixed-Boundary Persistent B-Trees Fail O(diff) Merkle Sync',
       depth: 'concept',
       prerequisites: ['ds-02-hashing-filters', 'ds-03-trees-art'],
@@ -310,7 +310,7 @@ export const prollyTreesAndSotaTopic: Topic = {
     },
     {
       id: 'prolly-rolling-cdc-mechanism',
-      number: '10.2.2',
+      number: '11.2.2',
       title: 'Prolly Trees: Rolling Content-Defined Chunking & Merkle Diffing',
       depth: 'mechanism',
       prerequisites: ['ds-02-hashing-filters', 'ds-03-trees-art'],
@@ -466,7 +466,7 @@ export const prollyTreesAndSotaTopic: Topic = {
           id: 'check-prolly-history-independence',
           title: 'Diagnostic Check: Prolly Trees & Content-Defined Chunking',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 10.2.2',
+          tag: 'Retrieval Check · Section 11.2.2',
           fragments: 0,
           takeaway:
             'Content-defined rolling-hash boundaries make Prolly Trees history-independent, localizing edits and enabling O(d log N) Merkle diffs.',
@@ -512,7 +512,7 @@ export const prollyTreesAndSotaTopic: Topic = {
     },
     {
       id: 'sota-persistent-engines-and-lab',
-      number: '10.2.3',
+      number: '11.2.3',
       title: 'SOTA Persistent Systems, Interactive Lab & Synthesis',
       depth: 'sota',
       prerequisites: ['ds-01-memory-layout', 'ds-02-hashing-filters', 'ds-03-trees-art'],
@@ -645,7 +645,7 @@ export const prollyTreesAndSotaTopic: Topic = {
           id: 'check-sota-persistent-synthesis',
           title: 'Diagnostic Check: SOTA Persistent & Prolly Synthesis',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 10.2.3',
+          tag: 'Retrieval Check · Section 11.2.3',
           fragments: 0,
           takeaway:
             'HAMTs bound immutable map depth via 5-bit POPCNT nodes, transients/Arc::make_mut skip redundant clones when unshared, and Prolly Trees enable O(diff) ordered sync.',

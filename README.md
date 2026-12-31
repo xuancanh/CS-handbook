@@ -6,18 +6,18 @@ An interactive, 6-stage full-spectrum technical slide deck and reference web app
 
 ---
 
-## Live Active Handbooks (**28 Active · 277 Chapters** Across 10 Subject Areas)
+## Live Active Handbooks (**28 Active · 289 Chapters** Across 10 Subject Areas)
 
-- **`01 · Mathematics` (5 Active):** Discrete Mathematics (8 ch), Linear Algebra (7 ch), Probability & Statistics (8 ch), Optimization (7 ch), Information Theory (6 ch)
-- **`02 · Algorithms & Theory` (3 Active):** Data Structures (11 ch), Algorithms (14 ch), Formal Methods (7 ch)
-- **`03 · Programming Languages` (2 Active):** Programming Language Semantics (7 ch), Compilers (11 ch)
+- **`01 · Mathematics` (5 Active):** Discrete Mathematics (9 ch), Linear Algebra (8 ch), Probability & Statistics (9 ch), Optimization (9 ch), Information Theory (8 ch)
+- **`02 · Algorithms & Theory` (3 Active):** Data Structures (12 ch), Algorithms (15 ch), Formal Methods (8 ch)
+- **`03 · Programming Languages` (2 Active):** Programming Language Semantics (8 ch), Compilers (11 ch)
 - **`04 · Systems` (4 Active):** Computer Architecture (13 ch), Operating Systems (12 ch), Concurrency (10 ch), Parallel Computing (10 ch)
 - **`05 · Networks & Distribution` (4 Active):** Computer Networks (10 ch), Distributed Systems (10 ch), System Design (10 ch), Cloud Computing (10 ch)
 - **`06 · Data Management` (2 Active):** Databases & Storage Engines (12 ch), Information Retrieval (9 ch)
 - **`07 · Software Engineering` (3 Active):** Software Testing (7 ch), Performance Engineering (7 ch), Web Development (8 ch)
 - **`08 · Security & Privacy` (2 Active):** Cryptography (12 ch), Computer Security (12 ch)
 - **`09 · Artificial Intelligence` (2 Active):** ML & Systems for AI (14 ch), Deep Learning & Large Language Models (16 ch)
-- **`10 · Specialized Computing` (1 Active):** Quantum Computing (9 ch)
+- **`10 · Specialized Computing` (1 Active):** Quantum Computing (10 ch)
 
 See [SUBJECT_ROADMAP.md](SUBJECT_ROADMAP.md), [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md), and [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md) for the complete 54-handbook catalog, unconstrained syllabus scopes, and upcoming Tier-2 blueprints.
 

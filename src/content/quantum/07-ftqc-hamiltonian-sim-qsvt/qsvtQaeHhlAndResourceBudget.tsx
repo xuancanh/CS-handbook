@@ -469,7 +469,7 @@ export const qsvtQaeHhlAndResourceBudgetTopic: Topic = {
                 <Callout kind="research" title="2024–2026 Frontier: Initial-State Overlap & qLDPC Synergy">
                   Even optimal Qubitization QPE succeeds with probability <MathFormula tex="|\langle \psi_{\text{init}} | E_0 \rangle|^2" />.
                   Active 2024–2026 research pairs classical Matrix Product State (DMRG) warm-start states with QSVT phase
-                  estimation and high-rate qLDPC memories (Chapter 6) to drive physical footprints below 1 million qubits!
+                  estimation and high-rate qLDPC memories (Chapter 7) to drive physical footprints below 1 million qubits!
                 </Callout>
               </Fragment>
             </div>
@@ -554,7 +554,7 @@ export const qsvtQaeHhlAndResourceBudgetTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 5 algorithms connect directly to Chapter 6 Fault-Tolerant architecture: every time an
+                Notice how Chapter 5 algorithms connect directly to Chapter 6 compilation and Chapter 7 Fault-Tolerant architecture: every time an
                 algorithmist lowers the Hamiltonian 1-norm <MathFormula tex="\alpha" /> or QSVT polynomial degree{' '}
                 <MathFormula tex="d" />, <MathFormula tex="N_T" /> drops—shrinking both wall-clock runtime AND the required
                 Surface Code distance <MathFormula tex="d_{\text{code}}" />!
@@ -622,8 +622,7 @@ export const qsvtQaeHhlAndResourceBudgetTopic: Topic = {
           ),
           notes: (
             <p>
-              With Fault-Tolerant Quantum Algorithms mastered, Chapter 6 now dives into the physical layer that makes them
-              possible: decoherence (<MathFormula tex="T_1, T_2" />), Surface Codes, qLDPC, and Magic-State Distillation!
+              With Fault-Tolerant Quantum Algorithms mastered, Chapter 6 now shows how compilers and ZX-Calculus lower unitary circuits onto physical coupling graphs and lattice-surgery schedules—before Chapter 7 dives into decoherence (<MathFormula tex="T_1, T_2" />), Surface Codes, qLDPC, and Magic-State Distillation!
             </p>
           ),
           terms: ['Magic-State Factory Allocation', 'Toffoli / T-Gate Count', 'Spacetime Volume'],

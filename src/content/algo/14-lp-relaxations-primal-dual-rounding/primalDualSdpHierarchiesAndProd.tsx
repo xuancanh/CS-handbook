@@ -811,7 +811,8 @@ export const primalDualSdpHierarchiesAndProdTopic: Topic = {
           ),
           notes: (
             <p>
-              This concludes Chapter 13 (LP Relaxations, Primal-Dual &amp; Randomized Rounding). Next, Chapter 14 dives
+              This concludes Chapter 13 (LP Relaxations, Primal-Dual &amp; Randomized Rounding). Next, Chapter 14 explores
+              Parameterized Complexity (FPT), Kernelization, Treewidth &amp; Combinatorial Games (Sprague–Grundy), before Chapter 15 dives
               into formal Complexity Theory: Hierarchies, Space Bounds, PH, IP = PSPACE, PCP, and Fine-Grained ETH/SETH!
             </p>
           ),

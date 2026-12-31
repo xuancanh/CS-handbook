@@ -363,7 +363,7 @@ function AwsZelkovaPipelineSvg() {
 
 export const hoareLogicAndInductiveVerificationTopic: Topic = {
   id: 'hoare-logic-and-inductive-verification',
-  number: '4.2',
+  number: '5.2',
   title: 'Hoare Logic, Weakest Preconditions & Inductive Crash-Safety',
   summary:
     'Bridge program semantics to Z3 SMT queries via Hoare triples {P} c {Q}, Dijkstra’s Weakest Precondition (WP) calculus, inductive loop invariants, Crash Hoare Logic (CHL) for storage systems, and AWS Zelkova cloud policy verification.',
@@ -371,12 +371,12 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
   sections: [
     {
       id: 'hoare-triples-wp-vcgen',
-      number: '4.2.1',
+      number: '5.2.1',
       title: 'Hoare Triples {P} c {Q}, Weakest Preconditions & Loop Invariants',
       depth: 'concept',
       summary:
         'Connect imperative code to SMT solvers using Hoare Triples {P} c {Q}, backward Weakest Precondition (WP) Verification Condition Generation (VCGen), and inductive loop invariants (Initiation, Consecution, Exit).',
-      prerequisites: ['Topic 4.1 (DPLL(T) SMT, Z3 Solver, Int & Array Theories)'],
+      prerequisites: ['Topic 5.1 (DPLL(T) SMT, Z3 Solver, Int & Array Theories)'],
       terms: [
         'Hoare Triple',
         'Partial vs. Total Correctness',
@@ -608,7 +608,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           id: 'check-wp-and-invariants',
           title: 'Diagnostic Check: Weakest Precondition & Inductive Strengthening',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.1',
+          tag: 'Retrieval Check · Section 5.2.1',
           fragments: 0,
           takeaway:
             'Inductive loop invariants must be strong enough to block unreachable counterexamples at both Consecution and Exit, yet weak enough to hold at Initiation.',
@@ -655,12 +655,12 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
     },
     {
       id: 'inductive-crash-safety-zelkova-sota',
-      number: '4.2.2',
+      number: '5.2.2',
       title: 'Inductive Crash-Safety (CHL/FSCQ), AWS Zelkova & Z3 Proof Lab',
       depth: 'sota',
       summary:
         'Apply SMT and inductive invariants to real systems: Crash Hoare Logic (CHL) for power-loss-safe storage in FSCQ, Amazon Web Services (AWS) Zelkova for Identity and Access Management (IAM) policy verification, and the interactive SmtZ3ProofLab.',
-      prerequisites: ['Section 4.2.1 (Hoare Triples, WP, Inductive Invariants)'],
+      prerequisites: ['Section 5.2.1 (Hoare Triples, WP, Inductive Invariants)'],
       terms: [
         'Crash Hoare Logic (CHL)',
         'FSCQ File System',
@@ -844,7 +844,7 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           id: 'check-crash-safety-zelkova',
           title: 'Diagnostic Check: Crash Hoare Logic & AWS Zelkova Policy Proofs',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 4.2.2',
+          tag: 'Retrieval Check · Section 5.2.2',
           fragments: 0,
           takeaway:
             'Crash Hoare Logic requires proving recovery from arbitrary subsets of unflushed writes, and AWS Zelkova proves policy subsumption by verifying P_new ∧ ¬P_ref is UNSAT.',
@@ -881,8 +881,9 @@ export const hoareLogicAndInductiveVerificationTopic: Topic = {
           notes: (
             <>
               <p>
-                Across all four foundational chapters of Formal Methods—Logic &amp; Transition Invariants (Ch 1), Temporal
-                Logic/TLA+ (Ch 2), Alloy &amp; IC3/PDR (Ch 3), and CDCL SAT, DPLL(T)/Z3, Hoare/Crash Logic (Ch 4)—the same
+                Across all five foundational chapters of Formal Methods—Logic &amp; Transition Invariants (Ch 1), Temporal
+                Logic/TLA+ (Ch 2), Alloy &amp; IC3/PDR (Ch 3), Abstract Interpretation, CEGAR &amp; CBMC/Kani (Ch 4),
+                and CDCL SAT, DPLL(T)/Z3, Hoare/Crash Logic (Ch 5)—the same
                 unifying principle governs automated reasoning:
                 encode correctness as an assertion whose negation is handed to a solver, so <code>UNSAT</code> yields
                 a mathematical proof and <code>SAT</code> yields an actionable counterexample trace!

@@ -4,7 +4,7 @@ import { streamingSketchesAndLabTopic } from './streamingSketchesAndLab';
 
 export const dsModule06SuccinctGraphs: Module = {
   id: 'ds-06-succinct-graphs',
-  number: 11,
+  number: 12,
   title: 'Succinct Data Structures, Graphs & Streaming Sketches',
   subtitle:
     'Information-theoretic Z + o(Z) succinctness, Jacobson two-level Rank/Select with hardware POPCNT, Wavelet Trees & FM-Index, Compressed Sparse Row (CSR) vs. dynamic Aspen C-trees, Count-Min Sketch (ε, δ) frequency bounds, HyperLogLog++ harmonic-mean cardinality, and KLL / DDSketch tail quantiles.',

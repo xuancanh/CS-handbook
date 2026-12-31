@@ -332,7 +332,7 @@ def gauss_newton_mvp(model_fn, params, v, x):
 
 export const matrixCalculusAndKroneckerTopic: Topic = {
   id: 'matrix-calculus-kronecker',
-  number: '7.1',
+  number: '8.1',
   title: 'Matrix Calculus, Hessian–Vector Products & Kronecker Curvature',
   summary:
     'Master scalar-by-vector gradients, Jacobians, Magnus–Neudecker trace differentials, matrix-free Hessian–Vector Products (HVP) via double backprop, Kronecker products (A ⊗ B), K-FAC natural gradients, and 2024–2026 Shampoo/SOAP preconditioners.',
@@ -340,7 +340,7 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
   sections: [
     {
       id: 'matrix-derivatives-and-trace-tricks',
-      number: '7.1.1',
+      number: '8.1.1',
       title: 'Vector & Matrix Derivatives, Quadratic Forms & Trace Tricks',
       depth: 'concept',
       summary:
@@ -517,12 +517,12 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
     },
     {
       id: 'hvp-double-backprop-internals',
-      number: '7.1.2',
+      number: '8.1.2',
       title: 'Jacobians vs. Hessian–Vector Products (HVP) via Double Backprop',
       depth: 'mechanism',
       summary:
         'Contrast Forward-mode Jacobian–Vector Products (JVP) and Reverse-mode Vector–Jacobian Products (VJP), and derive Pearlmutter’s O(1)-pass Hessian–Vector Product (HVP) used in PyTorch and Hessian-Free optimization.',
-      prerequisites: ['Section 7.1.1 (Gradients & Jacobians)'],
+      prerequisites: ['Section 8.1.1 (Gradients & Jacobians)'],
       terms: [
         'Hessian–Vector Product (HVP)',
         'Automatic Differentiation (AD)',
@@ -689,7 +689,7 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           id: 'check-hvp-and-matrix-grad',
           title: 'Diagnostic Check: Matrix Chain Rule & Hessian–Vector Product (HVP) Complexity',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.2',
+          tag: 'Retrieval Check · Section 8.1.2',
           fragments: 0,
           takeaway:
             'Hessian–Vector Products run in O(1) graph passes and O(n) memory by differentiating a directional projection of the gradient rather than materializing the n×n Hessian.',
@@ -737,12 +737,12 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
     },
     {
       id: 'kronecker-kfac-shampoo-soap',
-      number: '7.1.3',
+      number: '8.1.3',
       title: 'Kronecker Products (A ⊗ B), K-FAC & 2024–2026 SOAP / Shampoo Optimizers',
       depth: 'sota',
       summary:
         'Derive the Kronecker mixed-product and vec(AXB) identities, see how Kronecker-Factored Approximate Curvature (K-FAC) compresses O(d⁴) Fisher matrices to O(d²), and compare 2024–2026 Shampoo and SOAP optimizers.',
-      prerequisites: ['Section 7.1.1 (Matrix Calculus)', 'Chapter 4 (Spectral Theorem)'],
+      prerequisites: ['Section 8.1.1 (Matrix Calculus)', 'Chapter 4 (Spectral Theorem)', 'Chapter 7 (Kronecker & Tensor Algebra)'],
       terms: [
         'Kronecker Product (A ⊗ B)',
         'Vectorization Identity vec(AXB)',
@@ -953,7 +953,7 @@ export const matrixCalculusAndKroneckerTopic: Topic = {
           id: 'check-kronecker-soap',
           title: 'Diagnostic Check: Kronecker vec(AXB) & SOAP Eigenbasis Preconditioning',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 7.1.3',
+          tag: 'Retrieval Check · Section 8.1.3',
           fragments: 0,
           takeaway:
             'vec(AXB) = (Bᵀ ⊗ A)vec(X) turns O(d⁴)-sized Kronecker linear solves into O(d³) matrix multiplications, which SOAP further improves by running AdamW in the Kronecker eigenbasis (Q_L, Q_R).',

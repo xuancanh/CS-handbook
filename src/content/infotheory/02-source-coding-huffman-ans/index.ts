@@ -4,7 +4,7 @@ import { arithmeticCodingAndAnsTopic } from './arithmeticCodingAndAns';
 
 export const infoModule02SourceCodingAns: Module = {
   id: 'infotheory-02-source-coding',
-  number: 3,
+  number: 4,
   title: 'Source Coding: Prefix Trees, Huffman & Asymmetric Numeral Systems',
   subtitle:
     'Prefix-free instantaneous codes, Kraft–McMillan inequality (∑ 2^(−ℓᵢ) ≤ 1), Shannon Source Coding Bound (H(X) ≤ L̄ < H(X)+1), Optimal & Canonical Huffman Lookup Tables (LUTs), Arithmetic Range Coding, and Asymmetric Numeral Systems (rANS & tANS in zstd FSE), plus AnsHuffmanCodingLab.',

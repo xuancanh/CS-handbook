@@ -382,7 +382,7 @@ function LikelihoodTestsAndGaussMarkovSvg() {
 
 export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
   id: 'probstat-08-estimation-exp-families',
-  number: '6.1',
+  number: '7.1',
   title: 'Point Estimation Theory, Fisher Information & Exponential Families',
   summary:
     'Understand sample mean vs. sample median efficiency on Gaussian vs. Cauchy tails, bias–variance MSE decomposition, exact finite-sample χ², t, and F sampling distributions, Neyman–Fisher Sufficiency, Rao–Blackwell UMVUE, Canonical Exponential Families, Fisher Information & the Cramér–Rao Lower Bound (CRLB), Wilks/Wald/Score tests, and the Gauss–Markov BLUE theorem.',
@@ -390,7 +390,7 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
   sections: [
     {
       id: 'sampling-distributions-mean-median-mse',
-      number: '6.1.1',
+      number: '7.1.1',
       title: 'Sampling Distributions (χ², t, F), Mean vs. Median & Bias–Variance Trade-Off',
       depth: 'concept',
       summary:
@@ -554,7 +554,7 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
           id: 'check-sampling-mean-median-mse',
           title: 'Diagnostic Check: Cauchy Tails, MSE Decomposition & Finite-Sample Laws',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.1',
+          tag: 'Retrieval Check · Section 7.1.1',
           fragments: 0,
           takeaway:
             'Sample mean fails to concentrate on Cauchy tails; MSE = Bias² + Variance lets shrunk biased estimators beat unbiased ones; small-n Gaussian inference with estimated S uses Student’s t_{n−1}.',
@@ -603,12 +603,12 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
     },
     {
       id: 'sufficient-stats-rao-blackwell-exp-families',
-      number: '6.1.2',
+      number: '7.1.2',
       title: 'Sufficient Statistics, Rao–Blackwell UMVUE & Canonical Exponential Families',
       depth: 'concept',
       summary:
         'Compress n samples losslessly via Neyman–Fisher Factorization, collapse estimator variance to the unique UMVUE via Rao–Blackwell, and unify Bernoulli, Poisson, Gaussian, and Gamma inside Canonical Exponential Families.',
-      prerequisites: ['Section 6.1.1 (Bias–Variance & Sampling Laws)'],
+      prerequisites: ['Section 7.1.1 (Bias–Variance & Sampling Laws)'],
       terms: [
         'Sufficient Statistic & Neyman–Fisher Factorization',
         'Rao–Blackwell Theorem & UMVUE',
@@ -754,7 +754,7 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       By the Pitman–Koopman–Darmois theorem, <em>only</em> exponential families admit fixed-dimension
                       sufficient statistics as <MathFormula tex="n\to\infty" />—explaining why they uniquely unlock both
-                      conjugate Bayesian updating (Chapter 8) and Generalized Linear Models!
+                      conjugate Bayesian updating (Chapter 9) and Generalized Linear Models!
                     </p>
                   </div>
                 </Fragment>
@@ -787,7 +787,7 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
           id: 'check-sufficiency-and-exp-families',
           title: 'Diagnostic Check: Sufficiency, Rao–Blackwell & Exponential Families',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.2',
+          tag: 'Retrieval Check · Section 7.1.2',
           fragments: 0,
           takeaway:
             'Factorization identifies sufficient T(X), Rao–Blackwell conditioning guarantees variance ≤ crude estimator, and log-partition derivatives ∇A(η), ∇²A(η) give mean and covariance/Fisher info.',
@@ -834,13 +834,13 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
     },
     {
       id: 'fisher-crlb-tests-and-gauss-markov',
-      number: '6.1.3',
+      number: '7.1.3',
       title: 'Fisher Information, Cramér–Rao Lower Bound, Wilks/Wald/Score Tests & Gauss–Markov BLUE',
       depth: 'mechanism',
       summary:
         'Prove the Cramér–Rao Lower Bound (CRLB) via Cauchy–Schwarz, compare the asymptotic Likelihood Ratio, Wald, and Rao Score test trinity, and establish the Gauss–Markov BLUE optimality of Ordinary Least Squares (OLS).',
       prerequisites: [
-        'Section 6.1.2 (Canonical Exponential Families)',
+        'Section 7.1.2 (Canonical Exponential Families)',
         'Linear Algebra Basics (XᵀX & Cauchy–Schwarz)',
       ],
       terms: [
@@ -986,7 +986,7 @@ export const estimationTheoryAndExponentialFamiliesTopic: Topic = {
           id: 'check-crlb-tests-gauss-markov',
           title: 'Diagnostic Check: CRLB, Likelihood Tests & Gauss–Markov BLUE',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 6.1.3',
+          tag: 'Retrieval Check · Section 7.1.3',
           fragments: 0,
           takeaway:
             'CRLB = 1/I_n(θ) bounds unbiased variance; Score tests require fitting only H₀; Gauss–Markov proves OLS is BLUE under spherical errors without Gaussianity.',

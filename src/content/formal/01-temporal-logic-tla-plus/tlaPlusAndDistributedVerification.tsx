@@ -1009,7 +1009,7 @@ java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers auto -config MC.cfg 
                   satisfiability check).
                 </li>
                 <li>
-                  <strong>Inductive invariant preview (Chapter 4):</strong> Most safety invariants{' '}
+                  <strong>Inductive invariant preview (Chapter 5):</strong> Most safety invariants{' '}
                   <code>Safe</code> are <em>not</em> inductive by themselves (arbitrary unreachable states could satisfy{' '}
                   <code>Safe</code> yet step into <code>¬Safe</code>). You strengthen <code>Safe</code> into an
                   inductive invariant <code>Ind</code> such that <code>Init ⇒ Ind</code>, <code>Ind ∧ [Next]_v ⇒ Ind&apos;</code>,
