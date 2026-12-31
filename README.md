@@ -6,12 +6,12 @@ An interactive, 6-stage full-spectrum technical slide deck and reference web app
 
 ---
 
-## Live Active Handbooks (**28 Active · 289 Chapters** Across 10 Subject Areas)
+## Live Active Handbooks (**30 Active · 308 Chapters** Across 10 Subject Areas)
 
 - **`01 · Mathematics` (5 Active):** Discrete Mathematics (9 ch), Linear Algebra (8 ch), Probability & Statistics (9 ch), Optimization (9 ch), Information Theory (8 ch)
 - **`02 · Algorithms & Theory` (3 Active):** Data Structures (12 ch), Algorithms (15 ch), Formal Methods (8 ch)
 - **`03 · Programming Languages` (2 Active):** Programming Language Semantics (8 ch), Compilers (11 ch)
-- **`04 · Systems` (4 Active):** Computer Architecture (13 ch), Operating Systems (12 ch), Concurrency (10 ch), Parallel Computing (10 ch)
+- **`04 · Systems` (6 Active):** Computer Architecture (13 ch), Systems Programming (9 ch), Operating Systems (12 ch), Concurrency (10 ch), Parallel Computing (10 ch), Storage Systems (10 ch)
 - **`05 · Networks & Distribution` (4 Active):** Computer Networks (10 ch), Distributed Systems (10 ch), System Design (10 ch), Cloud Computing (10 ch)
 - **`06 · Data Management` (2 Active):** Databases & Storage Engines (12 ch), Information Retrieval (9 ch)
 - **`07 · Software Engineering` (3 Active):** Software Testing (7 ch), Performance Engineering (7 ch), Web Development (8 ch)

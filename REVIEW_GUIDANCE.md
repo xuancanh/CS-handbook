@@ -31,7 +31,7 @@ Every persona explicitly checks for three systemic failure modes:
 
 > **Golden Independence Rule:** Never let the authoring agent grade its own chapter. Always spin up **independent, fresh-context read-only reviewer agents** (`type_name="research"`) so critiques are honest, verified against the actual `.tsx`/`.ts` files, and uncontaminated.
 
-### All 28 Active Subjects Audit Coverage Matrix (289 Chapters)
+### All 30 Active Subjects Audit Coverage Matrix (308 Chapters)
 
 | Subject | Ch | Audit & Remediation Status |
 |---|---:|---|
@@ -46,6 +46,8 @@ Every persona explicitly checks for three systemic failure modes:
 | **Programming Language Semantics** | 8 | `REVIEW_TIER1_THEORY_MATH_4PERSONAS.md`; +Wave-3 P1 Semantic Type Soundness/Logical Relations/RustBelt (`8`) live |
 | **Compilers** | 11 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 IPA/Linking-Coro/E-Graphs (`11`) live |
 | **Operating Systems** | 12 | `PHD_PROFESSOR_AUDIT.md`, `REVIEW_PLANS.md`, `PEDAGOGY_SLIDE_DESIGN_AUDIT.md`, `PRACTITIONER_THEORY_TO_PRACTICE_AUDIT.md`, `REVIEW_P1_DELTAS_ALGO_NET_OS_ML_4PERSONAS.md`; +Wave-1 P1 Device Model/TTY/FUSE live |
+| **Systems Programming** | 9 | Tier-2 Wave 1 (`src/content/sysprog/`, Milestone F1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
+| **Storage Systems** | 10 | Tier-2 Wave 1 (`src/content/storage/`, Milestone F1) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
 | **Computer Architecture** | 13 | Full 4-persona audit + frontier deltas + Wave-2 P1 Arithmetic/Microcode & Power/Thermal/SoC live |
 | **Concurrency** | 10 | Full 4-persona audit P0/P1 fixes applied & deduplicated; +Wave-1 P1 Elimination/Wait-Free/Durable live |
 | **Parallel Computing** | 10 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 Dense LinAlg & PGAS/RMA/Dataflow (`10`) live |

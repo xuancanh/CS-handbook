@@ -9,6 +9,8 @@ import type {
 } from '@/types/content';
 import { operatingSystemsSubject } from './os';
 import { computerArchitectureSubject } from './arch';
+import { systemsProgrammingSubject } from './sysprog';
+import { storageSystemsSubject } from './storage';
 import { distributedSystemsSubject } from './dist';
 import { databasesStorageEnginesSubject } from './db';
 import { computerNetworksSubject } from './net';
@@ -212,7 +214,7 @@ export const SUBJECTS: Subject[] = [
   ),
   { ...compilersSubject, area: 'programming-languages' },
 
-  // 04 · Systems (7 — 4 active)
+  // 04 · Systems (7 — 6 active)
   planned(
     'digital-logic',
     'Digital Logic',
@@ -221,23 +223,11 @@ export const SUBJECTS: Subject[] = [
     'Boolean algebra & Karnaugh maps, combinational adders/MUX/ALUs, sequential flip-flops/FSMs & setup/hold timing, Verilog/FPGA synthesis, and out-of-order/systolic hardware.'
   ),
   { ...computerArchitectureSubject, area: 'systems' },
-  planned(
-    'systems-programming',
-    'Systems Programming',
-    'Systems Prog',
-    'systems',
-    'ELF/virtual memory layout, POSIX processes/signals/pipes, buffered vs. FD I/O, epoll/kqueue/io_uring multiplexing, zero-copy IPC/mmap, and daemon/gdb/strace triage.'
-  ),
+  { ...systemsProgrammingSubject, area: 'systems' },
   { ...operatingSystemsSubject, area: 'systems' },
   { ...concurrencySubject, area: 'systems' },
   { ...parallelComputingSubject, area: 'systems' },
-  planned(
-    'storage-systems',
-    'Storage Systems',
-    'Storage Systems',
-    'systems',
-    'HDD physics vs. NAND FTL wear-leveling, NVMe/ZNS/FDP protocols, RAID & Reed–Solomon erasure coding, ext4/ZFS CoW filesystems, and Ceph/S3 disaggregated tail recovery.'
-  ),
+  { ...storageSystemsSubject, area: 'systems' },
 
   // 05 · Networks and Distribution (5 — 4 active)
   { ...computerNetworksSubject, area: 'networks-and-distribution' },
