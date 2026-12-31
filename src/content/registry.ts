@@ -37,6 +37,9 @@ import { performanceEngineeringSubject } from './perf';
 import { webDevelopmentSubject } from './webdev';
 import { quantumComputingSubject } from './quantum';
 import { deepLearningLlmsSubject } from './deeplearning';
+import { dataEngineeringSubject } from './dataeng';
+import { developerToolsSubject } from './devtools';
+import { softwareEngineeringSubject } from './swe';
 
 export const SUBJECT_AREAS: SubjectAreaMeta[] = [
   {
@@ -242,15 +245,9 @@ export const SUBJECTS: Subject[] = [
     'Hash chains, Merkle tries & signatures, UTXO vs. account models, Nakamoto vs. BFT/PoS finality, EVM/Move gas execution, Optimistic/ZK rollups, MEV & contract security.'
   ),
 
-  // 06 · Data Management (5 — 2 active)
+  // 06 · Data Management (5 — 3 active)
   { ...databasesStorageEnginesSubject, area: 'data-management' },
-  planned(
-    'data-engineering',
-    'Data Engineering',
-    'Data Engineering',
-    'data-management',
-    'Avro/Protobuf/Parquet & ingestion, Spark/DuckDB batch, Debezium CDC & Flink watermarks, Iceberg/Delta lakehouses, Dagster/Airflow lineage, and zero-copy Arrow backfills.'
-  ),
+  { ...dataEngineeringSubject, area: 'data-management' },
   { ...informationRetrievalSubject, area: 'data-management' },
   planned(
     'data-science',
@@ -267,21 +264,9 @@ export const SUBJECTS: Subject[] = [
     'Visual perception & marks/channels, distributions & uncertainty, log/tail plots (HdrHistogram), WebGL/Canvas rendering, and production SRE telemetry dashboards.'
   ),
 
-  // 07 · Software Engineering (7 — 3 active)
-  planned(
-    'developer-tools',
-    'Developer Tools',
-    'Dev Tools',
-    'software-engineering',
-    'POSIX shell pipelines, Git DAG/packfile internals, PubGrub SAT lockfiles, Bazel/Buck2 remote caching, rr time-travel debugging & LSPs, and hermetic CI/artifact signing.'
-  ),
-  planned(
-    'software-engineering',
-    'Software Engineering',
-    'Software Eng',
-    'software-engineering',
-    'Requirements, RFCs & ADRs, modularity & coupling, backwards-compatible APIs, trunk-based dev & feature flags, Strangler Fig migrations, and incident/org scaling.'
-  ),
+  // 07 · Software Engineering (7 — 5 active)
+  { ...developerToolsSubject, area: 'software-engineering' },
+  { ...softwareEngineeringSubject, area: 'software-engineering' },
   { ...softwareTestingSubject, area: 'software-engineering' },
   { ...performanceEngineeringSubject, area: 'software-engineering' },
   planned(

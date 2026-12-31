@@ -31,7 +31,7 @@ Every persona explicitly checks for three systemic failure modes:
 
 > **Golden Independence Rule:** Never let the authoring agent grade its own chapter. Always spin up **independent, fresh-context read-only reviewer agents** (`type_name="research"`) so critiques are honest, verified against the actual `.tsx`/`.ts` files, and uncontaminated.
 
-### All 30 Active Subjects Audit Coverage Matrix (308 Chapters)
+### All 33 Active Subjects Audit Coverage Matrix (335 Chapters)
 
 | Subject | Ch | Audit & Remediation Status |
 |---|---:|---|
@@ -56,7 +56,10 @@ Every persona explicitly checks for three systemic failure modes:
 | **System Design** | 10 | `REVIEW_DS_COMPILERS_SYSDESIGN_4PERSONAS.md` + `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-1 P1 Multi-Tenant SaaS & Case Studies III live |
 | **Cloud Computing** | 10 | `REVIEW_P1_EXPANDED_DS_CLOUD_SYSDESIGN_4PERSONAS.md`; +Wave-1 P1 DBaaS & Landing Zones/Perimeter live |
 | **Databases & Storage Engines** | 12 | Full 4-persona audit + NewSQL/Lakehouse/Vector DBs + Wave-1 P1 Specialized Engines (`12`) live |
+| **Data Engineering** | 9 | Tier-2 Wave 2 (`src/content/dataeng/`, Milestone F2) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
 | **Information Retrieval** | 9 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-1 P1 Corpus Stats/QL & RAG/ColPali/Agentic Search live |
+| **Developer Tools** | 9 | Tier-2 Wave 2 (`src/content/devtools/`, Milestone F2) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
+| **Software Engineering** | 9 | Tier-2 Wave 2 (`src/content/swe/`, Milestone F2) authored to 6-Stage Full-Spectrum mandate; queued for independent 4-persona audit |
 | **Software Testing** | 7 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 Symbolic/Concolic/MBT/LLM/Flaky Testing (`7`) live |
 | **Performance Engineering** | 7 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 Net/Serialization/Causal `coz`/FinOps (`7`) live |
 | **Web Development** | 8 | `REVIEW_P2_ENG_SUBJECTS_4PERSONAS.md`; +Wave-2 P1 ESM/Bundlers/Speculative/Local-First/MicroFE (`8`) live |

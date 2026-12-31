@@ -6,7 +6,7 @@
 
 ---
 
-## 1. Executive Summary — All 30 Active Handbooks (`308` Live Chapters · `29/29 P0`s & `37/37 P1`s Closed + Tier-2 Wave 1)
+## 1. Executive Summary — All 33 Active Handbooks (`335` Live Chapters · `29/29 P0`s & `37/37 P1`s Closed + Tier-2 Waves 1–2)
 
 - **Baseline Verdict Breakdown (Pre-Milestone A, `209` Ch):** `2 Complete` (`net`, `dist`) · `15 Minor Gaps` · `10 Significant Gaps` → `84` gaps identified (`29 P0` · `37 P1` · `18 P2`).
 - **Milestone A Status (`DONE`):** Fixed all **4 structural housekeeping items** (`net`, `os`, `ml`, `ir`) and authored **`11` Wave-1 `P0` missing chapters** (`arch +1`, `conc +2`, `parallel +2`, `db +1`, `ir +1`, `crypto +2`, `sec +2`), growing the catalog from `209 → 220` chapters (`crypto` FHE `P1` also closed).
@@ -14,7 +14,8 @@
 - **Milestone D2 Status (`DONE`):** Authored **`10` Wave-1 `P1` missing chapters** (`os +1`, `conc +1`, `db +1`, `sysdesign +2`, `cloud +2`, `ir +2`, `ml +1`), reaching **`28` active handbooks · `263` chapters** (`11/37 P1`s closed).
 - **Milestone E1 Status (`DONE`):** Authored **`14` Wave-2 `P1` missing chapters** (`arch +2`, `parallel +2`, `testing +1`, `perf +1`, `webdev +1`, `compilers +3`, `crypto +2`, `sec +2`) folded with `content/sheets` Staff gaps, reaching **`28` active handbooks · `277` chapters** (`25/37 P1`s closed).
 - **Milestone E2 Status (`DONE`):** Authored the final **`12` Wave-3 `P1` missing chapters** (`discrete +1`, `linalg +1`, `probstat +1`, `optim +2`, `infotheory +2`, `quantum +1`, `ds +1`, `algo +1`, `formal +1`, `plsem +1`) plus targeted `sysdesign`/`db` Staff sheet enrichments (`NALSD`, Static Stability/`FMEA`, Dual-Write Reconciliation/Time Invariants, PG `MultiXact`, and Online Schema Changes), closing **`37/37 P1`s** and bringing live coverage to **`28` active handbooks · `289` chapters**.
-- **Milestone F1 Status (`DONE`):** Launched Tier-2 Wave 1 (**Systems Programming**, `9 ch` in `src/content/sysprog/`, and **Storage Systems**, `10 ch` in `src/content/storage/`), expanding live coverage to **`30` active handbooks · `308` chapters** (`24` Tier-2 planned handbooks remaining).
+- **Milestone F1 Status (`DONE`):** Launched Tier-2 Wave 1 (**Systems Programming**, `9 ch` in `src/content/sysprog/`, and **Storage Systems**, `10 ch` in `src/content/storage/`), expanding live coverage to **`30` active handbooks · `308` chapters**.
+- **Milestone F2 Status (`DONE`):** Launched Tier-2 Wave 2 (**Data Engineering**, `9 ch` in `src/content/dataeng/`, **Developer Tools**, `9 ch` in `src/content/devtools/`, and **Software Engineering**, `9 ch` in `src/content/swe/`), expanding live coverage to **`33` active handbooks · `335` chapters** (`21` Tier-2 planned handbooks remaining).
 
 ### Cross-Check Delta vs. `content/sheets` (Verified Gaps Folded Into Waves E1–E2)
 Auditing `/Users/xuancanh/workspace/interview_prep_react/content/sheets` (51 populated folders) surfaced verified Staff-level gaps that are folded directly into the Milestone E1–E2 `P1` waves:
@@ -53,7 +54,7 @@ Auditing `/Users/xuancanh/workspace/interview_prep_react/content/sheets` (51 pop
 
 ---
 
-## 2. Executive Summary — Tier-2 Handbooks (`24` Remaining Planned · `Systems Programming` 9 Ch & `Storage Systems` 10 Ch Now Live in Milestone F1)
+## 2. Executive Summary — Tier-2 Handbooks (`21` Remaining Planned · `SysProg`/`Storage` + `DataEng`/`DevTools`/`SWE` Live)
 
 Under the old `5–7 ch` restriction, these 27 subjects totaled `155` chapters. Unconstraining them to genuine canonical discipline breadth identifies **`256` dedicated chapters (`+101` formerly omitted/compressed chapters)**.
 
