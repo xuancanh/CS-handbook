@@ -133,6 +133,75 @@ export const aiAssistedSdlcGovernanceTopic: Topic = {
       terms: ['code churn', 'copy-paste duplication', 'PR review bottleneck', 'Theory of Constraints', 'rubber-stamp LGTM'],
       slides: [
         {
+          id: 'toc-and-authoring-shift-primer',
+          title: 'Theory of Constraints & Key Signals in the AI-Assisted SDLC',
+          subtitle: 'Speeding up a non-bottleneck step piles up queues downstream; watch four signals before celebrating AI code volume.',
+          tag: 'First Principles',
+          fragments: 2,
+          takeaway: 'By Theory of Constraints, accelerating code typing without expanding verification capacity moves the bottleneck into PR review—surfacing as rising 14-day churn, copy-paste duplication, and swollen queues.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                    Theory of Constraints (ToC) in Delivery
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.78rem', lineHeight: 1.55 }}>
+                    Every delivery pipeline has a single throughput-limiting <strong>constraint</strong> (bottleneck).
+                    If an AI assistant doubles how fast engineers open PRs while human review and CI verification
+                    capacity stay fixed, work-in-progress simply <strong>piles up in a queue downstream</strong>. Net
+                    production delivery stays flat—or worsens as context-switching and merge conflicts spike.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--warn)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                    Four Core AI-SDLC Signals Defined
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.76rem', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>14-Day Code Churn:</strong> % of newly committed lines reverted, deleted, or rewritten
+                      within 14 days (signals rushed or misunderstood merges).
+                    </li>
+                    <li>
+                      <strong>Copy-Paste Duplication:</strong> Generating fresh local helper clones instead of reusing
+                      shared modules, multiplying future bug-fix sites.
+                    </li>
+                    <li>
+                      <strong>SAST (Static Application Security Testing):</strong> Automated pre-merge scanning of source
+                      code for SQLi, auth flaws, and secrets without running the app.
+                    </li>
+                    <li>
+                      <strong>PR Verification Queue:</strong> Open PRs waiting on CI checks and human reviewer attention
+                      before safe merge.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['Theory of Constraints', '14-day code churn', 'copy-paste duplication', 'SAST', 'PR Verification Queue'],
+          notes: (
+            <>
+              <p>
+                Before inspecting the pipeline diagram on the next slide, lock in the core systems rule from{' '}
+                <strong>Theory of Constraints (ToC)</strong>: an improvement anywhere <em>other</em> than the system
+                bottleneck does not increase net throughput—it merely builds inventory (open Pull Requests) directly in
+                front of the bottleneck.
+              </p>
+              <p>
+                That is why unguarded AI coding often creates an illusion of speed locally while slowing the org down:
+                generating code got cheap, so engineers open larger PRs faster, overwhelming the{' '}
+                <strong>PR Verification Queue</strong>. Meanwhile, <strong>14-day code churn</strong> and{' '}
+                <strong>copy-paste duplication</strong> reveal whether AI output is actually sticking cleanly or being
+                rewritten right after merge, and <strong>SAST</strong> catches insecure patterns automatically before a
+                tired reviewer misses them.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'ai-sdlc-bottleneck-shift',
           title: 'Theory of Constraints: Authoring Got Cheap, Verification Became Expensive',
           subtitle: 'Typing code was never the only constraint — understanding, verifying, and safely integrating code into production is.',
@@ -177,6 +246,23 @@ export const aiAssistedSdlcGovernanceTopic: Topic = {
           notes: (
             <>
               <p>
+                Compare the two rows of the pipeline diagram step by step:
+              </p>
+              <ul>
+                <li>
+                  <strong>Top Row — Pre-2023 SDLC:</strong> <em>Human Authoring</em> consumed ~65% of cycle time (slow
+                  typing, boilerplate, API lookup). Because PRs arrived at a moderate pace, <em>Human Review + CI</em>{' '}
+                  (~25%) matched arrival capacity, feeding steady <em>Canary Deploys</em> (~10%).
+                </li>
+                <li>
+                  <strong>Bottom Row — 2024–2026 Unguarded AI SDLC:</strong> AI accelerates Step 1 (<em>Authoring</em>{' '}
+                  jumps 2x+ with large 800-LOC PRs and higher duplication/churn risk). That flood slams into Step 2 (
+                  <em>Review &amp; Verification Queue</em>), where human attention is still fixed—producing multi-day
+                  queues or exhausted &ldquo;LGTM&rdquo; rubber-stamps. Step 3 (<em>Validated Delivery</em>) only scales
+                  when Step 2 automation scales alongside authoring!
+                </li>
+              </ul>
+              <p>
                 Notice the economic asymmetry: AI reduced the marginal cost of <em>producing lines of code</em> toward
                 zero, while the marginal cost of <em>reading, trusting, and maintaining code</em> over a 5-year lifecycle
                 stayed high. As a Staff engineer, your job is to keep the verification &amp; architecture gates stronger
@@ -196,6 +282,82 @@ export const aiAssistedSdlcGovernanceTopic: Topic = {
               year: 2024,
             },
           ],
+        },
+        {
+          id: 'ai-churn-worked-metrics',
+          title: 'Worked Metrics: Why Queue Wait Explodes and Verification Gates Restore Flow',
+          subtitle: 'Tracing Little’s Law across PR arrival rate, fixed human review capacity, and 14-day code churn.',
+          tag: 'Worked Numbers',
+          fragments: 1,
+          takeaway: 'When PR arrivals (8/day) exceed fixed human review capacity (5/day), Little’s Law drives queue wait from 4h to 28h and 14-day churn from 12% to 29% until automated pre-review gates prune defects before humans look.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
+                    1. Unguarded AI Overload (Little’s Law Collapse)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>Arrival vs. Capacity:</strong> AI doubles authoring from <strong>4 PRs/day &rarr; 8 PRs/day</strong>,
+                      while team human review capacity stays fixed at <strong>5 PRs/day</strong> (+3 PRs/day net backlog growth).
+                    </li>
+                    <li>
+                      <strong>Queue Wait (Little’s Law, L = &lambda; &times; W):</strong> As open unreviewed PRs pile up
+                      from 2 PRs to 14 PRs (plus rework ping-pong), average review wait explodes from{' '}
+                      <strong>4h &rarr; 28h</strong>.
+                    </li>
+                    <li>
+                      <strong>Quality Collapse:</strong> Fatigued reviewers rubber-stamp huge diffs;{' '}
+                      <strong>14-day churn</strong> more than doubles from <strong>12% &rarr; 29%</strong> as buggy or
+                      duplicated blocks get rewritten post-merge.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                    2. Pre-Review Verification Gates Restore Flow
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>Shift Rejections Left:</strong> Automated CI checks (strict types, unit/property tests,
+                      SAST, clone detection) + <code>AGENTS.md</code> reject broken or duplicated drafts{' '}
+                      <em>inside the agent loop</em> before a human is pinged.
+                    </li>
+                    <li>
+                      <strong>Raise Effective Review Capacity:</strong> Small (&lt;300 LOC), pre-verified PRs take half
+                      the human minutes to inspect, lifting review throughput from 5 PRs/day to <strong>9–10 PRs/day</strong>.
+                    </li>
+                    <li>
+                      <strong>Restored Equilibrium:</strong> Service rate exceeds arrival rate (10 &gt; 8 PRs/day),
+                      shrinking review wait back under <strong>4h</strong> and pulling 14-day churn back toward baseline.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['Little Law', '14-day code churn', 'review capacity', 'pre-review verification gate'],
+          notes: (
+            <>
+              <p>
+                Walk through the numbers to see how a seemingly modest authoring boost triggers a queue meltdown. With
+                human review capacity capped at <strong>5 PRs/day</strong>, jumping from <strong>4 PRs/day</strong>{' '}
+                (utilization 80%, steady <strong>4h</strong> wait) to <strong>8 PRs/day</strong> pushes utilization past
+                100% (+3 unreviewed PRs added daily). By Little&apos;s Law (<code>WIP = Arrival Rate × Wait Time</code>),
+                accumulated backlog plus multi-round rework stretches average wait from <strong>4h to 28h</strong>, and
+                rubber-stamped merges drive <strong>14-day churn from 12% to 29%</strong>.
+              </p>
+              <p>
+                Pre-review automated verification gates break the bottleneck on both sides: deterministic CI checks +{' '}
+                <code>AGENTS.md</code> filter out hallucinations and copy-paste clones <em>before</em> entering the
+                human queue, while small (&lt;300 LOC) clean diffs double effective human review throughput so queue wait
+                collapses back down.
+              </p>
+            </>
+          ),
         },
       ],
     },
@@ -304,12 +466,39 @@ export const aiAssistedSdlcGovernanceTopic: Topic = {
           ),
           terms: ['strict typing', 'SAST', 'AST fitness check', 'human authorship accountability'],
           notes: (
-            <Callout kind="invariant" title="The #1 Rule for Maintaining AI-Written Code: No Orphaned Abstractions">
-              Never merge code you cannot explain and debug at 3 AM. In high-performing teams, AI accelerates drafting
-              and test generation, but <strong>human authorship accountability</strong> remains absolute: authors prune
-              unnecessary AI verbosity, verify edge cases, and keep PRs small enough that reviewers genuinely inspect
-              intent rather than rubber-stamping 1,200-line walls of plausible-looking code.
-            </Callout>
+            <>
+              <p>
+                Walk through the four steps of the governed verification sequence from left to right:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 — Open Small PR (&lt;300 LOC, 0m):</strong> The <em>Human + AI Agent</em> co-author
+                  submits a small, single-purpose PR with explicit intent. Ownership is non-negotiable: the human author
+                  owns every line.
+                </li>
+                <li>
+                  <strong>Step 2 — Deterministic CI Verification Gate (1–3m):</strong> Before any teammate is notified,
+                  CI runs strict typechecking, unit/property tests, SAST, and secret scanning—catching hallucinated APIs,
+                  SQLi/XSS, leaked keys, and broken edge cases automatically.
+                </li>
+                <li>
+                  <strong>Step 3 — Architecture &amp; Duplication Fitness Check (+30s):</strong> AST and import-boundary
+                  linters verify no forbidden cross-module imports or copy-pasted clone blocks slipped in, and explicitly
+                  flag any edits to regression tests.
+                </li>
+                <li>
+                  <strong>Step 4 — Focused Human Review (5–10m):</strong> Only after all automated gates turn green
+                  does the PR reach the <em>Human Reviewer</em>, who skips syntax/type nits and invests 100% of attention
+                  in domain invariants, failure modes, observability, and long-term maintainability.
+                </li>
+              </ul>
+              <Callout kind="invariant" title="The #1 Rule for Maintaining AI-Written Code: No Orphaned Abstractions">
+                Never merge code you cannot explain and debug at 3 AM. In high-performing teams, AI accelerates drafting
+                and test generation, but <strong>human authorship accountability</strong> remains absolute: authors prune
+                unnecessary AI verbosity, verify edge cases, and keep PRs small enough that reviewers genuinely inspect
+                intent rather than rubber-stamping 1,200-line walls of plausible-looking code.
+              </Callout>
+            </>
           ),
         },
         {

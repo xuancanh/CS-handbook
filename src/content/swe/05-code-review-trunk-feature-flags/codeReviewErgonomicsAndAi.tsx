@@ -119,6 +119,37 @@ export const codeReviewErgonomicsAndAiTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <ReviewCurveAndStackedDagSvg />
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.6rem',
+                  padding: '0.65rem 0.8rem',
+                  borderRadius: 10,
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ color: 'var(--text)' }}>LOC (Lines of Code):</strong> Total added + deleted lines in
+                  a diff. Defect catch density drops steeply past ~200–400 LOC.
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ color: 'var(--text)' }}>LGTM (&quot;Looks Good To Me&quot;):</strong> Informal
+                  approval—healthy on a verified 150-LOC diff, dangerous when rubber-stamping 1,000+ LOC.
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ color: 'var(--text)' }}>Stacked PR:</strong> A chain of small, dependent Pull
+                  Requests (PR #1 → PR #2 → PR #3), each compiling and passing tests on one cohesive seam.
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <strong style={{ color: 'var(--text)' }}>Rebase:</strong> Replaying local branch commits onto the
+                  latest <code>main</code> (or updated parent PR via <code>git rebase --update-refs</code>) to keep
+                  stacked diffs clean.
+                </div>
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1}>
                   <div className="panel-box" style={{ minWidth: 0 }}>
@@ -189,10 +220,27 @@ export const codeReviewErgonomicsAndAiTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the multiplier on <strong>rebase conflict probability</strong>: while a 1,200-LOC PR sits
-                unreviewed for 52 hours across 25 touched files, other engineers merge into <code>main</code>, forcing
-                manual conflict resolution that invalidates the reviewer&apos;s prior approval and resets the queue!
+                Walk through each batch-size bar to see how queue latency and defect escape compound together:
               </p>
+              <ul>
+                <li>
+                  <strong>&le; 150 LOC (~2.5 hrs wait):</strong> Small enough to review in a 10-minute break between
+                  meetings. The reviewer holds the entire change in working memory and catches subtle boundary bugs.
+                </li>
+                <li>
+                  <strong>250 LOC (~5 hrs wait):</strong> A standard single-seam slice—still fast enough for same-day
+                  review and merge with strong defect detection.
+                </li>
+                <li>
+                  <strong>600 LOC (~18 hrs wait):</strong> Crosses multiple layers, so reviewers defer it to the next
+                  day (&quot;when I have a quiet hour&quot;), inflating WIP and increasing surface-level skimming.
+                </li>
+                <li>
+                  <strong>1,200+ LOC (~52+ hrs wait):</strong> Sits unreviewed for 2+ days across 20+ touched files while
+                  teammates merge to <code>main</code>, triggering painful rebase conflicts that invalidate prior
+                  approvals, reset the queue, and invite an exhausted <code>LGTM</code> rubber-stamp.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -239,6 +287,91 @@ export const codeReviewErgonomicsAndAiTopic: Topic = {
         'Automate formatting, lints, and architectural import rules in CI so human reviewers focus 100% on invariants, concurrency, failure modes, and deletability.',
       terms: ['Staff Review Hierarchy', 'Bike-Shedding', 'AST Policy', 'CODEOWNERS', 'Merge Queue'],
       slides: [
+        {
+          id: 'staff-review-hierarchy-primer',
+          title: 'The 4-Tier Staff Review Hierarchy & Static Gates',
+          subtitle: 'Spend scarce human attention on invariants—let deterministic CI enforce style and imports.',
+          tag: 'Mental Model',
+          fragments: 2,
+          takeaway: 'Review top-down from Invariants to Tests; push every mechanical rule below the automation line into CI.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  padding: '0.8rem 0.95rem',
+                  borderRadius: 10,
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.45rem',
+                }}
+              >
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text)' }}>
+                  4-Tier Staff Review Priority Hierarchy (Highest → Lowest Leverage)
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.5rem', fontSize: '0.78rem' }}>
+                  <div style={{ minWidth: 0, padding: '0.45rem 0.6rem', borderRadius: 8, background: 'var(--danger-soft)', border: '1px solid var(--danger)' }}>
+                    <strong style={{ color: 'var(--danger)' }}>1. Invariants &amp; Failure Modes</strong>
+                    <div style={{ color: 'var(--text-secondary)' }}>Concurrency races, idempotency, auth boundaries, timeouts, data loss.</div>
+                  </div>
+                  <div style={{ minWidth: 0, padding: '0.45rem 0.6rem', borderRadius: 8, background: 'var(--accent-soft)', border: '1px solid var(--accent)' }}>
+                    <strong style={{ color: 'var(--accent)' }}>2. Interfaces &amp; Boundaries</strong>
+                    <div style={{ color: 'var(--text-secondary)' }}>Public API contracts, module encapsulation, no leaked DB models.</div>
+                  </div>
+                  <div style={{ minWidth: 0, padding: '0.45rem 0.6rem', borderRadius: 8, background: 'var(--purple-soft)', border: '1px solid var(--purple)' }}>
+                    <strong style={{ color: 'var(--purple)' }}>3. Simplicity &amp; Deletability</strong>
+                    <div style={{ color: 'var(--text-secondary)' }}>Reuse existing repo helpers; easy to delete or swap in 6 months.</div>
+                  </div>
+                  <div style={{ minWidth: 0, padding: '0.45rem 0.6rem', borderRadius: 8, background: 'var(--teal-soft)', border: '1px solid var(--teal)' }}>
+                    <strong style={{ color: 'var(--teal)' }}>4. Tests &amp; Observability</strong>
+                    <div style={{ color: 'var(--text-secondary)' }}>Tests verify observable behavior (not mocks); failure metrics/logs exist.</div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Governance Traps: Bike-Shedding &amp; Nit:</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <strong>Bike-Shedding:</strong> Spending 20 comments debating naming or formatting while missing
+                      a production race condition.
+                      <br />
+                      <strong>Nit:</strong> Prefix for optional, non-blocking suggestions paired with an approval so
+                      valid PRs merge without extra round-trips.
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Automated Gates: AST Policy &amp; CODEOWNERS</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <strong>AST Policy:</strong> Structural static checks (Semgrep, Ruff, Dep-Cruiser) parsing the
+                      syntax tree—not fragile regex—to block forbidden imports or unsafe APIs in CI.
+                      <br />
+                      <strong>CODEOWNERS:</strong> Config mapping paths to owning teams, paged only after CI turns green.
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Reading a PR top-down along the <strong>4-Tier Priority Hierarchy</strong> prevents wasted effort: if
+                Tier 1 (invariants) or Tier 2 (boundaries) is fundamentally flawed, the implementation will change
+                anyway—so reviewing Tier 3 naming or Tier 4 test style first wastes both the author&apos;s and
+                reviewer&apos;s time.
+              </p>
+              <p>
+                Notice the bright automation line below Tier 4: every mechanical rule (whitespace, import sorting,
+                forbidden cross-module dependencies) belongs in formatters, linters, and <strong>AST policies</strong>{' '}
+                so humans never act as slow, inconsistent compilers.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'review-pipeline-trace',
           title: 'Automated Policy Gates Before Human Attention',
@@ -299,24 +432,26 @@ export const codeReviewErgonomicsAndAiTopic: Topic = {
           notes: (
             <>
               <p>
-                A Staff/Principal engineer reading a PR walks a strict priority stack from highest to lowest leverage:
+                Walk through the 4 pipeline stages in order to see how static gates protect human reviewer bandwidth:
               </p>
               <ol>
                 <li>
-                  <strong>System Invariants &amp; Failure Modes:</strong> Are concurrency races, partial failures,
-                  idempotency, auth boundaries, and resource leaks (unbounded queues/timeouts) impossible by construction?
+                  <strong>Step 1 — Formatter &amp; Linter Gate:</strong> Auto-enforces style and trivial lint patterns on
+                  commit/CI; human reviewers stay unassigned so bike-shedding risk stays at 0%.
                 </li>
                 <li>
-                  <strong>Interface &amp; Boundary Hygiene:</strong> Does this leak internal database models or lock in
-                  accidental Hyrum&apos;s-Law promises?
+                  <strong>Step 2 — AST Architectural &amp; Schema Gate:</strong> Structural analysis catches an illegal
+                  cross-module import (<code>billing/</code> reaching into internal <code>payments/db.py</code>) and
+                  fails CI immediately—saving human reviewers from spotting boundary leaks manually.
                 </li>
                 <li>
-                  <strong>Deletability &amp; Simplicity:</strong> Can this code be deleted cleanly in 6 months? Did we
-                  reuse existing repo primitives instead of inventing a parallel helper?
+                  <strong>Step 3 — Author Fixes Boundary Import:</strong> Author routes through the public{' '}
+                  <code>payments</code> interface; once all CI checks pass, <code>CODEOWNERS</code> automatically pings
+                  the right domain reviewer.
                 </li>
                 <li>
-                  <strong>Test Signal &amp; Observability:</strong> Do tests assert externally observable invariants (not
-                  implementation mocks), and are failure paths instrumented with metrics/structured logs?
+                  <strong>Step 4 — Staff Human Review:</strong> Reviewer spends 12 focused minutes verifying Tier 1
+                  invariants (idempotency keys, timeouts, rollback behavior) rather than style or imports.
                 </li>
               </ol>
               <Callout kind="invariant" title="Zero Human Style Nitpicks">
@@ -373,6 +508,90 @@ export const codeReviewErgonomicsAndAiTopic: Topic = {
         'Why 2024–2026 LLM/agent PRs look superficially polished while hiding hallucinated defaults, check-then-act races, swallowed exceptions, and tautological tests.',
       terms: ['AI Code Review', 'Test Tautology', 'Hallucinated Fallback', 'Silent Failure'],
       slides: [
+        {
+          id: 'ai-code-asymmetry-primer',
+          title: 'The AI-Code Asymmetry Inversion & 4-Point Audit',
+          subtitle: 'Clean syntax and 100% line coverage no longer signal sound production logic.',
+          tag: '2024–2026 SOTA',
+          fragments: 2,
+          takeaway: 'Because LLMs always emit tidy formatting and polite docstrings, audit failure policies, atomicity, and test independence explicitly.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div
+                style={{
+                  padding: '0.75rem 0.9rem',
+                  borderRadius: 10,
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.8rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>2024–2026 Asymmetry Inversion:</strong> Historically, messy
+                formatting and missing docstrings warned reviewers of rushed, buggy code. Modern coding agents emit
+                immaculate syntax, types, and comments every time—lulling humans into rubber-stamping subtle logic,
+                concurrency, and security defects.
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">4 Canonical AI-PR Failure Modes</div>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <div>
+                        <strong>Hallucinated Fallback:</strong> Copying tutorial defaults (e.g.,{' '}
+                        <code>os.getenv(&quot;SECRET&quot;, &quot;dev_secret&quot;)</code>) or fake flags when config is missing.
+                      </div>
+                      <div>
+                        <strong>Check-then-Act Race:</strong> Splitting <code>SELECT</code> and <code>INSERT</code> into
+                        two non-atomic steps so concurrent workers both pass and double-process.
+                      </div>
+                      <div>
+                        <strong>Fail-Closed vs. Fail-Open:</strong> <em>Fail-closed</em> rejects on dependency outage
+                        (safe); <em>fail-open</em> allows traffic/200 OK when broad <code>except</code> swallows errors.
+                      </div>
+                      <div>
+                        <strong>Test Tautology:</strong> Tests that mirror the buggy code&apos;s own assumptions or
+                        over-mock internals—hitting 100% coverage while catching 0 bugs.
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">4-Point AI-PR Audit Checklist</div>
+                    <ol style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <li>
+                        <strong>Fail-Closed Config &amp; APIs:</strong> Reject missing secrets; verify library kwargs
+                        actually exist.
+                      </li>
+                      <li>
+                        <strong>Atomicity &amp; Transactions:</strong> Replace check-then-act with DB{' '}
+                        <code>UNIQUE</code> constraints, timeouts, and idempotency keys.
+                      </li>
+                      <li>
+                        <strong>Error Propagation:</strong> Hunt broad <code>try/except</code> blocks returning{' '}
+                        <code>200 OK</code>, <code>True</code>, or <code>[]</code>.
+                      </li>
+                      <li>
+                        <strong>Test Independence &amp; Reuse:</strong> Verify assertions against the external spec, and
+                        check for duplicated repo helpers.
+                      </li>
+                    </ol>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                The single highest-leverage habit when reviewing an agent-authored PR is{' '}
+                <strong>specification-first reading</strong>: read the feature contract and invariants first, then verify
+                that the test assertions actually enforce those invariants before trusting green CI or 100% coverage.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'ai-code-traps-walkthrough',
           title: 'Dissecting an AI-Generated Webhook PR (Spot the 3 Traps)',

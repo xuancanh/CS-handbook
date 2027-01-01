@@ -12,27 +12,101 @@ import {
 export const monorepoCliffsPartialSparseTopic: Topic = {
   id: 'monorepo-cliffs-partial-sparse',
   number: '3.1',
-  title: 'Monorepo Scaling Cliffs, Partial Clones, `fsmonitor` & Cone Mode',
+  title: 'Monorepo Scaling Cliffs, Partial Clones, fsmonitor & Cone Mode',
   summary:
-    'Analyze why standard Git collapses at 10^6+ files (O(N) lstat walks, index rewrites, and full-history blob transfers) and how partial clones (--filter=blob:none), OS fsmonitor daemons, and sparse-checkout Cone Mode + Sparse Index restore O(Δ) ergonomics.',
+    'Analyze why standard Git collapses at 1,000,000+ files (O(N) lstat walks, index rewrites, and full-history blob transfers) and how partial clones (--filter=blob:none), OS fsmonitor daemons, and sparse-checkout Cone Mode + Sparse Index restore O(Δ) ergonomics.',
   status: 'ready',
   sections: [
     {
       id: 'git-scaling-cliffs',
       number: '3.1.1',
-      title: 'Why `git status` & `git clone` Collapse at $10^6+$ Files',
+      title: 'Why git status & git clone Collapse at 1,000,000+ Files',
       depth: 'concept',
       summary:
         'Derive the exact O(H·F) network, O(N) lstat(), and O(N) index-rewrite bottlenecks that break naive Git in large monorepos.',
       prerequisites: ['Chapter 2 (Git Object Store, Packfiles & .git/index)'],
-      terms: ['lstat', 'index rewrite', 'promisor remote', 'partial clone', 'treeless clone'],
+      terms: ['monorepo', 'lstat', 'readdir', 'index rewrite', 'promisor remote', 'partial clone', 'treeless clone'],
       slides: [
         {
+          id: 'monorepo-vocab-and-lstat-primer',
+          title: 'First Principles: What Breaks When a Repo Reaches 1,000,000+ Files',
+          subtitle: 'Define lstat(), readdir(), promisor remotes, and partial clones before deriving the asymptotic cost.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Standard Git assumes every clone downloads all historical blobs and calls lstat() on every tracked file during git status; at 1,000,000+ files, those linear O(N) and O(H·F) operations turn everyday commands into multi-second or multi-minute waits.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Why Local Disk Operations Slow Down
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Monorepo:</strong> A single shared repository storing dozens or thousands of services and
+                      libraries together (often <MathFormula tex="10^5\text{–}10^7" /> files).
+                    </li>
+                    <li>
+                      <strong><code>lstat()</code> &amp; <code>readdir()</code>:</strong> OS filesystem syscalls that
+                      inspect a file&apos;s metadata (<code>mtime</code>, size, inode) or list directory entries. Naive{' '}
+                      <code>git status</code> calls <code>lstat()</code> once per tracked file!
+                    </li>
+                    <li>
+                      <strong><code>.git/index</code> rewrite:</strong> Adding or checking out one file rewrites and
+                      re-hashes the entire binary staging index on disk.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Three Fixes: Partial Clone, fsmonitor &amp; Cone Mode
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Partial Clone &amp; Promisor Remote:</strong> Download commits/trees upfront, and treat the
+                      server as a <strong>promisor remote</strong> that supplies missing blobs lazily on demand (e.g.,{' '}
+                      <code>--filter=blob:none</code>).
+                    </li>
+                    <li>
+                      <strong><code>fsmonitor</code>:</strong> An OS background daemon watching filesystem events so{' '}
+                      <code>git status</code> only checks files that actually changed (<MathFormula tex="O(\Delta)" />).
+                    </li>
+                    <li>
+                      <strong>Cone Mode <code>sparse-checkout</code>:</strong> Materializes only the directories your
+                      team works in instead of all 1,000,000 files.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['monorepo', 'lstat', 'readdir', 'promisor remote', 'partial clone', 'fsmonitor', 'cone mode'],
+          notes: (
+            <>
+              <p>
+                In Chapter 2, you saw that <code>.git/index</code> caches <code>lstat()</code> metadata so{' '}
+                <code>git status</code> avoids reading file contents. That works brilliantly at Linux-kernel scale
+                (~80,000 files). When a company grows a <strong>monorepo</strong> to 1,000,000+ files, however, three
+                independent bottlenecks emerge.
+              </p>
+              <p>
+                Read the left box for the OS bottlenecks (<code>lstat()</code> metadata syscalls, <code>readdir()</code>{' '}
+                directory scans, and full <code>.git/index</code> rewrites), then look at the right box for the three
+                mechanisms Git uses to break those cliffs: <strong>partial clones</strong> (shrinking network/object
+                storage), <strong><code>fsmonitor</code></strong> (eliminating full-tree scans), and{' '}
+                <strong>Cone Mode <code>sparse-checkout</code></strong> (shrinking disk materialization and the index).
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'monorepo-asymptotic-cliffs',
-          title: 'The Three Scaling Cliffs of Standard Git ($10^6+$ Files)',
+          title: 'The Three Scaling Cliffs of Standard Git (1,000,000+ Files)',
           subtitle: 'Git was designed around the Linux kernel (~80k files)—scaling 20x breaks network, disk, and syscall budgets.',
           tag: 'Scaling Math',
-          takeaway: 'At $N=10^6$ tracked files and $H=10^6$ commits, naive `git clone` transfers every historical blob ($O(H \\cdot F_{\\text{churn}})$), while every `git status` issues $O(N)$ `lstat()` syscalls and `git add` rewrites a >100 MB `.git/index`.',
+          takeaway: 'At N = 1,000,000 tracked files and H = 500,000 commits, naive git clone transfers every historical blob (O(H·F_churn)), while every git status issues O(N) lstat() syscalls and git add rewrites a >100 MB .git/index.',
           visual: (
             <Derivation
               title="Asymptotic Cost Model: Standard Git vs Scaled Monorepo"
@@ -41,17 +115,17 @@ export const monorepoCliffsPartialSparseTopic: Topic = {
                 {
                   label: '1. Network & Disk: Full Clone Transfer',
                   tex: String.raw`S_{\text{clone}} = O\!\left(\sum_{c \in \text{history}} \Delta_{\text{blobs}}(c)\right) \sim 30\text{–}300\text{ GiB}`,
-                  note: 'A full clone fetches every historical blob version across decades—even if a team only edits 2% of HEAD.',
+                  note: 'Here H is commit count and Δ_blobs(c) is new/changed blobs in commit c. Fetching every historical version wastes 95%+ bandwidth when an engineer only edits 2% of HEAD.',
                 },
                 {
                   label: '2. Working Tree Syscalls: git status',
                   tex: String.raw`T_{\text{status}} = N_{\text{worktree}} \cdot t_{\text{lstat}} + N_{\text{untracked}} \cdot t_{\text{readdir}}`,
-                  note: 'At N = 1,000,000 files, 10^6 lstat() syscalls + directory scans take 3–15 seconds on SSD (worse on macOS/Windows).',
+                  note: 'Plug in N_worktree = 1,000,000 files and t_lstat ≈ 5 μs/call: 10^6 × 5 μs = 5 seconds purely in kernel lstat() overhead on every status check (often 10–15 s on macOS/Windows).',
                 },
                 {
                   label: '3. Staging Cache Rewrite: .git/index',
-                  tex: String.raw`S_{\text{index}} \approx N_{\text{tracked}} \times 100\text{ B} \approx 100\text{ MB rewritten + SHA-1 hashed per write}`,
-                  note: 'Updating 1 file in git add/checkout re-serializes and checksums the entire 100 MB .git/index unless sparse-index is enabled!',
+                  tex: String.raw`S_{\text{index}} \approx N_{\text{tracked}} \times 100\text{ B} \approx 100\text{ MB rewritten + hashed per write}`,
+                  note: 'At N_tracked = 10^6 entries (~100 B each), updating 1 file in git add/checkout re-serializes and checksums ~100 MB of .git/index unless sparse-index is enabled!',
                 },
               ]}
             />
@@ -60,9 +134,12 @@ export const monorepoCliffsPartialSparseTopic: Topic = {
           notes: (
             <>
               <p>
-                Think about what happens when 5,000 engineers run <code>git status</code> or prompt-integrated Git hooks
-                hundreds of times per day: scanning 1M+ inodes burns CPU, blows out VFS dentry/inode caches, and turns
-                basic branch switches into multi-minute waits.
+                Step through each of the three derivations above in order: (1) network/disk clone size{' '}
+                <MathFormula tex="S_{\text{clone}}" />, (2) working-tree syscall latency{' '}
+                <MathFormula tex="T_{\text{status}}" />, and (3) staging-file rewrite bytes{' '}
+                <MathFormula tex="S_{\text{index}}" />. Notice the small concrete numbers in Step 2: even at a fast
+                5 microseconds per <code>lstat()</code> syscall, 1,000,000 files forces 5 full seconds of blocking wait
+                every time an engineer or prompt theme runs <code>git status</code>.
               </p>
               <Callout kind="invariant" title="Three Orthogonal Axes to Scale">
                 Modern monorepo Git attacks each cliff independently: (1) <strong>Network/Object Store</strong> →{' '}
@@ -75,7 +152,7 @@ export const monorepoCliffsPartialSparseTopic: Topic = {
         },
         {
           id: 'partial-clone-filters',
-          title: 'Partial Clones: `--filter=blob:none` vs `--filter=tree:0`',
+          title: 'Partial Clones: --filter=blob:none vs --filter=tree:0',
           subtitle: 'Download commit/tree topology upfront, fetch missing blobs lazily from the promisor remote.',
           tag: 'Network Scaling',
           fragments: 1,
@@ -129,11 +206,21 @@ export const monorepoCliffsPartialSparseTopic: Topic = {
           ),
           terms: ['blob:none', 'tree:0', 'promisor remote', 'shallow clone'],
           notes: (
-            <p>
-              Unlike shallow clones (<code>--depth=1</code>), which truncate commit ancestry and break{' '}
-              <code>git merge-base</code> / <code>git log</code>, partial clones preserve the complete commit DAG
-              locally while marking the origin as a <strong>promisor remote</strong> (<code>extensions.partialClone</code>).
-            </p>
+            <>
+              <p>
+                Compare the three bars on the logarithmic chart: a full clone transfers <code>~38 GB</code> of decades-old
+                blobs, whereas <code>--filter=blob:none</code> cuts payload 18× to <code>~2.1 GB</code> (keeping every
+                commit and tree locally so <code>git log --stat</code> works offline), and <code>--filter=tree:0</code>{' '}
+                drops initial payload to <code>~420 MB</code> (ideal for short-lived CI builds).
+              </p>
+              <p>
+                Unlike shallow clones (<code>--depth=1</code>), which truncate commit ancestry and break{' '}
+                <code>git merge-base</code> / <code>git log</code>, partial clones preserve the complete commit DAG
+                locally while marking the origin as a <strong>promisor remote</strong> (<code>extensions.partialClone</code>).
+                Watch the warning box below the chart: history-wide content searches (<code>git log -S</code>) trigger
+                thousands of on-demand promisor fetches!
+              </p>
+            </>
           ),
         },
       ],
@@ -141,7 +228,7 @@ export const monorepoCliffsPartialSparseTopic: Topic = {
     {
       id: 'fsmonitor-and-cone-sparse-index',
       number: '3.1.2',
-      title: '`fsmonitor` OS Event Daemons & `sparse-checkout` Cone Mode',
+      title: 'fsmonitor OS Event Daemons & sparse-checkout Cone Mode',
       depth: 'internals',
       summary:
         'Replace O(N) filesystem scans with O(Δ) kernel watch events and compress .git/index from 1,000,000 entries down to O(cone + collapsed tree OIDs).',
@@ -149,9 +236,63 @@ export const monorepoCliffsPartialSparseTopic: Topic = {
       terms: ['fsmonitor', 'Watchman', 'FSEvents', 'inotify', 'cone mode', 'index.sparse', 'FSMN'],
       slides: [
         {
+          id: 'cone-mode-and-fsmonitor-primer',
+          title: 'How fsmonitor & Cone Mode Eliminate O(N) Scans and Index Bloat',
+          subtitle: 'Replacing full-tree lstat() walks with OS directory watchers and collapsed tree entries in .git/index.',
+          tag: 'Mechanism Primer',
+          fragments: 1,
+          takeaway: 'fsmonitor subscribes to kernel filesystem change events (inotify/FSEvents) so git status inspects only dirty paths, while Cone Mode restricts sparse rules to directory prefixes so excluded subtrees stay collapsed as single tree OIDs inside .git/index.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    OS Event Watchers (fsmonitor)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    Instead of polling all 1,000,000 files on every command, <code>git fsmonitor--daemon</code> (or
+                    Meta&apos;s Watchman) registers with the kernel—<code>inotify</code> (Linux), <code>FSEvents</code>{' '}
+                    (macOS), or <code>ReadDirectoryChangesW</code> (Windows)—and logs modified paths into the{' '}
+                    <code>FSMN</code> extension of <code>.git/index</code>. Result: <code>git status</code> drops from{' '}
+                    <MathFormula tex="O(N)" /> to <MathFormula tex="O(\Delta)" />!
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Cone Mode + Sparse Index (index.sparse)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    Non-cone <code>sparse-checkout</code> evaluates arbitrary <code>.gitignore</code>-style regexes
+                    against every file (<MathFormula tex="O(N \cdot P)" />). <strong>Cone Mode</strong> restricts rules
+                    to whole directory prefixes, enabling <MathFormula tex="O(\text{depth})" /> hash-set checks AND{' '}
+                    <strong>Sparse Index</strong>—where excluded directories remain a single collapsed{' '}
+                    <code>040000</code> tree entry inside <code>.git/index</code> (shrinking 100 MB → ~2 MB!).
+                  </p>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['inotify', 'FSEvents', 'Watchman', 'FSMN', 'cone mode', 'sparse-index'],
+          notes: (
+            <>
+              <p>
+                Look at the two halves side by side before inspecting the CLI recipe on the next slide:
+              </p>
+              <p>
+                On the left, <code>fsmonitor</code> flips <code>git status</code> from <em>pulling</em> metadata out of
+                every file on disk to <em>reading a push log</em> of files modified since the last check. On the right,{' '}
+                <strong>Cone Mode</strong> + <strong>Sparse Index</strong> shrink <code>.git/index</code> itself so{' '}
+                <code>git add</code> and <code>git commit</code> only touch the directories in your working cone.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'cone-mode-and-fsmonitor',
-          title: 'Cone Mode Prefix Matching + `index.sparse` + `fsmonitor`',
-          subtitle: 'Why non-cone `.gitignore`-style patterns were O(N·P), and how Cone Mode achieves O(dirs) + collapsed trees.',
+          title: 'Cone Mode Prefix Matching + index.sparse + fsmonitor',
+          subtitle: 'Why non-cone .gitignore-style patterns were O(N·P), and how Cone Mode achieves O(dirs) + collapsed trees.',
           tag: 'Core Internals',
           visual: (
             <CodeWalkthrough
@@ -212,8 +353,8 @@ git config core.untrackedCache true`}
         },
         {
           id: 'check-monorepo-partial-sparse',
-          title: 'Retrieval Check: Partial Clones, Cone Mode & `fsmonitor`',
-          subtitle: 'Diagnose why `git status` and `git log -S` behave differently in a scaled monorepo.',
+          title: 'Retrieval Check: Partial Clones, Cone Mode & fsmonitor',
+          subtitle: 'Diagnose why git status and git log -S behave differently in a scaled monorepo.',
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion

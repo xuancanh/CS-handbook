@@ -22,8 +22,8 @@ function JsonVsAvroVsProtobufSvg() {
         1. JSON Text (~52 bytes) — Repeated field names + ASCII digits + delimiters on EVERY record
       </text>
       <rect x="28" y="43" width="760" height="26" rx="4" fill="var(--bg-code)" stroke="var(--border)" />
-      <text x="40" y="60" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        &#123;&quot;order_id&quot;:150,&quot;amount_cents&quot;:-2,&quot;coupon&quot;:&quot;VIP20&quot;&#125;  ← 65% of bytes are repeated keys &amp; quotes!
+      <text x="38" y="60" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        &#123;&quot;order_id&quot;:150,&quot;amount_cents&quot;:-2,&quot;coupon&quot;:&quot;VIP20&quot;&#125;  ← 65% repeated keys &amp; quotes!
       </text>
 
       {/* Row 2: Protobuf */}
@@ -81,6 +81,52 @@ export const dataeng02Topic01WireFormats: Topic = {
         'Move past toy files to see how quoting ambiguities, un-typed nulls, repeated schema keys, and CPU parsing bottlenecks break CSV/JSON pipelines.',
       terms: ['CSV', 'JSON', 'NDJSON', 'schema drift', 'IEEE 754 precision loss', 'quoting ambiguity'],
       slides: [
+        {
+          id: 'serialization-basics-primer',
+          title: 'Basics: What Is Serialization & Why Text Formats Bloat',
+          subtitle: 'Turning an in-memory object into bytes for Kafka or disk — a 1-record worked comparison.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Serialization converts structured records into bytes; text formats (CSV/JSON) waste CPU and bandwidth repeating keys and parsing ASCII digits.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Core Terms (Plain English)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Serialization:</strong> Converting an in-memory struct (like an order object) into a flat byte stream to send over a network or store on disk (<em>deserialization</em> reverses it).</li>
+                  <li><strong>NDJSON (Newline-Delimited JSON):</strong> One JSON object per line so streaming tools can read records incrementally without loading one giant array.</li>
+                  <li><strong>Schema Drift:</strong> When an upstream app silently changes a field’s type or meaning (e.g., <code>19.99</code> becomes <code>&quot;19.99&quot;</code>).</li>
+                  <li><strong>IEEE 754 float64:</strong> Standard 64-bit floating-point number; its 53-bit mantissa only stores exact integers up to <code>2^53</code> (~9 quadrillion).</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>1-Record Byte Comparison</div>
+                <div className="mono" style={{ fontSize: '0.76rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Record: order_id=150, amount_cents=-2, coupon=&quot;VIP20&quot;<br /><br />
+                  • <strong>CSV:</strong> <code>150,-2,VIP20</code> → 12 B (no types, breaks on commas)<br />
+                  • <strong>JSON:</strong> <code>&#123;&quot;order_id&quot;:150,...&#125;</code> → 52 B (39 B are syntax/keys!)<br />
+                  • <strong>Protobuf:</strong> compact field tags + binary → <strong>14 B</strong><br />
+                  • <strong>Avro:</strong> schema stored separately → <strong>11 B</strong>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['serialization', 'NDJSON', 'schema drift', 'IEEE 754'],
+          notes: (
+            <>
+              <p>
+                Start on the left panel to lock down the vocabulary: every time an app sends an event to Kafka or writes a
+                file to S3, it must <strong>serialize</strong> its in-memory variables into raw bytes. Text formats like
+                CSV and JSON are easy for humans to inspect in a terminal, which is why teams start with them.
+              </p>
+              <p>
+                Now look at the worked 1-record byte box on the right: storing just three tiny values (<code>150</code>,{' '}
+                <code>-2</code>, <code>&quot;VIP20&quot;</code>) takes 52 bytes in JSON because 39 bytes are spent
+                repeating the field names, quotes, colons, and braces. Across 100 billion events per day, binary formats
+                (Protobuf and Avro) cut that payload 3–4× before compression even starts.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'csv-and-json-failure-modes',
           title: 'First Principles: The Hidden Costs of CSV and JSON',
@@ -182,12 +228,20 @@ export const dataeng02Topic01WireFormats: Topic = {
           ),
           terms: ['Protobuf', 'Avro', 'Parquet', 'wire size'],
           notes: (
-            <p>
-              Notice the progression: row-oriented binary formats (<strong>Protobuf</strong> and <strong>Avro</strong>)
-              shrink single-event wire payloads 3–4× for streaming backbones (Kafka, gRPC), while columnar formats (
-              <strong>Parquet</strong>, <strong>ORC</strong>, <strong>Lance</strong>, <strong>Vortex</strong>) exploit
-              cross-row correlation across thousands of rows to shrink analytical storage 8–15× further.
-            </p>
+            <>
+              <p>
+                Read the four bars from top to bottom to see how storage density improves as you strip away text syntax
+                and exploit column patterns. Starting from uncompressed JSON at <code>1.00×</code>, moving to{' '}
+                <strong>Protobuf</strong> (bar 2, ~0.34×) replaces field-name strings with 1-byte numeric tags and binary
+                numbers. Moving to <strong>Avro</strong> (bar 3, ~0.26×) drops even those per-field tags by storing the
+                schema out-of-band.
+              </p>
+              <p>
+                Finally, notice the purple bottom bar (~0.11×): once thousands of rows land in analytical object storage,
+                columnar formats like <strong>Parquet</strong> group identical column values together, turning repeated
+                country codes or timestamps into compact dictionary IDs plus Zstd compression.
+              </p>
+            </>
           ),
         },
       ],
@@ -273,19 +327,22 @@ export const dataeng02Topic01WireFormats: Topic = {
           notes: (
             <>
               <p>
-                Two crucial Protobuf engineering rules emerge directly from these bits:
+                Read the <code>BitField</code> diagram at the top from left to right (bit 7 down to bit 0). Every Protobuf
+                field starts with a tag byte packing three pieces: bit 7 is the <strong>LEB128</strong> continuation flag
+                (<code>0</code> means “this is the last byte of the tag”), bits <code>6:3</code> hold the field number
+                (<code>3</code> here), and the lowest 3 bits (<code>2:0</code>) hold the <strong>wire type</strong>{' '}
+                (<code>2</code> = length-delimited string/bytes). That single byte <code>0x1A</code> lets even an old
+                reader skip an unknown field safely!
+              </p>
+              <p>
+                Now step through the three math derivations below it:
               </p>
               <ul>
                 <li>
                   <strong>Always use <code>sint32</code>/<code>sint64</code> for columns that can be negative</strong>{' '}
-                  (refunds, temperature deltas, coordinates), because regular <code>int32</code> burns 10 bytes on
-                  every negative value!
-                </li>
-                <li>
-                  <strong>Why Protobuf can skip unknown fields without a schema lookup:</strong> Because every tag embeds{' '}
-                  <code>wire_type</code>, an old consumer encountering a newly added field <code>#9</code> knows immediately
-                  whether to read 1 varint (<code>0</code>), 8 bytes (<code>1</code>), a length prefix + N bytes (
-                  <code>2</code>), or 4 bytes (<code>5</code>) — and preserves those unknown bytes when re-serializing!
+                  (refunds, temperature deltas, coordinates): Step 2 shows how regular <code>int32</code> sign-extends{' '}
+                  <code>-2</code> to 64 bits before LEB128 encoding, burning <strong>10 bytes</strong>! Step 3 shows{' '}
+                  <strong>ZigZag</strong> encoding mapping <code>-2 → 3</code> (just 1 byte).
                 </li>
                 <li>
                   <strong><code>proto3</code> explicit <code>optional</code>:</strong> In standard <code>proto3</code>,

@@ -164,6 +164,113 @@ export const pthreadsAndTlsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'pthreads-primer-and-memory-model',
+          title: 'Threads, Virtual Stacks & Futex Vocabulary Primer',
+          subtitle:
+            'How do threads share one process address space while keeping private stacks, and why do 1,000 idle threads reserve 8 GiB of virtual memory?',
+          tag: 'Problem & Primer',
+          fragments: 1,
+          takeaway:
+            'A Linux pthread shares virtual memory via clone(CLONE_VM | CLONE_THREAD), reserves its own mmap stack + PROT_NONE guard page + TCB, and synchronizes in userspace via futex fast-paths.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.82rem' }}>
+                  <strong>Motivating Puzzle:</strong> A server spawns <strong>1,000 idle worker threads</strong> on 64-bit
+                  Linux (glibc). Each thread touches only <strong>12 KiB</strong> of stack variables, yet{' '}
+                  <code>VSZ</code> (virtual memory) jumps by <code>1,000 × 8 MiB = 8,000 MiB (~7.81 GiB)</code>, while{' '}
+                  <code>RSS</code> (physical RAM) rises by only <code>1,000 × 12 KiB = 12 MiB</code>. Why? Because{' '}
+                  <code>pthread_create()</code> reserves the entire <code>RLIMIT_STACK</code> virtual region upfront via{' '}
+                  <code>mmap()</code>, while physical 4 KiB pages are faulted in lazily on first write.
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                      Thread &amp; Memory Vocabulary
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>POSIX thread (<code>clone</code> with <code>CLONE_VM | CLONE_THREAD</code>):</strong> A
+                        kernel-scheduled execution context sharing virtual address space, open file descriptors, and signal
+                        handlers with sibling threads, while keeping private CPU registers and stack.
+                      </li>
+                      <li>
+                        <strong>Thread Control Block (<code>struct pthread</code> / TCB):</strong> glibc metadata at the top
+                        of the thread region, addressed via <code>%fs:0</code> (x86-64) or <code>tpidr_el0</code> (ARM64),
+                        storing thread ID, join state, robust mutex list, and static TLS.
+                      </li>
+                      <li>
+                        <strong>Thread stack + <code>PROT_NONE</code> guard page:</strong> Private <code>mmap()</code> stack
+                        (8 MiB default in glibc, 128 KiB in musl) bordered at the low address by an unaccessible{' '}
+                        <code>PROT_NONE</code> page that traps linear overflow with <code>SIGSEGV</code>.
+                      </li>
+                      <li>
+                        <strong>Joinable vs. detached:</strong> Default <code>PTHREAD_CREATE_JOINABLE</code> pins TCB and
+                        stack until <code>pthread_join()</code> reaps them; <code>pthread_detach()</code> reclaims them
+                        automatically on thread exit.
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
+                      Synchronization Vocabulary
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Mutex (<code>pthread_mutex_t</code>):</strong> Mutual-exclusion lock guarding shared state
+                        so only one thread enters a critical section at a time (<code>NORMAL</code>,{' '}
+                        <code>ERRORCHECK</code>, <code>RECURSIVE</code>, or <code>ROBUST</code>).
+                      </li>
+                      <li>
+                        <strong>Futex fast-path (<code>lock cmpxchg</code> vs <code>FUTEX_WAIT</code>):</strong> Fast
+                        Userspace Mutex — uncontended lock acquisition succeeds with one atomic CAS (<code>lock cmpxchg</code>,
+                        ~5–15 ns, zero syscalls); only on contention does glibc enter the kernel via{' '}
+                        <code>futex(FUTEX_WAIT)</code>.
+                      </li>
+                      <li>
+                        <strong>Robust mutex (<code>EOWNERDEAD</code>):</strong> A shared-memory mutex (
+                        <code>PTHREAD_MUTEX_ROBUST</code>) tracked by the kernel via <code>set_robust_list()</code>. If the
+                        holding process crashes or receives <code>SIGKILL</code>, the kernel wakes the next waiter with{' '}
+                        <code>EOWNERDEAD</code> so it can repair invariants and call{' '}
+                        <code>pthread_mutex_consistent()</code>.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: [
+            'POSIX thread',
+            'CLONE_VM',
+            'CLONE_THREAD',
+            'struct pthread',
+            'PROT_NONE',
+            'futex',
+            'EOWNERDEAD',
+          ],
+          notes: (
+            <>
+              <p>
+                A common misconception is that threads are &ldquo;free&rdquo; compared to processes. In Linux, both
+                processes and threads are kernel tasks created by <code>clone()</code>/<code>clone3()</code>. Passing{' '}
+                <code>CLONE_VM | CLONE_THREAD</code> tells the kernel to share the page tables, heap, and file-descriptor
+                table while giving the new thread its own register set and stack pointer.
+              </p>
+              <p>
+                Look at the two vocabulary panels above as a lifecycle chain: first, <code>pthread_create()</code> reserves
+                an 8 MiB virtual region holding the <strong>guard page</strong>, <strong>stack</strong>, and{' '}
+                <strong>TCB</strong>; second, you choose whether the thread is <strong>joinable</strong> or{' '}
+                <strong>detached</strong> so that virtual region is eventually freed; third, when threads share heap or
+                shared-memory data, they coordinate with <strong>mutexes</strong> backed by the <strong>futex</strong>{' '}
+                fast-path (or <strong>robust mutexes</strong> across processes).
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'pthread-lifecycle-stacks',
           title: 'pthread_create, Stack Limits & Joinable Zombie Leaks',
           subtitle: 'Every thread allocates a private stack + guard page + TCB inside the shared address space.',
@@ -205,12 +312,28 @@ export const pthreadsAndTlsTopic: Topic = {
           notes: (
             <>
               <p>
-                Under Linux NPTL (Native POSIX Threads Library), <code>pthread_create()</code> reserves a single contiguous{' '}
-                <code>mmap()</code> region containing the <code>PROT_NONE</code> guard page at the low address, the writable
-                stack in the middle, and the Thread Control Block (<code>struct pthread</code>) plus static TLS at the high
-                address, then spawns the kernel task via <code>clone()</code> / <code>clone3()</code> with{' '}
-                <code>CLONE_VM | CLONE_FS | CLONE_FILES | CLONE_SIGHAND | CLONE_THREAD | CLONE_SETTLS</code>.
+                Walk through the memory diagram from left (low virtual address) to right (high virtual address):
               </p>
+              <ol>
+                <li>
+                  <strong>Start on the far-left dashed red box (Guard Page):</strong> glibc calls <code>mprotect(..., PROT_NONE)</code>{' '}
+                  on at least one 4 KiB page at the bottom of the <code>mmap()</code> region. Any linear stack growth that
+                  steps onto this page triggers an immediate hardware page fault delivered as <code>SIGSEGV</code> rather
+                  than silently corrupting an adjacent mapping. (Beware: allocating a single 16 KiB stack buffer and
+                  writing only to its base can jump cleanly <em>past</em> a 4 KiB guard page!)
+                </li>
+                <li>
+                  <strong>Move right into the large purple box (Thread User Stack):</strong> on x86-64, <code>RSP</code>{' '}
+                  starts near the high end of this region and grows leftward (downward in addresses) as functions push
+                  frames. Physical 4 KiB pages are committed lazily by the kernel only when touched.
+                </li>
+                <li>
+                  <strong>Finish on the far-right green box (Static TLS + struct pthread TCB):</strong> at the top of the
+                  allocation sits the Thread Control Block, anchored by segment register <code>%fs:0</code>, plus static
+                  thread-local storage. When a joinable thread exits, this entire 8 MiB region remains reserved until
+                  another thread calls <code>pthread_join()</code>.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="10,000 Threads × 8 MiB = 80 GiB Virtual Address Space">
                 Even though physical pages are faulted lazily, 32-bit processes or containers with tight{' '}
                 <code>RLIMIT_AS</code> / <code>vm.max_map_count</code> limits exhaust virtual memory quickly if you spawn
@@ -305,14 +428,30 @@ export const pthreadsAndTlsTopic: Topic = {
           notes: (
             <>
               <p>
-                A common bug is placing a <code>pthread_mutex_t</code> inside POSIX shared memory (<code>shm_open</code> +{' '}
-                <code>mmap(MAP_SHARED)</code>) without setting <code>PTHREAD_MUTEX_ROBUST</code>. If any process crashes (or
-                is <code>SIGKILL</code>ed) while holding a non-robust shared mutex, every other process hangs forever.
+                Read the table row by row to match the mutex attribute to your bug-catching or performance needs.{' '}
+                <code>PTHREAD_MUTEX_NORMAL</code> skips recording which thread owns the lock; that makes it fast, but if a
+                thread accidentally calls <code>pthread_mutex_lock()</code> twice on the same lock, it deadlocks itself
+                silently. Switching to <code>PTHREAD_MUTEX_ERRORCHECK</code> in debug or CI builds stores the owner TID
+                and fails loudly with <code>EDEADLK</code> (re-lock) or <code>EPERM</code> (wrong-thread unlock).{' '}
+                <code>PTHREAD_MUTEX_RECURSIVE</code> increments an internal nesting counter, which hides lock-ownership
+                bugs and interacts poorly with condition variables (since <code>pthread_cond_wait</code> only releases one
+                lock level).
               </p>
               <p>
-                On Linux, glibc registers a per-thread <code>set_robust_list()</code> pointer with the kernel at thread startup.
-                On task exit, the kernel walks that list in ring 0 and wakes waiters with <code>FUTEX_OWNER_DIED</code>, which
-                surfaces to userspace as <code>EOWNERDEAD</code>.
+                Beneath the API, Linux implements all of these over a single 32-bit integer in user RAM using{' '}
+                <strong>futex</strong>. When no thread holds the lock, <code>lock cmpxchg</code> flips{' '}
+                <code>0 -&gt; 1</code> in ~5–15 ns without entering the kernel. Only when the CAS sees the lock is already
+                held does glibc call <code>futex(FUTEX_WAIT)</code> to put the thread to sleep on a kernel wait queue.
+              </p>
+              <p>
+                For cross-process locks placed inside POSIX shared memory (<code>shm_open</code> +{' '}
+                <code>mmap(MAP_SHARED)</code>), you must enable <code>PTHREAD_MUTEX_ROBUST</code>. At thread startup,
+                glibc registers a per-thread <code>set_robust_list()</code> pointer with the Linux kernel. If Process A is
+                killed (even by <code>SIGKILL</code>) while holding a robust mutex, the kernel walks that list during task
+                teardown and wakes Process B with <code>FUTEX_OWNER_DIED</code>, which glibc surfaces as{' '}
+                <code>EOWNERDEAD</code>. Process B now owns the lock, must repair any half-updated shared data structures,
+                and must call <code>pthread_mutex_consistent(&amp;mu)</code> before unlocking — otherwise the mutex becomes
+                permanently unusable (<code>ENOTRECOVERABLE</code>).
               </p>
             </>
           ),
@@ -379,16 +518,39 @@ export const pthreadsAndTlsTopic: Topic = {
           notes: (
             <>
               <p>
-                Hand-rolled Double-Checked Locking (<code>if (!inited) {'{'} lock(); if (!inited) ... {'}'}</code>) without C11
-                atomics (<code>memory_order_acquire</code> / <code>memory_order_release</code>) is a data race in C/C++: the
-                compiler or CPU can reorder writing <code>inited = 1</code> before the singleton’s constructor fields finish
-                writing to RAM, exposing torn objects to other cores.
+                Follow the four rows of the state trace from top to bottom to see how one-time initialization avoids both
+                duplicate execution and torn reads:
               </p>
+              <ol>
+                <li>
+                  <strong>Uninit (0):</strong> Both Thread A and Thread B enter <code>pthread_once()</code> while{' '}
+                  <code>once_control</code> is <code>0</code>.
+                </li>
+                <li>
+                  <strong>Winner CAS (1):</strong> Thread A wins the atomic compare-and-swap (<code>0 -&gt; 1</code>) and
+                  runs <code>init_fn()</code>. Thread B sees state <code>1</code> (in progress), sets the waiter bit, and
+                  sleeps on <code>futex(FUTEX_WAIT)</code> instead of spinning.
+                </li>
+                <li>
+                  <strong>Cancel / Exception rollback:</strong> If Thread A is cancelled via <code>pthread_cancel()</code>{' '}
+                  (or throws an exception in C++ <code>std::call_once</code>), cleanup handlers reset{' '}
+                  <code>once_control</code> back to <code>0</code> and wake Thread B so initialization can be retried.
+                </li>
+                <li>
+                  <strong>Committed (2):</strong> Once <code>init_fn()</code> finishes, Thread A executes a{' '}
+                  <strong>store-release</strong> setting <code>once_control = 2</code> and calls{' '}
+                  <code>FUTEX_WAKE</code>. Every subsequent caller performs a single <strong>load-acquire</strong> check
+                  that sees <code>2</code>, guaranteeing all memory writes performed inside <code>init_fn()</code> are
+                  globally visible.
+                </li>
+              </ol>
               <p>
-                <code>pthread_once()</code> (C/POSIX) and <code>std::call_once()</code> (C++11+) handle memory ordering,
-                waiter queuing, and exception/cancellation rollback automatically. In C++, function-local{' '}
-                <code>static</code> variables (magic statics) compile down to the exact same guard-variable protocol
-                (<code>__cxa_guard_acquire</code> / <code>__cxa_guard_release</code>).
+                Why not hand-roll Double-Checked Locking (<code>if (!inited) {'{'} lock(); if (!inited) ... {'}'}</code>)?
+                Without C11/C++11 atomics (<code>memory_order_acquire</code> / <code>memory_order_release</code>), reading{' '}
+                <code>inited</code> outside the lock is a formal data race, and the CPU or compiler may publish{' '}
+                <code>inited = 1</code> before the singleton’s fields are written to RAM. In C++11+, function-local{' '}
+                <code>static</code> variables (&ldquo;magic statics&rdquo;) compile to this exact guard-variable protocol (
+                <code>__cxa_guard_acquire</code> / <code>__cxa_guard_release</code>).
               </p>
             </>
           ),
@@ -420,11 +582,41 @@ export const pthreadsAndTlsTopic: Topic = {
           title: 'Condition Variables: Spurious Wakeups & The while-Loop Invariant',
           subtitle: 'Mesa semantics guarantee only that the condition MIGHT be true when pthread_cond_wait() returns.',
           tag: 'Core Invariant',
-          fragments: 1,
+          fragments: 2,
           takeaway: 'ALWAYS wrap pthread_cond_wait(&cv, &mu) in while (!predicate) and configure CLOCK_MONOTONIC via pthread_condattr_setclock() before calling pthread_cond_timedwait().',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ borderLeft: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                    Condvar Semantics Vocabulary (Read Before the Code)
+                  </div>
+                  <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Mesa monitor semantics:</strong> Signaling is a <em>hint</em>, not an instant handoff. The
+                        woken waiter must re-acquire <code>mu</code> and re-check its predicate before proceeding (unlike
+                        Hoare monitors, which transfer lock + CPU atomically).
+                      </li>
+                      <li>
+                        <strong>Spurious wakeup:</strong> <code>pthread_cond_wait()</code> may return even when nobody called{' '}
+                        <code>signal()</code> or <code>broadcast()</code> (e.g., due to signal interrupts or futex races).
+                      </li>
+                    </ul>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Stolen wakeup:</strong> A producer signals Consumer 1, unlocks <code>mu</code>, and Consumer 2
+                        grabs <code>mu</code> first and drains the queue — leaving the queue empty when Consumer 1 resumes.
+                      </li>
+                      <li>
+                        <strong>Lost wakeup:</strong> The bug prevented by atomic unlock+wait: if a thread unlocked{' '}
+                        <code>mu</code> and slept in two separate steps, a signal arriving in between would vanish unseen.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
                 <CodeWalkthrough
                   title="Canonical POSIX Producer-Consumer with Monotonic Timed Wait"
                   filename="condvar_queue.c"
@@ -456,7 +648,7 @@ pthread_mutex_unlock(&mu);`}
                       lines: [8, 9, 10],
                       tag: 'Invariant',
                       explanation:
-                        'Two hazards violate `if`: (1) Stolen wakeup — a third thread acquires mu and drains the queue before the woken waiter re-acquires mu; (2) Spurious wakeup — futex/signal interrupts can wake a thread with zero signal sent.',
+                        'Two hazards violate an if check: (1) Stolen wakeup — a third thread acquires mu and drains the queue before the woken waiter re-acquires mu; (2) Spurious wakeup — futex or signal interrupts can wake a thread with zero signal sent.',
                     },
                     {
                       title: 'Atomic Unlock + Sleep + Re-lock',
@@ -468,7 +660,7 @@ pthread_mutex_unlock(&mu);`}
                   ]}
                 />
               </Fragment>
-              <Fragment index={1} focusMode="highlight">
+              <Fragment index={2} focusMode="highlight">
                 <Callout kind="invariant" title="Should You Signal While Holding or After Releasing the Mutex?">
                   Signaling <em>after</em> unlocking <code>mu</code> avoids the &ldquo;hurry-up-and-block&rdquo; convoy
                   (where the woken consumer immediately bounces back to sleep because the producer still holds <code>mu</code>),
@@ -483,16 +675,28 @@ pthread_mutex_unlock(&mu);`}
           notes: (
             <>
               <p>
-                POSIX adopts <strong>Mesa monitor semantics</strong> (as opposed to Hoare semantics): signaling a condition
-                variable does <em>not</em> atomically hand off the mutex and CPU directly to the waiter. Between{' '}
-                <code>pthread_cond_signal()</code> and the waiter re-acquiring <code>mu</code> inside{' '}
-                <code>pthread_cond_wait()</code>, another thread can run, acquire <code>mu</code>, and consume the resource.
+                Begin with the top vocabulary panel, then walk down through the C snippet line by line:
               </p>
-              <p>
-                Furthermore, POSIX explicitly allows <strong>spurious wakeups</strong> so kernels do not have to avoid rare
-                races between signal interruption, futex requeue, and thread cancellation. Checking the predicate in a{' '}
-                <code>while</code> loop handles both stolen and spurious wakeups uniformly.
-              </p>
+              <ol>
+                <li>
+                  <strong>Lines 1–4 (Clock configuration):</strong> <code>pthread_cond_timedwait()</code> takes an absolute
+                  deadline, not a relative duration. By default that deadline is compared against <code>CLOCK_REALTIME</code>{' '}
+                  (wall time). Setting <code>CLOCK_MONOTONIC</code> via <code>pthread_condattr_setclock()</code> ensures
+                  NTP adjustments or manual clock changes never stretch or prematurely expire your wait.
+                </li>
+                <li>
+                  <strong>Lines 7–12 (The <code>while</code> invariant):</strong> Under POSIX <strong>Mesa semantics</strong>,
+                  <code>pthread_cond_signal()</code> only moves a waiter toward the mutex queue — it does not guarantee the
+                  condition stays true until the waiter runs. Both <strong>stolen wakeups</strong> (another consumer grabs
+                  the item first) and <strong>spurious wakeups</strong> (kernel wakes the waiter with no signal) become
+                  completely harmless when the predicate is re-evaluated in a <code>while</code> loop.
+                </li>
+                <li>
+                  <strong>Line 10 (Atomic transition):</strong> Inside <code>pthread_cond_timedwait()</code>, the kernel
+                  atomically unlocks <code>mu</code> and puts the thread to sleep on <code>cv</code>, preventing the{' '}
+                  <strong>lost-wakeup</strong> race, then re-acquires <code>mu</code> before returning to line 11.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -504,42 +708,61 @@ pthread_mutex_unlock(&mu);`}
           fragments: 1,
           takeaway: 'glibc’s default PTHREAD_RWLOCK_DEFAULT_NP prefers readers, causing unbounded writer starvation under steady read traffic; opt into PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP or RCU/seq-locks.',
           visual: (
-            <div className="lab-grid-2">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
-                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
-                    Reader-Preference Starvation (glibc Default)
+                <div className="panel-box" style={{ borderLeft: '3px solid var(--warn)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--warn)' }}>
+                    Key Terms: Writer Starvation &amp; Cache-Line Ping-Pong
                   </div>
-                  <ol style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <li>Reader 1 holds <code>rdlock</code> (active_readers = 1).</li>
-                    <li>Writer calls <code>pthread_rwlock_wrlock()</code> -&gt; blocks.</li>
-                    <li>Reader 2 calls <code>rdlock()</code> -&gt; granted immediately! (readers = 2).</li>
-                    <li>Reader 1 unlocks (readers = 1), Reader 3 enters (readers = 2)...</li>
-                    <li><strong>Result:</strong> <code>active_readers</code> never hits 0; Writer starves for minutes or forever!</li>
-                  </ol>
+                  <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <strong>Writer starvation:</strong> When overlapping shared readers keep{' '}
+                      <code>active_readers &gt; 0</code> continuously, a queued exclusive writer never observes zero readers
+                      and blocks indefinitely.
+                    </p>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <strong>Cache-line ping-pong (MESI):</strong> Because <code>pthread_rwlock_rdlock()</code> mutates a
+                      shared reader count in memory, 64 concurrent reader cores bounce that single 64-byte cache line across
+                      cores on every lock/unlock.
+                    </p>
+                  </div>
                 </div>
               </Fragment>
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
-                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
-                    Fixes &amp; Modern Alternatives
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
+                      Reader-Preference Starvation (glibc Default)
+                    </div>
+                    <ol style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <li>Reader 1 holds <code>rdlock</code> (active_readers = 1).</li>
+                      <li>Writer calls <code>pthread_rwlock_wrlock()</code> -&gt; blocks.</li>
+                      <li>Reader 2 calls <code>rdlock()</code> -&gt; granted immediately! (readers = 2).</li>
+                      <li>Reader 1 unlocks (readers = 1), Reader 3 enters (readers = 2)...</li>
+                      <li><strong>Result:</strong> <code>active_readers</code> never hits 0; Writer starves for minutes or forever!</li>
+                    </ol>
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <li>
-                      <strong>Linux/glibc attribute:</strong>{' '}
-                      <code>pthread_rwlockattr_setkind_np(&amp;a, PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP)</code>{' '}
-                      blocks new readers once a writer queues. (Warning: if a reader recursively re-locks, it self-deadlocks!)
-                    </li>
-                    <li>
-                      <strong>Note on <code>PTHREAD_RWLOCK_PREFER_WRITER_NP</code>:</strong> Because POSIX allows recursive read
-                      locks, glibc historically ignored writer preference under <code>PREFER_WRITER_NP</code> to avoid
-                      recursive-reader deadlock! Always use <code>_NONRECURSIVE_NP</code>.
-                    </li>
-                    <li>
-                      <strong>High-core scaling:</strong> Shared reader counter cache-line bounces across cores; use sharded
-                      locks, seqlocks, or userspace RCU for read-mostly hot paths.
-                    </li>
-                  </ul>
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
+                      Fixes &amp; Modern Alternatives
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Linux/glibc attribute:</strong>{' '}
+                        <code>pthread_rwlockattr_setkind_np(&amp;a, PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP)</code>{' '}
+                        blocks new readers once a writer queues. (Warning: if a reader recursively re-locks, it self-deadlocks!)
+                      </li>
+                      <li>
+                        <strong>Note on <code>PTHREAD_RWLOCK_PREFER_WRITER_NP</code>:</strong> Because POSIX allows recursive read
+                        locks, glibc historically ignored writer preference under <code>PREFER_WRITER_NP</code> to avoid
+                        recursive-reader deadlock! Always use <code>_NONRECURSIVE_NP</code>.
+                      </li>
+                      <li>
+                        <strong>High-core scaling:</strong> Shared reader counter cache-line bounces across cores; use sharded
+                        locks, seqlocks, or userspace RCU for read-mostly hot paths.
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -548,15 +771,24 @@ pthread_mutex_unlock(&mu);`}
           notes: (
             <>
               <p>
-                A subtle trap in glibc is that <code>PTHREAD_RWLOCK_PREFER_WRITER_NP</code> still allows new readers when
-                readers are already active (for POSIX recursive read-lock compatibility), meaning it does <em>not</em>{' '}
-                prevent writer starvation! You must use <code>PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP</code> and ensure
-                no thread acquires a read lock twice on the same <code>rwlock</code>.
+                Walk through the 5-step starvation timeline in the left red card: even though the writer arrived at Step 2
+                (before Reader 2 and Reader 3), glibc’s default reader-preference policy lets Reader 2 and Reader 3 jump
+                ahead of the waiting writer as long as <code>active_readers &gt; 0</code>. Under steady read load, the
+                writer never gets a turn.
               </p>
               <p>
-                Also remember hardware cache-coherency costs: even when 64 cores only call <code>pthread_rwlock_rdlock()</code>,
-                every reader performs an atomic increment/decrement on the same <code>__readers</code> cache line, causing
-                MESI invalidation storms that often make a single <code>rwlock</code> slower than a plain mutex or sharded state.
+                Now look at the right green card for the subtle glibc trap: <code>PTHREAD_RWLOCK_PREFER_WRITER_NP</code>{' '}
+                sounds like it prefers writers, yet it still admits new readers whenever a reader already holds the lock
+                (to stay compliant with POSIX recursive read-locks, where the same thread locks twice). To actually block
+                new readers when a writer is waiting, you must pass{' '}
+                <code>PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP</code> and guarantee no thread recursively calls{' '}
+                <code>rdlock()</code>.
+              </p>
+              <p>
+                Finally, remember the hardware cost noted in the top box: even read-only <code>rdlock()</code> calls must
+                atomically increment and decrement a shared <code>__readers</code> word, causing MESI cache-line
+                invalidations across cores. For read-heavy data on 32+ cores, sharded locks, seqlocks, or userspace RCU
+                eliminate that shared counter bottleneck.
               </p>
             </>
           ),
@@ -566,14 +798,45 @@ pthread_mutex_unlock(&mu);`}
           title: 'Thread-Local Storage: ELF TLS Models, dlopen() Traps & Destructors',
           subtitle: 'How _Thread_local / __thread compiles to %fs offsets vs __tls_get_addr(), and why initial-exec breaks dlopen().',
           tag: 'Compiler & ABI',
-          fragments: 1,
+          fragments: 2,
           takeaway: 'Compile shared libraries with global-dynamic (or TLSDESC) so dlopen() never exhausts static TLS slots; destructors run in up to PTHREAD_DESTRUCTOR_ITERATIONS (4) passes on thread exit.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <Fragment index={0} focusMode="highlight">
-                <ElfTlsModelsSvg />
+                <div className="panel-box" style={{ borderLeft: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                    ELF TLS Vocabulary: Static vs. Dynamic Access
+                  </div>
+                  <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong><code>local-exec</code>:</strong> Variable lives in the main executable; compiler emits a
+                        fixed compile-time offset from the thread pointer (<code>%fs:-offset</code>). Fastest (1 instruction).
+                      </li>
+                      <li>
+                        <strong><code>initial-exec</code>:</strong> Variable lives in a startup shared library; offset is read
+                        from the GOT (<code>@GOTTPOFF</code>) and indexed into the fixed static TLS block inside each TCB.
+                      </li>
+                    </ul>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong><code>global-dynamic</code> / <code>local-dynamic</code>:</strong> Default for{' '}
+                        <code>-fPIC</code> shared libraries; looks up <code>(module_id, offset)</code> via{' '}
+                        <code>__tls_get_addr()</code> into the per-thread <strong>DTV (Dynamic Thread Vector)</strong>.
+                      </li>
+                      <li>
+                        <strong><code>TLSDESC</code> (<code>-mtls-dialect=gnu2</code>):</strong> Modern descriptor-based
+                        dynamic TLS calling a tiny function pointer per module — nearly as fast as static TLS while staying{' '}
+                        <code>dlopen()</code>-safe.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
               </Fragment>
               <Fragment index={1} focusMode="highlight">
+                <ElfTlsModelsSvg />
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
                 <div className="lab-grid-2">
                   <div className="panel-box" style={{ borderLeft: '3px solid var(--danger)' }}>
                     <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
@@ -605,15 +868,36 @@ pthread_mutex_unlock(&mu);`}
           notes: (
             <>
               <p>
-                C11 <code>_Thread_local</code>, GNU <code>__thread</code>, and C++11 <code>thread_local</code> store a
-                per-thread instance of a variable. The compiler emits one of four ELF TLS access models depending on{' '}
-                <code>-fPIC</code> and linker visibility:
+                Read the ELF TLS diagram from left to right to compare how static vs. dynamic models resolve a{' '}
+                <code>__thread</code> / <code>_Thread_local</code> address:
               </p>
-              <ul>
-                <li><strong><code>local-exec</code></strong>: Main executable only; direct fixed offset from thread pointer (<code>%fs:offset</code> on x86-64, <code>tpidr_el0</code> on ARM64).</li>
-                <li><strong><code>initial-exec</code></strong>: Startup shared libraries; reads offset from GOT (<code>@GOTTPOFF</code>), still indexes into the fixed TCB block. Fast, but breaks <code>dlopen()</code> once surplus static TLS fills up.</li>
-                <li><strong><code>local-dynamic</code> / <code>global-dynamic</code></strong>: Default for <code>-fPIC</code> libraries; calls <code>__tls_get_addr()</code> (or faster GNU2 <code>TLSDESC</code>) to index the per-thread Dynamic Thread Vector (DTV), lazily allocating memory for dynamically loaded plugins.</li>
-              </ul>
+              <ol>
+                <li>
+                  <strong>Left box (Static TLS Models — green border):</strong> Both models store TLS data directly inside
+                  the fixed static block next to the thread’s TCB (<code>%fs:0</code> on x86-64, <code>tpidr_el0</code> on
+                  ARM64). In <code>local-exec</code> (top), the linker knows the exact negative byte offset at link time,
+                  emitting a single instruction (<code>mov %fs:-0x18, %eax</code>). In <code>initial-exec</code> (bottom),
+                  the shared library loads the static offset from its GOT entry (<code>@GOTTPOFF</code>) and adds it to{' '}
+                  <code>%fs</code> — fast, but every <code>initial-exec</code> library consumes scarce static TLS surplus
+                  slots, causing <code>dlopen()</code> to fail once those slots fill up.
+                </li>
+                <li>
+                  <strong>Right box (Dynamic TLS Models — purple border):</strong> For <code>-fPIC</code> libraries that may
+                  be loaded at runtime via <code>dlopen()</code>, the compiler cannot place variables in the fixed TCB.
+                  Instead, <code>global-dynamic</code> calls <code>__tls_get_addr(module_id, offset)</code> (or the newer{' '}
+                  <code>TLSDESC</code> indirect call under <code>-mtls-dialect=gnu2</code>), which indexes the thread’s{' '}
+                  <strong>Dynamic Thread Vector (DTV)</strong> and allocates the module’s TLS block lazily on first access.
+                  <code>local-dynamic</code> optimizes multiple TLS accesses in the same <code>.so</code> by computing the
+                  module base pointer once per function.
+                </li>
+              </ol>
+              <p>
+                Finally, notice the bottom cards: if you load third-party plugins with <code>dlopen()</code>, avoid{' '}
+                <code>initial-exec</code>; and when shutting down threads, remember that <code>exit()</code> terminates
+                the process immediately without running TLS destructors for sibling threads, whereas{' '}
+                <code>pthread_exit()</code> runs C++ <code>thread_local</code> destructors first and then loops over POSIX{' '}
+                <code>pthread_key_create</code> destructors up to 4 times.
+              </p>
             </>
           ),
         },
@@ -677,12 +961,31 @@ pthread_mutex_unlock(&mu);`}
           notes: (
             <>
               <p>
-                Historically, POSIX introduced <code>pthread_atfork(prepare, parent, child)</code> hoping libraries could lock
-                their mutexes in <code>prepare</code> before <code>fork()</code> and unlock them in both <code>parent</code>{' '}
-                and <code>child</code>. In practice, composing independent libraries without a single global lock hierarchy
-                causes ABBA deadlocks in <code>prepare</code>, and POSIX’s own rationale now explicitly warns that{' '}
-                <code>pthread_atfork()</code> is insufficient for general multithreaded safety.
+                When a multithreaded process calls <code>fork()</code>, Linux clones <strong>only the calling thread</strong>{' '}
+                into the child process. Every other thread simply vanishes mid-execution — along with whatever heap, stdio, or
+                library locks it happened to hold, leaving those locks permanently stuck in the child’s copy-on-write memory.
               </p>
+              <p>
+                Walk through the two cards above to see why the classic workaround fails and what replaces it:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left card (<code>pthread_atfork</code> failures):</strong> POSIX originally offered{' '}
+                  <code>pthread_atfork(prepare, parent, child)</code> so libraries could lock mutexes before{' '}
+                  <code>fork()</code> and unlock them afterward. In practice, composing independent libraries creates global
+                  ABBA lock-order inversions in <code>prepare()</code> that freeze the <em>parent</em>, C++{' '}
+                  <code>std::mutex</code> cannot be safely unlocked from a child without Undefined Behavior, and unloading
+                  plugins leaves dangling callbacks.
+                </li>
+                <li>
+                  <strong>Right card &amp; Callout (Safe alternatives):</strong> Prefer <code>posix_spawn()</code> (which
+                  performs file-descriptor actions and <code>execve()</code> safely without running user heap/stdio code in
+                  the child) or fork a single-threaded zygote helper before spawning worker threads. If you must call{' '}
+                  <code>fork()</code> directly, execute only async-signal-safe syscalls and link with{' '}
+                  <code>-Wl,-z,relro,-z,now</code> so lazy PLT symbol resolution cannot acquire <code>ld.so</code>’s lock
+                  in the child.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -694,12 +997,28 @@ pthread_mutex_unlock(&mu);`}
           visual: <PthreadsTlsFfiLab />,
           terms: ['spurious wakeup', 'pthread_atfork', 'posix_spawn', 'Box::into_raw', '#[repr(C)]'],
           notes: (
-            <p>
-              Experiment with all three tabs: (1) compare <code>if</code> vs <code>while</code> under stolen and spurious
-              wakeups; (2) trace why naive <code>fork()</code> deadlocks and why <code>pthread_atfork()</code> suffers
-              lock-order inversion; (3) step through opaque handle ownership and panic-across-FFI traps (detailed in
-              Topic 7.2).
-            </p>
+            <>
+              <p>
+                Use the three mode buttons at the top of the lab to test each concurrency trap interactively:
+              </p>
+              <ol>
+                <li>
+                  <strong>Condvar Wakeups:</strong> Keep <em>Buggy: if (empty)</em> selected, click{' '}
+                  <em>1. Producer: push + signal</em>, then <em>2a. Fast Consumer Steals!</em> (or{' '}
+                  <em>2b. Spurious Wakeup</em>), and finally <em>3. Resume Consumer 1</em> to watch it crash on an empty
+                  queue. Switch to <em>Invariant: while (empty)</em> and repeat to see it re-wait safely.
+                </li>
+                <li>
+                  <strong>MT fork() Trap:</strong> Step through <em>Naive fork()</em> (child hangs on ghost Thread 1’s{' '}
+                  <code>malloc</code> lock), <em>pthread_atfork()</em> (parent hits an ABBA deadlock), and{' '}
+                  <em>posix_spawn()</em> (clean child execution).
+                </li>
+                <li>
+                  <strong>C ↔ Rust FFI:</strong> Compare <em>Safe Opaque Handle</em> against <em>Panic Across FFI</em>,{' '}
+                  <em>Mismatched Free</em>, and <em>Missing #[repr(C)]</em> before diving into Topic 7.2.
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -741,7 +1060,9 @@ pthread_mutex_unlock(&mu);`}
           notes: (
             <p>
               Each of these three failures passes unit tests on a quiet developer laptop and surfaces intermittently under
-              production plugin loading, NTP clock slews/steps, and concurrent load.
+              production plugin loading, NTP clock slews or backward steps, and concurrent fork/exec load. Keeping
+              dynamic TLS (<code>global-dynamic</code> / <code>TLSDESC</code>), monotonic condvar clocks, and{' '}
+              <code>posix_spawn()</code> as your defaults prevents all three classes of outages.
             </p>
           ),
         },

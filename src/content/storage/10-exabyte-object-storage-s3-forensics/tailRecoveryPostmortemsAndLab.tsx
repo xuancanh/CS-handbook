@@ -115,7 +115,7 @@ export const tailRecoveryPostmortemsAndLabTopic: Topic = {
       title: 'Real Storage Postmortems: Silent Corruption, Correlated SSD Death & EC Storms',
       depth: 'sota',
       summary:
-        'Why standard MTTDL independence assumptions fail in real datacenters, and how to engineer storage fleets to survive correlated hardware bugs and recovery storms.',
+        'Why standard MTTDL independence assumptions break in real datacenters, how to stabilize an active EC rebuild tail-latency storm step by step, and how to synthesize multi-layer storage incident triage.',
       prerequisites: ['Topic 10.1', 'Topic 10.2', 'Chapter 1 (Reliability & MTTDL)'],
       terms: [
         'silent corruption',
@@ -130,38 +130,54 @@ export const tailRecoveryPostmortemsAndLabTopic: Topic = {
         {
           id: 'three-classic-storage-postmortems',
           title: 'Three Real-World Storage Postmortems That Break Naive MTTDL Math',
-          subtitle: 'MTTDL models assume independent disk failures — production outages are almost always correlated.',
+          subtitle: 'MTTDL models assume independent disk failures — production data-loss outages are almost always correlated.',
           tag: 'Postmortem Forensics',
-          fragments: 1,
+          fragments: 3,
           takeaway:
-            'Independent failure math predicts 10^-14 annual data loss, yet real outages stem from correlated defects: firmware silent corruption, identical-batch SSD wear-out/timer cliffs, and unthrottled EC rebuild storms.',
+            'Independent failure math predicts 10^-14 annual data loss, yet real outages stem from correlated defects: silent firmware/phantom writes, synchronized SSD hour/wear-out cliffs, and unthrottled EC rebuild storms.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <PostmortemCascadeSvg />
-              <div className="lab-grid-2">
-                <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.7rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Case Study: The 32,768-Hour &amp; 40,000-Hour SSD Cliffs
+                      1. Silent Corruption &amp; Phantom Writes
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Multiple enterprise SAS/NVMe SSD lines shipped with firmware counter-overflow bugs that bricked
-                      drives instantaneously at exact power-on hour thresholds (<code>32,768 h ≈ 3.74 yrs</code> or{' '}
-                      <code>40,000 h</code>). Because clusters are provisioned in full racks on the same day, dozens of
-                      drives across every rack bricked simultaneously — shattering <code>RS(10,4)</code> parity!
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      Drive firmware ACKs a Force Unit Access (<span className="mono">FUA</span>) write yet drops the
+                      sector or writes LBA A into LBA B (misdirected write). Disk-internal ECC sees valid bits on the
+                      wrong LBA! Defense: end-to-end <strong>CRC32C / BLAKE3</strong> verified by the parent storage
+                      engine, <strong>T10-PI DIF/DIX</strong> tags, and continuous background read scrubs.
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      Case Study: Cascading Erasure-Coding Rebuild Storms
+
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--warn)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. The 32,768 h / 40,000 h SSD Cliffs
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      When a ToR switch reboot drops Rack B briefly, starting immediate <code>RS(10,4)</code> rebuilds
-                      generates <code>10×</code> read-fanout traffic across the cluster. That traffic saturates NICs and
-                      starves control-plane heartbeats, tricking the cluster monitor into marking healthy Racks C and D
-                      dead too — triggering an exponential death spiral!
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      Enterprise SAS/NVMe drives shipped with firmware counter-overflow bugs that bricked drives
+                      instantaneously at exact power-on hour thresholds (<span className="mono">32,768 h ≈ 3.74 yrs</span>{' '}
+                      or <span className="mono">40,000 h</span>). Because racks are provisioned together, dozens of
+                      drives across fault domains died within hours—shattering <span className="mono">RS(10,4)</span>{' '}
+                      parity!
+                    </p>
+                  </div>
+                </Fragment>
+
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      3. Cascading EC Rebuild Storms
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      A 90 s Top-of-Rack switch reboot drops Rack B. Starting immediate{' '}
+                      <span className="mono">RS(10,4)</span> rebuilds triggers <strong>10× read amplification</strong>{' '}
+                      across surviving racks, saturating 100GbE NICs and starving control-plane heartbeats—so monitors
+                      falsely evict healthy Racks C and D into a cluster-wide death spiral!
                     </p>
                   </div>
                 </Fragment>
@@ -169,12 +185,27 @@ export const tailRecoveryPostmortemsAndLabTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="pitfall" title="Never Deploy Identical SSD Firmware Simultaneously Across All Failure Domains">
-              Every major cloud provider enforces <strong>canaried hardware/firmware diversity</strong>: never put the
-              exact same SSD vendor, firmware revision, and manufacturing week across all parity shards of a single stripe!
-              Even when deploying uniform servers, stagger firmware upgrades one fault domain at a time with multi-week
-              soak periods.
-            </Callout>
+            <>
+              <p>
+                Classical Markov MTTDL calculations multiply tiny independent failure probabilities (assuming drive A
+                failing tells you nothing about drive B). In exabyte production fleets, almost every catastrophic outage
+                violates that independence assumption via a <strong>common-mode trigger</strong>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Silent corruption / phantom writes:</strong> A misdirected write leaves perfectly valid
+                  on-disk sector ECC, while containing stale or foreign data. Only an end-to-end parent-verified checksum
+                  stored outside the payload (like ZFS Merkle trees, Ceph BlueStore CRC32C, or S3{' '}
+                  <code>--checksum-algorithm SHA256/CRC32C</code>) catches it.
+                </li>
+                <li>
+                  <strong>Correlated SSD cliffs:</strong> Identical hardware batch + identical turn-on date + identical
+                  firmware bug = simultaneous multi-rack loss. Never place identical SSD vendor/lot/firmware revisions
+                  across every parity shard of a single erasure stripe, and always canary firmware rollouts one fault
+                  domain at a time with multi-week soak windows!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -182,13 +213,14 @@ export const tailRecoveryPostmortemsAndLabTopic: Topic = {
           title: 'Containing an EC Rebuild Storm: Triage State Machine & Runbook',
           subtitle: 'Exact sequence of interventions a Staff Storage SRE executes during an active cluster brownout.',
           tag: 'Production Triage',
+          fragments: 1,
           takeaway:
-            'Stabilize control-plane heartbeats first by pausing non-critical backfills (norebalance), throttle recovery bandwidth below frontend SLAs via QoS (mClock), and verify checksums before promoting repaired shards.',
+            'Stabilize control-plane heartbeats first via admission control and pausing backfills (norebalance + delayed mark-out grace timers), throttle recovery below frontend SLAs with mClock QoS, and verify checksums before promoting shards.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <StateTrace
                 title="Production EC Rebuild Storm Triage & Stabilization"
-                columns={['Phase', 'Cluster Behavior', 'SRE Action / Guardrail']}
+                columns={['Cluster Subsystem / Metric', 'Live Telemetry State', 'State Transition']}
                 steps={[
                   {
                     label: '1. Initial Rack Flap',
@@ -198,26 +230,29 @@ export const tailRecoveryPostmortemsAndLabTopic: Topic = {
                       'Degraded Stripes': '8% of cluster',
                       'Frontend p99': '45 ms → 180 ms',
                       'Control Plane': 'Healthy',
+                      'Recovery Policy': 'Auto-rebuild active (30s grace)',
                     },
                   },
                   {
                     label: '2. Storm Ignition',
                     status: 'fault',
-                    summary: 'Grace timer too short (30s): cluster starts aggressive RS(10,4) rebuilds; 10× read amplification saturates 100GbE spine.',
+                    summary: '30s grace timer expires too fast: cluster launches unthrottled RS(10,4) rebuilds; 10× read fanout chokes 100GbE spine.',
                     state: {
                       'Degraded Stripes': '8% → 26% (false node timeouts!)',
                       'Frontend p99': '2,400 ms (503 errors)',
                       'Control Plane': 'Heartbeats dropping!',
+                      'Recovery Policy': 'Unthrottled 10× storm',
                     },
                   },
                   {
                     label: '3. Circuit Break',
                     status: 'normal',
-                    summary: 'SRE freezes non-urgent data movement (norebalance / down_out grace) and isolates recovery QoS priority.',
+                    summary: 'SRE freezes rebalance (norebalance), extends mark-out grace timer to 600s, and isolates recovery QoS + heartbeat DSCP.',
                     state: {
                       'Degraded Stripes': 'Stabilized (no new false outs)',
                       'Frontend p99': '110 ms (recovering)',
                       'Control Plane': 'Heartbeats 100% healthy',
+                      'Recovery Policy': 'norebalance + high_client_ops',
                     },
                   },
                   {
@@ -228,62 +263,116 @@ export const tailRecoveryPostmortemsAndLabTopic: Topic = {
                       'Degraded Stripes': '0% (100% clean)',
                       'Frontend p99': '38 ms (SLA met)',
                       'Control Plane': 'Steady state',
+                      'Recovery Policy': 'QoS-throttled + checksum verified',
                     },
                   },
                 ]}
               />
-              <CodeWalkthrough
-                title="Production Forensics: SMART Wear Audit, Silent Bit-Rot Check & Rebuild Throttling"
-                filename="storage-sre-triage.sh"
-                language="bash"
-                code={`# 1. Audit NVMe wear-out & unsafe shutdowns across fleet (catch batch cliffs early!)
+
+              <Fragment index={1}>
+                <CodeWalkthrough
+                  title="Production Forensics: SMART Wear Audit, Rebuild Storm Brake & Checksum Guard"
+                  filename="storage-sre-triage.sh"
+                  language="bash"
+                  code={`# 1. Audit NVMe wear-out & power-on hours across fleet (catch batch cliffs early!)
 nvme smart-log /dev/nvme0n1 | grep -E "percentage_used|media_errors|unsafe_shutdowns|power_on_hours"
 
-# 2. Ceph emergency rebuild storm brake: halt rebalancing while Rack 2 ToR recovers
+# 2. Emergency rebuild storm brake: halt backfill, raise mark-out grace, enforce client QoS
 ceph osd set norebalance
+ceph config set global mon_osd_down_out_interval 600
 ceph config set osd osd_mclock_profile high_client_ops
 
 # 3. Verify S3 / object integrity end-to-end with SHA-256 checksum header on upload/read
 aws s3api put-object --bucket prod-lake --key shard_01.parquet \\
   --body shard_01.parquet --checksum-algorithm SHA256`}
-                steps={[
-                  {
-                    title: 'Fleet NVMe SMART Batch Audit',
-                    lines: [2],
-                    tag: 'Proactive Prevention',
-                    explanation:
-                      'Tracking percentage_used, power_on_hours, and media_errors across all hosts catches synchronized wear-out cliffs weeks before simultaneous drive failures strike.',
-                  },
-                  {
-                    title: 'Emergency Storm Brake & mClock Client QoS',
-                    lines: [5, 6],
-                    tag: 'Incident Mitigation',
-                    explanation:
-                      'Setting norebalance stops new backfill data movement immediately without blocking writes; high_client_ops reserves IOPS/bandwidth for production reads/writes over background recovery.',
-                  },
-                  {
-                    title: 'End-to-End Checksum Enforcement',
-                    lines: [9, 10],
-                    tag: 'Silent Corruption Guard',
-                    explanation:
-                      'Specifying --checksum-algorithm SHA256 (or CRC32C) ensures S3 verifies the hash end-to-end from client memory into EC shard persistence.',
-                  },
-                ]}
-              />
+                  steps={[
+                    {
+                      title: 'Fleet NVMe SMART Batch Audit',
+                      lines: [2],
+                      tag: 'Proactive Prevention',
+                      explanation:
+                        'Tracking percentage_used, power_on_hours, and media_errors across all hosts catches synchronized wear-out or counter-overflow cliffs weeks before simultaneous drive deaths strike.',
+                    },
+                    {
+                      title: 'Storm Brake, Delayed Mark-Out & mClock QoS',
+                      lines: [5, 6, 7],
+                      tag: 'Incident Mitigation',
+                      explanation:
+                        'Setting norebalance stops new backfill immediately without blocking writes; raising down_out_interval to 600s absorbs transient ToR switch flaps; high_client_ops reserves IOPS/NIC budget for foreground SLAs.',
+                    },
+                    {
+                      title: 'End-to-End Checksum Enforcement',
+                      lines: [10, 11],
+                      tag: 'Silent Corruption Guard',
+                      explanation:
+                        'Specifying --checksum-algorithm SHA256 (or CRC32C) ensures S3 verifies payload integrity end-to-end from client DRAM into EC shard persistence.',
+                    },
+                  ]}
+                />
+              </Fragment>
             </div>
           ),
           notes: (
+            <>
+              <p>
+                Step through the 4-phase <code>StateTrace</code> above. Notice why the <strong>mark-out grace timer</strong>{' '}
+                (<code>mon_osd_down_out_interval</code>) is such a high-leverage guardrail: a ToR switch reboot or kernel
+                kexec lasts 60–120 seconds. If your cluster waits only 30 seconds before declaring those nodes permanently
+                dead, it launches terabytes of <code>10×</code> erasure-coding rebuild traffic right before the rack
+                comes back online! Extending the grace window to 10–15 minutes lets returning nodes catch up via compact
+                dirty-write logs instead of full-stripe reconstruction.
+              </p>
+              <Callout kind="production" title="Architectural Fix: Locally Repairable Codes (LRC) + QoS Admission Control">
+                Standard <code>RS(10,4)</code> requires reading 10 chunks across 10 racks to rebuild 1 failed chunk.
+                Modern cloud object stores (Azure, Ceph, MinIO) deploy <strong>Locally Repairable Codes</strong> such as{' '}
+                <code>LRC(12,2,2)</code>—adding 2 cheap local parity chunks so single-node repairs only read{' '}
+                <code>6</code> local chunks instead of 10 or 12, cutting rebuild storm amplification roughly in half!
+              </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'check-staff-storage-capstone',
+          title: 'Staff Capstone Check: Multi-Layer Exabyte Storage Triage',
+          subtitle: 'Synthesize prefix shard limits, AI checkpoint burst math, and EC rebuild storm containment.',
+          tag: 'Retrieval Check',
+          visual: (
             <CheckQuestion
-              prompt="During a brief 90-second top-of-rack switch reboot in an erasure-coded object cluster, why can launching immediate unthrottled RS(10,4) rebuilds cause a multi-hour cluster-wide outage?"
+              scenario="A 1,024-GPU training job launches a 6 TiB checkpoint burst into s3://ckpt/run99/step_001/ using 16 MiB parts while the underlying RS(10,4) storage cluster suffers a 90-second Top-of-Rack switch reboot. Immediately, clients see HTTP 503 SlowDown AND surviving storage racks start dropping control-plane heartbeats as frontend p99 spikes to 2,800 ms."
+              prompt="Which triage and remediation plan addresses BOTH independent root causes in the right operational order?"
               options={[
-                { id: 'a', label: 'RS(10,4) cannot rebuild from 10 surviving chunks.' },
-                { id: 'b', label: 'RS(10,4) amplifies every byte rebuilt by 10× across surviving nodes, saturating NICs/queues so healthy nodes miss heartbeats and get falsely evicted in a cascading storm.' },
-                { id: 'c', label: 'Switch reboots permanently erase NVMe namespaces.' },
-                { id: 'd', label: 'Witness quorums lock all reads for 24 hours whenever any node restarts.' },
+                {
+                  id: 'a',
+                  label: 'Immediately lower the mark-out grace timer from 300s to 10s so failed chunks rebuild faster, and enable S3 Eventual Consistency.',
+                  detail: 'Aggressive rebuilds free space faster and eventual consistency skips Paxos.',
+                },
+                {
+                  id: 'b',
+                  label: 'First stabilize the storage fabric by setting norebalance / raising the mark-out grace timer + isolating heartbeats & mClock client QoS; then fix the client checkpoint path with 2-hex hash prefixes, 64–128 MiB Multipart parts, and AWS CRT VIP pooling.',
+                  detail: 'Stop the cascading EC rebuild storm and protect heartbeats first, then eliminate the single-prefix 503 SlowDown bottleneck.',
+                },
+                {
+                  id: 'c',
+                  label: 'Transition the active checkpoint bucket to Glacier Deep Archive during the outage to save on metadata IOPS.',
+                  detail: 'Deep Archive routes around the metadata index shard tree.',
+                },
+                {
+                  id: 'd',
+                  label: 'Disable client-side exponential backoff and set max_pool_connections=1 so S3 receives fewer concurrent sockets.',
+                  detail: 'Tightening retry loops clears 503 SlowDown immediately.',
+                },
               ]}
               correctId="b"
-              explanation="Unthrottled RS(10,4) reconstruction reads 10× as much data as it recovers across surviving racks, starving NIC queues and control-plane heartbeats — causing healthy nodes to be falsely marked dead and triggering cascading rebuilds."
+              explanation="Two orthogonal bottlenecks collided: (1) On the cluster fabric, the ToR flap triggered an unthrottled RS(10,4) 10× rebuild storm colliding with checkpoint ingress and starving control-plane heartbeats—requiring immediate norebalance + longer mark-out grace + QoS isolation; (2) On the S3 metadata index, dumping 16 MiB parts into a cold unhashed prefix (/run99/step_001/) exceeded 3,500 PUT/s before auto-splitting—requiring hash-prefix fan-out, 64–128 MiB parts, and CRT VIP pooling."
             />
+          ),
+          notes: (
+            <p>
+              This capstone ties together all three topics of Chapter 10: metadata keyspace partitioning (10.1), tier
+              economics and checkpoint burst engineering (10.2), and correlated / tail-recovery stability controls
+              (10.3). In live incidents, always <strong>protect control-plane heartbeats and stop cascading backfills first</strong>{' '}
+              before tuning client-side batching or prefix schemas.
+            </p>
           ),
         },
       ],
@@ -308,19 +397,40 @@ aws s3api put-object --bucket prod-lake --key shard_01.parquet \\
           visual: <ObjectStoreS3TailLab />,
           notes: (
             <>
-              <p>Experiment with both tabs of the capstone simulator:</p>
+              <p>
+                Run through these <strong>3 solo guided experiments</strong> using the interactive controls above (no
+                external tools required):
+              </p>
               <ol>
                 <li>
-                  <strong>S3 Prefix Shard-Split:</strong> Toggle <em>Dynamic Auto-Split: OFF (Legacy)</em> with{' '}
-                  <em>Monotonic Timestamp</em> keys and click <em>+3,000 PUT/s Burst</em> — observe 100% of traffic
-                  crushing the single tail shard past 3,500 PUT/s into <code>503 SlowDown</code>. Now switch to{' '}
-                  <em>Hashed Hex Prefix</em> or turn <em>Dynamic Auto-Split ON</em> and watch load rebalance cleanly!
+                  <strong>Experiment 1 — Trigger &amp; Cure the Monotonic Hotspot (Tab 1: S3 Prefix Shard-Split):</strong>{' '}
+                  Select <em>Keys: Monotonic Timestamp</em> and click <em>Dynamic Auto-Split: ON (2018+)</em> to toggle
+                  it to <strong>OFF (Legacy)</strong>. Now click <em>+3,000 PUT/s Burst</em> twice to reach{' '}
+                  <code>9,000 PUT/s</code>. Observe 100% of writes hammering <code>shard-0</code> past its{' '}
+                  <code>3,500 PUT/s</code> ceiling (61% <code>HTTP 503 SlowDown</code>!). Next, toggle{' '}
+                  <em>Dynamic Auto-Split</em> back ON or click <em>Keys: Hashed Hex Prefix</em>—watch traffic fan cleanly
+                  across 4–8 independent shards (<code>[00..3f]..[c0..ff]</code>) dropping the <code>503</code> rate
+                  to <strong>0%</strong>.
                 </li>
                 <li>
-                  <strong>AI Checkpoint &amp; EC Storm:</strong> Push Checkpoint Size to <code>12 TiB</code> in{' '}
-                  <code>30s</code> (409.6 GiB/s frontend!), select <code>RS(10,4)</code>, and simulate{' '}
-                  <code>4 Failed Storage Nodes</code> — watch backend fabric demand exceed capacity into a rebuild
-                  storm! Switch to <code>LRC(12,2,2)</code> and observe how local parity cuts repair fanout in half.
+                  <strong>Experiment 2 — Verify Checkpoint Prefix Sizing Math (Tab 2: AI Checkpoint &amp; EC Storm):</strong>{' '}
+                  Switch to the <em>AI Checkpoint &amp; EC Storm</em> tab. Drag <em>Checkpoint Size</em> to{' '}
+                  <code>6 TiB</code>, <em>Checkpoint Window</em> to <code>30s</code>, and <em>Failed Storage Nodes</em>{' '}
+                  to <code>0</code>. Verify the live calculator matches your hand math from Section 10.2.2:{' '}
+                  <code>204.8 GiB/s</code> frontend PUT rate, <code>3,277 PUT/s</code> at 64 MiB Multipart parts, and
+                  minimum partitioned prefix shards! Now halve the window to <code>15s</code> (<code>409.6 GiB/s</code>)
+                  and observe how backend EC write amplification (<code>1.4×</code> for <code>RS(10,4)</code>) pushes
+                  fabric demand past the <code>450 GiB/s</code> ceiling!
+                </li>
+                <li>
+                  <strong>Experiment 3 — Induce &amp; Contain an EC Rebuild Storm (Tab 2):</strong> Reset{' '}
+                  <em>Checkpoint Size</em> to <code>10 TiB</code>, <em>Checkpoint Window</em> to <code>30s</code>{' '}
+                  (<code>341.3 GiB/s</code> frontend), select <code>RS(10,4) — 10x Repair</code>, and drag{' '}
+                  <em>Failed Storage Nodes</em> up to <code>4</code>. Watch total backend fabric load (checkpoint write
+                  fanout + <code>72.0 GiB/s</code> of 10× EC repair reads) smash through the <code>450 GiB/s</code> cap
+                  into a <strong>REBUILD STORM COLLISION</strong>! Now click <code>LRC(12,2,2) — 6x Local Repair</code>:
+                  notice how cutting repair read fanout from 10× to 6× (and lowering parity overhead from 1.4× to 1.33×)
+                  pulls total fabric load back under the 450 GiB/s limit cleanly.
                 </li>
               </ol>
             </>

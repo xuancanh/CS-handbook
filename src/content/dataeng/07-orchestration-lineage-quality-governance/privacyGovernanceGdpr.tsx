@@ -112,6 +112,48 @@ export const privacyGovernanceGdprTopic: Topic = {
       terms: ['GDPR Art. 17', 'CCPA', 'Deletion Vectors', 'Roaring Bitmap', 'Puffin', 'rewrite_data_files', 'expire_snapshots', 'VACUUM'],
       slides: [
         {
+          id: 'why-gdpr-breaks-immutable-lakes',
+          title: 'Basics: Why GDPR Erasure Is Hard on Immutable Parquet Lakes',
+          subtitle: 'Understand statutory physical erasure deadlines, logical vs. physical deletes, Deletion Vectors, and Crypto-Shredding.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Running DELETE on Parquet/S3 only updates metadata pointers; physical erasure requires rewriting or masking PII bytes and purging old snapshots and S3 versions.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>The Statutory Compliance Problem</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>GDPR Art. 17 / CCPA:</strong> Users have a legal “Right to be Forgotten”—their personal data (<strong>PII</strong>, Personally Identifiable Information) must be physically erased within a statutory window (typically &le; 30 days).</li>
+                  <li><strong>Logical vs. Physical Delete:</strong> Running <code>DELETE FROM users WHERE id=42</code> hides the row from <code>SELECT</code> queries immediately, yet the plaintext email often stays inside immutable Parquet files and old S3 snapshots!</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Modern Lakehouse Erasure Primitives</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Deletion Vectors (Roaring64 Bitmaps):</strong> Compact per-file bitsets (stored in Iceberg V3 Puffin or Delta files) marking deleted row positions in KB rather than rewriting GBs immediately.</li>
+                  <li><strong>Vacuum / Snapshot Expiration:</strong> <code>expire_snapshots()</code> + <code>remove_orphan_files()</code> + S3 bucket lifecycle rules that purge historical file versions permanently.</li>
+                  <li><strong>Crypto-Shredding:</strong> Encrypting each user’s PII with a dedicated KMS key (DEK)—deleting the key renders all cold snapshots unreadable in O(1).</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['GDPR Art. 17', 'CCPA', 'Deletion Vectors', 'Roaring Bitmap', 'expire_snapshots', 'crypto-shredding'],
+          notes: (
+            <>
+              <p>
+                Read the left card first: object-storage formats like Parquet cannot edit bytes in place, and Iceberg/Delta
+                keep historical snapshots for Time Travel. That creates a dangerous illusion—your SQL dashboard confirms a
+                user is “deleted,” while an auditor opening yesterday’s Parquet file on S3 can still read their plaintext
+                email!
+              </p>
+              <p>
+                On the right card are the tools we trace on the next two slides: Deletion Vectors keep daily delete
+                writes cheap, scheduled compaction + snapshot expiration + S3 version lifecycle policies erase bytes
+                physically within 30 days, and Crypto-Shredding handles multi-year cold archives.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'gdpr-immutable-paradox',
           title: 'The Immutability Paradox: Logical Delete vs. Physical Erasure',
           subtitle: 'Executing DELETE FROM users WHERE user_id = 42 does NOT delete a single byte from S3 or GCS.',
@@ -290,14 +332,21 @@ ALTER TABLE raw.users
           ),
           terms: ['HMAC-SHA256', 'rainbow table', 'FF1 FPE', 'ABAC', 'dynamic masking'],
           notes: (
-            <p>
-              A classic Staff-level catch: if your team computes <code>SHA256(email)</code> without a secret KMS key,
-              any attacker or curious analyst who downloads the table can brute-force corporate or common emails in
-              minutes. Always use a keyed MAC (<code>HMAC-SHA256</code>) with the key stored in KMS/Vault and isolated to
-              the ingestion/tokenization service, and classify columns in your catalog using tags (<code>classification=PII</code>)
-              integrated with OpenLineage so accidental PII propagation into public datasets triggers an automated CI
-              block.
-            </p>
+            <>
+              <p>
+                Compare the two panels side by side. On the left are tokenization techniques that let analytical tables
+                join on users without exposing raw PII: avoid plain unsalted <code>SHA256(email)</code>, because an
+                attacker or curious analyst who downloads the table can reverse common emails via rainbow tables in
+                seconds! Always use a keyed <strong>HMAC-SHA256</strong> with the secret stored in KMS/Vault, or{' '}
+                <strong>FF1 Format-Preserving Encryption</strong> when legacy schemas expect valid-looking formats.
+              </p>
+              <p>
+                On the right is <strong>ABAC (Attribute-Based Access Control)</strong> dynamic masking: tagging columns
+                (<code>pii=email</code>) in Unity Catalog, Polaris, or Lake Formation automatically masks plaintext for
+                analysts while allowing authorized Trust &amp; Safety roles to inspect unmasked values—and pairing tags
+                with OpenLineage blocks accidental PII leaks in CI.
+              </p>
+            </>
           ),
         },
         {

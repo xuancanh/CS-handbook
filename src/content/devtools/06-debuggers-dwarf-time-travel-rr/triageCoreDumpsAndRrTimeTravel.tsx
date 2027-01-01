@@ -22,8 +22,69 @@ export const triageCoreDumpsAndRrTimeTravelTopic: Topic = {
       terms: ['Mozilla rr', 'reverse-continue', 'reverse-watchpoint', 'RCB', 'Retired Conditional Branches', 'seccomp-bpf'],
       slides: [
         {
+          id: 'why-time-travel-debugging-works',
+          title: 'First Principles: Deterministic Replay & Eliminating Heisenbugs',
+          subtitle: 'Define Heisenbugs, seccomp-bpf syscall recording, RDTSC, and PMU RCBs before inspecting Mozilla rr.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'A CPU executing identical instructions from identical initial memory diverges only on external nondeterminism (thread switches, syscalls, hardware timestamps, async signals); capturing only those inputs enables exact forward and reverse time-travel debugging.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Why Heisenbugs &amp; Re-Running Fail
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    A <strong>Heisenbug</strong> is a race condition or heap corruption that disappears the moment you
+                    add logging or attach a slow debugger, because timing shifts. Worse, when a crash fires at{' '}
+                    <code>SIGSEGV</code>, the buggy pointer overwrite happened millions of instructions earlier—leaving
+                    no trace of <em>who</em> wrote the bad value.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Key Terms Behind Mozilla rr
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>seccomp-bpf</code>:</strong> Linux syscall filter letting <code>rr</code> intercept
+                      and log kernel results cheaply in userspace.
+                    </li>
+                    <li>
+                      <strong><code>RDTSC</code>:</strong> x86 instruction reading the CPU timestamp counter (a source of
+                      nondeterminism!).
+                    </li>
+                    <li>
+                      <strong>PMU <code>RCB</code> (Retired Conditional Branches):</strong> A hardware counter tracking exact
+                      branch count to deliver replayed async signals at the exact instruction.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['Heisenbug', 'seccomp-bpf', 'RDTSC', 'PMU RCB', 'deterministic replay'],
+          notes: (
+            <>
+              <p>
+                Traditional debuggers only move forward: once a pointer is corrupted, you can inspect the crash site, but
+                you cannot ask <em>&ldquo;which line wrote <code>0xdeadbeef</code> into this struct 10 milliseconds
+                ago?&rdquo;</em> without restarting the process and hoping the race reproduces.
+              </p>
+              <p>
+                Look at the right box for the three Linux/hardware mechanisms that allow Mozilla <strong><code>rr</code></strong>{' '}
+                to record a single failing run at near-native speed and then jump backward (<code>reverse-continue</code>)
+                deterministically every time.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'rr-nondeterminism-interception',
-          title: 'How Mozilla `rr` Captures Every Source of Nondeterminism Once',
+          title: 'How Mozilla rr Captures Every Source of Nondeterminism Once',
           subtitle: 'If initial memory + CPU instruction stream + external inputs are identical, CPU execution is a deterministic state machine.',
           tag: 'Time-Travel Internals',
           fragments: 2,
@@ -92,7 +153,7 @@ export const triageCoreDumpsAndRrTimeTravelTopic: Topic = {
         },
         {
           id: 'rr-reverse-watchpoint-sequence',
-          title: 'Tracing `reverse-continue` Across Checkpoints',
+          title: 'Tracing reverse-continue Across Checkpoints',
           subtitle: 'Why backwards debugging is actually fast forward replay from a COW checkpoint.',
           tag: 'Replay Engine',
           visual: (
@@ -158,7 +219,7 @@ export const triageCoreDumpsAndRrTimeTravelTopic: Topic = {
       slides: [
         {
           id: 'gdb-lldb-core-dump-triage-playbook',
-          title: 'Production Core-Dump & Unfamiliar-Codebase Triage (`gdb` / `lldb` / `rr`)',
+          title: 'Production Core-Dump & Unfamiliar-Codebase Triage (gdb / lldb / rr)',
           subtitle: 'When a service crashes in production at 3 AM, extract maximum signal from the core dump before restarting.',
           tag: 'Production Triage',
           visual: (

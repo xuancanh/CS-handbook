@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, CodeWalkthrough, Fragment, StateTrace } from '@/primitives';
+import { CheckQuestion, CodeWalkthrough, StateTrace } from '@/primitives';
 import { StreamingWatermarkStateLab } from './labs/StreamingWatermarkStateLab';
 
 function StreamTableDualitySvg() {
@@ -123,6 +123,49 @@ export const streamingJoinsDualityAndSqlTopic: Topic = {
       terms: ['interval join', 'temporal table join', 'FOR SYSTEM_TIME AS OF', 'async I/O', 'thundering herd'],
       slides: [
         {
+          id: 'why-streaming-joins-oom',
+          title: 'Basics: Why Unbounded Stream Joins OOM & Three Safe Alternatives',
+          subtitle: 'In batch SQL, both tables end; in streaming, an unbounded JOIN keeps every row ever seen in RAM/disk forever.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Never write an unbounded stream-stream JOIN; bound state with an Interval time window, a versioned Temporal lookup, or an Async external lookup with caching.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Why SELECT * FROM A JOIN B Breaks Streaming</div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  Suppose 50,000 ad impressions/sec join against ad clicks. If an impression never gets clicked, how
+                  long must the engine store that impression in RocksDB waiting for a possible click? Without a time
+                  bound, <strong>forever!</strong> After 7 days, RocksDB holds 30 billion dead rows and crashes the
+                  cluster.
+                </p>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Three Bounded Join Patterns</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Interval Join:</strong> Match events within a bounded time delta (e.g., payment within <code>4 hours</code> of order) so watermarks evict old rows automatically.</li>
+                  <li><strong>Temporal Table Join (<code>FOR SYSTEM_TIME AS OF</code>):</strong> Look up the exact dimension version (like FX rate) active at <code>o.order_ts</code>.</li>
+                  <li><strong>Async Lookup + Singleflight:</strong> Query Redis/Postgres asynchronously with an LRU cache and request coalescing (singleflight) so cache misses don’t DDoS the DB.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['interval join', 'temporal table join', 'FOR SYSTEM_TIME AS OF', 'async I/O', 'thundering herd'],
+          notes: (
+            <>
+              <p>
+                Read the left card first: in batch SQL, a table is finite, so a hash join builds a table, probes it, and
+                frees the memory. In streaming, neither stream ever ends—meaning any plain equality join keeps
+                accumulating unmatched rows until RocksDB fills local NVMe.
+              </p>
+              <p>
+                On the right card are the three production tools that keep join state strictly bounded: Interval Joins
+                (for two event streams), Temporal Joins (for slowly changing reference tables like currency rates), and
+                cached Async Lookups (for massive external databases).
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'streaming-join-patterns',
           title: 'Three Streaming Join Topologies & Their State Bounds',
           subtitle: 'Choosing between Interval Joins, Temporal Versioned Joins, and Async External Lookups.',
@@ -226,7 +269,7 @@ export const streamingJoinsDualityAndSqlTopic: Topic = {
         {
           id: 'stream-table-duality-diagram',
           title: 'Stream-Table Duality & Changelog Retraction Semantics',
-          subtitle: 'Why updating an aggregate requires `-U` (retract) + `+U` (upsert) messages, not just append-only inserts.',
+          subtitle: 'Why updating an aggregate requires -U (retract) + +U (upsert) messages, not just append-only inserts.',
           tag: 'Formal Duality',
           takeaway:
             'A table is the point-in-time fold of a changelog stream; a stream is the ordered sequence of mutations (+I, -U, +U, -D) emitted by a changing table.',
@@ -253,69 +296,85 @@ export const streamingJoinsDualityAndSqlTopic: Topic = {
           title: '2024–2026 Streaming SQL: RisingWave & Materialize',
           subtitle: 'PostgreSQL-compatible incremental materialized views backed by decoupled S3 object storage.',
           tag: '2024–2026 SOTA',
-          fragments: 1,
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
-                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--teal-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                    RisingWave (Cloud-Native Hummock LSM on S3)
-                  </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    <li><strong>Decoupled State:</strong> Instead of Flink’s per-node local RocksDB NVMe, RisingWave stores state in a shared S3-backed LSM-Tree (<strong>Hummock</strong>) with local NVMe/RAM cache.</li>
-                    <li><strong>Instant Rescaling &amp; Serving:</strong> Compute nodes rescale in seconds without downloading terabytes of checkpoints, and serve PostgreSQL-wire queries directly from maintained Materialized Views.</li>
-                  </ul>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--teal-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                  RisingWave (Cloud-Native Hummock LSM on S3)
                 </div>
-
-                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    Materialize (Timely &amp; Differential Dataflow)
-                  </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    <li><strong>Strictly Serializable MV Maintenance:</strong> Built on <strong>Differential Dataflow</strong> (Z-set deltas indexed by logical timestamps), handling arbitrary multi-way joins and recursive SQL cleanly.</li>
-                    <li><strong>Shared Arrangements:</strong> Multiple Materialized Views share a single indexed state arrangement in memory/S3 instead of duplicating join state per query.</li>
-                  </ul>
-                </div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Decoupled State:</strong> Instead of Flink’s per-node local RocksDB NVMe, RisingWave stores state in a shared S3-backed LSM-Tree (<strong>Hummock</strong>) with local NVMe/RAM cache.</li>
+                  <li><strong>Instant Rescaling &amp; Serving:</strong> Compute nodes rescale in seconds without downloading terabytes of checkpoints, and serve PostgreSQL-wire queries directly from maintained Materialized Views.</li>
+                </ul>
               </div>
 
-              <Fragment index={1}>
-                <CheckQuestion
-                  scenario="A CDC stream emits an UPDATE changing `customer_tier` from `'GOLD'` to `'PLATINUM'` for a user with $500 spend. Downstream maintains a `SUM(spend) GROUP BY customer_tier` materialized view."
-                  prompt="Which changelog sequence ensures `'GOLD'` decreases by $500 and `'PLATINUM'` increases by $500?"
-                  options={[
-                    {
-                      id: 'a',
-                      label: 'Emit only `+U (PLATINUM, 500)` and overwrite by primary key',
-                      detail: 'Primary key overwrite on `tier` fails because `' + 'GOLD' + '` has no knowledge that the user left it.',
-                    },
-                    {
-                      id: 'b',
-                      label: 'Emit a batch snapshot full-recompute every 100 milliseconds',
-                      detail: 'Destroys incremental O(delta) complexity.',
-                    },
-                    {
-                      id: 'c',
-                      label: 'Emit `-U (GOLD, 500)` retraction followed by `+U (PLATINUM, 500)`',
-                      detail: 'Downstream aggregator subtracts $500 from GOLD and adds $500 to PLATINUM in O(1).',
-                    },
-                    {
-                      id: 'd',
-                      label: 'Drop the UPDATE event because streaming aggregations are append-only',
-                      detail: 'Causes permanent drift from the source OLTP table.',
-                    },
-                  ]}
-                  correctId="c"
-                  explanation="Because `customer_tier` is the GROUP BY key, changing it moves the row across two different downstream groups. Emitting a `-U` retraction for `(GOLD, 500)` and `+U` for `(PLATINUM, 500)` preserves exact incremental equivalence with the source table."
-                />
-              </Fragment>
+              <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--purple-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  Materialize (Timely &amp; Differential Dataflow)
+                </div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Strictly Serializable MV Maintenance:</strong> Built on <strong>Differential Dataflow</strong> (Z-set deltas indexed by logical timestamps), handling arbitrary multi-way joins and recursive SQL cleanly.</li>
+                  <li><strong>Shared Arrangements:</strong> Multiple Materialized Views share a single indexed state arrangement in memory/S3 instead of duplicating join state per query.</li>
+                </ul>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                Notice why <strong>RisingWave</strong> and <strong>Materialize</strong> emerged as major 2024–2026 streaming alternatives to hand-tuned Flink pipelines: teams wanted <em>both</em> stream ingestion and low-latency SQL serving in one PostgreSQL-compatible system—without managing a separate Flink cluster + RocksDB NVMe disks + external serving database (like Pinot/ClickHouse/Redis) just to query materialized state.
+                Compare the two 2024–2026 Streaming SQL architectures side by side. On the left, <strong>RisingWave</strong>{' '}
+                replaces Flink’s node-local RocksDB disks with a shared S3-backed LSM-Tree (Hummock), letting stateless
+                compute nodes rescale in seconds while serving SQL queries directly from incrementally updated views.
+              </p>
+              <p>
+                On the right, <strong>Materialize</strong> (powered by Differential Dataflow and algebraic Z-sets) gives
+                strictly serializable multi-way joins and lets multiple materialized views share one indexed state
+                arrangement—eliminating the need to maintain a separate Flink cluster plus an external serving database.
               </p>
             </>
+          ),
+        },
+        {
+          id: 'check-changelog-retractions',
+          title: 'Retrieval Check: Retraction Semantics on Group-Key Updates',
+          subtitle: 'Trace how -U and +U keep grouped streaming sums exact when a CDC update changes a GROUP BY column.',
+          tag: 'Retrieval Check',
+          visual: (
+            <CheckQuestion
+              scenario="A CDC stream emits an UPDATE changing customer_tier from 'GOLD' to 'PLATINUM' for a user with $500 spend. Downstream maintains a SUM(spend) GROUP BY customer_tier materialized view."
+              prompt="Which changelog sequence ensures 'GOLD' decreases by $500 and 'PLATINUM' increases by $500?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Emit only +U (PLATINUM, 500) and overwrite by primary key',
+                  detail: 'Primary key overwrite on tier fails because GOLD has no knowledge that the user left it.',
+                },
+                {
+                  id: 'b',
+                  label: 'Emit a batch snapshot full-recompute every 100 milliseconds',
+                  detail: 'Destroys incremental O(delta) complexity.',
+                },
+                {
+                  id: 'c',
+                  label: 'Emit -U (GOLD, 500) retraction followed by +U (PLATINUM, 500)',
+                  detail: 'Downstream aggregator subtracts $500 from GOLD and adds $500 to PLATINUM in O(1).',
+                },
+                {
+                  id: 'd',
+                  label: 'Drop the UPDATE event because streaming aggregations are append-only',
+                  detail: 'Causes permanent drift from the source OLTP table.',
+                },
+              ]}
+              correctId="c"
+              explanation="Because customer_tier is the GROUP BY key, changing it moves the row across two different downstream groups. Emitting a -U retraction for (GOLD, 500) and +U for (PLATINUM, 500) preserves exact incremental equivalence with the source table."
+            />
+          ),
+          notes: (
+            <p>
+              This retraction rule is why Debezium’s <code>before</code> row image (configured via{' '}
+              <code>REPLICA IDENTITY FULL</code> when needed in PostgreSQL, Ch 3) is indispensable for stateful SQL
+              aggregations: without the old value, the stream cannot emit <code>-U</code>!
+            </p>
           ),
         },
         {

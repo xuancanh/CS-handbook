@@ -55,12 +55,40 @@ export const orgScalingStaffLabTopic: Topic = {
           ),
           terms: ['lighthouse team', 'exit criteria', 'written strategy', 'fitness function'],
           notes: (
-            <Callout kind="production" title="Avoid the 'Reorg Without Changing Interfaces' Trap">
-              Renaming Jira teams from &ldquo;Backend Team&rdquo; to &ldquo;Stream-Aligned Squad&rdquo; changes nothing
-              if three squads still share one unpartitioned SQL schema and deploy train. Under the Inverse Conway
-              Maneuver, org boundaries only accelerate flow when paired with matching{' '}
-              <strong>code, data, and deploy autonomy</strong>.
-            </Callout>
+            <>
+              <p>
+                Even after a well-intentioned &ldquo;Team Topologies reorg,&rdquo; organizations drift back into old
+                silos in predictable ways. Walk through the four triage recipes on the canvas:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Golden Path ignored (70% copy-paste old Terraform):</strong> Mandating adoption fails when
+                  the root cause is a missing migration codemod or painful local dev loop. Pair in bounded{' '}
+                  <strong>Collaboration</strong> mode with two lighthouse Stream teams to eliminate migration friction.
+                </li>
+                <li>
+                  <strong>2. Enabling team still writing perf tests 9 months later:</strong> Without explicit exit
+                  criteria, Facilitating quietly turns into permanent Ops outsourcing. Set time-boxed 6-week milestones
+                  and hand back clean runbooks so the Stream squad owns the skill.
+                </li>
+                <li>
+                  <strong>3. Staff engineer stuck 35 hrs/wk in alignment meetings:</strong> Meetings cannot substitute for
+                  an unmade executive priority call. Escalate the missing VP/CTO strategy trade-off via a crisp 2-page
+                  written options doc.
+                </li>
+                <li>
+                  <strong>4. Every team begs the same Staff Solver to review every PR:</strong> Hero code review is a
+                  single-point bottleneck. Encode recurring invariants as automated CI fitness checks and sponsor senior
+                  engineers on each squad to own domain decisions.
+                </li>
+              </ul>
+              <Callout kind="production" title="Avoid the 'Reorg Without Changing Interfaces' Trap">
+                Renaming Jira teams from &ldquo;Backend Team&rdquo; to &ldquo;Stream-Aligned Squad&rdquo; changes nothing
+                if three squads still share one unpartitioned SQL schema and deploy train. Under the Inverse Conway
+                Maneuver, org boundaries only accelerate flow when paired with matching{' '}
+                <strong>code, data, and deploy autonomy</strong>.
+              </Callout>
+            </>
           ),
         },
         {

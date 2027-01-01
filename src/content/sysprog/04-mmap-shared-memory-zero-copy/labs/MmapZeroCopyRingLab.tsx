@@ -467,7 +467,7 @@ export function MmapZeroCopyRingLab() {
 
             <div className="lab-grid-2">
               <div className="panel-box">
-                <div className="panel-box-title">Cache-Line Layout &amp; memfd Sealing Controls</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>Cache-Line Layout &amp; memfd Sealing Controls</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.8rem' }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', cursor: 'pointer' }}>
                     <input
@@ -538,7 +538,7 @@ export function MmapZeroCopyRingLab() {
               </div>
 
               <div className="panel-box">
-                <div className="panel-box-title">Ring Buffer Slots (Capacity = 8, Mask = 0x7)</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>Ring Buffer Slots (Capacity = 8, Mask = 0x7)</div>
                 <div className="kv-list" style={{ marginBottom: '0.55rem' }}>
                   <div className="kv-row">
                     <span>Producer monotonic <code>tail</code>:</span>

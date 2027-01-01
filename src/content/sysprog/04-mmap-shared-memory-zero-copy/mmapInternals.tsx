@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Derivation,
   Fragment,
+  MathFormula,
   StateTrace,
 } from '@/primitives';
 
@@ -141,9 +142,113 @@ export const mmapInternalsTopic: Topic = {
       depth: 'concept',
       summary:
         'See how mmap aliases userspace page-table entries to the kernel page cache, master MAP_SHARED vs. MAP_PRIVATE CoW and hugepages, and derive when mmap beats read/write.',
-      prerequisites: ['Chapter 1 (Virtual Memory, Alignment)', 'OS Chapter 4 (Page Tables & Page Cache)'],
+      prerequisites: ['Chapter 1 (Virtual Memory, Alignment)', 'Chapter 3 (File Descriptors, Page Cache)'],
       terms: ['mmap', 'MAP_SHARED', 'MAP_PRIVATE', 'Copy-on-Write', 'MAP_ANONYMOUS', 'MAP_POPULATE', 'MAP_HUGETLB', 'minor page fault'],
       slides: [
+        {
+          id: 'mmap-problem-vocab-primer',
+          title: 'The Double-Copy Problem & Virtual-Memory Vocabulary',
+          subtitle: 'Why does reading a 16 MiB file with read() touch memory twice, and how does mmap() eliminate that copy?',
+          tag: 'Problem & Primer',
+          fragments: 1,
+          takeaway: 'Every byte read via read() travels from storage into the kernel Page Cache and is then copied again into a user buffer; mmap() skips the second copy by pointing your Page Table Entries directly at the Page Cache.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '4px solid var(--accent)',
+                  background: 'var(--accent-soft)',
+                }}
+              >
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  Motivating Problem: Why Does read() Touch a 16 MiB File Twice in RAM?
+                </div>
+                <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text)' }}>
+                  Suppose a database engine scans a 16 MiB index file using <code>read(fd, buf, 4096)</code>. Even when
+                  the file is already cached in RAM, the kernel holds physical frames in the <strong>Page Cache</strong>{' '}
+                  and must run 4,096 syscall traps plus CPU copy loops (<code>copy_to_user</code>) into your private
+                  heap buffer <code>buf</code>—doubling physical RAM usage and thrashing L1/L2 CPU caches.{' '}
+                  <code>mmap()</code> eliminates that second copy by letting your CPU load directly from the Page
+                  Cache frames.
+                </p>
+              </div>
+
+              <div className="lab-grid-2">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      Kernel Structures: Page Cache, VMA &amp; PTE
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <li>
+                        <strong>Kernel Page Cache (<code>struct address_space</code>):</strong> The kernel-managed pool
+                        of 4 KiB physical RAM frames that caches file blocks read from NVMe/SSD so repeated reads avoid
+                        disk I/O.
+                      </li>
+                      <li>
+                        <strong>Virtual Memory Area (<code>VMA</code> / <code>vm_area_struct</code>):</strong> A kernel
+                        bookkeeping record describing one contiguous virtual address range in a process (for example,
+                        where an <code>mmap()</code> region starts, its length, permissions, and backing file).
+                      </li>
+                      <li>
+                        <strong>Page Table Entry (<code>PTE</code>):</strong> The per-page hardware translation entry
+                        that maps one virtual page address in your process to one physical frame number (<code>PFN</code>)
+                        in RAM.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      Hardware &amp; Fault Terms: copy_to_user, Minor Fault &amp; TLB
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <li>
+                        <strong><code>copy_to_user</code>:</strong> The kernel helper invoked by <code>read()</code> to
+                        copy bytes safely across the Ring 0 / Ring 3 privilege boundary from the Page Cache into your
+                        userspace buffer.
+                      </li>
+                      <li>
+                        <strong>Minor page fault:</strong> A fast (~1–2 μs) CPU trap on first access to a mapped page
+                        whose frame is <em>already</em> in the Page Cache—the kernel simply wires the <code>PTE</code>{' '}
+                        with zero disk I/O.
+                      </li>
+                      <li>
+                        <strong>TLB &amp; TLB shootdown IPI:</strong> The <strong>Translation Lookaside Buffer</strong>{' '}
+                        caches recent virtual-to-physical translations on each CPU core. When <code>munmap()</code>{' '}
+                        removes a mapping, the kernel sends an Inter-Processor Interrupt (<strong>TLB shootdown IPI</strong>)
+                        to flush stale TLB entries on other cores.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          terms: ['struct address_space', 'PTE', 'vm_area_struct', 'minor page fault', 'copy_to_user', 'TLB shootdown IPI'],
+          notes: (
+            <>
+              <p>
+                Before tracing <code>mmap()</code>, make sure every term on this canvas feels concrete. When a process
+                runs in userspace (Ring 3), it only ever sees <strong>virtual addresses</strong>. Hardware translation
+                turns each 4 KiB virtual page into a physical RAM frame via a <strong>Page Table Entry (PTE)</strong>,
+                and each CPU core keeps the hottest translations in its private <strong>TLB</strong> so memory loads
+                do not walk four levels of page tables on every instruction.
+              </p>
+              <p>
+                Meanwhile, the kernel keeps file contents in the <strong>Kernel Page Cache</strong> (organized per
+                inode inside <code>struct address_space</code>). Classic <code>read()</code> leaves those physical
+                frames invisible to your process and copies bytes out with <code>copy_to_user()</code>. By contrast,{' '}
+                <code>mmap()</code> creates a <strong>VMA</strong> (<code>vm_area_struct</code>) and lazily fills your
+                PTEs via <strong>minor page faults</strong> so your virtual addresses alias the exact same physical RAM
+                frames as the Page Cache.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'read-write-vs-mmap',
           title: 'First Principles: Collapsing the Userspace–Kernel Copy',
@@ -167,7 +272,9 @@ export const mmapInternalsTopic: Topic = {
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
-                    <div className="panel-box-title">Closing the FD After mmap()</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      Closing the FD After mmap()
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       <code>mmap()</code> increments the kernel <code>struct file</code> reference count inside the
                       VMA. Calling <code>close(fd)</code> immediately after <code>mmap()</code> is completely valid
@@ -182,17 +289,29 @@ export const mmapInternalsTopic: Topic = {
           notes: (
             <>
               <p>
-                When a program calls <code>read(fd, buf, 4096)</code>, the kernel must trap from Ring 3 to Ring 0,
-                validate <code>buf</code>, and run a CPU copy loop (<code>copy_to_user</code>) from the kernel{' '}
-                <strong>Page Cache</strong> into your private heap/stack buffer. You now have <em>two</em> copies of
-                the same 4 KiB page in physical RAM—one in the Page Cache and one in your process RSS.
+                Walk the diagram from left to right. Start on the <strong>left panel</strong> (
+                <code>1. Traditional read() / write()</code>): look at the bottom blue box representing the{' '}
+                <strong>Kernel Page Cache</strong>, whose physical frames were filled from NVMe storage via DMA. When
+                your program calls <code>read(fd, buf, 65536)</code>, execution traps across the dashed horizontal Ring
+                0 / Ring 3 boundary and follows the upward blue arrow: the CPU runs <code>copy_to_user()</code> to copy
+                every byte into the top box (<code>Userspace Heap Buffer</code>). Writing back follows the downward
+                arrow via <code>copy_from_user()</code>. Two distinct copies of the same bytes now occupy physical RAM.
               </p>
               <p>
-                By contrast, <code>mmap(NULL, len, PROT_READ, MAP_SHARED, fd, 0)</code> registers a virtual memory
-                area (<code>vm_area_struct</code>) backed by that file&apos;s inode. On the first byte read from each
-                4 KiB page, a fast <strong>minor page fault</strong> wires your userspace Page Table Entry (PTE)
-                directly to the existing Page Cache physical frame. Every subsequent read in that page runs as a bare{' '}
-                <code>MOV</code> instruction at L1/L2/L3 cache speed with zero syscalls.
+                Now move to the <strong>right panel</strong> (<code>2. mmap() Direct Page-Cache Alias</code>). Look at
+                the bottom green box: those are the <em>exact same</em> Kernel Page Cache physical frames. Instead of
+                allocating a second buffer, <code>mmap(NULL, len, PROT_READ, MAP_SHARED, fd, 0)</code> registers the
+                top box (<code>Userspace Virtual Range</code>, backed by a <code>vm_area_struct</code>). On your first
+                load from each 4 KiB page, a single fast minor page fault wires the PTE straight down the solid green
+                arrow to the Page Cache PFN. Every subsequent load or store (<code>*ptr</code>) runs as a bare CPU
+                memory instruction at L1/L2/L3 speed with zero syscalls.
+              </p>
+              <p>
+                Notice the two concrete payoffs underneath: in the <strong>16 MiB Index Scan</strong> (16 MiB = 4,096 ×
+                4 KiB pages), 4 KiB <code>read()</code> pays 4,096 Ring 3↔Ring 0 crossings plus 16 MiB of CPU copying,
+                whereas <code>mmap()</code> aliases those 4,096 frames directly. And because the VMA holds its own
+                reference on the kernel <code>struct file</code>, you can safely call <code>close(fd)</code> right
+                after <code>mmap()</code> without tearing down the mapping.
               </p>
               <Callout kind="invariant" title="Page-Aligned Offset Rule">
                 In POSIX/Linux, the <code>offset</code> argument to <code>mmap()</code> MUST be an exact multiple of{' '}
@@ -283,11 +402,21 @@ export const mmapInternalsTopic: Topic = {
           notes: (
             <>
               <p>
-                A common subtle bug is opening a file <code>O_RDONLY</code> and calling{' '}
+                Every <code>mmap()</code> call begins with the two columns on the left. First pick the{' '}
+                <strong>visibility mode</strong>: <code>MAP_SHARED</code> lets your stores directly update the shared
+                Page Cache frames (essential for shared-memory IPC or persisting file edits), whereas{' '}
+                <code>MAP_PRIVATE</code> keeps reads shared until your very first store, at which point a Copy-on-Write
+                fault allocates a private RAM page so neither disk nor peer processes ever see your writes.
+              </p>
+              <p>
+                A classic subtle bug is opening a file <code>O_RDONLY</code> and calling{' '}
                 <code>mmap(..., PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0)</code>—this fails with{' '}
                 <code>EACCES</code> because <code>MAP_SHARED</code> writes back to the file. Conversely,{' '}
                 <code>MAP_PRIVATE</code> with <code>PROT_READ | PROT_WRITE</code> succeeds on an{' '}
-                <code>O_RDONLY</code> FD because writes only copy into private anonymous RAM!
+                <code>O_RDONLY</code> FD because writes only copy into private anonymous RAM! Similarly, combining{' '}
+                <code>MAP_ANONYMOUS | MAP_PRIVATE</code> gives allocators clean zero-filled memory, while adding{' '}
+                <code>MAP_POPULATE</code> moves minor page-fault latency out of the request hot path and{' '}
+                <code>MAP_HUGETLB</code> expands TLB coverage by 512× using 2 MiB pages.
               </p>
               <Callout kind="pitfall" title="Never Use Plain MAP_FIXED">
                 Classic <code>MAP_FIXED</code> forcefully tears down whatever already lives at <code>addr</code> (even
@@ -304,37 +433,98 @@ export const mmapInternalsTopic: Topic = {
           tag: 'Cost Model',
           takeaway: 'mmap wins on repeated/random in-memory reads over cached data; pread()/read() wins for one-shot small sequential reads or frequent short-lived mappings across many cores.',
           visual: (
-            <Derivation
-              title="Amortized Per-Page Cost: read() vs. mmap() + munmap()"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: '1. Buffered read() cost for N bytes (B-byte buffer)',
-                  tex: 'C_{\\text{read}}(N) \\approx \\left\\lceil \\frac{N}{B} \\right\\rceil T_{\\text{sys}} + N \\cdot c_{\\text{copy}}',
-                  note: 'Each syscall trap costs T_sys (~100–300 ns with Spectre/Meltdown mitigations), plus linear copy_to_user bandwidth cost c_copy (~0.05–0.1 ns/byte).',
-                },
-                {
-                  label: '2. mmap() + k accesses + munmap() cost over P = N / 4096 pages',
-                  tex: 'C_{\\text{mmap}}(N, k) \\approx T_{\\text{mmap}} + P \\cdot T_{\\text{minor\\_fault}} + T_{\\text{munmap}} + P_{\\text{cores}} \\cdot T_{\\text{TLB\\_IPI}} + k \\cdot T_{\\text{L1/TLB}}',
-                  note: 'On first touch, each 4 KiB page pays a minor fault (~1–2 us). On munmap(), Linux must send cross-core TLB shootdown IPIs (T_TLB_IPI ~ 2–10 us) to every CPU core that ran this process!',
-                },
-                {
-                  label: '3. Crossover Criterion (Amortized Reuse k >> 1)',
-                  tex: '\\text{mmap wins iff } k \\cdot \\left(T_{\\text{sys}} + B_{\\text{item}} c_{\\text{copy}}\\right) > P \\cdot T_{\\text{minor\\_fault}} + T_{\\text{TLB\\_IPI}}',
-                  note: 'For a single linear scan of a 4 KiB file, read() is ~5x faster than mmap()+access+munmap() because read() avoids a page-table tear-down and cross-core TLB shootdown IPI.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Derivation
+                title="Amortized Per-Page Cost: read() vs. mmap() + munmap()"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. Buffered read() cost for N bytes (B-byte buffer)',
+                    tex: 'C_{\\text{read}}(N) \\approx \\left\\lceil \\frac{N}{B} \\right\\rceil T_{\\text{sys}} + N \\cdot c_{\\text{copy}}',
+                    note: 'Every syscall pays trap overhead T_sys (~100-300 ns), plus linear copy_to_user cost c_copy (~0.05-0.1 ns/byte).',
+                  },
+                  {
+                    label: '2. mmap() + k accesses + munmap() cost over P = N / 4096 pages',
+                    tex: 'C_{\\text{mmap}}(N, k) \\approx T_{\\text{mmap}} + P \\cdot T_{\\text{minor\\_fault}} + T_{\\text{munmap}} + P_{\\text{cores}} \\cdot T_{\\text{TLB\\_IPI}} + k \\cdot T_{\\text{L1/TLB}}',
+                    note: 'First touch per 4 KiB page pays T_minor_fault (~1-2 us). Tear-down pays T_munmap plus cross-core TLB shootdown IPIs across P_cores cores.',
+                  },
+                  {
+                    label: '3. Crossover Criterion (Amortized Reuse k >> 1)',
+                    tex: 'k \\cdot \\left(T_{\\text{sys}} + B_{\\text{item}} c_{\\text{copy}}\\right) > T_{\\text{mmap}} + P \\cdot T_{\\text{minor\\_fault}} + T_{\\text{munmap}} + P_{\\text{cores}} \\cdot T_{\\text{TLB\\_IPI}}',
+                    note: 'mmap() wins once repeated k probes amortize initial page faults and TLB tear-down against repeated pread() syscalls.',
+                  },
+                ]}
+              />
+
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    Inline Variable Definitions (All Symbols)
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.3rem 0.6rem', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="N" />: total file/region bytes</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="B" />: user <code>read()</code> buffer bytes</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="T_{\text{sys}}" />: syscall trap (~200 ns)</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="c_{\text{copy}}" />: copy cost (~0.08 ns/B)</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="P" />: 4 KiB pages (<MathFormula tex="\lceil N/4096\rceil" />)</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="T_{\text{mmap}}" />: VMA setup (~0.5 μs)</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="T_{\text{minor\_fault}}" />: 1st-touch fault (~1.5 μs)</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="T_{\text{munmap}}" />: VMA teardown (~0.5 μs)</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="P_{\text{cores}}" />: CPU cores holding TLB</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="T_{\text{TLB\_IPI}}" />: shootdown IPI (~4 μs/core)</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="k" />: random/repeated probe count</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="T_{\text{L1/TLB}}" />: cached load (~2 ns)</div>
+                    <div style={{ minWidth: 0 }}><MathFormula tex="B_{\text{item}}" />: bytes per probe (e.g. 64 B)</div>
+                  </div>
+                </div>
+
+                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    Small-Number Worked Calculation
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                    <div>
+                      <strong>Case A — 1-shot 4 KiB read (N = 4096, P = 1, P_cores = 4):</strong><br />
+                      <code>read()</code>: <span className="mono">200 ns + 4096 × 0.08 ns ≈ 0.53 μs</span>.<br />
+                      <code>mmap()+read+munmap()</code>: <span className="mono">0.5 + 1.5 + 0.5 + 4 × 4 = 18.5 μs</span> →{' '}
+                      <strong style={{ color: 'var(--danger)' }}>read() is ~35× faster!</strong>
+                    </div>
+                    <div>
+                      <strong>Case B — 10,000 random 64 B probes over 16 MiB (P = 4096, long-lived map):</strong><br />
+                      10,000 <code>pread()</code> calls: <span className="mono">10,000 × (200 + 5.1) ns ≈ 2,051 μs</span>.<br />
+                      Long-lived <code>mmap()</code> (faults amortized or pre-touched):{' '}
+                      <span className="mono">10,000 × 2 ns = 20 μs</span> →{' '}
+                      <strong style={{ color: 'var(--ok)' }}>mmap() is ~100× faster!</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           ),
           terms: ['TLB shootdown', 'IPI', 'minor page fault', 'copy_to_user'],
           notes: (
-            <p>
-              High-throughput database engines (such as LMDB, RocksDB read-only SSTables, and ClickHouse dictionaries)
-              keep large <code>mmap</code> regions long-lived so <code>T_minor_fault</code> and{' '}
-              <code>T_TLB_IPI</code> amortize over millions of random binary-search probes. By contrast, mapping and
-              unmapping small temporary files per HTTP request triggers brutal kernel <code>mmap_lock</code> contention
-              and inter-processor interrupts (IPIs).
-            </p>
+            <>
+              <p>
+                Step through the derivation carefully and check the variable legend on the lower-left. Equation 1 models
+                classic buffered I/O: you pay <MathFormula tex="\lceil N/B \rceil" /> syscall traps of cost{' '}
+                <MathFormula tex="T_{\text{sys}}" /> plus linear memory copy work <MathFormula tex="N \cdot c_{\text{copy}}" />.
+                Equation 2 models the full lifecycle of a mapped region: setting up the VMA (<MathFormula tex="T_{\text{mmap}}" />),
+                paying one minor page fault (<MathFormula tex="T_{\text{minor\_fault}}" />) per touched 4 KiB page{' '}
+                <MathFormula tex="P" />, tearing down the VMA (<MathFormula tex="T_{\text{munmap}}" />), sending
+                cross-core TLB shootdown interrupts across <MathFormula tex="P_{\text{cores}}" /> active CPU cores, and
+                finally executing <MathFormula tex="k" /> cached memory loads (<MathFormula tex="k \cdot T_{\text{L1/TLB}}" />).
+              </p>
+              <p>
+                Now verify the two worked calculations on the lower-right with a calculator. For a{' '}
+                <strong>one-shot 4 KiB file read</strong> (Case A), <code>read()</code> finishes in about{' '}
+                <strong>0.53 μs</strong>, while mapping, faulting once, unmapping, and interrupting 4 cores to flush
+                stale TLB entries burns <strong>18.5 μs</strong>—making <code>read()</code> roughly 35× faster! By
+                contrast, when a long-lived database engine (such as LMDB, RocksDB read-only SSTables, or ClickHouse
+                dictionaries) maps a 16 MiB index once and runs <strong>k = 10,000 random 64-byte binary-search probes</strong>{' '}
+                (Case B), 10,000 <code>pread()</code> syscalls spend over <strong>2,051 μs</strong> trapping into Ring 0,
+                whereas cached <code>mmap()</code> loads finish in ~<strong>20 μs</strong> once pages are faulted in.
+              </p>
+            </>
           ),
         },
       ],
@@ -355,65 +545,103 @@ export const mmapInternalsTopic: Topic = {
           tag: 'Fault Mechanics',
           takeaway: 'Virtual pages >= round_up(file_size, PAGE_SIZE) belong to a valid VMA yet have no backing file blocks—touching them delivers synchronous SIGBUS (BUS_ADRERR).',
           visual: (
-            <StateTrace
-              title="Tracing ftruncate() Shrink Beneath an Active mmap() Region"
-              columns={['Kernel / Process State', 'Current Value', 'Transition']}
-              steps={[
-                {
-                  label: '1. Initial ftruncate + mmap(16 KiB)',
-                  summary: 'File size is 16,384 B (4 pages). Process maps 16 KiB at 0x7f00_1000_0000.',
-                  status: 'normal',
-                  state: {
-                    'inode.i_size': '16,384 B (Pages 0..3 backed)',
-                    'VMA range': '0x7f00_1000_0000 .. +16 KiB',
-                    'Access ptr[8192] (Page 2)': 'Valid (Page Cache PFN 0x1a4)',
-                    'Signal status': 'None',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    SIGSEGV vs. SIGBUS (BUS_ADRERR)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <strong><code>SIGSEGV</code>:</strong> Address has <em>no VMA</em> (null/dangling pointer) or
+                    violates VMA permissions (writing to a <code>PROT_READ</code> page).<br />
+                    <strong><code>SIGBUS</code> (<code>BUS_ADRERR</code>):</strong> Address IS inside a valid{' '}
+                    <code>mmap()</code> VMA, but the backing file (<code>inode.i_size</code>) has no physical block for
+                    that page offset.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    ftruncate() &amp; The Page-Granularity Rule
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <code>ftruncate(fd, new_len)</code> updates <code>inode.i_size</code>. Any mapped page whose start
+                    offset is <code>&lt; round_up(i_size, 4096)</code> still resolves (tail bytes past{' '}
+                    <code>i_size</code> read as <code>0x00</code>); touching pages at{' '}
+                    <code>&gt;= round_up(i_size, 4096)</code> raises <code>SIGBUS</code>.
+                  </p>
+                </div>
+              </div>
+
+              <StateTrace
+                title="Tracing ftruncate() Shrink Beneath an Active mmap() Region"
+                columns={['Kernel / Process State', 'Current Value', 'Transition']}
+                steps={[
+                  {
+                    label: '1. Initial ftruncate + mmap(16 KiB)',
+                    summary: 'File size is 16,384 B (4 pages). Process maps 16 KiB at 0x7f00_1000_0000.',
+                    status: 'normal',
+                    state: {
+                      'inode.i_size': '16,384 B (Pages 0..3 backed)',
+                      'VMA range': '0x7f00_1000_0000 .. +16 KiB',
+                      'Access ptr[8192] (Page 2)': 'Valid (Page Cache PFN 0x1a4)',
+                      'Signal status': 'None',
+                    },
                   },
-                },
-                {
-                  label: '2. External Peer Calls ftruncate(fd, 5000)',
-                  summary: 'Another process truncates the file to 5,000 B. Page 0 (0..4095) and Page 1 (4096..8191) still hold file bytes; Pages 2 & 3 are invalidated.',
-                  status: 'normal',
-                  state: {
-                    'inode.i_size': '5,000 B (Only Pages 0..1 backed)',
-                    'VMA range': '0x7f00_1000_0000 .. +16 KiB',
-                    'Access ptr[8192] (Page 2)': 'PTE unmapped & page truncated',
-                    'Signal status': 'None (until fault)',
+                  {
+                    label: '2. External Peer Calls ftruncate(fd, 5000)',
+                    summary: 'Another process truncates the file to 5,000 B. Page 0 (0..4095) and Page 1 (4096..8191) still hold file bytes; Pages 2 & 3 are invalidated.',
+                    status: 'normal',
+                    state: {
+                      'inode.i_size': '5,000 B (Only Pages 0..1 backed)',
+                      'VMA range': '0x7f00_1000_0000 .. +16 KiB',
+                      'Access ptr[8192] (Page 2)': 'PTE unmapped & page truncated',
+                      'Signal status': 'None (until fault)',
+                    },
                   },
-                },
-                {
-                  label: '3. Load from ptr[6000] (Page 1)',
-                  summary: 'Byte 6000 is past EOF (5000), YET Page 1 spans 4096..8191 which still overlaps i_size. Reads return zero-padded tail bytes—no signal!',
-                  status: 'ok',
-                  state: {
-                    'inode.i_size': '5,000 B (Only Pages 0..1 backed)',
-                    'VMA range': '0x7f00_1000_0000 .. +16 KiB',
-                    'Access ptr[6000] (Page 1)': 'Returns 0x00 (same partial tail page)',
-                    'Signal status': 'None (POSIX page-granularity rule)',
+                  {
+                    label: '3. Load from ptr[6000] (Page 1)',
+                    summary: 'Byte 6000 is past EOF (5000), YET Page 1 spans 4096..8191 which still overlaps i_size. Reads return zero-padded tail bytes—no signal!',
+                    status: 'ok',
+                    state: {
+                      'inode.i_size': '5,000 B (Only Pages 0..1 backed)',
+                      'VMA range': '0x7f00_1000_0000 .. +16 KiB',
+                      'Access ptr[6000] (Page 1)': 'Returns 0x00 (same partial tail page)',
+                      'Signal status': 'None (POSIX page-granularity rule)',
+                    },
                   },
-                },
-                {
-                  label: '4. Load from ptr[8192] (Page 2)',
-                  summary: 'Page 2 starts at offset 8192 >= round_up(5000, 4096). VMA exists (not SIGSEGV), but inode has no block -> kernel delivers SIGBUS!',
-                  status: 'fault',
-                  state: {
-                    'inode.i_size': '5,000 B (Only Pages 0..1 backed)',
-                    'VMA range': '0x7f00_1000_0000 .. +16 KiB',
-                    'Access ptr[8192] (Page 2)': 'FAULT: offset >= page_align(i_size)',
-                    'Signal status': 'SIGBUS (si_code = BUS_ADRERR)',
+                  {
+                    label: '4. Load from ptr[8192] (Page 2)',
+                    summary: 'Page 2 starts at offset 8192 >= round_up(5000, 4096). VMA exists (not SIGSEGV), but inode has no block -> kernel delivers SIGBUS!',
+                    status: 'fault',
+                    state: {
+                      'inode.i_size': '5,000 B (Only Pages 0..1 backed)',
+                      'VMA range': '0x7f00_1000_0000 .. +16 KiB',
+                      'Access ptr[8192] (Page 2)': 'FAULT: offset >= page_align(i_size)',
+                      'Signal status': 'SIGBUS (si_code = BUS_ADRERR)',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+            </div>
           ),
           terms: ['SIGBUS', 'BUS_ADRERR', 'SIGSEGV', 'ftruncate', 'i_size'],
           notes: (
             <>
               <p>
-                A classic production crash happens when a log reader or configuration loader maps a file with{' '}
-                <code>mmap()</code>, and another process rewrites the file by opening it with <code>O_TRUNC</code>{' '}
-                in-place instead of atomic write-to-temp + <code>rename()</code>. As soon as the reader touches any
-                page beyond the truncated size, the kernel fires <code>SIGBUS</code> and terminates the service!
+                Walk through the 4-step trace above to see why <code>SIGBUS</code> surprises even experienced systems
+                engineers. In <strong>Step 1</strong>, <code>inode.i_size</code> is 16,384 bytes (4 full 4 KiB pages)
+                and the process holds a 16 KiB VMA, so <code>ptr[8192]</code> on Page 2 maps cleanly to a Page Cache
+                frame. In <strong>Step 2</strong>, a peer calls <code>ftruncate(fd, 5000)</code>: notice that the
+                reader&apos;s VMA range does <em>not</em> shrink, because <code>ftruncate()</code> mutates the inode,
+                not the process&apos;s virtual address space—instead, the kernel invalidates PTEs for Pages 2 and 3.
+              </p>
+              <p>
+                Now compare <strong>Step 3</strong> and <strong>Step 4</strong>: reading <code>ptr[6000]</code> in
+                Step 3 is past EOF (5,000), yet it succeeds and returns <code>0x00</code> because Page 1 covers bytes
+                4,096..8,191 and partially overlaps the file! Only in <strong>Step 4</strong>, when the CPU touches{' '}
+                <code>ptr[8192]</code> at the start of Page 2 (where <code>8192 &gt;= round_up(5000, 4096)</code>),
+                does the page-fault handler find a valid VMA with zero backing file blocks and fire{' '}
+                <code>SIGBUS (BUS_ADRERR)</code>.
               </p>
               <Callout kind="invariant" title="Preventing SIGBUS in Production">
                 Always replace mapped files atomically via <code>write temp → fsync → rename()</code> (so existing{' '}
@@ -478,14 +706,25 @@ export const mmapInternalsTopic: Topic = {
           ),
           terms: ['msync', 'MS_SYNC', 'MS_ASYNC', 'fsync', 'O_TRUNC'],
           notes: (
-            <p>
-              Another subtle <code>msync()</code> failure mode: if an I/O writeback error (e.g., EIO on a failing NVMe
-              drive) happens asynchronously before <code>msync()</code>, Linux&apos;s{' '}
-              <code>errseq_t</code> records the error on the open file description; do not ignore the return value of{' '}
-              <code>msync()</code> or <code>fsync()</code>! Also note <code>MS_INVALIDATE</code> asks the kernel to
-              invalidate cached copies of mapped pages so updates written via <code>write()</code> on other descriptors
-              become visible.
-            </p>
+            <>
+              <p>
+                Step through <code>durable_mmap.c</code> to see why durability with <code>mmap()</code> takes two
+                separate steps. First, stores into a <code>MAP_SHARED</code> mapping only flip dirty bits on Page Cache
+                frames in RAM—if the host loses power before kernel writeback runs, your writes vanish. Calling{' '}
+                <code>msync(map, len, MS_SYNC)</code> blocks until the storage device acknowledges every dirty data
+                page in that virtual range. (<code>MS_ASYNC</code> returns immediately without waiting for any I/O and
+                is essentially a no-op on modern Linux because dirty PTEs are already tracked.)
+              </p>
+              <p>
+                Second, <code>msync()</code> does <strong>not</strong> guarantee that newly extended file size (
+                <code>inode.i_size</code>) or parent directory entries are persisted—you must still call{' '}
+                <code>fsync(fd)</code> (and <code>fsync(dir_fd)</code> for newly created files). Also note that if an
+                asynchronous NVMe/SSD writeback error happens earlier, Linux records it via <code>errseq_t</code> on
+                the open file description, so always check the return value of both <code>msync()</code> and{' '}
+                <code>fsync()</code>. Passing <code>MS_INVALIDATE</code> asks the kernel to discard cached views of
+                other mappings so updates written via <code>write()</code> become visible.
+              </p>
+            </>
           ),
         },
         {
@@ -499,7 +738,9 @@ export const mmapInternalsTopic: Topic = {
             <div className="lab-grid-3">
               <Fragment index={0} focusMode="highlight">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
-                  <div className="panel-box-title">Prefetch &amp; Access Pattern</div>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    Prefetch &amp; Access Pattern
+                  </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     <li>
                       <code>MADV_SEQUENTIAL</code>: Doubles kernel readahead window and drops read pages behind the cursor.
@@ -516,22 +757,27 @@ export const mmapInternalsTopic: Topic = {
 
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
-                  <div className="panel-box-title">MADV_DONTNEED (Private Trap!)</div>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    MADV_DONTNEED (Private vs. Shared!)
+                  </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     On <code>MAP_ANONYMOUS | MAP_PRIVATE</code>, <code>MADV_DONTNEED</code> immediately zaps PTEs and
-                    frees physical RAM—the next read returns <strong>all zeros</strong> (used by jemalloc/tcmalloc to
-                    return arena pages!). On file-backed <code>MAP_PRIVATE</code>, CoW edits are <strong>wiped</strong>{' '}
-                    and revert to the file.
+                    frees physical RAM—the next read returns <strong>all zeros</strong> (used by jemalloc/tcmalloc). On
+                    file-backed <code>MAP_PRIVATE</code>, CoW edits are <strong>wiped</strong> and revert to the file.
+                    On <code>MAP_SHARED</code>, it only unmaps PTEs—the underlying Page Cache data is{' '}
+                    <strong>preserved</strong>!
                   </p>
                 </div>
               </Fragment>
 
               <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
-                  <div className="panel-box-title">MADV_FREE &amp; MADV_REMOVE</div>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    MADV_FREE &amp; MADV_REMOVE
+                  </div>
                   <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                     <code>MADV_FREE</code> (Linux 4.5+) lazily marks anonymous pages reclaimable under memory pressure
-                    without immediate zero-fill cost. To actually punch a hole and free disk blocks on a{' '}
+                    without immediate zero-fill cost. To actually punch a hole and free disk/RAM blocks on a{' '}
                     <code>MAP_SHARED</code> file or <code>memfd</code>, you need <code>MADV_REMOVE</code> (or{' '}
                     <code>fallocate(FALLOC_FL_PUNCH_HOLE)</code>).
                   </p>
@@ -541,13 +787,25 @@ export const mmapInternalsTopic: Topic = {
           ),
           terms: ['madvise', 'MADV_SEQUENTIAL', 'MADV_RANDOM', 'MADV_WILLNEED', 'MADV_DONTNEED', 'MADV_FREE', 'MADV_REMOVE'],
           notes: (
-            <p>
-              Allocators like <code>jemalloc</code> and <code>mimalloc</code> rely heavily on{' '}
-              <code>MADV_DONTNEED</code> (and <code>MADV_FREE</code>) to shrink process RSS without calling{' '}
-              <code>munmap()</code>, keeping the virtual address reservation intact while returning physical frames to
-              the kernel immediately. Remember: on <code>MAP_SHARED</code> mappings, <code>MADV_DONTNEED</code> does{' '}
-              <em>not</em> free the underlying shared memory or file pages—only <code>MADV_REMOVE</code> does!
-            </p>
+            <>
+              <p>
+                <code>madvise(addr, len, advice)</code> lets a process tell the kernel how it plans to touch a virtual
+                region so the kernel can tune readahead or reclaim physical frames without waiting for <code>munmap()</code>.
+                Use the left card for I/O pattern hints: databases scanning a cold file sequentially pass{' '}
+                <code>MADV_SEQUENTIAL</code>, B-tree engines doing random key lookups pass <code>MADV_RANDOM</code> to
+                stop wasted readahead pages, and startup warmers pass <code>MADV_WILLNEED</code> to kick off background
+                readahead asynchronously.
+              </p>
+              <p>
+                Watch out for the middle card&apos;s semantic split on <code>MADV_DONTNEED</code>. User-space
+                allocators like <code>jemalloc</code> and <code>mimalloc</code> rely on <code>MADV_DONTNEED</code> (and
+                lazy <code>MADV_FREE</code> on the right card) over <code>MAP_PRIVATE | MAP_ANONYMOUS</code> arenas to
+                shrink RSS immediately while keeping virtual addresses reserved—re-touching those pages returns fresh
+                zeros. On <code>MAP_SHARED</code> files or shared memory, however, <code>MADV_DONTNEED</code> will{' '}
+                <em>not</em> free the underlying shared data; you must call <code>MADV_REMOVE</code> to punch a hole
+                and reclaim the shared backing blocks.
+              </p>
+            </>
           ),
         },
         {
@@ -588,9 +846,10 @@ export const mmapInternalsTopic: Topic = {
           terms: ['MS_ASYNC', 'MS_SYNC', 'fsync', 'SIGBUS', 'ftruncate'],
           notes: (
             <p>
-              Always distinguish <code>SIGSEGV</code> (no VMA or bad permissions like writing a <code>PROT_READ</code>{' '}
-              page) from <code>SIGBUS</code> (valid VMA, but the backing file/bus cannot fulfill the physical page at
-              that offset).
+              Always distinguish <code>SIGSEGV</code> (no VMA at that address, or a permission violation such as writing
+              a <code>PROT_READ</code> page) from <code>SIGBUS</code> (a valid VMA exists, but the backing file at that
+              offset has been truncated past <code>round_up(i_size, PAGE_SIZE)</code> and cannot provide a physical
+              frame).
             </p>
           ),
         },

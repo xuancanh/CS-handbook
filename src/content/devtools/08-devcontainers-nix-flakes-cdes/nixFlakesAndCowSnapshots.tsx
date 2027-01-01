@@ -109,6 +109,70 @@ export const nixFlakesAndCowSnapshotsTopic: Topic = {
       terms: ['Nix Flakes', 'flake.lock', 'devShells', 'direnv', 'nix-direnv', 'GC root'],
       slides: [
         {
+          id: 'nix-flakes-vocab-primer',
+          title: 'First Principles: Nix Flakes, flake.lock & direnv',
+          subtitle: 'Define flake.nix, flake.lock, devShells, nix-direnv, and binary substituters before inspecting the architecture.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Nix Flakes run exact, hash-pinned compilers and libraries directly on your host OS kernel (no Docker VM or VirtioFS tax), while nix-direnv activates each repository’s isolated toolchain automatically on cd.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Flake Inputs &amp; Binary Substituters
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>flake.nix</code> &amp; <code>flake.lock</code>:</strong> <code>flake.nix</code>{' '}
+                      declares your repo&apos;s tools (<code>devShells</code>); <code>flake.lock</code> pins exact Git
+                      commits and SHA-256 <code>narHash</code> digests of every input.
+                    </li>
+                    <li>
+                      <strong>Substituter (Binary Cache):</strong> An S3/Cachix server storing prebuilt{' '}
+                      <code>/nix/store/</code> closures so teammates download binaries instead of compiling GCC/Rust
+                      from source.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    direnv, nix-direnv &amp; GC Roots
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>direnv</code> / <code>nix-direnv</code>:</strong> A shell hook that reads{' '}
+                      <code>.envrc</code> when you <code>cd</code> into a folder, injects the repo&apos;s exact{' '}
+                      <code>$PATH</code> in &lt;40 ms (cached!), and unloads it when you leave.
+                    </li>
+                    <li>
+                      <strong>GC Root:</strong> A symlink inside <code>.direnv/</code> telling Nix&apos;s garbage
+                      collector not to delete your project&apos;s active tools.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['flake.nix', 'flake.lock', 'narHash', 'substituter', 'nix-direnv', 'GC root'],
+          notes: (
+            <>
+              <p>
+                In Section 8.1 you saw that Docker Devcontainers on macOS pay a VirtioFS syscall tax across the Linux
+                VM boundary. <strong>Nix Flakes + direnv</strong> offer a native alternative: compilers and libraries run
+                directly on your host kernel with zero VM filesystem bridge, while remaining strictly pinned per repo!
+              </p>
+              <p>
+                Read both cards to anchor the core files (<code>flake.nix</code>, <code>flake.lock</code>,{' '}
+                <code>.envrc</code>) and caching layers (<strong>substituters</strong> + <strong>GC roots</strong>)
+                before walking through the end-to-end architecture diagram next.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'nix-flakes-direnv-architecture',
           title: 'Hermetic Native Toolchains Without Hypervisor Overhead',
           subtitle: 'Getting bit-pinned toolchains directly on the host kernel—with zero VirtioFS syscall tax.',
@@ -119,18 +183,12 @@ export const nixFlakesAndCowSnapshotsTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 4 we examined how Nix&apos;s content-addressed store solves dependency hell. Here in Chapter 8,
-                notice how <strong>Nix Flakes + direnv</strong> solve the <em>developer-environment inner loop</em>:
-                unlike Docker on macOS, Nix binaries run <strong>directly on the host kernel</strong> (native APFS on
-                macOS or native ext4 on Linux) with zero VM filesystem boundary!
-              </p>
-              <p>
-                Every project commits a <code>flake.nix</code>, a cryptographically locked <code>flake.lock</code>{' '}
-                (pinning exact Git commits and SHA-256 <code>narHash</code> digests for <code>nixpkgs</code> and inputs),
-                and a two-line <code>.envrc</code> containing <code>use flake</code>. When you <code>cd</code> into the
-                repo, <strong>direnv</strong> hooks your shell prompt (and IDE plugins hook your editor) to inject the
-                exact <code>$PATH</code>, <code>$CC</code>, and <code>$PKG_CONFIG_PATH</code>—and cleanly unloads them
-                when you <code>cd</code> out!
+                Walk left-to-right across the three boxes of the diagram: (1) inside your Git repo,{' '}
+                <code>flake.nix</code> declares dependencies and <code>flake.lock</code> pins exact SHA-256{' '}
+                <code>narHash</code> digests; (2) Nix materializes immutable, side-by-side toolchains in{' '}
+                <code>/nix/store/</code> with zero global <code>/usr/bin</code> clashes; and (3) on <code>cd</code>,{' '}
+                <code>nix-direnv</code> injects the cached environment in under 40 ms directly on the host kernel (no
+                Docker VM or VirtioFS tax!) and unloads it cleanly when you leave the directory.
               </p>
               <Callout kind="production" title="Why nix-direnv Matters Over Vanilla direnv">
                 Evaluating a large <code>flake.nix</code> from scratch takes 1.5–4 seconds on every <code>.envrc</code>{' '}
@@ -311,7 +369,7 @@ export const nixFlakesAndCowSnapshotsTopic: Topic = {
         {
           id: 'check-nix-vs-cow',
           title: 'Retrieval Check: Choosing Nix Flakes vs. OCI + CoW',
-          subtitle: 'Diagnose why an overlayfs-backed devcontainer stalled for 6 seconds on first `git commit`.',
+          subtitle: 'Diagnose why an overlayfs-backed devcontainer stalled for 6 seconds on first git commit.',
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion

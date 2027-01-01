@@ -259,10 +259,17 @@ export const batchFoundationsAndShuffleTopic: Topic = {
           notes: (
             <>
               <p>
-                Instead of a rigid two-step <em>Map → Reduce</em> template, Spark models a query as an arbitrary <strong>Directed Acyclic Graph (DAG)</strong> of stages. Operators that never require cross-node data movement (<code>filter</code>, <code>project</code>, <code>map</code>, map-side partial aggregation) execute back-to-back in CPU registers and L1/L2 cache on each partition.
+                Walk through the two-lane diagram from top to bottom. In Lane 1 (red, legacy MapReduce), every single
+                operator pair forces a synchronous <strong>barrier</strong> that serializes rows, spills to local disk,
+                and writes 3× replicated files to HDFS before the next step can even launch a fresh JVM.
               </p>
               <p>
-                Fault tolerance no longer requires replicating intermediate state 3× to HDFS: Spark records the deterministic <strong>lineage graph</strong> (partition transformation recipe). If an executor dies mid-stage, only the lost partitions are recomputed from the upstream shuffle files or source Parquet files.
+                In Lane 2 (green, Spark DAG), all <strong>narrow</strong> operators (<code>Scan → Filter → Project → PartialAgg</code>)
+                fuse into one fast CPU loop inside RAM and only cross the network once at the{' '}
+                <strong>Wide Exchange</strong> arrow. Fault tolerance no longer requires replicating intermediate state
+                3× to HDFS: Spark records the deterministic <strong>lineage graph</strong> (partition transformation
+                recipe). If an executor dies mid-stage, only the lost partitions are recomputed from upstream shuffle or
+                source Parquet files.
               </p>
               <Callout kind="production" title="Myth Check: Spark Still Writes Shuffle to Disk">
                 &ldquo;In-memory&rdquo; does not mean zero disk I/O during shuffles. By default, Spark map tasks spill and materialize sorted shuffle index/data files to local executor NVMe/SSD so reducers can fetch them asynchronously and survive downstream task retries.

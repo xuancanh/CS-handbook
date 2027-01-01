@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, Derivation, Fragment, SequenceDiagram } from '@/primitives';
+import { CheckQuestion, Derivation, Fragment, SequenceDiagram, StateTrace } from '@/primitives';
 
 function LspMatrixCollapseSvg() {
   return (
@@ -187,18 +187,18 @@ export const lspAndUtf16ProtocolTopic: Topic = {
           notes: (
             <>
               <p>
-                Suppose an organization uses 4 editors (VS Code, Neovim, Emacs, JetBrains/Zed) and 4 languages (Rust,
-                TypeScript, Go, Python). Without a common protocol, supporting Go-to-Definition, Hover types, Rename,
-                and live diagnostics requires <code>4 × 4 = 16</code> bespoke plugins. Worse, editors written in Elisp,
-                Lua, or TypeScript cannot embed the Go or Rust compiler in-process without fragile FFI bindings or
-                blocking the UI thread.
+                Walk across the diagram from left to right. On the red left side (<strong>Pre-LSP Era</strong>), supporting
+                4 editors (VS Code, Neovim, Emacs, Sublime) across 4 languages (Rust, Python, TypeScript, Go) requires{' '}
+                <code>4 × 4 = 16</code> separate plugins—and editors written in Elisp, Lua, or TypeScript cannot embed the
+                Go or Rust compiler directly without fragile Foreign Function Interface (FFI) bindings or freezing the UI
+                thread.
               </p>
               <p>
-                The <strong>Language Server Protocol (LSP)</strong> separates concerns cleanly: the <em>client</em>{' '}
-                (editor) owns text buffers, cursor rendering, and keybindings; the <em>server</em> (<code>gopls</code>,{' '}
-                <code>rust-analyzer</code>, <code>clangd</code>, <code>pyright</code>) runs as a separate OS process
-                communicating over <code>stdin/stdout</code> pipes (or Unix/TCP sockets) via{' '}
-                <strong>JSON-RPC 2.0</strong>.
+                On the green right side (<strong>LSP Architecture</strong>), the <strong>Language Server Protocol (LSP)</strong>{' '}
+                collapses the matrix to <code>N + M</code>: the editor <em>client</em> owns buffers and rendering, while the
+                language <em>server</em> (<code>gopls</code>, <code>rust-analyzer</code>, <code>clangd</code>,{' '}
+                <code>pyright</code>) runs as a separate OS process communicating over <code>stdin/stdout</code> pipes via{' '}
+                <strong>JSON-RPC 2.0</strong> (a lightweight JSON request/response messaging format).
               </p>
               <Callout kind="invariant" title="Process Isolation Bonus">
                 Running the semantic engine out-of-process prevents an infinite macro expansion or multi-gigabyte
@@ -272,6 +272,14 @@ export const lspAndUtf16ProtocolTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk top-to-bottom down the 6-step JSON-RPC session: first the editor sends <code>initialize</code> (Step 1)
+                to negotiate capabilities and position encoding, and the server replies with <code>InitializeResult</code>{' '}
+                (Step 2). Next, <code>didOpen</code> transfers the initial buffer (Step 3), and incremental{' '}
+                <code>didChange</code> patches keep both processes synchronized as you type (Step 4). When a user types
+                rapidly, <code>$/cancelRequest</code> aborts stale work (Step 5) so <code>publishDiagnostics</code> only
+                delivers fresh squiggles (Step 6).
+              </p>
+              <p>
                 Unlike a simple line-delimited JSON protocol, LSP uses HTTP-like headers:{' '}
                 <code>Content-Length: &lt;byte-count&gt;\r\n\r\n</code> followed by the exact UTF-8 byte payload. Why?
                 Source buffers contain arbitrary newlines, Unicode escapes, and raw code snippets—framing by byte length
@@ -286,6 +294,59 @@ export const lspAndUtf16ProtocolTopic: Topic = {
                 client compares versions and discards stale squiggles.
               </p>
             </>
+          ),
+        },
+        {
+          id: 'lsp-version-race-worked-trace',
+          title: 'Worked Trace: Monotonic Document Versions & Out-of-Order Squiggles',
+          subtitle: 'Hand-trace how version tags and $/cancelRequest prevent stale compiler errors from flickering in the editor.',
+          tag: 'Worked Trace',
+          takeaway: 'Every didChange bumps a monotonic document version; pairing $/cancelRequest with version-tagged publishDiagnostics lets the editor discard slow diagnostics computed for superseded keystrokes.',
+          visual: (
+            <StateTrace
+              title="Rapid Typing Race: Version 12 (Syntax Error) → Version 13 (Valid)"
+              columns={['Component', 'Current State', 'Protocol Effect']}
+              steps={[
+                {
+                  label: '1. didChange(v12) + hover(id=7)',
+                  summary: 'User types `let x = ` (incomplete) at version 12 and triggers hover/completion id=7.',
+                  status: 'normal',
+                  state: {
+                    'Editor Buffer': 'ver = 12 (`let x = `)',
+                    'Server Queue': 'Running diagnostics(v12) + id=7',
+                    'Editor Squiggles': 'pending',
+                  },
+                },
+                {
+                  label: '2. didChange(v13) + $/cancelRequest(7)',
+                  summary: '15 ms later, user types `42;`. Editor bumps version to 13 and cancels request id=7.',
+                  status: 'normal',
+                  state: {
+                    'Editor Buffer': 'ver = 13 (`let x = 42;`)',
+                    'Server Queue': 'Drops id=7; starts diagnostics(v13)',
+                    'In-Flight': 'Old diagnostics(v12) still arrives late!',
+                  },
+                },
+                {
+                  label: '3. Stale v12 vs Fresh v13',
+                  summary: 'Editor sees publishDiagnostics(version=12) < current(13) → discards stale red squiggle!',
+                  status: 'ok',
+                  state: {
+                    'Editor Buffer': 'ver = 13',
+                    'Received(v12)': 'DROPPED (12 < 13)',
+                    'Received(v13)': 'APPLIED (0 errors!)',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['document version', '$/cancelRequest', 'publishDiagnostics', 'stale squiggles'],
+          notes: (
+            <p>
+              Walk down the three steps of this fast-typing race: without monotonic <code>version</code> numbers on{' '}
+              <code>didChange</code> and <code>publishDiagnostics</code>, a slow background typecheck from keystroke 12
+              could arrive <em>after</em> keystroke 13 and paint phantom red errors across valid code!
+            </p>
           ),
         },
       ],
@@ -379,17 +440,17 @@ export const lspAndUtf16ProtocolTopic: Topic = {
           notes: (
             <>
               <p>
-                LSP was originally designed alongside VS Code (Electron / JavaScript), where <code>String.length</code>{' '}
-                and cursor column offsets count <strong>UTF-16 code units</strong>. Meanwhile, modern language servers in
-                Rust, Go, Zig, and C++ store source buffers in <strong>UTF-8</strong> because Rust <code>&amp;str</code>,
-                Go <code>string</code>, and Tree-sitter all index by UTF-8 byte offsets.
+                Walk across the character boxes in the diagram from left to right on the line <code>let 🚀 = x;</code>:
+                the first four ASCII characters (<code>l</code>, <code>e</code>, <code>t</code>, space) occupy bytes{' '}
+                <code>0..3</code> in UTF-8 and units <code>0..3</code> in UTF-16. Then the rocket emoji{' '}
+                <code>🚀</code> (<code>U+1F680</code>, outside the Basic Multilingual Plane) takes{' '}
+                <strong>4 bytes</strong> (<code>4..7</code>) in UTF-8 but a <strong>2-unit surrogate pair</strong> (
+                <code>4..5</code>) in UTF-16—so the identifier <code>x</code> lands at UTF-8 byte <code>11</code> vs.
+                UTF-16 unit <code>9</code>!
               </p>
               <p>
-                For ASCII (<code>U+0000..U+007F</code>), 1 character = 1 UTF-8 byte = 1 UTF-16 code unit. For BMP
-                characters like <code>é</code> or <code>日</code> (<code>U+0080..U+FFFF</code>), UTF-8 uses 2–3 bytes
-                while UTF-16 uses 1 code unit. For astral / non-BMP characters above <code>U+FFFF</code> (emojis like{' '}
-                <code>🚀</code>, math symbols), UTF-8 uses <strong>4 bytes</strong> while UTF-16 uses a{' '}
-                <strong>2-unit surrogate pair</strong>!
+                LSP defaulted to UTF-16 because VS Code (JavaScript) counts <code>String.length</code> in UTF-16 code
+                units, whereas Rust, Go, Zig, and Tree-sitter index buffers by UTF-8 byte offsets.
               </p>
               <Callout kind="pitfall" title="Silent Corruption on Code Actions">
                 If a server treats <code>Position.character</code> as a UTF-8 byte offset or Unicode scalar count, any

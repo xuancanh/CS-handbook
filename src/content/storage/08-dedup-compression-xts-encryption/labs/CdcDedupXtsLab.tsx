@@ -92,7 +92,7 @@ export function CdcDedupXtsLab() {
   const baseCdc = useMemo(() => fastCdcChunk(BASE_PAYLOAD, 6, 12, 22), []);
 
   const curFixed = useMemo(() => fixedChunk(editedText, fixedSize), [editedText, fixedSize]);
-  const curCdc = useMemo(() => fastCdcChunk(editedText, 6, 12, 22), []);
+  const curCdc = useMemo(() => fastCdcChunk(editedText, 6, 12, 22), [editedText]);
 
   const baseFixedHashes = useMemo(() => new Set(baseFixed.map((c) => c.hash)), [baseFixed]);
   const baseCdcHashes = useMemo(() => new Set(baseCdc.map((c) => c.hash)), [baseCdc]);

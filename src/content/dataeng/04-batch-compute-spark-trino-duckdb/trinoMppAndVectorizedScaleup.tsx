@@ -51,7 +51,7 @@ function TrinoMppSvg() {
         Worker Node 1..N (Stage A: Scan + Filter)
       </text>
       <text x="412" y="56" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
-        Columnar `Page` streams directly in RAM (no barrier!)
+        Columnar Page streams directly in RAM (no barrier!)
       </text>
       <text x="412" y="74" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">
         HTTP/2 Exchange → Hash Partitioned Pages
@@ -116,6 +116,48 @@ export const trinoMppAndVectorizedScaleupTopic: Topic = {
       terms: ['Trino', 'MPP', 'pipelined execution', 'Page', 'Dynamic Filtering', 'Fault-Tolerant Execution'],
       slides: [
         {
+          id: 'trino-mpp-vs-spark-primer',
+          title: 'Basics: Pipelined MPP vs. Barrier-Based Batch DAGs',
+          subtitle: 'Why Trino answers BI queries in hundreds of milliseconds while Spark prioritizes petabyte batch fault tolerance.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Trino runs all query stages simultaneously, streaming in-memory columnar Pages between workers for low latency—at the cost of strict per-node RAM limits.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Pipelined vs. Stage-Barrier Execution</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Stage-Barrier Batch (Classic Spark):</strong> Stage 1 finishes and writes shuffle files to disk before Stage 2 starts. High fault resilience, slower startup.</li>
+                  <li><strong>Pipelined MPP (Trino):</strong> All stages launch together! Workers stream ~1 MB columnar <strong>Page</strong> blocks over HTTP/2 straight from Scan → Join → Client in RAM.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Federation &amp; Dynamic Filtering</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Cross-Catalog Federation:</strong> One Trino SQL query can join an Iceberg table on S3 with a live PostgreSQL table and a Kafka stream via connector plugins.</li>
+                  <li><strong>Dynamic Filtering:</strong> The join build side pushes discovered key bounds/filters back down into the scan stage at runtime to skip Parquet Row Groups.</li>
+                  <li><strong>Fault-Tolerant Execution (FTE):</strong> Optional mode that spools exchanges to S3 so heavy ETL jobs survive worker OOMs.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['MPP', 'pipelined execution', 'Page', 'Dynamic Filtering', 'Fault-Tolerant Execution'],
+          notes: (
+            <>
+              <p>
+                Contrast the two execution philosophies on the left card: Spark’s stage barriers make it nearly
+                indestructible on 50 TB ETL jobs because lost tasks re-read upstream shuffle files. <strong>Trino</strong>{' '}
+                takes the opposite bet for interactive dashboards: keep all stages alive at once and stream columnar{' '}
+                <code>Page</code> chunks directly through RAM over HTTP/2 so the first result row arrives in milliseconds.
+              </p>
+              <p>
+                On the right card, note Trino’s signature superpower—<strong>cross-catalog federation</strong>—and its
+                built-in escape hatch, <strong>Fault-Tolerant Execution (FTE)</strong>, when an analytical query grows too
+                large to stay purely in pipelined RAM.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'trino-pipelined-architecture',
           title: 'Trino MPP: Pipelined Memory-First Execution & Cross-Catalog Federation',
           subtitle: 'Why Trino beats Spark on interactive BI latency—until a heavy join hits the node memory cap.',
@@ -126,23 +168,23 @@ export const trinoMppAndVectorizedScaleupTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Trino</strong> (originally PrestoSQL) is a pure-Java <strong>Massively Parallel Processing (MPP)</strong> SQL query engine built for interactive analytics and federated querying across heterogeneous catalogs (Iceberg/S3, PostgreSQL, Kafka, Snowflake).
+                Walk left to right across the Trino diagram above. On the left, the <strong>Trino Coordinator</strong>{' '}
+                parses SQL, plans across catalogs, and hands file splits to workers—crucially,{' '}
+                <em>no intermediate data ever flows through the coordinator</em>.
               </p>
-              <ul>
-                <li>
-                  <strong>No Barrier Writes:</strong> Whereas classic Spark materializes shuffle files to disk between stages, Trino schedules all pipeline stages simultaneously and streams in-memory columnar <strong><code>Page</code></strong> blocks (typically ~1 MB of column arrays) over HTTP between workers.
-                </li>
-                <li>
-                  <strong>Dynamic Filtering:</strong> When joining a huge Iceberg table with a small filtered dimension table, the join operator builds a runtime min/max + hash summary of the build keys and pushes it <em>back down</em> to the table scan splits, skipping irrelevant Parquet row groups on S3!
-                </li>
-              </ul>
+              <p>
+                In the center, Stage A workers read S3/Postgres/Kafka and stream ~1 MB columnar <code>Page</code> blocks
+                over HTTP/2 straight into Stage B’s in-memory hash joins without writing barriers to disk. Meanwhile,
+                Stage B sends <strong>Dynamic Filters</strong> (min/max and key summaries of the small build table) back
+                to Stage A so workers skip irrelevant Parquet Row Groups on S3.
+              </p>
             </>
           ),
         },
         {
           id: 'trino-oom-vs-fte',
           title: 'Trino’s Memory Pool OOM Cliff & Fault-Tolerant Exchange Spooling',
-          subtitle: 'Why cross-catalog joins without pushdown and concurrent build stages trigger `QueryExceededMemoryLimitException`.',
+          subtitle: 'Why cross-catalog joins without pushdown and concurrent build stages trigger QueryExceededMemoryLimitException.',
           tag: 'Failure Modes',
           visual: (
             <SequenceDiagram
@@ -189,6 +231,13 @@ export const trinoMppAndVectorizedScaleupTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Follow the sequence diagram top to bottom: first, the Coordinator launches Scan, Exchange, and HashJoin
+                concurrently on Worker 1. Second, if a type mismatch blocks JDBC predicate pushdown, Worker 1 pulls the
+                entire remote Postgres table over the wire. Third, because stages run concurrently in RAM, the build hash
+                table breaches <code>query.max-memory-per-node</code> and kills the query immediately unless{' '}
+                <strong>Fault-Tolerant Execution (FTE)</strong> spools exchanges to S3.
+              </p>
               <Callout kind="pitfall" title="Cross-Catalog Join Traps">
                 Joining an Iceberg table on S3 with a PostgreSQL table in Trino is convenient—until a type cast (e.g., <code>VARCHAR</code> vs <code>UUID</code>) prevents predicate pushdown to Postgres, pulling a 500M-row table through a single JDBC connection and OOMing the Trino worker. Always check <code>EXPLAIN</code> for pushed filters!
               </Callout>

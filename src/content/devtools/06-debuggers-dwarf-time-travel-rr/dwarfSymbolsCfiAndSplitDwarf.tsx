@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, Fragment, MetricChart } from '@/primitives';
+import { CheckQuestion, Fragment, MetricChart, StateTrace } from '@/primitives';
 
 function DwarfSectionsSvg() {
   return (
@@ -114,11 +114,80 @@ export const dwarfSymbolsCfiAndSplitDwarfTopic: Topic = {
       summary:
         'How debuggers map raw instruction pointers back to source trees, lexical scopes, and register-spilled variables under -O2, and how .eh_frame unwinds stacks when RBP is repurposed.',
       prerequisites: ['Topic 6.1 (ptrace & Registers)'],
-      terms: ['DWARF', 'DIE', '.debug_info', '.debug_loclists', '.eh_frame', 'CFA', 'CFI'],
+      terms: ['ELF', 'DWARF', 'DIE', '.debug_info', '.debug_loclists', '.eh_frame', 'CFA', 'CFI'],
       slides: [
         {
+          id: 'why-machine-code-needs-dwarf-primer',
+          title: 'Why Stripped Machine Code Needs DWARF: DIEs, Location Lists & CFI',
+          subtitle: 'Define ELF sections, DWARF DIE trees, -O2 location lists, and .eh_frame CFA unwinding before inspecting the layout.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Compiled ELF binaries contain raw addresses and registers with no variable names or types; DWARF side-sections store a tree of source entities (DIEs), PC-to-line tables, -O2 variable location lists, and .eh_frame rules for unwinding stack frames without RBP.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    ELF Sections &amp; DWARF Symbol Metadata
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>ELF (Executable and Linkable Format):</strong> Linux&apos;s binary container splitting
+                      code (<code>.text</code>), runtime unwind tables (<code>.eh_frame</code>), and optional debug
+                      sections (<code>.debug_*</code>).
+                    </li>
+                    <li>
+                      <strong>DWARF &amp; DIEs:</strong> The debug metadata format; each <strong>DIE</strong> (<em>Debugging Information Entry</em>) describes a file, function, struct, or variable inside <code>.debug_info</code>.
+                    </li>
+                    <li>
+                      <strong><code>.debug_line</code>:</strong> Maps raw machine-code addresses (<code>0x40114a</code>)
+                      back to <code>file:line:col</code>.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--teal)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    -O2 Locations &amp; CFI Stack Unwinding
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>.debug_loclists</code> (Location Lists):</strong> Under <code>-O2</code>{' '}
+                      optimization, a variable moves between registers and stack slots as code runs—location lists track
+                      which register/offset holds it at each PC range.
+                    </li>
+                    <li>
+                      <strong><code>.eh_frame</code> CFI (Call Frame Information):</strong> When compilers omit the
+                      dedicated frame pointer (<code>RBP</code>) to free a register, CFI records how to compute the{' '}
+                      <strong>CFA</strong> (<em>Canonical Frame Address</em>, caller&apos;s stack base) from{' '}
+                      <code>RSP</code> so backtraces still work!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['ELF', 'DWARF', 'DIE', '.debug_line', '.debug_loclists', '.eh_frame', 'CFI', 'CFA'],
+          notes: (
+            <>
+              <p>
+                Once <code>ptrace</code> pauses a process at <code>RIP = 0x40114a</code>, all the CPU knows are raw
+                hexadecimal addresses and registers—it has no idea what function name, C struct, or line number
+                corresponds to <code>0x40114a</code>.
+              </p>
+              <p>
+                Read both cards to see how <strong>DWARF</strong> bridges raw hardware state back to source code: the
+                left card covers <strong>DIE</strong> trees and <code>.debug_line</code> mappings, while the right card
+                covers how debuggers survive compiler optimizations (<code>-O2</code>) using{' '}
+                <strong>location lists</strong> and <strong><code>.eh_frame</code> CFI</strong> stack unwinding.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'dwarf-architecture-overview',
-          title: 'Inside DWARF: DIE Trees, Location Expressions & `.eh_frame` CFI',
+          title: 'Inside DWARF: DIE Trees, Location Expressions & .eh_frame CFI',
           subtitle: 'DWARF is a compact, bytecode-encoded tree of types, scopes, line programs, and register-recovery rules.',
           tag: 'Symbolization',
           fragments: 1,
@@ -143,6 +212,13 @@ export const dwarfSymbolsCfiAndSplitDwarfTopic: Topic = {
           notes: (
             <div>
               <p>
+                Read the three columns from left to right: the blue left column shows <code>.debug_info</code> DIE trees
+                plus <code>.debug_line</code>; the teal center column shows <code>.eh_frame</code> CFI rules that
+                recover caller return addresses without needing <code>RBP</code> (plus why <code>perf</code>/eBPF
+                profilers often prefer <code>-fno-omit-frame-pointer</code> for fast NMI stack walks); and the green
+                right column previews Split DWARF (<code>-gsplit-dwarf</code>) covered in Section 6.2.2.
+              </p>
+              <p>
                 Notice <code>.debug_abbrev</code>: instead of repeating attribute schemas (<code>DW_AT_name</code>, <code>DW_AT_type</code>, <code>DW_AT_decl_line</code>) inside every single DIE in <code>.debug_info</code>, DWARF factors the schemas into an abbreviation table—making <code>.debug_info</code> a stream of compact LEB128-encoded tags and values.
               </p>
               <Callout kind="invariant" title="CFI / .eh_frame Is Loaded at Runtime, Unlike .debug_*">
@@ -151,6 +227,64 @@ export const dwarfSymbolsCfiAndSplitDwarfTopic: Topic = {
                 </p>
               </Callout>
             </div>
+          ),
+        },
+        {
+          id: 'worked-dwarf-unwind-and-loclist',
+          title: 'Worked Trace: -O2 Variable Location List & CFI Stack Unwind',
+          subtitle: 'Hand-trace how gdb finds len across 3 PC ranges and unwinds a caller frame without RBP.',
+          tag: 'Worked Trace',
+          takeaway: 'As RIP advances through an optimized function, DWARF .debug_loclists switches from register (rdi) to stack slot (CFA-24) to <optimized out>, while .eh_frame computes CFA = rsp + offset to locate the saved return address.',
+          visual: (
+            <StateTrace
+              title="Inspecting `parse(pkt, len)` at 3 Instruction Addresses Under -O2"
+              columns={['DWARF Rule', 'Evaluated Location / Frame', 'What gdb Prints']}
+              steps={[
+                {
+                  label: 'PC = 0x401140 (Prologue)',
+                  summary: 'Function just entered; arg `len` arrives in register rdi; stack allocated 0x30 bytes.',
+                  status: 'normal',
+                  state: {
+                    'CFI (.eh_frame)': 'CFA = rsp + 0x38; ret_addr = *(CFA - 8)',
+                    'loclist(len)': '[0x401140..0x40114c): DW_OP_reg5 (rdi)',
+                    'gdb print len': 'len = 128 (read directly from $rdi)',
+                  },
+                },
+                {
+                  label: 'PC = 0x401150 (After Spill)',
+                  summary: 'Compiler reused rdi for another call after spilling `len` to stack slot [CFA - 24].',
+                  status: 'normal',
+                  state: {
+                    'CFI (.eh_frame)': 'CFA = rsp + 0x38; caller_rsp = CFA',
+                    'loclist(len)': '[0x40114c..0x401160): DW_OP_fbreg -24',
+                    'gdb print len': 'len = 128 (read from *(CFA - 24))',
+                  },
+                },
+                {
+                  label: 'PC = 0x401164 (Dead Store)',
+                  summary: '`len` is never read again; compiler overwrote stack slot → no matching range in .debug_loclists.',
+                  status: 'fault',
+                  state: {
+                    'CFI (.eh_frame)': 'CFA = rsp + 0x38 (backtrace still works!)',
+                    'loclist(len)': 'No entry covers 0x401164',
+                    'gdb print len': '<optimized out>',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['DW_OP_reg5', 'DW_OP_fbreg', 'CFA', 'optimized out'],
+          notes: (
+            <>
+              <p>
+                Walk through the three rows as <code>RIP</code> advances through <code>parse()</code>: at{' '}
+                <code>0x401140</code>, the location list tells <code>gdb</code> that <code>len</code> sits in{' '}
+                <code>rdi</code>; after a spill at <code>0x401150</code>, it switches seamlessly to{' '}
+                <code>CFA - 24</code>; and at <code>0x401164</code>, once <code>len</code> is dead, no entry matches—producing
+                the classic <code>&lt;optimized out&gt;</code> message even while <code>.eh_frame</code> CFI continues to
+                unwind the stack accurately!
+              </p>
+            </>
           ),
         },
       ],
@@ -166,9 +300,70 @@ export const dwarfSymbolsCfiAndSplitDwarfTopic: Topic = {
       terms: ['-gsplit-dwarf', '.dwo', '.dwp', 'DW_TAG_skeleton_unit', 'debuginfod', 'NT_GNU_BUILD_ID'],
       slides: [
         {
+          id: 'why-linkers-choke-on-dwarf',
+          title: 'Why Full DWARF Crushes Linkers & How Split DWARF Solves It',
+          subtitle: 'Define linker debug relocations, .dwo sidecars, .dwp packages, and debuginfod build IDs.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'In C++ and Rust builds, DWARF sections are 5–10× larger than machine code (.text); -gsplit-dwarf keeps debug info out of linker memory inside .dwo files, llvm-dwp bundles them into .dwp, and debuginfod serves stripped prod symbols via Build ID.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    The Linker Relocation Bottleneck
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    Every <code>.o</code> object file carries full DWARF descriptions of included headers and templates—often
+                    80–90% of the file&apos;s size. In a monolithic link, <code>ld</code>/<code>lld</code> must read,
+                    patch millions of address relocations inside <code>.debug_info</code>, and copy gigabytes into the
+                    final executable just to link a binary!
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Split DWARF Vocabulary (.dwo / .dwp / debuginfod)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>.dwo</code> (DWARF Object):</strong> Sidecar file written by <code>-gsplit-dwarf</code>{' '}
+                      holding full debug info; the linker only sees a tiny skeleton stub.
+                    </li>
+                    <li>
+                      <strong><code>.dwp</code> (DWARF Package):</strong> Merged index of all <code>.dwo</code> files
+                      built by <code>llvm-dwp</code> so <code>gdb</code> opens 1 archive instead of 5,000 files.
+                    </li>
+                    <li>
+                      <strong><code>debuginfod</code>:</strong> HTTPS symbol server keyed by each binary&apos;s unique
+                      20-byte ELF <code>NT_GNU_BUILD_ID</code>.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['-gsplit-dwarf', '.dwo', '.dwp', 'debuginfod', 'NT_GNU_BUILD_ID'],
+          notes: (
+            <>
+              <p>
+                Notice why Split DWARF exists: when 5,000 C++ files each include standard library headers, the linker
+                otherwise spends 80% of its RAM and time relocating debug bytes instead of executable code.
+              </p>
+              <p>
+                Read the right box for the three pieces that separate link-time speed from debug symbols: <code>.dwo</code>{' '}
+                files stay off the linker&apos;s critical path, <code>llvm-dwp</code> merges them afterward into a{' '}
+                <code>.dwp</code> archive, and <code>debuginfod</code> lets stripped production binaries download matching
+                symbols automatically on demand.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'split-dwarf-ram-and-link-speed',
-          title: 'Why Full DWARF Crushes Linkers — And How `-gsplit-dwarf` Fixes It',
-          subtitle: 'In large C++/Rust codebases, debug info accounts for 80–90% of `.o` file size and forces `ld`/`lld` to apply millions of relocations.',
+          title: 'Why Full DWARF Crushes Linkers — And How -gsplit-dwarf Fixes It',
+          subtitle: 'In large C++/Rust codebases, debug info accounts for 80–90% of .o file size and forces ld/lld to apply millions of relocations.',
           tag: 'Build Scaling',
           fragments: 1,
           takeaway: '`-gsplit-dwarf` leaves `.debug_info.dwo` out of `.o` files (leaving tiny skeleton DIEs for the linker) and bundles `.dwo` files post-link into `.dwp`, cutting linker RAM and output binary size dramatically.',

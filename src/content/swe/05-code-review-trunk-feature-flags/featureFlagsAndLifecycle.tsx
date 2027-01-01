@@ -48,32 +48,64 @@ export const featureFlagsAndLifecycleTopic: Topic = {
           subtitle: 'Random coin flips cause users to flicker between v1 and v2 on every refresh.',
           tag: 'Flag Internals',
           visual: (
-            <Derivation
-              title="Deterministic Bucketing & Monotonicity Invariant"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Map (flag_key, salt, subject_id) uniformly onto [0, 9999]',
-                  tex: 'b(u) = \\text{uint32}\\big(H(\\text{flag\\_key} \\parallel \\text{salt} \\parallel u)\\big) \\bmod 10{,}000',
-                  note: 'Using 10,000 buckets gives 0.01% granularity (needed for 0.1% mega-scale canaries) with zero database state.',
-                },
-                {
-                  label: 'Threshold rule for rollout percentage p ∈ [0, 100]',
-                  tex: '\\text{enabled}(u, p) \\iff \\neg\\text{kill\\_switch} \\;\\land\\; b(u) < 100 \\cdot p',
-                  note: 'A user with b(u) = 342 is OFF at p=1% (threshold 100), ON at p=5% (500), and STAYS ON at p=25%, 50%, 100%.',
-                },
-                {
-                  label: 'Monotonicity invariant (subset stability)',
-                  tex: 'p_1 < p_2 \\implies \\{u : \\text{enabled}(u, p_1)\\} \\subseteq \\{u : \\text{enabled}(u, p_2)\\}',
-                  note: 'Increasing rollout never kicks an already-migrated user back to v1—critical for UI consistency and A/B analytics!',
-                },
-                {
-                  label: 'Salt isolation across flags (avoiding correlated blast radius)',
-                  tex: '\\text{Include } \\text{flag\\_key} \\text{ in } H(\\dots) \\implies \\text{Cov}(b_{f_1}(u), b_{f_2}(u)) \\approx 0',
-                  note: 'If you hash only user_id without flag_key, the exact same 5% of users get hit by EVERY buggy 5% canary!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.45rem 0.75rem',
+                  padding: '0.65rem 0.85rem',
+                  borderRadius: 10,
+                  background: 'var(--bg-elevated)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.77rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <code>b(u) ∈ [0, 9999]</code>: Deterministic integer bucket assigned to subject <code>u</code> (e.g.,{' '}
+                  <code>user_id</code>).
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <code>p ∈ [0, 100]</code>: Target rollout percentage; threshold <code>100 · p</code> enables{' '}
+                  <code>0.01%</code> steps.
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <code>H(...)</code>: Deterministic cross-process hash (SHA-256 or MurmurHash3—never Python&apos;s
+                  salted <code>hash()</code>).
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <code>salt</code>: Per-flag string mixed with <code>flag_key</code> inside <code>H(...)</code> to
+                  decorrelate canary cohorts across flags.
+                </div>
+              </div>
+              <Derivation
+                title="Deterministic Bucketing & Monotonicity Invariant"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Map (flag_key, salt, subject_id) uniformly onto [0, 9999]',
+                    tex: 'b(u) = \\text{uint32}\\big(H(\\text{flag\\_key} \\parallel \\text{salt} \\parallel u)\\big) \\bmod 10{,}000',
+                    note: 'Using 10,000 buckets gives 0.01% granularity (needed for 0.1% mega-scale canaries) with zero database state.',
+                  },
+                  {
+                    label: 'Threshold rule for rollout percentage p ∈ [0, 100]',
+                    tex: '\\text{enabled}(u, p) \\iff \\neg\\text{kill\\_switch} \\;\\land\\; b(u) < 100 \\cdot p',
+                    note: 'A user with b(u) = 342 is OFF at p=1% (threshold 100), ON at p=5% (500), and STAYS ON at p=25%, 50%, 100%.',
+                  },
+                  {
+                    label: 'Monotonicity invariant (subset stability)',
+                    tex: 'p_1 < p_2 \\implies \\{u : \\text{enabled}(u, p_1)\\} \\subseteq \\{u : \\text{enabled}(u, p_2)\\}',
+                    note: 'Increasing rollout never kicks an already-migrated user back to v1—critical for UI consistency and A/B analytics!',
+                  },
+                  {
+                    label: 'Salt isolation across flags (avoiding correlated blast radius)',
+                    tex: '\\text{Include } \\text{flag\\_key} \\text{ in } H(\\dots) \\implies \\text{Cov}(b_{f_1}(u), b_{f_2}(u)) \\approx 0',
+                    note: 'If you hash only user_id without flag_key, the exact same 5% of users get hit by EVERY buggy 5% canary!',
+                  },
+                ]}
+              />
+            </div>
           ),
           notes: (
             <>
@@ -131,7 +163,7 @@ export const featureFlagsAndLifecycleTopic: Topic = {
                     title: 'Uniform hash over flag_key + salt + user_id',
                     lines: [19, 20, 21],
                     tag: 'Sticky Cohort',
-                    explanation: 'SHA-256 (or MurmurHash3/FNV-1a for high-QPS paths) ensures uniform buckets across [0..9999] with strict monotonicity.',
+                    explanation: 'SHA-256 (or MurmurHash3—a fast non-cryptographic hash for high-QPS paths) ensures uniform buckets across [0..9999] with strict monotonicity.',
                   },
                 ]}
               />
@@ -140,7 +172,7 @@ export const featureFlagsAndLifecycleTopic: Topic = {
                   <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Short-Lived: Release &amp; Experiment Flags</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>Release flags</strong> (TTL: 7–30 days) hide incomplete trunk work until GA.{' '}
+                      <strong>Release flags</strong> (TTL / Time-to-Live: 7–30 days) hide incomplete trunk work until GA.{' '}
                       <strong>Experiment flags</strong> (TTL: 14–45 days) split A/B cohorts. Both MUST be deleted once
                       settled!
                     </div>
@@ -180,7 +212,7 @@ export const featureFlagsAndLifecycleTopic: Topic = {
           tag: 'Check',
           visual: (
             <CheckQuestion
-              scenario="A startup implements feature flags using `hash(user_id) % 100 < rollout_pct`. After 6 months, customers in buckets 0–4 complain that their accounts crash on nearly every new feature rollout."
+              scenario="A startup implements feature flags using hash(user_id) % 100 < rollout_pct. After 6 months, customers in buckets 0–4 complain that their accounts crash on nearly every new feature rollout."
               prompt="Why are the exact same 5% of customers suffering repeated canary outages?"
               options={[
                 { id: 'a', label: 'Modulo 100 is biased toward odd numbers in Python' },
@@ -188,12 +220,12 @@ export const featureFlagsAndLifecycleTopic: Topic = {
                 { id: 'c', label: 'Kill switches should only evaluate on HTTP POST requests' },
                 {
                   id: 'd',
-                  label: 'Because `flag_key` is omitted from the hash input, the exact same user_ids always land in buckets 0–4 across every independent canary flag!',
+                  label: 'Because flag_key is omitted from the hash input, the exact same user_ids always land in buckets 0–4 across every independent canary flag!',
                   detail: 'Including flag_key + salt decorrelates canary cohorts per feature.',
                 },
               ]}
               correctId="d"
-              explanation="Hashing only `user_id` pins the same 5% of accounts to the leading edge of EVERY 5% canary rollout across the product. Always hash `flag_key + salt + user_id` so risk is distributed independently across flags."
+              explanation="Hashing only user_id pins the same 5% of accounts to the leading edge of EVERY 5% canary rollout across the product. Always hash flag_key + salt + user_id so risk is distributed independently across flags."
             />
           ),
           notes: (
@@ -231,11 +263,13 @@ export const featureFlagsAndLifecycleTopic: Topic = {
                   <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Why Zombie Flags Are Lethal</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>1. Combinatorial Explosion:</strong> <code>K</code> flags yield <code>2^K</code> runtime
-                      paths (at <code>K=20</code>, over <strong>1,048,576 states</strong>—impossible to test in CI!).
+                      <strong>1. 2^K State Explosion:</strong> <code>K</code> active boolean flags yield{' '}
+                      <code>2^K</code> runtime combinations (at <code>K=20</code>, over{' '}
+                      <strong>1,048,576 states</strong>—impossible to test in CI!).
                       <br />
-                      <strong>2. Knight Capital (2012):</strong> Reusing a dormant 8-year-old flag triggered dead legacy
-                      routing across 1 of 8 servers, losing <strong>$440M in 45 minutes</strong>.
+                      <strong>2. Knight Capital (2012):</strong> Trading firm that reused a dormant 8-year-old flag (
+                      <code>Power Peg</code>) across 1 of 8 servers, activating dead legacy routing and losing{' '}
+                      <strong>$440M in 45 minutes</strong>.
                     </div>
                   </div>
                 </Fragment>
@@ -243,11 +277,14 @@ export const featureFlagsAndLifecycleTopic: Topic = {
                   <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2024–2026 Automated Retirement Stack</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>• OpenFeature CNCF Standard:</strong> Vendor-neutral SDK interface with typed evaluation context.
+                      <strong>• OpenFeature (CNCF):</strong> Cloud Native Computing Foundation vendor-neutral SDK
+                      standard with typed evaluation context.
                       <br />
-                      <strong>• Mandatory TTL Metadata:</strong> CI lints reject new release flags lacking <code>owner</code> &amp; <code>expires_at</code>.
+                      <strong>• Mandatory TTL (Time-to-Live):</strong> CI lints reject new release flags lacking{' '}
+                      <code>owner</code> &amp; <code>expires_at</code>.
                       <br />
-                      <strong>• Automated Cleanup Bots:</strong> Tools (like Piranha / AST codemods) open deletion PRs once a flag hits 100% for 7 days.
+                      <strong>• Automated Cleanup Bots:</strong> AST codemods (e.g., Uber Piranha) open deletion PRs
+                      once a flag hits 100% for 7 days.
                     </div>
                   </div>
                 </Fragment>
@@ -267,7 +304,8 @@ export const featureFlagsAndLifecycleTopic: Topic = {
               <p>
                 Modern platform teams treat release flags like <strong>temporary construction scaffolding</strong>:
                 scaffold goes up for the build, and automated AST cleanup bots (inspired by Uber&apos;s Piranha) strip
-                the `if (flag)` wrapper and delete the dead `false` branch automatically once rollout reaches 100%.
+                the <code>if (flag)</code> wrapper and delete the dead <code>false</code> branch automatically once
+                rollout reaches 100%.
               </p>
             </>
           ),
@@ -283,17 +321,17 @@ export const featureFlagsAndLifecycleTopic: Topic = {
           tag: 'Check',
           visual: (
             <CheckQuestion
-              scenario="A release flag `new_tax_calc` has been at 100% rollout in production for 3 weeks with zero incidents, and the team wants to keep velocity high on new features."
-              prompt="What is the right engineering action for `new_tax_calc`?"
+              scenario="A release flag new_tax_calc has been at 100% rollout in production for 3 weeks with zero incidents, and the team wants to keep velocity high on new features."
+              prompt="What is the right engineering action for new_tax_calc?"
               options={[
                 { id: 'a', label: 'Leave the flag at 100% indefinitely in case we ever want to flip back next year' },
-                { id: 'b', label: 'Rename `new_tax_calc` to `promo_discount_v2` and reuse its config slot' },
+                { id: 'b', label: 'Rename new_tax_calc to promo_discount_v2 and reuse its config slot' },
                 {
                   id: 'c',
                   label: 'Delete the flag check and old code branch (e.g., via an AST cleanup PR), keeping only the proven new path so 2^K state space shrinks',
                   detail: 'Removes dead legacy branch, prevents accidental flip-back to unmaintained code, and eliminates flag debt.',
                 },
-                { id: 'd', label: 'Delete the flag from the dashboard config while leaving `if (flag)` hardcoded in source' },
+                { id: 'd', label: 'Delete the flag from the dashboard config while leaving if (flag) hardcoded in source' },
               ]}
               correctId="c"
               explanation="Once a release flag has stabilized at 100%, the old branch becomes untested zombie code. Deleting the flag and dead code branch prevents accidental re-activation (Knight Capital), shrinks 2^K state combinations, and keeps trunk clean."
@@ -302,10 +340,26 @@ export const featureFlagsAndLifecycleTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice option D is a classic footgun: removing a flag from the remote dashboard without deleting it from
-                source code causes every call to hit the SDK&apos;s fallback default (<code>false</code>)—silently
-                rolling production <em>backwards</em> to stale legacy code!
+                <strong>Option C</strong> completes the final step of a release flag&apos;s TTL lifecycle: stripping the{' '}
+                <code>if (new_tax_calc)</code> branch and deleting the dead legacy implementation shrinks the{' '}
+                <code>2^K</code> state space and removes untested fallback code.
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A fails:</strong> Leaving flags at 100% indefinitely accumulates zombie branches
+                  that are never exercised in production and multiply CI blind spots.
+                </li>
+                <li>
+                  <strong>Why Option B fails:</strong> Repurposing an existing flag key is the exact{' '}
+                  <strong>Knight Capital (2012)</strong> disaster pattern—a lagging server or stale config hits the
+                  wrong code path. Always mint fresh immutable keys.
+                </li>
+                <li>
+                  <strong>Why Option D fails:</strong> Removing a flag from the remote dashboard while leaving{' '}
+                  <code>if (flag)</code> in source causes every evaluation to hit the SDK&apos;s default (
+                  <code>false</code>), silently rolling production <em>backwards</em> to stale legacy code!
+                </li>
+              </ul>
             </>
           ),
         },

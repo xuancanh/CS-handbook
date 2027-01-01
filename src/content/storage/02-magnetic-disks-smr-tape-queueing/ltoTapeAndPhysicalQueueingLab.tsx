@@ -1,4 +1,5 @@
 import type { Topic } from '@/types/content';
+import { Callout } from '@/components/Callout';
 import { CheckQuestion, Derivation, Fragment, MetricChart } from '@/primitives';
 import { HddSmrTapeQueueLab } from './labs/HddSmrTapeQueueLab';
 
@@ -102,7 +103,7 @@ export const ltoTapeQueueTopic: Topic = {
   number: '2.3',
   title: 'LTO Tape Libraries, SOTA HAMR/Dual-Actuator & Lab',
   summary:
-    'Analyze LTO linear serpentine tape mechanics, exabyte TCO, and M/M/c robotic mount queueing, plus 2024–2026 HAMR/MACH.2 SOTA and an interactive ZBR/SMR/Tape lab.',
+    'Analyze LTO linear serpentine tape mechanics, exabyte TCO, and M/M/c robotic mount queueing, plus 2024–2026 HAMR/MAMR/MACH.2 SOTA, Linux zoned triage, and an interactive ZBR/SMR/Tape lab.',
   status: 'ready',
   sections: [
     {
@@ -112,23 +113,105 @@ export const ltoTapeQueueTopic: Topic = {
       depth: 'internals',
       summary:
         'Why modern cloud archival tiers (Glacier Deep Archive, CERN, hyperscale cold blobs) still run on robotic LTO tape libraries modeled by M/M/c mount queues.',
-      terms: ['LTO-9', 'Linear Serpentine', 'LTFS', 'Shoe-Shining', 'M/M/c Queue', 'Erlang-C'],
+      terms: ['LTO-9', 'Linear Serpentine', 'LTFS', 'Shoe-Shining', 'M/M/c Queue', 'Erlang-C', 'TCO'],
       slides: [
         {
+          id: 'lto-tape-mechanics-primer',
+          title: 'First Principles: Tape Cartridges, Robotic Libraries & 60–90s Mounts',
+          subtitle: 'Why cloud cold storage still uses ~1 km magnetic ribbons carried by robots instead of spinning disks.',
+          tag: 'Physical Primer',
+          fragments: 2,
+          takeaway:
+            'A robotic tape library stores thousands of passive 18 TB cartridges at 0 W idle power and shares a handful of tape drives—trading 60–90 s robot mount/shuttle latency for unbeatable archival TCO and air-gap safety.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">How Linear Serpentine Tape Works</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>Tape Cartridge:</strong> Inside a pocket-sized plastic shell sits a single reel holding{' '}
+                      <strong>~1 km of thin magnetic ribbon</strong> (Barium Ferrite particles). An{' '}
+                      <strong>LTO-9 (Linear Tape-Open, Gen 9)</strong> cartridge stores{' '}
+                      <strong>18 TB native</strong> (45 TB at 2.5:1 compression).
+                    </li>
+                    <li>
+                      <strong>Linear Serpentine Passes:</strong> Instead of spinning in circles like an HDD, the drive
+                      pulls the ribbon straight past a 32-channel head from <strong>BOT (Beginning of Tape)</strong> to{' '}
+                      <strong>EOT (End of Tape)</strong>, steps the head micrometers sideways, and reverses back—making
+                      280 back-and-forth passes (wraps)!
+                    </li>
+                    <li>
+                      <strong>Robotic Library:</strong> Thousands of passive shelf slots surround a small pool of{' '}
+                      <em>c</em> active tape drives (e.g., 4–16 drives per rack) fed by a mechanical robot arm.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">Why Mounts Take 60–90 s &amp; Why TCO Wins</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>60–90 s Mount + Shuttle Time:</strong> To read a cold file, the robot unloads any busy
+                      tape (~15 s), travels to the shelf and loads the new cartridge (~15 s), reads the{' '}
+                      <strong>LTFS (Linear Tape File System)</strong> index at BOT, and fast-forwards up to 1 km of tape
+                      (~45–60 s).
+                    </li>
+                    <li>
+                      <strong>Archival TCO (Total Cost of Ownership):</strong> Cartridges cost{' '}
+                      <strong>~$0.004–$0.006/GB</strong> (3×–4× cheaper than HDD) and burn <strong>0 W</strong> on the
+                      shelf—saving ~275 kW of electricity + cooling per Exabyte compared to 7200 RPM disks!
+                    </li>
+                    <li>
+                      <strong>Physical Air-Gap vs. Cloud/HDD:</strong> Unmounted tapes sit physically disconnected from
+                      any motor or network, giving natural ransomware immunity.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Many engineers assume magnetic tape is a 1970s relic—yet hyperscalers (AWS Glacier Deep Archive, Google,
+                Microsoft) and physics labs (CERN) buy millions of <strong>LTO</strong> cartridges every year. The
+                secret is simple physics and economics:
+              </p>
+              <ul>
+                <li>
+                  <strong>Decoupling media from motors:</strong> An HDD forces every 24 TB platter stack to carry its own
+                  precision spindle motor, helium seal, voice-coil actuator, and PCB—burning ~6.5 W 24/7 even if data is
+                  read once in 5 years. A tape library separates the <em>passive storage shelf</em> (thousands of
+                  cheap plastic cartridges at 0 W) from the <em>expensive read/write machinery</em> (a small shared pool of
+                  tape drives).
+                </li>
+                <li>
+                  <strong>Why tape is strictly archival, never random-access:</strong> Because a cartridge must be
+                  physically fetched by a robot and fast-forwarded across hundreds of meters of ribbon, first-byte access
+                  takes <strong>60–90+ seconds</strong>. Once positioned, however, 32 magnetic tracks stream in parallel
+                  at <strong>400 MB/s</strong>—faster than a single spinning hard disk!
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: 'lto-serpentine-and-tco',
-          title: 'LTO Linear Serpentine Tape & Exabyte Cold Archival TCO',
-          subtitle: 'Faster sequential streaming than a single HDD (400 MB/s), 10,000× lower BER, and zero idle power—at a 60–120s mount penalty.',
+          title: 'Guided Diagram: Serpentine Wraps, 10⁻¹⁹ BER & Shoe-Shining',
+          subtitle: 'Walk the LTO-9 cartridge layout and see how Read-While-Write verification eliminates silent bit rot.',
           tag: 'Cold Archival Media',
           fragments: 2,
           takeaway:
-            'LTO tape is NOT dead legacy media: it streams at ~400 MB/s natively with ~10⁻¹⁹ BER (via read-while-write verification), uses zero standby electricity on the shelf, and anchors exabyte archival clouds.',
+            'LTO tape streams at ~400 MB/s natively with ~10⁻¹⁹ BER (via real-time Read-While-Write verification), uses zero standby power on the shelf, and requires NVMe/HDD staging buffers to prevent shoe-shining.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <LtoSerpentineTapeSvg />
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem' }}>
                 <Fragment index={1}>
                   <MetricChart
-                    title="Archival TCO & Bit-Error-Rate (LTO-9 vs. Nearline HDD)"
+                    title="Archival TCO & Streaming Speed (LTO-9 vs. Nearline HDD)"
                     defaultScale="log"
                     items={[
                       { label: 'LTO-9 Seq Stream', sublabel: '18 TB native / 45 TB comp', value: 400, displayValue: '400 MB/s', tone: 'accent' },
@@ -144,13 +227,14 @@ export const ltoTapeQueueTopic: Topic = {
                     <div className="panel-box-title">Why Tape Has 10⁻¹⁹ BER &amp; Shoe-Shining Risk</div>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       <li>
-                        <strong>Read-While-Write (RWW):</strong> A trailing read element sits millimeters behind the
-                        write head, verifying every written block in real time and immediately rewriting bad sections
-                        downstream (~10⁻¹⁹–10⁻²⁰ URE!).
+                        <strong>RWW (Read-While-Write) Verification:</strong> A trailing read head sits millimeters
+                        behind the write head, verifying every block immediately and rewriting weak spots downstream—achieving{' '}
+                        <strong>BER (Bit Error Rate) ~10⁻¹⁹</strong> (10,000×–100,000× more reliable than enterprise HDD
+                        URE ~10⁻¹⁵!).
                       </li>
                       <li>
                         <strong>Shoe-Shining Trap:</strong> If host ingestion drops below ~120–160 MB/s (minimum speed
-                        match), the drive must decelerate, stop, rewind, and re-accelerate—wearing tape &amp; slashing
+                        match), the drive must decelerate, stop, rewind, and re-accelerate—wearing out tape and slashing
                         throughput 10×. Always buffer writes in NVMe/HDD staging spools!
                       </li>
                     </ul>
@@ -162,14 +246,32 @@ export const ltoTapeQueueTopic: Topic = {
           notes: (
             <>
               <p>
-                Beyond energy and $/GB (~$0.004–$0.006/GB media cost, 30-year archival stability), tape provides{' '}
-                <strong>physical air-gap immutability</strong>: a cartridge sitting in a library slot cannot be wiped by
-                a remote ransomware exploit or firmware bug until a robot physically mounts it into a drive!
+                Walk across the LTO-9 cartridge diagram from left to right:
               </p>
+              <ol>
+                <li>
+                  <strong>Partition 0 (Purple, left):</strong> Holds the <strong>LTFS (Linear Tape File System)</strong>{' '}
+                  directory catalog right at <strong>BOT (Beginning of Tape)</strong>. On mount, the drive reads this
+                  small partition immediately so it knows the exact wrap and linear meter offset of every file.
+                </li>
+                <li>
+                  <strong>Partition 1 (Center):</strong> Shows the <strong>Linear Serpentine Wraps</strong>. Wrap 0
+                  streams 32 parallel tracks from BOT → EOT; at the end, the head steps micrometers vertically and
+                  reverses on Wrap 1 (EOT → BOT), repeating across <strong>280 wraps (8,960 total tracks)</strong>.
+                </li>
+                <li>
+                  <strong>32-Channel Head (Green, right):</strong> Implements <strong>RWW (Read-While-Write)</strong>:
+                  every written byte passes under the trailing read element milliseconds later. If signal margin fails,
+                  firmware rewrites the block seamlessly farther down the ribbon—driving unrecoverable{' '}
+                  <strong>BER</strong> down to <code>~10⁻¹⁹</code>.
+                </li>
+              </ol>
               <p>
-                Note the <strong>Areal Density Roadmap</strong>: modern Barium Ferrite (BaFe) and Strontium Ferrite
-                (SrFe) particle media scale LTO-9 (18 TB native) → LTO-10 (36 TB native) while keeping linear streaming
-                speeds competitive with HDDs.
+                Look at the chart and right panel below: because tape moves linearly at meters per second, feeding it
+                slowly (e.g., 40 MB/s) causes <strong>shoe-shining</strong> (back-hitching stop/rewind/start cycles).
+                Modern pipelines stage incoming objects onto fast NVMe or CMR HDD pools first, then flush full-speed{' '}
+                <code>400 MB/s</code> streams to tape. (Note also the roadmap: Barium Ferrite and Strontium Ferrite
+                particles scale LTO-9 at 18 TB native → LTO-10 at 36 TB native.)
               </p>
             </>
           ),
@@ -177,44 +279,73 @@ export const ltoTapeQueueTopic: Topic = {
         {
           id: 'tape-mmc-queueing',
           title: 'Robotic Library Mount Latency & M/M/c Queueing',
-          subtitle: 'Why cold-tier recall latency is dominated by shared robotic drive contention—and how batching defeats it.',
+          subtitle: 'Derive Erlang-C mount wait with every variable defined, and work an example by hand.',
           tag: 'Queueing Theory',
-          fragments: 1,
+          fragments: 2,
           takeaway:
-            'A library with c tape drives and robotic mount+shuttle time 1/μ behaves as an M/M/c Erlang-C queue: once recall arrival rate approaches c·μ, mount queues explode from 90 seconds to hours unless objects are grouped by cartridge.',
+            'A library with c tape drives and mount+shuttle time 1/μ acts as an M/M/c Erlang-C queue: once recall rate λ nears c·μ, mount queues explode from 90 seconds to hours unless objects are batched per cartridge.',
           visual: (
-            <Fragment index={1}>
-              <Derivation
-                title="Robotic Library Mount-Queue Wait (Erlang-C M/M/c)"
-                revealAllByDefault={false}
-                steps={[
-                  {
-                    label: 'Per-Mount Service Time (S_mount)',
-                    tex: 'S_{\\text{mount}} = T_{\\text{rewind/unload}} + T_{\\text{robot}} + T_{\\text{load}} + T_{\\text{shuttle}} \\approx 60\\text{–}120\\text{ s}',
-                    note: 'Before reading byte 0 of an object, a robot fetches the cartridge, threads the leader pin, reads the Partition 0 LTFS index, and shuttles up to 1 km of tape.',
-                  },
-                  {
-                    label: 'Server Utilization Across c Tape Drives',
-                    tex: '\\rho = \\frac{\\lambda}{c \\cdot \\mu}, \\quad \\mu = \\frac{1}{S_{\\text{mount}} + S_{\\text{read}}}',
-                    note: 'With c = 4 drives and mean 90s mount+read, maximum library throughput is only 4 × (60/90) = 2.67 cartridge mounts/min!',
-                  },
-                  {
-                    label: 'Erlang-C Expected Queueing Wait (W_q)',
-                    tex: 'W_q = \\frac{C(c, c\\rho)}{c\\mu(1 - \\rho)}, \\quad W_{\\text{TTFB}} = W_q + S_{\\text{mount}}',
-                    note: 'If you pack 100,000 tiny 1 MiB files randomly across 1,000 tapes, restoring them triggers 1,000+ mounts (days!). Packing/sorting recalls per cartridge amortizes 1 mount across thousands of objects.',
-                  },
-                ]}
-              />
-            </Fragment>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Fragment index={1}>
+                <Derivation
+                  title="Robotic Library Mount-Queue Wait (Erlang-C M/M/c)"
+                  revealAllByDefault={false}
+                  steps={[
+                    {
+                      label: '1. Per-Mount Service Time (S_mount)',
+                      tex: 'S_{\\text{mount}} = T_{\\text{unload}} + T_{\\text{robot}} + T_{\\text{load}} + T_{\\text{shuttle}} \\approx 60\\text{–}120\\text{ s}',
+                      note: 'Variables: T_unload = rewind & eject previous tape; T_robot = robotic arm travel; T_load = thread tape & read Partition 0 LTFS index; T_shuttle = fast-forward up to 1 km of ribbon to file offset.',
+                    },
+                    {
+                      label: '2. Drive Service Rate (μ) & Library Utilization (ρ)',
+                      tex: '\\rho = \\frac{\\lambda}{c \\cdot \\mu}, \\qquad \\mu = \\frac{1}{S_{\\text{mount}} + S_{\\text{read}}}',
+                      note: 'Variables: c = number of physical tape drives in the library; μ = mount completions per minute per drive; S_read = streaming read duration; λ = recall mount arrival rate (cartridges/min); ρ = fraction of drive capacity busy (must stay < 1).',
+                    },
+                    {
+                      label: '3. Erlang-C Expected Queue Wait (W_q) & Time to First Byte (W_TTFB)',
+                      tex: 'W_q = \\frac{C(c, c\\rho)}{c\\mu(1 - \\rho)}, \\qquad W_{\\text{TTFB}} = W_q + S_{\\text{mount}}',
+                      note: 'Variables: C(c, cρ) = Erlang-C probability (0 to 1) that all c drives are busy when a recall arrives; W_q = average wait in line for a free tape drive; W_TTFB = total wait until first byte streams.',
+                    },
+                  ]}
+                />
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Hand-Worked Example: 4-Drive LTO-9 Library (S_mount + S_read = 90 s)</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Step 1 — Capacity Ceiling:</strong> Each drive takes <span className="mono">90 s = 1.5 min</span>{' '}
+                      per mount, so <span className="mono">μ = 1 / 1.5 = 0.667 mounts/min</span>. Across{' '}
+                      <span className="mono">c = 4</span> drives, maximum throughput is{' '}
+                      <span className="mono">c · μ = 4 × 0.667 = 2.67 mounts/min</span>.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>Step 2 — Healthy vs. Overloaded Arrival Rate:</strong> At{' '}
+                      <span className="mono">λ = 2.0/min</span> (<span className="mono">ρ = 75%</span>,{' '}
+                      <span className="mono">C ≈ 0.51</span>), <span className="mono">W_q ≈ 46 s</span> →{' '}
+                      <span className="mono">W_TTFB ≈ 136 s (~2.3 min)</span>. Push <span className="mono">λ = 2.55/min</span>{' '}
+                      (<span className="mono">ρ = 95.6%</span>) and <span className="mono">W_q</span> explodes past{' '}
+                      <strong>13 minutes</strong>—or <strong>days</strong> if 100K small files scatter across 1,000 tapes!
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
           ),
           notes: (
-            <p>
-              This is the exact physical reason cloud cold tiers (such as Amazon S3 Glacier Deep Archive) enforce{' '}
-              <strong>minimum billable object sizes / metadata padding</strong> and offer <em>Bulk</em> (5–12 hour) vs.{' '}
-              <em>Standard</em> (3–5 hour) restore SLAs: the scheduler collects recall requests across users, sorts them
-              by physical cartridge ID and linear tape offset (elevator order along the 1 km ribbon!), and drains all
-              requested files in a single pass per mount.
-            </p>
+            <>
+              <p>
+                Notice how the <code>1 / (1 − ρ)</code> denominator in Step 3 creates the same queueing cliff you saw in
+                Chapter 1—except here each service unit is <strong>90 seconds</strong> instead of 80 microseconds!
+              </p>
+              <p>
+                This exact queueing bottleneck explains why cloud cold tiers (such as Amazon S3 Glacier Deep Archive)
+                enforce minimum billable object sizes and offer <em>Bulk</em> (5–12 hour) vs. <em>Standard</em> (3–5
+                hour) restore SLAs: the scheduler collects recall requests across customers, groups them by physical
+                cartridge ID, sorts offsets in linear tape order along the 1 km ribbon, and drains thousands of files in
+                a <strong>single cartridge mount</strong>—keeping <code>λ</code> safely below <code>c · μ</code>.
+              </p>
+            </>
           ),
         },
       ],
@@ -225,56 +356,60 @@ export const ltoTapeQueueTopic: Topic = {
       title: '2024–2026 SOTA: HAMR, Dual-Actuator HDDs & Production Triage',
       depth: 'sota',
       summary:
-        'Explore laser-heated HAMR 30–36 TB drives, dual-actuator MACH.2 HDDs solving the IOPS/TB crisis, and Staff triage for DM-SMR and tape shoe-shining.',
-      terms: ['HAMR', 'Dual-Actuator', 'IOPS/TB', 'zonefs', 'dm-zoned', 'Shoe-Shining'],
+        'Explore laser-heated HAMR 30–36 TB drives, MAMR, dual-actuator MACH.2 HDDs solving the IOPS/TB crisis, the Linux zoned stack, and Staff triage via iostat/smartctl/blkzone.',
+      terms: ['HAMR', 'MAMR', 'Dual-Actuator', 'IOPS/TB', 'zonefs', 'Btrfs Zoned', 'F2FS', 'Shoe-Shining'],
       slides: [
         {
           id: 'sota-hamr-dual-actuator',
-          title: '2024–2026 SOTA: HAMR, Dual-Actuator HDDs & Zoned Linux Stack',
-          subtitle: 'Capacity keeps climbing past 30 TB, forcing laser-assisted magnetic recording and split actuators.',
+          title: '2024–2026 SOTA: HAMR, MAMR & Dual-Actuator HDDs (MACH.2)',
+          subtitle: 'Capacity keeps climbing past 30 TB, forcing energy-assisted recording and split actuators to rescue IOPS/TB.',
           tag: '2024–2026 SOTA',
           fragments: 2,
           takeaway:
-            'HAMR breaks the superparamagnetic limit to push 30–36+ TB HDDs, dual-actuator drives double IOPS/TB to preserve Ceph/RAID rebuild responsiveness, and Linux zonefs/Btrfs Zoned/F2FS talk natively to HM-SMR.',
+            'HAMR and MAMR overcome the superparamagnetic limit to push 28–36+ TB HDDs, while dual-actuator drives (Seagate MACH.2) split the arm into two independent LUNs to double IOPS/TB and bandwidth per drive slot.',
           visual: (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
               <Fragment index={1}>
                 <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
-                  <div className="panel-box-title">HAMR &amp; Dual-Actuator HDD Scaling</div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <div className="panel-box-title">Energy-Assisted Recording: HAMR &amp; MAMR</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
                     <li>
-                      <strong>HAMR (Heat-Assisted Magnetic Recording):</strong> Conventional perpendicular grains shrink so
-                      far that room-temperature thermal energy flips bits (superparamagnetic limit). HAMR uses ultra-high
-                      coercivity FePt media and a <strong>nanosecond near-field laser</strong> on the head to briefly
-                      heat a ~20 nm spot during writes—shipping 30–36+ TB drives!
+                      <strong>The Superparamagnetic Limit:</strong> Shrink conventional magnetic grains any smaller and
+                      room-temperature thermal energy flips bits spontaneously. Fixing this requires ultra-high-coercivity
+                      media that normal write poles cannot flip alone.
                     </li>
                     <li>
-                      <strong>IOPS/TB Crisis &amp; Dual-Actuator (MACH.2):</strong> As drives jumped from 4 TB to 30 TB,
-                      single-actuator IOPS stayed stuck at ~120, crashing <strong>IOPS/TB</strong> by 7.5×! Dual-actuator
-                      drives split the comb into two independent VCM arms (two logical LUNs of 15 TB each) to double IOPS
-                      and bandwidth per chassis slot.
+                      <strong>HAMR (Heat-Assisted Magnetic Recording):</strong> Places a{' '}
+                      <strong>nanosecond near-field laser</strong> on the write head to heat a ~20 nm spot on FePt
+                      (iron-platinum) grains for ~1 ns, lowering coercivity during the write before rapid cooling locks
+                      the bit—shipping <strong>30–36+ TB</strong> drives!
+                    </li>
+                    <li>
+                      <strong>MAMR (Microwave-Assisted Magnetic Recording):</strong> Uses a spin-torque oscillator to
+                      apply a targeted microwave magnetic field near the write pole (ePMR / FC-MAMR), boosting bit
+                      density to <strong>20–28+ TB</strong> without laser heating.
                     </li>
                   </ul>
                 </div>
               </Fragment>
               <Fragment index={2}>
                 <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
-                  <div className="panel-box-title">Linux Zoned Stack &amp; Staff Triage</div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  <div className="panel-box-title">The IOPS/TB Crisis &amp; Dual-Actuator (MACH.2)</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
                     <li>
-                      <strong>Native Linux Zoned Support:</strong> <code>zonefs</code> (1 file per zone),{' '}
-                      <strong>Btrfs Zoned</strong>, <strong>F2FS</strong>, and <code>dm-zoned</code> manage HM-SMR Write
-                      Pointers cleanly without firmware RMW cliffs.
+                      <strong>IOPS/TB Collapse:</strong> Jumping from 4 TB to 32 TB left single-actuator random IOPS
+                      stuck at ~120, slashing <strong>IOPS per terabyte</strong> by <strong>8×</strong> (30 → 3.75
+                      IOPS/TB) and stretching RAID/Ceph rebuilds!
                     </li>
                     <li>
-                      <strong>Audit Fleet Drives:</strong> Run <code>blkzone report /dev/sdX</code> or{' '}
-                      <code>lsblk -d -o NAME,ZONED</code> to confirm <code>none</code> (CMR) vs.{' '}
-                      <code>host-managed</code> (HM-SMR); watch out for sneaky <code>DM-SMR</code> via{' '}
-                      <code>smartctl -i</code> model checks!
+                      <strong>Dual-Actuator HDDs (Seagate MACH.2):</strong> Splits the actuator comb into{' '}
+                      <strong>two independent VCM arms</strong> inside one 3.5&rdquo; drive—exposing two independent
+                      logical LUNs (~15–18 TB each) that seek simultaneously.
                     </li>
                     <li>
-                      <strong>Avoid Tape Shoe-Shining:</strong> Stage archival ingests onto NVMe/CMR-HDD buffers and flush
-                      to LTO drives at full 400 MB/s bursts.
+                      <strong>Measured Payoff:</strong> Doubles random IOPS (~120 → <strong>~240+ IOPS</strong>) and
+                      sequential bandwidth (~260 → <strong>~520 MB/s</strong>) per chassis bay without requiring extra
+                      rack slots.
                     </li>
                   </ul>
                 </div>
@@ -282,13 +417,110 @@ export const ltoTapeQueueTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice the architectural shift in hyperscale storage: as single-HDD capacity approaches 30–40 TB while
-              mechanical random IOPS stagnates, hyperscalers increasingly reserve HDDs strictly for{' '}
-              <strong>large sequential/bulk object blobs (≥1–4 MiB chunks)</strong> and offload all metadata, small
-              objects, and write-ahead logs onto NVMe SSDs—so the spinning disk never wastes 10 ms seeking on a 4 KiB
-              metadata block!
-            </p>
+            <>
+              <p>
+                Notice how 2024–2026 HDD engineering splits into two orthogonal battles:
+              </p>
+              <ol>
+                <li>
+                  <strong>Areal density (Left panel — HAMR &amp; MAMR):</strong> Both technologies solve the{' '}
+                  <em>write-ability trilemma</em>: to shrink bits further without thermal bit rot, grains must have high
+                  magnetic stability (coercivity), which normal inductive heads cannot overwrite—so HAMR uses focused
+                  nanosecond heat and MAMR uses microwave-assisted switching to write denser tracks.
+                </li>
+                <li>
+                  <strong>Actuator bandwidth (Right panel — MACH.2):</strong> Capacity scaled 8× faster than seek speed!
+                  Unless clusters either deploy dual-actuator drives or pair single-actuator 30+ TB HDDs with NVMe SSDs
+                  for small objects and metadata, random metadata lookups starve the entire pool.
+                </li>
+              </ol>
+            </>
+          ),
+        },
+        {
+          id: 'sota-linux-zoned-and-triage',
+          title: 'Linux Zoned Stack & Production Triage (iostat, smartctl, blkzone)',
+          subtitle: 'How Btrfs/F2FS/ZenFS drive HM-SMR cleanly—and exact CLI commands to catch DM-SMR, RV throttling, and shoe-shining.',
+          tag: 'Production Ops',
+          fragments: 2,
+          takeaway:
+            'Run Btrfs Zoned, F2FS, zonefs, or RocksDB ZenFS natively on HM-SMR; in production incidents, combine blkzone, smartctl (temp/RV/model), and iostat -xz 1 (aqu-sz vs await) to isolate bottlenecks immediately.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">The Linux Zoned Storage Stack</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>Btrfs Zoned &amp; F2FS (Flash-Friendly File System):</strong> Both Linux filesystems
+                      natively understand ZBC/ZAC zones—allocating copy-on-write extents strictly at each zone&apos;s{' '}
+                      <strong>WP (Write Pointer)</strong> and issuing <code>BLKRESETZONE</code> on reclaim.
+                    </li>
+                    <li>
+                      <strong>zonefs &amp; RocksDB ZenFS:</strong> <code>zonefs</code> exposes each 256 MiB zone as one
+                      append-only file for user-space engines; <strong>ZenFS</strong> lets RocksDB place SSTable levels
+                      directly onto HM-SMR/ZNS zones with zero double-logging.
+                    </li>
+                    <li>
+                      <strong>Legacy Bridge (<code>dm-zoned</code>):</strong> Device-mapper target providing random-write
+                      compatibility over HM-SMR (though native zoned engines perform far better).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">Production Triage: blkzone, smartctl &amp; iostat</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>Identify Drive Type:</strong> Run <span className="mono">lsblk -d -o NAME,ZONED</span> or{' '}
+                      <span className="mono">blkzone report /dev/sdX</span> (<code>host-managed</code> = HM-SMR;{' '}
+                      <code>none</code> = CMR <em>or</em> sneaky DM-SMR—check model family via{' '}
+                      <span className="mono">smartctl -i /dev/sdX</span>!).
+                    </li>
+                    <li>
+                      <strong>Diagnose RV &amp; Queue Stalls:</strong> Run <span className="mono">iostat -xz 1</span>: if{' '}
+                      <span className="mono">%util = 100%</span> and <span className="mono">await</span> spikes above
+                      500 ms while <span className="mono">wMB/s</span> drops below 20 MB/s, suspect DM-SMR RMW cliffs or{' '}
+                      <strong>RV</strong> write aborts. Inspect <span className="mono">smartctl -a</span> for high{' '}
+                      <em>Drive Temperature</em>, <em>Command Timeout</em>, or <em>G-Sense Error Rate</em>.
+                    </li>
+                    <li>
+                      <strong>Stop Tape Shoe-Shining:</strong> Stage archival writes on NVMe/CMR-HDD spools and flush to
+                      LTO drives at full 400 MB/s bursts.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Keep these two operational checklists side by side when designing or debugging storage fleets:
+              </p>
+              <ul>
+                <li>
+                  <strong>Design checklist (Left panel):</strong> Whenever deploying HM-SMR drives, pick a filesystem or
+                  engine that speaks ZBC/ZAC natively (<strong>Btrfs Zoned</strong>, <strong>F2FS</strong>,{' '}
+                  <strong>RocksDB ZenFS</strong>, or <code>zonefs</code>) and verify that Linux sets the{' '}
+                  <code>mq-deadline</code> scheduler so zone-append ordering is enforced in the block layer.
+                </li>
+                <li>
+                  <strong>Incident triage checklist (Right panel):</strong> Note why <code>lsblk -o ZONED</code> alone
+                  cannot catch <strong>DM-SMR</strong>: because DM-SMR disguises itself as a normal block device,{' '}
+                  <code>lsblk</code> reports <code>none</code>! You must cross-check the drive model via{' '}
+                  <code>smartctl -i</code> and correlate <code>iostat -xz 1</code> metrics (high <code>aqu-sz</code> and{' '}
+                  <code>await</code> with collapsed <code>wMB/s</code>) alongside <code>smartctl -a</code> temperature,
+                  command-timeout, and vibration/G-sense counters.
+                </li>
+              </ul>
+              <Callout kind="production" title="Hybrid Tiering Rule for 30+ TB HDDs">
+                Hyperscale clusters reserve 30–36 TB HDDs strictly for large sequential blobs (≥ 1–4 MiB chunks) and
+                offload all 4 KiB metadata, indexes, and write-ahead logs to NVMe SSDs—preventing 10 ms mechanical seeks
+                on tiny reads.
+              </Callout>
+            </>
           ),
         },
         {
@@ -329,8 +561,10 @@ export const ltoTapeQueueTopic: Topic = {
           terms: ['IOPS/TB', 'Dual-Actuator', 'Shoe-Shining', 'M/M/c Queue'],
           notes: (
             <p>
-              Both HDDs and tape demand respecting physical mechanics: keep random IOPS off spinning platters (or use
-              dual-actuator + NVMe tiering), spool tape writes to stream at full speed, and batch recalls by cartridge.
+              Both HDDs and tape demand respecting physical mechanics: keep random 4 KiB IOPS off single-actuator
+              spinning platters (or deploy dual-actuator MACH.2 + NVMe metadata tiering), spool tape writes into
+              high-speed buffers so LTO streams at 400 MB/s without shoe-shining, and batch cold recalls by cartridge ID
+              and linear offset.
             </p>
           ),
         },
@@ -348,18 +582,50 @@ export const ltoTapeQueueTopic: Topic = {
         {
           id: 'hdd-smr-tape-lab-slide',
           title: 'Interactive Lab: HDD Physics, SMR Cliffs & LTO Queueing',
-          subtitle: 'Switch between ZBR Seek/Rotation, CMR vs. DM-SMR vs. HM-SMR, and Tape M/M/c tabs.',
+          subtitle: 'Run three guided experiments across ZBR Seek/Rotation, CMR vs. DM-SMR vs. HM-SMR, and Tape M/M/c tabs.',
           tag: 'Interactive Lab',
           visual: <HddSmrTapeQueueLab />,
           notes: (
-            <p>
-              Walk through all three tabs: (1) drag ZBR LBA Position from <code>0%</code> to <code>100%</code> and toggle{' '}
-              <strong>JBOD Vibration</strong> to watch bandwidth halve and latency jump; (2) under{' '}
-              <strong>CMR vs. SMR Cliff</strong>, select <code>DM-SMR</code> + <code>Random 4 KiB Overwrites</code> and
-              click <strong>Write +5 GiB Burst</strong> past 20 GiB to trigger the 1.85 s RMW cliff, then compare with{' '}
-              <code>HM-SMR</code>; (3) test <code>M/M/c</code> tape queue divergence when arrival rate approaches{' '}
-              <code>c · μ</code>.
-            </p>
+            <>
+              <p>
+                Work through these three solo experiments in order to lock in the physics of Chapter 2:
+              </p>
+              <ol>
+                <li>
+                  <strong>Experiment 1 — ZBR Bandwidth Cliff &amp; RV Retries (Tab 1: <code>1. ZBR &amp; Seek/Rot</code>):</strong>{' '}
+                  Keep <code>7200 RPM</code> and drag <code>ZBR LBA Position</code> from <code>10% (Outer Zone)</code>{' '}
+                  to <code>95% (Inner Zone)</code>. Observe <code>ZBR Sequential BW</code> drop roughly in half (
+                  <code>~256 MB/s → ~137 MB/s</code>), while <code>Max Random 4 KiB IOPS</code> stays flat (~82 IOPS)
+                  because 8.0 ms seek + 4.17 ms half-rotation dominate. Next, click <code>JBOD Vibration: OFF</code>{' '}
+                  to toggle it <strong>ON</strong>: watch the <code>+9.58 ms</code> RV retry penalty slash random IOPS
+                  almost in half (~46 IOPS)! Finally, click <code>15000 RPM</code> to verify that doubling spindle speed
+                  only halves rotational latency (<code>4.17 ms → 2.00 ms</code>) while <code>T_seek</code> still limits
+                  random IOPS.
+                </li>
+                <li>
+                  <strong>Experiment 2 — Exposing the DM-SMR RMW Cliff (Tab 2: <code>2. CMR vs. SMR Cliff</code>):</strong>{' '}
+                  Start with <code>DM-SMR (Drive-Managed)</code> and <code>Random 4 KiB Overwrites</code>. Click{' '}
+                  <code>Write +5 GiB Burst</code> three times (15 GiB): writes look normal (<code>9.50 ms</code>,{' '}
+                  <code>135 IOPS</code>) because they land in the hidden 20 GiB CMR media cache. Click one more time to
+                  reach <code>20 GiB</code>: the cache hits 100%, and <code>Write Latency (p99)</code> explodes{' '}
+                  <strong>~195×</strong> to <code>1.85 s</code> (<code>35 IOPS</code>, <code>0.14 MB/s</code>)! Now
+                  switch to <code>HM-SMR (ZBC/ZAC)</code>: under random overwrites it immediately rejects (
+                  <code>ILLEGAL REQUEST</code>); click <code>Sequential Zone Append</code> to restore clean{' '}
+                  <code>245.00 MB/s</code> with zero RMW cliffs.
+                </li>
+                <li>
+                  <strong>Experiment 3 — Erlang-C Divergence on LTO Tape (Tab 3: <code>3. LTO Tape M/M/c</code>):</strong>{' '}
+                  Keep <code>c = 4</code> drives and <code>1/μ = 75 s</code> (max capacity{' '}
+                  <code>4 × 60/75 = 3.20 mounts/min</code>). Slide <code>Recall Arrival Rate (λ)</code> from{' '}
+                  <code>1.5</code> (<code>ρ = 46.9%</code>, wait <code>~4 s</code>) → <code>2.5</code> (
+                  <code>ρ = 78.1%</code>, wait <code>~32 s</code>) → <code>3.0</code> (<code>ρ = 93.8%</code>, queue
+                  wait jumps to <code>~162 s</code>, TTFB <code>~4.0 min</code>) → <code>3.5</code> (
+                  <code>ρ = 109.4%</code>, queue diverges to <code>∞</code>!). Then raise <code>c</code> from{' '}
+                  <code>4</code> to <code>6</code> drives (or lower <code>λ</code> via cartridge batching) to bring{' '}
+                  <code>ρ</code> safely below 75%.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],

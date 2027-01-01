@@ -267,7 +267,7 @@ export function SignalMaskEventfdLab() {
 
             <div className="lab-grid-2">
               <div className="panel-box">
-                <div className="panel-box-title">Per-Thread Mask vs. Pending Bitmask / sigqueue</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>Per-Thread Mask vs. Pending Bitmask / sigqueue</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.8rem' }}>
                   <div
                     data-sigpulse={pendingSigint ? '1' : undefined}
@@ -336,7 +336,7 @@ export function SignalMaskEventfdLab() {
               </div>
 
               <div className="panel-box">
-                <div className="panel-box-title">Async-Signal-Safety: Interrupt Inside malloc()</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>Async-Signal-Safety: Interrupt Inside malloc()</div>
                 <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginBottom: '0.55rem' }}>
                   <button
                     type="button"
@@ -417,7 +417,7 @@ export function SignalMaskEventfdLab() {
 
             <div className="lab-grid-3">
               <div className="panel-box" data-sigpulse={sfdQueue.length > 0 ? '1' : undefined}>
-                <div className="panel-box-title">1. signalfd (Masked Signals)</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>1. signalfd (Masked Signals)</div>
                 <div style={{ fontSize: '0.77rem', color: 'var(--text-muted)', marginBottom: '0.45rem' }}>
                   Signals blocked via <code>pthread_sigmask(SIG_BLOCK)</code> become readable <code>signalfd_siginfo</code> records.
                 </div>
@@ -449,7 +449,7 @@ export function SignalMaskEventfdLab() {
               </div>
 
               <div className="panel-box" data-sigpulse={efdCounter > 0 ? '1' : undefined}>
-                <div className="panel-box-title">2. eventfd (8-Byte Wakeup Counter)</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>2. eventfd (8-Byte Wakeup Counter)</div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.77rem', marginBottom: '0.4rem', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
@@ -474,7 +474,7 @@ export function SignalMaskEventfdLab() {
               </div>
 
               <div className="panel-box" data-sigpulse={timerTicks > 0 ? '1' : undefined}>
-                <div className="panel-box-title">3. timerfd (CLOCK_MONOTONIC)</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>3. timerfd (CLOCK_MONOTONIC)</div>
                 <div style={{ fontSize: '0.77rem', color: 'var(--text-muted)', marginBottom: '0.45rem' }}>
                   Returns <code>uint64_t</code> expiration count — missed ticks accumulate cleanly without <code>SIGALRM</code>.
                 </div>

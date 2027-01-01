@@ -30,7 +30,7 @@ export const nvmeofAndSpdkTopic: Topic = {
   number: '4.3',
   title: 'NVMe-oF Fabrics (RoCEv2 vs. NVMe/TCP) & SPDK Polled Drivers',
   summary:
-    'Extending NVMe queues over disaggregated data-center fabrics with RDMA RoCEv2 vs. NVMe/TCP, bypassing kernel interrupts/locks with SPDK, 2024–2026 io_uring passthrough SOTA, and interactive Queue + WA simulation.',
+    'Extending NVMe queues over disaggregated data-center fabrics with RDMA RoCEv2 vs. NVMe/TCP, bypassing kernel interrupts/locks with SPDK, 2024–2026 io_uring passthrough SOTA, and interactive Queue + WAF simulation.',
   status: 'ready',
   sections: [
     {
@@ -40,29 +40,49 @@ export const nvmeofAndSpdkTopic: Topic = {
       depth: 'sota',
       summary:
         'Capsule-based NVMe over Fabrics, RoCEv2 lossless RDMA vs. NVMe/TCP tail latency, SPDK vfio-pci polled reactors, 2024–2026 Linux io_uring NVMe passthrough, and the interactive Chapter 4 Lab.',
-      terms: ['NVMe-oF', 'RoCEv2', 'NVMe/TCP', 'SPDK', 'vfio-pci', 'io_uring', 'IORING_OP_URING_CMD'],
+      terms: ['NVMe-oF', 'RDMA', 'RoCEv2', 'PFC', 'ECN', 'DCQCN', 'NVMe/TCP', 'SPDK', 'PMD', 'io_uring', 'IORING_SETUP_IOPOLL'],
       slides: [
         {
           id: 'nvmeof-rocev2-vs-tcp',
-          title: 'Stage 4 — NVMe-oF: Extending Queues Across the Network Fabric',
-          subtitle: 'Replacing PCIe MMIO doorbells with network Capsules over RDMA (RoCEv2) or standard TCP.',
+          title: 'NVMe-oF: Extending Queues Across the Network Fabric',
+          subtitle: 'Replacing local PCIe MMIO doorbells with network Capsules over RDMA (RoCEv2) or standard routed NVMe/TCP.',
           tag: 'Disaggregated Storage',
-          fragments: 1,
+          fragments: 2,
           takeaway:
-            'NVMe-oF preserves the exact 64B SQE / 16B CQE queue abstraction over fabrics via Capsules; RoCEv2 adds ~10–15 μs fabric overhead with NIC zero-copy (but demands lossless PFC/ECN tuning), while NVMe/TCP runs over any Ethernet switch at ~25–45 μs overhead.',
+            'NVMe-oF preserves the native 64B SQE / 16B CQE queue model over network Capsules; RoCEv2 adds ~15–20 μs via NIC zero-copy RDMA (requiring lossless PFC/ECN/DCQCN), while NVMe/TCP runs over any routed Ethernet at ~50–60 μs overhead.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <MetricChart
                 title="End-to-End 4 KiB Random Read Latency (Local PCIe vs. Disaggregated NVMe-oF)"
                 defaultScale="linear"
                 items={[
-                  { label: 'Local PCIe Gen5 NVMe (SPDK)', sublabel: 'No fabric hop', value: 58, displayValue: '~58 μs', tone: 'ok' },
-                  { label: 'NVMe-oF / RDMA (RoCEv2 100GbE)', sublabel: 'NIC zero-copy DMA', value: 75, displayValue: '~75 μs (p99 ~110 μs)', tone: 'teal' },
-                  { label: 'NVMe-oF / TCP (Kernel + CRC32C)', sublabel: 'Standard Ethernet', value: 115, displayValue: '~115 μs (p99 ~210 μs)', tone: 'accent' },
-                  { label: 'Legacy iSCSI over TCP', sublabel: 'SCSI translation + locks', value: 240, displayValue: '~240 μs (p99 ~550 μs)', tone: 'danger' },
+                  { label: 'Local PCIe Gen5 NVMe (SPDK)', sublabel: 'No network hop', value: 58, displayValue: '~58 μs', tone: 'ok' },
+                  { label: 'NVMe-oF / RDMA (RoCEv2 100GbE)', sublabel: 'RNIC zero-copy DMA', value: 75, displayValue: '~75 μs (p99 ~110 μs)', tone: 'teal' },
+                  { label: 'NVMe-oF / TCP (Routed Ethernet)', sublabel: 'Per-core TCP + CRC32C', value: 115, displayValue: '~115 μs (p99 ~210 μs)', tone: 'accent' },
+                  { label: 'Legacy iSCSI over TCP', sublabel: 'SCSI CDB translation + locks', value: 240, displayValue: '~240 μs (p99 ~550 μs)', tone: 'danger' },
                 ]}
               />
+
               <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">On-Canvas Fabric Acronym &amp; Congestion Primer</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>NVMe-oF (NVMe over Fabrics):</strong> Wraps 64B SQEs and 16B CQEs into network{' '}
+                      <strong>Capsules</strong> instead of local PCIe reads.{' '}
+                      <strong>RDMA (Remote Direct Memory Access):</strong> Lets an <strong>RNIC</strong> (RDMA NIC) read
+                      or write remote server RAM without waking either CPU.
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <strong>RoCEv2 (RDMA over Converged Ethernet v2):</strong> Runs RDMA over UDP/IP, relying on{' '}
+                      <strong>PFC</strong> (Priority Flow Control pause frames), <strong>ECN</strong> (Explicit Congestion
+                      Notification switch marks), and <strong>DCQCN</strong> (rate throttling) to prevent packet loss.
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
                 <div
                   style={{
                     display: 'grid',
@@ -74,21 +94,19 @@ export const nvmeofAndSpdkTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
                       NVMe/RDMA (RoCEv2 / InfiniBand)
                     </div>
-                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <li><strong>Data Path:</strong> NIC RNIC reads/writes host RAM directly via RDMA Read/Write without waking target/initiator CPUs.</li>
-                      <li><strong>Capsule Mapping:</strong> SQE travels in an RDMA Send capsule; optional In-Capsule Data avoids an extra RTT for small writes.</li>
-                      <li><strong>Operational Trap:</strong> Requires DCQCN/ECN + Priority Flow Control (PFC); misconfigured PFC triggers <strong>pause-frame deadlock storms</strong> across ToR switches!</li>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <li><strong>Data Path:</strong> RNIC DMAs directly into remote host memory; optional <em>In-Capsule Data</em> saves a round-trip for small writes.</li>
+                      <li><strong>Operational Trap:</strong> Needs lossless fabric tuning (PFC + ECN + DCQCN); misconfigured PFC triggers <strong>pause-frame deadlock storms</strong> across ToR switches!</li>
                     </ul>
                   </div>
 
                   <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      NVMe/TCP (RFC-Standard Ethernet Transport)
+                      NVMe/TCP (Standard Ethernet Transport)
                     </div>
-                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <li><strong>Data Path:</strong> Wraps SQEs/CQEs in TCP PDUs (<code>H2CData</code> / <code>C2HData</code>) with optional hardware-offloaded CRC32C digests.</li>
-                      <li><strong>Per-Queue TCP Socket:</strong> Each NVMe SQ/CQ pair maps 1:1 to a dedicated TCP socket pinned to a core (eliminating head-of-line blocking across cores!).</li>
-                      <li><strong>Why Cloud Loves It:</strong> Works across routed L3 Spine-Leaf Ethernet with zero PFC/lossless fabric headaches (e.g., AWS EBS / Lightbits / Ceph).</li>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <li><strong>Data Path:</strong> Encapsulates SQEs/CQEs inside TCP PDUs (<code>H2CData</code> / <code>C2HData</code>) with optional hardware <code>CRC32C</code> digests.</li>
+                      <li><strong>Per-Core Socket:</strong> Maps 1 SQ/CQ pair to 1 dedicated TCP socket—running cleanly over routed L3 Spine-Leaf Ethernet (AWS EBS, Lightbits, Ceph).</li>
                     </ul>
                   </div>
                 </div>
@@ -98,59 +116,98 @@ export const nvmeofAndSpdkTopic: Topic = {
           notes: (
             <>
               <p>
-                Unlike <strong>iSCSI</strong>, which translates block requests into legacy single-queue SCSI CDBs before
-                talking to disks, <strong>NVMe over Fabrics (NVMe-oF)</strong> maps the native NVMe Submission/Completion
-                Queue model directly onto fabric transports using <strong>Capsules</strong> (Command Capsules carrying
-                the 64-byte SQE, Response Capsules carrying the 16-byte CQE).
+                Walk top-to-bottom through the four latency bars in the <code>MetricChart</code>:
               </p>
-              <p>
-                A key insight explaining why <strong>NVMe/TCP</strong> outperforms iSCSI by 2–3× even over identical
-                Ethernet NICs is <strong>multi-queue socket affinity</strong>: each core&apos;s NVMe queue pair opens its
-                own TCP connection pinned via RSS/SO_INCOMING_NAPI_ID, preserving lockless core isolation end to end.
-              </p>
+              <ol>
+                <li>
+                  <strong>Local PCIe Gen5 (~58 μs) vs. NVMe/RDMA RoCEv2 (~75 μs):</strong> Disaggregating flash across
+                  a 100GbE rack via RoCEv2 adds only ~17 μs! Why so fast? The RNIC bypasses the Linux TCP/IP stack on
+                  both initiator and target, using Remote DMA to push/pull 4 KiB pages straight into memory.
+                </li>
+                <li>
+                  <strong>Why RoCEv2 needs PFC + ECN + DCQCN:</strong> Traditional RDMA cards use brittle{' '}
+                  <em>Go-Back-N</em> retransmission—a single dropped packet craters throughput. Switches therefore mark{' '}
+                  <strong>ECN</strong> bits as queues build so senders throttle via <strong>DCQCN</strong>, with{' '}
+                  <strong>PFC</strong> pause frames as a last-resort safety net to stop buffer overflow.
+                </li>
+                <li>
+                  <strong>NVMe/TCP (~115 μs) vs. Legacy iSCSI (~240 μs):</strong> Even over identical standard Ethernet
+                  TCP, NVMe/TCP cuts latency in half compared to iSCSI because it preserves NVMe&apos;s lockless{' '}
+                  <strong>multi-queue model</strong> (1 pinned TCP connection per core queue pair via{' '}
+                  <code>SO_INCOMING_NAPI_ID</code>) with zero SCSI CDB translation locks.
+                </li>
+              </ol>
             </>
           ),
         },
         {
           id: 'spdk-polled-mode-drivers',
-          title: 'Stage 4/5 — SPDK Userspace Polled-Mode NVMe Drivers',
-          subtitle: 'Bypassing the Linux kernel VFS, blk-mq, interrupts, and syscall context switches entirely.',
+          title: 'SPDK Userspace Polled-Mode Drivers (PMD): Eliminating IRQ Storms',
+          subtitle: 'Bypassing the Linux kernel VFS, blk-mq, syscalls, and interrupt storms by polling host DRAM in userspace.',
           tag: 'Userspace Bypass',
-          fragments: 1,
+          fragments: 2,
           takeaway:
-            'SPDK binds the PCIe BAR directly into userspace via vfio-pci/IOMMU, pins hugepage DMA buffers, and runs lockless run-to-completion reactors that poll CQ Phase bits—scaling 10M+ IOPS per server.',
+            'SPDK binds the PCIe BAR directly into userspace via vfio-pci/IOMMU, pins hugepage DMA buffers, and runs lockless Polled-Mode Driver (PMD) loops that check CQ Phase bits—scaling 10M+ IOPS per server.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <CodeWalkthrough
-                title="SPDK Userspace Polled NVMe Read Loop"
-                filename="spdk_polled_read.c"
-                language="c"
-                code={SPDK_POLL_CODE}
-                steps={[
-                  {
-                    title: 'Completion Callback (No Kernel SoftIRQ)',
-                    lines: [2, 3, 4, 5, 6],
-                    tag: 'Zero IRQ',
-                    explanation:
-                      'Executed inline on the exact same reactor thread that polls the completion queue—no mutexes, no cross-core wakeup, and warm L1 cache.',
-                  },
-                  {
-                    title: 'Direct Userspace SQE Submission',
-                    lines: [10, 11, 12, 13],
-                    tag: 'vfio-pci DMA',
-                    explanation:
-                      'dma_hugepage_buf is pre-pinned via IOMMU/vfio-pci (2 MiB/1 GiB hugepages). SPDK writes the 64B SQE and rings the MMIO doorbell directly from Ring 3!',
-                  },
-                  {
-                    title: 'Polled-Mode CQ Phase Check',
-                    lines: [16, 17, 18],
-                    tag: 'Polled Reactor',
-                    explanation:
-                      'Instead of sleeping on read()/epoll() and paying ~1–3 μs syscall + IRQ + context-switch tax, the pinned reactor core polls CQ[head].Phase in local DRAM.',
-                  },
-                ]}
-              />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Why Kernel IRQs Break (IRQ Interrupt Storm)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    An <strong>IRQ (Interrupt Request)</strong> forces the CPU to pause, switch from Ring 3 (userspace)
+                    into Ring 0 (kernel), traverse VFS + <code>blk-mq</code>, and wake a thread (~5,000–10,000 cycles). At
+                    2M+ IOPS, millions of IRQs/sec create an <strong>IRQ interrupt storm</strong> that saturates CPU cores!
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    SPDK &amp; PMD (Polled-Mode Driver) Defined
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <strong>SPDK (Storage Performance Development Kit)</strong> uses <code>vfio-pci</code> + hardware{' '}
+                    <strong>IOMMU</strong> to map PCIe doorbells into userspace and pin <strong>Hugepages</strong>. A{' '}
+                    <strong>PMD (Polled-Mode Driver)</strong> checks the CQ Phase bit in a tight loop—zero syscalls, zero
+                    locks, zero IRQs!
+                  </p>
+                </div>
+              </div>
+
               <Fragment index={1}>
+                <CodeWalkthrough
+                  title="SPDK Userspace Polled NVMe Read Loop"
+                  filename="spdk_polled_read.c"
+                  language="c"
+                  code={SPDK_POLL_CODE}
+                  steps={[
+                    {
+                      title: 'Completion Callback (No Kernel SoftIRQ)',
+                      lines: [2, 3, 4, 5, 6],
+                      tag: 'Zero IRQ',
+                      explanation:
+                        'Executed inline on the exact same reactor thread that polls the completion queue—no mutexes, no cross-core wakeup, and warm L1 cache.',
+                    },
+                    {
+                      title: 'Direct Userspace SQE Submission',
+                      lines: [10, 11, 12, 13, 14],
+                      tag: 'vfio-pci DMA',
+                      explanation:
+                        'dma_hugepage_buf is pre-pinned via IOMMU/vfio-pci (2 MiB/1 GiB hugepages). SPDK writes the 64B SQE and rings the MMIO doorbell directly from Ring 3!',
+                    },
+                    {
+                      title: 'Polled-Mode CQ Phase Check',
+                      lines: [16, 17, 18, 19],
+                      tag: 'Polled Reactor',
+                      explanation:
+                        'Instead of sleeping on read()/epoll() and paying ~1–3 μs syscall + IRQ + context-switch tax, the pinned reactor core polls CQ[head].Phase in local DRAM.',
+                    },
+                  ]}
+                />
+              </Fragment>
+
+              <Fragment index={2}>
                 <Callout kind="production" title="The SPDK Trade-Off: 100% Core Burn vs. Elastic Sharing">
                   Because an SPDK reactor spins in a tight polling loop, <code>top</code> always shows{' '}
                   <strong>100% CPU utilization</strong> even at 1% I/O load! Use SPDK for dedicated storage appliances,
@@ -164,29 +221,41 @@ export const nvmeofAndSpdkTopic: Topic = {
           notes: (
             <>
               <p>
-                On a modern PCIe Gen5 SSD capable of 3M+ IOPS, the hardware takes only ~50–80 μs, leaving{' '}
-                <strong>very little CPU budget per I/O</strong> (~1,000–2,000 cycles at 3 GHz if a single core drives
-                1.5M IOPS). Crossing the Ring 3 → Ring 0 syscall boundary, traversing VFS + <code>blk-mq</code> +
-                block-layer timers, and fielding an MSI-X hardware interrupt easily burns 5,000–10,000 cycles per I/O.
+                Do the CPU cycle budget math first: at 3 GHz, driving 2,000,000 IOPS on a single core leaves only{' '}
+                <code>3 × 10⁹ / 2 × 10⁶ = 1,500 cycles</code> per I/O! Crossing the Ring 3 → Ring 0 syscall boundary,
+                allocating a kernel <code>bio</code>/<code>request</code>, and servicing an MSI-X IRQ easily burns{' '}
+                <code>5,000–10,000 cycles</code>—so the CPU hits 100% before the SSD breaks a sweat.
               </p>
               <p>
-                <strong>SPDK (Storage Performance Development Kit)</strong> removes the kernel from the data path
-                completely: during initialization, <code>vfio-pci</code> maps the NVMe controller&apos;s PCIe BAR0
-                doorbells into the process virtual address space and programs the hardware IOMMU for safe userspace DMA
-                into hugepages. Thereafter, every I/O runs entirely in Ring 3 with zero syscalls, zero locks, and zero
-                interrupts.
+                Walk through the three highlighted steps in <code>spdk_polled_read.c</code>:
               </p>
+              <ol>
+                <li>
+                  <strong>Lines 2–6 (<code>read_done_cb</code>):</strong> Unlike kernel SoftIRQs that run in interrupt
+                  context, SPDK calls your completion function directly on the polling thread—so your application state
+                  is already hot in L1/L2 cache.
+                </li>
+                <li>
+                  <strong>Lines 10–14 (<code>spdk_nvme_ns_cmd_read</code>):</strong> Writes the 64B SQE into pinned
+                  userspace hugepage memory and updates the PCIe BAR0 doorbell directly from Ring 3 (mapped once at startup
+                  via <code>vfio-pci</code> + IOMMU protection).
+                </li>
+                <li>
+                  <strong>Lines 16–19 (<code>while (!req-&gt;completed)</code>):</strong> The reactor polls the cacheable
+                  CQ Phase bit in local DRAM. Zero context switches, zero IRQ jitter, ~100–300 cycles total CPU cost!
+                </li>
+              </ol>
             </>
           ),
         },
         {
           id: 'sota-2024-2026-triage',
-          title: 'Stage 5/6 — 2024–2026 SOTA: io_uring NVMe Passthrough & Triage',
-          subtitle: 'Getting near-SPDK throughput inside the Linux kernel + verified nvme-cli production inspection.',
+          title: '2024–2026 SOTA: io_uring NVMe Passthrough & Production Triage',
+          subtitle: 'Near-SPDK throughput inside the Linux kernel via IORING_SETUP_IOPOLL + raw SQE passthrough, plus live nvme-cli diagnostics.',
           tag: '2024–2026 SOTA',
           fragments: 1,
           takeaway:
-            'Linux io_uring IORING_OP_URING_CMD (/dev/ngXnY) + IOPOLL delivers near-SPDK IOPS without detaching the kernel driver, while nvme-cli inspects ZNS, FDP, and smart-log health live.',
+            'Linux io_uring IORING_OP_URING_CMD (/dev/ngXnY) + IORING_SETUP_IOPOLL delivers near-SPDK IOPS without detaching the kernel driver, while nvme-cli inspects ZNS, FDP, and smart-log health live.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <div
@@ -198,12 +267,22 @@ export const nvmeofAndSpdkTopic: Topic = {
               >
                 <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                    2024–2026 Kernel SOTA: io_uring NVMe Passthrough
+                    2024–2026 Kernel SOTA: io_uring Passthrough
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <li><strong><code>/dev/ngXnY</code> (NVMe Generic Char Dev):</strong> Bypasses the block layer (<code>bio</code>/<code>request</code>) while retaining kernel ownership &amp; multi-tenant safety.</li>
-                    <li><strong><code>IORING_OP_URING_CMD</code> + <code>IORING_SETUP_SQE128</code>:</strong> Passes a raw 64B NVMe SQE (including ZNS Zone Append &amp; FDP PID) straight into <code>io_uring</code> with <code>IOPOLL</code> and registered fixed buffers.</li>
-                    <li><strong>Linux 6.x FDP &amp; NVMe/TCP Zero-Copy:</strong> Native write-lifetime hints + <code>nvme-tcp</code> DDP/CRC offload.</li>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <li>
+                      <strong><code>io_uring</code>:</strong> Shared kernel/userspace submission &amp; completion ring
+                      buffers—submitting batches of I/Os without per-request syscalls.
+                    </li>
+                    <li>
+                      <strong>Passthrough (<code>/dev/ngXnY</code>):</strong> NVMe generic character device sends raw 64B
+                      SQEs (<code>IORING_OP_URING_CMD</code> + <code>IORING_SETUP_SQE128</code>, including ZNS Zone
+                      Append &amp; FDP PIDs) straight past the block layer!
+                    </li>
+                    <li>
+                      <strong><code>IORING_SETUP_IOPOLL</code>:</strong> Polls NVMe CQ rings inside the kernel instead of
+                      taking MSI-X interrupts—delivering ~85–95% of SPDK speed while keeping standard OS ownership.
+                    </li>
                   </ul>
                 </div>
 
@@ -242,29 +321,65 @@ export const nvmeofAndSpdkTopic: Topic = {
           notes: (
             <>
               <p>
-                Historically, teams had a binary choice: pay the Linux block-layer tax or unbind drives from the kernel
-                via <code>vfio-pci</code> for SPDK (losing standard admin tools, Prometheus node exporters, and multi-app
-                sharing). Linux&apos;s <code>io_uring</code> NVMe passthrough (<code>/dev/ng0n1</code> +{' '}
-                <code>IORING_OP_URING_CMD</code> + <code>IORING_SETUP_IOPOLL</code>) bridges this gap cleanly—achieving
-                ~85–95% of SPDK IOPS while keeping the drive managed by the OS.
+                Historically, teams faced an uncomfortable binary choice: pay the Linux block-layer tax or unbind drives
+                from the kernel via <code>vfio-pci</code> for SPDK (losing <code>nvme-cli</code>, Prometheus disk metrics,
+                and multi-app sharing). Linux <strong><code>io_uring</code> NVMe passthrough</strong> solves this:
               </p>
+              <ul>
+                <li>
+                  <strong>Why <code>/dev/ng0n1</code> + <code>IORING_SETUP_IOPOLL</code> works:</strong> Opening the
+                  NVMe generic char device bypasses Linux <code>bio</code>/<code>request</code> allocation and filesystem
+                  locks, while <code>IORING_SETUP_IOPOLL</code> suppresses IRQ storms by polling completions cleanly.
+                </li>
+              </ul>
+              <p>
+                Walk through what each command in the <strong>Staff Triage Playbook</strong> verifies live on a host:
+              </p>
+              <ol>
+                <li><code>nvme list -v</code> — confirms PCIe link speed/width (e.g., Gen5 x4) and namespace IDs.</li>
+                <li><code>nvme smart-log /dev/nvme0</code> — checks thermal throttling, media errors, and NAND wear %.</li>
+                <li><code>nvme zns report-zones</code> — inspects ZNS zone states, Write Pointers, and Zone Capacity.</li>
+                <li><code>nvme fdp status</code> — inspects active FDP Reclaim Unit Handles (RUHs) and PIDs.</li>
+                <li><code>/sys/block/nvme0n1/mq/*/cpu_list</code> — verifies 1:1 <code>blk-mq</code> queue-to-core affinity.</li>
+              </ol>
             </>
           ),
         },
         {
           id: 'lab-nvme-zns-fdp',
-          title: 'Stage 6 — Interactive Lab: Queue Scaling & ZNS/FDP Placement',
+          title: 'Interactive Lab: Queue Scaling & ZNS/FDP Placement',
           subtitle: 'Experiment with AHCI lock collapse, SPDK polling, and hot/cold write amplification.',
           tag: 'Interactive Lab',
           visual: <NvmeZnsFdpQueueLab />,
-          terms: ['AHCI', 'NVMe', 'SPDK', 'ZNS', 'FDP', 'Write Amplification'],
+          terms: ['AHCI', 'NVMe', 'SPDK', 'ZNS', 'FDP', 'WAF'],
           notes: (
-            <p>
-              Use <strong>Part A</strong> to scale host cores from 1 → 64 and watch AHCI&apos;s single spinlock collapse
-              while NVMe and SPDK scale linearly. Then switch to <strong>Part B</strong> and click{' '}
-              <em>Burst 12 Mixed Writes</em> to observe how unhinted FTLs strand cold SSTable pages inside hot victim
-              blocks (driving WA above 2–3×), whereas ZNS and FDP isolate streams cleanly at <code>WA ≈ 1.0×</code>.
-            </p>
+            <>
+              <p>
+                Run both structured experiments in the lab above to see every Chapter 4 mechanism in action:
+              </p>
+              <ol>
+                <li>
+                  <strong>Experiment A — Multi-Core Queue Scaling (Part A: AHCI vs NVMe vs SPDK):</strong> Start at{' '}
+                  <code>Cores: 1</code>, <code>QD/core: 16</code>, and compare <code>AHCI SATA</code> vs.{' '}
+                  <code>NVMe Kernel IRQ</code> vs. <code>SPDK Userspace Polled</code>. Now scale <code>Cores</code>{' '}
+                  from <code>1 → 16 → 64</code>: watch AHCI plateau below <code>95K IOPS</code> as{' '}
+                  <code>Lock Wait</code> balloons past <code>80%</code>, while NVMe scales via 64 private{' '}
+                  <code>SQ/CQ</code> pairs and SPDK eliminates kernel/IRQ tax (<code>0% kern</code>) to push{' '}
+                  <code>4.8M IOPS</code> at ~64 μs p99!
+                </li>
+                <li>
+                  <strong>Experiment B — Log-on-Log WAF Explosion (Part B: FTL vs ZNS vs FDP WA):</strong> Keep{' '}
+                  <code>Standard Block FTL (Mixed)</code> and <code>OP: 7%</code>, then click{' '}
+                  <em>Burst 12 Mixed Writes</em> three times. Watch Hot (<code>H</code>) pages turn stale while Cold (
+                  <code>C</code>) SSTable pages remain stranded inside victim erase blocks—forcing{' '}
+                  <code>GC Page Copies</code> and driving <code>Write Amplification (WA)</code> above <code>2.0×</code>.
+                  Toggle <code>OP: 28%</code> to see extra over-provisioning delay GC without stopping it. Finally click{' '}
+                  <em>Reset</em>, switch to <code>ZNS</code> or <code>FDP</code>, run <em>Burst 12 Mixed Writes</em> +{' '}
+                  <em>+24 Writes</em>, and verify <code>GC Page Copies</code> drops near zero with{' '}
+                  <code>WA ≈ 1.00×</code>!
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -304,10 +419,26 @@ export const nvmeofAndSpdkTopic: Topic = {
           ),
           terms: ['NVMe/TCP', 'RoCEv2', 'PFC', 'SPDK', 'vfio-pci'],
           notes: (
-            <p>
-              Always match the transport to the network team&apos;s operational maturity: lossless RoCEv2 shines in
-              tightly controlled AI/HPC racks, while NVMe/TCP dominates general-purpose cloud and enterprise Ethernet.
-            </p>
+            <>
+              <p>
+                Walk through why the distractors fail:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option A fails:</strong> Running RoCEv2 over a lossy Ethernet fabric with PFC disabled triggers
+                  catastrophic RDMA Go-Back-N retransmission stalls under even brief microbursts, and AHCI emulation caps
+                  local disk IOPS below 100K.
+                </li>
+                <li>
+                  <strong>Option B fails:</strong> iSCSI translates requests into single-queue SCSI commands and buffered
+                  VFS syscalls add page-cache copies and context switches.
+                </li>
+                <li>
+                  <strong>Option C fails:</strong> Fibre Channel (FC) requires dedicated FC switches and HBAs, not
+                  standard L3 Ethernet, and <code>irqbalance</code> still suffers IRQ overhead at 4M+ IOPS.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

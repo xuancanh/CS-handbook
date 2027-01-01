@@ -256,46 +256,79 @@ export const zeroCopyAndShmTopic: Topic = {
           fragments: 1,
           takeaway: 'Use memfd_create() + Unix SCM_RIGHTS FD passing whenever peers share a trust boundary or supervisor—no global path collisions or stale /dev/shm leaks.',
           visual: (
-            <div className="lab-grid-2">
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--warn)', height: '100%' }}>
-                  <div className="panel-box-title">POSIX shm_open(&quot;/name&quot;)</div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-                    <li>Creates a visible tmpfs file in <code>/dev/shm/name</code> shared by string name.</li>
-                    <li>
-                      <strong>Leak hazard:</strong> If the owner dies via <code>SIGKILL</code> or OOM before{' '}
-                      <code>shm_unlink()</code>, the RAM stays pinned in <code>/dev/shm</code> forever!
-                    </li>
-                    <li>
-                      <strong>Untrusted IPC trap:</strong> Any process with UID permissions can open the name or call{' '}
-                      <code>ftruncate()</code> to trigger <code>SIGBUS</code> in peers.
-                    </li>
-                  </ul>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderLeft: '4px solid var(--accent)', background: 'var(--accent-soft)' }}
+              >
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  Vocabulary Primer: memfd_create() &amp; SCM_RIGHTS
                 </div>
-              </Fragment>
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
-                  <div className="panel-box-title">Linux memfd_create(&quot;tag&quot;, flags)</div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-                    <li>Allocates an anonymous tmpfs inode with <strong>no filesystem path</strong>; reclaimed automatically when the last FD + <code>mmap</code> closes.</li>
-                    <li>
-                      Passed cleanly to unrelated processes via <code>AF_UNIX</code> <code>SCM_RIGHTS</code> or across{' '}
-                      <code>execve()</code> (when <code>MFD_CLOEXEC</code> is omitted).
-                    </li>
-                    <li>Supports <code>MFD_ALLOW_SEALING</code> + <code>MFD_HUGETLB</code>.</li>
-                  </ul>
-                </div>
-              </Fragment>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text)' }}>
+                  <strong><code>memfd_create(name, flags)</code>:</strong> A Linux syscall that allocates an anonymous
+                  RAM-backed file (tmpfs inode) returning a file descriptor with <em>no filesystem path</em>—the memory
+                  is reclaimed automatically as soon as all FDs and <code>mmap()</code> views close.{' '}
+                  <strong><code>SCM_RIGHTS</code>:</strong> A Unix domain socket (<code>AF_UNIX</code>) control-message
+                  mechanism that duplicates an open file descriptor across unrelated processes safely in the kernel.
+                </p>
+              </div>
+
+              <div className="lab-grid-2">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--warn)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      POSIX shm_open(&quot;/name&quot;)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+                      <li>Creates a visible tmpfs file in <code>/dev/shm/name</code> shared by string name.</li>
+                      <li>
+                        <strong>Leak hazard:</strong> If the owner dies via <code>SIGKILL</code> or OOM before{' '}
+                        <code>shm_unlink()</code>, the RAM stays pinned in <code>/dev/shm</code> forever!
+                      </li>
+                      <li>
+                        <strong>Untrusted IPC trap:</strong> Any process with UID permissions can open the name or call{' '}
+                        <code>ftruncate()</code> to trigger <code>SIGBUS</code> in peers.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      Linux memfd_create(&quot;tag&quot;, flags)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+                      <li>Allocates an anonymous tmpfs inode with <strong>no filesystem path</strong>; reclaimed automatically when the last FD + <code>mmap</code> closes.</li>
+                      <li>
+                        Passed cleanly to unrelated processes via <code>AF_UNIX</code> <code>SCM_RIGHTS</code> or across{' '}
+                        <code>execve()</code> (when <code>MFD_CLOEXEC</code> is omitted).
+                      </li>
+                      <li>Supports <code>MFD_ALLOW_SEALING</code> + <code>MFD_HUGETLB</code>.</li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
             </div>
           ),
           terms: ['shm_open', 'shm_unlink', 'memfd_create', 'SCM_RIGHTS', 'MFD_CLOEXEC'],
           notes: (
-            <p>
-              Wayland compositors, Chromium/Electron IPC, and modern container runtimes migrated away from{' '}
-              <code>shm_open()</code> to <code>memfd_create()</code> because an anonymous FD has capability-like
-              scoping: only processes that receive the descriptor (or inherit it) can touch the memory, and crashes
-              never orphan ghost files in <code>/dev/shm</code>.
-            </p>
+            <>
+              <p>
+                Compare the two columns side by side. Classic POSIX <code>shm_open(&quot;/name&quot;)</code> creates a
+                real file inside <code>/dev/shm</code> so unrelated processes can look it up by string name. That global
+                namespace causes two production headaches: first, if the creator crashes with <code>SIGKILL</code>{' '}
+                before calling <code>shm_unlink()</code>, the shared memory stays leaked in RAM until manually deleted;
+                second, any same-UID process can open that path and call <code>ftruncate()</code> to shrink it and crash
+                peers with <code>SIGBUS</code>.
+              </p>
+              <p>
+                Wayland compositors, Chromium/Electron IPC, and modern container runtimes migrated to{' '}
+                <code>memfd_create()</code> because an anonymous FD acts like an unforgeable capability: only processes
+                that explicitly receive the descriptor over an <code>AF_UNIX</code> socket via <code>SCM_RIGHTS</code>{' '}
+                (or inherit it across fork/exec) can map the memory, and process crashes never orphan ghost files in{' '}
+                <code>/dev/shm</code>.
+              </p>
+            </>
           ),
         },
         {
@@ -304,41 +337,70 @@ export const zeroCopyAndShmTopic: Topic = {
           subtitle: 'How a producer or consumer guarantees a peer can never shrink or mutate mapped pages mid-read.',
           tag: 'Security Invariant',
           visual: (
-            <CodeWalkthrough
-              title="Immutable Shared-Memory Snapshot via memfd_create + Seals"
-              filename="sealed_ipc.c"
-              language="c"
-              code={MEMFD_SEAL_CODE}
-              steps={[
-                {
-                  title: 'Create sealable memfd with MFD_CLOEXEC',
-                  lines: [8],
-                  tag: 'Allocation',
-                  explanation:
-                    'MFD_ALLOW_SEALING opts the inode into fcntl(F_ADD_SEALS). Without this flag, sealing returns EPERM. Always include MFD_CLOEXEC to prevent FD leaks.',
-                },
-                {
-                  title: 'Size, populate, and unmap writable view',
-                  lines: [11, 13, 15, 16],
-                  tag: 'Prerequisite',
-                  explanation:
-                    'F_SEAL_WRITE fails with EBUSY if ANY process currently holds a writable shared mapping (PROT_WRITE | MAP_SHARED) on the inode. Unmap first!',
-                },
-                {
-                  title: 'Apply irreversible kernel seals',
-                  lines: [19, 20],
-                  tag: 'Sealing',
-                  explanation:
-                    'F_SEAL_SHRINK blocks ftruncate() shrinking (killing SIGBUS attacks). F_SEAL_GROW locks size, F_SEAL_WRITE blocks all writes, and F_SEAL_SEAL freezes the seal mask itself.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  On-Canvas Primer: fcntl(mfd, F_ADD_SEALS, mask) Flags
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.35rem 0.75rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <strong><code>F_ADD_SEALS</code>:</strong> Kernel <code>fcntl()</code> command that permanently locks selected permissions on a <code>memfd</code> inode (once set, a seal can never be removed).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong><code>F_SEAL_SHRINK</code> / <code>F_SEAL_GROW</code>:</strong> Forbids decreasing or increasing file size via <code>ftruncate()</code>—eliminating peer-induced <code>SIGBUS</code>.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong><code>F_SEAL_WRITE</code>:</strong> Rejects all <code>write()</code> and writable shared <code>mmap()</code> mutations (requires zero active writable mappings first).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong><code>F_SEAL_SEAL</code>:</strong> Freezes the seal bitmask itself so no peer can add new seals later (e.g., blocking an attacker from adding <code>F_SEAL_WRITE</code> against you).
+                  </div>
+                </div>
+              </div>
+
+              <CodeWalkthrough
+                title="Immutable Shared-Memory Snapshot via memfd_create + Seals"
+                filename="sealed_ipc.c"
+                language="c"
+                code={MEMFD_SEAL_CODE}
+                steps={[
+                  {
+                    title: 'Create sealable memfd with MFD_CLOEXEC',
+                    lines: [8],
+                    tag: 'Allocation',
+                    explanation:
+                      'MFD_ALLOW_SEALING opts the inode into fcntl(F_ADD_SEALS). Without this flag, sealing returns EPERM. Always include MFD_CLOEXEC to prevent FD leaks.',
+                  },
+                  {
+                    title: 'Size, populate, and unmap writable view',
+                    lines: [11, 13, 15, 16],
+                    tag: 'Prerequisite',
+                    explanation:
+                      'F_SEAL_WRITE fails with EBUSY if ANY process currently holds a writable shared mapping (PROT_WRITE | MAP_SHARED) on the inode. Unmap first!',
+                  },
+                  {
+                    title: 'Apply irreversible kernel seals',
+                    lines: [19, 20],
+                    tag: 'Sealing',
+                    explanation:
+                      'F_SEAL_SHRINK blocks ftruncate() shrinking (killing SIGBUS attacks). F_SEAL_GROW locks size, F_SEAL_WRITE blocks all writes, and F_SEAL_SEAL freezes the seal mask itself.',
+                  },
+                ]}
+              />
+            </div>
           ),
           terms: ['F_ADD_SEALS', 'F_GET_SEALS', 'F_SEAL_SHRINK', 'F_SEAL_GROW', 'F_SEAL_WRITE', 'F_SEAL_SEAL'],
           notes: (
             <>
               <p>
-                Upon receiving an FD over <code>AF_UNIX</code>, the recipient calls{' '}
+                Walk through <code>sealed_ipc.c</code> in order. First, line 8 passes <code>MFD_ALLOW_SEALING</code>{' '}
+                because Linux disables sealing by default unless requested at creation time. Next, lines 11–16 size
+                the anonymous file with <code>ftruncate()</code>, map it writable, copy the payload, and immediately{' '}
+                <code>munmap()</code> the writable view—this step is mandatory because <code>F_SEAL_WRITE</code> returns{' '}
+                <code>EBUSY</code> if any writable <code>MAP_SHARED</code> mapping still exists anywhere.
+              </p>
+              <p>
+                Upon receiving the FD over <code>AF_UNIX</code>, the untrusted recipient calls{' '}
                 <code>fcntl(fd, F_GET_SEALS)</code> and verifies that at least{' '}
                 <code>F_SEAL_SHRINK | F_SEAL_GROW | F_SEAL_WRITE</code> (or <code>F_SEAL_FUTURE_WRITE</code> for
                 live-updating ring buffers where only the trusted writer retains a pre-existing writable mapping) are
@@ -358,8 +420,29 @@ export const zeroCopyAndShmTopic: Topic = {
           subtitle: 'Move gigabytes between files, pipes, and sockets by passing struct page pointers inside Ring 0.',
           tag: 'Kernel Pipelines',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <KernelZeroCopySvg />
+
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  Syscall Primer: sendfile(), splice(), tee(), copy_file_range() &amp; reflink
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.35rem 0.75rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <strong><code>sendfile(out_fd, in_fd, &amp;off, n)</code>:</strong> Streams bytes inside Ring 0 directly from a Page-Cache-backed file <code>in_fd</code> to a socket/file <code>out_fd</code> with zero userspace copies.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong><code>splice(in, &amp;off_in, out, &amp;off_out, n, flags)</code>:</strong> Moves kernel <code>struct page*</code> references between any FD and a Linux <strong>pipe</strong> (at least one FD must be a pipe).
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong><code>tee(pipe_in, pipe_out, n, flags)</code>:</strong> Duplicates <code>pipe_buffer</code> page pointers between two pipes <em>without consuming</em> <code>pipe_in</code>—ideal for zero-copy fan-out logging.
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <strong><code>copy_file_range()</code> &amp; <code>reflink</code>:</strong> Copies bytes between two regular files in kernel space; on XFS/Btrfs it creates an O(1) Copy-on-Write <strong>reflink</strong> sharing physical disk extents without copying data blocks.
+                  </div>
+                </div>
+              </div>
+
               <MetricChart
                 title="CPU Byte Copies & Syscall Crossings per 1 GiB Transfer (Conceptual Cost Profile)"
                 defaultScale="linear"
@@ -400,25 +483,42 @@ export const zeroCopyAndShmTopic: Topic = {
           terms: ['sendfile', 'splice', 'tee', 'copy_file_range', 'reflink', 'scatter-gather DMA'],
           notes: (
             <>
+              <p>
+                Walk the pipeline diagram from top-to-bottom and then left-to-right. Look at the top gray box (
+                <strong>Userspace Control Plane</strong>): your application merely issues syscalls with file descriptors
+                and byte counts—zero payload bytes ever cross the dashed Ring 0 boundary into userspace RAM or pollute
+                your CPU L1 data cache.
+              </p>
+              <p>
+                Now trace the three green-arrowed boxes inside <strong>Kernel Space (Ring 0)</strong> left to right:
+              </p>
               <ul>
                 <li>
-                  <strong><code>sendfile(out_fd, in_fd, &amp;off, count)</code>:</strong> Moves data directly from an{' '}
-                  <code>mmap</code>-capable file <code>in_fd</code> to a socket/file <code>out_fd</code> in one
-                  syscall. Caveat: you cannot transform bytes (e.g., TLS encryption in userspace—though{' '}
-                  <code>kTLS</code> enables kernel-offloaded TLS + <code>sendfile</code>!).
+                  <strong>1. Left box — File Page Cache (<code>in_fd</code>):</strong> Storage DMA has already filled
+                  physical RAM frames <code>p0, p1</code>. Instead of copying 4,096 bytes per page, the kernel simply
+                  calls <code>get_page(p0)</code> to increment the physical frame&apos;s reference count.
                 </li>
                 <li>
-                  <strong><code>splice()</code> &amp; <code>tee()</code>:</strong> Generalized zero-copy requiring at
-                  least one end to be a <strong>pipe</strong>. <code>splice()</code> transfers page references between
-                  an FD and a pipe; <code>tee(fd_in, fd_out, len, 0)</code> duplicates pipe page references between two
-                  pipes without consuming <code>fd_in</code> (ideal for fan-out logging!).
+                  <strong>2. Middle box — Pipe Ring (<code>pipe_buffer[]</code>):</strong> The first{' '}
+                  <code>splice()</code> drops a lightweight descriptor <code>&#123; page=p0, len=4096 &#125;</code> into
+                  the pipe&apos;s internal ring. If you need to send the same stream to two consumers (such as a socket
+                  and an audit file), <code>tee()</code> clones those descriptor pointers into a second pipe without
+                  consuming the first.
                 </li>
                 <li>
-                  <strong><code>copy_file_range(fd_in, ..., fd_out, ...)</code>:</strong> Copies within the kernel and
-                  automatically performs <strong>O(1) Copy-on-Write reflinks</strong> on Btrfs/XFS (or server-side
-                  copies on NFSv4.2/SMB) when supported by the filesystem.
+                  <strong>3. Right box — Socket <code>sk_buff / out_fd</code>:</strong> The second <code>splice()</code>{' '}
+                  (or a single <code>sendfile()</code> skipping the pipe) attaches <code>p0</code> as an{' '}
+                  <code>skb_frag</code> fragment. With scatter-gather DMA enabled, the network card (NIC) reads directly
+                  from physical RAM frame <code>p0</code> onto the wire—achieving <strong>0 CPU byte copies</strong>.
+                  (Note: userspace cannot inspect or encrypt bytes in flight unless kernel TLS, <code>kTLS</code>, handles
+                  crypto in Ring 0.)
                 </li>
               </ul>
+              <p>
+                Finally, look at the bottom bar of the chart: when copying between two regular files on the same
+                filesystem, <code>copy_file_range()</code> avoids even disk reads/writes when the filesystem supports{' '}
+                <strong>reflinks</strong> (XFS, Btrfs), cloning extent metadata in O(1) Copy-on-Write fashion.
+              </p>
             </>
           ),
         },
@@ -433,6 +533,117 @@ export const zeroCopyAndShmTopic: Topic = {
         'Design sub-microsecond IPC rings across processes using cache-line padding, monotonic wrap-around indexing, and C11 acquire/release fences.',
       terms: ['SPSC ring buffer', 'false sharing', 'alignas(64)', 'memory_order_acquire', 'memory_order_release', 'monotonic index'],
       slides: [
+        {
+          id: 'spsc-problem-primer-worked-example',
+          title: 'SPSC Ring Problem, Vocabulary & 8-Slot Worked Trace',
+          subtitle: 'How two processes exchange millions of messages per second in MAP_SHARED memory without syscalls or mutexes.',
+          tag: 'Problem & Primer',
+          fragments: 1,
+          takeaway: 'Using power-of-two capacity with monotonic uint64_t counters lets (tail - head) distinguish full from empty cleanly, while cache-line padding and shadow caching prevent MESI RFO stalls.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderLeft: '4px solid var(--accent)', background: 'var(--accent-soft)' }}
+              >
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  Motivating Problem: Why Pipes &amp; Mutexes Bottleneck High-Rate IPC
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text)' }}>
+                  Sending 10 million small frames per second over a Unix pipe or socket requires 20 million syscall
+                  crossings and kernel queue locks. Mapping one <code>memfd_create()</code> buffer with{' '}
+                  <code>MAP_SHARED</code> between <strong>one producer</strong> and <strong>one consumer</strong>{' '}
+                  (Single-Producer Single-Consumer, <strong>SPSC</strong>) turns IPC into plain memory stores and loads—if
+                  you solve three hardware concurrency hazards first.
+                </p>
+              </div>
+
+              <div className="lab-grid-2">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      On-Canvas Vocabulary Primer
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <li>
+                        <strong>False sharing:</strong> When Producer (Core A) writes <code>tail</code> and Consumer
+                        (Core B) writes <code>head</code> inside the <em>same</em> 64-byte cache line, MESI coherence
+                        bounces exclusive ownership (RFO) back and forth—stalling every store by 50–100 ns.
+                      </li>
+                      <li>
+                        <strong>Shadow caching:</strong> Each side keeps a private non-atomic copy of the peer&apos;s
+                        index (<code>cached_head</code> for producer, <code>cached_tail</code> for consumer) and only
+                        reads the peer&apos;s real cache line when the local view appears full or empty.
+                      </li>
+                      <li>
+                        <strong>Acquire / release ordering:</strong> <code>memory_order_release</code> ensures payload
+                        writes finish <em>before</em> the new index becomes visible; <code>memory_order_acquire</code>{' '}
+                        ensures the consumer reads the index <em>before</em> reading the payload slot.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                      Worked Example: 8-Slot Monotonic Wrap-Around (CAP = 8)
+                    </div>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <div>
+                        Mask = <code>CAP - 1 = 7</code> (binary <code>0b0111</code>). Suppose monotonic{' '}
+                        <code>tail = 10</code> (<code>0b1010</code>) and <code>head = 7</code> (<code>0b0111</code>):
+                      </div>
+                      <div className="kv-list">
+                        <div className="kv-row">
+                          <span>Occupied count (<code>tail - head</code>):</span>
+                          <strong className="mono">10 - 7 = 3 slots</strong>
+                        </div>
+                        <div className="kv-row">
+                          <span>Next write slot (<code>tail &amp; 7</code>):</span>
+                          <strong className="mono">10 &amp; 7 = 2</strong>
+                        </div>
+                        <div className="kv-row">
+                          <span>Next read slot (<code>head &amp; 7</code>):</span>
+                          <strong className="mono">7 &amp; 7 = 7</strong>
+                        </div>
+                        <div className="kv-row">
+                          <span>Empty vs. Full invariant:</span>
+                          <strong className="mono">empty: tail == head · full: tail - head == 8</strong>
+                        </div>
+                      </div>
+                      <div>
+                        Notice why all 8 slots are usable: because <code>tail</code> and <code>head</code> grow
+                        monotonically instead of wrapping at 8, <code>tail == head</code> (diff 0) is uniquely empty and{' '}
+                        <code>tail - head == 8</code> is uniquely full—no wasted sentinel slot!
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          terms: ['SPSC', 'false sharing', 'shadow caching', 'acquire/release', 'monotonic index'],
+          notes: (
+            <>
+              <p>
+                Work through the 8-slot arithmetic on the right panel by hand before looking at C code. Why do systems
+                engineers store <code>tail = 10</code> instead of resetting <code>tail</code> back to <code>2</code>?
+                If indices wrapped at 8, then <code>tail == 2, head == 2</code> would be ambiguous: is the ring
+                completely empty (0 items) or completely full (8 items)? Traditional ring buffers waste one slot (holding
+                only 7 items in an 8-slot array) to break that tie.
+              </p>
+              <p>
+                By letting <code>tail</code> and <code>head</code> grow monotonically as unsigned 64-bit integers and
+                masking <em>only</em> when indexing the array (<code>10 &amp; 7 = 2</code>, <code>7 &amp; 7 = 7</code>),
+                the difference <code>tail - head = 10 - 7 = 3</code> directly gives the exact occupancy from{' '}
+                <code>0</code> (empty) all the way to <code>8</code> (full). Even if <code>uint64_t</code> eventually
+                wraps modulo 2^64 (which takes ~584 years at 1 billion messages per second!), unsigned subtraction{' '}
+                <code>tail - head</code> still produces the exact occupancy.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'spsc-ring-layout',
           title: 'Cache-Line Isolation & Monotonic Wrap-Around Indexing',
@@ -470,11 +681,30 @@ export const zeroCopyAndShmTopic: Topic = {
           ),
           terms: ['false sharing', 'MESI', 'cache line', 'monotonic index', 'shadow caching'],
           notes: (
-            <p>
-              Note why 64-bit monotonic unsigned indices work even on wrap-around: with unsigned 64-bit arithmetic,{' '}
-              <code>tail - head</code> yields exact occupancy up to <code>2^64 - 1</code> messages (at 1 billion
-              messages/sec, <code>uint64_t</code> overflows in ~584 years!).
-            </p>
+            <>
+              <p>
+                Walk the memory-layout diagram from top-left to bottom. Look at the blue box on the top-left:{' '}
+                <strong>Cache Line 0 (Bytes 0..63)</strong> belongs exclusively to the Producer. It holds{' '}
+                <code>_Alignas(64) _Atomic uint64_t tail</code> and the producer&apos;s private{' '}
+                <code>cached_head</code>. Because the Consumer never writes to bytes 0..63, Core A keeps Cache Line 0 in
+                Modified/Exclusive MESI state for fast local writes.
+              </p>
+              <p>
+                Now move to the green box in the top-middle: <strong>Cache Line 1 (Bytes 64..127)</strong> belongs
+                exclusively to the Consumer, holding <code>_Alignas(64) _Atomic uint64_t head</code> and the
+                consumer&apos;s private <code>cached_tail</code>. As summarized in the purple{' '}
+                <strong>Zero False Sharing!</strong> box on the top-right, Producer and Consumer only touch the
+                peer&apos;s cache line when their private <code>cached_*</code> shadow indicates full or empty—dramatically
+                cutting cross-core cache-coherency traffic during bursts.
+              </p>
+              <p>
+                Finally, look across the bottom gray bar: <strong>Cache Line 2+ (Bytes 128..)</strong> holds the 8 power-of-two
+                payload slots. Here <code>head &amp; 7 = 2</code> (<code>HEAD (read)</code>) and{' '}
+                <code>tail &amp; 7 = 5</code> (<code>TAIL (write)</code>), so slots 2, 3, and 4 contain unread payloads
+                while slots 5, 6, 7, 0, and 1 are free. On Apple Silicon M-series or Intel spatial-prefetcher cores,
+                aligning to 128 bytes prevents adjacent-line prefetch false sharing too.
+              </p>
+            </>
           ),
         },
         {
@@ -523,6 +753,14 @@ export const zeroCopyAndShmTopic: Topic = {
           terms: ['memory_order_release', 'memory_order_acquire', 'memory_order_relaxed', 'happens-before'],
           notes: (
             <>
+              <p>
+                Step through <code>shm_spsc.c</code> line by line. Notice how each index uses the weakest safe memory
+                ordering: when the Producer reads its own <code>tail</code> on line 18, it uses{' '}
+                <code>memory_order_relaxed</code> because no other thread or process ever writes <code>tail</code>.
+                Only when updating the shared publication point—line 24 (<code>tail</code>) and line 35 (<code>head</code>)—do
+                we use <code>memory_order_release</code>, paired with <code>memory_order_acquire</code> when reading the
+                peer&apos;s index on lines 20 and 31.
+              </p>
               <p>
                 Notice we did <strong>not</strong> use heavyweight <code>memory_order_seq_cst</code> (which emits an{' '}
                 <code>MFENCE</code> / <code>DMB ISH</code> full barrier on every push/pop). Acquire/release compiles to
@@ -576,8 +814,11 @@ export const zeroCopyAndShmTopic: Topic = {
           notes: (
             <p>
               This exact x86-to-ARM64 migration bug hit countless C++ and Rust IPC libraries during AWS Graviton and
-              Apple Silicon transitions. Always test lock-free shared-memory algorithms under weak-memory simulators
-              (e.g., Rust <code>loom</code>) or real ARM64 hardware.
+              Apple Silicon transitions. Because x86-64&apos;s Total Store Order (TSO) hardware memory model already
+              preserves store-store and load-load order, missing <code>acquire</code>/<code>release</code> barriers can
+              go unnoticed for years until tested on weakly ordered ARM64 or RISC-V cores. Always test lock-free
+              shared-memory algorithms under weak-memory model checkers (such as Rust <code>loom</code>) or real ARM64
+              hardware.
             </p>
           ),
         },
@@ -655,12 +896,24 @@ export const zeroCopyAndShmTopic: Topic = {
           ),
           terms: ['MFD_NOEXEC_SEAL', 'F_SEAL_FUTURE_WRITE', 'process_madvise', 'IORING_OP_SEND_ZC', 'smaps_rollup', 'Pss'],
           notes: (
-            <p>
-              When debugging apparent &quot;memory leaks&quot; in <code>mmap</code>-heavy databases (like LMDB or
-              Prometheus TSDB), never panic at high <code>RSS</code> alone—check <code>/proc/&lt;pid&gt;/smaps_rollup</code>{' '}
-              for <code>Shared_Clean</code> (reclaimable file-backed Page Cache) vs. <code>Anonymous</code> /{' '}
-              <code>Private_Dirty</code> (actual unswappable process heap/CoW memory).
-            </p>
+            <>
+              <p>
+                Walk both cards from left to right. On the left, notice how modern Linux closes classic IPC and
+                zero-copy gaps: <code>MFD_NOEXEC_SEAL</code> locks down Write-XOR-Execute on shared buffers from birth;{' '}
+                <code>F_SEAL_FUTURE_WRITE</code> lets a trusted producer stream live SPSC ring updates while guaranteeing
+                an untrusted consumer can never attach a writable mapping; <code>process_madvise()</code> lets fleet
+                supervisors reclaim cold pages remotely; and <code>io_uring</code>&apos;s{' '}
+                <code>IORING_OP_SEND_ZC</code> brings zero-copy transmission to asynchronous scatter-gather workloads.
+              </p>
+              <p>
+                On the right, when debugging apparent &quot;memory leaks&quot; in <code>mmap</code>-heavy databases
+                (like LMDB or Prometheus TSDB), never panic at high <code>Rss</code> alone—read{' '}
+                <code>/proc/&lt;pid&gt;/smaps_rollup</code> and separate <code>Shared_Clean</code> (reclaimable
+                file-backed Page Cache shared across processes) from <code>Private_Dirty</code> (actual unswappable
+                process heap or Copy-on-Write pages). And if CPU profiling shows stalls inside memory loads, check{' '}
+                <code>dTLB-load-misses</code> with <code>perf stat</code> before tuning hugepages.
+              </p>
+            </>
           ),
         },
         {
@@ -671,12 +924,29 @@ export const zeroCopyAndShmTopic: Topic = {
           visual: <MmapZeroCopyRingLab />,
           terms: ['Zero-Copy Lab', 'SIGBUS', 'SPSC Ring', 'F_SEAL_SHRINK'],
           notes: (
-            <p>
-              Use both modes of the lab: first switch between <code>read/write</code>, <code>mmap+write</code>, and{' '}
-              <code>splice</code> while truncating the backing file to observe why <code>mmap()</code> exposes{' '}
-              <code>SIGBUS</code>; then switch to the SPSC Ring tab to step producer/consumer monotonic indices and
-              test <code>F_SEAL_SHRINK</code> defense.
-            </p>
+            <>
+              <p>
+                Explore both modes of this lab hands-on to verify every invariant from Chapter 4:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Zero-Copy &amp; SIGBUS tab:</strong> Switch between <code>Traditional read() + write()</code>,{' '}
+                  <code>mmap() + write()</code>, and <code>sendfile() / splice()</code> and click{' '}
+                  <strong>Step Pipeline</strong> to watch CPU copy counts drop from 2 → 1 → 0. Next, click{' '}
+                  <code>ftruncate(fd, 8K)</code> to shrink the backing file from 4 pages to 2 pages, then click{' '}
+                  <strong>Page #2</strong> or <strong>Page #3</strong> under <code>mmap()</code> to observe synchronous{' '}
+                  <code>SIGBUS (BUS_ADRERR)</code>—and compare how <code>read()</code> and <code>splice()</code> avoid
+                  that crash.
+                </li>
+                <li>
+                  <strong>2. SPSC Ring &amp; memfd Seals tab:</strong> Enqueue and dequeue items to watch monotonic{' '}
+                  <code>tail</code> and <code>head</code> wrap modulo 8 via <code>&amp; 7</code>, hit both the empty (
+                  <code>tail == head</code>) and full (<code>tail - head == 8</code>) boundaries, toggle{' '}
+                  <code>alignas(64)</code> padding to inspect false-sharing status, and test how{' '}
+                  <code>F_SEAL_SHRINK</code> blocks an untrusted peer&apos;s <code>ftruncate(fd, 0)</code> attack.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

@@ -112,6 +112,56 @@ export const dataeng02Topic02ColumnarFormats: Topic = {
       terms: ['Parquet', 'ORC', 'Dremel', 'Repetition Level', 'Definition Level', 'Row Group', 'Zone Map', 'RLE', 'Dictionary Encoding', 'late materialization'],
       slides: [
         {
+          id: 'why-nested-columns-need-rd',
+          title: 'Basics: Nested Columnar Storage, RLE, Dictionary & Zone Maps',
+          subtitle: 'Why storing arrays like tags: ["promo", "vip"] in columns requires two tiny marker streams plus lightweight encodings.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Parquet/ORC pack columns into independent Row Groups using Dictionary + RLE compression and Min/Max Zone Maps so queries skip untouched data.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Core Columnar Encodings (Plain English)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Dictionary Encoding:</strong> Replaces repeated strings (<code>&quot;US&quot;, &quot;DE&quot;, &quot;US&quot;</code>) with tiny integers (<code>0, 1, 0</code>) plus a small lookup table.</li>
+                  <li><strong>RLE (Run-Length Encoding):</strong> Stores consecutive identical values as <code>(value, count)</code>—e.g., 5,000 copies of <code>&quot;US&quot;</code> become <code>(&quot;US&quot;, 5000)</code>.</li>
+                  <li><strong>Zone Map (Min/Max Stats):</strong> Records the smallest and largest value in each file block so <code>WHERE amount &gt; 500</code> skips any block whose <code>max &lt;= 500</code>.</li>
+                  <li><strong>Bloom Filter:</strong> A tiny compact bitset telling a reader “<code>user_id = &apos;u_991&apos;</code> is <em>definitely not</em> in this block,” enabling skipping even on unsorted IDs.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>The Nested Array Puzzle (Why Dremel Exists)</div>
+                <div className="mono" style={{ fontSize: '0.76rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Order 1: tags = [&quot;promo&quot;, &quot;vip&quot;]<br />
+                  Order 2: tags = []<br />
+                  Order 3: tags = [&quot;fraud&quot;]<br /><br />
+                  Flat leaf values: [&quot;promo&quot;, &quot;vip&quot;, &quot;fraud&quot;]<br />
+                  <span style={{ color: 'var(--danger)' }}>Problem:</span> How do we know &quot;vip&quot; belongs to Order 1, Order 2 was empty, and &quot;fraud&quot; starts Order 3?
+                </div>
+                <p style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  Google’s <strong>Dremel</strong> paper solved this with two small integer streams: <strong>Repetition (R)</strong> and <strong>Definition (D)</strong> levels (next slide!).
+                </p>
+              </div>
+            </div>
+          ),
+          terms: ['Dictionary Encoding', 'RLE', 'Zone Map', 'Bloom Filter', 'Dremel'],
+          notes: (
+            <>
+              <p>
+                Start on the left panel to anchor four building blocks used in every modern analytical file format
+                (<strong>Apache Parquet</strong> and <strong>Apache ORC</strong>): Dictionary Encoding shrinks strings,
+                RLE collapses sorted runs, Zone Maps prune blocks via <code>[min, max]</code> bounds, and Bloom Filters
+                prune point lookups when rows are not sorted.
+              </p>
+              <p>
+                Now look at the puzzle on the right panel: flat numeric columns like <code>total_usd</code> align 1-to-1
+                with row numbers. But real events contain nested lists like <code>tags[]</code> where Order 1 has two
+                tags, Order 2 has zero tags, and Order 3 has one tag. Storing only the non-empty strings loses list
+                boundaries—which is exactly what Dremel’s <code>R</code> and <code>D</code> integers preserve cleanly.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'dremel-rd-levels-trace',
           title: 'How Parquet Flattens Nested Arrays: Dremel Repetition (R) & Definition (D) Levels',
           subtitle: 'Every value in a nested column is paired with two tiny integers (R, D) so nested structs/lists reconstruct losslessly without pointers.',
@@ -386,11 +436,20 @@ export const dataeng02Topic02ColumnarFormats: Topic = {
           ),
           terms: ['Parquet', 'Lance', 'Vortex', 'Iceberg', 'Delta Lake'],
           notes: (
-            <p>
-              Notice why Parquet’s 1 MB Zstd page model is simultaneously a superpower for sequential SQL scans and a
-              bottleneck for random-row AI dataloaders: high compression ratios across large pages directly trade off
-              against random point-lookup granularity.
-            </p>
+            <>
+              <p>
+                Compare the four workload bars from top to bottom. The green top bar confirms why{' '}
+                <strong>Parquet</strong> remains the universal standard for SQL lakehouses (Iceberg, Delta, DuckDB,
+                Spark): sequential full-column scans get massive Zstd/dictionary compression and Zone-Map pruning.
+              </p>
+              <p>
+                Now look at the red second bar: when PyTorch or a RAG pipeline asks Parquet for 1,000 random row
+                indices, Parquet must decompress whole ~1 MB Data Pages just to pluck 1 row per page. The bottom two bars
+                show the 2024–2026 response: <strong>Lance</strong> gives <code>O(1)</code> random row lookups plus
+                out-of-line image/vector storage, while <strong>Vortex</strong> enables evaluating filters directly on
+                compressed arrays without unpacking everything into raw RAM first.
+              </p>
+            </>
           ),
         },
         {

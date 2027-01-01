@@ -110,6 +110,111 @@ export const socketsAndAfUnixTopic: Topic = {
       ],
       slides: [
         {
+          id: 'sockets-queues-options-primer',
+          title: 'Why Sockets Silently Drop Connections & Stall at 25 req/s',
+          subtitle: 'Motivating two classic TCP production failures and defining the socket, dual-stack, and queue vocabulary.',
+          tag: 'Problem & Primer',
+          fragments: 1,
+          takeaway: 'Every TCP server crosses bind(), listen(), and accept(), while clients resolve dual-stack names via getaddrinfo() + Happy Eyeballs; kernel queue ceilings and Nagle + Delayed-ACK timers govern drops and tail latency.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <Callout kind="pitfall" title="Two Production Mysteries Solved in This Section">
+                  <strong>1. Why does <code>listen(fd, 1024)</code> silently truncate at 128 on older hosts?</strong>{' '}
+                  Linux silently clamps your requested backlog to <code>net.core.somaxconn</code> (which defaulted to{' '}
+                  <code>128</code> before Linux 5.4), dropping final handshake ACKs under connection bursts.{' '}
+                  <strong>2. Why can two small <code>send()</code> calls cap an RPC service at 25 req/s?</strong>{' '}
+                  Sending a small header followed by a small body without <code>TCP_NODELAY</code> locks Nagle’s
+                  algorithm against TCP Delayed ACK, inserting a 40 ms stall per request!
+                </Callout>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                    Plain-English Socket, Dual-Stack &amp; Queue Primer
+                  </div>
+                  <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                      <li>
+                        <strong>Socket lifecycle (<code>bind</code> / <code>listen</code> / <code>accept</code> / <code>connect</code>):</strong>{' '}
+                        <code>bind()</code> assigns a local IP:port; <code>listen()</code> marks a TCP socket passive and
+                        allocates handshake queues; <code>accept()</code> dequeues one ready client into a new FD;{' '}
+                        <code>connect()</code> starts a client’s 3-way handshake.
+                      </li>
+                      <li>
+                        <strong>Dual-stack (<code>AF_INET6</code>, <code>IPV6_V6ONLY</code>):</strong> Binding one{' '}
+                        <code>AF_INET6</code> wildcard socket (<code>::</code>) with <code>IPV6_V6ONLY = 0</code> accepts
+                        both IPv6 and IPv4-mapped (<code>::ffff:1.2.3.4</code>) clients on a single FD.
+                      </li>
+                      <li>
+                        <strong><code>getaddrinfo</code> &amp; Happy Eyeballs (RFC 8305):</strong> <code>getaddrinfo()</code>{' '}
+                        resolves a host into IPv6 (<code>AAAA</code>) and IPv4 (<code>A</code>) records. Happy Eyeballs
+                        starts nonblocking IPv6 <code>connect()</code> first, then races IPv4 after ~250 ms so blackholed
+                        IPv6 never stalls for 30–127 s.
+                      </li>
+                      <li>
+                        <strong>SYN Queue vs. Accept Queue (<code>net.core.somaxconn</code>):</strong> The SYN queue holds
+                        incomplete handshakes (<code>SYN</code> in, <code>SYN-ACK</code> sent); the Accept queue holds
+                        completed connections awaiting <code>accept()</code>, capped at <code>min(backlog, somaxconn)</code>.
+                      </li>
+                    </ul>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                      <li>
+                        <strong><code>SO_REUSEADDR</code> vs. <code>SO_REUSEPORT</code>:</strong>{' '}
+                        <code>SO_REUSEADDR</code> lets a restarting server re-<code>bind()</code> over lingering{' '}
+                        <code>TIME_WAIT</code> sockets; <code>SO_REUSEPORT</code> lets multiple active listeners (same UID)
+                        share one IP:port via kernel 4-tuple hashing.
+                      </li>
+                      <li>
+                        <strong>Nagle’s Algorithm &amp; Delayed ACK (<code>TCP_NODELAY</code>):</strong> Nagle holds back
+                        small writes (&lt; MSS) while prior data is unacknowledged; TCP Delayed ACK waits up to 40 ms on
+                        Linux to piggyback ACKs on a reply. <code>TCP_NODELAY</code> disables Nagle.
+                      </li>
+                      <li>
+                        <strong><code>MSG_NOSIGNAL</code>:</strong> A per-call <code>send()</code> flag on Linux
+                        (<code>SO_NOSIGPIPE</code> socket option on BSD/macOS) that suppresses the process-killing{' '}
+                        <code>SIGPIPE</code> signal when writing to a closed socket, returning <code>-1 (EPIPE)</code> cleanly.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: [
+            'bind',
+            'listen',
+            'accept',
+            'connect',
+            'AF_INET6',
+            'IPV6_V6ONLY',
+            'getaddrinfo',
+            'Happy Eyeballs',
+            'somaxconn',
+            'SO_REUSEADDR',
+            'SO_REUSEPORT',
+            'TCP_NODELAY',
+            'Delayed ACK',
+            'MSG_NOSIGNAL',
+          ],
+          notes: (
+            <>
+              <p>
+                Many TCP surprises trace back to defaults designed for 1980s interactive terminals and 1990s server
+                memory budgets. Nagle’s algorithm and TCP Delayed ACK were built to keep single-keystroke Telnet sessions
+                from flooding slow links with 41-byte packets, while <code>somaxconn = 128</code> protected tiny kernels
+                from allocating too many socket buffers.
+              </p>
+              <p>
+                In modern low-latency services, those defaults collide: high-concurrency bursts overflow an un-tuned
+                128-slot accept queue, and request-response RPCs hit 40 ms stalls whenever an application splits headers
+                and payloads across separate <code>send()</code> calls. On the next two slides, we walk through the kernel
+                queue diagram and trace the exact millisecond timeline of that 25 req/s bottleneck.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'dual-stack-and-listen-queues',
           title: 'Modern Dual-Stack Sockets & SYN vs. Accept Queues',
           subtitle: 'Why hardcoded AF_INET gethostbyname() breaks IPv6 networks, and what listen(fd, backlog) actually caps.',
@@ -151,10 +256,29 @@ export const socketsAndAfUnixTopic: Topic = {
           notes: (
             <>
               <p>
-                A classic production surprise happens when a service passes <code>listen(fd, 1024)</code> on an older Linux
-                container where <code>/proc/sys/net/core/somaxconn</code> is still <code>128</code>: the kernel silently
-                clamps the accept queue to 128! During a connection spike, the accept queue fills, incoming ACKs are dropped
-                (or reset if <code>tcp_abort_on_overflow=1</code>), and clients see mysterious 1s / 3s SYN-retry latency spikes.
+                <strong>Guided Walkthrough — Left Panel (SYN &amp; Accept Queues):</strong> Start on the left box labeled{' '}
+                <em>TCP listen(fd, backlog) Two-Queue Pipeline</em>. When a client sends a TCP <code>SYN</code>, the
+                kernel places a lightweight half-open entry in box <strong>1. SYN Queue (Incomplete)</strong> (bounded by{' '}
+                <code>tcp_max_syn_backlog</code>, or bypassed safely via SYN cookies during a flood) and replies with{' '}
+                <code>SYN-ACK</code>. Follow the arrow rightward once the client’s final <code>ACK</code> arrives: the
+                kernel promotes that connection into box <strong>2. Accept Queue (Established)</strong>, where it waits for
+                your process to call <code>accept()</code>. Notice the ceiling formula{' '}
+                <code>min(backlog, somaxconn)</code>: if a container still sets{' '}
+                <code>/proc/sys/net/core/somaxconn = 128</code>, passing <code>listen(fd, 1024)</code> is silently
+                clamped to 128! Look at the red box underneath: when the Accept Queue is full and{' '}
+                <code>tcp_abort_on_overflow = 0</code> (the Linux default), the kernel silently drops the client’s final{' '}
+                <code>ACK</code> and keeps the socket in <code>SYN_RECV</code>, forcing exponential 1 s / 3 s / 7 s{' '}
+                <code>SYN-ACK</code> retries instead of a clean fail-fast <code>RST</code>.
+              </p>
+              <p>
+                <strong>Guided Walkthrough — Right Panel (SO_REUSEPORT Sharded Accept Loops):</strong> Now follow the right
+                side of the diagram. Normally, multiple threads calling <code>accept()</code> on a single listening socket
+                contend on one shared socket lock. When each worker creates its own listening socket on port 443 with{' '}
+                <code>SO_REUSEPORT</code> (restricted to the same effective UID), the kernel computes a deterministic{' '}
+                <strong>4-tuple hash</strong> <code>hash(src_ip, dst_ip, src_port, dst_port) % N</code> and steers each
+                incoming connection directly into one worker’s private queue—eliminating accept-lock contention and
+                enabling zero-downtime binary restarts. Pair this on the client with <code>getaddrinfo()</code> + Happy
+                Eyeballs (250 ms IPv6/IPv4 race) and on the server with dual-stack <code>[::]</code> (<code>IPV6_V6ONLY = 0</code>).
               </p>
             </>
           ),
@@ -228,16 +352,28 @@ export const socketsAndAfUnixTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice a subtle difference between <code>SO_REUSEADDR</code> and <code>SO_REUSEPORT</code>:
-                <code>SO_REUSEADDR</code> lets a new socket bind over dead <code>TIME_WAIT</code> sockets (or a more specific
-                IP over wildcard), whereas <code>SO_REUSEPORT</code> lets multiple <em>actively listening</em> sockets share
-                the exact same IP and port (restricted to the same effective UID to prevent port hijacking).
+                <strong>Concrete Worked Timeline (12 B + 200 B RPC Stall):</strong> Trace the exact clock ticks on a
+                sub-millisecond LAN when <code>TCP_NODELAY</code> is off: (1) At <code>t = 0 ms</code>, the client calls{' '}
+                <code>send()</code> with a <strong>12 B</strong> header. Nothing is unacknowledged yet, so TCP sends
+                Packet 1 (12 B) immediately. (2) At <code>t = 0.1 ms</code>, the client calls <code>send()</code> with the{' '}
+                <strong>200 B</strong> body. Because the 12 B packet is still unacknowledged and 200 B is smaller than one
+                MSS (~1,460 B), Nagle’s rule buffers the 200 B locally. (3) At <code>t = 0.2 ms</code>, the server receives
+                12 B, cannot finish parsing the 212 B request yet, and its TCP stack starts the <strong>40 ms Delayed ACK</strong>{' '}
+                timer waiting to piggyback an ACK onto a reply. (4) At <code>t = 40.2 ms</code>, the server’s timer expires
+                and sends a bare ACK for the 12 B header. (5) At <code>t = 40.3 ms</code>, Nagle finally releases the{' '}
+                <strong>200 B</strong> body! One synchronous RPC therefore takes ~40 ms, capping throughput at{' '}
+                <code>1,000 ms / 40 ms = 25 req/s</code>. Setting <code>TCP_NODELAY = 1</code> and/or coalescing header +
+                body with <code>writev()</code> eliminates the 40 ms wait completely.
               </p>
               <p>
-                On macOS/BSD, <code>MSG_NOSIGNAL</code> is unavailable on <code>send()</code>; instead set{' '}
-                <code>setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &amp;one, sizeof(one))</code> once right after{' '}
-                <code>socket()</code> / <code>accept()</code>. On Linux, pass <code>MSG_NOSIGNAL</code> to{' '}
-                <code>send()</code>/<code>sendmsg()</code> or ignore <code>SIGPIPE</code> process-wide via{' '}
+                Also note the distinction between <code>SO_REUSEADDR</code> and <code>SO_REUSEPORT</code>:{' '}
+                <code>SO_REUSEADDR</code> lets a new socket bind over dead <code>TIME_WAIT</code> sockets (or a more
+                specific IP over a wildcard), whereas <code>SO_REUSEPORT</code> lets multiple <em>actively listening</em>{' '}
+                sockets share the exact same IP and port (same effective UID). Finally, on macOS/BSD where{' '}
+                <code>MSG_NOSIGNAL</code> does not exist, set{' '}
+                <code>setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &amp;one, sizeof(one))</code> right after{' '}
+                <code>socket()</code> / <code>accept()</code>; on Linux, pass <code>MSG_NOSIGNAL</code> to{' '}
+                <code>send()</code>/<code>sendmsg()</code> or ignore <code>SIGPIPE</code> via{' '}
                 <code>sigaction(SIGPIPE, SIG_IGN)</code>.
               </p>
             </>
@@ -269,17 +405,18 @@ export const socketsAndAfUnixTopic: Topic = {
                     AF_UNIX Socket Types &amp; Namespaces
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li><strong><code>AF_UNIX</code> (Unix domain socket):</strong> Local kernel-memory IPC endpoint bypassing IP routing, checksums, and TCP slow-start.</li>
                     <li><strong><code>SOCK_STREAM</code>:</strong> Ordered byte stream (no message boundaries — needs framing).</li>
-                    <li><strong><code>SOCK_DGRAM</code>:</strong> Reliable, ordered datagrams on Linux local domain (preserves boundaries, fails with <code>EAGAIN</code>/blocks if queue full).</li>
+                    <li><strong><code>SOCK_DGRAM</code>:</strong> Reliable, ordered local datagrams (preserves boundaries, blocks/<code>EAGAIN</code> if queue full).</li>
                     <li><strong><code>SOCK_SEQPACKET</code>:</strong> Connection-oriented, ordered, <strong>and</strong> preserves exact message boundaries (<code>MSG_EOR</code>)!</li>
-                    <li><strong>Filesystem path vs. Abstract (<code>sun_path[0] == '\0'</code>):</strong> Filesystem sockets obey directory permissions &amp; require <code>unlink()</code> before re-bind. Linux abstract sockets auto-clean on close, but bypass filesystem DAC permissions (visible to all UIDs in the same network namespace!).</li>
+                    <li><strong>Filesystem path vs. Abstract (<code>sun_path[0] == '\0'</code>):</strong> Filesystem sockets obey directory permissions &amp; require <code>unlink()</code> before re-bind. Abstract sockets auto-clean on close, but bypass filesystem DAC permissions (visible to all UIDs in the same network namespace!).</li>
                   </ul>
                 </div>
               </Fragment>
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
                   <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
-                    Kernel Peer Attestation (SO_PEERCRED)
+                    Kernel Peer Attestation (SO_PEERCRED &amp; SO_PEERPIDFD)
                   </div>
                   <div
                     className="mono"
@@ -298,8 +435,8 @@ export const socketsAndAfUnixTopic: Topic = {
                     // cred.pid, cred.uid, cred.gid stamped at connect()!
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                    <li>Unforgeable: kernel snapshots caller’s credentials at <code>connect()</code> (or <code>socketpair()</code>).</li>
-                    <li><strong>Linux 6.5+ <code>SO_PEERPIDFD</code>:</strong> Returns a <code>pidfd</code> directly so even <code>cred.pid</code> cannot suffer PID-reuse TOCTOU!</li>
+                    <li>Unforgeable: kernel snapshots caller’s credentials in <code>struct ucred</code> at <code>connect()</code> (or <code>socketpair()</code>).</li>
+                    <li><strong>Linux 6.5+ <code>SO_PEERPIDFD</code>:</strong> Returns a kernel process descriptor (<code>pidfd</code>) directly so even <code>cred.pid</code> cannot suffer PID-reuse TOCTOU (Time-of-Check to Time-of-Use) races!</li>
                   </ul>
                 </div>
               </Fragment>
@@ -309,16 +446,20 @@ export const socketsAndAfUnixTopic: Topic = {
           notes: (
             <>
               <p>
-                <code>AF_UNIX</code> skips IP routing, checksums, and TCP slow-start/congestion control — copying straight
-                from sender user buffer into receiver <code>sk_buff</code> queues. Combine <code>AF_UNIX</code> with{' '}
-                <code>SO_PEERCRED</code> whenever a local daemon (like <code>systemd</code>, D-Bus, Docker, or a secrets
-                agent) needs zero-token cryptographic-free authentication of which UID/GID connected.
+                <strong>Choosing Socket Type &amp; Verifying Identity:</strong> Unlike TCP over loopback,{' '}
+                <code>AF_UNIX</code> skips IP headers, checksums, and congestion control — copying directly from sender
+                user memory into the receiver’s kernel <code>sk_buff</code> queue. Use <code>SOCK_SEQPACKET</code> when
+                you want TCP-like connection ordering without writing manual length-prefix framing. On the right card,{' '}
+                <code>SO_PEERCRED</code> asks the kernel for the exact <code>pid</code>, <code>uid</code>, and{' '}
+                <code>gid</code> that initiated the connection — critical for local daemons like <code>systemd</code>,
+                D-Bus, Docker, or a secrets agent. Using Linux 6.5+ <code>SO_PEERPIDFD</code> goes a step further by
+                pinning a <code>pidfd</code> so an exited client’s PID can never be recycled before your authorization check.
               </p>
               <Callout kind="pitfall" title="Abstract Namespace Security Trap">
                 Because abstract socket addresses (<code>\0/tmp/my_svc</code>) have no inode on disk, <code>chmod()</code>{' '}
                 cannot restrict who connects to them — any unprivileged user or container sharing the network namespace can
-                connect! Always enforce <code>SO_PEERCRED</code> UID checks or bind a path inside a <code>0700</code>{' '}
-                runtime directory (e.g., <code>/run/myservice/api.sock</code>).
+                connect! Always enforce <code>SO_PEERCRED</code> UID checks or bind a filesystem socket inside a{' '}
+                <code>0700</code> runtime directory (e.g., <code>/run/myservice/api.sock</code>).
               </Callout>
             </>
           ),
@@ -333,6 +474,13 @@ export const socketsAndAfUnixTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ padding: '0.5rem 0.7rem', fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                  <strong style={{ color: 'var(--accent)' }}>Control-Message Key:</strong>{' '}
+                  <code>SCM_RIGHTS</code> = ancillary message passing Open File Description refs ·{' '}
+                  <code>cmsghdr</code> = kernel control header (level/type/len) ·{' '}
+                  <code>CMSG_SPACE()</code> = aligned buffer size macro ·{' '}
+                  <code>MSG_CMSG_CLOEXEC</code> = atomically sets <code>FD_CLOEXEC</code> on received FDs.
+                </div>
                 <CodeWalkthrough
                   title="Passing & Receiving File Descriptors via SCM_RIGHTS"
                   filename="fd_pass.c"
@@ -393,12 +541,24 @@ recvmsg(unix_sock, &rmsg, MSG_CMSG_CLOEXEC);`}
           notes: (
             <>
               <p>
-                Two subtle <code>SCM_RIGHTS</code> pitfalls in production: (1) Always inspect{' '}
-                <code>rmsg.msg_flags &amp; MSG_CTRUNC</code> on the receiver — if the receiver’s ancillary buffer was too
-                small, the kernel silently truncates/drops some passed FDs; (2) never pass an <code>AF_UNIX</code> socket
-                holding in-flight <code>SCM_RIGHTS</code> messages inside another <code>SCM_RIGHTS</code> message recklessly
-                (Linux’s cycle-detecting garbage collector handles reference cycles on <code>AF_UNIX</code> FDs, and high
-                inflight FD counts can hit <code>RLIMIT_NOFILE</code> or unix GC limits).
+                <strong>Code Walkthrough (<code>fd_pass.c</code>):</strong> Walk through the sender top-to-bottom. First
+                (lines 3–4), we attach a 1-byte <code>dummy</code> payload in <code>struct iovec</code>; without at least
+                1 byte of ordinary stream data on <code>SOCK_STREAM</code>, <code>recvmsg()</code> could interpret a
+                0-byte return as EOF. Next (line 5), we allocate the ancillary control buffer inside a <code>union</code>{' '}
+                with <code>struct cmsghdr</code> using <code>CMSG_SPACE(sizeof(int))</code> so the stack buffer meets the
+                kernel’s alignment rules. Lines 7–12 wire that buffer into <code>msg.msg_control</code> and populate the
+                first <code>cmsghdr</code> with <code>SOL_SOCKET</code> / <code>SCM_RIGHTS</code> and the unpadded payload
+                length <code>CMSG_LEN(sizeof(int))</code>. Line 13 uses <code>memcpy()</code> instead of{' '}
+                <code>*(int *)CMSG_DATA(cmsg) = ...</code> to avoid C strict-aliasing undefined behavior before{' '}
+                <code>sendmsg(..., MSG_NOSIGNAL)</code> transmits the capability.
+              </p>
+              <p>
+                On the receiver (line 17), always pass <code>MSG_CMSG_CLOEXEC</code> to <code>recvmsg()</code> so the
+                kernel atomically marks the newly installed FD with <code>FD_CLOEXEC</code> — preventing a concurrent{' '}
+                <code>fork()</code> + <code>execve()</code> thread from leaking a privileged file descriptor. Also check{' '}
+                <code>rmsg.msg_flags &amp; MSG_CTRUNC</code> (if the receive control buffer was too small, the kernel
+                silently drops trailing FDs), and note that Linux’s cycle-detecting garbage collector handles nested{' '}
+                <code>AF_UNIX</code> FD cycles, though passing too many in-flight FDs can hit <code>RLIMIT_NOFILE</code>.
               </p>
             </>
           ),
@@ -443,7 +603,9 @@ recvmsg(unix_sock, &rmsg, MSG_CMSG_CLOEXEC);`}
             <p>
               Both issues stem from trusting implicit defaults: TCP’s Nagle heuristic assumes bulk streaming rather than
               request-response RPCs, and abstract <code>AF_UNIX</code> sockets assume network-namespace isolation equates
-              to access control.
+              to access control. Why the distractors fail: <code>listen()</code> backlog only governs the accept queue (not
+              Nagle), <code>SO_KEEPALIVE</code> probes dead idle peers over minutes/hours rather than 40 ms RPCs, and{' '}
+              <code>IPV6_V6ONLY</code> only controls dual-stack binding.
             </p>
           ),
         },

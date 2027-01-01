@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, Fragment, MetricChart, SequenceDiagram } from '@/primitives';
+import { CheckQuestion, Fragment, MathFormula, MetricChart, SequenceDiagram } from '@/primitives';
 
 function ZnsVsFdpSvg() {
   return (
@@ -16,7 +16,7 @@ function ZnsVsFdpSvg() {
         1. Standard FTL (Unhinted)
       </text>
       <text x="140" y="45" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
-        Log-on-Log GC Amplification (WA ≈ 2.5–4.0×)
+        Log-on-Log GC Amplification (WAF ≈ 3.0×)
       </text>
       <rect x="28" y="58" width="224" height="72" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="140" y="74" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--text)">
@@ -54,7 +54,7 @@ function ZnsVsFdpSvg() {
         2. Zoned Namespaces (ZNS)
       </text>
       <text x="410" y="45" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
-        Host-Managed Sequential Zones (WA ≈ 1.0×)
+        Host-Managed Zones (WAF ≈ 1.05×)
       </text>
       <rect x="298" y="58" width="224" height="33" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
       <text x="410" y="78" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--danger)">
@@ -83,7 +83,7 @@ function ZnsVsFdpSvg() {
         3. Flexible Data Placement (FDP)
       </text>
       <text x="680" y="45" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
-        Standard Random LBAs + Placement ID (WA ≈ 1.0×)
+        Standard LBAs + Placement ID (WAF ≈ 1.05×)
       </text>
       <rect x="568" y="58" width="224" height="33" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
       <text x="680" y="78" textAnchor="middle" fontSize="8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -114,7 +114,7 @@ export const znsAndFdpPlacementTopic: Topic = {
   number: '4.2',
   title: 'Namespaces, Streams, ZNS & Flexible Data Placement (FDP)',
   summary:
-    'Eliminating log-on-log write amplification: NVMe Namespaces and Streams, Zoned Namespaces (ZNS) with Zone Append, and NVMe FDP Reclaim Unit Handles cutting WA toward 1.0.',
+    'Eliminating log-on-log write amplification: NVMe Namespaces and Streams, Zoned Namespaces (ZNS) with Zone Append, and NVMe FDP Reclaim Unit Handles cutting WAF toward 1.05x.',
   status: 'ready',
   sections: [
     {
@@ -123,51 +123,63 @@ export const znsAndFdpPlacementTopic: Topic = {
       title: 'Zoned Namespaces (ZNS) vs. Flexible Data Placement (FDP)',
       depth: 'mechanism',
       summary:
-        'Why standard block FTLs suffer 3x write amplification, how ZNS exposes append-only erase zones, and how FDP achieves WA ≈ 1.0 via Placement IDs without breaking standard block I/O.',
-      terms: ['Log-on-Log', 'Namespaces', 'NVMe Streams', 'ZNS', 'Zone Append', 'FDP', 'Reclaim Unit Handle'],
+        'Why standard block FTLs suffer 3x write amplification, how ZNS exposes append-only erase zones, and how FDP achieves WAF ≈ 1.05x via Placement IDs without breaking standard block I/O.',
+      terms: ['Log-on-Log', 'WAF', 'Namespaces', 'NVMe Streams', 'ZNS', 'Zone Append', 'FDP', 'RUH', 'PID'],
       slides: [
         {
           id: 'log-on-log-and-zns-vs-fdp',
-          title: 'Stage 2/3 — Breaking the "Log-on-Log" Write Amplification Curse',
-          subtitle: 'When an LSM-tree or CoW filesystem runs atop an unhinted block FTL, two garbage collectors fight.',
-          tag: 'Placement Architecture',
+          title: 'Breaking the "Log-on-Log" Write Amplification Curse',
+          subtitle: 'When an LSM-tree like RocksDB runs atop an unhinted block FTL, two garbage collectors fight—and every term defined on canvas.',
+          tag: 'Placement Primer',
           fragments: 2,
           takeaway:
-            'Both ZNS and FDP eliminate FTL lifetime mixing (WA → ~1.0): ZNS gives the host raw sequential zones (zero device FTL DRAM/OP, requires append-only software), while FDP accepts normal random LBAs tagged with a Placement ID.',
+            'Both ZNS and FDP eliminate FTL lifetime mixing (WAF 3.0× → ~1.05×): ZNS exposes append-only erase zones (zero device FTL DRAM/OP), while FDP accepts standard random LBAs tagged with a Placement Identifier (PID).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <ZnsVsFdpSvg />
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                  gap: '0.75rem',
-                }}
-              >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Namespaces &amp; Legacy NVMe Streams</div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>NVMe Namespaces</strong> partition an SSD into independent LBA ranges (e.g.,{' '}
-                      <code>/dev/nvme0n1</code> vs. <code>n2</code> for multi-tenant isolation), while{' '}
-                      <strong>NVMe 1.3 Streams</strong> added coarse Stream IDs—but lacked standardized mapping to
-                      physical erase units, resulting in inconsistent vendor adoption before FDP.
-                    </p>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                    <div className="panel-box-title">Why Log-on-Log Fails (Core Vocabulary)</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>LSM-tree &amp; RocksDB:</strong> Databases using a <strong>Log-Structured Merge-tree (LSM-tree)</strong>{' '}
+                        (like <strong>RocksDB</strong>) write short-lived Write-Ahead Logs (WALs) alongside long-lived
+                        compacted SSTable files sequentially.
+                      </li>
+                      <li>
+                        <strong>Log-on-Log Mismatch:</strong> Because an unhinted SSD <strong>FTL (Flash Translation Layer)</strong>{' '}
+                        cannot see application lifetimes, it packs Hot WAL pages and Cold SSTables into the same NAND erase
+                        block—creating a second, conflicting garbage collector inside the drive!
+                      </li>
+                      <li>
+                        <strong>WAF (Write Amplification Factor):</strong>{' '}
+                        <span className="mono">Physical NAND Writes ÷ Host Logical Writes</span>. Ideal is <code>1.0×</code>;
+                        log-on-log mixing inflates WAF to <code>2.5×–4.0×</code>.
+                      </li>
+                    </ul>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Real-World WA Impact (Hyperscale Flash)</div>
-                    <MetricChart
-                      title="Observed Device Write Amplification (Mixed Hot/Cold Workload)"
-                      allowScaleToggle={false}
-                      defaultScale="linear"
-                      items={[
-                        { label: 'Standard Block FTL (7% OP)', value: 3.1, displayValue: '3.1× WA', tone: 'danger' },
-                        { label: 'ZNS (RocksDB ZenFS)', value: 1.04, displayValue: '1.04× WA', tone: 'accent' },
-                        { label: 'FDP (Meta CacheLib / RocksDB)', value: 1.02, displayValue: '1.02× WA', tone: 'ok' },
-                      ]}
-                    />
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                    <div className="panel-box-title">Namespaces, ZNS &amp; FDP Defined</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>Namespaces &amp; Streams:</strong> <strong>NVMe Namespaces</strong> partition an SSD into
+                        isolated LBA ranges (<code>nvme0n1</code>, <code>n2</code>); legacy <strong>NVMe 1.3 Streams</strong>{' '}
+                        offered coarse Stream IDs without guaranteeing separate erase units.
+                      </li>
+                      <li>
+                        <strong>ZNS (Zoned Namespaces) &amp; Zone Append:</strong> Splits the SSD into large sequential-write
+                        zones matching physical erase blocks; multiple writers use lockless <strong>Zone Append</strong> and
+                        bulk <code>Zone Reset</code>.
+                      </li>
+                      <li>
+                        <strong>FDP (Flexible Data Placement):</strong> Keeps normal random-LBA writes while tagging each
+                        write with a <strong>PID (Placement Identifier)</strong> that routes to an isolated{' '}
+                        <strong>RUH (Reclaim Unit Handle)</strong>.
+                      </li>
+                    </ul>
                   </div>
                 </Fragment>
               </div>
@@ -176,23 +188,115 @@ export const znsAndFdpPlacementTopic: Topic = {
           notes: (
             <>
               <p>
-                Modern databases and filesystems (RocksDB LSM-trees, ZFS/Btrfs CoW, Ceph BlueStore) already write
-                sequentially in large append-only segments and perform their own compaction/GC. Yet when they write
-                through a standard block interface, the SSD&apos;s FTL has no idea which LBAs belong to a short-lived
-                Write-Ahead Log (WAL) vs. a 10-hour-old L4 SSTable—so it interleaves both into the same NAND erase
-                block!
+                Walk across the three columns of the diagram from left to right to see the architectural progression:
               </p>
+              <ol>
+                <li>
+                  <strong>Column 1 (Standard FTL — Red):</strong> Look inside <code>Erase Block #0</code>. Hot cache/WAL
+                  pages and Cold RocksDB SSTable pages are interleaved sequentially by arrival order. Minutes later, the
+                  Hot pages are overwritten and marked invalid—but the SSD cannot erase a block until those surviving
+                  Cold pages are copied elsewhere, driving <strong>WAF (Write Amplification Factor)</strong> toward 3×
+                  and spiking <code>p99.9</code> latency during Garbage Collection (GC).
+                </li>
+                <li>
+                  <strong>Column 2 (ZNS — Blue):</strong> The host explicitly places Hot writes in <code>Zone 0</code>{' '}
+                  and Cold SSTables in <code>Zone 1</code>. When Hot data expires, the host issues a single{' '}
+                  <code>Zone Reset</code> with zero device-side GC copying!
+                </li>
+                <li>
+                  <strong>Column 3 (FDP — Green):</strong> Standard random-LBA software keeps working unchanged, simply
+                  attaching <code>PID=0</code> (Hot) or <code>PID=1</code> (Cold) so the SSD controller steers them into
+                  separate physical Reclaim Units via <strong>RUH 0</strong> and <strong>RUH 1</strong>.
+                </li>
+              </ol>
+            </>
+          ),
+        },
+        {
+          id: 'worked-waf-comparison',
+          title: 'Worked Comparison: Conventional FTL (3.0× WAF) vs. ZNS / FDP (~1.05× WAF)',
+          subtitle: 'Trace 100 GiB of mixed hot/cold application writes to see why lifetime isolation cuts flash wear nearly 3×.',
+          tag: 'Worked WAF Math',
+          fragments: 2,
+          takeaway:
+            'Under a mixed 50% hot / 50% cold workload, a conventional FTL copies stranded cold pages repeatedly (100 GiB → 300 GiB NAND writes = 3.0× WAF), whereas ZNS/FDP isolate streams cleanly (100 GiB → ~105 GiB = ~1.05× WAF).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <MetricChart
+                title="Observed Device Write Amplification Factor (WAF — Mixed Hot Cache + Cold SSTable Workload)"
+                allowScaleToggle={false}
+                defaultScale="linear"
+                items={[
+                  { label: 'Conventional Block FTL (7% OP)', sublabel: 'Hot + Cold mixed inside erase blocks', value: 3.0, displayValue: '3.0× WAF', tone: 'danger' },
+                  { label: 'ZNS (RocksDB ZenFS)', sublabel: 'Append-only zones + Zone Reset', value: 1.04, displayValue: '1.04× WAF', tone: 'accent' },
+                  { label: 'FDP (Meta CacheLib / RocksDB)', sublabel: 'PID → isolated Reclaim Unit Handles', value: 1.05, displayValue: '~1.05× WAF', tone: 'ok' },
+                ]}
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', borderTop: '3px solid var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      Conventional Block FTL (WAF = 3.0×)
+                    </div>
+                    <p style={{ margin: '0 0 0.45rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Host writes <strong>100 GiB</strong> (<span className="mono">50 GiB</span> Hot 10-min TTL +{' '}
+                      <span className="mono">50 GiB</span> Cold 12-hr SSTables) into an SSD with 7% Over-Provisioning (OP):
+                    </p>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <li>Hot &amp; Cold interleave in shared erase blocks; when Hot dies, ~67% of each victim block is still valid Cold data.</li>
+                      <li>Greedy GC copies those surviving Cold pages repeatedly across reclaim cycles: <strong>+200 GiB extra GC writes</strong>.</li>
+                    </ul>
+                    <div style={{ marginTop: '0.45rem' }}>
+                      <MathFormula tex="\text{WAF}_{\text{FTL}} = \frac{100 + 200\text{ GiB}}{100\text{ GiB}} = 3.0\times" />
+                    </div>
+                  </div>
+                </Fragment>
+
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%', borderTop: '3px solid var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      ZNS / FDP Stream Isolation (WAF ≈ 1.05×)
+                    </div>
+                    <p style={{ margin: '0 0 0.45rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Exact same <strong>100 GiB</strong> workload, routed by Zone (ZNS) or <code>PID=0/1</code> (FDP):
+                    </p>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <li>Hot writes land strictly in Hot Zones/RUH 0; Cold SSTables land strictly in Cold Zones/RUH 1.</li>
+                      <li>When Hot expires, ~95–100% of its erase unit is already dead—only <strong>~5 GiB</strong> of edge pages need copying.</li>
+                    </ul>
+                    <div style={{ marginTop: '0.45rem' }}>
+                      <MathFormula tex="\text{WAF}_{\text{ZNS/FDP}} = \frac{100 + 5\text{ GiB}}{100\text{ GiB}} = 1.05\times" />
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
               <p>
-                This <strong>Log-on-Log</strong> mismatch forces the SSD controller to repeatedly read and rewrite
-                innocent cold SSTable pages during FTL garbage collection, driving device Write Amplification (WA) to{' '}
-                <strong>2.5×–4×</strong>, burning QLC/TLC P/E cycles, and causing nasty GC latency spikes.
+                Walk through the two worked boxes side-by-side. Notice why Write Amplification directly translates to
+                hardware cost and tail latency:
               </p>
+              <ul>
+                <li>
+                  <strong>Endurance &amp; TCO:</strong> At <code>WAF = 3.0×</code>, writing 100 GiB from your application
+                  burns <strong>300 GiB</strong> of precious TLC/QLC NAND Program/Erase (P/E) endurance cycles. Cutting
+                  WAF to <code>1.05×</code> extends flash lifetime by <code>3.0 / 1.05 ≈ 2.86×</code> (or lets fleets
+                  replace expensive high-DWPD enterprise SSDs with cheaper read-intensive / QLC drives).
+                </li>
+                <li>
+                  <strong>Over-Provisioning (OP) vs. Placement:</strong> Conventional enterprise drives hide 28% extra
+                  spare flash (OP) just to soften mixed-block GC—sacrificing raw capacity you paid for. ZNS and FDP
+                  achieve even lower WAF without hiding 28% of the drive!
+                </li>
+              </ul>
             </>
           ),
         },
         {
           id: 'zns-zone-append-intern',
-          title: 'Stage 3/4 — ZNS Zone State Machine & Lockless Zone Append',
+          title: 'ZNS Zone State Machine & Lockless Zone Append',
           subtitle: 'Why standard sequential writes serialize on a host write-pointer lock, and how Zone Append fixes it.',
           tag: 'ZNS Internals',
           fragments: 1,
@@ -201,7 +305,7 @@ export const znsAndFdpPlacementTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <SequenceDiagram
-                title="ZNS Standard Write (Serialized) vs. Zone Append (Parallel Lockless)"
+                title="ZNS Lockless Zone Append (Multiple Threads Writing Parallelly to Zone #7)"
                 actors={[
                   { id: 't1', label: 'Thread A', sublabel: 'RocksDB Flush' },
                   { id: 't2', label: 'Thread B', sublabel: 'RocksDB Compact' },
@@ -252,25 +356,36 @@ export const znsAndFdpPlacementTopic: Topic = {
           notes: (
             <>
               <p>
-                Under standard ZNS sequential <code>Write</code> commands, every write must land at the exact current{' '}
-                <strong>Write Pointer (WP)</strong> or fail with <em>Invalid Write Pointer</em>. If an application has
-                two threads writing to the same zone—or if Linux&apos;s block layer reorders two I/Os—the queue depth per
-                zone collapses to <strong>QD = 1</strong>.
+                Trace the four arrows in the <code>SequenceDiagram</code> above from top to bottom:
               </p>
-              <p>
-                <strong>Zone Append (NVMe ZNS TP 4053)</strong> solves this cleanly: the host specifies only the{' '}
-                <em>Zone Start LBA</em> (ZSLBA), and the SSD hardware allocates the next physical offset, increments WP,
-                and returns the chosen LBA in <code>CQE DW0</code>. Systems like <strong>F2FS</strong>,{' '}
-                <strong>Btrfs (zoned mode)</strong>, and <strong>RocksDB ZenFS</strong> use Zone Append to hit full
-                PCIe bandwidth at QD=16+ within a single zone.
-              </p>
+              <ol>
+                <li>
+                  <strong>Why standard sequential <code>Write</code> fails at concurrency:</strong> Every normal ZNS write
+                  must specify the exact current <strong>Write Pointer (WP)</strong> or the drive rejects it with{' '}
+                  <em>Invalid Write Pointer</em>. If Thread A and Thread B both flush RocksDB SSTables to Zone #7, or if
+                  Linux&apos;s block scheduler reorders two requests, one fails—forcing a host mutex and collapsing queue
+                  depth per zone to <code>QD = 1</code>!
+                </li>
+                <li>
+                  <strong>Arrows 1 &amp; 2 (Zone Append submissions):</strong> With <strong>Zone Append (NVMe TP 4053)</strong>,
+                  both Thread A and Thread B pass the zone&apos;s base <em>Zone Start LBA (ZSLBA = 0x0)</em> in parallel
+                  with zero host locking.
+                </li>
+                <li>
+                  <strong>Arrows 3 &amp; 4 (Controller-assigned LBA in CQE DW0):</strong> The ZNS SSD controller picks the
+                  exact order inside NAND, advances the WP (<code>0x100 → 0x120 → 0x140</code>), and echoes each
+                  thread&apos;s assigned LBA back inside <strong>CQE DW0</strong>. Systems like <strong>F2FS</strong>,{' '}
+                  <strong>Btrfs (zoned mode)</strong>, and <strong>RocksDB ZenFS</strong> simply record the returned LBA
+                  in their index.
+                </li>
+              </ol>
             </>
           ),
         },
         {
           id: 'fdp-reclaim-unit-handles',
-          title: 'Stage 4/5 — Flexible Data Placement (FDP, TP 4146) Internals',
-          subtitle: 'Achieving ZNS-grade WA ≈ 1.0 while keeping standard random-LBA block compatibility.',
+          title: 'Flexible Data Placement (FDP, TP 4146) Internals',
+          subtitle: 'Achieving ZNS-grade WAF ≈ 1.05 while keeping standard random-LBA block compatibility.',
           tag: 'NVMe 2.0+ / FDP',
           fragments: 1,
           takeaway:
@@ -288,11 +403,11 @@ export const znsAndFdpPlacementTopic: Topic = {
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                     FDP Hierarchy (NVMe TP 4146)
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     <li><strong>Endurance Group (EG):</strong> Physical media pool sharing wear &amp; Reclaim Unit size (e.g., 1–8 GiB superblock).</li>
                     <li><strong>Reclaim Unit (RU):</strong> Minimum physical erase/reclaim unit inside the SSD.</li>
                     <li><strong>Reclaim Unit Handle (RUH):</strong> Logical pointer to the currently active RU for a stream (e.g., <code>RUH 0</code>=Hot, <code>RUH 1</code>=Cold).</li>
-                    <li><strong>Placement ID (PID):</strong> Passed in SQE <code>DW12 DTYPE=2</code> + <code>DW13 DSPEC=PID</code> on ordinary <code>Write</code> commands!</li>
+                    <li><strong>Placement Identifier (PID):</strong> Passed in SQE <code>DW12 DTYPE=2</code> + <code>DW13 DSPEC=PID</code> on ordinary <code>Write</code> commands!</li>
                   </ul>
                 </div>
 
@@ -301,8 +416,8 @@ export const znsAndFdpPlacementTopic: Topic = {
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                       ZNS vs. FDP: Staff Architectural Trade-Off
                     </div>
-                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      <li><strong>Software Rewrite:</strong> ZNS demands append-only + Zone Reset; FDP needs only tagging writes with PID (optional hint!).</li>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li><strong>Software Rewrite:</strong> ZNS demands append-only + Zone Reset; FDP needs only tagging writes with a PID (optional hint!).</li>
                       <li><strong>SSD DRAM / OP Cost:</strong> ZNS cuts controller FTL DRAM &amp; OP drastically; FDP retains a full 4K FTL table + modest OP.</li>
                       <li><strong>Multi-Tenancy:</strong> FDP supports <em>Initially Isolated</em> vs. <em>Persistently Isolated</em> RUHs across namespaces.</li>
                       <li><strong>Failure Fallback:</strong> If a host ignores PIDs or runs out of RUHs, FDP gracefully falls back to default RUH 0 without I/O errors.</li>
@@ -321,19 +436,26 @@ export const znsAndFdpPlacementTopic: Topic = {
           notes: (
             <>
               <p>
-                Think of <strong>FDP</strong> as the pragmatic middle ground between unmanaged block FTLs and strict
-                ZNS. In ZNS, if a single filesystem or key-value store cannot guarantee strictly sequential writes or
-                cannot tolerate explicit <code>Zone Reset</code> lifecycle management, it simply cannot use a ZNS
-                namespace.
+                Trace the four-level FDP hierarchy in the left card from hardware bottom up to software:
               </p>
-              <p>
-                In FDP, the host inspects supported Placement IDs via <code>nvme fdp status</code> /{' '}
-                <code>I/O Management Receive</code>, then sets <code>DTYPE = 2 (Placement Directive)</code> and{' '}
-                <code>DSPEC = PID</code> inside normal NVMe Write SQEs (or via Linux <code>io_uring</code> /{' '}
-                <code>fcntl(F_SET_RW_HINT)</code> write-lifetime hints mapped to FDP RUHs in modern Linux kernels 6.x).
-                Because each PID steers writes to its own active <strong>Reclaim Unit</strong>, short-lived cache
-                objects invalidate together cleanly, freeing entire RUs with near-zero live page copying.
-              </p>
+              <ol>
+                <li>
+                  <strong>Endurance Group (EG) &amp; Reclaim Unit (RU):</strong> Inside the SSD, an <code>RU</code> is
+                  the physical NAND superblock unit erased together during GC.
+                </li>
+                <li>
+                  <strong>Reclaim Unit Handle (RUH):</strong> An active write cursor pointing into one open{' '}
+                  <code>RU</code>. When that <code>RU</code> fills, the controller automatically rotates the{' '}
+                  <code>RUH</code> to a fresh empty <code>RU</code>—no host <code>Zone Reset</code> needed!
+                </li>
+                <li>
+                  <strong>Placement Identifier (PID):</strong> The host tags normal random-LBA Write SQEs with{' '}
+                  <code>DTYPE=2</code> and <code>DSPEC=PID</code> (or uses Linux 6.x{' '}
+                  <code>fcntl(F_SET_RW_HINT)</code> / <code>io_uring</code> hints). Even if an application accidentally
+                  overwrites an LBA in place, FDP keeps working with zero errors—just falling back gracefully to{' '}
+                  <code>RUH 0</code> if no PID is supplied.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -344,7 +466,7 @@ export const znsAndFdpPlacementTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A hyperscale team runs an in-place flash cache storing mixed 4 KiB hot objects (TTL 10 min) and 64 KiB cold index blobs (TTL 12 hours). Device Write Amplification is 3.4× and p99 read latency spikes during FTL garbage collection. They want WA ≈ 1.0 without rewriting their random-LBA block allocator into an append-only zone manager."
+              scenario="A hyperscale team runs an in-place flash cache storing mixed 4 KiB hot objects (TTL 10 min) and 64 KiB cold index blobs (TTL 12 hours). Device Write Amplification is 3.4× and p99 read latency spikes during FTL garbage collection. They want WAF ≈ 1.05 without rewriting their random-LBA block allocator into an append-only zone manager."
               prompt="Which NVMe feature directly solves their Write Amplification without requiring sequential-write-only Zone Reset logic?"
               options={[
                 {
@@ -359,7 +481,7 @@ export const znsAndFdpPlacementTopic: Topic = {
                 },
                 {
                   id: 'c',
-                  label: 'Use NVMe Flexible Data Placement (FDP) with distinct Placement IDs (PIDs) mapped to separate Reclaim Unit Handles (RUHs).',
+                  label: 'Use NVMe Flexible Data Placement (FDP) with distinct Placement Identifiers (PIDs) mapped to separate Reclaim Unit Handles (RUHs).',
                   detail: 'FDP lets the host tag standard random-LBA Write SQEs (DTYPE=2) so the controller isolates hot and cold streams into separate physical Reclaim Units.',
                 },
                 {
@@ -369,16 +491,35 @@ export const znsAndFdpPlacementTopic: Topic = {
                 },
               ]}
               correctId="c"
-              explanation="FDP (NVMe TP 4146) is specifically designed to cut Write Amplification toward 1.0 while keeping standard random-LBA block semantics. By tagging writes with a Placement ID (PID) mapped to separate Reclaim Unit Handles (RUHs), hot objects and cold blobs land in separate physical Reclaim Units, preventing FTL GC from copying cold data—all without rewriting the allocator for ZNS append-only zones."
+              explanation="FDP (NVMe TP 4146) is specifically designed to cut Write Amplification toward 1.05 while keeping standard random-LBA block semantics. By tagging writes with a Placement Identifier (PID) mapped to separate Reclaim Unit Handles (RUHs), hot objects and cold blobs land in separate physical Reclaim Units, preventing FTL GC from copying cold data—all without rewriting the allocator for ZNS append-only zones."
             />
           ),
-          terms: ['FDP', 'RUH', 'PID', 'ZNS', 'Write Amplification'],
+          terms: ['FDP', 'RUH', 'PID', 'ZNS', 'WAF'],
           notes: (
-            <p>
-              Summary rule of thumb: choose <strong>ZNS</strong> when your application is already strictly log-structured
-              and you want to strip SSD DRAM/OP costs to the bone; choose <strong>FDP</strong> when you want{' '}
-              <code>WA ≈ 1.0</code> across existing random-LBA workloads or multi-tenant environments.
-            </p>
+            <>
+              <p>
+                Walk through the distractors:
+              </p>
+              <ul>
+                <li>
+                  <strong>Option A fails:</strong> AHCI NCQ is a legacy 32-slot SATA command queue with zero knowledge of
+                  NAND erase blocks or object TTLs.
+                </li>
+                <li>
+                  <strong>Option B fails:</strong> ZNS strictly enforces sequential writes at each zone&apos;s Write
+                  Pointer; random in-place overwrites fail immediately with protocol errors.
+                </li>
+                <li>
+                  <strong>Option D fails:</strong> Doorbell coalescing only batches PCIe interrupt/doorbell timing, not
+                  physical flash page placement.
+                </li>
+              </ul>
+              <p>
+                Summary rule of thumb: choose <strong>ZNS</strong> when your engine is already strictly log-structured and
+                you want to strip SSD DRAM/OP costs to zero; choose <strong>FDP</strong> when you want{' '}
+                <code>WAF ≈ 1.05×</code> across existing random-LBA workloads or multi-tenant fleets.
+              </p>
+            </>
           ),
         },
       ],

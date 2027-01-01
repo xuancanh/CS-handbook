@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, CodeWalkthrough, Derivation, Fragment, SequenceDiagram } from '@/primitives';
+import { CheckQuestion, CodeWalkthrough, Derivation, Fragment, MathFormula, SequenceDiagram } from '@/primitives';
 
 function MultiWindowBurnSvg() {
   return (
@@ -169,8 +169,21 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
           subtitle: 'Why naive error-rate thresholds wake engineers for harmless blips while missing slow 2-day brownouts.',
           tag: 'Alerting Math',
           visual: (
-            <Derivation
-              title="Deriving the Google SRE Workbook Burn-Rate Thresholds (30d = 720h)"
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderLeft: '3px solid var(--accent)' }}>
+                <div style={{ fontSize: '0.79rem', lineHeight: 1.55 }}>
+                  <strong>Burn Rate:</strong> Multiplier measuring how fast errors consume your 30-day (720h) error budget
+                  relative to a steady pace — <code className="mono">1x</code> burns 100% in 720h (30 days);{' '}
+                  <code className="mono">6x</code> burns 6x faster (exhausting the month in 5 days, or 5% in 6h);{' '}
+                  <code className="mono">14.4x</code> burns 14.4x faster (exhausting the month in 50h, or 2% in 1h). In
+                  production, these rolling ratios are evaluated using{' '}
+                  <strong>PromQL (Prometheus Query Language)</strong>, the time-series query language that computes{' '}
+                  <code className="mono">5m</code>/<code className="mono">30m</code>/<code className="mono">1h</code>/
+                  <code className="mono">6h</code> error rates from metric counters.
+                </div>
+              </div>
+              <Derivation
+                title="Deriving the Google SRE Workbook Burn-Rate Thresholds (30d = 720h)"
               revealAllByDefault={false}
               steps={[
                 {
@@ -195,8 +208,9 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
                 },
               ]}
             />
+            </div>
           ),
-          terms: ['14.4x burn rate', '6x burn rate', '720 hours', '1/12 short window'],
+          terms: ['14.4x burn rate', '6x burn rate', '720 hours', '1/12 short window', 'PromQL'],
           notes: (
             <>
               <p>
@@ -253,12 +267,35 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
           ),
           terms: ['short-window gate', 'alert reset time', 'false positive suppression'],
           notes: (
-            <Callout kind="pitfall" title="Low-Traffic Nighttime False Positives">
-              If a service handles only 2 requests/minute at 3 AM (10 requests in 5 minutes), a single random timeout
-              produces a <code>10%</code> 5-minute error rate (<code>100x</code> burn on a 99.9% SLO!). Production
-              alerting rules guard low-QPS endpoints either by adding a minimum valid-request count threshold or by
-              supplementing sparse paths with synthetic blackbox probes.
-            </Callout>
+            <>
+              <p>
+                Walk through the two panels of the diagram above and trace how the Python{' '}
+                <code>evaluate_mwbr_alert</code> function (which mirrors production <strong>PromQL</strong> alerting rules)
+                eliminates stale pages:
+              </p>
+              <ol>
+                <li>
+                  <strong>Left Panel (Single-Window Failure):</strong> A sharp <code>5m</code> outage at{' '}
+                  <code>15%</code> errors drags the <code>1h</code> rolling average above <code>14.4x</code>. Even after
+                  engineers roll back and fix the outage at <code>t = 5m</code>, the <code>1h</code> window remains
+                  poisoned above <code>14.4x</code> for a <code>55m</code> stale tail until the spike ages out — training
+                  on-call responders to ignore &ldquo;self-healing&rdquo; pages.
+                </li>
+                <li>
+                  <strong>Right Panel (Multi-Window Gate):</strong> Requiring <em>both</em>{' '}
+                  <code>burn_1h &gt;= 14.4</code> (confirming <code>2%</code> monthly budget impact) <em>and</em>{' '}
+                  <code>burn_5m &gt;= 14.4</code> (proving the fire is still burning right now) catches fast outages in
+                  minutes and auto-resolves within <code>&lt;= 5 min</code> once mitigation lands. A secondary{' '}
+                  <code>6h &gt;= 6.0x AND 30m &gt;= 6.0x</code> rule catches slower <code>5%</code>-in-6h leaks.
+                </li>
+              </ol>
+              <Callout kind="pitfall" title="Low-Traffic Nighttime False Positives">
+                If a service handles only 2 requests/minute at 3 AM (10 requests in 5 minutes), a single random timeout
+                produces a <code>10%</code> 5-minute error rate (<code>100x</code> burn on a 99.9% SLO!). Production
+                alerting rules guard low-QPS endpoints either by adding a minimum valid-request count threshold or by
+                supplementing sparse paths with synthetic blackbox probes.
+              </Callout>
+            </>
           ),
         },
         {
@@ -275,6 +312,10 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
                   <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                     Production Readiness Review (PRR) Checklist
                   </div>
+                  <p style={{ margin: '0 0 0.45rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    <strong>PRR (Production Readiness Review):</strong> A structured pre-launch engineering audit verifying
+                    observability, safe rollbacks, load shedding, and capacity before SRE accepts on-call ownership.
+                  </p>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
                     <li><strong>SLIs/SLOs &amp; MWBR Alerts:</strong> Defined, tested in staging, linked to runbooks.</li>
                     <li><strong>Safe Rollout &amp; Rollback:</strong> Canary gate + one-command rollback verified &lt;5 min.</li>
@@ -288,8 +329,12 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
                   <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                     What Counts as Toil (&lt;50% Hard Cap)
                   </div>
+                  <p style={{ margin: '0 0 0.45rem', fontSize: '0.78rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    <strong>Toil:</strong> Operational work tied directly to running a production service that is manual,
+                    repetitive, automatable, tactical, and lacks enduring value — distinct from engineering work or meetings.
+                  </p>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
-                    <li><strong>5 Traits of Toil:</strong> Manual, repetitive, automatable, tactical (interrupt-driven), and scales linearly $O(N)$ with traffic/services without leaving enduring value.</li>
+                    <li><strong>5 Traits of Toil:</strong> Manual, repetitive, automatable, tactical (interrupt-driven), and scales linearly <MathFormula tex="O(N)" /> with traffic/services without leaving enduring value.</li>
                     <li><strong>Why &lt;50%:</strong> If toil exceeds 50%, engineering stops automating; next year&apos;s traffic growth pushes toil to 80% → burnout &amp; attrition spiral.</li>
                     <li><strong>Release Valve:</strong> Hand pages back to the product team when toil crosses cap or PRR fails!</li>
                   </ul>
@@ -299,12 +344,21 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
           ),
           terms: ['PRR', 'toil', '50% toil cap', 'O(N) ops scaling', 'pager handback'],
           notes: (
-            <p>
-              Note that <strong>overhead</strong> (meetings, sprint planning, code review, hiring) is <em>not</em> toil.
-              Toil specifically means repetitive, automatable operational work (e.g., manually restarting stuck pods,
-              copying CSVs, renewing certs by hand). Capping toil at <strong>&lt;50%</strong> guarantees that at least half
-              of every reliability engineer&apos;s week permanently reduces future toil.
-            </p>
+            <>
+              <p>
+                <strong>PRRs</strong> act as the reliability intake gate: teams cannot simply &ldquo;throw a fragile
+                service over the wall&rdquo; to SRE without working MWBR alerts, tested rollbacks, and bounded timeouts.
+                If a launch fails its PRR, the feature team carries its own pager until those gaps close.
+              </p>
+              <p>
+                On the ongoing ops side, note that <strong>overhead</strong> (meetings, sprint planning, code review,
+                hiring) is <em>not</em> toil. Toil specifically means repetitive, automatable operational work (e.g.,
+                manually restarting stuck pods, copying CSVs, renewing certs by hand) that grows <MathFormula tex="O(N)" />{' '}
+                with fleet size. Capping toil strictly below <strong>50%</strong> guarantees that at least half of every
+                reliability engineer&apos;s week builds permanent automation — preventing the burnout spiral and enforcing
+                pager handback when operational debt overflows.
+              </p>
+            </>
           ),
         },
       ],
@@ -325,8 +379,18 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
           subtitle: 'How aviation and firefighting command structures prevent Slack dogpiles and split-brain fixes.',
           tag: 'Incident Response',
           visual: (
-            <SequenceDiagram
-              title="3 AM SEV-1 Incident Response Sequence Using ICS Roles"
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="panel-box" style={{ borderLeft: '3px solid var(--accent)' }}>
+                <div style={{ fontSize: '0.78rem', lineHeight: 1.55 }}>
+                  <strong>ICS (Incident Command System):</strong> Standardized emergency command protocol separating
+                  decisions, execution, and communication — <strong>IC (Incident Commander)</strong> holds overall
+                  authority and sets priorities without typing commands; <strong>Ops Lead</strong> runs hands-on
+                  diagnostics and rollbacks; <strong>Comms Lead / Scribe</strong> publishes 15-minute stakeholder updates
+                  and logs the timeline.
+                </div>
+              </div>
+              <SequenceDiagram
+                title="3 AM SEV-1 Incident Response Sequence Using ICS Roles"
               actors={[
                 { id: 'alert', label: 'MWBR Pager', sublabel: '14.4x Burn' },
                 { id: 'ic', label: 'Incident Cmdr', sublabel: 'Authority / Priorities' },
@@ -372,6 +436,7 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
                 },
               ]}
             />
+            </div>
           ),
           terms: ['IC', 'Ops Lead', 'Comms Lead', 'Scribe', 'mitigation before root cause'],
           notes: (
@@ -395,6 +460,13 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <SwissCheeseSvg />
+              <div className="panel-box" style={{ borderLeft: '3px solid var(--danger)' }}>
+                <div style={{ fontSize: '0.78rem', lineHeight: 1.55 }}>
+                  <strong>Swiss-Cheese Model (James Reason):</strong> Every organizational defense — authoring, CI/review,
+                  rollout guardrails, and observability — is a slice of cheese with imperfect holes. Catastrophic outages
+                  never stem from a single villain; they happen only when latent holes across multiple layers align.
+                </div>
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
@@ -462,8 +534,8 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
                     1. Declarative SLO-as-Code &amp; OTel Exemplars
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
-                    <li><strong>OpenSLO / Sloth / Pyrra:</strong> Specs live next to service code in Git; compilers emit Prometheus MWBR recording rules and Grafana dashboards automatically (zero hand-edited 14.4x PromQL typos).</li>
-                    <li><strong>OTel Exemplars:</strong> Histogram buckets embed exact <code>trace_id</code> samples from failing requests so clicking a burn-rate spike jumps straight to the distributed trace.</li>
+                    <li><strong>OpenSLO (with Sloth / Pyrra):</strong> Vendor-neutral YAML specification standard for declaring SLIs, SLOs, and alert policies next to service code in Git; compilers emit Prometheus MWBR recording rules and Grafana dashboards automatically (zero hand-edited 14.4x PromQL typos).</li>
+                    <li><strong>OTel (OpenTelemetry) Exemplars:</strong> The CNCF open standard for metrics, logs, and traces attaches exact failing <code className="mono">trace_id</code> samples to histogram buckets so clicking a burn-rate spike jumps straight to the distributed trace.</li>
                   </ul>
                 </div>
               </Fragment>
@@ -482,11 +554,22 @@ export const burnRatePrrIcsPostmortemsTopic: Topic = {
           ),
           terms: ['OpenSLO', 'Sloth', 'Pyrra', 'OpenTelemetry exemplars', 'Argo Rollouts'],
           notes: (
-            <Callout kind="research" title="Why Telemetry-Coupled Rollbacks Beat 3 AM Human Reaction Time">
-              As services push past <code>99.95%</code> SLOs, human MTTD + MTTR (~15–25 minutes) consumes half a month&apos;s
-              error budget in a single bad push. Linking CI/CD progressive rollouts directly to live SLI error-budget
-              queries turns many former SEV-1 outages into silent, automated 90-second canary aborts.
-            </Callout>
+            <>
+              <p>
+                Put the two panels together to see the modern reliability loop end-to-end: (1) teams declare SLIs and
+                error-budget rules in Git using <strong>OpenSLO</strong>, which compilers like <strong>Sloth</strong> or{' '}
+                <strong>Pyrra</strong> translate into bug-free PromQL MWBR rules; (2) when errors spike,{' '}
+                <strong>OpenTelemetry (OTel)</strong> exemplars link the budget-burning metric bucket directly to a failing
+                distributed <code>trace_id</code> for instant triage; and (3) progressive delivery controllers such as{' '}
+                <strong>Argo Rollouts</strong> (or <strong>Flagger</strong>) poll those exact live burn-rate queries
+                every 60 seconds to automatically abort bad canaries before human pages fire.
+              </p>
+              <Callout kind="research" title="Why Telemetry-Coupled Rollbacks Beat 3 AM Human Reaction Time">
+                As services push past <code>99.95%</code> SLOs, human MTTD + MTTR (~15–25 minutes) consumes half a month&apos;s
+                error budget in a single bad push. Linking CI/CD progressive rollouts directly to live SLI error-budget
+                queries turns many former SEV-1 outages into silent, automated 90-second canary aborts.
+              </Callout>
+            </>
           ),
         },
         {

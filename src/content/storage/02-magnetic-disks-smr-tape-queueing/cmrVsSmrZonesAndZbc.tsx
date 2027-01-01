@@ -124,51 +124,167 @@ export const cmrSmrZbcTopic: Topic = {
       terms: ['CMR', 'SMR', 'Shingled Track', 'Zone', 'Read-Modify-Write'],
       slides: [
         {
+          id: 'smr-head-asymmetry-primer',
+          title: 'First Principles: Why Magnetic Writers Are Wider Than Readers',
+          subtitle: 'Shingled Magnetic Recording squeezes ~20–25% more terabytes onto the same platter—at the cost of random in-place overwrites.',
+          tag: 'Physical Primer',
+          fragments: 2,
+          takeaway:
+            'Writing magnetic bits requires a wide, high-flux inductive pole, while reading only needs a narrow TMR sliver—so overlapping tracks like roof shingles boosts capacity ~20–25% but destroys in-place overwrites.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">Write-Head vs. Read-Head Width Asymmetry</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>Why the Write Head Is Wide:</strong> Modern perpendicular magnetic grains must resist
+                      room-temperature thermal flipping (high magnetic coercivity). Reversing them reliably requires a
+                      thick inductive write pole generating strong magnetic flux.
+                    </li>
+                    <li>
+                      <strong>Why the Read Head Is Narrow:</strong> The <strong>TMR (Tunnel Magnetoresistive)</strong>{' '}
+                      read sensor only measures tiny resistance changes—so it can accurately read a narrow strip (~50–60%
+                      as wide as the written track)!
+                    </li>
+                    <li>
+                      <strong>CMR (Conventional Magnetic Recording):</strong> Spaces every track cleanly apart with
+                      empty guard bands sized for the <em>wide writer</em>, wasting ~20% of platter surface area.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">Roof-Shingle Packing &amp; The Overwrite Hazard</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>SMR (Shingled Magnetic Recording):</strong> Packs tracks closer together so Track{' '}
+                      <code>i + 1</code> partially overlaps the bottom edge of Track <code>i</code>—just like roof
+                      shingles! Each track leaves an exposed narrow sliver that the TMR reader reads cleanly.
+                    </li>
+                    <li>
+                      <strong>Capacity Gain:</strong> Eliminating per-track guard bands yields{' '}
+                      <strong>~15–25% higher areal density</strong> (e.g., 26–28 TB vs. 22 TB on identical platters).
+                    </li>
+                    <li>
+                      <strong>Why 4 KiB In-Place Overwrites Break:</strong> If you rewrite a single 4 KiB sector on Track{' '}
+                      <code>i</code>, the wide write pole physically overlaps and <strong>erases Track i + 1</strong>!
+                      Sequential top-to-bottom writing works cleanly; mid-zone random overwrites require copying
+                      healthy neighbors first.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Think of laying roof shingles from the bottom edge upward—or painting overlapping stripes with a wide
+                paint roller where you only need a narrow visible stripe at the top of each row:
+              </p>
+              <ul>
+                <li>
+                  If you lay <strong>Track 0</strong>, then partially overlap it with <strong>Track 1</strong>, then
+                  partially overlap that with <strong>Track 2</strong>, every completed track retains a crisp, readable
+                  un-overlapped strip for the narrow <strong>TMR</strong> reader. Writing strictly in order (
+                  <code>Track 0 → 1 → 2 → 3…</code>) runs at full platter speed!
+                </li>
+                <li>
+                  The trouble starts the moment an OS or database tries to update one existing 4 KiB sector on{' '}
+                  <code>Track 1</code> after <code>Track 2</code> is already written: because the physical write pole is
+                  roughly <strong>2× wider</strong> than the exposed strip, turning on the write pole over{' '}
+                  <code>Track 1</code> clobbers valid user data on <code>Track 2</code>.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: 'smr-shingle-physics',
-          title: 'CMR vs. SMR: Overlapping Track Physics',
-          subtitle: 'You need a wide magnetic write pole to flip grains reliably, but a narrow TMR reader can read the exposed sliver.',
-          tag: 'Media Physics',
+          title: 'Diagram & Worked Math: The 256 MiB Zone RMW Cascade',
+          subtitle: 'Walk the CMR vs. SMR geometry and calculate why a 4 KiB overwrite triggers a 2.1-second 256 MiB Read-Modify-Write.',
+          tag: 'Media Physics & Math',
           fragments: 1,
           takeaway:
-            'SMR gains ~15–25% areal density by overlapping adjacent tracks like roof shingles inside 256 MiB zones—making sequential writes fast while forbidding arbitrary in-place track overwrites.',
+            'SMR groups ~1,000+ shingled tracks into 256 MiB zones separated by guard bands—so one 4 KiB mid-zone overwrite forces reading and rewriting up to 256 MiB (~2.15 s latency and 65,536× write amplification).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <CmrVsSmrPhysicsSvg />
               <Fragment index={1}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem' }}>
-                  <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Why Writers Are Wider Than Readers</div>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                    <div className="panel-box-title">How Guard Bands Move From Track to Zone</div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                      To avoid thermally unstable superparamagnetic bits, perpendicular media grains require high
-                      magnetic coercivity. Flipping them demands a thick write pole carrying strong magnetic flux—yet
-                      the TMR read sensor only needs a thin strip (~60% of the written track) to recover the signal!
+                      Instead of putting a guard band between <em>every</em> track (left CMR panel), SMR packs ~1,000+
+                      overlapping tracks into one <strong>256 MiB zone</strong> separated by a single wide guard band.
+                      The guard band stops the shingle cascade at the zone boundary—so updating Track <em>i</em> threatens
+                      Tracks <em>i + 1…N</em> inside that 256 MiB zone, never adjacent zones!
                     </p>
                   </div>
-                  <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">The 256 MiB Zone Guard Band</div>
-                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                      Instead of putting a wasted guard band between <em>every</em> track (CMR), SMR packs ~1,000+
-                      overlapping tracks into a <strong>256 MiB zone</strong> separated by one guard band. Writing
-                      track <em>i</em> clobbers track <em>i + 1</em>—unless you write strictly sequentially from track 0
-                      to track <em>N</em>!
-                    </p>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      Worked Math: 256 MiB Zone RMW (Read-Modify-Write)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <li>
+                        <strong>Step 1 (Read downstream tracks):</strong> Worst-case 256 MiB at ~240 MB/s →{' '}
+                        <span className="mono">268.4 MB / 240 MB/s ≈ 1,118 ms</span> into DRAM/scratch buffer.
+                      </li>
+                      <li>
+                        <strong>Step 2 (Merge &amp; Rewrite full zone):</strong> Patch 4 KiB in RAM, then rewrite all
+                        256 MiB sequentially top-to-bottom → another <span className="mono">~1,118 ms</span> (+ ~10 ms
+                        seek).
+                      </li>
+                      <li>
+                        <strong>Result:</strong> <span className="mono">~2.25 s</span> for a single 4 KiB update (
+                        <strong>~250× slower</strong> than CMR&apos;s ~9 ms) and{' '}
+                        <span className="mono">256 MiB / 4 KiB = 65,536×</span> write amplification!
+                      </li>
+                    </ul>
                   </div>
                 </div>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Notice how SMR mirrors flash NAND’s erase-block constraint in a totally different physical medium: just as
-              NAND cannot flip a 0 bit back to 1 inside a page without erasing a multi-MiB block, an SMR disk cannot
-              overwrite track <em>i</em> without clobbering downstream shingled tracks inside the same 256 MiB zone!
-            </p>
+            <>
+              <p>
+                Walk across the diagram above from left to right to contrast the two geometries:
+              </p>
+              <ol>
+                <li>
+                  <strong>Left panel (CMR):</strong> Tracks 0, 1, 2, 3 sit cleanly separated with visible white space
+                  (guard bands) between every pair. The blue <code>Write Pole</code> fits inside Track 1 without
+                  touching Track 2, so in-place 4 KiB updates complete in ~9 ms.
+                </li>
+                <li>
+                  <strong>Right panel (SMR):</strong> Tracks 0 through 4 overlap vertically like roof tiles. Look at the
+                  far-right heads: the red <code>Wide Writer (2× Reader)</code> is twice as tall as the blue{' '}
+                  <code>Narrow Reader</code>. When the wide writer overwrites red <code>Track 2</code>, its lower half
+                  immediately clobbers <code>Track 3</code>!
+                </li>
+                <li>
+                  <strong>Bottom red line &amp; worked math:</strong> To contain this damage, SMR puts one guard band
+                  every <strong>256 MiB zone</strong>. Look at the right-hand calculation: updating even 4 KiB near the
+                  start of a 256 MiB zone requires reading ~256 MiB (~1.12 s), patching 4 KiB in memory, and rewriting
+                  ~256 MiB sequentially (~1.12 s)—over <strong>2.2 seconds</strong> and <strong>65,536×</strong>{' '}
+                  internal data movement!
+                </li>
+              </ol>
+              <p>
+                Notice the deep structural parallel to NAND flash SSDs from Chapter 1: just as NAND cannot flip bits in
+                place without erasing a multi-MiB erase block, SMR cannot overwrite tracks in place without rewriting a
+                256 MiB zone.
+              </p>
+            </>
           ),
         },
         {
           id: 'smr-rmw-statetrace',
           title: 'Trace: Why a 4 KiB In-Place Overwrite Stalls for Seconds on SMR',
-          subtitle: 'Updating one 4 KiB sector mid-zone forces reading and rewriting up to 256 MiB of healthy neighbor tracks.',
+          subtitle: 'Step through the three phases of an in-place 4 KiB overwrite on Track 120: CMR vs. SMR Zone RMW.',
           tag: 'Mechanism Trace',
           visual: (
             <StateTrace
@@ -210,10 +326,28 @@ export const cmrSmrZbcTopic: Topic = {
           ),
           terms: ['RMW', '256 MiB Zone', 'SMR Write Stall'],
           notes: (
-            <p>
-              A single 2.1-second RMW cascade consumes ~250× the latency of CMR and triggers 100% actuator saturation,
-              starving every concurrent reader on the spindle.
-            </p>
+            <>
+              <p>
+                Step through all three states in the trace above using the Next/Prev buttons:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Seek to Track 120):</strong> Both CMR and SMR take ~8 ms to move the actuator to Track
+                  120. At this instant, CMR simply writes the 4 KiB sector and finishes in ~9 ms total.
+                </li>
+                <li>
+                  <strong>Step 2 (Read Downstream Tracks — SMR Fault):</strong> Because Tracks <code>121..1023</code>{' '}
+                  lie shingled below Track 120 inside the same 256 MiB zone, SMR cannot touch Track 120 until it reads
+                  and saves all downstream tracks (~1.05 s of continuous platter reading).
+                </li>
+                <li>
+                  <strong>Step 3 (Rewrite Zone Sequentially):</strong> After merging the 4 KiB modification in DRAM, SMR
+                  rewrites Track 120 through Track 1023 sequentially (~1.05 s) so every shingle overlaps cleanly. Total
+                  time hits <strong>~2,100 ms (~230× slower than CMR)</strong>, and because the single actuator is 100%
+                  occupied for two full seconds, every concurrent reader on that spindle stalls behind it!
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -224,8 +358,8 @@ export const cmrSmrZbcTopic: Topic = {
       title: 'Drive-Managed (DM-SMR) Cliffs vs. Host-Managed (ZBC/ZAC)',
       depth: 'internals',
       summary:
-        'Contrast Drive-Managed SMR’s hidden L2P indirection traps against Host-Managed SMR’s explicit Write Pointer contract via SCSI ZBC and SATA ZAC.',
-      terms: ['DM-SMR', 'HM-SMR', 'ZBC', 'ZAC', 'Write Pointer', 'REPORT ZONES', 'ZONE APPEND'],
+        'Contrast Drive-Managed SMR (DM-SMR) hidden L2P indirection traps against Host-Aware (HA-SMR) and Host-Managed SMR (HM-SMR) explicit Write Pointer contracts via ZBC, ZAC, and Linux blkzone.',
+      terms: ['DM-SMR', 'HA-SMR', 'HM-SMR', 'ZBC', 'ZAC', 'blkzone', 'Write Pointer', 'REPORT ZONES', 'ZONE APPEND'],
       slides: [
         {
           id: 'dm-smr-vs-hm-smr-compare',
@@ -234,27 +368,29 @@ export const cmrSmrZbcTopic: Topic = {
           tag: 'Architecture Trade-Off',
           fragments: 2,
           takeaway:
-            'DM-SMR hides a small CMR persistent cache + L2P table behind a standard block interface—producing sudden 100× RMW cliffs when full; HM-SMR (ZBC/ZAC) exposes explicit Write Pointers so host software appends cleanly with zero RMW.',
+            'DM-SMR hides a small CMR persistent cache + L2P map behind a normal block interface—causing 100× RMW cliffs when full; HM-SMR (ZBC/ZAC) exposes explicit Write Pointers so host software appends cleanly with zero RMW.',
           visual: (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
               <Fragment index={1}>
                 <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', minWidth: 0, height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                    Drive-Managed SMR (DM-SMR) — The Trap
+                    DM-SMR (Drive-Managed SMR) — The Hidden Trap
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     <li>
-                      <strong>Disguise:</strong> Presents a normal random-write block device so legacy OSes boot without
-                      changes.
+                      <strong>Disguise:</strong> Presents a legacy random-write block interface so unmodified OSes boot
+                      and run—hiding shingled zones completely inside drive firmware.
                     </li>
                     <li>
-                      <strong>Hidden Mechanics:</strong> Reserves ~1–2% outer tracks as a{' '}
-                      <strong>CMR Persistent Media Cache</strong> + internal L2P indirection map in DRAM/flash.
+                      <strong>Hidden Mechanics:</strong> Reserves ~1–2% outer tracks (~15–25 GiB) as a{' '}
+                      <strong>CMR Persistent Media Cache</strong> plus an internal{' '}
+                      <strong>L2P (Logical-to-Physical)</strong> indirection map in DRAM/flash.
                     </li>
                     <li>
-                      <strong>The Collapse:</strong> Random writes fly into the CMR cache until sustained writes (e.g.,{' '}
-                      <strong>ZFS resilver / RAID rebuild</strong>) fill it → background RMW garbage collection blocks
-                      foreground writes for <strong>1–30+ seconds</strong>, triggering Linux/ZFS drive-dropout timeouts!
+                      <strong>The Collapse:</strong> Small random writes fly into the CMR cache until sustained writes
+                      (like a <strong>ZFS resilver / RAID rebuild</strong>) fill it → background 256 MiB zone RMW
+                      cleaning blocks foreground writes for <strong>1–30+ seconds</strong>, triggering Linux/ZFS
+                      drive-dropout timeouts!
                     </li>
                   </ul>
                 </div>
@@ -262,22 +398,24 @@ export const cmrSmrZbcTopic: Topic = {
               <Fragment index={2}>
                 <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', minWidth: 0, height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    Host-Managed SMR (HM-SMR via ZBC / ZAC)
+                    HM-SMR (Host-Managed) &amp; HA-SMR via ZBC / ZAC
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     <li>
-                      <strong>Explicit Zones:</strong> Exposes ~1% conventional zones (for superblocks/journals) +
-                      hundreds of <strong>Sequential Write Required (SWR)</strong> 256 MiB zones.
+                      <strong>Standards:</strong> <strong>ZBC (Zoned Block Commands)</strong> for SCSI/SAS and{' '}
+                      <strong>ZAC (Zoned Device ATA Command Set)</strong> for SATA expose ~1% conventional zones
+                      (superblocks/journals) + hundreds of 256 MiB <strong>SWR (Sequential Write Required)</strong>{' '}
+                      zones.
                     </li>
                     <li>
-                      <strong>Write Pointer (WP) Invariant:</strong> Every write to an SWR zone <em>must</em> begin at{' '}
-                      <code>LBA == zone.wp</code>; random overwrites fail immediately with{' '}
-                      <code>ILLEGAL REQUEST</code>.
+                      <strong>WP (Write Pointer) Invariant:</strong> Every write to an SWR zone <em>must</em> start at{' '}
+                      <span className="mono">LBA == zone.wp</span>; random overwrites fail immediately with{' '}
+                      <span className="mono">ILLEGAL REQUEST</span>. (<strong>HA-SMR</strong>, Host-Aware SMR, supports
+                      ZBC/ZAC optionally while falling back to DM-SMR indirection on random writes.)
                     </li>
                     <li>
                       <strong>Zero Firmware GC:</strong> Host log-structured engines (Btrfs Zoned, F2FS, RocksDB ZenFS,
-                      Ceph) pack objects sequentially and reclaim empty zones via instant{' '}
-                      <code>RESET WRITE POINTER</code>!
+                      Ceph) append cleanly and reclaim empty zones via <span className="mono">blkzone reset</span>!
                     </li>
                   </ul>
                 </div>
@@ -286,19 +424,37 @@ export const cmrSmrZbcTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Compare the three SMR management models cleanly by asking one question: <em>Who owns the shingle layout—the
+                drive firmware or the host OS/filesystem?</em>
+              </p>
+              <ol>
+                <li>
+                  <strong>DM-SMR (Drive-Managed SMR — left card):</strong> The drive pretends to be a standard CMR disk.
+                  It absorbs incoming random writes into a small outer-track <strong>CMR Persistent Media Cache</strong>{' '}
+                  (~20 GiB) and tracks remapped sectors in an internal <strong>L2P (Logical-to-Physical)</strong> table.
+                  During idle minutes, firmware copies cached blocks into shingled zones. Under heavy sustained writes,
+                  that cache fills up and firmware stalls every foreground I/O behind synchronous 256 MiB RMW cycles.
+                </li>
+                <li>
+                  <strong>HA-SMR (Host-Aware SMR):</strong> A hybrid bridge model—it exposes <strong>ZBC/ZAC</strong>{' '}
+                  zone commands to zone-aware hosts, but still allows legacy random writes by falling back to internal
+                  indirection (which still risks RMW stalls if abused).
+                </li>
+                <li>
+                  <strong>HM-SMR (Host-Managed SMR — right card):</strong> Refuses to lie! Random writes to{' '}
+                  <strong>SWR (Sequential Write Required)</strong> zones immediately return an error unless aligned to the
+                  zone&apos;s <strong>WP (Write Pointer)</strong>. Hyperscalers overwhelmingly choose HM-SMR because
+                  deterministic zero-GC latency beats legacy backward compatibility.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="The 2020 WD Red DM-SMR Incident">
                 When drive vendors quietly shipped <strong>DM-SMR</strong> inside consumer NAS drives labeled identically
                 to CMR models, ZFS <code>zpool resilver</code> rebuilds hammered drives with non-sequential metadata/data
-                writes, exhausting the hidden CMR media cache and causing drives to stall past the 8-second SCSI/SATA
-                command timeout—getting kicked out of RAID pools mid-rebuild! Always verify CMR vs. DM-SMR vs. HM-SMR
-                via <code>smartctl -i</code> / <code>blkzone report</code> before purchasing fleet disks.
+                writes, exhausting the hidden CMR media cache and stalling past the 8-second SCSI/SATA command
+                timeout—kicking healthy disks out of RAID pools mid-rebuild! Always inspect drives with{' '}
+                <code>blkzone report</code> and <code>smartctl -i</code> before deploying into RAID/ZFS.
               </Callout>
-              <p>
-                Note the intermediate tier <strong>Host-Aware SMR (HA-SMR)</strong>: it supports ZBC/ZAC zone commands
-                when the host is zone-aware, while falling back to internal RMW indirection if given random writes.
-                Hyperscalers overwhelmingly deploy <strong>HM-SMR</strong> because deterministic zero-GC tail latency
-                matters far more than legacy backward compatibility.
-              </p>
             </>
           ),
         },
@@ -309,7 +465,7 @@ export const cmrSmrZbcTopic: Topic = {
           tag: 'Kernel ABI',
           visual: (
             <CodeWalkthrough
-              title="Linux Zoned Block Device Interface (<linux/blkzoned.h>)"
+              title="Linux Zoned Block Device Interface (<linux/blkzoned.h> & blkzone CLI)"
               filename="hm_smr_append.c"
               language="c"
               code={ZBC_CODE}
@@ -319,34 +475,54 @@ export const cmrSmrZbcTopic: Topic = {
                   lines: [2, 3, 4, 5],
                   tag: 'REPORT ZONES',
                   explanation:
-                    'Queries the drive’s ZBC/ZAC zone descriptors: zone start LBA, length (typically 256 MiB), type (Conventional vs. SEQWRITE_REQ), condition (EMPTY/IMPLICIT_OPEN/FULL), and exact Write Pointer (zone.wp).',
+                    'Queries the drive’s ZBC/ZAC zone descriptors (matching the Linux blkzone report CLI): zone start LBA, length (typically 256 MiB), type (Conventional vs. BLK_ZONE_TYPE_SEQWRITE_REQ), condition (EMPTY / IMPLICIT_OPEN / FULL), and exact Write Pointer (WP, stored in zone.wp).',
                 },
                 {
                   title: '2. Sequential Write-Pointer Append',
                   lines: [7, 8],
                   tag: 'WP Invariant',
                   explanation:
-                    'Writes MUST start at zone.wp (at QD=1 per zone, or using Zone Append if supported to allow concurrent QD>1 writes without host-side LBA locking). Writing behind wp raises -EIO.',
+                    'Writes MUST start at zone.wp (at QD=1 per zone, or using Zone Append if supported so hardware assigns offsets for concurrent QD>1 writes). Any write behind zone.wp raises -EIO immediately instead of triggering a 2-second RMW.',
                 },
                 {
                   title: '3. O(1) Zone Reset (BLKRESETZONE)',
                   lines: [10, 11, 12, 13],
                   tag: 'Zero-Copy Reclaim',
                   explanation:
-                    'Once the host garbage-collects live data out of a zone, it issues RESET WRITE POINTER—snapping zone.wp back to zone.start in microseconds with zero disk writes!',
+                    'Once host garbage collection copies live objects out of an old zone, ioctl(BLKRESETZONE) (or blkzone reset) executes ZBC/ZAC RESET WRITE POINTER—snapping zone.wp back to zone.start in microseconds with zero disk writes!',
                 },
               ]}
             />
           ),
-          terms: ['BLKREPORTZONE', 'BLKRESETZONE', 'SEQWRITE_REQ', 'Write Pointer'],
+          terms: ['BLKREPORTZONE', 'BLKRESETZONE', 'blkzone', 'SEQWRITE_REQ', 'Write Pointer'],
           notes: (
-            <p>
-              Because each HM-SMR sequential zone enforces strict in-order arrival at <code>zone.wp</code>, standard
-              multi-queue OS I/O schedulers can accidentally reorder two concurrent writes to the same zone and trigger an
-              unaligned-write error! Linux’s <code>mq-deadline</code> scheduler integrates <strong>zone write locking</strong>{' '}
-              to serialize concurrent writes per zone (whereas modern NVMe ZNS <code>ZONE APPEND</code> solves this in
-              hardware by letting the device assign the exact offset and return it in the completion!).
-            </p>
+            <>
+              <p>
+                Walk through the three kernel ABI operations in <code>hm_smr_append.c</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Lines 2–5 (<code>BLKREPORTZONE</code>):</strong> Before writing a single byte, host storage
+                  software (or an admin running <code>blkzone report /dev/sdX</code>) fetches the zone array. Every{' '}
+                  <code>SEQWRITE_REQ</code> zone tracks a single hardware cursor called the{' '}
+                  <strong>WP (Write Pointer)</strong>, exposed as <code>zone.wp</code>.
+                </li>
+                <li>
+                  <strong>Lines 7–8 (<code>pwrite</code> at <code>zone.wp</code>):</strong> Every append advances{' '}
+                  <code>zone.wp</code> forward automatically. Notice a subtle multi-queue hazard: if two Linux threads
+                  submit writes to the <em>same</em> zone concurrently, out-of-order block scheduling could deliver
+                  block 2 before block 1 and violate <code>LBA == zone.wp</code>! To prevent this, Linux&apos;s{' '}
+                  <code>mq-deadline</code> I/O scheduler enforces <strong>per-zone write locking</strong> (serializing
+                  appends per zone while keeping other zones concurrent). Modern NVMe ZNS goes one step further with{' '}
+                  <code>ZONE APPEND</code>, letting the drive assign the offset in hardware.
+                </li>
+                <li>
+                  <strong>Lines 10–13 (<code>BLKRESETZONE</code>):</strong> Unlike NAND flash (which must physically
+                  charge-erase an erase block before reuse), magnetic SMR tracks do not need a pre-erase pass—resetting{' '}
+                  <code>zone.wp = zone.start</code> is an instant metadata operation (<code>blkzone reset</code>)!
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -387,8 +563,10 @@ export const cmrSmrZbcTopic: Topic = {
           terms: ['DM-SMR', 'Persistent Media Cache', 'Resilver Timeout', 'ZBC'],
           notes: (
             <p>
-              Lesson: Never trust a 10 GB write benchmark on an HDD—always run sustained multi-hour steady-state tests
-              exceeding 5–10% of drive capacity to expose hidden DM-SMR caches!
+              Diagnostic lesson: never trust a short 10 GB write benchmark on an HDD—it fits completely inside a DM-SMR
+              drive&apos;s hidden ~15–25 GiB CMR media cache (and DRAM write buffer). Always run sustained multi-hour
+              steady-state random/mixed tests exceeding 5–10% of drive capacity and verify drive model specs before
+              building RAID or ZFS pools.
             </p>
           ),
         },

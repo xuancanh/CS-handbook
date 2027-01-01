@@ -133,8 +133,72 @@ export const aiCodingAgentsAndMcpTopic: Topic = {
       depth: 'sota',
       summary:
         'Why stuffing 50 raw files into a 128k–200k token window degrades reasoning ("context rot"), and how Tree-sitter + personalized PageRank builds a compact architectural map.',
-      terms: ['repo-map', 'Tree-sitter', 'PageRank', 'context rot', 'token budget'],
+      terms: ['repo-map', 'Tree-sitter', 'PageRank', 'context rot', 'MCP', 'token budget'],
       slides: [
+        {
+          id: 'repomap-and-pagerank-primer',
+          title: 'First Principles: Context Rot & Why AI Agents Need Compiler Tools',
+          subtitle: 'Define context rot, PageRank repo-maps, and Model Context Protocol (MCP) sandboxing before tracing the agent loop.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Stuffing 150k tokens of raw files into an LLM prompt degrades accuracy ("context rot") and causes hallucinated APIs; modern coding agents pair a Tree-sitter + PageRank signature map with MCP-sandboxed tools and compiler/test feedback.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Why Naive Prompt Stuffing Fails
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Context Rot:</strong> Dumping 50 whole source files into a 128k–200k token window drowns
+                      key function signatures in noise and increases latency.
+                    </li>
+                    <li>
+                      <strong>Hallucinated APIs:</strong> Without seeing cross-file signatures or running a typechecker,
+                      models invent plausible-sounding method names that fail to compile.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Four Building Blocks of Modern Coding Agents
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>AST + PageRank Repo-Map:</strong> Uses Tree-sitter + graph centrality to pack only the most
+                      referenced signatures into ~4k–8k tokens.
+                    </li>
+                    <li>
+                      <strong>MCP (Model Context Protocol):</strong> Standard JSON-RPC boundary exposing sandboxed{' '}
+                      <code>read_file</code>, <code>rg</code>, and test tools.
+                    </li>
+                    <li>
+                      <strong>Deterministic Verification:</strong> Tree-sitter + <code>tsc</code>/<code>mypy</code> +{' '}
+                      <code>pytest</code> loop catches mistakes automatically.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['context rot', 'repo-map', 'PageRank', 'MCP', 'deterministic verification'],
+          notes: (
+            <>
+              <p>
+                Modern AI coding tools are not just language models generating text—they are{' '}
+                <strong>developer-tool orchestrators</strong> combining Chapters 1–8 (<code>ripgrep</code>,{' '}
+                <code>Tree-sitter</code>, <code>LSP</code>, and isolated container/microVM sandboxes) around an LLM loop.
+              </p>
+              <p>
+                Read the red left card for why raw prompt stuffing fails, and the green right card for the four components
+                that solve it. Walk through the end-to-end 4-stage pipeline diagram on the next slide!
+              </p>
+            </>
+          ),
+        },
         {
           id: 'repomap-pipeline-overview',
           title: 'End-to-End Architecture of a 2024–2026 AI Coding Agent',
@@ -146,17 +210,19 @@ export const aiCodingAgentsAndMcpTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk left-to-right across the four stages of the diagram, then follow the dashed orange feedback arrow:
+                (1) <strong>AST + PageRank Map</strong> extracts Tree-sitter symbols and ranks cross-file callers to fit
+                a compact 4k–8k token architectural map; (2) <strong>LLM + MCP Sandbox</strong> reads specific slices
+                inside a workspace-confined boundary; (3) <strong>Precision Edit Apply</strong> emits anchored
+                search/replace blocks or uses speculative fast-apply instead of rewriting 4,000 tokens; and (4){' '}
+                <strong>Deterministic Gate</strong> runs Tree-sitter, typecheckers, and targeted unit tests—feeding
+                exact compiler errors back to Stage 2 whenever a check fails!
+              </p>
+              <p>
                 Notice how every tool from Chapters 1–8 converges inside modern AI coding agents (CLI tools and IDE
                 agents alike): <code>ripgrep</code> and <code>Zoekt</code> for fast search, <code>Tree-sitter</code> for
                 syntax extraction, <code>LSP</code> for live type diagnostics, and ephemeral <code>CoW/OCI</code>{' '}
                 sandboxes for safe test execution!
-              </p>
-              <p>
-                Dumping 150,000 tokens of unfiltered files into a prompt hurts both latency (Time-To-First-Token scales
-                with prefill length) and accuracy (relevant cross-file type signatures drown in noise—often called{' '}
-                <strong>context rot</strong>). Instead, tools like Aider&apos;s repo-map pipeline parse the repo with{' '}
-                <strong>Tree-sitter</strong> to build a symbol-reference graph <span className="mono">G = (V, E)</span>{' '}
-                where files are nodes and cross-file identifier references are weighted edges.
               </p>
             </>
           ),

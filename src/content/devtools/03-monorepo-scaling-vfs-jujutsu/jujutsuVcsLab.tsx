@@ -12,25 +12,25 @@ import { MonorepoVfsJujutsuLab } from './labs/MonorepoVfsJujutsuLab';
 export const jujutsuVcsLabTopic: Topic = {
   id: 'jujutsu-vcs-lab',
   number: '3.3',
-  title: '2024–2026 Next-Gen VCS: `jj` (Jujutsu) & Monorepo/VFS Lab',
+  title: '2024–2026 Next-Gen VCS: jj (Jujutsu) & Monorepo/VFS Lab',
   summary:
-    'Explore Jujutsu (jj)—the Git-compatible next-gen VCS replacing the staging area with auto-snapshotted working-copy commits, first-class algebraic conflict trees, automatic descendant rebasing, and universal atomic `jj undo` via an immutable Operation Log.',
+    'Explore Jujutsu (jj)—the Git-compatible next-gen VCS replacing the staging area with auto-snapshotted working-copy commits, first-class algebraic conflict trees, automatic descendant rebasing, and universal atomic jj undo via an immutable Operation Log.',
   status: 'ready',
   sections: [
     {
       id: 'jj-jujutsu-architecture',
       number: '3.3.1',
-      title: '`jj` (Jujutsu): Working-Copy-as-Commit, First-Class Conflicts & Operation Log',
+      title: 'jj (Jujutsu): Working-Copy-as-Commit, First-Class Conflicts & Operation Log',
       depth: 'sota',
       summary:
         'Understand the four architectural pillars that eliminate Git’s staging area, dirty-tree checkout errors, halted rebases, and fragmented reflog recovery while remaining 100% compatible with Git remotes.',
       prerequisites: ['Chapter 2 (Git DAG)', 'Topic 3.1', 'Topic 3.2'],
-      terms: ['Jujutsu', 'jj', 'working-copy commit', 'change_id', 'first-class conflict', 'op log', 'jj undo'],
+      terms: ['Jujutsu', 'jj', 'working-copy commit', 'change_id', 'first-class conflict', 'op log', 'jj undo', 'gitoxide'],
       slides: [
         {
           id: 'jj-four-pillars',
-          title: '2024–2026 SOTA: How `jj` (Jujutsu) Redesigns Version Control Over Git',
-          subtitle: 'Git-compatible storage (`gitoxide` / colocated `.git`) with a vastly cleaner user and concurrency model.',
+          title: '2024–2026 SOTA: How jj (Jujutsu) Redesigns Version Control Over Git',
+          subtitle: 'Git-compatible storage (gitoxide / colocated .git) with a vastly cleaner user and concurrency model.',
           tag: '2024–2026 SOTA',
           fragments: 2,
           takeaway: '`jj` treats the working copy (`@`) as a real auto-snapshotted commit (no staging area), assigns stable `change_id`s across amends, stores conflicts as first-class algebraic tree states so rebases NEVER halt, and logs every repo mutation in an atomic Operation Log (`jj undo`).',
@@ -98,13 +98,22 @@ export const jujutsuVcsLabTopic: Topic = {
               <p>
                 Created by Martin von Zweigbergk (with heavy production adoption at Google, Cloudflare, and major Rust/OS
                 projects across 2024–2026), <strong><code>jj</code></strong> uses a pluggable backend—typically{' '}
-                <strong>colocated Git</strong> (<code>jj git init --colocate</code>) backed by pure-Rust{' '}
-                <code>gitoxide</code>—so teams collaborate seamlessly against standard GitHub/GitLab repositories while
-                enjoying modern stacked-diff ergonomics locally.
+                <strong>colocated Git</strong> (<code>jj git init --colocate</code>) backed by <code>gitoxide</code> (a
+                pure-Rust implementation of Git&apos;s object/packfile engine)—so teams collaborate seamlessly against
+                standard GitHub/GitLab repositories while enjoying modern stacked-diff ergonomics locally.
+              </p>
+              <p>
+                Walk through the four numbered cards in order: (1) your working directory <code>@</code> is automatically
+                snapshotted as a real commit on every command, eliminating <code>.git/index</code> and{' '}
+                <code>git stash</code>; (2) merge conflicts are stored algebraically inside commit trees rather than
+                halting rebases; (3) each logical edit carries a stable <code>change_id</code> across rewrites while
+                descendants auto-rebase; and (4) <code>jj op log</code> records every repository state transition
+                atomically so <code>jj undo</code> reverses any command cleanly.
               </p>
               <Callout kind="research" title="Why First-Class Conflict Algebra Works">
-                Representing a merge conflict as a formal sum <MathFormula tex="C = B - A_0 + A_1" /> (rather than
-                flattening to text) makes conflict merging associative! Even if you rebase a conflicted commit onto
+                Representing a merge conflict as a formal sum <MathFormula tex="C = B - A_0 + A_1" /> (where{' '}
+                <MathFormula tex="B" /> is the base tree and <MathFormula tex="A_0, A_1" /> are conflicting sides) rather
+                than flattening to text makes conflict merging associative! Even if you rebase a conflicted commit onto
                 another branch or merge two conflicted branches (like an octopus/mega-merge), <code>jj</code> updates
                 the conflict terms cleanly without nested <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> corruption.
               </Callout>
@@ -113,7 +122,7 @@ export const jujutsuVcsLabTopic: Topic = {
         },
         {
           id: 'jj-stacked-workflow-walkthrough',
-          title: 'Walkthrough: Everyday `jj` Stacked-Diff & Recovery Workflow',
+          title: 'Walkthrough: Everyday jj Stacked-Diff & Recovery Workflow',
           subtitle: 'Compare colocated jj commands against multi-step Git stash + rebase -i + reflog dances.',
           tag: 'Code Walkthrough',
           visual: (
@@ -177,7 +186,7 @@ jj undo               # Reverses the previous operation cleanly`}
         },
         {
           id: 'jj-vs-git-state-compare',
-          title: 'State Comparison: Git vs `jj` Under Concurrent Edits & Conflicts',
+          title: 'State Comparison: Git vs jj Under Concurrent Edits & Conflicts',
           subtitle: 'Side-by-side mental model shift between Git’s 4-state model and Jujutsu’s 2-state model.',
           tag: 'State Model',
           visual: (
@@ -226,7 +235,7 @@ jj undo               # Reverses the previous operation cleanly`}
         },
         {
           id: 'lab-monorepo-vfs-jujutsu',
-          title: 'Interactive Lab: Monorepo Scaling Cost Model & `jj` Simulator',
+          title: 'Interactive Lab: Monorepo Scaling Cost Model & jj Simulator',
           subtitle: 'Simulate 10^4–10^7 file monorepos under partial clone/cone/fsmonitor/EdenFS, and compare Git rebase halts vs jj auto-rebase + jj undo.',
           tag: 'Interactive Lab',
           visual: <MonorepoVfsJujutsuLab />,
@@ -241,7 +250,7 @@ jj undo               # Reverses the previous operation cleanly`}
         },
         {
           id: 'check-jujutsu-architecture',
-          title: 'Retrieval Check: `jj` (Jujutsu) Architecture & Invariants',
+          title: 'Retrieval Check: jj (Jujutsu) Architecture & Invariants',
           subtitle: 'Contrast Jujutsu’s conflict, identity, and undo primitives against Git.',
           tag: 'Retrieval Check',
           visual: (

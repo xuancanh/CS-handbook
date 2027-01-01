@@ -108,6 +108,49 @@ export const arrowIpcFlightAdbcTopic: Topic = {
       terms: ['serialization tax', 'JDBC', 'ODBC', 'pickle', 'Py4J', 'pointer chasing'],
       slides: [
         {
+          id: 'why-row-transfer-burns-cpu',
+          title: 'Basics: Why Passing Data Between SQL & Python Burns 80% CPU',
+          subtitle: 'Understand JDBC/ODBC row cursors, JVM-to-Python Pickle boxing, and zero-copy FFI before reading Arrow layouts.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Legacy connectors convert fast columnar arrays into row tuples, box every field on the heap, and transpose them right back into columns on arrival.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Legacy Row-Bridge Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>JDBC / ODBC:</strong> Classic 1990s database drivers built around row-by-row cursors (<code>next()</code>)—forcing columnar warehouses to transpose columns back into rows.</li>
+                  <li><strong>Pickle / Py4J:</strong> Spark’s legacy JVM-to-Python bridge that serializes rows into streams of tiny Python objects, triggering millions of heap <code>malloc()</code> calls.</li>
+                  <li><strong>Pointer Chasing:</strong> Jumping across scattered RAM addresses to read individual boxed objects—destroying CPU L1/L2 cache prefetching.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Zero-Copy Columnar Bridge</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Apache Arrow:</strong> An open, language-independent in-memory columnar standard shared by DuckDB, Polars, Spark, PyArrow, and cuDF.</li>
+                  <li><strong>Zero-Copy FFI (Foreign Function Interface):</strong> Instead of copying gigabytes between C++ and Python, DuckDB hands Python a tiny 80-byte struct of RAM pointers!</li>
+                  <li><strong>64-Byte Alignment:</strong> Padding buffers to 64-byte boundaries so CPU SIMD instructions (AVX-512) and GPU DMA read them at full memory bandwidth.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['JDBC', 'ODBC', 'pickle', 'Py4J', 'pointer chasing', 'zero-copy'],
+          notes: (
+            <>
+              <p>
+                Read the left card first: when DuckDB, Snowflake, or Spark computes a query, your numbers already sit
+                inside fast, contiguous arrays in memory. Yet sending those arrays to Python Pandas or PyTorch over
+                legacy <strong>JDBC/ODBC</strong> or <strong>Pickle</strong> forces five wasteful steps: transpose
+                columns into rows, box every cell, copy over a socket/pipe, unbox in Python, and transpose right back
+                into NumPy arrays!
+              </p>
+              <p>
+                Look at the right card: <strong>Apache Arrow</strong> eliminates that entire serialization tax by agreeing
+                on one identical memory layout across C++, Rust, Java, and Python.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'row-serde-tax-intuition',
           title: 'The O(N) Serialization & Copy Tax Across Engine Boundaries',
           subtitle: 'Modern analytical warehouses store columns contiguously—yet legacy connectors smash them back into rows.',
@@ -209,6 +252,51 @@ export const arrowIpcFlightAdbcTopic: Topic = {
         'Inspect the exact Arrow IPC RecordBatch wire/memory layout: 64-byte alignment, LSB validity bitmaps, int32/int64 offsets, and zero-copy C Data Interface structs.',
       terms: ['Arrow IPC', 'RecordBatch', '64-byte alignment', 'ArrowArray', 'ArrowSchema', 'Flatbuffers'],
       slides: [
+        {
+          id: 'arrow-three-buffers-primer',
+          title: 'Basics: How Arrow Represents Strings & Nulls in 3 Flat Buffers',
+          subtitle: 'Trace a 4-row string column ["alpha", NULL, "ai", "z"] before inspecting Arrow IPC binary headers.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Arrow stores variable-length strings as three contiguous byte buffers (Validity Bitmap, int32 Offsets, Raw UTF-8 Data) with zero pointers.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Worked 4-Row Example: [&quot;alpha&quot;, NULL, &quot;ai&quot;, &quot;z&quot;]</div>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  1. <strong>Validity Bitmap:</strong> [1, 0, 1, 1] (bit 1 = NULL)<br />
+                  2. <strong>Offsets (int32[5]):</strong> [0, 5, 5, 7, 8]<br />
+                  3. <strong>Data Buffer (UTF-8):</strong> &quot;alphaaiz&quot; (8 bytes)<br /><br />
+                  Row 2 length = off[3] - off[2] = 7 - 5 = 2 (&quot;ai&quot;)!
+                </div>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>IPC &amp; Memory-Mapping Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>RecordBatch:</strong> A vertical slice of Arrow columns representing N rows (e.g., 65,536 rows) packaged together for processing or streaming.</li>
+                  <li><strong>Flatbuffers:</strong> A zero-copy binary metadata format (used by Arrow headers) read directly from RAM without parsing JSON or Protobuf tags.</li>
+                  <li><strong><code>mmap()</code>:</strong> Mapping an Arrow IPC file directly into virtual memory so OS pages load on demand with zero deserialization.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['RecordBatch', 'Validity Bitmap', 'Offsets Buffer', 'Flatbuffers', 'mmap'],
+          notes: (
+            <>
+              <p>
+                Walk through the 4-row example on the left card: instead of allocating four separate Python string
+                objects scattered across the heap, Arrow packs all characters back-to-back into one 8-byte{' '}
+                <strong>Data Buffer</strong> (<code>&quot;alphaaiz&quot;</code>). A tiny <strong>Offsets Buffer</strong>{' '}
+                gives the exact start/end byte of every row in O(1) time, and a 1-bit-per-row{' '}
+                <strong>Validity Bitmap</strong> tracks <code>NULL</code>s cleanly.
+              </p>
+              <p>
+                On the right card, note why <strong>Flatbuffers</strong> and <strong><code>mmap()</code></strong> turn
+                Arrow into both an in-memory format and a wire/IPC format: the bytes sitting in RAM are byte-for-byte
+                identical to the bytes sent over a socket.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'arrow-buffer-bitfield',
           title: 'Inside an Arrow RecordBatch Message (IPC Framing)',
@@ -344,13 +432,21 @@ export const arrowIpcFlightAdbcTopic: Topic = {
           ),
           terms: ['ArrowArray', 'ArrowSchema', 'buffers', 'release callback', 'PyCapsule'],
           notes: (
-            <p>
-              Introduced in Arrow 1.0 and standardized across Python via the{' '}
-              <strong>Arrow PyCapsule Protocol</strong> (<code>__arrow_c_array__</code>,{' '}
-              <code>__arrow_c_stream__</code>), this tiny 80-byte C struct requires <em>no shared runtime dependency</em>{' '}
-              (not even linking <code>libarrow.so</code>!). Any C++, Rust, Zig, or Go library can export/import Arrow
-              data directly.
-            </p>
+            <>
+              <p>
+                Walk through the three highlighted steps of the <code>ArrowArray</code> C struct above: lines 5 and 7
+                hold the raw memory pointers (<code>buffers[0]</code> for validity bitmap, <code>buffers[1]</code> for
+                values/offsets) directly into the producer’s RAM; lines 6 and 8 handle nested structs and lists
+                recursively via <code>children[]</code>; and lines 10–11 pass a <code>release()</code> function pointer so
+                the consumer safely notifies the producer when it is done reading.
+              </p>
+              <p>
+                Standardized across Python via the <strong>Arrow PyCapsule Protocol</strong> (
+                <code>__arrow_c_array__</code>, <code>__arrow_c_stream__</code>), this tiny 80-byte C struct requires{' '}
+                <em>no shared runtime dependency</em> (not even linking <code>libarrow.so</code>!). Any C++, Rust,
+                Zig, or Go library can export/import Arrow data directly.
+              </p>
+            </>
           ),
         },
       ],
@@ -364,6 +460,48 @@ export const arrowIpcFlightAdbcTopic: Topic = {
         'Scale zero-copy Arrow across the network using Arrow Flight partitioned endpoints and replace legacy ODBC/JDBC drivers with ADBC.',
       terms: ['Arrow Flight', 'GetFlightInfo', 'DoGet', 'FlightEndpoint', 'ADBC', 'Flight SQL'],
       slides: [
+        {
+          id: 'why-single-socket-stalls',
+          title: 'Basics: Why 100-Node Clusters Still Funnel Through 1 Socket',
+          subtitle: 'Understand the coordinator bottleneck in JDBC/ODBC before tracing Arrow Flight parallel streams and ADBC.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Arrow Flight splits metadata planning from parallel worker-to-client gRPC data streams; ADBC provides a standard SQL driver API over Arrow.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>The Single-Coordinator Bottleneck</div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  Suppose a 32-node Trino or Dremio cluster scans 50M ML training rows in 2 seconds. Under classic
+                  JDBC/ODBC, all 32 workers must funnel those rows through <strong>one coordinator node</strong> and
+                  one TCP socket into one Python client—capping transfer at ~50–150 MB/s while 31 workers sit idle!
+                </p>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Arrow Flight &amp; ADBC Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Arrow Flight:</strong> High-speed RPC protocol over HTTP/2 gRPC that returns partition <em>Tickets</em> so clients pull Arrow RecordBatches directly from multiple worker nodes in parallel.</li>
+                  <li><strong>Flight SQL:</strong> Standardized SQL command layer on top of Arrow Flight.</li>
+                  <li><strong>ADBC (Arrow Database Connectivity):</strong> Drop-in columnar replacement for JDBC/ODBC returning zero-copy Arrow streams across Postgres, DuckDB, Snowflake, and Flight SQL.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['Arrow Flight', 'Flight SQL', 'ADBC', 'gRPC'],
+          notes: (
+            <>
+              <p>
+                Read the left card to spot the classic hidden bottleneck when feeding distributed ML clusters from a
+                warehouse: even when storage and query compute scale horizontally, pulling the output through a single
+                JDBC/ODBC cursor forces all traffic through one coordinator node.
+              </p>
+              <p>
+                On the right card, <strong>Arrow Flight</strong> solves horizontal bandwidth with parallel worker streams
+                (traced step-by-step on the next slide), while <strong>ADBC</strong> gives application developers a
+                clean, standard driver API without rewriting code for custom gRPC calls.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'arrow-flight-sequence',
           title: 'Arrow Flight: Partitioned Parallel gRPC Streams',

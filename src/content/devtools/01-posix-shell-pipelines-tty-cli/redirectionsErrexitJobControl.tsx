@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Fragment,
   SequenceDiagram,
+  StateTrace,
 } from '@/primitives';
 
 function FdRedirectionOrderSvg() {
@@ -87,7 +88,7 @@ function FdRedirectionOrderSvg() {
 export const redirectionsErrexitJobControlTopic: Topic = {
   id: 'redirections-errexit-job-control',
   number: '1.2',
-  title: 'FD Redirection Order, `set -euo pipefail` Traps & PTY Job Control',
+  title: 'FD Redirection Order, set -euo pipefail Traps & PTY Job Control',
   summary:
     'Master left-to-right dup2() FD evaluation, diagnose why POSIX disables set -e inside functions tested by if/|| and how SIGPIPE breaks pipefail, and trace TTY/PTY N_TTY line disciplines and foreground process groups.',
   status: 'ready',
@@ -95,32 +96,104 @@ export const redirectionsErrexitJobControlTopic: Topic = {
     {
       id: 'fd-redirection-order',
       number: '1.2.1',
-      title: 'FD Redirection Ordering (`2>&1 >/dev/null` vs `>/dev/null 2>&1`)',
+      title: 'FD Redirection Ordering (2>&1 >/dev/null vs >/dev/null 2>&1)',
       depth: 'internals',
       summary:
         'Map shell redirections directly to left-to-right open() and dup2() calls inside the forked child before execve().',
-      prerequisites: ['Topic 1.1', '3-level kernel FD table (fd -> OFD -> inode)'],
-      terms: ['dup2', 'file descriptor', 'stdout', 'stderr', 'pipe ordering'],
+      prerequisites: ['Topic 1.1'],
+      terms: ['dup2', 'file descriptor', 'Open File Description', 'stdout', 'stderr', 'pipe ordering'],
       slides: [
         {
+          id: 'fd-table-and-dup2-primer',
+          title: 'File Descriptors, Open File Descriptions & dup2()',
+          subtitle: 'How the kernel links small integers (0, 1, 2) to open files and why dup2() copies pointers, not names.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Each process holds an array of File Descriptor slots (0=stdin, 1=stdout, 2=stderr) pointing to kernel Open File Descriptions (OFDs); dup2(oldfd, newfd) copies the OFD pointer currently in oldfd into slot newfd.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Process FD Table → Kernel OFD → Device/File
+                  </div>
+                  <pre className="mono" style={{ margin: 0, fontSize: '0.76rem', whiteSpace: 'pre-wrap' }}>
+{`Process FD Table (per process)
+  fd 0 (stdin)  ──▶ [OFD #1: /dev/pts/3 (read)]
+  fd 1 (stdout) ──▶ [OFD #2: /dev/pts/3 (write)]
+  fd 2 (stderr) ──▶ [OFD #2: /dev/pts/3 (write)]`}
+                  </pre>
+                  <p style={{ margin: '0.5rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    A <strong>File Descriptor (FD)</strong> is just an index in a per-process table. Each slot points to a
+                    kernel <strong>Open File Description (OFD)</strong> storing the current file offset, read/write mode,
+                    and underlying file or terminal device.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    What &gt;file and 2&gt;&amp;1 Actually Do
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <code>&gt;/dev/null</code> calls <code>open(&quot;/dev/null&quot;, O_WRONLY|...)</code> and points{' '}
+                      <code>fd 1</code> at that new OFD.
+                    </li>
+                    <li>
+                      <code>2&gt;&amp;1</code> calls <code>dup2(1, 2)</code>: it makes slot <code>2</code> point to{' '}
+                      <em>the exact OFD that slot <code>1</code> points to right now</em>.
+                    </li>
+                    <li>
+                      Crucial rule: <code>dup2(1, 2)</code> copies a pointer snapshot—it does <strong>not</strong>{' '}
+                      link slot 2 permanently to slot 1!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['File Descriptor', 'Open File Description', 'dup2', 'open()'],
+          notes: (
+            <>
+              <p>
+                Start with the diagram on the left: every Unix process starts with three default slots in its{' '}
+                <strong>File Descriptor (FD) table</strong>—<code>0</code> (standard input), <code>1</code> (standard
+                output), and <code>2</code> (standard error)—all initially pointing to your terminal&apos;s{' '}
+                <strong>Open File Description (OFD)</strong>.
+              </p>
+              <p>
+                Now look at the right card: when you write shell redirections like <code>&gt;file</code> or{' '}
+                <code>2&gt;&amp;1</code>, the forked child process executes them as sequential <code>open()</code> and{' '}
+                <code>dup2(oldfd, newfd)</code> syscalls right before <code>execve()</code>. Because{' '}
+                <code>dup2(1, 2)</code> simply copies the pointer inside slot <code>1</code> into slot <code>2</code> at
+                that instant, the order in which you write redirections completely changes the final wiring.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'dup2-left-to-right',
-          title: 'Redirections Are Imperative `dup2()` Mutations Left-to-Right',
-          subtitle: 'Why swapping `2>&1` and `>/dev/null` completely flips where stderr goes.',
+          title: 'Redirections Are Imperative dup2() Mutations Left-to-Right',
+          subtitle: 'Why swapping 2>&1 and >/dev/null completely flips where stderr goes.',
           tag: 'FD Internals',
-          takeaway: 'Shell redirections are evaluated strictly left-to-right in the child process after pipeline pipes are wired: `2>&1` points fd 2 to whatever fd 1 points to AT THAT EXACT INSTANT.',
+          takeaway: 'Shell redirections are evaluated strictly left-to-right in the child process after pipeline pipes are wired: 2>&1 points fd 2 to whatever fd 1 points to AT THAT EXACT INSTANT.',
           visual: <FdRedirectionOrderSvg />,
           terms: ['dup2', '2>&1', '>/dev/null', 'stderr'],
           notes: (
             <>
               <p>
-                A common misconception is that <code>2&gt;&amp;1</code> creates a symbolic alias &ldquo;stderr follows stdout
-                forever.&rdquo; In reality, the shell forks a child process and executes redirections sequentially as{' '}
-                <code>open()</code> + <code>dup2(oldfd, newfd)</code> syscalls right before <code>execve()</code>:
+                Walk through the left red box (<code>cmd 2&gt;&amp;1 &gt;/dev/null</code>) first, from Step 1 to Step 2:
+                initially both <code>fd 1</code> and <code>fd 2</code> point to the terminal (<code>/dev/pts/3</code>).
+                Step 1 (<code>2&gt;&amp;1</code>) calls <code>dup2(1, 2)</code>, copying <code>/dev/pts/3</code> into{' '}
+                <code>fd 2</code>. Step 2 (<code>&gt;/dev/null</code>) then re-points <code>fd 1</code> to{' '}
+                <code>/dev/null</code>—leaving <code>fd 2</code> still pointing at the terminal!
               </p>
-              <ul>
-                <li><code>cmd &gt;/dev/null 2&gt;&amp;1</code>: First <code>fd 1</code> is bound to <code>/dev/null</code>; then <code>dup2(1, 2)</code> binds <code>fd 2</code> to the same <code>/dev/null</code> Open File Description. Both are silenced.</li>
-                <li><code>cmd 2&gt;&amp;1 &gt;/dev/null</code>: First <code>dup2(1, 2)</code> binds <code>fd 2</code> to the current stdout (e.g., terminal or pipe!); then <code>fd 1</code> is moved to <code>/dev/null</code>. Stderr still writes to the terminal or pipe!</li>
-              </ul>
+              <p>
+                Now look at the right green box (<code>cmd &gt;/dev/null 2&gt;&amp;1</code>): Step 1 moves{' '}
+                <code>fd 1</code> to <code>/dev/null</code> first, and Step 2 (<code>dup2(1, 2)</code>) copies that{' '}
+                <code>/dev/null</code> pointer into <code>fd 2</code>. Both streams are now silenced together.
+              </p>
               <Callout kind="production" title="Intended Trick: Filtering ONLY stderr Through a Pipe">
                 Writing <code>cmd 2&gt;&amp;1 &gt;/dev/null | rg &quot;ERROR&quot;</code> works specifically because{' '}
                 <code>|</code> wires <code>fd 1</code> to the pipe <em>before</em> command redirections execute: step 1
@@ -130,12 +203,86 @@ export const redirectionsErrexitJobControlTopic: Topic = {
             </>
           ),
         },
+        {
+          id: 'fd-worked-pipeline-filtering',
+          title: 'Worked Trace: Piping Only stderr & Saving Extra FDs',
+          subtitle: 'Hand-trace fd [0, 1, 2, 3] across a pipe + 2>&1 >/dev/null and exec 3>&1.',
+          tag: 'Worked Trace',
+          takeaway: 'Pipes wire fd 1 before per-command redirections run, so cmd 2>&1 >/dev/null | rg ERR sends only stderr into the pipe; saving fd 1 to fd 3 (exec 3>&1) lets scripts log to both stdout and a side channel.',
+          visual: (
+            <StateTrace
+              title="FD Table Trace: cmd 2>&1 >/dev/null | rg ERR"
+              columns={['FD Slot', 'Target Target', 'Why']}
+              steps={[
+                {
+                  label: '0. Initial Child',
+                  summary: 'Before pipeline or redirections, cmd inherits terminal PTY on FDs 0, 1, 2.',
+                  status: 'normal',
+                  state: {
+                    'fd 0 (stdin)': '/dev/pts/3',
+                    'fd 1 (stdout)': '/dev/pts/3',
+                    'fd 2 (stderr)': '/dev/pts/3',
+                  },
+                },
+                {
+                  label: '1. Pipe (|) Wired',
+                  summary: 'Shell evaluates pipeline | FIRST: fd 1 now points to the kernel pipe write-end.',
+                  status: 'normal',
+                  state: {
+                    'fd 0 (stdin)': '/dev/pts/3',
+                    'fd 1 (stdout)': 'pipe:[4821] (to rg stdin)',
+                    'fd 2 (stderr)': '/dev/pts/3',
+                  },
+                },
+                {
+                  label: '2. Redir 2>&1',
+                  summary: 'dup2(1, 2) copies fd 1 (the pipe write-end!) into fd 2.',
+                  status: 'normal',
+                  state: {
+                    'fd 0 (stdin)': '/dev/pts/3',
+                    'fd 1 (stdout)': 'pipe:[4821] (to rg stdin)',
+                    'fd 2 (stderr)': 'pipe:[4821] (to rg stdin)',
+                  },
+                },
+                {
+                  label: '3. Redir >/dev/null',
+                  summary: 'open("/dev/null") replaces fd 1 only—leaving fd 2 attached to the pipe for rg!',
+                  status: 'ok',
+                  state: {
+                    'fd 0 (stdin)': '/dev/pts/3',
+                    'fd 1 (stdout)': '/dev/null (discarded)',
+                    'fd 2 (stderr)': 'pipe:[4821] (filtered by rg!)',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['pipe ordering', 'dup2', 'fd 3', 'stderr filtering'],
+          notes: (
+            <>
+              <p>
+                Trace this table row by row to see why the order <code>|</code> then <code>2&gt;&amp;1</code> then{' '}
+                <code>&gt;/dev/null</code> isolates <code>stderr</code> cleanly:
+              </p>
+              <ol>
+                <li>In Step 1, the shell creates the pipe for <code>| rg ERR</code> and points <code>cmd</code>&apos;s <code>fd 1</code> to <code>pipe:[4821]</code>.</li>
+                <li>In Step 2, <code>2&gt;&amp;1</code> copies <code>pipe:[4821]</code> onto <code>fd 2</code>.</li>
+                <li>In Step 3, <code>&gt;/dev/null</code> discards <code>fd 1</code> (stdout), so <code>rg</code> receives <em>only</em> <code>cmd</code>&apos;s error stream on its stdin.</li>
+              </ol>
+              <p>
+                In Bash scripts, you can also use extra FD numbers like <code>3</code> (<code>exec 3&gt;&amp;1</code>) to
+                save original stdout before redirecting <code>1</code> to a log file, then write status summaries back to
+                FD <code>3</code> (<code>echo &quot;done&quot; &gt;&amp;3</code>).
+              </p>
+            </>
+          ),
+        },
       ],
     },
     {
       id: 'set-euo-pipefail-traps',
       number: '1.2.2',
-      title: '`set -euo pipefail` Subtle Traps (`if`, `||`, Subshells & SIGPIPE)',
+      title: 'set -euo pipefail Subtle Traps (if, ||, Subshells & SIGPIPE)',
       depth: 'internals',
       summary:
         'Uncover the three failure modes that catch even Senior engineers off-guard in strict Bash scripts.',
@@ -143,8 +290,60 @@ export const redirectionsErrexitJobControlTopic: Topic = {
       terms: ['errexit', 'nounset', 'pipefail', 'SIGPIPE', 'inherit_errexit', 'PIPESTATUS'],
       slides: [
         {
+          id: 'what-strict-mode-flags-do',
+          title: 'What set -euo pipefail Actually Switches On',
+          subtitle: 'Understand the four independent shell flags before exploring their hidden POSIX edge cases.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'set -euo pipefail combines three separate options: -e (abort on non-zero status), -u (abort on unset variables), and -o pipefail (propagate non-zero exit codes from any pipeline stage, not just the last).',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Default POSIX Shell Behavior (Permissive)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>Failed commands log an error and the script keeps executing the next line anyway.</li>
+                    <li>Unset variables like <code>$TYPO_DIR</code> expand silently to empty string <code>&quot;&quot;</code> (turning <code>rm -rf &quot;$TYPO_DIR/&quot;*</code> into <code>rm -rf /*</code>!).</li>
+                    <li>A pipeline <code>dump_db | gzip</code> returns <code>gzip</code>&apos;s exit code (<code>0</code>) even if <code>dump_db</code> crashed!</li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    The Strict-Mode Flags (e, u, pipefail)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li><strong><code>-e</code> (<code>errexit</code>):</strong> Exit immediately if a simple command exits non-zero (unless tested by <code>if</code>/<code>||</code>/<code>&amp;&amp;</code>).</li>
+                    <li><strong><code>-u</code> (<code>nounset</code>):</strong> Treat reading an unset variable as an immediate error.</li>
+                    <li><strong><code>-o pipefail</code>:</strong> Pipeline exit status becomes the rightmost non-zero stage (or <code>0</code> if all succeeded).</li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['errexit', 'nounset', 'pipefail', 'exit status'],
+          notes: (
+            <>
+              <p>
+                By default, Unix shells optimize for interactive typing, not unattended automation: if one command fails
+                or a variable name is misspelled, the shell prints a warning and cheerfully moves to the next line.
+              </p>
+              <p>
+                Read the right box to see why engineers add <code>set -euo pipefail</code> at the top of scripts:{' '}
+                <code>-e</code> (<code>errexit</code>) stops on failure, <code>-u</code> (<code>nounset</code>) catches
+                undefined variables before they collapse paths, and <code>-o pipefail</code> prevents a trailing{' '}
+                <code>| gzip</code> or <code>| tee</code> from hiding an upstream crash. Next, we inspect the four subtle
+                traps where <code>set -euo pipefail</code> behaves differently from what most engineers expect.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'errexit-disabled-traps',
-          title: 'Four Hidden Failure Modes of `set -euo pipefail`',
+          title: 'Four Hidden Failure Modes of set -euo pipefail',
           subtitle: 'Why POSIX errexit silently turns itself off in conditionals, subshells, and variable captures.',
           tag: 'Failure Modes',
           fragments: 2,
@@ -293,13 +492,83 @@ check_ready() {
     {
       id: 'tty-pty-job-control',
       number: '1.2.3',
-      title: 'PTY Line Discipline, Job Control (`SIGINT`/`SIGTSTP`) & `SIGHUP`',
+      title: 'PTY Line Discipline, Job Control (SIGINT/SIGTSTP) & SIGHUP',
       depth: 'internals',
       summary:
         'Trace how a keystroke like Ctrl-C travels through the pseudo-terminal (PTY) N_TTY line discipline to become SIGINT for the foreground process group—not the shell itself.',
-      prerequisites: ['OS Signals & Process Groups'],
+      prerequisites: ['Sections 1.1–1.2.2'],
       terms: ['PTY', 'N_TTY', 'line discipline', 'termios', 'tcgetpgrp', 'SIGINT', 'SIGTSTP', 'SIGHUP', 'SIGTTIN'],
       slides: [
+        {
+          id: 'pty-master-slave-and-pgid',
+          title: 'PTY Pairs, Line Discipline & Foreground Process Groups',
+          subtitle: 'Define pseudo-terminals (master/slave), canonical vs raw mode, and PGIDs before tracing Ctrl-C.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Every terminal emulator connects to your shell via a kernel PTY master/slave pair; the N_TTY line discipline inside the kernel decides whether bytes like Ctrl-C are buffered for read() or turned into signals (SIGINT) for the foreground Process Group ID (PGID).',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    PTY Master/Slave &amp; N_TTY Line Discipline
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>PTY (Pseudo-Terminal):</strong> A kernel character-device pair: the terminal app (or{' '}
+                      <code>sshd</code>) holds the <strong>PTY master</strong> FD, while the shell&apos;s FDs{' '}
+                      <code>0/1/2</code> attach to the <strong>PTY slave</strong> (e.g. <code>/dev/pts/3</code>).
+                    </li>
+                    <li>
+                      <strong><code>N_TTY</code> line discipline:</strong> Kernel code sitting between master and slave
+                      configured via <code>termios</code> flags (<strong>canonical mode</strong> buffers whole lines and
+                      handles Backspace; <strong>raw mode</strong> passes every byte immediately to <code>vim</code>/<code>fzf</code>).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    Process Groups (PGID) &amp; Job-Control Signals
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>PGID (Process Group ID):</strong> All processes in one pipeline (e.g., <code>find | rg</code>)
+                      share one PGID so signals hit the whole pipeline together. Only one PGID owns the terminal foreground
+                      (<code>tcsetpgrp()</code>).
+                    </li>
+                    <li>
+                      <strong>Kernel-generated signals:</strong> <code>SIGINT</code> (<code>Ctrl-C</code> interrupt),{' '}
+                      <code>SIGTSTP</code> (<code>Ctrl-Z</code> suspend), <code>SIGTTIN</code> (background job tries to
+                      read PTY), and <code>SIGHUP</code> (terminal/SSH closed).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['PTY master/slave', 'N_TTY', 'termios', 'PGID', 'SIGINT', 'SIGTSTP', 'SIGTTIN', 'SIGHUP'],
+          notes: (
+            <>
+              <p>
+                Before looking at the signal sequence on the next slide, check the two halves of how Unix terminals work:
+              </p>
+              <p>
+                On the left card, your GUI terminal (or <code>ssh</code> session) does not talk directly to{' '}
+                <code>bash</code> or <code>rg</code>. It writes keystrokes to a <strong>PTY master</strong> FD; the
+                kernel&apos;s <strong><code>N_TTY</code> line discipline</strong> processes those bytes (editing
+                backspaces in canonical mode or converting special control bytes like <code>0x03</code>), and delivers
+                output to the <strong>PTY slave</strong> (<code>/dev/pts/N</code>).
+              </p>
+              <p>
+                On the right card, the shell groups every process in a running pipeline under a single{' '}
+                <strong>Process Group ID (PGID)</strong> and tells the kernel which PGID is currently in the foreground.
+                That way, pressing <code>Ctrl-C</code> kills the running pipeline—not the shell itself!
+              </p>
+            </>
+          ),
+        },
         {
           id: 'pty-ctrl-c-sequence',
           title: 'What Actually Happens When You Press Ctrl-C or Ctrl-Z?',
@@ -378,7 +647,7 @@ check_ready() {
         },
         {
           id: 'check-fd-pipefail-pty',
-          title: 'Retrieval Check: FD Redirection, `errexit` & Job Control',
+          title: 'Retrieval Check: FD Redirection, errexit & Job Control',
           subtitle: 'Diagnose three production shell/TTY behaviors in one triage check.',
           tag: 'Retrieval Check',
           visual: (

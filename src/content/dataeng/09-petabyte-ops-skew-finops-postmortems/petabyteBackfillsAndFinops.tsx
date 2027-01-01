@@ -19,6 +19,48 @@ export const petabyteBackfillsAndFinopsTopic: Topic = {
       terms: ['backfill', 'window chunking', 'concurrency cap', 'dry-run validation', 'CDC saturation', 'checkpointing'],
       slides: [
         {
+          id: 'why-naive-backfills-melt-prod',
+          title: 'Basics: Why Unthrottled 3-Year Backfills Break Production',
+          subtitle: 'Understand catalog lock stampedes, pool starvation, and dry-run checks before launching a 1,095-day replay.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Never unleash 1,000 parallel backfill jobs onto shared production catalogs; validate on 1 day first, chunk into 10–30 min windows, and cap concurrency.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>What Breaks on "Clear 1,095 Days"</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Catalog Stampede:</strong> Hundreds of jobs commit snapshots at once, triggering OCC conflicts (<code>CommitFailedException</code>).</li>
+                  <li><strong>Live SLA Starvation:</strong> Backfill tasks steal 100% of warehouse slots, delaying today’s morning executive dashboards.</li>
+                  <li><strong>Downstream Saturation:</strong> Flooding Kafka CDC or Postgres Reverse-ETL with 3 years of historical rows breaks connection pools and p99 latency.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Safe Backfill Guardrails</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Dry-Run Validation:</strong> Test SQL logic, schema diffs, and <code>EXPLAIN</code> byte cost on <strong>1 single day</strong> (&lt;$5) before touching 3 years!</li>
+                  <li><strong>Window Chunking:</strong> Group 1,095 days into e.g. 7-day chunks so each job takes 10–30 minutes instead of 26,000 tiny container boots.</li>
+                  <li><strong>Concurrency Cap &amp; Isolated Pool:</strong> Limit <code>max_active_runs = 4</code> in a dedicated non-prod pool so live SLAs never stall.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['backfill', 'window chunking', 'concurrency cap', 'dry-run validation'],
+          notes: (
+            <>
+              <p>
+                Read the left card first: clicking “Clear 3 years” in Airflow or Dagster feels effortless—yet spawning
+                1,095 parallel runs immediately turns into a self-inflicted DoS attack against your metadata catalog,
+                compute cluster, and downstream sinks.
+              </p>
+              <p>
+                On the right card are the three simple safety habits that prevent $50,000 runaway backfills: dry-run 1
+                day first, chunk dates into 10–30 minute windows, and cap concurrency inside an isolated worker pool. The
+                next slide traces the full 4-stage protocol step by step.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'backfill-protocol-sequence',
           title: 'The 4-Stage Safe Petabyte Backfill Protocol',
           subtitle: 'Reprocessing 2 PB of 3-year history without OOMing the metastore, breaching S3 API limits, or starving live SLAs.',
@@ -151,6 +193,47 @@ export const petabyteBackfillsAndFinopsTopic: Topic = {
         'Master the unit economics of petabyte data platforms: cross-AZ/cross-region egress traps, warehouse auto-suspend vs. SSD cache eviction, storage tiering + snapshot expiration, and query cost attribution.',
       terms: ['FinOps', 'cross-AZ egress', 'auto-suspend', 'SSD cache eviction', 'storage tiering', 'unit economics'],
       slides: [
+        {
+          id: 'data-finops-basics',
+          title: 'Basics: Cloud Data FinOps & Hidden Transfer Tariffs',
+          subtitle: 'Why S3 storage bytes are rarely the biggest line item on a petabyte data platform invoice.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Cross-AZ shuffle networking ($0.02/GB), un-expired Iceberg snapshots, and mis-tuned auto-suspend routinely cost 3–5× more than active compute.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>FinOps Terms (Plain English)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Cloud Data FinOps:</strong> Measuring and optimizing unit cost per pipeline, dataset, or dashboard (e.g., $/million events or $/TB scanned).</li>
+                  <li><strong>Cross-AZ Egress Tax:</strong> Reading S3 in the same AWS region is $0/GB, <em>but</em> Spark/Trino shuffle traffic between pods in different Availability Zones costs ~$0.01/GB out + $0.01/GB in = <strong>$20,000 per PB shuffled!</strong></li>
+                  <li><strong>Auto-Suspend vs. Cache Eviction:</strong> Suspending a warehouse saves credits, yet wiping local NVMe SSD cache too aggressively forces slow, costly S3 refetches.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Quick 1 PB Cost Check</div>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  1 PB S3 Standard = $23,000 / mo<br />
+                  Unexpired 3× CoW snapshots = <strong>$69,000 / mo</strong>!<br />
+                  2 PB cross-AZ shuffle = <strong>$40,000 / mo</strong>!<br /><br />
+                  Fix: Single-AZ job pinning + 30d snapshot vacuum + IA/Glacier tiering → <strong>~$18,000 / mo</strong>!
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['FinOps', 'cross-AZ egress', 'auto-suspend', 'SSD cache eviction', 'storage tiering'],
+          notes: (
+            <>
+              <p>
+                Compare the vocabulary on the left card with the back-of-the-envelope numbers on the right. Most engineers
+                assume compute is the whole bill—yet on petabyte platforms, multi-AZ Spark/Trino shuffles and un-expired
+                Copy-on-Write Iceberg snapshots often double or triple the invoice silently!
+              </p>
+              <p>
+                The next slide charts a full 1 PB platform breakdown before and after applying these four FinOps levers.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'finops-cost-drivers',
           title: 'Where Petabyte Cloud Bills Actually Bleed (2024–2026 Unit Economics)',

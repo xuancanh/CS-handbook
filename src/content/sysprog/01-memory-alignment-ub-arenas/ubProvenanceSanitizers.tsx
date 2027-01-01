@@ -80,14 +80,82 @@ export const ubProvenanceSanitizersTopic: Topic = {
       title: 'Strict Aliasing, Signed Overflow & LLVM Optimizer Deletions',
       depth: 'mechanism',
       summary:
-        'Why compilers exploit Undefined Behavior as an optimization license—deleting null checks, infinite overflow guards, and cross-type stores.',
+        'Start from first principles on what Undefined Behavior (UB) actually means, define TBAA, nsw, restrict, and pointer provenance on-canvas, and trace how compilers delete safety checks under UB.',
       prerequisites: ['Topic 1.1 (Virtual Memory & Alignment)'],
-      terms: ['Undefined Behavior', 'strict aliasing', 'TBAA', 'restrict', 'signed overflow', 'DSE', 'noalias'],
+      terms: ['Undefined Behavior', 'strict aliasing', 'TBAA', 'restrict', 'signed overflow', 'DSE', 'noalias', 'pointer provenance'],
       slides: [
+        {
+          id: 'what-is-ub-primer',
+          title: 'First Principles: What Undefined Behavior Actually Means to a Compiler',
+          subtitle: 'UB is NOT "the CPU does something weird"—it is an optimization assumption that lets LLVM erase defensive checks.',
+          tag: 'Basics & Primer',
+          fragments: 1,
+          takeaway: 'In C and C++, Undefined Behavior gives the compiler permission to assume a forbidden operation never happens—allowing it to delete NULL checks, overflow guards, and cross-type stores.',
+          visual: (
+            <div className="lab-grid-2">
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
+                    Why C/C++ Has Undefined Behavior (and Why It Bites)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Not "Implementation-Defined":</strong> Hardware wraparound or missing NULL checks are{' '}
+                      <em>not</em> guaranteed to behave predictably. Once a path triggers UB, the compiler may assume
+                      that branch is unreachable ("time-travel" optimization).
+                    </li>
+                    <li>
+                      <strong><code>nsw</code> (No Signed Wrap):</strong> Signed integer overflow (<code>int32_t x + 1</code>)
+                      is UB in C/C++, so LLVM assumes <code>x + 1 &gt; x</code> is always mathematically true. Unsigned
+                      integers wrap cleanly modulo 2^N.
+                    </li>
+                    <li>
+                      <strong>Strict Aliasing / TBAA (Type-Based Alias Analysis):</strong> C assumes pointers of
+                      unrelated types (like <code>uint32_t*</code> and <code>float*</code>) never point to the same
+                      bytes—except <code>char*</code> / <code>uint8_t*</code>.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
+                    restrict / noalias &amp; Pointer Provenance
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>restrict</code> (C99) / <code>noalias</code> (LLVM):</strong> A promise that two
+                      pointer arguments point to disjoint memory ranges so the compiler can keep values in registers and
+                      vectorize loops.
+                    </li>
+                    <li>
+                      <strong>Pointer Provenance:</strong> Optimizers treat a pointer as <code>(address, allocation_id)</code>,
+                      not just a bare 64-bit integer. Guessing a neighbor object’s address by incrementing past the end of
+                      another array fails provenance checks even when numeric addresses match!
+                    </li>
+                    <li>
+                      <strong>Rust’s Advantage:</strong> Rust moves overflow to explicit wrapping/checked ops and replaces
+                      C’s type-based aliasing with compiler-verified <code>&amp;mut T</code> exclusivity.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <p>
+              Many engineers think Undefined Behavior only matters on weird embedded CPUs. In reality, modern compilers
+              like Clang/LLVM and GCC rely on UB rules aggressively at <code>-O2</code>: every time you dereference a
+              pointer, shift by ≥ 32 bits, overflow a signed <code>int</code>, or alias two incompatible pointer types,
+              the optimizer feeds that fact into its solver and silently deletes &ldquo;impossible&rdquo; checks—even
+              checks written right before or after the bug!
+            </p>
+          ),
+        },
         {
           id: 'llvm-ub-time-travel-deletions',
           title: 'How LLVM Turns Undefined Behavior into Silent Security Bugs',
-          subtitle: 'UB is not "the CPU does something weird"—it is a contract telling the optimizer "this path can NEVER happen."',
+          subtitle: 'Step through three real C functions compiled at -O2 where defensive checks vanish completely.',
           tag: 'Compiler Contracts',
           takeaway: 'Because LLVM assumes UB never occurs on valid executions, a single null deref, signed overflow, or strict-aliasing violation causes dead-code elimination to strip your defensive checks.',
           visual: (
@@ -122,21 +190,21 @@ float alias_bug(uint32_t *u, float *f) {
                   lines: [5, 6, 7],
                   tag: 'Null Provenance',
                   explanation:
-                    'Once `*p` executes, LLVM marks `p` as nonnull for the dominating path. The subsequent `if (p == NULL)` is proven dead and erased—even if `mmap(0)` or hardware let `*p` survive!',
+                    'Once *p executes, LLVM marks p as nonnull for the dominating path. The subsequent if (p == NULL) is proven dead and erased—even if mmap(0) or hardware let *p survive!',
                 },
                 {
                   title: 'Signed integer overflow is UB; unsigned wraps modulo 2^N',
                   lines: [12, 13],
                   tag: 'nsw (no signed wrap)',
                   explanation:
-                    'LLVM lowers signed `x + 1` to `add nsw i32 %x, 1`. Under `nsw`, `(x + 1) < x` is algebraically false for all mathematical integers, so the entire guard compiles to `xor eax, eax; ret`. Use `uint32_t` or `__builtin_add_overflow`.',
+                    'LLVM lowers signed x + 1 to add nsw i32 %x, 1. Under nsw, (x + 1) < x is algebraically false for all mathematical integers, so the entire guard compiles to xor eax, eax; ret. Use uint32_t or __builtin_add_overflow.',
                 },
                 {
                   title: 'Strict aliasing (-fstrict-aliasing / TBAA)',
                   lines: [17, 18, 19, 20],
                   tag: 'TBAA',
                   explanation:
-                    'Under C/C++ effective-type rules, a `uint32_t*` cannot alias a `float*` (only `char*`/`unsigned char*`/`std::byte*` may alias any object). LLVM caches `1.0f` in an XMM register and ignores `*u = 0`!',
+                    'Under C/C++ effective-type rules, a uint32_t* cannot alias a float* (only char*/unsigned char*/std::byte* may alias any object). LLVM caches 1.0f in an XMM register and ignores *u = 0!',
                 },
               ]}
             />
@@ -192,7 +260,7 @@ float alias_bug(uint32_t *u, float *f) {
                   },
                   {
                     label: 'Write via (p + 4) or int-cast',
-                    summary: 'Code notices (uintptr_t)(p + 4) == (uintptr_t)q and writes `*(p + 4) = 99` expecting q[0] to change.',
+                    summary: 'Code notices (uintptr_t)(p + 4) == (uintptr_t)q and writes *(p + 4) = 99 expecting q[0] to change.',
                     status: 'fault',
                     state: {
                       'p (prov #1)': '0x1000 [provenance #1 ONLY]',
@@ -202,7 +270,7 @@ float alias_bug(uint32_t *u, float *f) {
                   },
                   {
                     label: 'LLVM Alias Analysis (BasicAA)',
-                    summary: 'LLVM sees provenance #1 ≠ provenance #2, caches old q[0], and ignores the write through (p + 4)!',
+                    summary: 'LLVM sees provenance #1 != provenance #2, caches old q[0], and ignores the write through (p + 4)!',
                     status: 'fault',
                     state: {
                       'p (prov #1)': 'Store to (p + 4) assumed disjoint from q',
@@ -214,7 +282,7 @@ float alias_bug(uint32_t *u, float *f) {
               />
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ borderLeft: '4px solid var(--purple)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
                     2024–2026 SOTA: Rust Strict Provenance (Stabilized in Rust 1.84) &amp; Pointer Tagging
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -240,7 +308,8 @@ float alias_bug(uint32_t *u, float *f) {
               <Callout kind="research" title="CHERI & Hardware Provenance">
                 Hardware capability architectures like ARM Morello / CHERI enforce provenance in silicon using 129-bit
                 tagged capabilities (64-bit address + 64-bit bounds/permissions + 1 validity tag bit). Code written with
-                Rust Strict Provenance (`with_addr`) runs cleanly on capability hardware without rewriting pointer-tagging logic.
+                Rust Strict Provenance (<code>with_addr</code>) runs cleanly on capability hardware without rewriting
+                pointer-tagging logic.
               </Callout>
             </>
           ),
@@ -262,7 +331,7 @@ float alias_bug(uint32_t *u, float *f) {
           title: 'Inside ASan: 8:1 Shadow Bytes, Redzones & Free Quarantine',
           subtitle: 'Every 8-byte aligned heap/stack granule maps to 1 shadow byte checked inline before every load/store.',
           tag: 'ASan Internals',
-          takeaway: 'ASan maps addr → (addr >> 3) + ShadowOffset so a single byte check catches 1-byte OOB writes, stack overflows, and delayed Use-After-Free.',
+          takeaway: 'ASan maps addr -> (addr >> 3) + ShadowOffset so a single byte check catches 1-byte OOB writes, stack overflows, and delayed Use-After-Free.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <AsanShadowMappingSvg />
@@ -278,7 +347,7 @@ float alias_bug(uint32_t *u, float *f) {
                     widthWeight: 1.2,
                     tone: 'ok',
                     description: 'All 8 bytes in this 8-byte aligned granule are addressable (fast path: shadow == 0 skips slow check!).',
-                    hardwareEffect: 'Single `cmpb [shadow], 0; jnz slow_check` per memory access.',
+                    hardwareEffect: 'Single cmpb [shadow], 0; jnz slow_check per memory access.',
                   },
                   {
                     id: 'partial',
@@ -288,7 +357,7 @@ float alias_bug(uint32_t *u, float *f) {
                     widthWeight: 1.4,
                     tone: 'warn',
                     description: 'Only the first k bytes (e.g. 5 bytes of malloc(13)) are valid; accessing byte offset >= k traps.',
-                    hardwareEffect: 'Slow path checks `(addr & 7) + access_size - 1 >= shadow_val`.',
+                    hardwareEffect: 'Slow path checks (addr & 7) + access_size - 1 >= shadow_val.',
                   },
                   {
                     id: 'redzone',
@@ -317,14 +386,30 @@ float alias_bug(uint32_t *u, float *f) {
           notes: (
             <>
               <p>
-                Notice why <code>ASan</code> adds only ~2x CPU overhead (fast enough for fuzzing and staging canaries):
-                for 8-byte aligned reads/writes, checking <code>*(uint8_t*)((addr &gt;&gt; 3) + offset) != 0</code> is
-                only ~3 x86-64 instructions!
+                <strong>How to read the ASan shadow diagram above:</strong> Across the top row, application heap memory
+                is divided into 8-byte granules. Follow each blue arrow straight down (<code>addr &gt;&gt; 3</code>{' '}
+                divides the address by 8) to the corresponding 1-byte shadow tag below:
               </p>
+              <ul>
+                <li>
+                  <strong><code>0x00</code> (green):</strong> All 8 bytes in the granule belong to <code>malloc(13)</code>{' '}
+                  bytes <code>0..7</code>—valid to read or write.
+                </li>
+                <li>
+                  <strong><code>0x05</code> (yellow):</strong> The second granule of <code>malloc(13)</code> has only 5
+                  valid bytes (<code>8..12</code>) followed by 3 unallocated padding bytes (<code>13..15</code>). Writing
+                  byte 13 hits <code>(13 &amp; 7) = 5 &gt;= 0x05</code> and aborts!
+                </li>
+                <li>
+                  <strong><code>0xfa</code> (red) &amp; <code>0xfd</code> (purple):</strong> Out-of-bounds redzones around
+                  every allocation and freed blocks held in quarantine so Use-After-Free traps immediately.
+                </li>
+              </ul>
               <p>
-                Because ASan reserves a massive virtual shadow region via <code>mmap(MAP_NORESERVE)</code> (1/8 of user
-                virtual space, ~16 TiB virtual, 0 physical pages until touched), you should never set tight{' '}
-                <code>RLIMIT_AS</code> (<code>ulimit -v</code>) when running ASan binaries.
+                Because checking <code>*(uint8_t*)((addr &gt;&gt; 3) + offset) != 0</code> takes ~3 x86-64 instructions,
+                ASan adds only ~2x CPU overhead. It reserves a huge virtual shadow table via{' '}
+                <code>mmap(MAP_NORESERVE)</code> (0 physical RAM until touched), so never set tight{' '}
+                <code>RLIMIT_AS</code> (<code>ulimit -v</code>) under ASan.
               </p>
             </>
           ),
@@ -381,7 +466,7 @@ float alias_bug(uint32_t *u, float *f) {
               />
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
                     Production Triage Recipe (Exact Flags)
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>

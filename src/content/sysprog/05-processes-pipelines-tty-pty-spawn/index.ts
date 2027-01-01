@@ -9,7 +9,7 @@ export const sysprogModule05ProcessesTtySpawn: Module = {
   subtitle:
     'Safe fork/execve/waitpid reaping, O_CLOEXEC/pipe2/dup3 FD hygiene, multi-stage shell pipeline EOF wiring, avoiding huge-heap & GPU fork() stalls with posix_spawn, sessions/PGIDs/tcsetpgrp job control, termios canonical vs. raw modes, and PTY pairs.',
   prerequisites:
-    'Chapter 3 (File Descriptors, Open File Descriptions) and OS Chapter 2 (Processes & Execution).',
+    'Chapter 3 (File Descriptors, Open File Descriptions).',
   status: 'ready',
   topics: [processCreationAndSpawnTopic, pipelinesAndTtyPtyTopic],
 };

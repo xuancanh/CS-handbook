@@ -4,13 +4,14 @@ import {
   CheckQuestion,
   CodeWalkthrough,
   Fragment,
+  StateTrace,
 } from '@/primitives';
 import { GitDagPackfileLab } from './labs/GitDagPackfileLab';
 
 export const reflogGcBisectTopic: Topic = {
   id: 'reflog-gc-bisect',
   number: '2.3',
-  title: 'Safe Recovery (`reflog` & GC Windows), `git bisect run` & Git Lab',
+  title: 'Safe Recovery (reflog & GC Windows), git bisect run & Git Lab',
   summary:
     'Recover "lost" commits safely from .git/logs/ via reflog and GC grace periods without corrupting live repos, automate O(log N) regression isolation with git bisect run (including exit 125 skips), and experiment in the Git DAG/Packfile Lab.',
   status: 'ready',
@@ -26,12 +27,75 @@ export const reflogGcBisectTopic: Topic = {
       terms: ['reflog', 'HEAD@{n}', 'unreachable object', 'gc.reflogExpire', 'gc.pruneExpire', 'cruft packs'],
       slides: [
         {
+          id: 'what-are-reflog-and-unreachable-objects',
+          title: 'Reachability, Dangling Objects & Why reset --hard Does Not Delete Commits',
+          subtitle: 'Moving a branch pointer leaves the old commit graph intact in .git/objects until garbage collection runs.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Commands like git reset --hard or git rebase move branch pointers without erasing objects from .git/objects/; unreferenced commits become unreachable ("dangling") and remain recoverable via the append-only reflog.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Reachable vs. Unreachable Objects
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Reachable object:</strong> Any commit, tree, or blob you can reach by starting at a branch,
+                      tag, or <code>HEAD</code> and following parent/tree pointers.
+                    </li>
+                    <li>
+                      <strong>Unreachable (dangling) object:</strong> An object still stored inside{' '}
+                      <code>.git/objects/</code> that no current branch or tag points to anymore (e.g., old commits
+                      after <code>git rebase</code> or <code>git reset --hard</code>).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Reflog (.git/logs/) &amp; Garbage Collection (git gc)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>reflog</code>:</strong> Local append-only journal in <code>.git/logs/HEAD</code> and{' '}
+                      <code>.git/logs/refs/heads/*</code> recording every time a ref moves (<code>HEAD@&#123;1&#125;</code>).
+                    </li>
+                    <li>
+                      <strong><code>git gc</code> (Garbage Collection):</strong> Background cleanup that packs loose objects
+                      and only deletes unreachable objects after their retention timers expire (using timestamped{' '}
+                      <strong>cruft packs</strong> with <code>.mtimes</code>).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['reachable object', 'unreachable object', 'reflog', 'git gc', 'cruft packs'],
+          notes: (
+            <>
+              <p>
+                New Git users often fear that <code>git reset --hard</code> or a messy <code>git rebase</code> destroys
+                committed work permanently. Because Git&apos;s object store is append-only, moving a branch pointer leaves
+                all previous commit, tree, and blob objects sitting safely in <code>.git/objects/</code>.
+              </p>
+              <p>
+                Look at both boxes above: those orphaned commits are simply <strong>unreachable</strong> from any named
+                branch, yet Git keeps their hashes listed in your local <strong>reflog</strong> (<code>.git/logs/</code>)
+                so you can point a branch back to them weeks later before <code>git gc</code> sweeps them up.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'reflog-recovery-mechanics',
-          title: 'Why "Lost" Commits Survive `reset --hard` & Bad Rebases',
-          subtitle: 'Git ref updates append to `.git/logs/` and defer object deletion behind two independent timers.',
+          title: 'Why "Lost" Commits Survive reset --hard & Bad Rebases',
+          subtitle: 'Git ref updates append to .git/logs/ and defer object deletion behind two independent timers.',
           tag: 'Safety Internals',
           fragments: 1,
-          takeaway: 'Every `HEAD` or branch mutation appends an entry to `.git/logs/` (`reflog`), keeping unreachable commits alive for `gc.reflogExpireUnreachable` (30 days) plus `gc.pruneExpire` (2 weeks) before `git gc` deletes them.',
+          takeaway: 'Every HEAD or branch mutation appends an entry to .git/logs/ (reflog), keeping unreachable commits alive for gc.reflogExpireUnreachable (30 days) plus gc.pruneExpire (2 weeks) before git gc deletes them.',
           visual: (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
               <Fragment index={0} focusMode="highlight">
@@ -63,7 +127,7 @@ export const reflogGcBisectTopic: Topic = {
           terms: ['reflog', 'cruft pack', 'git fsck --lost-found', 'gc.pruneExpire'],
           notes: (
             <>
-              <Callout kind="pitfall" title="Never Run `git gc --prune=now` on an Active Shared/Busy Repo">
+              <Callout kind="pitfall" title="Never Run git gc --prune=now on an Active Shared/Busy Repo">
                 Suppose Process A is creating a new commit (writing blobs &amp; trees before updating a branch ref) at the
                 exact second Process B runs <code>git gc --prune=now</code>. Because Process A&apos;s blobs are momentarily
                 unreachable from any ref, <code>--prune=now</code> deletes them mid-commit and corrupts the repository!
@@ -74,12 +138,73 @@ export const reflogGcBisectTopic: Topic = {
             </>
           ),
         },
+        {
+          id: 'worked-reflog-recovery-trace',
+          title: 'Worked Recovery Trace: Rescuing Commits After reset --hard',
+          subtitle: 'Step-by-step timeline showing HEAD@{1}, branch rescue, and the 30d + 14d GC retention clock.',
+          tag: 'Worked Trace',
+          takeaway: 'When git reset --hard discards commits, HEAD@{1} in git reflog still points to the pre-reset commit; restoring it with git branch rescue HEAD@{1} makes every object reachable again before the 30-day + 14-day GC window closes.',
+          visual: (
+            <StateTrace
+              title="Recovery Timeline: git reset --hard HEAD~2 → git reflog → Rescue"
+              columns={['Event / Day', 'Repo State', 'Recovery Status']}
+              steps={[
+                {
+                  label: 'Day 0: Reset',
+                  summary: 'Engineer runs `git reset --hard HEAD~2`, moving main from c4 back to c2.',
+                  status: 'fault',
+                  state: {
+                    'main / HEAD': 'c2 (c3, c4 no longer reachable from main)',
+                    'git reflog': 'HEAD@{0}: c2 (reset); HEAD@{1}: c4 (commit)',
+                    'Objects c3, c4': 'Protected by reflog entry HEAD@{1}',
+                  },
+                },
+                {
+                  label: 'Day 0: Rescue',
+                  summary: 'Run `git reflog` to spot HEAD@{1} = c4, then `git branch rescue HEAD@{1}`.',
+                  status: 'ok',
+                  state: {
+                    'main / HEAD': 'c2',
+                    'refs/heads/rescue': 'c4 (c3, c4 reachable again!)',
+                    'Objects c3, c4': 'Permanent—protected from GC forever',
+                  },
+                },
+                {
+                  label: 'Day 31 (If Unrescued)',
+                  summary: 'gc.reflogExpireUnreachable (30d) drops HEAD@{1} from .git/logs/HEAD.',
+                  status: 'normal',
+                  state: {
+                    'git reflog': 'HEAD@{1} expired',
+                    'Objects c3, c4': 'Enter 14-day gc.pruneExpire grace window (cruft pack)',
+                    'git fsck --lost-found': 'Still recovers c4 until Day 44!',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['HEAD@{1}', 'git branch rescue', 'gc.reflogExpireUnreachable', 'gc.pruneExpire'],
+          notes: (
+            <>
+              <p>
+                Walk through the three rows of this recovery timeline. On Day 0, even though <code>main</code> now points
+                to <code>c2</code>, row 1 shows that <code>HEAD@&#123;1&#125;</code> in <code>git reflog</code> still
+                pins commit <code>c4</code>. Creating a branch at <code>HEAD@&#123;1&#125;</code> (row 2) immediately
+                re-attaches <code>c3</code> and <code>c4</code> to the reachable graph.
+              </p>
+              <p>
+                Even if you forget for a month (row 3), the reflog entry expires at Day 30, triggering the second safety
+                timer (<code>gc.pruneExpire = 2 weeks</code>) so <code>git fsck --lost-found</code> can still rescue{' '}
+                <code>c4</code> until Day 44!
+              </p>
+            </>
+          ),
+        },
       ],
     },
     {
       id: 'git-bisect-run-automation',
       number: '2.3.2',
-      title: 'Algorithmic Root-Cause Hunting with `git bisect run`',
+      title: 'Algorithmic Root-Cause Hunting with git bisect run',
       depth: 'mechanism',
       summary:
         'Isolate subtle regressions across 10,000+ commits in ~14 runs using DAG-aware binary search and the exit-code 0/1/125 predicate contract.',
@@ -88,7 +213,7 @@ export const reflogGcBisectTopic: Topic = {
       slides: [
         {
           id: 'bisect-dag-algorithm',
-          title: 'Automated `git bisect run`: ⌈log₂ N⌉ Regression Isolation',
+          title: 'Automated git bisect run: ⌈log₂ N⌉ Regression Isolation',
           subtitle: 'Git maximizes information gain over an arbitrary merge DAG—not just linear arrays.',
           tag: 'Algorithm & Script',
           takeaway: '`git bisect` selects the commit minimizing the maximum remaining subgraph size (reaching $\\lceil \\log_2 N \\rceil$ tests), and `git bisect run` uses exit `0` = good, `1..124 / 126..127` = bad, and `125` = skip untestable commit.',
@@ -159,7 +284,7 @@ git bisect reset`}
         },
         {
           id: 'lab-git-dag-packfile',
-          title: 'Interactive Lab: Merkle DAG, `OFS_DELTA` / `ORT` & `bisect`/`reflog`',
+          title: 'Interactive Lab: Merkle DAG, OFS_DELTA / ORT & bisect/reflog',
           subtitle: 'Watch SHA-1 hashes cascade from a 1-byte edit, step through delta bytecode, and bisect a 10-commit history with exit 125.',
           tag: 'Interactive Lab',
           visual: <GitDagPackfileLab />,
@@ -175,7 +300,7 @@ git bisect reset`}
         },
         {
           id: 'check-reflog-gc-bisect',
-          title: 'Retrieval Check: `reflog`, GC Safety & `git bisect run`',
+          title: 'Retrieval Check: reflog, GC Safety & git bisect run',
           subtitle: 'Apply reflog retention rules and bisect exit-code semantics to a real incident.',
           tag: 'Retrieval Check',
           visual: (

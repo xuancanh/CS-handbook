@@ -95,6 +95,78 @@ export const techDebtEconomicsAndHotspotsTopic: Topic = {
       terms: ['Technical Debt', 'Ward Cunningham', 'Fowler Debt Quadrant', 'Principal vs Interest'],
       slides: [
         {
+          id: 'cunningham-debt-primer',
+          title: 'Cunningham’s Debt Metaphor: Principal, Interest & Option Value',
+          subtitle: 'Borrowing intentionally to ship and learn today is debt; writing sloppy untested code is cruft.',
+          tag: 'First Principles',
+          fragments: 2,
+          takeaway: 'True technical debt buys real-world learning speed (option value) and charges zero interest until you edit the module.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box">
+                <div className="panel-box-title">Ward Cunningham’s 1992 WyCash Metaphor</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  While building the WyCash portfolio system in 1992, Ward Cunningham needed a financial analogy to explain
+                  refactoring to non-technical stakeholders. Shipping code that reflects your <em>best current partial
+                  understanding</em> of a problem is like taking out a loan: it lets you ship earlier and learn from real
+                  users—provided you later refactor as domain clarity arrives.
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Debt Mechanics vs. Pure Cruft</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <strong>Principal:</strong> One-time engineering cost to refactor a module cleanly once the domain is clear.
+                      <br />
+                      <strong>Interest Rate:</strong> Extra hours, friction, and bug risk paid on <em>every future edit</em> while the shortcut remains.
+                      <br />
+                      <strong>Cruft:</strong> Sloppy, untested spaghetti code with <em>zero</em> learning or speed payoff—pure drag from week 1.
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Worked Example: Option Value in Billing</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <strong>Overbuild (10 wks):</strong> Build a generic multi-currency ledger on day 1. If the product pivots in week 4, all 10 weeks are wasted.
+                      <br />
+                      <strong>Strategic Debt (2 wks):</strong> Ship clean single-currency USD billing first. If it flops, throw it away and never pay principal! If it succeeds, repay principal before adding EUR/GBP.
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice the crucial distinction Cunningham later emphasized: his metaphor was{' '}
+                <strong>never an excuse to skip tests or clean boundaries</strong>. You can write clean, well-tested
+                single-currency code in 2 weeks (prudent debt) versus untestable global-state hacks (cruft).
+              </p>
+              <ul>
+                <li>
+                  <strong>Principal</strong> is the cost to migrate from the simple assumption (USD-only integer cents) to
+                  the richer model (multi-currency ledger with FX rates and rounding rules).
+                </li>
+                <li>
+                  <strong>Interest Rate</strong> is the ongoing tax per change: if USD billing never changes, interest is
+                  0%. The moment product asks for EUR, GBP, and JPY, every new feature hacks around the USD assumption
+                  and interest spikes.
+                </li>
+                <li>
+                  <strong>Option Value</strong> is why smart teams defer speculative generality: if the market rejects
+                  your product, you never have to repay the loan.
+                </li>
+              </ul>
+            </>
+          ),
+          references: [
+            { label: 'The WyCash Portfolio Management System (Experience Report)', authors: 'Ward Cunningham', venue: 'OOPSLA', year: 1992 },
+          ],
+        },
+        {
           id: 'debt-quadrant-slide',
           title: 'Strategic Borrowing vs. Unbounded Cruft',
           subtitle: 'Shipping today’s best domain model is prudent debt; skipping tests and boundaries is reckless cruft.',
@@ -132,15 +204,34 @@ export const techDebtEconomicsAndHotspotsTopic: Topic = {
           notes: (
             <>
               <p>
-                Calling every ugly function &quot;technical debt&quot; muddles engineering prioritization. Cunningham
-                explicitly warned that sloppy, untested spaghetti code is <em>not</em> debt—it&apos;s plain{' '}
-                <strong>cruft</strong> (Reckless + Deliberate) that generates negative leverage from day one.
+                Martin Fowler’s 2×2 quadrant separates intentional trade-offs from accidental messes across two axes
+                (<strong>Prudent vs. Reckless</strong> and <strong>Deliberate vs. Inadvertent</strong>):
               </p>
+              <ul>
+                <li>
+                  <strong>Reckless + Deliberate (Pure Cruft, top-left):</strong>{' '}
+                  <em>&quot;We don&apos;t have time for design or tests.&quot;</em> Unbounded interest that slows delivery
+                  from week 2 with zero option value.
+                </li>
+                <li>
+                  <strong>Prudent + Deliberate (Strategic Debt, top-right):</strong>{' '}
+                  <em>&quot;Ship now to hit market window &amp; pay principal next sprint.&quot;</em> Conscious, bounded
+                  trade-off with a tracked payback plan (such as USD-only launch billing).
+                </li>
+                <li>
+                  <strong>Reckless + Inadvertent (Skill Gap, bottom-left):</strong>{' '}
+                  <em>&quot;What&apos;s layering / SQL indexing / idempotency?&quot;</em> Accidental fragility caused by
+                  missing engineering practices; solved through design reviews, golden paths, and mentorship.
+                </li>
+                <li>
+                  <strong>Prudent + Inadvertent (Cunningham&apos;s Original, bottom-right):</strong>{' '}
+                  <em>&quot;Now we know how we SHOULD have modeled it.&quot;</em> Inevitable domain learning discovered
+                  only after shipping real code—pay principal down only when that module becomes an active hotspot.
+                </li>
+              </ul>
               <p>
-                True technical debt has an <strong>economic option value</strong>: shipping a hardcoded single-currency
-                billing module in 2 weeks instead of a 10-week multi-currency ledger lets you validate product-market fit
-                immediately. If the product pivots, you throw the prototype away and never pay the principal! If it
-                succeeds, you pay principal before adding currency #2.
+                Calling every ugly function &quot;technical debt&quot; muddles prioritization. True debt has{' '}
+                <strong>economic option value</strong>; cruft is negative leverage from day one.
               </p>
             </>
           ),
@@ -176,8 +267,22 @@ export const techDebtEconomicsAndHotspotsTopic: Topic = {
             <>
               <p>
                 Great Staff Engineers resist the urge to polish dead corners of the repo just because the code looks
-                dated. Spend refactor capital exclusively where <strong>interest is actively compounding</strong>!
+                dated. Spend refactor capital exclusively where <strong>interest is actively compounding</strong>:
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A fails:</strong> Spending 2 sprints on a module untouched for 4 years pays high
+                  principal to eliminate ~0% ongoing interest—negative ROI.
+                </li>
+                <li>
+                  <strong>Why Option C fails:</strong> Deleting without telemetry risks breaking hidden finance cron jobs
+                  (see Section 6.3.2 on tombstone metrics).
+                </li>
+                <li>
+                  <strong>Why Option D fails:</strong> Opportunistic edits to legacy code without tests introduce silent
+                  regressions (see Section 6.2.1 on characterization tests).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -205,22 +310,22 @@ export const techDebtEconomicsAndHotspotsTopic: Topic = {
                 {
                   label: 'Annualized Interest (Maintenance Tax) of module m',
                   tex: '\\text{Interest}(m) = f_{\\text{churn}}(m) \\times \\Delta t_{\\text{drag}}(m) + \\text{MTTR}_{\\text{inc}}(m) \\cdot p_{\\text{bug}}(m)',
-                  note: 'f_churn = changes/year (from git log); Δt_drag = extra hours per change caused by tight coupling or flaky tests.',
+                  note: 'Variables: f_churn(m) = edits/changes per year (git log); Δt_drag(m) = extra engineering hours lost per change due to coupling/flaky tests; MTTR_inc(m) = mean hours to resolve an incident in m; p_bug(m) = expected incidents/year from m.',
                 },
                 {
                   label: 'Worked example: Hot checkout module vs. cold PDF exporter',
                   tex: '\\text{Interest}(\\text{checkout}) = 150\\,\\text{commits/yr} \\times 1.8\\,\\text{h} = 270\\,\\text{eng-hrs/yr}',
-                  note: 'Contrast with PDF exporter: 4 commits/yr × 4.0h = 16 eng-hrs/yr—17× lower urgency!',
+                  note: 'Assuming negligible incidents (p_bug ≈ 0) for direct drag comparison: PDF exporter is 4 commits/yr × 4.0h = 16 eng-hrs/yr—17× lower urgency!',
                 },
                 {
                   label: 'Refactor Payback Horizon (Principal / Interest Saved)',
                   tex: 'T_{\\text{payback}}(m) = \\frac{C_{\\text{refactor}}(m)}{\\eta \\cdot \\text{Interest}(m)}',
-                  note: 'If refactoring checkout costs 60h and removes η = 65% of drag (175h/yr saved), T_payback = 60 / 175 ≈ 4.1 months!',
+                  note: 'Variables: C_refactor(m) = one-time refactor principal (hours); η ∈ (0, 1] = fraction of drag eliminated; T_payback(m) = years to break even. With C_refactor = 60h and η = 0.65 (175h/yr saved), T_payback = 60 / 175 ≈ 4.1 months!',
                 },
                 {
                   label: 'Prioritization rule for engineering roadmaps',
-                  tex: '\\text{Rank by } \\frac{\\text{Interest Saved} + \\text{Product Velocity Unlocked}}{C_{\\text{refactor}}}',
-                  note: 'Present business stakeholders with payback months + incident reduction—never abstract "code cleanliness" complaints.',
+                  tex: '\\text{Rank by } \\frac{\\eta \\cdot \\text{Interest}(m) + \\text{Product Velocity Unlocked}}{C_{\\text{refactor}}(m)}',
+                  note: 'Higher ratio = shorter T_payback and greater net capacity unlocked. Pitch stakeholders with payback months and incident reduction—never abstract "code cleanliness" complaints.',
                 },
               ]}
             />
@@ -269,8 +374,15 @@ export const techDebtEconomicsAndHotspotsTopic: Topic = {
           notes: (
             <>
               <p>
-                Running a quick <code>git log --since=&quot;90 days ago&quot; --name-only</code> script paired with file
-                line count or indentation depth takes 10 seconds and immediately surfaces your highest-ROI targets.
+                Running a quick <code>git log --since=&quot;90 days ago&quot; --name-only</code> script paired with a
+                coupling proxy (file line count, indentation depth, or cross-module imports) takes 10 seconds and
+                immediately surfaces your highest-ROI targets.
+              </p>
+              <p>
+                Notice the inversion that traps teams relying only on static linters: <code>legacy/pdf_export_2018.py</code>{' '}
+                has the worst per-edit coupling (<code>3.5h</code> drag), yet only 2 edits/quarter give it{' '}
+                <code>7.0 hrs/qtr</code> of tax. Meanwhile, <code>checkout/pricing_engine.py</code> has moderate drag (
+                <code>2.0h</code>) multiplied by 38 edits/quarter—burning <strong>76 hrs/qtr</strong> (11× higher ROI!).
               </p>
             </>
           ),
@@ -301,9 +413,22 @@ export const techDebtEconomicsAndHotspotsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice option D too: partially refactoring two modules without finishing either leaves both carrying WIP
-                overhead and zero drag removed!
+                Plug both candidates directly into the payback formula (<code>C_refactor = 40h</code>):
               </p>
+              <ul>
+                <li>
+                  <strong>Module A (Option C):</strong> <code>40 × 1.5h × 0.66 ≈ 39.6 hrs/qtr</code> saved →{' '}
+                  <code>T_payback = 40 / 39.6 ≈ 1.0 quarter</code> (returns ~120 net hours over Year 1).
+                </li>
+                <li>
+                  <strong>Module B (Option A):</strong> <code>2 × 5h × 1.00 = 10 hrs/qtr</code> saved →{' '}
+                  <code>T_payback = 40 / 10 = 4.0 quarters</code> (1 full year just to break even).
+                </li>
+                <li>
+                  <strong>Split 20h/20h (Option D):</strong> Partially refactoring two modules without finishing either
+                  leaves both carrying WIP overhead and zero drag removed!
+                </li>
+              </ul>
             </>
           ),
         },

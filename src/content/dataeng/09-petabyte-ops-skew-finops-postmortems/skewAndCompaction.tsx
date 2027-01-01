@@ -100,6 +100,51 @@ export const skewAndCompactionTopic: Topic = {
       terms: ['data skew', 'straggler task', 'stage barrier', 'Zipfian distribution', 'sentinel key'],
       slides: [
         {
+          id: 'what-is-data-skew-primer',
+          title: 'Basics: What Are Data Skew, Stragglers & Stage Barriers?',
+          subtitle: 'Before reading the cluster timeline, see how one sentinel key like NULL turns 1,000 workers into 1 bottleneck.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'In distributed shuffles, identical keys always hash to the same worker; one giant sentinel key creates a straggler task that stalls the entire stage barrier.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Core Skew Vocabulary</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Data Skew (Zipfian Distribution):</strong> An uneven 80/20 power-law key distribution where a few keys hold most of the rows.</li>
+                  <li><strong>Sentinel Key:</strong> A placeholder value (like <code>NULL</code>, <code>-1</code>, or <code>&quot;anonymous&quot;</code>) shared by millions of unrelated events.</li>
+                  <li><strong>Straggler Task &amp; Stage Barrier:</strong> One overloaded task taking hours while 999 sibling tasks sit idle at the stage barrier waiting to advance.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Tiny 100-Row Hash Example (4 Workers)</div>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Rule: reducer = hash(user_id) % 4<br />
+                  40 rows have user_id = NULL → ALL go to Worker 2!<br /><br />
+                  Worker 0: 20 rows (finishes in 1s)<br />
+                  Worker 1: 20 rows (finishes in 1s)<br />
+                  Worker 2: 40 + 20 = <strong>60 rows</strong> (spills / OOMs!)<br />
+                  Worker 3: 0 rows (idle!)
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['data skew', 'straggler task', 'stage barrier', 'Zipfian distribution', 'sentinel key'],
+          notes: (
+            <>
+              <p>
+                Start on the right card to see why distributed joins stall: every hash shuffle sends identical keys to
+                the exact same reducer so matching rows can meet. When 40% of clickstream rows share a sentinel key like{' '}
+                <code>user_id = NULL</code>, Worker 2 gets overwhelmed while Workers 0, 1, and 3 finish early and wait.
+              </p>
+              <p>
+                Now look at the vocabulary on the left card: that waiting point is called a <strong>stage barrier</strong>,
+                and the slow worker is a <strong>straggler task</strong>. Adding more machines to the cluster does
+                nothing because every <code>NULL</code> still hashes to the exact same single task!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'skew-first-principles',
           title: 'First Principles: The 999/1000 Straggler Illusion',
           subtitle: 'Why a 1,000-node Spark or Trino stage is bounded strictly by its single heaviest hash bucket.',
@@ -110,24 +155,16 @@ export const skewAndCompactionTopic: Topic = {
           notes: (
             <>
               <p>
-                Every distributed hash join or <code>GROUP BY</code> obeys a simple routing function:{' '}
-                <code>partition_id = hash(key) mod P</code>. That guarantees all rows with the same join/group key land
-                on the <em>same</em> executor. Now suppose you join 10 billion clickstream events with a{' '}
-                <code>users</code> dimension table on <code>user_id</code>, where 35% of clicks are logged-out visitors
-                with <code>user_id = NULL</code> (or <code>"anonymous"</code>, or one high-volume bot merchant):
+                Walk across the two panels of the diagram above. On the left, look at the horizontal bars: Tasks 000, 001,
+                and 999 finish in 8–9 seconds, then sit idle for nearly 4 hours because Task 773 caught{' '}
+                <code>hash(NULL)</code> (68% of the 10 TB shuffle) and cannot pass the red dashed stage barrier until it
+                spills 6.8 TB or crashes with <code>ExecutorLostFailure (OOMKilled)</code>.
               </p>
-              <ul>
-                <li>
-                  Even if <code>P = 2,000</code> partitions across 200 executors, every single <code>NULL</code> or{' '}
-                  <code>"anonymous"</code> row hashes to <strong>one partition</strong> on <strong>one CPU core</strong>.
-                </li>
-                <li>
-                  1,999 tasks finish in 8 seconds and release their shuffle blocks, while task #773 chews through 3.5
-                  billion rows, overflows executor memory, spills gigabytes to local NVMe/EBS disk, and triggers{' '}
-                  <code>ExecutorLostFailure (OOMKilled)</code>—causing Spark to retry task #773 four times before failing
-                  the entire 4-hour pipeline!
-                </li>
-              </ul>
+              <p>
+                On the right are the three remedies we implement on the next slides: (A) filter/split sentinel keys into a
+                zero-shuffle broadcast join, (B) salt hot keys across <code>K</code> buckets, or (C) let Spark AQE split
+                oversized shuffle blocks dynamically at runtime.
+              </p>
               <Callout kind="invariant" title="Adding Nodes Never Fixes Key Skew">
                 If 40% of your rows share a single key, scaling from 50 executors to 5,000 executors keeps that 40% on
                 the exact same single CPU thread—and wastes 100x more idle cluster dollars waiting at the stage barrier!
@@ -184,6 +221,52 @@ export const skewAndCompactionTopic: Topic = {
         'Master the three production techniques to break skewed keys: isolated skew broadcast, deterministic key salting (+ 2-phase aggregation), and Spark AQE runtime skew-join splitting.',
       terms: ['key salting', '2-phase aggregation', 'AQE skewJoin', 'skewedPartitionThresholdInBytes', 'broadcast join'],
       slides: [
+        {
+          id: 'skew-mitigation-intuition',
+          title: 'Basics: How Key Salting & 2-Phase Aggregation Break Skew',
+          subtitle: 'Trace a 4-row hot-key sum on paper before inspecting the SQL/PySpark implementations.',
+          tag: 'Basics & Worked Trace',
+          takeaway: 'Key salting spreads one hot key across K buckets (K× parallelism) and merges partial results in a tiny second stage.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>2-Phase Salted Aggregation (4 Rows)</div>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Input: (acme, $10), (acme, $20), (acme, $30), (acme, $40)<br /><br />
+                  <strong>Phase 1 (Add salt 0 or 1):</strong><br />
+                  Bucket (acme, 0): $10 + $30 = $40 (Worker A)<br />
+                  Bucket (acme, 1): $20 + $40 = $60 (Worker B)<br /><br />
+                  <strong>Phase 2 (Drop salt &amp; sum partials):</strong><br />
+                  acme: $40 + $60 = <strong>$100</strong> (2 rows shuffled instead of 4!)
+                </div>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Choosing the Right Mitigation</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Spark AQE Skew-Join:</strong> Best zero-code default for inner/left shuffle joins when one side has oversized shuffle partitions.</li>
+                  <li><strong>Key Salting (2-Phase):</strong> Required for skewed <code>GROUP BY</code>, <code>COUNT(DISTINCT)</code>, or window partitions where AQE skewJoin doesn’t fire.</li>
+                  <li><strong>Isolated Hot-Key Split + Broadcast:</strong> Filter out known hot keys (<code>NULL</code>, top bots) and join them separately via Broadcast Join without shuffling!</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['key salting', '2-phase aggregation', 'AQE skewJoin', 'broadcast join'],
+          notes: (
+            <>
+              <p>
+                Walk through the 4-row math on the left card: normally, all four <code>acme</code> rows hit one worker.
+                By appending a random salt <code>0</code> or <code>1</code>, Phase 1 spreads <code>acme</code> across two
+                workers (or 16 workers in production!) to compute partial sums, and Phase 2 sums just those 16 tiny
+                numbers.
+              </p>
+              <p>
+                On the right card, note when to pick each tool: let Spark AQE handle standard join skew automatically,
+                reach for 2-phase salting on skewed aggregations, and split out known sentinel keys (<code>NULL</code>)
+                into a separate broadcast path.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'skew-playbook-code',
           title: 'Code Walkthrough: Key Salting vs. Isolated Skew vs. Spark AQE',
@@ -248,14 +331,22 @@ WHERE e.user_id IS NULL OR e.user_id IN ('bot_01', 'anon');`}
           ),
           terms: ['skewedPartitionFactor', 'two-phase salting', 'broadcast split'],
           notes: (
-            <Callout kind="pitfall" title="Where Spark AQE Skew Join Does NOT Trigger">
-              Spark AQE’s <code>skewJoin</code> optimization does <strong>not</strong> fix: (1) <code>GROUP BY</code>{' '}
-              skew with non-associative/memory-heavy aggregations like <code>COUNT(DISTINCT ...)</code> or{' '}
-              <code>COLLECT_SET</code> (use 2-phase salting!), (2) <code>FULL OUTER JOIN</code> or skew on the
-              right side of a <code>LEFT OUTER JOIN</code> in older Spark versions, or (3) skewed <code>Window</code>{' '}
-              functions (<code>PARTITION BY hot_key</code>). Always verify the Spark SQL DAG UI for the{' '}
-              <code>AQEShuffleRead (skewed)</code> label!
-            </Callout>
+            <>
+              <p>
+                Walk down the 3 highlighted patterns in the code above: Pattern 1 (lines 2–5) turns on AQE so Spark splits
+                any join shuffle partition exceeding <code>max(256 MB, 5 × median)</code> automatically; Pattern 2 (lines
+                8–16) salts a skewed <code>GROUP BY</code> across 16 buckets; and Pattern 3 (lines 19–25) isolates
+                sentinel/bot keys into a small broadcast branch so the 99% clean keys never pay salting overhead.
+              </p>
+              <Callout kind="pitfall" title="Where Spark AQE Skew Join Does NOT Trigger">
+                Spark AQE’s <code>skewJoin</code> optimization does <strong>not</strong> fix: (1) <code>GROUP BY</code>{' '}
+                skew with non-associative/memory-heavy aggregations like <code>COUNT(DISTINCT ...)</code> or{' '}
+                <code>COLLECT_SET</code> (use 2-phase salting!), (2) <code>FULL OUTER JOIN</code> or skew on the
+                right side of a <code>LEFT OUTER JOIN</code> in older Spark versions, or (3) skewed <code>Window</code>{' '}
+                functions (<code>PARTITION BY hot_key</code>). Always verify the Spark SQL DAG UI for the{' '}
+                <code>AQEShuffleRead (skewed)</code> label!
+              </Callout>
+            </>
           ),
         },
         {

@@ -21,6 +21,48 @@ export const productionPostmortemsTopic: Topic = {
       terms: ['DST double-counting', 'IANA timezone', 'UTC canonical', 'schema evolution', 'nullable column drop', 'data contract'],
       slides: [
         {
+          id: 'three-am-triage-primer',
+          title: 'Basics: Why "Exit Code 0" Silent Corruptions Are the Scariest Failures',
+          subtitle: 'Define IANA timezones, DST transitions, and mergeSchema traps before stepping through three real 3 AM postmortems.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Loud crashes page immediately; silent semantic corruptions (DST local-hour collisions, dropped nullable columns) pass every exit-code check and poison reports for days.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Timezone &amp; DST Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>IANA Timezone (e.g., <code>America/New_York</code>):</strong> Local wall-clock rules including Daylight Saving Time (DST).</li>
+                  <li><strong>Fall-Back Repeat &amp; Spring-Forward Gap:</strong> Twice a year, local clocks either repeat <code>01:00–02:00</code> (November collision!) or skip <code>02:00–03:00</code> completely (March).</li>
+                  <li><strong>Canonical UTC:</strong> Storing and partitioning all timestamps in Coordinated Universal Time (<code>UTC</code>) so hours never repeat or vanish.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Schema Drift &amp; Metadata Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong><code>mergeSchema=true</code>:</strong> Lakehouse option that quietly fills missing columns in new Parquet files with <code>NULL</code> instead of failing.</li>
+                  <li><strong>COALESCE Null Trap:</strong> Writing <code>gross - COALESCE(discount, 0)</code> turns a missing column into <code>$0</code> discount—quietly inflating revenue!</li>
+                  <li><strong>Triage Rule:</strong> Always check <em>timezones</em>, <em>null-rate shifts</em>, and <em>uncompacted delete counts</em> when metrics drift with green jobs.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['IANA timezone', 'UTC canonical', 'mergeSchema', 'data contract'],
+          notes: (
+            <>
+              <p>
+                Read both cards before walking through the three postmortems ahead. Any job that throws a Python or Java
+                exception pages on-call immediately and stops corrupting tables. Far more dangerous are{' '}
+                <strong>exit-code-0 silent corruptions</strong> where every task succeeds cleanly while revenue shifts by
+                20% or an entire hour vanishes.
+              </p>
+              <p>
+                Keep these three mechanisms in mind as we trace Postmortems #1, #2, and #3: local wall-clock DST
+                transitions, permissive <code>mergeSchema</code> null propagation, and uncompacted delete-file growth.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'postmortem-1-dst',
           title: 'Postmortem #1: The Daylight Saving Time (DST) Double-Count & Missing Hour',
           subtitle: 'Why partitioning or windowing by local wall-clock time (America/New_York) breaks twice every year.',

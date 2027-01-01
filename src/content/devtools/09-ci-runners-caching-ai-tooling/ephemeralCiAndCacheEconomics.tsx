@@ -115,12 +115,74 @@ export const ephemeralCiAndCacheEconomicsTopic: Topic = {
       summary:
         'Why persistent CI runners rot and leak credentials, how Firecracker KVM isolation solves untrusted PR Docker builds, and how Little’s Law governs warm-pool sizing.',
       prerequisites: ['Chapters 1–8 (Build Systems, OCI Containers, CoW Snapshots)'],
-      terms: ['Firecracker microVM', 'KVM', 'DinD', 'Sysbox', 'Little’s Law', 'warm pool'],
+      terms: ['CI runner', 'Firecracker microVM', 'KVM', 'DinD', 'Sysbox', 'Little’s Law', 'warm pool'],
       slides: [
+        {
+          id: 'what-ephemeral-ci-and-dind-mean',
+          title: 'First Principles: CI Runner Isolation, DinD Risks & microVMs',
+          subtitle: 'Define shared-kernel Docker-in-Docker (DinD), KVM hardware virtualization, and Firecracker microVMs.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Sharing a host Linux kernel across untrusted PR builds (via --privileged DinD or docker.sock) risks host escapes and cross-job secret leaks; Firecracker boots lightweight KVM microVMs with separate guest kernels in ~125 ms.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Persistent Runners &amp; DinD Shared Kernel
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>CI Runner:</strong> A worker executing build/test jobs on every commit or pull request.
+                    </li>
+                    <li>
+                      <strong>Docker-in-Docker (<code>DinD</code>) / <code>docker.sock</code>:</strong> Letting a CI
+                      container build Docker images by granting <code>--privileged</code> rights or mounting the host
+                      Docker socket—exposing the host&apos;s single Linux kernel (<strong>Ring 0</strong>) to untrusted PR code!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    KVM &amp; Ephemeral Firecracker microVMs
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>KVM (Kernel-based Virtual Machine):</strong> CPU hardware virtualization (Intel VT-x /
+                      ARMv8-VHE) giving every job its <em>own isolated guest Linux kernel</em>.
+                    </li>
+                    <li>
+                      <strong>Firecracker microVM:</strong> A minimal Rust Virtual Machine Monitor (~5 MB memory overhead)
+                      booting a fresh guest VM in ~125 ms (or resuming from a warm memory snapshot in &lt;30 ms) and
+                      destroying it immediately after the job.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['CI runner', 'Docker-in-Docker', 'Ring 0', 'KVM', 'Firecracker microVM'],
+          notes: (
+            <>
+              <p>
+                Every CI platform faces a tough tension: developers expect fast startup and full support for running{' '}
+                <code>docker build</code> inside CI, yet running untrusted pull-request code from external forks on
+                shared infrastructure is a prime security boundary.
+              </p>
+              <p>
+                Read the red left card for why container-only isolation breaks down when builds need Docker privileges,
+                and the green right card for how <strong>Firecracker</strong> combines VM-grade hardware isolation with
+                container-like boot speeds. Next, compare both architectures in detail.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'persistent-vs-ephemeral-firecracker',
           title: 'First Principles: Why Ephemeral microVMs Beat Persistent & DinD Runners',
-          subtitle: 'Every CI job that builds untrusted pull-request code or runs `docker build` needs hardware isolation.',
+          subtitle: 'Every CI job that builds untrusted pull-request code or runs docker build needs hardware isolation.',
           tag: 'Runner Architecture',
           takeaway: 'Persistent runners accumulate hidden disk/env drift and credential leaks; Firecracker microVMs deliver KVM hardware isolation with ~125 ms cold boot, safe nested Docker, and zero shared host kernel.',
           visual: <FirecrackerVsDinDSvg />,
@@ -128,22 +190,16 @@ export const ephemeralCiAndCacheEconomicsTopic: Topic = {
           notes: (
             <>
               <p>
-                Running CI jobs on long-lived static VMs is a classic reliability anti-pattern: job #1 leaves a global
-                Python package or filled <code>/tmp</code> directory; job #2 accidentally passes because of leftover
-                artifacts; job #3 steals an AWS key left in <code>~/.aws</code>.
+                Walk left-to-right across the diagram: on the red left side, Job A (an untrusted PR) and Job B (a main
+                release build) sit above <strong>one shared host Linux kernel</strong>; mounting <code>docker.sock</code>{' '}
+                or running <code>--privileged</code> lets a kernel bug or container escape jump across jobs. On the green
+                right side, each Firecracker microVM runs its <strong>own guest Linux kernel</strong> above a hardware KVM
+                boundary and is destroyed immediately on job exit.
               </p>
               <p>
-                Container-based Kubernetes runner pools fix cleanliness via ephemeral pods, <em>until</em> a CI pipeline
-                runs <code>docker build</code> or integration tests needing Testcontainers. Mounting the host{' '}
-                <code>/var/run/docker.sock</code> or running <code>--privileged</code> Docker-in-Docker (DinD)
-                exposes the shared host Linux kernel—meaning a malicious PR from an external fork can escape to steal
-                tokens from concurrent main-branch release jobs!
-              </p>
-              <p>
-                <strong>Firecracker microVMs</strong> (originally built for AWS Lambda/Fargate and widely used by
-                modern CI runner clouds) strip legacy BIOS/PCI emulation down to a minimal Rust VMM (~5 MB overhead),
-                booting an isolated Linux guest kernel in ~125 ms—or resuming from a pre-warmed memory snapshot in
-                &lt;30 ms—with full hardware KVM isolation. (Where bare-metal KVM isn&apos;t available, Sysbox or
+                Running CI jobs on long-lived static VMs is equally brittle: job #1 leaves a global Python package or
+                filled <code>/tmp</code> directory; job #2 accidentally passes because of leftover artifacts; job #3
+                steals an AWS key left in <code>~/.aws</code>. (Where bare-metal KVM isn&apos;t available, Sysbox or
                 rootless BuildKit/Kaniko mitigate privileged DinD, though still sharing the host kernel.)
               </p>
             </>
@@ -163,17 +219,17 @@ export const ephemeralCiAndCacheEconomicsTopic: Topic = {
                 {
                   label: '1. Steady-State Active Concurrency (Little’s Law)',
                   tex: 'L = \\lambda \\cdot W',
-                  note: 'Example: during peak push burst λ = 24 jobs/min = 0.4 jobs/s, mean job duration W = 45 s -> average L = 18 active runners.',
+                  note: 'Here L is mean concurrent runners needed, λ is job arrival rate, and W is mean job duration. Example: λ = 24 jobs/min (0.4/s) × W = 45 s → L = 18 active runners.',
                 },
                 {
                   label: '2. Poisson Burst Headroom (Square-Root Staffing)',
                   tex: 'P_{\\text{warm}} \\approx \\lceil \\lambda W_{\\text{boot}} + z_{\\alpha}\\sqrt{\\lambda W_{\\text{boot}}} \\rceil',
-                  note: 'Wait-free acquisition only needs enough warm snapshots to absorb arrivals during the cold-provision window W_boot (e.g., 12 s for new EC2 metal/VM scale-out) plus z=2.33 (99%) burst variance.',
+                  note: 'P_warm is standby snapshots needed during cold scale-out time W_boot (e.g., 12 s) at confidence z_α (2.33 for 99%). With λ=0.4/s and W_boot=12 s: 4.8 + 2.33√4.8 ≈ 10 warm snapshots.',
                 },
                 {
                   label: '3. Expected Cold-Start Tax Under Pool Exhaustion',
                   tex: '\\mathbb{E}[T_{\\text{start}}] = p_{\\text{hit}} \\cdot T_{\\text{snap}} + (1 - p_{\\text{hit}}) \\cdot T_{\\text{cold}}',
-                  note: 'At 95% pool hit (T_snap = 30 ms) and 5% cold scale-out (T_cold = 15 s), mean start is 0.78 s, whereas 50% hit jumps p95 wait straight to 15 s!',
+                  note: 'Where p_hit is warm-pool hit probability, T_snap is snapshot resume (30 ms), and T_cold is cold boot (15 s). At 95% hit: 0.95(0.03) + 0.05(15) = 0.78 s; at 50% hit it jumps to 7.5 s!',
                 },
               ]}
             />
@@ -181,9 +237,10 @@ export const ephemeralCiAndCacheEconomicsTopic: Topic = {
           terms: ['Little’s Law', 'square-root staffing', 'p99 queue wait', 'snapshot pool'],
           notes: (
             <p>
-              Note the interplay with <strong>Test Impact Analysis (TIA) and Speculative Merge Queues</strong> (covered in{' '}
-              <em>Software Testing</em>): cutting mean job duration <code>W</code> via selective testing directly shrinks
-              required concurrency <code>L = λW</code>—saving more CI compute than tuning runner boot speed alone.
+              Notice how selective testing (<strong>Test Impact Analysis</strong>, running only tests reachable from
+              edited files) directly shrinks mean job duration <code>W</code>: halving <code>W</code> cuts required
+              steady-state concurrency <code>L = λW</code> in half—saving far more CI compute than shaving milliseconds
+              off VM boot time alone!
             </p>
           ),
         },
@@ -212,12 +269,12 @@ export const ephemeralCiAndCacheEconomicsTopic: Topic = {
                 {
                   label: '1. Wall-Clock Latency Breakeven',
                   tex: '\\Delta T = T_{\\text{compile}} - \\left(T_{\\text{hash}} + \\text{RTT} + \\frac{S_{\\text{artifact}}}{B_{\\text{net}}}\\right) > 0',
-                  note: 'Example: a 1.8 GB unstripped Rust debug binary over a 400 Mbps link takes 36 s to download—slower than a 22 s incremental local recompile!',
+                  note: 'T_compile = local rebuild time, T_hash = key hash time, RTT = cache lookup round-trip, S_artifact = compressed blob size, B_net = download bandwidth. Example: 1.8 GB at 400 Mbps takes 36 s > 22 s compile (net loss!).',
                 },
                 {
                   label: '2. Cloud Dollar Breakeven (Compute vs. Egress)',
                   tex: 'T_{\\text{compile}} \\cdot p_{\\text{vCPU/s}} > S_{\\text{GB}} \\cdot p_{\\text{egress/GB}} + C_{\\text{storage}}',
-                  note: 'At $0.0001/s compute (8 vCPU) vs $0.02/GB cross-AZ egress, downloading a 2 GB cache blob to save 15 s spends $0.04 on network to save $0.0015 on CPU (26× net loss!).',
+                  note: 'p_vCPU/s = runner price/sec, S_GB = blob size in GB, p_egress/GB = cross-AZ/region transfer fee, C_storage = amortized cache storage. At $0.0001/s × 15 s ($0.0015) vs 2 GB × $0.02/GB ($0.04), caching costs 26× more!',
                 },
                 {
                   label: '3. Fix: Co-Located In-AZ Cache + Zstd + Build-Without-the-Bytes',
@@ -251,10 +308,10 @@ export const ephemeralCiAndCacheEconomicsTopic: Topic = {
               <Fragment index={0} focusMode="highlight">
                 <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
-                    CI Orchestration Plane (Book #32 Scope)
+                    CI Orchestration Plane (Build &amp; OIDC Minting)
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.55 }}>
-                    <li>Runner requests ephemeral <strong>OIDC JWT</strong> scoped to <code>repo + ref + workflow_sha</code> (expires in ~5–15 min).</li>
+                    <li>Runner requests an ephemeral <strong>OIDC JWT</strong> (OpenID Connect signed short-lived token) scoped to <code>repo + ref + workflow_sha</code> (expires in ~5–15 min—zero static deploy keys!).</li>
                     <li>Builds hermetically inside pinned container/Nix digest; computes immutable <code>sha256:&lt;digest&gt;</code>.</li>
                     <li>Uploads artifact + builder invocation metadata (commit SHA, inputs, runner ID) to artifact registry.</li>
                   </ul>
@@ -263,11 +320,11 @@ export const ephemeralCiAndCacheEconomicsTopic: Topic = {
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
-                    Handoff to Supply-Chain Security (Book: Computer Security)
+                    Downstream Attestation &amp; Verification Boundary
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.55 }}>
-                    <li>Cryptographic signing, Fulcio/Rekor transparency logs, and <strong>SLSA / Sigstore</strong> policy verification live in <em>Computer Security (sec)</em>.</li>
-                    <li>Speculative merge queues &amp; flaky-test quarantine live in <em>Software Testing (testing)</em>.</li>
+                    <li><strong>SLSA / Sigstore Verification:</strong> Production deploy gates verify the short-lived OIDC certificate (Fulcio) and tamper-evident log entry (Rekor) against the exact <code>sha256</code> digest.</li>
+                    <li><strong>Merge Queue Parity:</strong> Speculative merge queues test the exact combined trunk commit before landing so <code>main</code> stays green.</li>
                     <li>CI’s job is guaranteeing an <strong>isolated, immutable, secret-free handoff</strong>!</li>
                   </ul>
                 </div>

@@ -183,15 +183,15 @@ export const treeSitterAndSalsaTopic: Topic = {
           notes: (
             <>
               <p>
-                A batch compiler (like <code>rustc</code> or <code>gcc</code> in CLI mode) is built for a world where code
-                is mostly valid and runs once per invocation: it lexes from byte 0 to EOF, builds an{' '}
-                <strong>Abstract Syntax Tree (AST)</strong> that drops comments/whitespace, and aborts or emits cascade
-                errors on a missing semicolon.
+                Look at the structural-sharing diagram from top to bottom: the old tree <code>source_file (v1)</code>{' '}
+                shares the two green subtrees on the left (<code>struct Order</code> and <code>fn helper()</code>)
+                directly with the new root <code>source_file (v2)</code>—zero re-lexing and zero reallocation—while only
+                the orange subtree overlapping the edited byte range (<code>fn checkout()</code>) is re-parsed!
               </p>
               <p>
-                An interactive editor cannot wait 40–200 ms per keystroke—and cannot lose type information just because
-                the engineer typed <code>let x = req.</code> without a trailing semicolon! <strong>Tree-sitter</strong>{' '}
-                solves this with two mechanisms:
+                A batch compiler (like <code>rustc</code> or <code>gcc</code> in CLI mode) drops comments/whitespace into
+                an AST and bails on syntax errors, whereas an interactive IDE needs sub-millisecond updates on half-typed
+                code like <code>let x = req.</code>. <strong>Tree-sitter</strong> achieves this with two mechanisms:
               </p>
               <ul>
                 <li>
@@ -356,26 +356,17 @@ export const treeSitterAndSalsaTopic: Topic = {
           notes: (
             <>
               <p>
-                Suppose you add 1 blank line at the top of <code>lib.rs</code>. Every function below line 1 shifts down
-                by +1 byte. If your AST nodes store <code>start_offset: u32</code> or <code>parent: *const Node</code>,
-                then <em>every single AST node in the entire file changes equality</em>! Downstream semantic queries
-                comparing old vs. new AST nodes would see a 100% miss and re-typecheck the whole file.
+                Compare the green left panel and red right panel in the diagram: <strong>Green nodes</strong> store only
+                token kinds and relative byte widths (14B, 34B, 48B) with zero parent pointers and zero absolute offsets,
+                so inserting 10 blank lines above a function leaves its entire Green subtree byte-for-byte identical.{' '}
+                <strong>Red nodes</strong> (<code>SyntaxNode</code>) are ephemeral cursor wrappers created lazily during a
+                walk to supply <code>parent()</code> links and absolute <code>TextRange</code> offsets, then discarded.
               </p>
               <p>
-                Borrowed from C#&apos;s Roslyn compiler and implemented in Rust as <strong>Rowan</strong> (used by{' '}
-                <code>rust-analyzer</code>), the <strong>Green/Red tree</strong> pattern eliminates offsets from the
-                stored tree:
+                This Green/Red separation—borrowed from C#&apos;s Roslyn compiler and implemented in Rust as{' '}
+                <strong>Rowan</strong> (used by <code>rust-analyzer</code>)—prevents whitespace edits at line 1 from
+                invalidating cached semantic queries across an entire file.
               </p>
-              <ul>
-                <li>
-                  <strong>Green nodes</strong> store only token kinds, text strings, and relative byte lengths. A
-                  function&apos;s Green subtree is byte-for-byte identical whether it sits at line 10 or line 1,000!
-                </li>
-                <li>
-                  <strong>Red nodes</strong> are thin transient cursors wrapping <code>(green, parent, offset)</code>,
-                  created only while a query walks the tree and immediately dropped afterward.
-                </li>
-              </ul>
             </>
           ),
         },

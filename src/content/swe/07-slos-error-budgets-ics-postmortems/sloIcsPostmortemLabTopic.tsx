@@ -55,12 +55,34 @@ export const sloIcsPostmortemLabTopic: Topic = {
           ),
           terms: ['alert precision', 'toil budget', 'postmortem backlog', 'IC handoff'],
           notes: (
-            <Callout kind="production" title="Measure Your Pager Like a Product">
-              Staff SREs audit two weekly pager metrics: <strong>Pages per On-Call Shift</strong> (target &le; 2
-              actionable pages/week) and <strong>Actionable Signal Ratio</strong> (% of pages requiring human action to
-              protect SLO). Any alert that fires 5 times with &ldquo;closed as transient&rdquo; is a bug in your
-              monitoring code — fix or delete it immediately.
-            </Callout>
+            <>
+              <p>
+                Use the two triage panels above to diagnose chronic reliability failures quickly during Staff reviews:
+              </p>
+              <ul>
+                <li>
+                  <strong>Alerting &amp; Toil Triage (Left Panel):</strong> If on-call receives 40+ pages/week that
+                  auto-resolve before login, the root cause is static CPU/error thresholds or missing short-window gates
+                  — migrate to MWBR (<code>1h/5m @ 14.4x</code>) and delete unactionable alerts. If manual operational work
+                  climbs to <code>70%</code> of sprint time, invoke the <code>&lt;50%</code> toil cap and PRR gate:
+                  pause onboarding new services, automate the top two toil drivers, or hand the pager back to product
+                  owners.
+                </li>
+                <li>
+                  <strong>ICS &amp; Postmortem Governance (Right Panel):</strong> If Slack war rooms descend into silent
+                  confusion or conflicting hypotheses, auto-assign an explicit <strong>IC</strong> upon SEV declaration
+                  and enforce a 15-minute <strong>Comms Lead</strong> update cadence. If the same outage repeats 6 months
+                  later despite a &ldquo;completed&rdquo; postmortem, tie P0 structural fixes directly to the{' '}
+                  <strong>Error Budget Policy</strong> deploy freeze so reliability tickets cannot rot in the backlog.
+                </li>
+              </ul>
+              <Callout kind="production" title="Measure Your Pager Like a Product">
+                Staff SREs audit two weekly pager metrics: <strong>Pages per On-Call Shift</strong> (target &le; 2
+                actionable pages/week) and <strong>Actionable Signal Ratio</strong> (% of pages requiring human action to
+                protect SLO). Any alert that fires 5 times with &ldquo;closed as transient&rdquo; is a bug in your
+                monitoring code — fix or delete it immediately.
+              </Callout>
+            </>
           ),
         },
         {

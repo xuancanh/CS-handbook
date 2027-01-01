@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { BitField, CheckQuestion, CodeWalkthrough, Fragment, MathFormula, MetricChart } from '@/primitives';
+import { BitField, CheckQuestion, CodeWalkthrough, Fragment, MetricChart } from '@/primitives';
 import { MttdlIntegrityLab } from './labs/MttdlIntegrityLab';
 
 function DifVsDixSvg() {
@@ -139,7 +139,7 @@ export const endToEndIntegrityTopic: Topic = {
   number: '1.3',
   title: 'End-to-End Integrity: Checksums, T10-PI (DIF/DIX) & SOTA',
   summary:
-    'Compare CRC32C, xxHash64, and BLAKE3, dissect the 8-byte T10-PI Protection Information tuple, and run interactive MTTDL, URE, and fault-injection experiments.',
+    'Compare CRC32C, xxHash64, and BLAKE3, dissect the 8-byte T10-PI Protection Information tuple, master NVMe 64-bit Guard + scrubbing triage, and run interactive MTTDL, URE, and fault-injection experiments.',
   status: 'ready',
   sections: [
     {
@@ -148,14 +148,97 @@ export const endToEndIntegrityTopic: Topic = {
       title: 'Checksums (CRC32C, xxHash64, BLAKE3) & T10-PI (DIF/DIX)',
       depth: 'internals',
       summary:
-        'Choose the right checksum family for bit-rot detection vs. deduplication, and inspect how T10-PI separates media bit-rot from misdirected writes.',
+        'Choose the right checksum family for bit-rot detection vs. deduplication, and inspect how T10-PI protects every hop from host DRAM to media.',
       terms: ['CRC32C', 'Castagnoli', 'xxHash64', 'BLAKE3', 'T10-PI', 'DIF', 'DIX', 'Guard Tag', 'Reference Tag'],
       slides: [
         {
+          id: 'checksum-primer',
+          title: 'First Principles: Checksums, Collision Bounds & End-to-End Hops',
+          subtitle: 'Why host software needs checksums even when drives have ECC—and when fast non-crypto hashes are unsafe.',
+          tag: 'Vocabulary Primer',
+          fragments: 2,
+          takeaway:
+            'CRC32C and xxHash64 catch accidental noise at 25–30 GB/s, while cryptographic BLAKE3 prevents intentional or birthday collisions; T10-PI extends hardware checks all the way from Host RAM to media.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">Checksum Families (On-Canvas Definitions)</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>Checksum:</strong> A short mathematical fingerprint computed over a 4 KiB block; if even 1
+                      bit changes in transit, the recomputed fingerprint mismatches.
+                    </li>
+                    <li>
+                      <strong>CRC32C (Castagnoli):</strong> 32-bit cyclic redundancy check baked into CPU silicon
+                      (<span className="mono">SSE4.2 / ARMv8</span>). Guarantees catching all 1-, 2-, and 3-bit errors
+                      plus any burst error ≤ 32 bits.
+                    </li>
+                    <li>
+                      <strong>xxHash64 / XXH3:</strong> Fast 64-bit non-cryptographic hash (<span className="mono">2⁻⁶⁴</span>{' '}
+                      random false-pass odds), ideal for accidental corruption checks.
+                    </li>
+                    <li>
+                      <strong>BLAKE3 (256-bit):</strong> Cryptographic Merkle hash safe against adversaries and the{' '}
+                      <strong>birthday bound</strong> (<span className="mono">2¹²⁸</span> work to collide)—mandatory for
+                      deduplication!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">T10-PI (Protection Information) Terms</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>T10-PI (SCSI/NVMe Protection Information):</strong> Appends <strong>8 extra bytes</strong>{' '}
+                      of hardware-verified metadata onto every 512 B (→ 520 B) or 4096 B (→ 4104 B) sector.
+                    </li>
+                    <li>
+                      <strong>DIF (Data Integrity Field):</strong> The 8-byte PI trailer protecting the hop between
+                      the RAID/HBA controller and the drive media.
+                    </li>
+                    <li>
+                      <strong>DIX (Data Integrity Extensions):</strong> Lets the OS kernel (
+                      <span className="mono">blk-integrity</span>) compute the 8-byte PI tag in host RAM and send it via{' '}
+                      <strong>PCIe DMA</strong> (Direct Memory Access), closing the Host-to-HBA gap!
+                    </li>
+                    <li>
+                      <strong>EILSEQ:</strong> Linux errno (&ldquo;Illegal byte sequence&rdquo;) returned when a PI
+                      tag mismatch traps corruption.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice why we distinguish <strong>accidental bit-rot checks</strong> from{' '}
+                <strong>cryptographic equality proofs</strong>:
+              </p>
+              <ul>
+                <li>
+                  If you only want to detect random hardware noise on a 4 KiB sector, <code>CRC32C</code> and{' '}
+                  <code>xxHash64</code> are deterministic polynomials/mixers that run near memory bandwidth (~25–30 GB/s
+                  on one core). However, an attacker (or an unlucky birthday collision across exabytes of 32-bit hashes)
+                  can trivially craft two blocks with the exact same CRC32C!
+                </li>
+                <li>
+                  Never use CRC32C or xxHash64 to decide &ldquo;these two blocks are identical, skip writing the second
+                  one&rdquo; (deduplication)—a collision silently overwrites user data. Use <code>BLAKE3</code> or{' '}
+                  <code>SHA-256</code> for content addressing.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: 'checksum-algorithms',
           title: 'Storage Checksums: CRC32C vs. xxHash64 vs. BLAKE3',
-          subtitle: 'Random corruption detection needs burst-error guarantees and hardware speed; content-addressed dedup needs cryptographic collision resistance.',
-          tag: 'Algorithms',
+          subtitle: 'Hardware-accelerated throughput per core and the C verification path for CRC32C and T10-PI.',
+          tag: 'Algorithms & Code',
           fragments: 2,
           takeaway:
             'Use hardware CRC32C (or Fletcher-4/xxHash64) for fast accidental corruption detection, and cryptographic BLAKE3/SHA-256 whenever checksums serve as deduplication equality proofs.',
@@ -166,8 +249,8 @@ export const endToEndIntegrityTopic: Topic = {
                   title="Single-Core Checksum Throughput (Modern x86-64 / ARMv8)"
                   defaultScale="linear"
                   items={[
-                    { label: 'CRC32C (SSE4.2 / ARM CRC)', sublabel: '32-bit; detects all ≤3-bit errors & 32-bit bursts', value: 25, displayValue: '~25 GB/s', tone: 'accent' },
-                    { label: 'xxHash64 (XXH3 SIMD)', sublabel: '64-bit non-crypto; excellent avalanche', value: 30, displayValue: '~30+ GB/s', tone: 'ok' },
+                    { label: 'xxHash64 (XXH3 SIMD)', sublabel: '64-bit non-crypto; 2⁻⁶⁴ random collision', value: 30, displayValue: '~30+ GB/s', tone: 'ok' },
+                    { label: 'CRC32C (SSE4.2 / ARM CRC)', sublabel: '32-bit; detects all ≤3-bit errors & 32b bursts', value: 25, displayValue: '~25 GB/s', tone: 'accent' },
                     { label: 'BLAKE3 (AVX2 / AVX-512)', sublabel: '256-bit crypto Merkle tree; dedup-safe', value: 12, displayValue: '~6–14 GB/s', tone: 'purple' },
                     { label: 'SHA-256 (SHA-NI)', sublabel: '256-bit crypto legacy; serial compression', value: 2.5, displayValue: '~2.5 GB/s', tone: 'warn' },
                   ]}
@@ -210,24 +293,20 @@ export const endToEndIntegrityTopic: Topic = {
           notes: (
             <>
               <p>
-                A frequent engineering mistake is picking a checksum without distinguishing{' '}
-                <strong>accidental noise resistance</strong> from <strong>adversarial / birthday collision safety</strong>:
+                Walk through the chart and C code together:
               </p>
               <ul>
                 <li>
-                  <strong>CRC32C (Castagnoli):</strong> Superior Hamming distance to standard Ethernet IEEE CRC32.
-                  Guarantees detection of <em>every</em> 1-, 2-, and 3-bit error plus any single burst error ≤ 32 bits,
-                  and runs at ~25 GB/s via CPU hardware instructions (used in ext4 metadata, Btrfs, Ceph, RocksDB, iSCSI).
+                  <strong>Top bar chart:</strong> Notice that hardware <code>CRC32C</code> (~25 GB/s) and SIMD{' '}
+                  <code>xxHash64</code> (~30+ GB/s) easily outrun even a 14 GB/s PCIe Gen5 NVMe drive on a single CPU
+                  core! Meanwhile, <code>BLAKE3</code> uses a parallel SIMD tree to reach 6–14 GB/s—2×–5× faster than
+                  serial <code>SHA-256</code> (~2.5 GB/s).
                 </li>
                 <li>
-                  <strong>xxHash64 / XXH3:</strong> 64-bit fast non-cryptographic hash; lowers random false-positive
-                  collision odds from <MathFormula tex="2^{-32}" /> (~1 in 4 billion) to{' '}
-                  <MathFormula tex="2^{-64}" /> (~1 in 1.8 × 10¹⁹).
-                </li>
-                <li>
-                  <strong>BLAKE3:</strong> Parallel SIMD Merkle-tree cryptographic hash delivering 256-bit collision
-                  resistance at multi-GB/s speeds—essential when a checksum acts as a{' '}
-                  <strong>deduplication key</strong> (where a hash collision silently overwrites another tenant’s file!).
+                  <strong>Bottom code walkthrough:</strong> Click through the 3 steps. Lines 2–6 accumulate CRC32C 8
+                  bytes at a time in one CPU instruction (<code>_mm_crc32_u64</code>). Lines 15–19 show how T10-PI
+                  separates <em>payload integrity</em> (<code>guard_tag</code>) from <em>address integrity</em> (
+                  <code>ref_tag == expected_lba</code>).
                 </li>
               </ul>
             </>
@@ -235,12 +314,12 @@ export const endToEndIntegrityTopic: Topic = {
         },
         {
           id: 't10-pi-bitfield',
-          title: 'Inside the 8-Byte T10-PI Protection Information Tuple',
-          subtitle: 'Separating media bit-rot (Guard Tag) from controller misdirected writes (Reference Tag) on 520B/4104B blocks.',
+          title: 'Inside the 8-Byte T10-PI Tuple & DIF vs. DIX End-to-End Flow',
+          subtitle: 'Separating media bit-rot (Guard Tag) from controller misdirected writes (Reference Tag) across every PCIe hop.',
           tag: 'Wire / Sector Layout',
           fragments: 1,
           takeaway:
-            'T10-PI appends 8 bytes of metadata to every 512B/4KiB block: a 16-bit Guard CRC catches bit-rot and torn writes, while a 32-bit Reference Tag pins the block to its LBA to catch misdirected writes.',
+            'T10-PI appends 8 bytes of metadata to every 512B/4KiB block: a 16-bit Guard CRC catches bit-rot and torn writes, while a 32-bit Reference Tag pins the block to its LBA; DIX closes the Host-to-HBA gap.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <BitField
@@ -294,22 +373,89 @@ export const endToEndIntegrityTopic: Topic = {
           notes: (
             <>
               <p>
-                Enterprise SAS/FC drives and enterprise NVMe namespaces support formatting sectors with extra{' '}
-                <strong>metadata bytes</strong> (e.g., <code>512 + 8 = 520 B</code> or{' '}
-                <code>4096 + 8 = 4104 B</code>, or <code>4096 + 64 B</code> in NVMe Extended LBA).
+                Click each of the three fields in the 64-bit PI bitfield, then read the two-row diagram from left to
+                right:
               </p>
+              <ul>
+                <li>
+                  <strong>Top row (T10-DIF Only):</strong> Notice the dashed red arrow between{' '}
+                  <code>Host RAM (4096 B)</code> and the <code>HBA / RAID Controller</code>! Because the HBA computes
+                  the 8-byte PI tag <em>after</em> PCIe DMA finishes, any bit flip inside host DRAM or on the PCIe bus
+                  gets baked into a &ldquo;valid&rdquo; checksum forever.
+                </li>
+                <li>
+                  <strong>Bottom row (DIX + DIF End-to-End):</strong> Linux <code>blk-integrity</code> allocates a
+                  separate 8-byte DIX buffer in Host RAM and computes Guard + Ref tags <em>before</em> PCIe DMA starts.
+                  Both the controller and the drive firmware re-verify the tags at every green hop—leaving zero blind
+                  spots!
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 't10-pi-worked-trace',
+          title: 'Worked Byte Trace: How 4096 B + 8 B Catches Faults (and the 520 B Trap)',
+          subtitle: 'Hand-trace a real 4104-byte write to LBA 0x0004_102A and avoid the classic used-drive 520-byte pitfall.',
+          tag: 'Worked Trace & Pitfall',
+          fragments: 2,
+          takeaway:
+            'Every 4 KiB write carries 4,104 bytes (4,096 user + 8 PI); Guard+Ref tags trap bit-rot, torn, and misdirected writes, while parent Merkle hashes trap phantom writes.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ minWidth: 0 }}>
+                <div className="panel-box-title">Worked Trace: Writing 4 KiB to LBA 0x0004_102A Under DIX + DIF</div>
+                <ol style={{ margin: 0, paddingLeft: '1.2rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                  <li>
+                    <strong>Host CPU (Step 1):</strong> Computes <span className="mono">Guard = 0x9C4F</span> over 4,096
+                    bytes, sets <span className="mono">App = 0x1001</span>, and writes{' '}
+                    <span className="mono">Ref = 0x0004_102A</span> into the 8-byte DIX trailer.
+                  </li>
+                  <li>
+                    <strong>NVMe / HBA Controller (Step 2):</strong> Receives <span className="mono">4,096 + 8 = 4,104 B</span>{' '}
+                    over PCIe DMA and verifies Guard == <span className="mono">0x9C4F</span>. If a bad DIMM flipped 1
+                    bit in RAM, the controller aborts the write immediately with <span className="mono">-EILSEQ</span>!
+                  </li>
+                  <li>
+                    <strong>Drive Media (Step 3):</strong> Programs all 4,104 bytes. On a later read of{' '}
+                    <span className="mono">LBA 0x0004_102A</span>:
+                    <ul style={{ margin: '0.25rem 0', paddingLeft: '1.1rem' }}>
+                      <li>Bit-rot or torn 4 KiB write → Guard CRC mismatches → trapped!</li>
+                      <li>Misdirected write (LBA <span className="mono">0x0004_1099</span> landed here) → Guard passes, Ref Tag mismatches → trapped!</li>
+                      <li>Phantom write (write dropped in volatile cache) → Guard &amp; Ref pass for old generation → <strong>only parent Merkle hash catches it!</strong></li>
+                    </ul>
+                  </li>
+                </ol>
+              </div>
+              <Fragment index={1}>
+                <Callout kind="pitfall" title="520-Byte Sector Trap on Decommissioned Enterprise Drives">
+                  Used enterprise SAS drives from storage arrays are often formatted with <code>520 B</code> (
+                  <code>512 + 8 DIF</code>) or <code>4104 B</code> sectors. Standard OS partitions fail with I/O errors
+                  until you reformat them back to <code>512 B</code> or <code>4096 B</code> via{' '}
+                  <code>sg_format --format --size=4096 /dev/sgX</code>!
+                </Callout>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Capacity Overhead Math (4096 + 8 vs. 512 + 8)</div>
+                  <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    Appending 8 bytes to every 512 B sector costs <span className="mono">8 / 512 = 1.56%</span> space;
+                    appending 8 bytes to every 4,096 B block costs only <span className="mono">8 / 4096 = 0.195%</span>{' '}
+                    (less than 0.2% capacity for full hardware end-to-end verification!).
+                  </p>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
               <p>
-                Crucially, <strong>DIF (Data Integrity Field)</strong> alone only protects the link between the{' '}
-                <em>RAID HBA and the drive</em>—leaving the PCIe bus and host DRAM unprotected. Enabling{' '}
-                <strong>DIX (Data Integrity Extensions)</strong> lets the Linux kernel (<code>blk-integrity</code>) or
-                database allocate a separate scatter-gather metadata buffer so the Guard and Reference tags are
-                computed by the CPU right after data is generated and checked at <em>every</em> hop down to the media.
+                Trace the numbers on paper: formatting a 4 KiB namespace with 8-byte PI (<code>4096 + 8 = 4104 B</code>)
+                costs less than 0.2% raw capacity while enabling hardware verification across Host RAM → PCIe DMA → HBA →
+                Drive Media. Remember, though, that T10-PI’s one remaining blind spot is a <strong>phantom write</strong>{' '}
+                (dropped update leaving valid old bytes + valid old PI tags), which is why Chapter 7’s CoW Merkle trees
+                are essential.
               </p>
-              <Callout kind="pitfall" title="520-Byte Sector Trap on Used Enterprise Drives">
-                Homelab and cloud engineers buying decommissioned enterprise SAS SSDs/HDDs often see I/O errors until
-                they reformat the drive from <code>520 B</code> (vendor RAID DIF format) back to standard{' '}
-                <code>512 B</code> or <code>4096 B</code> using <code>sg_format --format --size=4096</code>!
-              </Callout>
             </>
           ),
         },
@@ -326,12 +472,12 @@ export const endToEndIntegrityTopic: Topic = {
       slides: [
         {
           id: 'nvme-crc64-and-scrubbing',
-          title: 'SOTA End-to-End Integrity: NVMe 64-Bit Guard & Fleet Scrubbing',
+          title: 'SOTA End-to-End Integrity: NVMe 64-Bit Guard & Background Scrubbing',
           subtitle: 'Upgrading 16-bit T10-DIF to 64-bit Guard CRC and catching silent corruption before rebuilds.',
           tag: '2024–2026 SOTA',
           fragments: 2,
           takeaway:
-            'NVMe 2.0 Extended PI replaces the 16-bit Guard Tag (1-in-65,536 random collision risk) with a 64-bit CRC64 Guard inside 16B/64B metadata formats, while Linux blk-integrity + io_uring bring zero-copy PI to user-space storage engines.',
+            'NVMe 2.0 Extended PI replaces the 16-bit Guard Tag (1-in-65,536 random false-pass risk) with a 64-bit CRC64 Guard inside 16B/64B metadata formats, while throttled scrubbing heals LSEs before rebuilds.',
           visual: (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
               <Fragment index={1}>
@@ -339,12 +485,14 @@ export const endToEndIntegrityTopic: Topic = {
                   <div className="panel-box-title">NVMe 2.0+ Extended Protection Information</div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     <li>
-                      <strong>Why 16-bit DIF wasn’t enough:</strong> On 4 KiB sectors at exabyte scale, a 16-bit Guard
-                      tag has a <span className="mono">1 / 65,536</span> false-pass probability under multi-bit bursts!
+                      <strong>Why 16-bit DIF wasn’t enough:</strong> On 4 KiB sectors across exabyte fleets, a 16-bit
+                      Guard tag has a <span className="mono">1 / 2¹⁶ = 1 / 65,536</span> false-pass probability under
+                      multi-bit bursts!
                     </li>
                     <li>
                       <strong>NVMe 2.0 64-bit Guard PI:</strong> Uses a <strong>64-bit CRC64</strong> Guard + 16-bit
-                      App Tag + 48-bit Reference Tag (16 bytes total, fitting inside 4096+16 or 4096+64 formats).
+                      App Tag + 48-bit Reference Tag (16 bytes total, fitting inside 4096+16 or 4096+64 formats), cutting
+                      random collision risk to <span className="mono">2⁻⁶⁴</span>.
                     </li>
                     <li>
                       <strong>Linux <code>io_uring</code> / <code>blk-integrity</code>:</strong> Modern kernels allow
@@ -356,21 +504,21 @@ export const endToEndIntegrityTopic: Topic = {
               </Fragment>
               <Fragment index={2}>
                 <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
-                  <div className="panel-box-title">Staff Production Triage Playbook</div>
+                  <div className="panel-box-title">Closing the Reliability Loop: Background Scrubbing</div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                     <li>
-                      <strong>1. Separate hop vs. media:</strong> If <code>blk-integrity</code> logs{' '}
-                      <code>guard tag error</code> on write at the HBA, suspect host ECC RAM or PCIe riser—not the disk!
+                      <strong>Why scrubbing ties Ch 1 together:</strong> An LSE on a cold block sits invisible until
+                      read. Without scrubbing, a 1-disk failure forces a degraded rebuild straight into a hidden LSE!
                     </li>
                     <li>
-                      <strong>2. Inspect telemetry:</strong> Compare <code>nvme smart-log</code>{' '}
-                      <code>media_errors</code> vs. filesystem scrub checksum mismatches (silent corruption shows 0 drive
-                      media errors!).
+                      <strong>Proactive healing:</strong> Periodic throttled scrubs (<code>zpool scrub</code>, Ceph{' '}
+                      <code>deep-scrub</code>, <code>mdadm check</code>) read every sector while parity is healthy and
+                      overwrite bad blocks from parity transparently.
                     </li>
                     <li>
-                      <strong>3. Background scrubbing cadence:</strong> Schedule weekly/biweekly throttled scrubs
-                      (<code>zpool scrub</code> / Ceph deep-scrub) so LSEs are repaired <em>before</em> a drive dies
-                      and triggers degraded rebuild.
+                      <strong>Tail-latency budget:</strong> Always throttle scrub I/O (Ceph{' '}
+                      <code>osd_scrub_sleep</code>, Linux <code>ionice</code>) so background reads do not push
+                      foreground <code>QD</code> past Little’s Law’s queueing knee!
                     </li>
                   </ul>
                 </div>
@@ -387,9 +535,73 @@ export const endToEndIntegrityTopic: Topic = {
               </p>
               <Callout kind="production" title="Scrubbing vs. Tail Latency">
                 Never run unthrottled scrubs across all drives simultaneously: sequential scrub reads compete for HDD
-                actuators and SSD NAND channels, spiking foreground <code>p99</code> latency and accelerating wear. Use
-                ionice/cgroup I/O limits or engine-native scrub budgets (e.g., Ceph <code>osd_scrub_sleep</code>).
+                actuators and SSD NAND channels, pushing utilization past the Little’s Law knee and spiking foreground{' '}
+                <code>p99</code> latency.
               </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'integrity-triage-playbook',
+          title: 'Staff Production Triage Playbook: Isolating Corruption Hops',
+          subtitle: 'Pinpoint whether an integrity error came from bad host ECC RAM, a PCIe riser, or dying drive media.',
+          tag: 'Production Triage',
+          fragments: 2,
+          takeaway:
+            'Write-path Guard tag errors isolate corruption to Host RAM/DMA before media is touched; read-path mismatches with 0 SMART media_errors reveal silent bus/firmware corruption.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">1. Write-Path vs. Read-Path Isolation</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>Guard mismatch on WRITE (at HBA/NVMe arrival):</strong> Corruption happened in Host DRAM,
+                      CPU cache, or PCIe DMA <em>before</em> the drive wrote the block. Audit{' '}
+                      <span className="mono">edac-util / rasdaemon</span> ECC memory errors and PCIe AER counters—do not
+                      swap healthy SSDs!
+                    </li>
+                    <li>
+                      <strong>Guard mismatch on READ:</strong> Media bit-rot or torn write on the platter/NAND.
+                    </li>
+                    <li>
+                      <strong>Ref Tag mismatch on READ:</strong> Misdirected write or controller LBA mapping bug.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">2. Live Fleet Diagnostic Commands</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <span className="mono">nvme smart-log /dev/nvme0n1</span>: Check{' '}
+                      <span className="mono">media_errors</span> and <span className="mono">num_err_log_entries</span>.
+                      Silent corruption shows <strong>0 media errors</strong> while ZFS/Ceph scrubs count checksum
+                      errors!
+                    </li>
+                    <li>
+                      <span className="mono">cat /sys/block/nvme0n1/integrity/format</span>: Verify active PI mode (e.g.{' '}
+                      <span className="mono">T10-DIF-TYPE1-CRC</span> or <span className="mono">EXT-PI-CRC64</span>).
+                    </li>
+                    <li>
+                      <span className="mono">zpool status -v</span> / <span className="mono">ceph pg deep-scrub</span>:
+                      Confirm repair count matches silent read corrections.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                At 3 AM during a data-corruption incident, engineers routinely waste hours swapping healthy SSDs because
+                they don’t check <em>which direction</em> the T10-PI error fired. Remember: a{' '}
+                <strong>write-side Guard mismatch</strong> proves the bytes diverged from their checksum inside the host
+                server or PCIe link before reaching flash, whereas a <strong>read-side mismatch</strong> with zero
+                NVMe <code>media_errors</code> points to a firmware/cable silent bug.
+              </p>
             </>
           ),
         },
@@ -455,13 +667,30 @@ export const endToEndIntegrityTopic: Topic = {
           tag: 'Interactive Lab',
           visual: <MttdlIntegrityLab />,
           notes: (
-            <p>
-              Try setting <strong>RAID-5</strong>, <code>n = 12</code>, <code>18 TB</code> drives, and{' '}
-              <code>10⁻¹⁴ URE</code>: watch <code>P(≥1 URE during rebuild)</code> hit nearly <strong>100%</strong>,
-              even though the Markov MTTDL ignoring URE claims tens of thousands of years! Then switch to tab{' '}
-              <strong>2. T10-PI Silent Corruption</strong> and inject a <strong>Phantom Write</strong> to watch drive
-              Guard + Ref tags both report <em>PASS</em> while only the parent Merkle hash catches the stale block.
-            </p>
+            <>
+              <p>
+                Run these three hands-on experiments inside the lab above to verify every concept from Chapter 1:
+              </p>
+              <ol>
+                <li>
+                  <strong>Experiment 1 — Trigger the RAID-5 URE Cliff:</strong> On Tab 1, keep <strong>RAID-5</strong>,{' '}
+                  <code>n = 12</code>, <code>18 TB</code> drives, and <code>10⁻¹⁴ URE</code>. Notice how Markov MTTDL
+                  looks safe (tens of thousands of years), yet <code>P(≥1 URE During Single Rebuild)</code> hits{' '}
+                  <strong>100%</strong>! Now click <strong>RAID-6 (2 Parity)</strong> and watch how dual parity absorbs
+                  a rebuild URE.
+                </li>
+                <li>
+                  <strong>Experiment 2 — Correlated Failures:</strong> Switch to <code>20× Rebuild Storm</code> and
+                  watch how fast <code>MTTDL</code> collapses when sibling drives fail together.
+                </li>
+                <li>
+                  <strong>Experiment 3 — Test the T10-PI Blind Spot:</strong> Switch to Tab{' '}
+                  <strong>2. T10-PI Silent Corruption</strong>. Click <em>Misdirected Write</em> (Guard passes ✓, Ref
+                  catches ✗), then click <em>Phantom (Dropped) Write</em> and watch <strong>both</strong> Guard and Ref
+                  report PASS ✓ while only the <strong>FS Parent Merkle</strong> catches the stale block!
+                </li>
+              </ol>
+            </>
           ),
         },
       ],

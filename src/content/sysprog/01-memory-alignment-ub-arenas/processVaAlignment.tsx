@@ -154,7 +154,7 @@ export const processVaAlignmentTopic: Topic = {
   number: '1.1',
   title: 'Userspace Virtual Memory, Alignment & Endianness',
   summary:
-    'Master userspace virtual address regions (text/rodata/data/bss/brk/mmap/stack guard + ASLR), formal struct alignment and tail padding, cache-line false sharing, and endianness serialization without UB.',
+    'Start from first principles with processes, virtual vs. physical memory, pointers, and R/W/X page permissions; master userspace VA regions (.text/.rodata/.data/.bss/brk/mmap/stack guard, vDSO & ASLR), formal struct alignment and tail padding, cache-line false sharing, and endianness serialization without UB.',
   status: 'ready',
   sections: [
     {
@@ -163,14 +163,193 @@ export const processVaAlignmentTopic: Topic = {
       title: 'Userspace Virtual Memory Regions, Guard Pages & ASLR',
       depth: 'concept',
       summary:
-        'Build an accurate userspace mental model of every virtual address region a C or Rust pointer can reference, why writing .rodata faults, and how malloc splits brk() vs mmap().',
-      terms: ['virtual address space', '.text', '.rodata', '.data', '.bss', 'brk', 'mmap', 'guard page', 'ASLR', 'PIE'],
+        'Build an accurate first-principles mental model of what a running process is, how virtual addresses map to physical RAM, what R/W/X page permissions enforce, and how every pointer targets one of six regions.',
+      terms: ['process', 'virtual address space', 'MMU', 'pointer', '.text', '.rodata', '.data', '.bss', 'brk', 'mmap', 'PROT_NONE', 'vDSO', 'ASLR', 'SIGSEGV'],
       slides: [
         {
+          id: 'what-is-process-va-pointer',
+          title: 'First Principles: Processes, Virtual Addresses, Pointers & R/W/X Pages',
+          subtitle: 'Why two programs can both use address 0x401000 without colliding—and what a pointer actually holds.',
+          tag: 'Basics & Primer',
+          fragments: 1,
+          takeaway: 'Every running process receives its own private 64-bit virtual address space translated in 4 KiB pages by the CPU MMU; a pointer is a virtual byte address checked against per-page Read/Write/Execute permissions.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderLeft: '4px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                  Motivating Puzzle: How Do Two Programs Share RAM Safely?
+                </div>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  Imagine running two copies of the same web server at once. Both programs store a global counter at
+                  address <code>0x404010</code>—yet incrementing the counter in Server A never changes Server B. And if
+                  Server A writes through a corrupted pointer, it crashes alone instead of corrupting the OS kernel or
+                  Server B. The mechanism that makes this possible is <strong>virtual memory</strong>.
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--teal)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--teal)' }}>
+                      Process, Virtual Address vs. Physical RAM &amp; Pointers
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Running Process:</strong> An OS-isolated instance of a program in execution—carrying its
+                        own open files, CPU registers, and private memory map.
+                      </li>
+                      <li>
+                        <strong>Virtual Address vs. Physical RAM:</strong> Your code never sees raw DRAM chips. The OS
+                        splits memory into fixed <strong>4 KiB pages</strong> (4,096 bytes) and programs the CPU’s{' '}
+                        <strong>MMU (Memory Management Unit)</strong> to translate each process’s virtual page to a
+                        separate physical RAM frame (e.g., Process A’s <code>0x404010</code> → physical{' '}
+                        <code>0x1_A000_010</code>; Process B’s <code>0x404010</code> → physical <code>0x2_F000_010</code>).
+                      </li>
+                      <li>
+                        <strong>Pointer:</strong> Simply a 64-bit integer holding a <em>virtual byte address</em> (e.g.,{' '}
+                        <code>0x0000_7ffd_2100_0040</code>), not a raw hardware RAM wire.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
+                      Page Permissions (R / W / X) &amp; SIGSEGV Traps
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Per-Page Permission Bits:</strong> Every mapped 4 KiB page carries three hardware bits
+                        checked by the MMU on every instruction: <strong>R</strong> (Read), <strong>W</strong> (Write),
+                        and <strong>X</strong> (Execute). <strong>NX (No-Execute)</strong> marks data pages non-executable.
+                      </li>
+                      <li>
+                        <strong>W^X Discipline:</strong> Safe systems enforce <em>Write XOR Execute</em>—pages are either
+                        writable data (<code>RW-</code>) or executable code (<code>R-X</code>), never both, blocking code
+                        injection.
+                      </li>
+                      <li>
+                        <strong><code>SIGSEGV</code> (Segmentation Fault):</strong> If your code reads/writes an unmapped
+                        virtual page or violates R/W/X (for example, writing a read-only <code>R--</code> page), the CPU
+                        raises a hardware fault and the kernel delivers <code>SIGSEGV</code>, terminating the buggy process.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                If you are coming from Python, JavaScript, or Go without prior OS coursework, pause on this core mental
+                model because every later chapter builds on it: <strong>your program’s addresses are virtual illusions
+                maintained jointly by the OS kernel and the CPU’s MMU</strong>.
+              </p>
+              <p>
+                Think of physical RAM as numbered 4,096-byte warehouse lockers, and virtual memory as each process’s
+                private lookup catalog (its <em>page table</em>). A C/Rust pointer like <code>0x5555_5555_8020</code> is
+                a catalog number. On every load, store, or instruction fetch, the MMU divides the address by 4,096 to
+                find the page number, checks the R/W/X bits, and translates it to a physical locker—or immediately traps
+                into the kernel to raise <code>SIGSEGV</code> if that catalog slot is empty or forbids the operation.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'elf-regions-aslr-prot-none-vdso',
+          title: 'Vocabulary Primer: ELF Sections, brk/mmap, ASLR, PROT_NONE & vDSO',
+          subtitle: 'Every acronym and kernel mechanism in a Linux process map explained in plain English before reading the diagram.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'A compiled ELF executable provides static regions (.text, .rodata, .data, .bss); at runtime the kernel adds dynamic brk()/mmap() heaps, ASLR randomization, PROT_NONE guard pages, and the vDSO.',
+          visual: (
+            <div className="lab-grid-2">
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                    Compiled ELF Executable Regions (From Your Binary)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>.text</code> [R-X]:</strong> Compiled CPU machine instructions (your functions). Read +
+                      Execute only, shared across identical running processes.
+                    </li>
+                    <li>
+                      <strong><code>.rodata</code> [R--]:</strong> Read-only data—string literals like{' '}
+                      <code>&quot;hello&quot;</code> and constant lookup tables. Any write attempt triggers{' '}
+                      <code>SIGSEGV</code>.
+                    </li>
+                    <li>
+                      <strong><code>.data</code> [RW-]:</strong> Initialized mutable global/static variables with nonzero
+                      starting values stored in the binary file on disk (e.g., <code>int retries = 3;</code>).
+                    </li>
+                    <li>
+                      <strong><code>.bss</code> [RW-]:</strong> Zero-initialized global/static arrays (e.g.,{' '}
+                      <code>static char buf[1&lt;&lt;20];</code>). Takes <strong>0 bytes on disk</strong>; the kernel
+                      supplies zeroed RAM pages lazily on first write.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
+                    Runtime Dynamic Regions, ASLR, PROT_NONE &amp; vDSO
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>brk()</code> vs. <code>mmap()</code>:</strong> Two kernel system calls for heap memory.{' '}
+                      <code>brk()</code> slides a single contiguous heap boundary upward for small <code>malloc()</code>{' '}
+                      chunks; <code>mmap()</code> maps independent virtual ranges for large requests (≥ 128 KiB in glibc)
+                      and shared libraries (<code>libc.so</code>).
+                    </li>
+                    <li>
+                      <strong><code>ASLR</code> (Address Space Layout Randomization):</strong> Randomizes the base
+                      addresses of stack, <code>mmap</code>, <code>brk</code>, and <code>PIE</code> (Position-Independent
+                      Executable) code on every launch so attackers cannot predict fixed addresses.
+                    </li>
+                    <li>
+                      <strong><code>PROT_NONE</code> Guard Page:</strong> A 4 KiB page explicitly marked “no Read, no Write,
+                      no Execute” just below the stack so runaway recursion hits <code>SIGSEGV</code> instead of silently
+                      overwriting the heap.
+                    </li>
+                    <li>
+                      <strong><code>vDSO</code> (virtual Dynamic Shared Object):</strong> A tiny read-only code page
+                      mapped by the kernel directly into every process so high-frequency calls like{' '}
+                      <code>clock_gettime()</code> read kernel clock memory in userspace without a slow syscall trap.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice how every piece on the next slide’s full virtual address map now has a clear job:
+              </p>
+              <ul>
+                <li>
+                  The compiler writes <strong>static regions</strong> (<code>.text</code>, <code>.rodata</code>,{' '}
+                  <code>.data</code>, and the size of <code>.bss</code>) into your compiled <strong>ELF</strong>{' '}
+                  (Executable and Linkable Format) file on disk.
+                </li>
+                <li>
+                  When the kernel launches that file, it loads those segments at an <strong>ASLR</strong>-randomized base
+                  address, creates the downward-growing <strong>Stack</strong> capped by a <strong><code>PROT_NONE</code></strong>{' '}
+                  sentinel page, leaves an unmapped <strong>Zero Page</strong> at address <code>0x0</code> so{' '}
+                  <code>*NULL</code> crashes cleanly instead of reading garbage, and injects the <strong><code>vDSO</code></strong>{' '}
+                  helper page.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: 'va-regions-userspace-map',
-          title: 'What Every Pointer Actually Points To: The 6 Userspace VA Regions',
-          subtitle: 'Before dereferencing or casting a pointer, know which virtual region owns it and what permissions (R/W/X) the MMU enforces.',
-          tag: 'First Principles',
+          title: 'Guided Diagram: The 6 Userspace Virtual Address Regions',
+          subtitle: 'Read the full 64-bit Linux x86-64 process map from 0x0000_0000_0000_0000 up to 0x0000_7fff_ffff_ffff.',
+          tag: 'Visual Walkthrough',
           fragments: 1,
           takeaway: 'Every valid userspace pointer targets one of six regions (.text, .rodata, .data/.bss, brk heap, mmap arena, or stack) separated by unmapped guard pages that turn out-of-bounds bugs into SIGSEGV.',
           visual: (
@@ -179,7 +358,7 @@ export const processVaAlignmentTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={0} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
                       Static Binary Segments vs. Dynamic Arenas
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -190,7 +369,7 @@ export const processVaAlignmentTopic: Topic = {
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
                       Heap Split (brk vs. mmap), Stack Guard &amp; ASLR
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
@@ -205,32 +384,46 @@ export const processVaAlignmentTopic: Topic = {
           notes: (
             <>
               <p>
-                In C and Rust, a pointer is just a 64-bit virtual address (on x86-64/ARM64, 48-bit or 57-bit canonical
-                userspace addresses below <code>0x0000_8000_0000_0000</code>). While the OS book covers hardware page tables
-                (Chapter 4), as a <strong>userspace systems programmer</strong> you inspect your own process map directly via{' '}
-                <code>/proc/self/maps</code>:
+                <strong>How to read the diagram step-by-step (bottom to top, low address to high address):</strong>
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Why uninitialized globals don&apos;t bloat binaries:</strong> A 100 MiB global buffer{' '}
-                  <code>uint8_t ring[100 * 1024 * 1024];</code> lives in <code>.bss</code> (<code>SHT_NOBITS</code>). The
-                  ELF file records only its size; physical RAM is allocated page-by-page (4 KiB) on first write.
+                  <strong>Start at the bottom gray box (<code>0x0000_0000_0000_0000</code>):</strong> The lowest 64 KiB
+                  (controlled by <code>vm.mmap_min_addr</code>) is deliberately left unmapped. That is why dereferencing a
+                  <code>NULL</code> pointer (<code>0x0</code>) or small offset like <code>NULL-&gt;field</code> traps with{' '}
+                  <code>SIGSEGV</code> immediately.
                 </li>
                 <li>
-                  <strong>Why freeing memory doesn&apos;t always shrink RSS:</strong> Small allocations from the{' '}
-                  <code>brk()</code> heap stay inside glibc/jemalloc freelists until top-of-heap shrinks (<code>M_TRIM_THRESHOLD</code>),
-                  whereas large <code>mmap()</code> allocations call <code>munmap()</code> immediately on <code>free()</code>.
+                  <strong>Move up to the blue &amp; yellow static boxes (<code>.text</code>, <code>.rodata</code>,{' '}
+                  <code>.data</code>, <code>.bss</code>):</strong> Loaded from your compiled executable at a randomized{' '}
+                  <strong>PIE ASLR base</strong>. Follow the right-hand labels: <code>.text</code> is <code>[R-X]</code>,{' '}
+                  <code>.rodata</code> is <code>[R--]</code>, and <code>.data/.bss</code> are <code>[RW-]</code>.
                 </li>
                 <li>
-                  <strong>Rust <code>const</code> vs <code>static</code>:</strong> <code>const</code> values are inlined at
-                  compile time; <code>static</code> items occupy a fixed address in <code>.rodata</code> (immutable) or{' '}
-                  <code>.data</code>/<code>.bss</code>.
+                  <strong>Follow the green upward arrow (<code>brk() / sbrk()</code>):</strong> Your small-object heap
+                  starts just above <code>.bss</code> (at a randomized <code>start_brk</code>) and grows upward toward
+                  higher addresses as <code>malloc()</code> requests more space.
                 </li>
-              </ul>
+                <li>
+                  <strong>Jump to the teal middle band (<code>mmap() Arena &amp; DSOs</code>):</strong> Shared libraries
+                  (<code>libc.so</code>), the kernel-injected <code>vDSO</code>, thread stacks, and large ≥ 128 KiB
+                  allocations live here at an independent ASLR offset. Calling <code>free()</code> on a large{' '}
+                  <code>mmap()</code> allocation invokes <code>munmap()</code> and hands physical RAM back to the OS
+                  immediately, whereas small freed <code>brk()</code> chunks often stay cached inside the allocator’s
+                  freelist.
+                </li>
+                <li>
+                  <strong>Look at the top purple box and downward arrow (<code>User Stack</code>):</strong> Near the top
+                  of userspace (<code>0x0000_7fff_ffff_ffff</code>), local variables and return addresses grow{' '}
+                  <em>downward</em> toward lower addresses—stopped by the dashed red <strong>Stack Guard Page{' '}
+                  (<code>PROT_NONE</code>)</strong> before the stack can collide with the <code>mmap</code> arena.
+                </li>
+              </ol>
               <Callout kind="production" title="Inspecting Any Live Process Map">
-                Run <code>cat /proc/&lt;pid&gt;/maps</code> or <code>pmap -x &lt;pid&gt;</code> in production to verify W^X
-                permissions, spot thread-stack bloat (8 MiB virtual / touched RSS per pthread), and distinguish leaked{' '}
-                <code>[heap]</code> allocations from anonymous <code>mmap</code> regions.
+                Run <code>cat /proc/&lt;pid&gt;/maps</code> (or <code>cat /proc/self/maps</code> from your own program)
+                or <code>pmap -x &lt;pid&gt;</code> in production to verify W^X permissions, spot thread-stack bloat (8 MiB
+                virtual per pthread), and distinguish leaked <code>[heap]</code> allocations from anonymous{' '}
+                <code>mmap</code> regions.
               </Callout>
             </>
           ),
@@ -264,7 +457,7 @@ uint8_t *make_buf(size_t n) {
                   lines: [4],
                   tag: '.rodata + .data',
                   explanation:
-                    'The 8 bytes "sysprog\\0" live in read-only .rodata. The pointer variable BANNER itself is mutable so it sits in .data (unless declared `const char *const BANNER`, which moves the pointer into .rodata/.data.rel.ro too).',
+                    'The 8 bytes "sysprog\\0" live in read-only .rodata. The pointer variable BANNER itself is mutable so it sits in .data (unless declared const char *const BANNER, which moves the pointer into .rodata/.data.rel.ro too).',
                 },
                 {
                   title: 'Large zero-initialized static array',
@@ -285,7 +478,7 @@ uint8_t *make_buf(size_t n) {
                   lines: [9, 10, 11],
                   tag: 'brk / mmap',
                   explanation:
-                    'For small n, malloc carves a chunk from a brk/mmap arena; for n ≥ 128 KiB (or dynamic threshold), glibc calls mmap(PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS).',
+                    'For small n, malloc carves a chunk from a brk/mmap arena; for n >= 128 KiB (or dynamic threshold), glibc calls mmap(PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS).',
                 },
               ]}
             />
@@ -293,13 +486,31 @@ uint8_t *make_buf(size_t n) {
           notes: (
             <>
               <p>
-                Notice why stack use-after-return is so treacherous in C: unlike <code>munmap()</code>, returning from a
-                function does <strong>not</strong> unmap the stack page. The stale address still points to valid RW memory
-                until the next function call overwrites that stack slot with unrelated locals or return addresses.
+                Trace concrete example addresses on paper as you step through <code>va_regions.c</code>:
               </p>
+              <ul>
+                <li>
+                  <code>&quot;sysprog&quot;</code> sits at a low read-only address like <code>0x55a0_0000_2004</code> in{' '}
+                  <code>.rodata</code> (trying <code>((char*)BANNER)[0] = &apos;X&apos;;</code> immediately faults with{' '}
+                  <code>SIGSEGV</code>).
+                </li>
+                <li>
+                  <code>zero_pool</code> sits at e.g. <code>0x55a0_0000_4040..0x55a0_0010_4040</code> in <code>.bss</code>{' '}
+                  (1 MiB virtual reservation, 0 bytes stored in the binary).
+                </li>
+                <li>
+                  <code>local_tag</code> sits high up on the stack around <code>0x7ffd_8a10_1f3f</code>. Returning from{' '}
+                  <code>make_buf()</code> simply pops the stack pointer <code>rsp</code> upward—it does <strong>not</strong>{' '}
+                  unmap that stack page! So returning <code>&amp;local_tag</code> produces no immediate crash; instead,
+                  the very next function call silently overwrites that stack address with unrelated locals or return
+                  addresses.
+                </li>
+              </ul>
               <p>
-                Rust eliminates this entire class of bugs at compile time via lifetime checking (<code>&apos;a</code>): a
-                reference to a local stack variable cannot outlive its lexical block.
+                Rust eliminates stack use-after-return at compile time via lifetime checking (<code>&apos;a</code>): a
+                reference to a local stack variable cannot outlive its lexical block, and <code>static</code> items live
+                in <code>.rodata</code> (immutable) or <code>.data/.bss</code> while <code>const</code> values are
+                inlined at compile time.
               </p>
             </>
           ),
@@ -312,10 +523,154 @@ uint8_t *make_buf(size_t n) {
       title: 'Natural Alignment, Struct Packing ABI & Cache-Line False Sharing',
       depth: 'mechanism',
       summary:
-        'Derive exact struct offset, internal padding, and tail-padding invariants; compare __attribute__((packed)) traps against Rust #[repr(C)]/#[repr(Rust)]; and prevent 64B cache-line false sharing.',
+        'Build intuition from hardware memory buses and hand-trace exact byte offsets, derive formal struct offset and tail-padding invariants, and prevent unaligned packed UB and 64B cache-line false sharing.',
       prerequisites: ['Section 1.1.1 (Userspace Virtual Memory)'],
       terms: ['sizeof', 'alignof', 'natural alignment', 'tail padding', '__attribute__((packed))', '#[repr(C)]', 'false sharing', 'cache line'],
       slides: [
+        {
+          id: 'why-alignment-exists-primer',
+          title: 'First Principles: Why CPUs Align Data & What Cache Lines Are',
+          subtitle: 'Why a 13-byte struct takes 16 bytes in RAM—and why two threads touching separate variables can slow each other 50x.',
+          tag: 'Basics & Primer',
+          fragments: 1,
+          takeaway: 'Hardware reads memory in aligned 8-byte words and transfers coherence in 64-byte cache lines; compilers insert padding bytes so every field and array element lands on a clean multiple of its alignment.',
+          visual: (
+            <div className="lab-grid-2">
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                    Natural Alignment, alignof(T) &amp; Padding
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Why Hardware Aligns:</strong> A 64-bit CPU fetches DRAM in aligned 8-byte chunks. An 8-byte{' '}
+                      <code>uint64_t</code> sitting at offset <code>0</code> or <code>8</code> loads in 1 bus cycle; one
+                      straddling address <code>6..13</code> splits across two chunks (or faults on strict-alignment/SIMD instructions).
+                    </li>
+                    <li>
+                      <strong><code>alignof(T)</code>:</strong> The required address multiple (a power of 2: 1, 2, 4, 8, 16).
+                      Scalars naturally align to their own size (<code>u8</code>→1, <code>u16</code>→2,{' '}
+                      <code>u32</code>→4, <code>u64</code>→8).
+                    </li>
+                    <li>
+                      <strong>Internal vs. Tail Padding:</strong> Unused gap bytes inserted <em>between</em> fields to
+                      align the next field, or <em>at the end</em> of a struct so consecutive array elements{' '}
+                      <code>arr[0], arr[1]</code> stay aligned.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
+                    Cache Lines &amp; MESI False Sharing
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>64-Byte Cache Line:</strong> CPU cores do not cache individual bytes; L1/L2 caches load and
+                      invalidate memory in contiguous <strong>64-byte</strong> blocks (128 B on Apple Silicon).
+                    </li>
+                    <li>
+                      <strong>False Sharing:</strong> When Thread 0 writes <code>counter[0]</code> (bytes 0..7) and Thread 1
+                      writes <code>counter[1]</code> (bytes 8..15), they touch <em>different</em> variables that share
+                      the <em>same</em> 64-byte cache line—forcing the hardware MESI coherence protocol to bounce ownership
+                      back and forth on every increment!
+                    </li>
+                    <li>
+                      <strong><code>#[repr(C)]</code> vs. <code>__attribute__((packed))</code>:</strong>{' '}
+                      <code>#[repr(C)]</code> preserves C declaration order across ABIs; <code>packed</code> strips all
+                      padding (creating dangerous unaligned fields).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <p>
+              Keep two opposite physical forces in mind as you read the next three slides: <strong>density</strong> vs.{' '}
+              <strong>isolation</strong>. For bulk structs stored in arrays, wasting 8 bytes of alignment padding per
+              element bloats your working set and wastes L1/L2 cache capacity. For shared multi-core counters, packing
+              two threads’ atomic fields into the same 64-byte cache line creates false-sharing coherence traffic that
+              destroys scaling.
+            </p>
+          ),
+        },
+        {
+          id: 'worked-struct-layout-trace',
+          title: 'Worked Byte Trace: Naive vs. Descending-Alignment Struct Order',
+          subtitle: 'Hand-trace every single byte offset 0..23 and see why sorting fields shrinks the struct by 33%.',
+          tag: 'Worked Example',
+          takeaway: 'C compilers never reorder struct fields: putting small fields before large ones wastes internal padding and tail padding, whereas sorting fields from largest alignment to smallest packs them cleanly.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                  Hand-Trace: struct Naive {'{'} uint8_t a; uint64_t b; uint32_t c; {'}'} vs. Sorted {'{'} b, c, a {'}'}
+                </div>
+                <table className="state-trace-table">
+                  <thead>
+                    <tr>
+                      <th>Step / Field</th>
+                      <th>Naive Order (a, b, c)</th>
+                      <th>Sorted Order (b, c, a)</th>
+                      <th>Why This Offset?</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="mono">1st field</td>
+                      <td className="mono">a (1B) @ [0..1)</td>
+                      <td className="mono">b (8B) @ [0..8)</td>
+                      <td>Offset 0 is divisible by every power-of-two alignment.</td>
+                    </tr>
+                    <tr>
+                      <td className="mono">2nd field</td>
+                      <td className="mono" style={{ color: 'var(--warn)' }}>+7B pad [1..8), then b @ [8..16)</td>
+                      <td className="mono" style={{ color: 'var(--ok)' }}>0B pad, c (4B) @ [8..12)</td>
+                      <td>Naive cursor=1 is not divisible by 8 (next multiple = 8); Sorted cursor=8 is already divisible by 4!</td>
+                    </tr>
+                    <tr>
+                      <td className="mono">3rd field</td>
+                      <td className="mono">c (4B) @ [16..20)</td>
+                      <td className="mono" style={{ color: 'var(--ok)' }}>0B pad, a (1B) @ [12..13)</td>
+                      <td>16 % 4 == 0 for c; 12 % 1 == 0 for a.</td>
+                    </tr>
+                    <tr>
+                      <td className="mono">Tail pad &amp; sizeof</td>
+                      <td className="mono" style={{ color: 'var(--danger)' }}>+4B tail [20..24) → sizeof = 24 B</td>
+                      <td className="mono" style={{ color: 'var(--ok)' }}>+3B tail [13..16) → sizeof = 16 B</td>
+                      <td>alignof(S) = max(1, 8, 4) = 8. Must round up to next multiple of 8 so arr[1].b is 8B-aligned!</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <StructPaddingComparisonSvg />
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the byte-by-byte diagram below the table to verify your hand trace:
+              </p>
+              <ol>
+                <li>
+                  <strong>Top row (Naive Order):</strong> Start at byte 0 with 1-byte teal <code>a</code>. The next
+                  field <code>b</code> needs 8-byte alignment, so the compiler inserts a 7-byte gray dashed gap (bytes
+                  1..7) before placing <code>b</code> at bytes 8..15. Then 4-byte green <code>c</code> fits immediately at
+                  bytes 16..19. Finally, because <code>alignof(S) = 8</code>, the compiler appends 4 red tail-padding
+                  bytes (20..23) so <code>sizeof = 24</code>.
+                </li>
+                <li>
+                  <strong>Bottom row (Sorted Order):</strong> Placing 8-byte <code>b</code> first (0..7), 4-byte{' '}
+                  <code>c</code> second (8..11), and 1-byte <code>a</code> third (12) leaves zero internal gaps! Rounding
+                  13 up to the next multiple of 8 adds just 3 red tail bytes (13..15) for <code>sizeof = 16</code>—saving
+                  8 bytes (33%) on every single struct in an array!
+                </li>
+              </ol>
+            </>
+          ),
+        },
         {
           id: 'formal-alignment-padding-derivation',
           title: 'Formal Rules of Natural Alignment, Internal Padding & Tail Padding',
@@ -323,39 +678,34 @@ uint8_t *make_buf(size_t n) {
           tag: 'Formal Theory',
           takeaway: 'Struct alignment equals max(field alignments), and sizeof(S) is rounded up to a multiple of alignof(S) so every element in S arr[N] satisfies natural alignment.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-              <StructPaddingComparisonSvg />
-              <Derivation
-                title="Exact C / #[repr(C)] Struct Layout Equations"
-                revealAllByDefault={false}
-                steps={[
-                  {
-                    label: 'Natural Alignment Invariant',
-                    tex: '\\text{addr}(x) \\bmod \\text{alignof}(T) = 0, \\quad \\text{alignof}(T) = 2^k',
-                    note: 'Hardware loads/stores (and atomics/SIMD) require addresses to be multiples of the type alignment (typically sizeof(T) for scalars: 1, 2, 4, 8, 16).',
-                  },
-                  {
-                    label: 'Field Offset & Internal Padding',
-                    tex: '\\text{off}_i = \\lceil c_i / a_i \\rceil \\cdot a_i = (c_i + a_i - 1) \\;\\&\\; \\sim(a_i - 1)',
-                    note: 'Given current byte cursor c_i and field alignment a_i (a power of 2), bitwise rounding inserts (off_i - c_i) padding bytes before field i.',
-                  },
-                  {
-                    label: 'Struct Alignment & Tail Padding',
-                    tex: '\\text{alignof}(S) = \\max_i a_i, \\quad \\text{sizeof}(S) = \\lceil c_{\\text{end}} / \\text{alignof}(S) \\rceil \\cdot \\text{alignof}(S)',
-                    note: 'Tail padding guarantees that in an array S arr[N], element arr[1] at offset sizeof(S) is still aligned to alignof(S)!',
-                  },
-                ]}
-              />
-            </div>
+            <Derivation
+              title="Exact C / #[repr(C)] Struct Layout Equations"
+              revealAllByDefault={false}
+              steps={[
+                {
+                  label: 'Natural Alignment Invariant (addr = byte address, T = scalar type)',
+                  tex: '\\text{addr}(x) \\bmod \\text{alignof}(T) = 0, \\quad \\text{alignof}(T) = 2^k',
+                  note: 'Hardware loads, stores, atomics, and SIMD instructions expect addresses to be power-of-2 multiples of alignof(T) (1, 2, 4, 8, or 16 bytes).',
+                },
+                {
+                  label: 'Field Offset & Internal Padding (c_i = byte cursor after prev field, a_i = alignof(field_i))',
+                  tex: '\\text{off}_i = \\lceil c_i / a_i \\rceil \\cdot a_i = (c_i + a_i - 1) \\;\\&\\; \\sim(a_i - 1)',
+                  note: 'Plug in our naive example before field b: c_1 = 1, a_1 = 8 -> (1 + 7) & ~7 = 8. Internal padding inserted = off_i - c_i = 8 - 1 = 7 bytes.',
+                },
+                {
+                  label: 'Struct Alignment & Tail Padding (c_end = byte cursor after last field)',
+                  tex: '\\text{alignof}(S) = \\max_i a_i, \\quad \\text{sizeof}(S) = \\lceil c_{\\text{end}} / \\text{alignof}(S) \\rceil \\cdot \\text{alignof}(S)',
+                  note: 'Plug in our sorted example: c_end = 13, alignof(S) = 8 -> ceil(13 / 8) * 8 = 16 B. Tail padding guarantees arr[1].b starts at offset 16 (divisible by 8).',
+                },
+              ]}
+            />
           ),
           notes: (
             <>
               <p>
-                A frequent interview mistake is forgetting <strong>tail padding</strong>. Consider{' '}
-                <code>struct {'{'} uint64_t b; uint32_t c; uint8_t a; {'}'}</code>: the raw fields end at byte{' '}
-                <code>8 + 4 + 1 = 13</code>, yet <code>sizeof(S)</code> is <strong>16</strong>, not 13! Why? Because{' '}
-                <code>alignof(S) = 8</code>; if <code>sizeof(S)</code> were 13, then <code>arr[1].b</code> would land at
-                byte offset 13 — violating 8-byte alignment.
+                Notice the bitwise alignment trick in Step 2: <code>(c + a - 1) &amp; ~(a - 1)</code> works{' '}
+                <em>if and only if</em> <code>a</code> is a power of 2 (which is always true for hardware alignments). We
+                will reuse this exact same formula when building custom bump-arena allocators in Topic 1.3!
               </p>
               <Callout kind="invariant" title="C23 & Rust Alignment Keywords">
                 C11 introduced <code>_Alignof</code> / <code>_Alignas</code> (and C23 promotes <code>alignof</code> /{' '}
@@ -377,7 +727,7 @@ uint8_t *make_buf(size_t n) {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
                 <Fragment index={0} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', minWidth: 0, height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
                       Trap 1: __attribute__((packed)) / #[repr(packed)]
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
@@ -389,7 +739,7 @@ uint8_t *make_buf(size_t n) {
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', minWidth: 0, height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
                       Trap 2: Cache-Line False Sharing (64B MESI)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
@@ -454,10 +804,99 @@ uint8_t *make_buf(size_t n) {
       title: 'Host vs. Network Endianness & Zero-UB Serialization',
       depth: 'internals',
       summary:
-        'Serialize and parse multi-byte wire protocols safely across little-endian and big-endian hosts using memcpy and Rust byte-array primitives without unaligned pointer casts or strict-aliasing violations.',
+        'See how 32-bit integers lay out byte-by-byte in Little-Endian vs. Big-Endian memory, understand C strict aliasing, and parse wire protocols safely using memcpy and Rust byte-array primitives.',
       prerequisites: ['Section 1.1.2 (Natural Alignment)'],
-      terms: ['little-endian', 'big-endian', 'network byte order', 'memcpy', 'ntohl', 'from_be_bytes', 'ptr::read_unaligned'],
+      terms: ['little-endian', 'big-endian', 'network byte order', 'strict aliasing', 'memcpy', 'ntohl', 'from_be_bytes', 'ptr::read_unaligned'],
       slides: [
+        {
+          id: 'endianness-byte-order-primer',
+          title: 'First Principles: Little-Endian vs. Big-Endian & Strict Aliasing',
+          subtitle: 'How the single integer 0x12345678 occupies 4 consecutive memory bytes—and why raw pointer casts break.',
+          tag: 'Basics & Byte Trace',
+          fragments: 1,
+          takeaway: 'x86-64 and Linux ARM64 store the least-significant byte at the lowest address (Little-Endian), while TCP/IP headers store the most-significant byte first (Big-Endian / Network Byte Order).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                  Worked Byte Layout: Storing uint32_t x = 0x12345678 at Address 0x100..0x103
+                </div>
+                <table className="state-trace-table">
+                  <thead>
+                    <tr>
+                      <th>Byte Order</th>
+                      <th>0x100</th>
+                      <th>0x101</th>
+                      <th>0x102</th>
+                      <th>0x103</th>
+                      <th>Where Used</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="mono" style={{ color: 'var(--teal)' }}>Little-Endian (LSB first)</td>
+                      <td className="mono">0x78</td>
+                      <td className="mono">0x56</td>
+                      <td className="mono">0x34</td>
+                      <td className="mono">0x12</td>
+                      <td>x86-64, ARM64 (Linux/macOS), Apple Silicon</td>
+                    </tr>
+                    <tr>
+                      <td className="mono" style={{ color: 'var(--purple)' }}>Big-Endian (MSB first / Network)</td>
+                      <td className="mono">0x12</td>
+                      <td className="mono">0x34</td>
+                      <td className="mono">0x56</td>
+                      <td className="mono">0x78</td>
+                      <td>TCP/IP, DNS, TLS, PostgreSQL wire protocol</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--warn)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--warn)' }}>
+                      Why You Cannot Cast uint8_t* to uint32_t*
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      Suppose a packet arrives in <code>uint8_t buf[64]</code> and a 4-byte length field starts at{' '}
+                      <code>buf + 1</code>. Two separate rules forbid <code>*(uint32_t *)(buf + 1)</code>:
+                      <br />
+                      1. <strong>Alignment:</strong> <code>buf + 1</code> has address mod 4 ≠ 0.
+                      <br />
+                      2. <strong>Strict Aliasing:</strong> C forbids reading a <code>uint8_t</code> buffer through an
+                      unrelated <code>uint32_t*</code> pointer type (the optimizer assumes they never overlap!).
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
+                      Zero-Cost Safe Rule: memcpy + Byte Swap
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      Copy the 4 raw bytes into a local <code>uint32_t net;</code> with <code>memcpy(&amp;net, p, 4)</code>,
+                      then byte-swap with <code>ntohl(net)</code> (Network-to-Host-Long) or <code>be32toh(net)</code>.
+                      Modern GCC/Clang recognizes this exact pattern and compiles it to a single fast CPU register load
+                      + <code>bswap</code> instruction!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <p>
+              Walk through the worked table on paper: in <code>0x12345678</code>, <code>0x12</code> is the{' '}
+              <em>most-significant byte</em> (worth <code>0x12 × 2²⁴</code>) and <code>0x78</code> is the{' '}
+              <em>least-significant byte</em>. Big-endian reads left-to-right just like human decimal numbers;
+              little-endian stores the least-significant byte at the lowest address. If you read big-endian network bytes{' '}
+              <code>12 34 56 78</code> directly on an x86-64 CPU without calling <code>ntohl()</code> /{' '}
+              <code>u32::from_be_bytes()</code>, your program misreads <code>0x12345678</code> (305,419,896) as{' '}
+              <code>0x78563412</code> (2,018,915,346)!
+            </p>
+          ),
+        },
         {
           id: 'endianness-memcpy-serialization',
           title: 'Parsing Wire Buffers Without Unaligned or Strict-Aliasing Casts',
@@ -468,7 +907,7 @@ uint8_t *make_buf(size_t n) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
               <div style={{ minWidth: 0 }}>
                 <CodeWalkthrough
-                  title="C: UB Cast vs. Safe memcpy + be32toh"
+                  title="C: UB Cast vs. Safe memcpy + ntohl"
                   filename="wire_parse.c"
                   language="c"
                   code={`#include <stdint.h>
@@ -499,7 +938,7 @@ uint32_t safe_read_be32(const uint8_t *p) {
                       lines: [11, 12, 13, 14],
                       tag: 'Optimal ASM',
                       explanation:
-                        'memcpy copies raw bytes into an aligned stack/register temporary without aliasing violation. Clang/GCC recognize fixed-size memcpy + ntohl and optimize out the call completely into `mov eax, [rdi]; bswap eax`.',
+                        'memcpy copies raw bytes into an aligned stack/register temporary without aliasing violation. Clang/GCC recognize fixed-size memcpy + ntohl and optimize out the call completely into mov eax, [rdi]; bswap eax.',
                     },
                   ]}
                 />
@@ -542,10 +981,12 @@ pub fn write_be_u64(out: &mut [u8], val: u64) -> Option<()> {
           notes: (
             <>
               <p>
-                x86-64 and standard ARM64 Linux are <strong>little-endian</strong> (LSB at lowest byte address):{' '}
-                <code>0x12345678</code> sits in memory as <code>78 56 34 12</code>. Network protocols (TCP/IP, DNS,
-                PostgreSQL wire protocol) traditionally use <strong>big-endian</strong> (MSB first: <code>12 34 56 78</code>),
-                while binary storage formats like Protobuf/SQLite/Cap&apos;n Proto specify fixed endianness explicitly.
+                Notice how cleanly both C and Rust avoid pointer-cast UB here. In C, <code>memcpy</code> into an aligned
+                stack variable satisfies both the alignment requirement and the strict-aliasing rule (<code>char*</code> /{' '}
+                <code>uint8_t*</code> and <code>memcpy</code> are explicitly allowed to copy object representations), and
+                the compiler elides the stack temporary completely at <code>-O2</code>. In Rust,{' '}
+                <code>u32::from_be_bytes([u8; 4])</code> requires zero <code>unsafe</code> blocks and checks buffer
+                bounds cleanly via <code>buf.get(..4)?</code>.
               </p>
               <Callout kind="invariant" title="Checking Host Endianness at Compile Time">
                 In C++20 use <code>std::endian::native == std::endian::little</code>; in Rust use{' '}
@@ -564,7 +1005,7 @@ pub fn write_be_u64(out: &mut [u8], val: u64) -> Option<()> {
           visual: (
             <CheckQuestion
               scenario={`struct Frame {\n    uint16_t magic;   // 2 B, align 2\n    uint64_t tx_id;   // 8 B, align 8\n    uint8_t  status;  // 1 B, align 1\n};`}
-              prompt="On standard 64-bit Linux (SysV ABI), what is sizeof(struct Frame) and why is casting a raw network buffer `const struct Frame *f = (const struct Frame *)rx_buf` broken even if `rx_buf` matches the wire bytes?"
+              prompt="On standard 64-bit Linux (SysV ABI), what is sizeof(struct Frame) and why is casting a raw network buffer const struct Frame *f = (const struct Frame *)rx_buf broken even if rx_buf matches the wire bytes?"
               options={[
                 {
                   id: 'a',

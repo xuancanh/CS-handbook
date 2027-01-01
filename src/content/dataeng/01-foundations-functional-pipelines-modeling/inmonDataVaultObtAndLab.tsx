@@ -55,7 +55,7 @@ function InmonVaultObtSvg() {
       <rect x="303" y="168" width="224" height="42" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
       <text x="415" y="185" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">SAT_CUST_PROFILE (Insert-Only)</text>
       <text x="415" y="199" textAnchor="middle" fontSize="7.5" fill="var(--text-secondary)">hk + load_dts + hash_diff + attrs</text>
-      <text x="415" y="232" textAnchor="middle" fontSize="8" fill="var(--text-muted)">Parallelizable; needs PIT/Bridge marts for BI</text>
+      <text x="415" y="232" textAnchor="middle" fontSize="8" fill="var(--text-muted)">hk=hash key · bk=business key · load_dts=load time</text>
 
       {/* Column 3: OBT */}
       <rect x="570" y="14" width="236" height="236" rx="9" fill="var(--bg-subtle)" stroke="var(--ok-border)" strokeWidth="1.5" />
@@ -204,12 +204,34 @@ export const dataeng01Topic03VaultObtLab: Topic = {
           ),
           terms: ['columnar projection', 'broadcast join', 'shuffle join', 'write amplification'],
           notes: (
-            <p>
-              This mathematical asymmetry explains the golden hybrid pattern used at modern data organizations: model the
-              canonical <strong>Silver</strong> layer as a Star Schema (or Data Vault in regulated shops) so dimension
-              mutations stay O(|D|), and materialize targeted <strong>Gold OBT</strong> marts over a rolling window
-              (or via incremental/dynamic tables) for latency-critical BI dashboards and ML training sets.
-            </p>
+            <>
+              <p>
+                Notice how each step of the derivation compares read speed against write cost using concrete numbers.
+                Imagine a 100-million-row orders table (<code>N_rows = 10^8</code>) with 200 columns, where a dashboard
+                reads 4 columns (<code>Q_cols</code>) averaging 8 bytes each (<code>w_c</code>) compressed 8× (
+                <code>rho_c = 8</code>) by columnar dictionary/RLE encoding:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Columnar Scan):</strong> Scanning those 4 columns reads{' '}
+                  <code>10^8 × 4 × 8 / 8 = 400 MB</code>—ignoring the other 196 OBT columns completely!
+                </li>
+                <li>
+                  <strong>Step 2 (Star Join Shuffle):</strong> Joining a 200M-row customer dimension that exceeds
+                  broadcast memory forces the query engine to hash-partition and shuffle gigabytes across the network.
+                </li>
+                <li>
+                  <strong>Step 3 (OBT Write Amplification):</strong> If 1 product category gets renamed in place (Type 1),
+                  updating Star touches 100 rows in <code>dim_product</code> (<code>|D_changed|</code>), whereas updating
+                  OBT forces rewriting every historical partition of the fact table (<code>|F_total|</code>).
+                </li>
+              </ul>
+              <p>
+                This asymmetry explains the modern hybrid pattern: keep your canonical <strong>Silver</strong> core as a
+                Star Schema (or Data Vault in regulated firms) so updates stay <code>O(|D|)</code>, and materialize
+                targeted <strong>Gold OBT</strong> marts for latency-critical BI dashboards and ML training sets.
+              </p>
+            </>
           ),
         },
         {
@@ -257,11 +279,20 @@ export const dataeng01Topic03VaultObtLab: Topic = {
           ),
           terms: ['PIT table', 'Gold OBT', 'Silver Star'],
           notes: (
-            <p>
-              Notice how there is no single universal winner: OBT optimizes <em>reader CPU/latency</em>, Star optimizes{' '}
-              <em>balanced read/write clarity and conformed metrics</em>, and Data Vault 2.0 optimizes{' '}
-              <em>multi-source parallel ingestion and immutable audit lineage</em>.
-            </p>
+            <>
+              <p>
+                Read the four horizontal bars from top to bottom as a trade-off between query-time join work and write-time
+                rewrite cost. Notice the green top bar: <strong>OBT</strong> runs with 0 query-time joins, which makes BI
+                dashboards fast. Contrast that with the orange third bar: raw <strong>Data Vault 2.0</strong> requires
+                traversing 8–18 Hub/Link/Satellite tables unless you build pre-joined <strong>PIT (Point-In-Time)</strong>{' '}
+                and <strong>Bridge</strong> helper tables.
+              </p>
+              <p>
+                Finally, look at the red bottom bar: OBT’s Achilles heel is write amplification—changing a single
+                Type-1 dimension attribute forces rewriting historical fact partitions. Combining a normalized Silver Star
+                (or Data Vault) with targeted Gold OBT marts captures the best of both worlds.
+              </p>
+            </>
           ),
         },
       ],
@@ -343,12 +374,27 @@ export const dataeng01Topic03VaultObtLab: Topic = {
           ),
           terms: ['over-partitioning', 'small-file explosion', 'backfill storm', 'Write-Audit-Publish'],
           notes: (
-            <Callout kind="production" title="Production Incident Signature: 100,000 Tiny Parquet Files">
-              When a query scanning 10 GB takes 4 minutes instead of 2 seconds, check file count first:{' '}
-              <code>SELECT COUNT(*), AVG(file_size_bytes) FROM table$files</code>. Almost every time, functional
-              sub-partitioning by a high-cardinality column shattered data into sub-megabyte files. Coalesce partitions
-              and move high-cardinality columns into table clustering/sorting!
-            </Callout>
+            <>
+              <p>
+                Walk through both panels as a production checklist before launching any daily or hourly pipeline:
+              </p>
+              <p>
+                On the left, check your file-size math: dividing 50 GB/day across <code>24 hours × 200 countries</code>{' '}
+                yields 4,800 tiny ~10 KB files per day. Object stores like S3 charge per <code>LIST</code>/<code>GET</code>{' '}
+                request and spend more time opening tiny files than reading data! Keep partitions coarse enough to yield{' '}
+                <strong>128 MB–1 GB files</strong>, and push high-cardinality filter keys into clustering/sorting.
+              </p>
+              <p>
+                On the right, protect production SLAs before launching a multi-month backfill by capping concurrency and
+                coalescing date ranges, then verify staging row counts before swapping pointers.
+              </p>
+              <Callout kind="production" title="Production Incident Signature: 100,000 Tiny Parquet Files">
+                When a query scanning 10 GB takes 4 minutes instead of 2 seconds, check file count first:{' '}
+                <code>SELECT COUNT(*), AVG(file_size_bytes) FROM table$files</code>. Almost every time, functional
+                sub-partitioning by a high-cardinality column shattered data into sub-megabyte files. Coalesce partitions
+                and move high-cardinality columns into table clustering/sorting!
+              </Callout>
+            </>
           ),
         },
         {

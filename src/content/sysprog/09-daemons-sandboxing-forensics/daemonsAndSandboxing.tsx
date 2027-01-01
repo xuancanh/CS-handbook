@@ -90,6 +90,111 @@ export const daemonsAndSandboxingTopic: Topic = {
       ],
       slides: [
         {
+          id: 'daemon-primer-and-lifecycle',
+          title: 'Production Daemons: Lifecycle, Privilege & Socket Primer',
+          subtitle:
+            'How does a background service survive terminal logout, bind port 443 without staying root, and restart with zero dropped client connections?',
+          tag: 'Vocabulary & Problem Primer',
+          fragments: 1,
+          takeaway:
+            'Modern daemons stay foregrounded under systemd: PID 1 passes pre-bound listening sockets at FD 3 (SD_LISTEN_FDS_START), receives readiness over NOTIFY_SOCKET, and expects strict privilege dropping and graceful SIGTERM draining.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ borderLeft: '4px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                    The Production Daemon Problem
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    Imagine deploying an HTTPS reverse proxy on port <strong>443</strong>. If you launch it from an
+                    SSH shell, closing your terminal sends <code>SIGHUP</code> and kills it. Binding port 443 requires
+                    root privileges, yet parsing untrusted network bytes as <code>uid=0</code> turns any buffer bug into
+                    a full system compromise. And during a rolling deploy, restarting the binary must not drop incoming
+                    TCP <code>SYN</code> packets or sever in-flight client responses.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="lab-grid-2">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
+                      Supervision &amp; Socket Activation Terms
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Daemon &amp; Legacy SysV Double-Fork:</strong> A background service detached from any
+                        interactive terminal (<code>TTY</code>). Legacy Unix init scripts called <code>fork()</code>{' '}
+                        &rarr; <code>setsid()</code> &rarr; <code>fork()</code> and wrote a <code>.pid</code> file so
+                        the process could never re-acquire a TTY.
+                      </li>
+                      <li>
+                        <strong>systemd Type=notify &amp; sd_notify:</strong> Modern services stay in the foreground
+                        under PID 1 (<code>systemd</code>) and send status datagrams (<code>READY=1</code>,{' '}
+                        <code>WATCHDOG=1</code>, <code>STOPPING=1</code>) over the Unix socket named in{' '}
+                        <code>NOTIFY_SOCKET</code>.
+                      </li>
+                      <li>
+                        <strong>Socket Activation (SD_LISTEN_FDS_START = 3):</strong> <code>systemd</code> binds port
+                        443 before <code>exec()</code> and hands the already-open listening socket to the service as{' '}
+                        <strong>FD 3</strong>, so the kernel buffers connections across worker restarts.
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
+                      Graceful Drain &amp; Privilege-Drop Terms
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Graceful SIGTERM Draining:</strong> On shutdown, stop accepting new connections, finish
+                        active requests, call <code>shutdown(fd, SHUT_WR)</code> to send a clean TCP <code>FIN</code>,
+                        and exit before <code>TimeoutStopSec</code>.
+                      </li>
+                      <li>
+                        <strong>SO_LINGER Hazard:</strong> A socket option that alters <code>close()</code>. Setting{' '}
+                        <code>{'{l_onoff=1, l_linger=0}'}</code> sends an immediate <code>TCP RST</code> that discards
+                        unread response bytes; <code>l_linger &gt; 0</code> blocks the event loop.
+                      </li>
+                      <li>
+                        <strong>Privilege Dropping (setgroups, setresgid, setresuid, CAP_NET_BIND_SERVICE):</strong>{' '}
+                        Irreversibly shedding root UID, GID, and supplementary root groups after startup — or avoiding
+                        UID 0 entirely via <code>CAP_NET_BIND_SERVICE</code> or socket activation.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: [
+            'double-fork',
+            'Type=notify',
+            'sd_notify',
+            'NOTIFY_SOCKET',
+            'SD_LISTEN_FDS_START',
+            'SO_LINGER',
+            'setgroups',
+            'setresgid',
+            'setresuid',
+            'CAP_NET_BIND_SERVICE',
+          ],
+          notes: (
+            <>
+              <p>
+                Think of a production daemon lifecycle in three phases: <strong>startup</strong> (getting the listening
+                socket on port 443 and shedding privileges), <strong>steady state</strong> (proving to the supervisor
+                that the event loop is healthy rather than deadlocked), and <strong>shutdown</strong> (handing off new
+                connections while draining active ones cleanly).
+              </p>
+              <p>
+                In the next two slides, we will first compare why legacy SysV double-forking broke supervision and how{' '}
+                <code>systemd Type=notify</code> + socket activation fixes both startup and restarts, and then walk
+                through the exact syscall sequence required for graceful draining and irreversible privilege dropping.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'sysv-vs-systemd-notify-activation',
           title: 'SysV Double-Fork vs. systemd Type=notify & Socket Activation',
           subtitle: 'Replacing fragile PID-file guessing with kernel-inherited listening sockets and explicit readiness.',
@@ -136,15 +241,34 @@ export const daemonsAndSandboxingTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did classic Unix daemons double-fork? First <code>fork()</code> detached from the shell so the parent
-                could exit; <code>setsid()</code> created a new session with no controlling terminal; the second{' '}
-                <code>fork()</code> guaranteed the daemon was not a session leader so it could never accidentally re-acquire
-                a controlling TTY upon opening <code>/dev/ttyS0</code>.
+                Start on the <strong>left box</strong> of the diagram (Legacy SysV Double-Fork Daemonization). Why did
+                classic Unix daemons jump through these four hoops? First, <code>fork()</code> let the original shell
+                command return immediately while the child kept running. Second, <code>setsid()</code> created a new
+                session with no controlling terminal so terminal logout (<code>SIGHUP</code>) would not kill the
+                daemon, and the <em>second</em> <code>fork()</code> guaranteed the process was no longer a session leader
+                (preventing it from accidentally re-acquiring a controlling TTY if it opened <code>/dev/ttyS0</code>).
+                Third, <code>chdir(&quot;/&quot;)</code> avoided pinning mount points, <code>umask(0)</code> reset file
+                masks, and redirecting FDs 0–2 to <code>/dev/null</code> silenced terminal output. Fourth, the daemon
+                wrote <code>/var/run/app.pid</code> so scripts could find it. Look at the red warning box at the bottom:
+                double-forking hides startup errors (stderr is gone!), severs the parent-child tree, and forces the
+                supervisor to poll a race-prone PID file.
               </p>
               <p>
-                Under modern supervisors (<code>systemd</code>, Kubernetes/container init, <code>launchd</code>),
-                double-forking severs parent-child supervision, breaks cgroup/journal attribution, and forces unreliable
-                PID-file polling. Keep modern services in the foreground!
+                Now follow the <strong>right box</strong> (Modern Foreground + <code>systemd Type=notify</code>).
+                Instead of detaching, PID 1 binds port <code>:443</code> once, spawns the daemon in the foreground with
+                the open socket at <strong>FD 3</strong> (<code>LISTEN_FDS=1</code>), and captures stdout/stderr
+                directly into <code>journald</code>. When the daemon finishes loading caches or TLS certs, it calls{' '}
+                <code>sd_notify(&quot;READY=1&quot;)</code>; during steady state, its real event loop sends{' '}
+                <code>sd_notify(&quot;WATCHDOG=1&quot;)</code>. Notice the green box at the bottom: because FD 3 stays
+                open in PID 1 across daemon restarts, the kernel continues queuing incoming TCP connections with zero
+                dropped SYNs and zero root privileges needed inside the worker!
+              </p>
+              <p>
+                Finally, scan the two cards underneath the diagram: <code>sd_notify()</code> requires no heavy library
+                dependency because it is just a plain <code>sendto()</code> datagram over the <code>AF_UNIX</code>{' '}
+                socket path in <code>NOTIFY_SOCKET</code>, and when consuming socket-activated FDs, always verify{' '}
+                <code>LISTEN_PID == getpid()</code> and set <code>FD_CLOEXEC</code> so child helpers never inherit your
+                listening socket.
               </p>
             </>
           ),
@@ -154,49 +278,76 @@ export const daemonsAndSandboxingTopic: Topic = {
           title: 'Graceful SIGTERM/SIGHUP Draining & Safe Privilege Dropping',
           subtitle: 'Avoiding dropped in-flight responses, SO_LINGER RST traps, and un-cleared root supplementary groups.',
           tag: 'Production Lifecycle',
-          fragments: 1,
-          takeaway: 'On SIGTERM: stop accept(), signal STOPPING=1, drain active requests up to a deadline, and never use SO_LINGER={1,0} unless you intentionally want TCP RSTs. Drop privileges via setresgid -> setgroups(0,NULL) -> setresuid.',
+          fragments: 2,
+          takeaway: 'On SIGTERM: stop accept(), signal STOPPING=1, drain active requests up to a deadline, and never use SO_LINGER={1,0} unless you intentionally want TCP RSTs. Drop privileges via setgroups(0,NULL) -> setresgid -> setresuid.',
           visual: (
-            <div className="lab-grid-2">
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
-                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
-                    Graceful SIGTERM/SIGHUP Drain &amp; SO_LINGER
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="lab-grid-2">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
+                      Graceful SIGTERM/SIGHUP Drain &amp; SO_LINGER
+                    </div>
+                    <ol style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <li>Set atomic/eventfd flag from <code>SIGTERM</code> handler; call <code>sd_notify(&quot;STOPPING=1&quot;)</code>.</li>
+                      <li><strong>Close listening socket immediately</strong> (or stop <code>accept()</code>) so load balancers / sibling workers take new connections.</li>
+                      <li>Finish active requests, flush writes, call <code>shutdown(fd, SHUT_WR)</code> to send clean FIN, and drain peer EOF until deadline (<code>TimeoutStopSec</code>).</li>
+                      <li><strong><code>SO_LINGER</code> hazard:</strong> <code>l_onoff=1, l_linger=0</code> sends an immediate <code>TCP RST</code> discarding unread kernel buffer data; <code>l_onoff=1, l_linger&gt;0</code> makes <code>close()</code> <em>block</em> the event loop! Prefer async <code>shutdown(SHUT_WR)</code> + deadline.</li>
+                    </ol>
                   </div>
-                  <ol style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                    <li>Set atomic/eventfd flag from <code>SIGTERM</code> handler; call <code>sd_notify(&quot;STOPPING=1&quot;)</code>.</li>
-                    <li><strong>Close listening socket immediately</strong> (or stop <code>accept()</code>) so load balancers / sibling workers take new connections.</li>
-                    <li>Finish active requests, flush writes, call <code>shutdown(fd, SHUT_WR)</code> to send clean FIN, and drain peer EOF until deadline (<code>TimeoutStopSec</code>).</li>
-                    <li><strong><code>SO_LINGER</code> hazard:</strong> <code>l_onoff=1, l_linger=0</code> sends an immediate <code>TCP RST</code> discarding unread kernel buffer data; <code>l_onoff=1, l_linger&gt;0</code> makes <code>close()</code> <em>block</em> the event loop! Prefer async <code>shutdown(SHUT_WR)</code> + deadline.</li>
-                  </ol>
-                </div>
-              </Fragment>
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
-                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
-                    Safe Privilege-Drop Sequence (Strict Order!)
+                </Fragment>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
+                      Safe Privilege-Drop Sequence (Strict Order!)
+                    </div>
+                    <div
+                      className="mono"
+                      style={{
+                        fontSize: '0.72rem',
+                        background: 'var(--bg-code)',
+                        padding: '0.45rem',
+                        borderRadius: 5,
+                        marginBottom: '0.45rem',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      setgroups(0, NULL); // 1. CLEAR root supp groups FIRST!<br />
+                      setresgid(gid, gid, gid); // 2. Real, Effective, Saved GID<br />
+                      setresuid(uid, uid, uid); // 3. Real, Effective, Saved UID<br />
+                      // 4. Verify irreversibility: setuid(0) MUST fail (-1)!
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                      <li>Calling <code>setresuid(uid)</code> BEFORE <code>setgroups(0, NULL)</code> fails with <code>EPERM</code> — leaving root’s <code>wheel/sudo/disk</code> GIDs attached!</li>
+                      <li>Using <code>setuid()</code>/<code>seteuid()</code> wrong can leave <code>saved-set-UID = 0</code>! Always use <code>setresuid/setresgid</code>.</li>
+                      <li>Or bind port 443 via systemd <code>AmbientCapabilities=CAP_NET_BIND_SERVICE</code> or socket activation so the binary never starts as UID 0 at all!</li>
+                    </ul>
                   </div>
-                  <div
-                    className="mono"
-                    style={{
-                      fontSize: '0.72rem',
-                      background: 'var(--bg-code)',
-                      padding: '0.45rem',
-                      borderRadius: 5,
-                      marginBottom: '0.45rem',
-                      lineHeight: 1.45,
-                    }}
-                  >
-                    setgroups(0, NULL); // 1. CLEAR root supp groups FIRST!<br />
-                    setresgid(gid, gid, gid); // 2. Real, Effective, Saved GID<br />
-                    setresuid(uid, uid, uid); // 3. Real, Effective, Saved UID<br />
-                    // 4. Verify irreversibility: setuid(0) MUST fail (-1)!
+                </Fragment>
+              </div>
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ borderLeft: '4px solid var(--warn)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--warn)' }}>
+                    Worked Concrete Trace: Why Dropping UID Before setgroups() Fails With EPERM
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    <li>If you call <code>setresuid(uid)</code> BEFORE <code>setgroups(0, NULL)</code>, clearing groups fails with <code>EPERM</code> — leaving root’s <code>wheel/sudo/disk</code> GIDs attached!</li>
-                    <li>Using <code>setuid()</code>/<code>seteuid()</code> wrong can leave <code>saved-set-UID = 0</code>! Always use <code>setresuid/setresgid</code>.</li>
-                    <li>Or bind port 443 via systemd <code>AmbientCapabilities=CAP_NET_BIND_SERVICE</code> or socket activation so the binary never starts as UID 0 at all!</li>
-                  </ul>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.6rem', fontSize: '0.76rem' }}>
+                    <div style={{ minWidth: 0, background: 'var(--danger-soft)', padding: '0.45rem 0.55rem', borderRadius: 6 }}>
+                      <strong style={{ color: 'var(--danger)' }}>Broken Order (UID first):</strong>
+                      <div className="mono" style={{ marginTop: 4, lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+                        Start: ruid=0 euid=0 suid=0, groups=[0(root), 27(sudo)]<br />
+                        1. setresuid(998,998,998) &rarr; OK (euid=998, CAP_SETGID lost!)<br />
+                        2. setgroups(0, NULL) &rarr; <strong>-1 (EPERM)</strong>! groups=[0, 27] STILL HELD!
+                      </div>
+                    </div>
+                    <div style={{ minWidth: 0, background: 'var(--ok-soft)', padding: '0.45rem 0.55rem', borderRadius: 6 }}>
+                      <strong style={{ color: 'var(--ok)' }}>Safe Order (groups &rarr; GID &rarr; UID):</strong>
+                      <div className="mono" style={{ marginTop: 4, lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+                        1. setgroups(0, NULL) while euid=0 &rarr; OK (groups=[])<br />
+                        2. setresgid(998,998,998) &rarr; OK (rgid=egid=sgid=998)<br />
+                        3. setresuid(998,998,998) &rarr; OK; setuid(0) returns -1 (EPERM)
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </Fragment>
             </div>
@@ -205,10 +356,27 @@ export const daemonsAndSandboxingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <code>SIGHUP</code> pairs with socket activation or multi-worker supervision: on{' '}
-                <code>SIGHUP</code>, a daemon re-reads immutable configuration, swaps its config pointer atomically (or
-                spawns a replacement worker inheriting the listening FD), and drains old connections gracefully without
-                dropping a single incoming TCP SYN.
+                Walk through the <strong>left card</strong> first: when <code>systemd</code> stops or restarts your
+                service, it sends <code>SIGTERM</code>. Your signal handler sets an atomic flag (or writes to an{' '}
+                <code>eventfd</code> to wake <code>epoll_wait</code>), sends <code>sd_notify(&quot;STOPPING=1&quot;)</code>,
+                and immediately stops calling <code>accept()</code> so new traffic goes to a replacement worker. For
+                existing clients, flush queued response bytes and call <code>shutdown(fd, SHUT_WR)</code> to send a clean
+                TCP <code>FIN</code> while still reading any final client bytes until your drain deadline expires.
+                Avoid <code>SO_LINGER</code>: setting <code>l_linger=0</code> triggers an immediate <code>TCP RST</code>{' '}
+                that wipes out unread responses sitting in the client’s socket buffer, while <code>l_linger &gt; 0</code>{' '}
+                turns <code>close()</code> into a blocking call that stalls your entire single-threaded event loop!
+                (On <code>SIGHUP</code>, follow the same pattern: swap an immutable config pointer atomically or spawn a
+                replacement worker inheriting FD 3 while draining old connections.)
+              </p>
+              <p>
+                Now inspect the <strong>right card</strong> and the <strong>worked concrete trace</strong> at the bottom.
+                Clearing supplementary groups via <code>setgroups(0, NULL)</code> requires the <code>CAP_SETGID</code>{' '}
+                kernel capability. When a root-started process drops its UID first via <code>setresuid(998, 998, 998)</code>,
+                the kernel immediately revokes <code>CAP_SETGID</code> from its effective and permitted capability sets.
+                The very next call to <code>setgroups(0, NULL)</code> fails with <code>-EPERM</code>, silently leaving
+                supplementary groups like <code>0(root)</code> or <code>27(sudo)</code> attached to UID 998! Always
+                clear groups first while <code>euid == 0</code>, then drop GID (real, effective, saved), then drop UID
+                (real, effective, saved), and assert that <code>setuid(0)</code> fails.
               </p>
             </>
           ),
@@ -238,7 +406,7 @@ export const daemonsAndSandboxingTopic: Topic = {
           title: 'seccomp-bpf Syscall Filtering & Classic Architecture Traps',
           subtitle: 'Installing an immutable cBPF filter in the kernel to enforce an exact syscall allowlist after initialization.',
           tag: 'Kernel Syscall Filter',
-          fragments: 1,
+          fragments: 2,
           takeaway: 'Always set PR_SET_NO_NEW_PRIVS, verify seccomp_data.arch == AUDIT_ARCH_X86_64 FIRST in your BPF program to stop compat/x32 syscall confusion, and default-deny everything not on the allowlist.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
@@ -249,26 +417,49 @@ export const daemonsAndSandboxingTopic: Topic = {
                       Mandatory seccomp-bpf Invariants
                     </div>
                     <ol style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      <li><strong><code>prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)</code>:</strong> Required for unprivileged processes; guarantees <code>execve()</code> can never gain setuid/cap bits.</li>
-                      <li><strong>Arch Check FIRST:</strong> Inspect <code>seccomp_data.arch</code> (<code>AUDIT_ARCH_X86_64</code> / <code>AUDIT_ARCH_AARCH64</code>). Without this, an attacker on x86-64 executes <code>int 0x80</code> (32-bit ABI!) where syscall #11 is <code>execve</code> instead of <code>munmap</code>!</li>
-                      <li><strong>x32 Mask Trap:</strong> Also reject <code>__X32_SYSCALL_BIT</code> (<code>0x40000000</code>) if checking syscall numbers directly.</li>
+                      <li><strong><code>seccomp-bpf</code> (cBPF syscall gate):</strong> An immutable classic-BPF bytecode program attached to the task via <code>prctl(PR_SET_SECCOMP)</code> or <code>seccomp(SECCOMP_SET_MODE_FILTER)</code> that inspects every syscall before the kernel dispatches it.</li>
+                      <li><strong><code>prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)</code>:</strong> Required for unprivileged processes; guarantees <code>execve()</code> can never gain setuid/capability bits after filtering starts.</li>
+                      <li><strong>Arch Check FIRST:</strong> Inspect <code>seccomp_data.arch</code> (<code>AUDIT_ARCH_X86_64</code> / <code>AUDIT_ARCH_AARCH64</code>) and reject <code>__X32_SYSCALL_BIT</code> (<code>0x40000000</code>) before comparing syscall numbers.</li>
                     </ol>
                   </div>
                   <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
                     <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
-                      seccomp Return Actions &amp; Limitations
+                      SECCOMP_RET_* Return Actions &amp; Limits
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      <li><code>SECCOMP_RET_ALLOW</code>: Execute syscall normally.</li>
-                      <li><code>SECCOMP_RET_ERRNO | EPERM</code>: Fail cleanly (careful: legacy apps ignoring errors may misbehave).</li>
-                      <li><code>SECCOMP_RET_KILL_PROCESS</code>: Terminates entire thread group immediately (prefer over legacy <code>KILL_THREAD</code>!).</li>
+                      <li><code>SECCOMP_RET_ALLOW</code>: Execute the syscall normally.</li>
+                      <li><code>SECCOMP_RET_ERRNO | EPERM</code>: Fail cleanly with <code>errno</code> (or <code>ENOSYS</code> for safe fallback like <code>clone3</code>).</li>
+                      <li><code>SECCOMP_RET_KILL_PROCESS</code>: Terminates the entire thread group immediately with <code>SIGSYS</code> (prefer over legacy <code>KILL_THREAD</code>).</li>
                       <li><code>SECCOMP_RET_USER_NOTIF</code>: Hands syscall decision to a supervisor FD (used by container runtimes).</li>
-                      <li><strong>Fundamental limit:</strong> BPF cannot dereference user pointers (e.g. pathname strings in <code>openat</code>) — doing so in userspace would be a TOCTOU race! That’s why <strong>Landlock</strong> exists.</li>
+                      <li><strong>Fundamental limit:</strong> BPF cannot dereference user pointers (e.g., pathname strings in <code>openat</code>) — that requires <strong>Landlock LSM</strong>.</li>
                     </ul>
                   </div>
                 </div>
               </Fragment>
               <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderLeft: '4px solid var(--warn)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--warn)' }}>
+                    Worked Example: The int 0x80 Syscall #11 Architecture-Confusion Trap
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.6rem', fontSize: '0.76rem' }}>
+                    <div style={{ minWidth: 0, background: 'var(--bg-subtle)', padding: '0.45rem 0.55rem', borderRadius: 6 }}>
+                      <strong style={{ color: 'var(--ok)' }}>Native x86-64 ABI (<code>syscall</code>):</strong>
+                      <div className="mono" style={{ marginTop: 4, lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+                        arch = AUDIT_ARCH_X86_64 (0xc000003e)<br />
+                        nr = 11 &rarr; <strong>munmap()</strong> (harmless; allowlisted!)
+                      </div>
+                    </div>
+                    <div style={{ minWidth: 0, background: 'var(--danger-soft)', padding: '0.45rem 0.55rem', borderRadius: 6 }}>
+                      <strong style={{ color: 'var(--danger)' }}>32-bit Compat ABI (<code>int 0x80</code>):</strong>
+                      <div className="mono" style={{ marginTop: 4, lineHeight: 1.4, color: 'var(--text-secondary)' }}>
+                        arch = AUDIT_ARCH_I386 (0x40000003)<br />
+                        nr = 11 &rarr; <strong>execve(&quot;/bin/sh&quot;)</strong> (FULL SHELL!)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
                 <Callout kind="pitfall" title="Why seccomp-bpf Alone Cannot Restrict File Paths">
                   Classic BPF filters only see the 64-bit register values inside <code>struct seccomp_data</code> (syscall
                   number + <code>args[0..5]</code>). For <code>openat(dirfd, pathname_ptr, flags)</code>,{' '}
@@ -283,12 +474,27 @@ export const daemonsAndSandboxingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice also how <code>seccomp</code> interacts with glibc upgrades: if you build a tight allowlist (using{' '}
-                <code>libseccomp</code> or raw BPF), remember that newer glibc versions silently switch syscalls (for
-                example from <code>open</code> to <code>openat</code>, <code>clone</code> to <code>clone3</code>, or{' '}
-                <code>stat</code> to <code>newfstatat</code> / <code>statx</code>). Returning <code>ENOSYS</code> (rather
-                than killing the process) for safe unimplemented wrapper syscalls like <code>clone3</code> lets glibc
-                fall back cleanly to <code>clone</code>!
+                Walk through the <strong>left card</strong> first: <code>seccomp-bpf</code> installs a small, immutable
+                classic-BPF (<code>cBPF</code>) program inside the kernel that runs on every syscall entry. Before an
+                unprivileged process can install a filter, it must call <code>prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0)</code>{' '}
+                so it cannot later execute a <code>setuid</code> binary with a restricted syscall environment (for
+                example, blocking <code>drop_privs</code> or forcing an error inside a privileged binary).
+              </p>
+              <p>
+                Next, look at the <strong>worked example in the middle</strong>: on x86-64 Linux, the kernel still
+                supports legacy 32-bit <code>int 0x80</code> system calls alongside native 64-bit <code>syscall</code>.
+                If your filter checks <code>nr == 11</code> without checking <code>seccomp_data.arch == AUDIT_ARCH_X86_64</code>{' '}
+                first, an attacker inside a compromised worker can execute <code>int 0x80</code> with <code>eax = 11</code>.
+                In native 64-bit Linux, syscall #11 is <code>munmap()</code> (often allowlisted), but under 32-bit compat
+                ABI, syscall #11 is <code>execve()</code>! Always kill immediately on unexpected <code>arch</code> or
+                x32 bit (<code>0x40000000</code>).
+              </p>
+              <p>
+                Finally, inspect the <strong>right card</strong> and <strong>pitfall callout</strong>: choose{' '}
+                <code>SECCOMP_RET_KILL_PROCESS</code> for impossible syscalls (since legacy <code>KILL_THREAD</code>{' '}
+                leaves sibling threads running), use <code>SECCOMP_RET_ERRNO | ENOSYS</code> for safe glibc wrapper
+                probes like <code>clone3</code> so glibc falls back cleanly to <code>clone</code>, and never try to
+                filter filenames in <code>seccomp-bpf</code> because pointer arguments live in mutable user memory.
               </p>
             </>
           ),
@@ -382,12 +588,24 @@ close(ruleset);`}
           notes: (
             <>
               <p>
-                Notice an essential operational rule for both <code>seccomp-bpf</code> and <code>Landlock</code>:
-                initialize TLS certificates, shared libraries (<code>dlopen</code>), locale/DNS resolvers, and listening
-                sockets <em>first</em>, and install the sandbox right before entering the untrusted network request loop
-                (or per-thread after <code>pthread_create</code>; note <code>landlock_restrict_self</code> applies to the
-                calling thread and its descendants, whereas <code>seccomp</code> has <code>SECCOMP_FILTER_FLAG_TSYNC</code>{' '}
-                to synchronize across all existing threads).
+                Follow the three steps of the <strong>Landlock</strong> walkthrough above: in <strong>Step 1</strong>,{' '}
+                <code>handled_access_fs</code> declares the opt-in restriction mask — any access right listed there (such
+                as <code>READ_FILE</code>, <code>WRITE_FILE</code>, or <code>EXECUTE</code>) is denied with{' '}
+                <code>-EACCES</code> across the entire filesystem unless explicitly allowed by a rule. In{' '}
+                <strong>Step 2</strong>, opening <code>/var/lib/app</code> with <code>O_PATH | O_CLOEXEC</code> pins
+                the rule to the kernel’s resolved directory inode rather than a mutable string path, eliminating symlink
+                TOCTOU races. In <strong>Step 3</strong>, calling <code>PR_SET_NO_NEW_PRIVS</code> followed by{' '}
+                <code>landlock_restrict_self()</code> locks the ruleset in place without needing root; any subsequent
+                rulesets stacked by libraries can only intersect (narrow), never widen permissions.
+              </p>
+              <p>
+                Notice the operational rule for both <code>seccomp-bpf</code> and <code>Landlock</code> (as well as
+                OpenBSD’s higher-level <code>pledge()</code> and <code>unveil()</code>): load TLS certificates, shared
+                libraries (<code>dlopen</code>), DNS/locale files, and listening sockets <em>first</em> during startup,
+                then lock down the process right before entering the untrusted network request loop. Remember that{' '}
+                <code>landlock_restrict_self()</code> applies to the calling thread and future children, whereas{' '}
+                <code>seccomp</code> offers <code>SECCOMP_FILTER_FLAG_TSYNC</code> to synchronize across all existing
+                threads at once.
               </p>
             </>
           ),
@@ -430,8 +648,11 @@ close(ruleset);`}
           terms: ['setgroups', 'setresuid', 'AUDIT_ARCH_X86_64', 'seccomp-bpf', 'Landlock'],
           notes: (
             <p>
-              Defense in depth combines systemd socket activation (never starting as root in the first place), strict
-              <code>Landlock</code> filesystem/network rules, and an arch-verified <code>seccomp-bpf</code> allowlist.
+              Take a moment to connect all three layers before moving to live forensics: production defense in depth
+              combines <strong>systemd socket activation</strong> (so the service never starts as <code>uid=0</code> at
+              all, or drops <code>setgroups</code> &rarr; <code>setresgid</code> &rarr; <code>setresuid</code>),{' '}
+              <strong>Landlock LSM</strong> for kernel VFS path and TCP-port scoping, and an{' '}
+              <strong>arch-verified seccomp-bpf allowlist</strong> as the last-line syscall gate.
             </p>
           ),
         },

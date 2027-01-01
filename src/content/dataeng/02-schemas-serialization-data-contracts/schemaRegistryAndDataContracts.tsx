@@ -86,6 +86,55 @@ export const dataeng02Topic03ContractsRegistry: Topic = {
       terms: ['Schema Registry', 'BACKWARD', 'FORWARD', 'FULL', 'BACKWARD_TRANSITIVE', 'FULL_TRANSITIVE'],
       slides: [
         {
+          id: 'what-is-a-schema-registry',
+          title: 'Basics: What Is a Schema Registry & Why Wire Framing Needs It',
+          subtitle: 'How producers and consumers evolve schemas independently without embedding schema text on every message.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'A Schema Registry assigns an immutable integer ID to every schema version and enforces compatibility rules before bad changes ever reach Kafka.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>How Registry Framing Works</div>
+                <div className="mono" style={{ fontSize: '0.77rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Wire Header (5 bytes) + Compact Binary Body<br />
+                  [0x00] [schema_id = 42 (4B)] [Avro/Proto bytes]
+                </div>
+                <ol style={{ margin: '0.45rem 0 0', paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <li>Producer registers schema once → receives <code>id = 42</code>.</li>
+                  <li>Registry checks new schema against prior version(s) using the topic’s compatibility rule.</li>
+                  <li>Every event prepends just 5 bytes (<code>0x00 + 42</code>); consumers cache schema 42 in RAM.</li>
+                </ol>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Compatibility Terms (Plain English)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>BACKWARD:</strong> New code (v2) can read old messages (v1) — safe to upgrade consumers first and replay old topics.</li>
+                  <li><strong>FORWARD:</strong> Old code (v1) can read new messages (v2) — safe to upgrade producers first.</li>
+                  <li><strong>FULL:</strong> Both directions work simultaneously (any deploy order!).</li>
+                  <li><strong>TRANSITIVE:</strong> Checks compatibility against <em>all</em> prior versions (<code>v1..v_n-1</code>), not just the single immediate predecessor.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['Schema Registry', 'BACKWARD', 'FORWARD', 'FULL', 'TRANSITIVE'],
+          notes: (
+            <>
+              <p>
+                Follow the numbered steps on the left panel: because Avro omits field names/tags (and Protobuf omits field
+                names), a consumer reading raw bytes off Kafka needs to know the exact schema version the producer used.
+                Sending the full JSON schema in every event would waste hundreds of bytes—so a{' '}
+                <strong>Schema Registry</strong> replaces it with a 5-byte header containing a 4-byte integer{' '}
+                <code>schema_id</code>.
+              </p>
+              <p>
+                Now read the right panel carefully: compatibility modes answer one practical deployment question—
+                <em>“Which service can I deploy first without crashing production?”</em> On the next slide, we map each
+                mode onto exact legal vs. blocked field edits.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'compatibility-modes-matrix',
           title: 'BACKWARD vs. FORWARD vs. FULL Compatibility',
           subtitle: 'Compatibility mode dictates which side (consumers or producers) can safely deploy first — and whether historical topics remain readable.',
@@ -169,13 +218,27 @@ export const dataeng02Topic03ContractsRegistry: Topic = {
           ),
           terms: ['BACKWARD_TRANSITIVE', 'FULL_TRANSITIVE', 'replay failure'],
           notes: (
-            <Callout kind="pitfall" title="Always Enable *_TRANSITIVE on Event Backbones">
-              Non-transitive <code>BACKWARD</code> is Confluent Schema Registry’s historical default, yet it only checks{' '}
-              <code>v_n</code> against <code>v_&#123;n-1&#125;</code>! On any Kafka topic or Bronze lakehouse table that
-              retains more than two schema versions (or supports replaying from offset 0), always configure{' '}
-              <code>BACKWARD_TRANSITIVE</code> or <code>FULL_TRANSITIVE</code>, and reserve deleted Protobuf field
-              numbers/names with <code>reserved 5; reserved &quot;discount&quot;;</code>.
-            </Callout>
+            <>
+              <p>
+                Step through the three rows of the trace above from top to bottom. In Step 1 (<code>v1</code>),{' '}
+                <code>discount</code> is an <code>int</code>. In Step 2 (<code>v2</code>), the team cleanly deletes{' '}
+                <code>discount</code>—safe because <code>v1</code> gave it a default value of <code>0</code>.
+              </p>
+              <p>
+                Look at Step 3 (<code>v3</code>), where the trap springs: months later, another engineer re-adds{' '}
+                <code>discount</code> as a <code>string</code> (<code>&quot;0%&quot;</code>). Because non-transitive{' '}
+                <code>BACKWARD</code> only compares <code>v3</code> against its immediate neighbor <code>v2</code> (which
+                no longer has <code>discount</code>), the registry returns a false green! Any consumer replaying{' '}
+                <code>v1</code> events from Kafka offset 0 immediately crashes trying to read an integer as a string.
+              </p>
+              <Callout kind="pitfall" title="Always Enable *_TRANSITIVE on Event Backbones">
+                Non-transitive <code>BACKWARD</code> is Confluent Schema Registry’s historical default, yet it only checks{' '}
+                <code>v_n</code> against <code>v_&#123;n-1&#125;</code>! On any Kafka topic or Bronze lakehouse table that
+                retains more than two schema versions (or supports replaying from offset 0), always configure{' '}
+                <code>BACKWARD_TRANSITIVE</code> or <code>FULL_TRANSITIVE</code>, and reserve deleted Protobuf field
+                numbers/names with <code>reserved 5; reserved &quot;discount&quot;;</code>.
+              </Callout>
+            </>
           ),
         },
       ],
@@ -303,11 +366,21 @@ WHERE contract_status = 'VALID';`}
           ),
           terms: ['quarantine table', 'Write-Audit-Publish', 'contract_status'],
           notes: (
-            <p>
-              Always combine a <strong>quarantine threshold alert</strong> (e.g., page upstream owner if &gt;1% of rows
-              violate the contract) with the quarantine split — otherwise a silent bug could quarantine 100% of orders
-              while dashboards show $0 revenue without paging anyone!
-            </p>
+            <>
+              <p>
+                Walk down the 3 highlighted steps in the SQL query above. Step 1 (lines 2–3 and 9–10) encodes the
+                contract’s numeric and enum bounds directly into SQL so silent dollar-to-cent shifts or unexpected enum
+                values fail immediately. Step 2 (lines 7–11) tags every bad record with a human-readable{' '}
+                <code>contract_status</code> so on-call engineers can route bad rows into a quarantine table for
+                inspection instead of losing them.
+              </p>
+              <p>
+                Step 3 (lines 16–19) ensures downstream Silver/Gold tables only publish <code>VALID</code> rows. Always
+                pair this pattern with a <strong>quarantine threshold alert</strong> (e.g., page the upstream owner if
+                &gt;1% of rows fail) so a buggy upstream deploy cannot quietly quarantine 100% of orders while dashboards
+                show $0 revenue.
+              </p>
+            </>
           ),
         },
         {

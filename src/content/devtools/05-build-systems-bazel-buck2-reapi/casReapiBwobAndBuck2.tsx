@@ -130,6 +130,71 @@ export const casReapiBwobAndBuck2Topic: Topic = {
       terms: ['REAPI', 'CAS', 'Action Cache', 'Build-Without-the-Bytes', 'BwoB', 'Buck2', 'DICE'],
       slides: [
         {
+          id: 'reapi-vocab-and-bwob-primer',
+          title: 'First Principles: Remote Execution (REAPI), CAS & Build-Without-the-Bytes',
+          subtitle: 'Define CAS, Action Cache, REAPI v2, BwoB, and Buck2 DICE before tracing remote build RPCs.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Remote Execution separates build orchestration from execution using two shared services—a Content-Addressable Storage (CAS) blob store and an Action Cache (AC)—while Build-Without-the-Bytes (BwoB) leaves intermediate artifacts in remote CAS instead of saturating laptop Wi-Fi.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    REAPI v2 Core Services (CAS &amp; Action Cache)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>REAPI v2 (Remote Execution API):</strong> Standard gRPC protocol spoken by Bazel, Buck2,
+                      and remote build clusters.
+                    </li>
+                    <li>
+                      <strong>CAS (Content-Addressable Storage):</strong> Shared datacenter blob store keyed by{' '}
+                      <code>(sha256, size)</code>.
+                    </li>
+                    <li>
+                      <strong>Action Cache (AC):</strong> Maps an <code>ActionDigest</code> (command + input hashes) to
+                      output CAS digests—skipping execution completely on a hit.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    BwoB &amp; Buck2 DICE
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>BwoB (Build-Without-the-Bytes):</strong> Keeps intermediate <code>.o</code>/<code>.a</code>{' '}
+                      artifacts remotely in CAS (storing only tiny <code>sha256</code> pointers locally) and downloads
+                      only the final requested binary or test output!
+                    </li>
+                    <li>
+                      <strong>Buck2 DICE:</strong> Meta&apos;s Rust-based suspending incremental graph engine unifying
+                      rule analysis and remote execution natively.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['REAPI', 'CAS', 'Action Cache', 'BwoB', 'Buck2', 'DICE'],
+          notes: (
+            <>
+              <p>
+                In Sections 5.1–5.2 you saw how local sandboxes and cryptographic traces make builds deterministic. Once
+                every compile step is a pure function of its input digests, it no longer has to run on your laptop!
+              </p>
+              <p>
+                Read the left box for the two remote services defined by <strong>REAPI v2</strong> (<strong>CAS</strong>{' '}
+                stores raw file blobs; <strong>Action Cache</strong> stores build results), and the right box for{' '}
+                <strong>BwoB</strong> (avoiding multi-gigabyte intermediate downloads) and <strong>Buck2 DICE</strong>.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'reapi-architecture-and-protocol',
           title: 'REAPI v2: CAS + Action Cache + Remote Execution Protocol',
           subtitle: 'Used by Bazel, Buck2, Please, and Buildbarn/BuildGrid/NativeLink/EngFlow.',
@@ -181,6 +246,15 @@ export const casReapiBwobAndBuck2Topic: Topic = {
           ),
           notes: (
             <div>
+              <p>
+                Walk left-to-right across the architecture diagram and then down the 4-step gRPC sequence below it. First,
+                the Bazel/Buck2 client hashes the Command + Input Merkle tree into an <code>ActionDigest</code> and
+                queries the green <strong>Action Cache (AC)</strong> (Step 1): on a hit (~1–3 ms), zero CPU runs! On a
+                miss, the client calls <code>FindMissingBlobs</code> against the <strong>Content-Addressable Storage (CAS)</strong>{' '}
+                (Step 2) to upload only edited blobs, then dispatches <code>Execute()</code> to a purple{' '}
+                <strong>Remote Worker</strong> in the datacenter (Step 3), which pulls inputs over 25+ Gbps internal
+                links and returns only tiny ~2 KB digest pointers (Step 4).
+              </p>
               <p>
                 Because REAPI keys every blob by <code>(sha256_hex, size_bytes)</code> in CAS, two independent teams building identical transitive targets share cached blobs automatically. Furthermore, <strong>Execution</strong> and <strong>CAS</strong> live in the same datacenter rack/AZ—so intermediate link steps fetch 500 MB of <code>.a</code> archives over 25 Gbps internal links rather than a developer’s home Wi-Fi!
               </p>

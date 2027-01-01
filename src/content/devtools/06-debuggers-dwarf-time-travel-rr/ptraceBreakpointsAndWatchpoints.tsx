@@ -17,11 +17,79 @@ export const ptraceBreakpointsAndWatchpointsTopic: Topic = {
       depth: 'concept',
       summary:
         'Why a debugger is an ordinary userspace process coordinating with the Linux kernel via ptrace(PTRACE_ATTACH / PTRACE_SEIZE), waitpid(), register snapshots, and RFLAGS.TF single-stepping.',
-      terms: ['ptrace', 'PTRACE_ATTACH', 'PTRACE_SINGLESTEP', 'SIGTRAP', 'RFLAGS.TF', 'tracer/tracee'],
+      terms: ['ptrace', 'PTRACE_ATTACH', 'PTRACE_SEIZE', 'PTRACE_SINGLESTEP', 'SIGTRAP', 'RFLAGS.TF', 'RIP', 'RSP', 'tracer/tracee'],
       slides: [
         {
+          id: 'debugger-os-problem-primer',
+          title: 'First Principles: How an External Debugger Controls a Live Process',
+          subtitle: 'Define tracer/tracee, CPU registers (RIP, RSP, RFLAGS.TF), and why OS isolation requires ptrace(2).',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Operating systems isolate every process’s memory and registers; a debugger runs as a separate "tracer" process that asks the kernel via ptrace(2) to intercept signals, read/write tracee registers (RIP, RSP), and set the CPU single-step trap flag (RFLAGS.TF).',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Tracer, Tracee &amp; Kernel Boundary
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Tracer vs. Tracee:</strong> The debugger (<code>gdb</code>/<code>lldb</code>) is the{' '}
+                      <strong>tracer</strong> process; your crashing app is the separate <strong>tracee</strong> process.
+                    </li>
+                    <li>
+                      <strong>Why <code>ptrace(2)</code> exists:</strong> Processes cannot read each other&apos;s private
+                      virtual memory or CPU registers directly. The <code>ptrace</code> syscall lets an authorized tracer
+                      inspect memory, intercept signals (<code>SIGSEGV</code>, <code>SIGTRAP</code>), and control
+                      execution.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Key x86-64 Registers &amp; Memory Regions
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>RIP</code> &amp; <code>RSP</code>:</strong> Instruction Pointer (address of the next
+                      machine instruction) and Stack Pointer (top of the call stack).
+                    </li>
+                    <li>
+                      <strong><code>RFLAGS.TF</code> (Trap Flag, bit 8):</strong> When set to <code>1</code>, the CPU
+                      executes <em>one</em> instruction and immediately raises a <code>#DB</code> trap (<code>SIGTRAP</code>).
+                    </li>
+                    <li>
+                      <strong><code>.text</code> segment:</strong> The read-only executable machine-code section in memory.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['tracer/tracee', 'ptrace', 'RIP', 'RSP', 'RFLAGS.TF', '.text'],
+          notes: (
+            <>
+              <p>
+                Before tracing system calls, notice why a debugger is not magical: <code>gdb</code> is an ordinary
+                userspace program just like your shell. Because Linux isolates every process&apos;s address space,{' '}
+                <code>gdb</code> relies on the kernel&apos;s <strong><code>ptrace(2)</code></strong> API to pause your
+                target program (the <strong>tracee</strong>), read its CPU registers (<code>RIP</code>,{' '}
+                <code>RSP</code>), and single-step instructions one by one.
+              </p>
+              <p>
+                Read the right box carefully so every symbol on the next sequence diagram and state trace is familiar:{' '}
+                <code>RIP</code> points to the current machine instruction in <code>.text</code>, and setting{' '}
+                <code>RFLAGS.TF = 1</code> tells the CPU hardware itself to stop after exactly one instruction!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'ptrace-tracer-tracee-sequence',
-          title: 'The Tracer–Tracee Loop: `ptrace()` + `waitpid()`',
+          title: 'The Tracer–Tracee Loop: ptrace() + waitpid()',
           subtitle: 'Debuggers do not live inside the target process—they ask the kernel to intercept signals and expose tracee memory/registers.',
           tag: 'First Principles',
           visual: (
@@ -68,6 +136,14 @@ export const ptraceBreakpointsAndWatchpointsTopic: Topic = {
           notes: (
             <div>
               <p>
+                Walk top-to-bottom across the three actors (<code>Debugger</code>, <code>Linux Kernel</code>,{' '}
+                <code>Target App</code>): first the tracer attaches with <code>PTRACE_SEIZE</code> (Step 1), then waits
+                in <code>waitpid()</code> for the kernel to report a stop event (Step 2). Once stopped,{' '}
+                <code>PTRACE_GETREGS</code> / <code>process_vm_readv()</code> reads saved registers and memory (Step 3),
+                and <code>PTRACE_SINGLESTEP</code> arms <code>RFLAGS.TF = 1</code> so the CPU pauses again after a
+                single machine instruction (Step 4).
+              </p>
+              <p>
                 Under Linux security hardening (<code>/proc/sys/kernel/yama/ptrace_scope = 1</code>), a process may only <code>PTRACE_ATTACH</code> to its own descendants unless granted <code>CAP_SYS_PTRACE</code> or explicitly opted in via <code>prctl(PR_SET_PTRACER)</code>—preventing arbitrary processes from dumping SSH agent or browser keys out of memory.
               </p>
               <Callout kind="production" title="PTRACE_ATTACH vs. PTRACE_SEIZE">
@@ -76,6 +152,70 @@ export const ptraceBreakpointsAndWatchpointsTopic: Topic = {
                 </p>
               </Callout>
             </div>
+          ),
+        },
+        {
+          id: 'worked-ptrace-register-trace',
+          title: 'Worked Register Trace: Attaching & Single-Stepping One Instruction',
+          subtitle: 'Follow RIP, RSP, and RFLAGS.TF across one ptrace(PTRACE_SINGLESTEP) cycle.',
+          tag: 'Worked Trace',
+          takeaway: 'Every debugger step ("stepi") is a round-trip through the kernel: waitpid() stops the tracee, PTRACE_GETREGS snapshots RIP/RSP, and PTRACE_SINGLESTEP sets RFLAGS.TF=1 so hardware executes 1 instruction and returns SIGTRAP.',
+          visual: (
+            <StateTrace
+              title="Single-Stepping `push rbp` (1 byte, 0x55) at 0x401140"
+              columns={['Register / OS State', 'Value', 'Mechanism']}
+              steps={[
+                {
+                  label: '1. PTRACE_SEIZE + INTERRUPT',
+                  summary: 'gdb attaches to PID 2041 and stops it cleanly right before executing 0x401140.',
+                  status: 'normal',
+                  state: {
+                    'RIP': '0x401140 (next insn: push rbp)',
+                    'RSP': '0x7fffffffe100',
+                    'RFLAGS.TF': '0',
+                    'waitpid()': 'WIFSTOPPED (SIGTRAP | PTRACE_EVENT_STOP)',
+                  },
+                },
+                {
+                  label: '2. PTRACE_SINGLESTEP',
+                  summary: 'Kernel sets RFLAGS.TF=1 in saved pt_regs and schedules PID 2041 for 1 instruction.',
+                  status: 'normal',
+                  state: {
+                    'RIP': '0x401140 → executes push rbp',
+                    'RSP': '0x7fffffffe100 → decrements by 8',
+                    'RFLAGS.TF': '1 (armed by kernel)',
+                    'waitpid()': 'blocked waiting for #DB trap',
+                  },
+                },
+                {
+                  label: '3. #DB Trap → SIGTRAP',
+                  summary: 'After 1 instruction, CPU raises #DB; kernel clears TF, delivers SIGTRAP to gdb.',
+                  status: 'ok',
+                  state: {
+                    'RIP': '0x401141 (advanced by 1 byte)',
+                    'RSP': '0x7fffffffe0f8 (pushed saved rbp)',
+                    'RFLAGS.TF': '0 (cleared on trap)',
+                    'waitpid()': 'WSTOPSIG(status) == SIGTRAP',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['PTRACE_SINGLESTEP', 'PTRACE_GETREGS', 'RFLAGS.TF', '#DB trap'],
+          notes: (
+            <>
+              <p>
+                Trace the three rows closely: in Step 1, <code>RIP = 0x401140</code> and <code>RSP = 0x7fffffffe100</code>.
+                In Step 2, <code>PTRACE_SINGLESTEP</code> flips bit 8 (<code>TF=1</code>) of <code>RFLAGS</code> inside
+                the kernel&apos;s saved register frame before resuming the CPU.
+              </p>
+              <p>
+                In Step 3, after the 1-byte <code>push rbp</code> instruction finishes, the CPU automatically fires a
+                debug exception (<code>#DB</code>), leaving <code>RIP = 0x401141</code> and <code>RSP</code> 8 bytes
+                lower. Next, see how software breakpoints patch <code>0xCC</code> directly into <code>.text</code> so
+                the program runs at full speed until hitting a target address!
+              </p>
+            </>
           ),
         },
       ],
@@ -92,8 +232,8 @@ export const ptraceBreakpointsAndWatchpointsTopic: Topic = {
       slides: [
         {
           id: 'int3-software-breakpoint-state-trace',
-          title: 'Software Breakpoints: The 1-Byte `INT3` (`0xCC`) Patching Dance',
-          subtitle: 'Why x86 software breakpoints cannot just leave `0xCC` in place and resume—and why 1-byte length is critical.',
+          title: 'Software Breakpoints: The 1-Byte INT3 (0xCC) Patching Dance',
+          subtitle: 'Why x86 software breakpoints cannot just leave 0xCC in place and resume—and why 1-byte length is critical.',
           tag: 'Code Patching',
           visual: (
             <StateTrace
@@ -162,7 +302,7 @@ export const ptraceBreakpointsAndWatchpointsTopic: Topic = {
         },
         {
           id: 'hardware-watchpoints-dr7-bitfield',
-          title: 'Hardware Breakpoints & Watchpoints (`DR0–DR3` + `DR7`)',
+          title: 'Hardware Breakpoints & Watchpoints (DR0–DR3 + DR7)',
           subtitle: 'When software patching cannot track memory writes—or target code lives in immutable ROM/JIT pages—the CPU debug unit steps in.',
           tag: 'Hardware Registers',
           fragments: 1,

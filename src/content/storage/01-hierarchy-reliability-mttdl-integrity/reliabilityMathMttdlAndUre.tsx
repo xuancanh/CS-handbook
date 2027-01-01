@@ -200,79 +200,131 @@ export const reliabilityMttdlUreTopic: Topic = {
       terms: ['Bathtub Curve', 'AFR', 'MTBF', 'Hazard Rate', 'Backblaze Drive Stats'],
       slides: [
         {
-          id: 'bathtub-and-afr',
-          title: 'Bathtub Hazard Curve & Empirical Fleet AFR',
-          subtitle: 'Datasheet 2.5M-hour MTBF assumes idealized constant conditions; production fleets see 2×–5× higher failure rates.',
-          tag: 'Empirical Reliability',
+          id: 'mtbf-vs-afr-primer',
+          title: 'First Principles: Why "2.5M-Hour MTBF" Does Not Mean 285 Years',
+          subtitle: 'Converting vendor MTBF claims into Annualized Failure Rate (AFR) and hourly hazard rate λ.',
+          tag: 'Vocabulary Primer',
           fragments: 2,
           takeaway:
-            'Annualized Failure Rate (AFR) converts directly to hourly hazard rate λ ≈ AFR / 8760; across a 100,000-drive fleet, a modest 1.5% AFR means ~4.1 physical drive deaths every day.',
+            'MTBF measures the average time between failures across a large running population—not how long one drive survives; AFR ≈ 8,760 / MTBF translates it into yearly fleet replacement rate.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <BathtubCurveSvg />
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem' }}>
-                <Fragment index={1}>
-                  <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Datasheet MTBF vs. Empirical AFR</div>
-                    <MathFormula tex="\text{AFR} \approx 1 - e^{-8760 / \text{MTBF}} \approx \frac{8760}{\text{MTBF}}" display />
-                    <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                      <li>
-                        <strong>Vendor Claim:</strong> <span className="mono">MTBF = 2,500,000 hr</span> →{' '}
-                        <span className="mono">AFR ≈ 0.35%/yr</span>.
-                      </li>
-                      <li>
-                        <strong>Backblaze Empirical Data:</strong> Multi-year fleet averages hover around{' '}
-                        <strong>0.5%–2.5% AFR</strong> depending on drive generation, thermal/vibration rack profile, and age.
-                      </li>
-                    </ul>
-                  </div>
-                </Fragment>
-                <Fragment index={2}>
-                  <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Fleet Failure Cadence At Scale</div>
-                    <MathFormula tex="\mathbb{E}[\text{Failures/day}] = N_{\text{drives}} \times \frac{\text{AFR}}{365}" display />
-                    <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                      <li>
-                        At <span className="mono">N = 100,000</span> drives and <span className="mono">AFR = 1.5%</span>:{' '}
-                        <strong>4.11 drives fail every 24 hours</strong>.
-                      </li>
-                      <li>
-                        With <strong>24 TB drives</strong>, repairing 4.11 drives/day consumes ~<strong>99 TB/day</strong> of
-                        continuous cluster rebuild traffic just to stay steady!
-                      </li>
-                    </ul>
-                  </div>
-                </Fragment>
-              </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">The Core Vocabulary (Defined Plainly)</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>MTBF (Mean Time Between Failures):</strong> A population rate metric quoted on datasheets
+                      (e.g., <span className="mono">2,500,000 hr</span>). If 2,500 drives run simultaneously for 1,000
+                      hours (<span className="mono">2.5M drive-hours</span>), expect ~1 failure during that window.
+                    </li>
+                    <li>
+                      <strong>Hazard Rate (<span className="mono">λ</span>):</strong> Instantaneous probability of
+                      failure per hour for a surviving drive (<span className="mono">λ = 1 / MTBF</span> when failure
+                      rate is constant).
+                    </li>
+                    <li>
+                      <strong>AFR (Annualized Failure Rate):</strong> Percentage of drives in a fleet expected to die
+                      over 1 year (<span className="mono">1 year = 365 × 24 = 8,760 hours</span>).
+                    </li>
+                    <li>
+                      <strong>Memoryless Exponential Assumption:</strong> Modeling midlife failure as a coin flip each
+                      hour with rate <span className="mono">λ</span>—ignoring manufacturing defects and aging wear-out.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">The Conversion Equation &amp; Intuition</div>
+                  <MathFormula tex="\text{AFR} = 1 - e^{-8760 \cdot \lambda} \approx 8760 \cdot \lambda = \frac{8760}{\text{MTBF}}" display />
+                  <p style={{ margin: '0.5rem 0 0', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <strong>Variables:</strong> <span className="mono">8,760</span> = hours in a 365-day year;{' '}
+                    <span className="mono">λ</span> = hourly hazard rate (<span className="mono">hr⁻¹</span>);{' '}
+                    <span className="mono">MTBF</span> = mean hours between failures. Because{' '}
+                    <span className="mono">8760 / MTBF ≪ 1</span>, the Taylor approximation{' '}
+                    <span className="mono">1 − e⁻ˣ ≈ x</span> holds tightly.
+                  </p>
+                </div>
+              </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                A hardware vendor’s <strong>MTBF (Mean Time Between Failures)</strong> of 2,500,000 hours (~285 years)
-                does <em>not</em> mean a single drive lasts 285 years! It means that in a test population during the
-                flat midlife region of the bathtub curve, the constant hazard rate is{' '}
-                <code>λ = 1 / 2,500,000 hr⁻¹</code>, or roughly <strong>0.35% AFR</strong>.
+                A classic beginner mistake is dividing a vendor’s <code>2,500,000 hour</code>{' '}
+                <strong>MTBF (Mean Time Between Failures)</strong> by <code>8,760 hours/year</code> and concluding a
+                drive will last 285 years! No spinning platter bearing or flash oxide lasts 285 years.
               </p>
               <p>
-                Large-scale empirical datasets (most famously <strong>Backblaze Drive Stats</strong> covering 250,000+
-                spinning drives and Schroeder &amp; Gibson’s Carnegie Mellon/LANL field studies) prove three critical
-                operational realities:
+                Instead, MTBF is simply the reciprocal of the midlife <strong>hazard rate</strong>{' '}
+                <code>λ = 1 / 2,500,000 hr⁻¹</code>. Running 1,000 drives for 1 year accumulates{' '}
+                <code>8,760,000 drive-hours</code>, so <code>8,760,000 / 2,500,000 ≈ 3.5</code> drives fail per year—an{' '}
+                <strong>AFR of 0.35%</strong>.
               </p>
-              <ul>
+            </>
+          ),
+        },
+        {
+          id: 'bathtub-and-afr',
+          title: 'The Bathtub Hazard Curve & Empirical Backblaze Telemetry',
+          subtitle: 'Why real drives do not obey a flat hazard rate across their whole life—and see 2×–5× higher AFR than datasheets.',
+          tag: 'Mental Model',
+          fragments: 1,
+          takeaway:
+            'Drive failure rates follow a U-shaped bathtub curve: high early infant mortality (0–90 days), a flat midlife plateau (~0.5%–2.5% Backblaze AFR), and a steep wear-out climb after year 4–6.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <BathtubCurveSvg />
+              <Fragment index={1}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.75rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Phase 1: Infant Mortality</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Days 0–90: solder cracks, weak heads, or bad flash dies fail early. Cloud fleets run{' '}
+                      <strong>burn-in qualification</strong> before putting drives into tenant pools.
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Phase 2: Useful Life Plateau</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Years 1–4: constant random hazard rate <span className="mono">λ</span>. Backblaze’s 250K+ drive
+                      dataset reports <strong>0.5%–2.0% AFR</strong>—2×–6× worse than 0.35% datasheets!
+                    </p>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Phase 3: Wear-Out Spike</div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Years 4–6+: spindle bearing fatigue, lubricant degradation, or NAND oxide wear cause{' '}
+                      <span className="mono">λ(t)</span> to climb—breaking memoryless exponential math.
+                    </p>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk across the bathtub SVG from left to right:
+              </p>
+              <ol>
                 <li>
-                  <strong>Infant mortality burn-in:</strong> Drives fail at elevated rates during their first 30–90 days
-                  due to manufacturing defects; fleets run burn-in qualification before trusting live tenant data.
+                  <strong>Orange zone (1. Infant Mortality):</strong> Notice the blue curve starts high at{' '}
+                  <code>t = 0</code> and drops sharply over the first 90 days. Manufacturing flaws reveal themselves as
+                  soon as drives spin under thermal/I/O load.
                 </li>
                 <li>
-                  <strong>Model-specific cliffs:</strong> Certain drive families exhibit 5%–10%+ AFR spikes due to
-                  firmware bugs, helium seal leaks, or actuator fatigue, invalidating homogeneous fleet assumptions.
+                  <strong>Green zone (2. Useful Life):</strong> Between months 3 and year 4–5, the curve flattens into a
+                  horizontal shelf. Only inside this flat window is the constant-hazard exponential model valid! Notice
+                  the dashed green line: <strong>Backblaze Drive Stats</strong> (covering 250,000+ real HDDs and SSDs)
+                  shows midlife AFR sits near <strong>0.5%–2.0%</strong>—and defective models can spike to 5%–10%+.
                 </li>
                 <li>
-                  <strong>Wear-out onset:</strong> Beyond years 4–6, mechanical bearings and SSD NAND oxide degrade,
-                  making the hazard rate rise sharply—which invalidates memoryless exponential assumptions for aging fleets.
+                  <strong>Red zone (3. Wear-Out):</strong> Past year 4–6, the curve climbs steeply upward as parts wear
+                  out physically. Never keep aging drives in single-parity arrays expecting constant midlife reliability.
                 </li>
-              </ul>
+              </ol>
             </>
           ),
           references: [
@@ -289,6 +341,83 @@ export const reliabilityMttdlUreTopic: Topic = {
             },
           ],
         },
+        {
+          id: 'fleet-failure-math',
+          title: 'Worked Math: From Single-Drive AFR to Daily Fleet Deaths',
+          subtitle: 'Hand-calculate daily failures and rebuild network/disk bandwidth across a 100,000-drive cloud fleet.',
+          tag: 'Worked Example',
+          fragments: 2,
+          takeaway:
+            'At 100,000 drives and 1.5% AFR, 4.11 drives fail every day; with 24 TB drives, replacing dead disks generates ~99 TB/day of continuous rebuild traffic in steady state.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ minWidth: 0 }}>
+                <div className="panel-box-title">Fleet Cadence Equations (Variables Defined Inline)</div>
+                <MathFormula
+                  tex="\mathbb{E}[\text{Failures/day}] = N_{\text{drives}} \times \frac{\text{AFR}}{365}, \qquad \text{Daily Rebuild Bytes} = \mathbb{E}[\text{Failures/day}] \times C_{\text{drive}}"
+                  display
+                />
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.35rem' }}>
+                  <strong>Variables:</strong> <span className="mono">N_drives</span> = total drives in fleet;{' '}
+                  <span className="mono">AFR</span> = decimal Annualized Failure Rate (e.g., 0.015 for 1.5%);{' '}
+                  <span className="mono">365</span> = days/year; <span className="mono">C_drive</span> = bytes stored per
+                  drive.
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                    <div className="panel-box-title">Step-by-Step Worked Numbers</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                      <li>
+                        <strong>1. Datasheet vs. Reality:</strong>{' '}
+                        <span className="mono">8,760 / 2,500,000 = 0.0035 = 0.35% AFR</span> (vendor claim) vs.{' '}
+                        <span className="mono">1.5% AFR</span> (realistic Backblaze fleet).
+                      </li>
+                      <li>
+                        <strong>2. Convert 1.5% AFR → hourly λ:</strong>{' '}
+                        <span className="mono">λ = 0.015 / 8,760 = 1.71 × 10⁻⁶ hr⁻¹</span>.
+                      </li>
+                      <li>
+                        <strong>3. Daily failures in 100K-drive fleet:</strong>{' '}
+                        <span className="mono">100,000 × (0.015 / 365) = 4.11 dead drives/day</span>.
+                      </li>
+                      <li>
+                        <strong>4. Daily rebuild volume (24 TB drives):</strong>{' '}
+                        <span className="mono">4.11 × 24 TB = 98.6 TB/day</span> rewritten just to stay steady!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                    <div className="panel-box-title">Staff Operational Takeaways</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+                      <li>
+                        <strong>Failure is normal state:</strong> At hyperscale, clusters run{' '}
+                        <em>permanently degraded</em>—hundreds of drives are rebuilding at any instant.
+                      </li>
+                      <li>
+                        <strong>Model-specific cliffs:</strong> Never buy 100% of a rack from one manufacturing batch
+                        or firmware version; a single bad lot at 8% AFR multiplies rebuild traffic &gt;5× overnight.
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice what this simple calculation proves: at small scale (a 4-drive home NAS at 1.5% AFR), you expect
+                only <code>4 × 0.015 = 0.06</code> drive deaths per year (one every ~16 years), so drive failure feels
+                like a rare emergency. At cloud scale (100,000 drives), <strong>4+ disks die every single day</strong>{' '}
+                and ~99 TB/day of background recovery is baseline steady state!
+              </p>
+            </>
+          ),
+        },
       ],
     },
     {
@@ -297,9 +426,77 @@ export const reliabilityMttdlUreTopic: Topic = {
       title: 'Markov Chain MTTDL Derivation & Correlated Failures',
       depth: 'mechanism',
       summary:
-        'Derive the classic Continuous-Time Markov Chain MTTDL formula for 1- and 2-fault-tolerant arrays, then see why correlated failures break independent models.',
+        'Build Continuous-Time Markov Chain intuition from scratch, derive RAID-5 and RAID-6 MTTDL equations, and see why correlated failures shrink real reliability by 100×–1000×.',
       terms: ['MTTDL', 'CTMC', 'Exposure Window', 'Correlated Failure', 'Rebuild Rate'],
       slides: [
+        {
+          id: 'mttdl-ctmc-primer',
+          title: 'First Principles: Modeling Redundancy as a Failure-vs.-Repair Race',
+          subtitle: 'What MTTDL and Continuous-Time Markov Chains measure before writing a single equation.',
+          tag: 'Vocabulary Primer',
+          fragments: 2,
+          takeaway:
+            'Data loss happens only when a second (or third) drive dies BEFORE the array finishes rebuilding the first failed drive—a race between failure rate λ and rebuild rate μ.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">Why Redundancy Survives Single Failures</div>
+                  <p style={{ margin: '0 0 0.5rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    Suppose you group <strong><span className="mono">n</span></strong> drives using{' '}
+                    <strong>parity</strong> (extra mathematical check blocks computed across the group):
+                  </p>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>RAID-5 (1 parity drive):</strong> Survives <strong>1</strong> drive death. While
+                      reconstructing the dead drive onto a spare, the array is <em>degraded</em>—a 2nd failure causes
+                      data loss.
+                    </li>
+                    <li>
+                      <strong>RAID-6 (2 parity drives):</strong> Survives <strong>2</strong> simultaneous drive deaths
+                      before data loss.
+                    </li>
+                    <li>
+                      <strong>The Race:</strong> Data survives if the <strong>rebuild</strong> finishes before the next
+                      disk fails!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">CTMC &amp; MTTDL Vocabulary</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>MTTDL (Mean Time To Data Loss):</strong> Expected years (or hours) until the array loses
+                      more drives than its parity can reconstruct.
+                    </li>
+                    <li>
+                      <strong>CTMC (Continuous-Time Markov Chain):</strong> A state diagram where states count how many
+                      drives are currently dead (<span className="mono">S₀, S₁, S₂, S_DL</span>), and transitions tick
+                      at constant random rates.
+                    </li>
+                    <li>
+                      <strong>Exposure Window (<span className="mono">T_reb</span>) &amp; Rebuild Rate (<span className="mono">μ</span>):</strong>{' '}
+                      Hours needed to copy/reconstruct a dead drive (<span className="mono">μ = 1 / T_reb</span>).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice the key intuition behind <strong>MTTDL</strong>: an individual disk failing is{' '}
+                <em>not</em> data loss! Data loss occurs only when multiple disks fail{' '}
+                <strong>within the same rebuild exposure window</strong>. Therefore, anything that makes{' '}
+                <code>T_reb</code> longer (bigger 18–24 TB drives, slower rebuild throttling) raises the odds that a
+                sibling disk dies mid-rebuild.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'ctmc-mttdl-derivation',
           title: 'Continuous-Time Markov Chain (CTMC) MTTDL Derivation',
@@ -317,24 +514,24 @@ export const reliabilityMttdlUreTopic: Topic = {
                   revealAllByDefault={false}
                   steps={[
                     {
-                      label: 'Mean Time in Healthy State S₀',
+                      label: '1. Mean Time in Healthy State S₀',
                       tex: '\\mathbb{E}[T_0] = \\frac{1}{n\\lambda}',
-                      note: 'With n independent drives each failing at rate λ, the minimum of n exponential clocks ticks at rate nλ.',
+                      note: 'Variables: n = drives in array, λ = per-drive hourly failure rate. With n independent clocks each ticking at rate λ, the first failure occurs at combined rate nλ.',
                     },
                     {
-                      label: 'Degraded State S₁ Race (Rebuild μ vs. Second Failure)',
+                      label: '2. Degraded State S₁ Race (Repair μ vs. Second Failure)',
                       tex: 'P(S_1 \\to S_{\\text{DL}}) = \\frac{(n-1)\\lambda}{(n-1)\\lambda + \\mu} \\approx \\frac{(n-1)\\lambda}{\\mu}',
-                      note: 'Once in S₁, we either finish rebuilding (rate μ = 1/T_rebuild) or lose a 2nd drive (rate (n−1)λ). Since μ ≫ (n−1)λ, each visit to S₁ loses data with probability ≈ (n−1)λ/μ.',
+                      note: 'Variables: μ = 1/T_reb is rebuild rate (repairs/hr). In S₁, (n−1) surviving drives can fail while 1 rebuild runs. Because μ ≫ (n−1)λ, each S₁ visit loses data with probability ≈ (n−1)λ/μ.',
                     },
                     {
-                      label: 'Expected Visits to S₁ → RAID-5 MTTDL',
+                      label: '3. Expected Visits to S₁ → RAID-5 MTTDL',
                       tex: '\\text{MTTDL}_{\\text{RAID-5}} \\approx \\frac{1}{n\\lambda \\cdot P(S_1 \\to S_{\\text{DL}})} \\approx \\frac{\\mu}{n(n-1)\\lambda^2}',
-                      note: 'Notice the quadratic dependence on λ and linear dependence on rebuild rate μ = 1/T_rebuild!',
+                      note: 'Notice μ¹ in the numerator and λ² in the denominator: doubling rebuild time (halving μ) cuts RAID-5 MTTDL by 2×, whereas doubling failure rate λ cuts it by 4×!',
                     },
                     {
-                      label: 'Extending One Hop Further → RAID-6 MTTDL',
+                      label: '4. Extending One Hop Further → RAID-6 MTTDL',
                       tex: '\\text{MTTDL}_{\\text{RAID-6}} \\approx \\frac{\\mu^2}{n(n-1)(n-2)\\lambda^3}',
-                      note: 'Wait—with 18 TB drives (T_rebuild ≈ 33 hr at 150 MB/s) and 1.5% AFR (λ = 1.71×10⁻⁶/hr), 12-drive RAID-5 MTTDL is ~81,000 years, whereas RAID-6 leaps to ~1.4×10⁹ years—IF failures are independent!',
+                      note: 'Because RAID-6 must lose 3 drives inside the exposure window, μ appears squared (μ²)! Halving rebuild rate μ cuts RAID-6 MTTDL by 2² = 4×, and doubling drive failure rate λ cuts it by 2³ = 8×.',
                     },
                   ]}
                 />
@@ -344,30 +541,115 @@ export const reliabilityMttdlUreTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle trap in the Markov derivation: every formula rests on two brittle assumptions—
-                <strong>exponential repair times</strong> (real rebuilds are roughly deterministic/heavy-tailed, not
-                memoryless!) and <strong>strict statistical independence</strong> between drives.
+                Walk left-to-right across the Markov state diagram above:
               </p>
-              <Callout kind="pitfall" title="Why Independent Markov Models Overpredict Reliability by 100×–1000×">
-                In production data centers, failures are strongly <strong>correlated</strong>:
-                <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.1rem' }}>
-                  <li>
-                    <strong>Common-cause hardware/firmware batches:</strong> All 12 drives in a JBOD came from the same
-                    manufacturing lot, share the same firmware bug, and experience the same power rail and cooling airflow.
-                  </li>
-                  <li>
-                    <strong>Rebuild stress amplification:</strong> Rebuilding a dead drive forces 100% continuous reads
-                    across all <code>n − 1</code> surviving drives for 24–48 hours—elevating mechanical heat and
-                    vibration right when parity margin is lowest!
-                  </li>
-                  <li>
-                    <strong>Double-failure correlation factor (<em>α</em>):</strong> If a first drive failure raises the
-                    conditional failure rate of siblings by <code>α = 10×</code> during rebuild,{' '}
-                    <code>MTTDL_RAID5</code> drops immediately by <code>10×</code> and{' '}
-                    <code>MTTDL_RAID6</code> drops by <code>100×</code>!
-                  </li>
-                </ul>
+              <ol>
+                <li>
+                  <strong>Start at green <code>State S₀</code> (All <code>n</code> drives healthy):</strong> Red arrow
+                  points right at rate <code>n·λ</code> because <em>any</em> of the <code>n</code> drives can fail first.
+                </li>
+                <li>
+                  <strong>Enter amber <code>State S₁</code> (1 drive dead, rebuilding):</strong> Now two competing clocks
+                  run! The green repair arrow pulls back to <code>S₀</code> at rate <code>μ = 1 / T_reb</code>, while
+                  the red failure arrow pushes forward to <code>S₂</code> (or straight to <code>S_DL</code> for RAID-5!)
+                  at rate <code>(n−1)·λ</code>.
+                </li>
+                <li>
+                  <strong>Enter purple <code>State S₂</code> (RAID-6 only, 0 parity left):</strong> One more failure among
+                  the <code>n−2</code> remaining drives sends the array into the absorbing red state{' '}
+                  <code>S_DL (DATA LOSS)</code>.
+                </li>
+              </ol>
+              <p>
+                Notice the algebraic beauty: because <code>μ ≫ nλ</code> (rebuilds take hours while failures take
+                years), the probability of losing each consecutive race scales by <code>(n−k)λ / μ</code>, giving{' '}
+                <code>MTTDL_RAID5 ∝ μ / λ²</code> and <code>MTTDL_RAID6 ∝ μ² / λ³</code>.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'mttdl-worked-and-correlation',
+          title: 'Worked MTTDL Numbers & Why Correlated Failures Break Naive Math',
+          subtitle: 'Compute 12-drive × 18 TB RAID-5 vs. RAID-6 MTTDL on paper—then expose the independence trap.',
+          tag: 'Worked Trace & Pitfall',
+          fragments: 2,
+          takeaway:
+            'Independent Markov formulas predict 81,000 years for 12×18 TB RAID-5 and 1.4B years for RAID-6, yet real-world batch defects, rack power/cooling events, and rebuild stress shrink MTTDL by 100×–1000×.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.8rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                    <div className="panel-box-title">Hand Calculation: 12 Drives × 18 TB (1.5% AFR)</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                      <li>
+                        <strong>1. Failure rate λ:</strong>{' '}
+                        <span className="mono">λ = 0.015 / 8,760 = 1.71 × 10⁻⁶ hr⁻¹</span>.
+                      </li>
+                      <li>
+                        <strong>2. Rebuild time T_reb at 150 MB/s:</strong>{' '}
+                        <span className="mono">18 TB / (150 MB/s × 3600) = 33.3 hr</span> →{' '}
+                        <span className="mono">μ = 1 / 33.3 = 0.030 hr⁻¹</span>.
+                      </li>
+                      <li>
+                        <strong>3. RAID-5 MTTDL (idealized):</strong>{' '}
+                        <span className="mono">0.030 / (12 × 11 × (1.71×10⁻⁶)²) ≈ 7.77 × 10⁸ hr ≈ 88,700 yr</span>.
+                      </li>
+                      <li>
+                        <strong>4. RAID-6 MTTDL (idealized):</strong>{' '}
+                        <span className="mono">0.030² / (12 × 11 × 10 × (1.71×10⁻⁶)³) ≈ 1.36 × 10¹³ hr ≈ 1.55B yr</span>!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Why Naive MTTDL Overpredicts by 100×–1000×</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                      <li>
+                        <strong>1. Common-cause batches:</strong> All 12 drives in a chassis often share the same factory
+                        lot, firmware bug, power rail, and thermal airflow.
+                      </li>
+                      <li>
+                        <strong>2. Rebuild stress amplification:</strong> Rebuilding forces 100% continuous reads on all{' '}
+                        <span className="mono">n − 1</span> survivors for 33 hours—raising heat &amp; vibration when
+                        parity margin is lowest!
+                      </li>
+                      <li>
+                        <strong>3. Correlation multiplier (<em>α</em>):</strong> If a 1st failure boosts sibling failure
+                        rate by <span className="mono">α = 10×</span>, RAID-5 MTTDL drops <span className="mono">10×</span>{' '}
+                        and RAID-6 drops <span className="mono">α² = 100×</span>!
+                      </li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+              <Callout kind="pitfall" title="And Markov Ignores Latent Sector Errors (UREs) Completely!">
+                The 88,700-year RAID-5 number above assumes every surviving sector on all 11 remaining disks reads cleanly
+                during the 33-hour rebuild. As the very next section proves, scanning 198 TB of consumer SATA disks hits
+                an unreadable sector with &gt;99.9% certainty!
               </Callout>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice the two brittle assumptions baked into classical CTMC MTTDL:
+              </p>
+              <ul>
+                <li>
+                  <strong>Assumption 1 — Exponential repair time:</strong> Real disk rebuilds are roughly deterministic
+                  (~33 hours at 150 MB/s), not memoryless exponential coin flips, though replacing exponential repair
+                  with deterministic time only shifts MTTDL by a small constant factor (~2×).
+                </li>
+                <li>
+                  <strong>Assumption 2 — Statistical independence:</strong> This is the killer assumption! In a 10×
+                  correlated failure storm (power brownout, fan failure, or shared manufacturing defect), conditional
+                  failure rate in <code>S₁</code> and <code>S₂</code> jumps by <code>α</code>, slashing RAID-6 MTTDL
+                  by <code>α²</code> (and ignoring UREs hides the biggest RAID-5 killer of all).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -379,9 +661,79 @@ export const reliabilityMttdlUreTopic: Topic = {
       title: 'Unrecoverable Read Errors (URE), LSE & Silent Corruption Taxonomy',
       depth: 'internals',
       summary:
-        'Compute URE rebuild failure probabilities across consumer vs. enterprise drives and classify LSE, bit-rot, misdirected writes, torn 4 KiB writes, and phantom writes.',
+        'Define URE, LSE, LDPC ECC, and host bus terms, compute URE rebuild failure probabilities across consumer vs. enterprise drives, and classify silent data corruption modes.',
       terms: ['URE', 'Latent Sector Error', 'Bit-Rot', 'Misdirected Write', 'Torn Write', 'Phantom Write'],
       slides: [
+        {
+          id: 'ure-and-lse-primer',
+          title: 'First Principles: Why Drives Fail Single Sectors Silently (URE & LSE)',
+          subtitle: 'Drive capacity grew 1,000× while per-bit error rates only improved 10×—turning cold bad sectors into rebuild killers.',
+          tag: 'Vocabulary Primer',
+          fragments: 2,
+          takeaway:
+            'A Latent Sector Error (LSE) hides silently on cold data until a rebuild reads every sector of the array; at 10⁻¹⁴ URE per bit, reading 198 TB hits a URE almost every time.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">Media Error Vocabulary (On-Canvas)</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>ECC / LDPC (Error-Correcting Code / Low-Density Parity-Check):</strong> Extra math parity
+                      bits stored inside every physical sector by the drive itself to fix minor bit noise automatically.
+                    </li>
+                    <li>
+                      <strong>URE (Unrecoverable Read Error):</strong> Datasheet probability per bit read that internal
+                      LDPC ECC fails (<span className="mono">10⁻¹⁴</span> on consumer SATA,{' '}
+                      <span className="mono">10⁻¹⁵</span> on enterprise SAS, <span className="mono">10⁻¹⁶</span> on
+                      enterprise NVMe).
+                    </li>
+                    <li>
+                      <strong>LSE (Latent Sector Error):</strong> A sector whose bits decayed beyond drive ECC while
+                      sitting unread—throwing an explicit OS <span className="mono">EIO</span> read error only when
+                      finally accessed.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2}>
+                <div className="panel-box" style={{ minWidth: 0, height: '100%' }}>
+                  <div className="panel-box-title">Hardware Stack Terms Used Below</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.58 }}>
+                    <li>
+                      <strong>HBA (Host Bus Adapter):</strong> The PCIe controller card linking CPU/RAM to SAS/SATA
+                      disks.
+                    </li>
+                    <li>
+                      <strong>512e (512-byte emulation):</strong> Physical 4 KiB sectors exposed to legacy software as
+                      eight 512-byte sectors—risking half-written &ldquo;torn&rdquo; 4 KiB pages on power loss.
+                    </li>
+                    <li>
+                      <strong>FUA (Force Unit Access):</strong> Write flag asking the drive to bypass volatile DRAM
+                      cache and commit straight to non-volatile platter/NAND.
+                    </li>
+                    <li>
+                      <strong>Merkle Tree:</strong> Hash tree where each parent pointer stores the expected checksum of
+                      its child block.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                In 1995, a 4 GB hard drive held <code>3.2 × 10¹⁰</code> bits; at a <code>10⁻¹⁴</code> URE rate, reading
+                the whole disk only had a <code>0.03%</code> chance of hitting an unreadable bit. Today’s 18 TB drive
+                holds <strong>4,500× more bits</strong> (<code>1.44 × 10¹⁴</code> bits), while datasheet URE rates only
+                improved by 10×–100×! Worse, an <strong>LSE (Latent Sector Error)</strong> sits invisibly on cold archive
+                blocks for months until a degraded RAID-5 rebuild scans every single sector—hitting the bad sector right
+                when no redundancy remains.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'ure-rebuild-cliff',
           title: 'Unrecoverable Read Errors (URE): Why RAID-5 Died at Multi-TB Scale',
@@ -398,19 +750,19 @@ export const reliabilityMttdlUreTopic: Topic = {
                   revealAllByDefault={false}
                   steps={[
                     {
-                      label: 'Bits Scanned During Full Array Rebuild',
+                      label: '1. Bits Scanned During Full Array Rebuild',
                       tex: 'B = (n - 1) \\times C_{\\text{bytes}} \\times 8',
-                      note: 'For a 12-drive RAID-5 of 18 TB drives, rebuilding 1 dead drive reads 11 × 18 TB = 198 TB = 1.584 × 10¹⁵ bits.',
+                      note: 'Variables: n = array drives, C_bytes = bytes per drive, 8 = bits/byte. For 12-drive RAID-5 of 18 TB drives: 11 × 18 TB = 198 TB = 1.584 × 10¹⁵ bits.',
                     },
                     {
-                      label: 'Exact Binomial / Poisson URE Probability',
+                      label: '2. Exact Binomial / Poisson URE Probability',
                       tex: 'P(\\ge 1\\text{ URE}) = 1 - (1 - p_{\\text{bit}})^B \\approx 1 - e^{-B \\cdot p_{\\text{bit}}}',
-                      note: 'Consumer SATA specs p_bit = 10⁻¹⁴; Enterprise SAS/HDD specs 10⁻¹⁵; Enterprise NVMe typically specs 10⁻¹⁶ to 10⁻¹⁷.',
+                      note: 'Variables: p_bit = per-bit URE probability (10⁻¹⁴ consumer SATA; 10⁻¹⁵ enterprise SAS; 10⁻¹⁶ to 10⁻¹⁷ enterprise NVMe).',
                     },
                     {
-                      label: 'Plugging in 198 TB (1.584 × 10¹⁵ bits)',
-                      tex: 'p = 10^{-14} \\implies \\lambda_{\\text{URE}} = 15.84 \\implies P(\\text{URE}) = 1 - e^{-15.84} = 99.99998\\%',
-                      note: 'Even at Enterprise SAS p = 10⁻¹⁵, λ_URE = 1.584 → P(URE) = 79.5%! Single-parity rebuild is Russian roulette at 18 TB.',
+                      label: '3. Plugging in 198 TB (B = 1.584 × 10¹⁵ bits)',
+                      tex: 'p = 10^{-14} \\implies B\\cdot p = 15.84 \\implies P(\\text{URE}) = 1 - e^{-15.84} = 99.99998\\%',
+                      note: 'Even at Enterprise SAS p = 10⁻¹⁵, expected UREs = 1.584 → P(≥1 URE) = 79.5%! Single-parity rebuild is Russian roulette at 18 TB.',
                     },
                   ]}
                 />
@@ -420,7 +772,7 @@ export const reliabilityMttdlUreTopic: Topic = {
                   <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Latent Sector Error (LSE) vs. Bit-Rot</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                      An <strong>LSE</strong> occurs when the drive’s own internal LDPC/ECC fails on read and the drive
+                      An <strong>LSE</strong> occurs when the drive’s own internal LDPC ECC fails on read and the drive
                       returns an explicit <code>MEDIUM ERROR / EIO</code>. LSEs hide quietly on cold sectors for months
                       until a rebuild reads every sector!
                     </p>
@@ -429,8 +781,8 @@ export const reliabilityMttdlUreTopic: Topic = {
                     <div className="panel-box-title">Why UREs Don’t Always Kill the Whole Volume</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       On RAID-5, hitting one URE during rebuild leaves one 4 KiB stripe unrecoverable (corrupting a file
-                      or metadata B-tree). Smart engines (ZFS, Ceph, mdadm) skip the bad block rather than aborting
-                      the entire rebuild—or use <strong>RAID-6</strong> so the second parity repairs the URE.
+                      or metadata B-tree). Smart engines (ZFS, Ceph, <code>mdadm</code>) skip the bad block rather than
+                      aborting the entire rebuild—or use <strong>RAID-6</strong> so the second parity repairs the URE.
                     </p>
                   </div>
                 </div>
@@ -441,12 +793,12 @@ export const reliabilityMttdlUreTopic: Topic = {
             <>
               <p>
                 Notice the subtle difference between <strong>spec-sheet worst-case URE</strong> (<code>10⁻¹⁴</code> or{' '}
-                <code>10⁻¹⁵</code>) and empirical field rates: modern drives use strong <strong>LDPC</strong> internal
+                <code>10⁻¹⁵</code>) and empirical field behavior: modern drives use strong <strong>LDPC</strong> internal
                 ECC, so actual unrecoverable errors often cluster on physically damaged platters/dies (causing bursts of
-                LSEs in a small LBA range) rather than uniform i.i.d. single-bit failures. Regardless, Schroeder et al.
-                (USENIX FAST 2010) and Bairavasundaram et al. (SIGMETRICS 2007) observed <strong>3%–8% of nearline drives
-                developing LSEs</strong> within their first few years—making dual parity (RAID-6 / 3-way replication)
-                and periodic background scrubbing non-negotiable.
+                LSEs in a small LBA range) rather than uniform independent single-bit failures. Regardless, Schroeder et
+                al. (USENIX FAST 2010) and Bairavasundaram et al. (SIGMETRICS 2007) observed <strong>3%–8% of nearline
+                drives developing LSEs</strong> within their first few years—making dual parity (RAID-6 / 3-way
+                replication) and periodic background scrubbing mandatory.
               </p>
             </>
           ),
@@ -479,7 +831,7 @@ export const reliabilityMttdlUreTopic: Topic = {
                     'Bit flips in controller SRAM, PCIe/SATA cable, or media beyond ECC detection before/after drive ECC.',
                   state: {
                     'Media State': 'Wrong bit(s) delivered with no ECC error flag',
-                    'Drive Response': 'Returns 200 OK with corrupted payload',
+                    'Drive Response': 'Returns OK with corrupted payload',
                     'Silent?': 'YES — undetectable without end-to-end host/PI checksum!',
                   },
                 },
@@ -523,21 +875,29 @@ export const reliabilityMttdlUreTopic: Topic = {
           notes: (
             <>
               <p>
-                Every storage architect must internalize the distinction between <strong>loud media errors (LSEs)</strong>{' '}
-                and <strong>silent data corruptions</strong>:
+                Step through all five tabs in the trace above to understand why{' '}
+                <strong>drive-internal ECC is never enough</strong>:
               </p>
               <ul>
                 <li>
-                  <strong>Drive-internal ECC is strictly local:</strong> It verifies that the physical bits read back
-                  match the bits the drive’s write channel last encoded at that physical track. It has{' '}
-                  <em>zero knowledge</em> of which logical block address (LBA) the OS intended to write, whether a 4 KiB
-                  OS page was torn across 512B sectors, or whether a volatile DRAM write cache dropped an entire write!
+                  <strong>Step 1 (LSE) vs. Steps 2–5 (Silent Corruption):</strong> An LSE is loud—the drive refuses to
+                  return bytes and throws <code>EIO</code>. In Steps 2–5, the drive returns <code>0 (Success)</code>{' '}
+                  along with wrong bytes!
                 </li>
                 <li>
-                  <strong>Phantom writes are the ultimate test:</strong> Because the old block on disk already has
-                  valid internal ECC <em>and</em> the right LBA, any checksum stored <em>alongside the block itself</em>{' '}
-                  also matches the stale data. Only storing the expected checksum in the <strong>parent pointer</strong>{' '}
-                  (Merkle tree, as in ZFS/Btrfs/Ceph BlueStore) catches a phantom write.
+                  <strong>Step 3 (Misdirected Write):</strong> Why did drive ECC pass? Because the controller received a
+                  valid block B, computed valid ECC for B, and physically wrote both onto LBA A’s platter track!
+                </li>
+                <li>
+                  <strong>Step 4 (Torn 4 KiB Write):</strong> When a <code>512e</code> drive splits an OS 4 KiB page
+                  into eight 512 B sectors and power dies halfway, each 512 B sector has valid ECC for its own half,
+                  creating a corrupted Franken-page.
+                </li>
+                <li>
+                  <strong>Step 5 (Phantom Write):</strong> The hardest bug in storage! Because the stale block on disk
+                  already has valid ECC <em>and</em> the right LBA, any checksum stored <em>inside the block itself</em>{' '}
+                  also validates! Only storing the expected hash in the <strong>parent pointer</strong> (Merkle tree,
+                  taught in Section 1.3 and Chapter 7) catches a lost write.
                 </li>
               </ul>
             </>

@@ -89,8 +89,78 @@ export const semverAndSatComplexityTopic: Topic = {
       depth: 'concept',
       summary:
         'How MAJOR.MINOR.PATCH intervals work under caret (^) and tilde (~) operators, why 0.x releases break expectations, and how single-version constraints create diamond conflicts.',
-      terms: ['SemVer', 'caret range', 'tilde range', 'diamond dependency', 'single-version invariant'],
+      terms: ['direct dependency', 'transitive dependency', 'SemVer', 'caret range', 'tilde range', 'diamond dependency', 'single-version invariant'],
       slides: [
+        {
+          id: 'dependency-graph-and-semver-primer',
+          title: 'First Principles: Dependency Graphs, SemVer & Why Solvers Exist',
+          subtitle: 'Define direct vs. transitive dependencies, MAJOR.MINOR.PATCH versioning, and single-version runtimes.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Your app declares direct dependencies, which pull in transitive dependencies forming a graph; when two libraries require the same shared package under a single-version runtime, a dependency solver must find one version triple (MAJOR.MINOR.PATCH) satisfying every edge.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Direct, Transitive &amp; Single-Version Invariant
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Direct dependency:</strong> A package your project explicitly lists (e.g., <code>app → web</code>).
+                    </li>
+                    <li>
+                      <strong>Transitive dependency:</strong> A dependency pulled in by one of your dependencies (e.g.,{' '}
+                      <code>web → http</code>).
+                    </li>
+                    <li>
+                      <strong>Single-version invariant:</strong> Runtimes like Python (<code>sys.modules</code>), Go, and
+                      C/C++ allow <em>only one version</em> of a package name in memory at once—so every edge pointing
+                      to <code>http</code> must agree on one shared version!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Semantic Versioning (SemVer: MAJOR.MINOR.PATCH)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>MAJOR</code> (1.x.x):</strong> Breaking API changes—callers may fail without code edits.
+                    </li>
+                    <li>
+                      <strong><code>MINOR</code> (x.2.x):</strong> Backwards-compatible new features.
+                    </li>
+                    <li>
+                      <strong><code>PATCH</code> (x.x.3):</strong> Backwards-compatible bug fixes.
+                    </li>
+                    <li>
+                      <strong>Dependency Solver:</strong> The algorithm that translates human version ranges into math
+                      intervals and searches for one valid version assignment across the whole graph.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before looking at range operators and graph conflicts, anchor the vocabulary on these two cards. On the
+                left, notice why package managers cannot simply pick the newest release of each library independently: if
+                both <code>web</code> and <code>auth</code> depend on <code>http</code> inside a single-version runtime,
+                they share one global slot.
+              </p>
+              <p>
+                On the right, <strong>SemVer</strong> encodes API compatibility as three integers (<code>MAJOR.MINOR.PATCH</code>).
+                Next, see how shorthand operators like <code>^</code> and <code>~</code> convert those triples into
+                precise mathematical intervals.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'semver-operators-and-0x-edge-cases',
           title: 'SemVer Range Math: Caret (^), Tilde (~) & Zero-Major Edge Cases',
@@ -156,6 +226,12 @@ export const semverAndSatComplexityTopic: Topic = {
                     tex={'\\text{Constraint}(P) = \\bigcap_{e \\in \\text{inEdges}(P)} I_e, \\qquad \\text{Valid}(v) \\iff v \\in \\text{Constraint}(P)'}
                     display
                   />
+                  <p style={{ margin: '0.35rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
+                    Where <MathFormula tex="P" /> is a package, <MathFormula tex="\text{inEdges}(P)" /> are all incoming
+                    dependency edges, <MathFormula tex="I_e" /> is the allowed version interval on edge{' '}
+                    <MathFormula tex="e" />, and <MathFormula tex="v" /> is a candidate version (e.g.,{' '}
+                    <MathFormula tex="[1.4,2.0) \cap [1.5,1.6) = [1.5,1.6)" />).
+                  </p>
                 </div>
               </Fragment>
             </div>
@@ -163,8 +239,17 @@ export const semverAndSatComplexityTopic: Topic = {
           notes: (
             <div>
               <p>
-                Before a solver can construct a dependency graph, every human-written specifier (<code>^</code>, <code>~</code>,{' '}
-                <code>&gt;=1.4,&lt;2</code>, or Python <code>~=3.10</code>) is normalized into a union of disjoint intervals over totally ordered version tuples.
+                Walk left-to-right across the two cards: the left card shows <strong>Caret (<code>^</code>)</strong>{' '}
+                locking the leftmost non-zero digit—<code>^1.2.3</code> allows minor/patch bumps up to <code>2.0.0</code>,
+                whereas <code>^0.2.3</code> shrinks to <code>[0.2.3, 0.3.0)</code> because <code>0.x</code> releases are
+                unstable! The right card shows <strong>Tilde (<code>~</code>)</strong> locking the minor version and
+                pre-release tags sorting below final releases.
+              </p>
+              <p>
+                Every human specifier (<code>^</code>, <code>~</code>, <code>&gt;=1.4,&lt;2</code>, or Python{' '}
+                <code>~=3.10</code>) compiles into an interval <MathFormula tex="I_e" />, and a valid version{' '}
+                <MathFormula tex="v" /> for package <MathFormula tex="P" /> must lie inside the intersection of all
+                incoming constraints <MathFormula tex="\text{inEdges}(P)" />.
               </p>
               <Callout kind="pitfall" title="Pre-Release & Zero-Major Surprises">
                 <p>
@@ -201,10 +286,18 @@ export const semverAndSatComplexityTopic: Topic = {
           notes: (
             <div>
               <p>
+                Look at both diamond graphs side by side. On the green left diamond, <code>app 1.0.0</code> depends on{' '}
+                <code>web</code> (asking for <code>http ^1.4</code>, i.e., <code>[1.4, 2.0)</code>) and{' '}
+                <code>auth</code> (asking for <code>http ~1.5.0</code>, i.e., <code>[1.5, 1.6)</code>). Intersecting
+                those two intervals yields <code>[1.5, 1.6)</code>, so picking <code>http 1.5.3</code> satisfies both!
+              </p>
+              <p>
+                Now look at the red right diamond: <code>web</code> demands <code>[2.0, 3.0)</code> while{' '}
+                <code>auth</code> demands <code>[1.0, 2.0)</code>—an empty intersection (<MathFormula tex="\emptyset" />).
                 Python (<code>sys.modules</code>), Go, Rust (same major semver crate in public API), and C/C++ (single global ELF symbol namespace) cannot easily load two arbitrary versions of the same package simultaneously without symbol collisions or type-identity mismatches.
               </p>
               <p>
-                Under this <strong>single-version-per-package invariant</strong>, every transitive edge constrains the exact same global package variable. Chronological backtracking (such as early Python <code>pip</code> or naive recursive resolvers) fails catastrophically on large trees because it has no memory of <em>which</em> earlier decision caused a downstream conflict.
+                Under this <strong>single-version-per-package invariant</strong>, chronological backtracking (trying every patch version of 10 unrelated packages <code>B..K</code> before noticing <code>A</code> and <code>Z</code> clash) explodes exponentially (<MathFormula tex="50^{10}" /> branches).
               </p>
             </div>
           ),
@@ -221,6 +314,70 @@ export const semverAndSatComplexityTopic: Topic = {
       prerequisites: ['Section 4.1.1 (SemVer Ranges & Diamond Graphs)'],
       terms: ['3-SAT', 'NP-completeness', 'gadget construction', 'satisfiability', 'decision problem'],
       slides: [
+        {
+          id: 'what-3sat-and-reduction-mean',
+          title: 'Intuition: Why Version Solving Is Just as Hard as 3-SAT',
+          subtitle: 'Define Boolean 3-SAT, NP-completeness, and polynomial reduction before the formal proof.',
+          tag: 'Theory Primer',
+          fragments: 1,
+          takeaway: 'In 3-SAT, each Boolean variable must be consistently True or False across clauses of 3 literals; modeling True/False as versions 1.0/2.0 of a single-version package lets dependency graphs encode arbitrary 3-SAT puzzles.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    What Is 3-SAT &amp; NP-Completeness?
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>3-SAT:</strong> Given <MathFormula tex="n" /> Boolean variables (<MathFormula tex="x_1, x_2, \dots" />)
+                      and <MathFormula tex="m" /> clauses of 3 literals like{' '}
+                      <MathFormula tex="(x_1 \lor \neg x_2 \lor x_3)" />, can we assign True/False so every clause has
+                      at least one true literal?
+                    </li>
+                    <li>
+                      <strong>NP-complete:</strong> Checking a proposed answer is fast (polynomial time), but no known
+                      algorithm finds an answer faster than exponential worst-case time.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    The Reduction Idea (Polynomial Translation)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Variable gadget:</strong> Package <code>X₁</code> has two versions: <code>1.0</code> (= True)
+                      and <code>2.0</code> (= False). Single-version uniqueness guarantees <code>X₁</code> cannot be both!
+                    </li>
+                    <li>
+                      <strong>Clause gadget:</strong> Clause <code>C₁ = (x₁ ∨ ¬x₂ ∨ x₃)</code> becomes package{' '}
+                      <code>C₁</code> with versions <code>1.0, 2.0, 3.0</code>—picking one satisfies one literal!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['3-SAT', 'NP-completeness', 'polynomial reduction', 'gadget'],
+          notes: (
+            <>
+              <p>
+                Why did naive dependency backtracking explode to <MathFormula tex="50^{10}" /> steps in Section 4.1.1? Is
+                there a clever linear-time algorithm waiting to be discovered—or is version resolution{' '}
+                <em>fundamentally</em> hard in the worst case?
+              </p>
+              <p>
+                Look at the two cards: <strong>3-SAT</strong> is the canonical NP-complete puzzle where Boolean choices
+                interact globally. If we can translate any 3-SAT formula quickly into packages and version ranges (right
+                card), then any fast dependency solver could immediately solve 3-SAT too—proving version resolution is
+                NP-complete! Follow the 4-step proof on the next slide.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'three-sat-to-package-resolution-derivation',
           title: 'Polynomial-Time Reduction: 3-SAT ≤ₚ Package Version Resolution',

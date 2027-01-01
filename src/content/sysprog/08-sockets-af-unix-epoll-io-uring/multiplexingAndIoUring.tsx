@@ -187,8 +187,19 @@ export const multiplexingAndIoUringTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an important event-loop rule: keep <code>EPOLLOUT</code> <strong>unregistered</strong> while your
-                outbound write queue is empty! A connected socket’s send buffer is almost always writable, so leaving{' '}
+                <strong>State-Machine Walkthrough:</strong> Follow the four rows in the trace above from top to bottom.
+                In <strong>Step 1</strong>, creating the socket with <code>SOCK_NONBLOCK | SOCK_CLOEXEC</code> sets{' '}
+                <code>O_NONBLOCK</code> atomically (saving extra <code>fcntl()</code> calls). In <strong>Step 2</strong>,
+                calling <code>connect()</code> sends the TCP <code>SYN</code> immediately and returns <code>-1</code> with{' '}
+                <code>errno == EINPROGRESS</code> while the handshake is in flight—this is normal, not an error, so you
+                register the FD for <code>EPOLLOUT</code>. In <strong>Step 3</strong>, when <code>EPOLLOUT</code> fires,
+                you <em>must</em> call <code>getsockopt(fd, SOL_SOCKET, SO_ERROR, &amp;err, &amp;len)</code>: the kernel
+                marks the socket writable on <em>both</em> a completed handshake (<code>err == 0</code>) and a failed
+                handshake (<code>err == ECONNREFUSED</code> or <code>ETIMEDOUT</code>).
+              </p>
+              <p>
+                In <strong>Step 4</strong>, once connected, keep <code>EPOLLOUT</code> <strong>unregistered</strong> while
+                your outbound write queue is empty! A connected socket’s send buffer is almost always writable, so leaving{' '}
                 <code>EPOLLOUT</code> armed under level-triggered <code>EPOLLLT</code> spins your CPU at 100% waking up
                 every iteration with nothing to write. Arm <code>EPOLLOUT</code> only when <code>write()</code> returns a
                 short count or <code>EAGAIN</code>, and disarm it once the outbound queue drains.
@@ -251,7 +262,7 @@ export const multiplexingAndIoUringTopic: Topic = {
                 </div>
               </Fragment>
               <Fragment index={1} focusMode="highlight">
-                <Callout kind="pitfall" title="Watch Out for epoll’s Silent `dup()` / `fork()` Trap">
+                <Callout kind="pitfall" title="Watch Out for epoll’s Silent dup() / fork() Trap">
                   <code>epoll_ctl()</code> registers the underlying <strong>Open File Description</strong> (<code>struct file*</code>)
                   keyed with the numeric FD, NOT just the FD integer! If you <code>dup()</code> or <code>fork()</code> a
                   socket, calling <code>close(fd)</code> on one copy removes the FD from the table only when <code>f_count</code>{' '}
@@ -266,15 +277,24 @@ export const multiplexingAndIoUringTopic: Topic = {
           notes: (
             <>
               <p>
-                Under Linux, each <code>epoll_create1(EPOLL_CLOEXEC)</code> allocates a kernel <code>struct eventpoll</code>{' '}
-                containing a red-black tree (indexing monitored FDs by <code>struct file*</code> + fd) and a doubly-linked
-                ready list (<code>rdllist</code>). When a NIC softirq delivers a packet to a socket, the socket’s wake
-                callback appends its <code>epitem</code> to <code>rdllist</code> in $O(1)$ time.
+                <strong>Reading the Multiplexer Table:</strong> Walk down the four rows to see why C10K forced Linux and BSD
+                off legacy POSIX APIs. <code>select()</code> uses fixed 1024-bit <code>fd_set</code> bitmasks—passing any
+                FD &ge; 1024 (<code>FD_SETSIZE</code>) writes past the array and corrupts stack memory, and the caller must
+                rebuild the bitmask before every call. <code>poll()</code> replaces the bitmask with a variable-length{' '}
+                <code>struct pollfd[]</code> array (lifting the 1024 limit), but still copies all <em>N</em> entries across
+                the user/kernel boundary and scans every slot in <code>O(N_fds)</code> per wakeup.
               </p>
               <p>
-                In multi-process servers sharing one listening socket across <code>fork()</code> (when not using{' '}
-                <code>SO_REUSEPORT</code>), pass <code>EPOLLEXCLUSIVE</code> on <code>EPOLL_CTL_ADD</code> (Linux 4.5+)
-                so one incoming connection wakes one worker instead of thundering-herding all workers.
+                By contrast, Linux <code>epoll_create1(EPOLL_CLOEXEC)</code> allocates a kernel <code>struct eventpoll</code>{' '}
+                with a red-black tree (indexing monitored FDs by <code>struct file*</code> + fd) and a doubly-linked ready
+                list (<code>rdllist</code>). When a NIC softirq delivers a packet, the socket’s wake callback appends its{' '}
+                <code>epitem</code> to <code>rdllist</code> in <code>O(1)</code> time, so <code>epoll_wait()</code> returns
+                only active FDs in <code>O(N_ready)</code>. BSD/macOS <code>kqueue</code> achieves the same{' '}
+                <code>O(N_ready)</code> scaling with <code>struct kevent</code> filters—batching interest updates and event
+                harvesting in one <code>kevent()</code> call while natively watching sockets, signals, files, and{' '}
+                <code>EVFILT_PROC</code> process exits. Finally, when sharing one listening socket across <code>fork()</code>{' '}
+                (without <code>SO_REUSEPORT</code>), pass <code>EPOLLEXCLUSIVE</code> (Linux 4.5+) so one incoming
+                connection wakes one worker instead of thundering-herding all workers.
               </p>
             </>
           ),
@@ -291,8 +311,13 @@ export const multiplexingAndIoUringTopic: Topic = {
               <Fragment index={0} focusMode="highlight">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
                   <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--danger)' }}>
-                    Two Fatal EPOLLET Failure Modes
+                    EPOLLLT vs. EPOLLET &amp; Two Fatal Edge-Triggered Traps
                   </div>
+                  <p style={{ margin: '0 0 0.4rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <strong><code>EPOLLLT</code> (level-triggered, default):</strong> fires on every <code>epoll_wait()</code>{' '}
+                    while unread bytes remain. <strong><code>EPOLLET</code> (edge-triggered):</strong> fires <em>once</em>{' '}
+                    only when new data arrives.
+                  </p>
                   <ol style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                     <li>
                       <strong>The Stranded-Buffer Hang:</strong> 2,500 B arrive; handler reads 1,024 B and returns to{' '}
@@ -334,13 +359,24 @@ export const multiplexingAndIoUringTopic: Topic = {
           notes: (
             <>
               <p>
-                Don’t assume <code>EPOLLET</code> is always faster than <code>EPOLLLT</code>! In real benchmarks (e.g.
-                single-packet request/response services where a single <code>read()</code> consumes the entire message),{' '}
-                <code>EPOLLET</code> forces a <em>second</em> wasted <code>read()</code> syscall just to observe{' '}
-                <code>-1 (EAGAIN)</code>, whereas <code>EPOLLLT</code> can skip the extra <code>read()</code> if{' '}
-                <code>n &lt; buf_len</code>. <code>EPOLLET</code> shines when avoiding repeated{' '}
-                <code>epoll_ctl(EPOLL_CTL_MOD)</code> churn on high-concurrency connections with thread pools or partial
-                reads/writes.
+                <strong>Walking Both Cards:</strong> Start on the left card comparing <code>EPOLLLT</code> and{' '}
+                <code>EPOLLET</code>. Under level-triggered <code>EPOLLLT</code>, if 2,500 B arrive and you read 1,024 B,
+                the next <code>epoll_wait()</code> wakes immediately because 1,476 B remain in the receive buffer. Under
+                edge-triggered <code>EPOLLET</code>, that transition fired only once when the packet arrived—if you stop
+                after 1,024 B without draining to <code>EAGAIN</code>, the remaining 1,476 B sit stranded indefinitely. Yet
+                draining unconditionally in a tight loop creates the opposite bug (greedy-reader starvation), so production
+                loops cap each tick at a fairness budget (such as 64 KiB) and defer any still-readable FD to a user-space
+                ready queue.
+              </p>
+              <p>
+                On the right card, remember that <code>EPOLLET</code> does <em>not</em> guarantee single-thread ownership:
+                if a new packet arrives while Worker 1 is still parsing <code>fd=9</code>, a second edge wakes Worker 2 on
+                the same socket! Adding <code>EPOLLONESHOT</code> tells the kernel to suppress further events for{' '}
+                <code>fd=9</code> after one wakeup until Worker 1 finishes and explicitly re-arms it with{' '}
+                <code>EPOLL_CTL_MOD</code>. Finally, don’t assume <code>EPOLLET</code> is always faster than{' '}
+                <code>EPOLLLT</code>: in single-packet request/response services where one <code>read()</code> consumes the
+                whole message, <code>EPOLLET</code> forces a wasted second <code>read()</code> just to observe{' '}
+                <code>EAGAIN</code>, whereas <code>EPOLLLT</code> can skip it whenever <code>n &lt; buf_len</code>.
               </p>
             </>
           ),
@@ -448,6 +484,30 @@ io_uring_submit(&ring); // 1 syscall submits; CQE repeats w/ IORING_CQE_F_MORE!`
           terms: ['io_uring', 'liburing', 'IORING_SETUP_SINGLE_ISSUER', 'io_uring_register_buffers', 'io_uring_prep_multishot_accept', 'IORING_CQE_F_MORE'],
           notes: (
             <>
+              <p>
+                <strong>Guided Walkthrough of <code>IoUringRingsSvg</code>:</strong> Read the diagram clockwise starting on
+                the left box (<strong>Userspace Event Loop</strong>). (1) Your application writes one or more Submission
+                Queue Entries (SQEs) into the top shared memory ring (<strong>Shared mmap: SQ Ring</strong>) and publishes
+                them via an atomic store-release to <code>sq.tail</code>. Notice the lock-free single-producer/single-consumer
+                ownership split: on the SQ ring, <strong>User owns <code>tail</code></strong> (writes new requests) and{' '}
+                <strong>Kernel owns <code>head</code></strong> (advances as it consumes them). (2) Follow the upper purple
+                line rightward into <strong>Linux Kernel io_uring</strong>: a single <code>io_uring_enter()</code> syscall
+                submits the whole batch at once—or, with <code>IORING_SETUP_SQPOLL</code>, a dedicated kernel poller thread
+                watches <code>sq.tail</code> continuously so hot-path submissions require <strong>zero syscalls</strong>.
+              </p>
+              <p>
+                (3) Inside the kernel box, non-blocking sockets execute inline on the fast path while blocking ops (such as
+                buffered disk reads) fall back to <code>io-wq</code> worker threads. Look at the{' '}
+                <strong>Registered SOTA Resources</strong> panel: pre-registering <strong>Pinned Buffers</strong>{' '}
+                (<code>io_uring_register_buffers()</code>) maps memory pages into the kernel once up front to skip
+                per-operation <code>get_user_pages()</code> (GUP), pre-registering a <strong>Fixed FD Table</strong>{' '}
+                (<code>io_uring_register_files()</code> + <code>IOSQE_FIXED_FILE</code>) skips per-op atomic{' '}
+                <code>fdget()</code>/<code>fdput()</code> refcounting, and <strong>Multishot Accept / Recv</strong> keeps
+                one SQE armed across many completions. (4) Finally, follow the bottom green arrows leftward through{' '}
+                <strong>Shared mmap: CQ Ring</strong>: here ownership reverses—<strong>Kernel owns <code>tail</code></strong>{' '}
+                (posts Completion Queue Entries) and <strong>User owns <code>head</code></strong>, allowing your event loop
+                to reap CQEs from <code>mmap</code> memory with <strong>zero syscalls</strong>.
+              </p>
               <p>
                 Modern Linux 5.19–6.x <code>io_uring</code> networking adds <strong>provided buffer rings</strong>{' '}
                 (<code>io_uring_register_buf_ring</code>) paired with <strong>multishot <code>recv</code></strong>{' '}

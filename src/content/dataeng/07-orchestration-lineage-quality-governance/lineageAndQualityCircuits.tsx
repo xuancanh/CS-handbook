@@ -113,6 +113,48 @@ export const lineageAndQualityCircuitsTopic: Topic = {
       terms: ['OpenLineage', 'RunEvent', 'Facet', 'ColumnLineageFacet', 'SQLGlot', 'Marquez', 'blast radius'],
       slides: [
         {
+          id: 'what-is-data-lineage-primer',
+          title: 'Basics: Table vs. Column Lineage & Why OpenLineage Exists',
+          subtitle: 'Before inspecting RunEvents and AST visitors, understand how lineage answers "who breaks if I drop this column?"',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Column-level lineage maps exact field-to-field transformations so schema changes flag only affected downstream owners without noisy regex scraping.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Lineage Directions (Plain English)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Forward Blast Radius:</strong> “If my team renames <code>amount_cents</code> in <code>raw.checkout_events</code>, which 2 dashboards or ML features actually break?”</li>
+                  <li><strong>Backward Root Cause:</strong> “Executive revenue spiked 40% today—which upstream ingestion job or SQL model feeds <code>daily_net_usd</code>?”</li>
+                  <li><strong>Table vs. Column Granularity:</strong> Table lineage says 40 tables touch <code>raw_orders</code>; column lineage proves only 2 read <code>discount_pct</code>.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>OpenLineage Protocol Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>RunEvent:</strong> Standard JSON telemetry event emitted when a job starts, finishes, or fails.</li>
+                  <li><strong>Job &amp; Dataset:</strong> Canonical graph nodes identified by <code>(namespace, name)</code> across Spark, Trino, dbt, and Airflow.</li>
+                  <li><strong>Facet:</strong> Typed JSON attachment carrying schema, row counts, SQL query text, or column-to-column lineage edges.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['OpenLineage', 'RunEvent', 'Facet', 'blast radius'],
+          notes: (
+            <>
+              <p>
+                Start on the left panel to anchor why column-level lineage matters in real organizations: without it,
+                engineers changing one upstream microservice column either break downstream dashboards blindly or stall
+                deployments out of fear.
+              </p>
+              <p>
+                Look at the right panel: instead of brittle regex scripts parsing SQL logs after the fact,{' '}
+                <strong>OpenLineage</strong> gives every engine (Spark, dbt, Trino, Flink, Airflow) one shared{' '}
+                <code>RunEvent</code> schema so lineage graphs stay accurate across heterogeneous stacks.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'openlineage-model',
           title: 'The OpenLineage Wire Model & Column-Level Graph',
           subtitle: 'Table-level lineage tells you 40 tables depend on raw_orders; column-level lineage tells you only 2 actually read discount_pct.',
@@ -203,12 +245,21 @@ export const lineageAndQualityCircuitsTopic: Topic = {
           ),
           terms: ['Catalyst LogicalPlan', 'SQLGlot', 'Marquez', 'DataHub', 'forward traversal'],
           notes: (
-            <Callout kind="production" title="Avoid Blocking Production Jobs on Lineage HTTP Calls">
-              Never configure an OpenLineage HTTP transport with synchronous retries on the Spark driver critical path.
-              If the metadata server experiences a 30-second GC pause, synchronous lineage emission stalls every query.
-              Emit OpenLineage events via a bounded-queue async HTTP client or Kafka topic transport with drop-on-full
-              backpressure so compute SLAs remain isolated from metadata availability.
-            </Callout>
+            <>
+              <p>
+                Follow the 4-step sequence diagram top to bottom: (1) the engine parses and binds column references in its
+                logical plan; (2) the OpenLineage listener walks expression IDs to construct a{' '}
+                <code>ColumnLineageFacet</code> without fragile regexes; (3) the listener emits the{' '}
+                <code>RunEvent</code> asynchronously to Marquez or DataHub; and (4) on future pull requests, CI queries
+                that graph forward to warn exact downstream owners before breaking changes merge.
+              </p>
+              <Callout kind="production" title="Avoid Blocking Production Jobs on Lineage HTTP Calls">
+                Never configure an OpenLineage HTTP transport with synchronous retries on the Spark driver critical path.
+                If the metadata server experiences a 30-second GC pause, synchronous lineage emission stalls every query.
+                Emit OpenLineage events via a bounded-queue async HTTP client or Kafka topic transport with drop-on-full
+                backpressure so compute SLAs remain isolated from metadata availability.
+              </Callout>
+            </>
           ),
         },
       ],

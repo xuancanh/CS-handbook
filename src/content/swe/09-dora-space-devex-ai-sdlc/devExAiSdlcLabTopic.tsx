@@ -55,12 +55,40 @@ export const devExAiSdlcLabTopic: Topic = {
           ),
           terms: ['PR Pickup Time', 'stacked PRs', 'AGENTS.md', 'clone detection'],
           notes: (
-            <Callout kind="production" title="Decompose Lead Time Into 4 Sub-Clocks">
-              Never look at Lead Time for Changes as a single blurry number. Split it into: (1){' '}
-              <strong>Coding → PR Open</strong>, (2) <strong>PR Open → First Review</strong> (often the #1 bottleneck!),
-              (3) <strong>Review → Merge</strong> (CI wait + rework cycles), and (4) <strong>Merge → Production</strong>{' '}
-              (CD batching/deploy). Fixing #2 or #4 often cuts total Lead Time by 70% without asking anyone to type faster.
-            </Callout>
+            <>
+              <p>
+                Walk through all four production triage recipes across both panels:
+              </p>
+              <ul>
+                <li>
+                  <strong>Recipe 1 — High Lead Time (48h) Despite Fast CI (12m):</strong> The bottleneck is almost
+                  certainly <em>PR Pickup Time</em> (36h waiting for first human review). Instrument pickup latency
+                  separately, cap PRs under 300 LOC, and institute stacked PRs plus team review SLAs.
+                </li>
+                <li>
+                  <strong>Recipe 2 — CFO Questions Platform Team Budget:</strong> Infrastructure activity reports
+                  (&ldquo;upgraded 4 Kubernetes clusters&rdquo;) fail executive audits because they lack business
+                  leverage. Translate work into quarterly <em>DevEx hours reclaimed × headcount ROI</em> alongside CFR
+                  reductions.
+                </li>
+                <li>
+                  <strong>Recipe 3 — Four Duplicate JWT Helpers in Three Weeks:</strong> Agents lack a shared module map
+                  and default to regenerating helpers locally. Document canonical shared modules in{' '}
+                  <code>AGENTS.md</code> and wire AST/clone duplication warnings into CI.
+                </li>
+                <li>
+                  <strong>Recipe 4 — Unmaintainable 700-Line AI PR Merged by Junior Dev:</strong> Missing authorship
+                  accountability and verification depth. Require an author walkthrough summary in the PR description plus
+                  mutation or property tests on critical paths before merge.
+                </li>
+              </ul>
+              <Callout kind="production" title="Decompose Lead Time Into 4 Sub-Clocks">
+                Never look at Lead Time for Changes as a single blurry number. Split it into: (1){' '}
+                <strong>Coding → PR Open</strong>, (2) <strong>PR Open → First Review</strong> (often the #1 bottleneck!),
+                (3) <strong>Review → Merge</strong> (CI wait + rework cycles), and (4) <strong>Merge → Production</strong>{' '}
+                (CD batching/deploy). Fixing #2 or #4 often cuts total Lead Time by 70% without asking anyone to type faster.
+              </Callout>
+            </>
           ),
         },
         {
@@ -118,7 +146,7 @@ export const devExAiSdlcLabTopic: Topic = {
           terms: ['Goodhart Law', 'AGENTS.md', 'DORA + SPACE', 'verification gate'],
           notes: (
             <p>
-              With Chapters 7, 8, and 9 complete, you now span the full Staff/Principal engineering arc of Book #33:{' '}
+              With Chapters 7, 8, and 9 complete, you now span the full Staff/Principal engineering arc of Software Engineering:{' '}
               <strong>Reliability &amp; Incident Command</strong> (SLOs, Multi-Window Burn Rates, PRRs, ICS, Blameless
               Postmortems), <strong>Socio-Technical Scaling</strong> (Team Topologies, Cognitive Load, Paved Roads,
               Staff+ Archetypes), and <strong>Engineering Telemetry &amp; AI-Era SDLC Governance</strong> (DORA, SPACE,

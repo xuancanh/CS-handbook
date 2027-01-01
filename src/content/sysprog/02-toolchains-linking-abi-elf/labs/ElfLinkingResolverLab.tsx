@@ -152,7 +152,7 @@ const ELF_SEGMENTS: ElfSegmentItem[] = [
     type: 'No Segment (Link/Debug Only)',
     perm: 'NOT MAPPED',
     tone: 'warn',
-    desc: 'Kernel ignores these at runtime! `strip` deletes .symtab/.strtab/.debug_* with zero impact on execution.',
+    desc: 'Kernel ignores these at runtime! strip deletes .symtab/.strtab/.debug_* with zero impact on execution.',
   },
 ];
 
@@ -460,7 +460,7 @@ export function ElfLinkingResolverLab() {
 
             {/* GOT Table */}
             <div className="panel-box">
-              <div className="panel-box-title" style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <div className="panel-box-title" style={{ textTransform: 'none', display: 'flex', justifyContent: 'space-between' }}>
                 <span>Live .got.plt Table (Process Memory)</span>
                 <span className="mono" style={{ textTransform: 'none', color: state.got[2].readOnly ? 'var(--ok)' : 'var(--warn)' }}>
                   Page Perm: {state.got[2].readOnly ? 'R-- (Full RELRO Protected)' : 'RW- (Writable!)'}
@@ -512,7 +512,9 @@ export function ElfLinkingResolverLab() {
           <div className="lab-grid-2" style={{ alignItems: 'start' }}>
             {/* Left: Program Headers (Loader View) */}
             <div className="panel-box">
-              <div className="panel-box-title">1. Kernel / Loader View (Program Headers `readelf -l`)</div>
+              <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                1. Kernel / Loader View (Program Headers <code>readelf -l</code>)
+              </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                 {ELF_SEGMENTS.map((seg) => {
                   const isSel = selectedSeg === seg.id;
@@ -550,7 +552,9 @@ export function ElfLinkingResolverLab() {
 
             {/* Right: Sections (Linker View) */}
             <div className="panel-box">
-              <div className="panel-box-title">2. Linker View (Sections `readelf -S` in Selected Segment)</div>
+              <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                2. Linker View (Sections <code>readelf -S</code> in Selected Segment)
+              </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                 {ELF_SECTIONS.map((sec) => {
                   const active = sec.segId === selectedSeg;

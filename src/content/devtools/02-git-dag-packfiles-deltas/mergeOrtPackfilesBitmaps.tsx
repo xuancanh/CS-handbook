@@ -101,7 +101,7 @@ function PackfileLayoutSvg() {
 export const mergeOrtPackfilesBitmapsTopic: Topic = {
   id: 'merge-ort-packfiles-bitmaps',
   number: '2.2',
-  title: '3-Way / `ORT` Merge Engine, Packfiles (`.pack`/`.idx`) & Bitmaps',
+  title: '3-Way / ORT Merge Engine, Packfiles (.pack/.idx) & Bitmaps',
   summary:
     'Trace criss-cross merge bases from recursive to Git’s modern ORT engine, dissect sliding-window copy/insert delta compression and OFS_DELTA chains inside .pack files, and see how commit-graph + EWAH bitmaps turn O(V+E) reachability walks into bitwise math.',
   status: 'ready',
@@ -109,7 +109,7 @@ export const mergeOrtPackfilesBitmapsTopic: Topic = {
     {
       id: 'ort-merge-engine',
       number: '2.2.1',
-      title: '3-Way Merge, Criss-Cross DAGs & The `ORT` Engine',
+      title: '3-Way Merge, Criss-Cross DAGs & The ORT Engine',
       depth: 'mechanism',
       summary:
         'See why naive 3-way merge breaks on criss-cross merges, how recursive merge solved correctness at high disk cost, and how ORT delivers 10x–500x speedups.',
@@ -117,9 +117,140 @@ export const mergeOrtPackfilesBitmapsTopic: Topic = {
       terms: ['3-way merge', 'LCA', 'criss-cross merge', 'merge-recursive', 'ORT', 'rename detection'],
       slides: [
         {
+          id: 'three-way-merge-and-lca-primer',
+          title: 'Why Merging Needs a 3rd Commit: The Lowest Common Ancestor (LCA)',
+          subtitle: 'Comparing two branches alone cannot tell an added line from a deleted line—you need their shared base.',
+          tag: 'First Principles',
+          fragments: 1,
+          takeaway: 'A 2-way diff between ours and theirs sees only that they differ; 3-way merge adds their Lowest Common Ancestor (base) in the commit DAG so unchanged-on-one-side edits resolve automatically.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Why 2-Way Diff Is Ambiguous
+                  </div>
+                  <pre className="mono" style={{ margin: 0, fontSize: '0.76rem', whiteSpace: 'pre-wrap' }}>
+{`Ours:   timeout = 10
+Theirs: timeout = 5
+
+# Did Ours raise 5→10, or did Theirs lower 10→5?
+# Impossible to know without the common ancestor!`}
+                  </pre>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    3-Way Merge Using the LCA (Base)
+                  </div>
+                  <pre className="mono" style={{ margin: 0, fontSize: '0.76rem', whiteSpace: 'pre-wrap' }}>
+{`Base (LCA): timeout = 5
+Ours:       timeout = 10  (changed 5→10)
+Theirs:     timeout = 5   (unchanged!)
+
+# Result: timeout = 10 (clean auto-merge!)
+# Conflict ONLY if BOTH changed Base differently.`}
+                  </pre>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['3-way merge', 'Lowest Common Ancestor', 'LCA', 'merge conflict'],
+          notes: (
+            <>
+              <p>
+                Suppose Alice and Bob branch off the same commit and edit the same config file. Look at the left box: if
+                you only look at Alice&apos;s file (<code>timeout = 10</code>) and Bob&apos;s file (<code>timeout = 5</code>),
+                it is impossible to tell who changed the setting and who left it alone!
+              </p>
+              <p>
+                Now look at the right box: Git solves this by walking the commit DAG backward to find their{' '}
+                <strong>Lowest Common Ancestor (LCA)</strong>—called the <strong>merge base</strong>. Because the base
+                had <code>timeout = 5</code>, Git sees that Bob left it untouched while Alice changed it to{' '}
+                <code>10</code>, and automatically keeps <code>10</code>. A real conflict happens only when{' '}
+                <em>both</em> sides modified the same hunk differently relative to the base.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'criss-cross-dag-problem',
+          title: 'The Criss-Cross Merge Trap: When There Is No Unique LCA',
+          subtitle: 'Cross-merging two branches produces two equally recent ancestors (A1 and B1), breaking naive 3-way merge.',
+          tag: 'Graph Edge Case',
+          takeaway: 'When two branches cross-merge, their commit DAG forms an X-shape with two incomparable LCAs (A1 and B1); picking either one arbitrarily can silently drop edits or cause false conflicts unless the merge engine synthesizes a virtual merge base.',
+          visual: (
+            <StateTrace
+              title="Worked Criss-Cross DAG: Why Picking One LCA Fails"
+              columns={['Commit / Merge Base', 'File Content', 'Outcome']}
+              steps={[
+                {
+                  label: '1. Root Ancestor R0',
+                  summary: 'Both branches start from R0 with x=1.',
+                  status: 'normal',
+                  state: {
+                    'Commit': 'R0 (shared root)',
+                    'Value': 'x = 1',
+                    'Note': 'Branches A and B diverge from R0',
+                  },
+                },
+                {
+                  label: '2. Divergent Edits A1, B1',
+                  summary: 'A1 changes x=2; B1 changes x=3.',
+                  status: 'normal',
+                  state: {
+                    'Commit': 'A1 (parent R0) / B1 (parent R0)',
+                    'Value': 'A1: x=2, B1: x=3',
+                    'Note': 'Two independent changes',
+                  },
+                },
+                {
+                  label: '3. Criss-Cross Merges A2, B2',
+                  summary: 'A2 merges B1 into A1 (resolves x=2); B2 merges A1 into B1 (resolves x=2).',
+                  status: 'fault',
+                  state: {
+                    'Commit': 'A2 (parents A1,B1) & B2 (parents B1,A1)',
+                    'Value': 'Both A2 and B2 have x=2',
+                    'Note': 'NOW both A1 and B1 are LCAs of A2 and B2!',
+                  },
+                },
+                {
+                  label: '4. Merge A2 + B2',
+                  summary: 'Picking only B1 (x=3) as base makes BOTH A2 and B2 look like 3→2 edits—or worse, misses asymmetric edits in other files!',
+                  status: 'ok',
+                  state: {
+                    'Commit': 'Virtual Base = merge(A1, B1)',
+                    'Value': 'Recursively merges A1 and B1 first',
+                    'Note': 'Used as unique clean base for A2 + B2',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['criss-cross merge', 'virtual merge base', 'incomparable LCAs'],
+          notes: (
+            <>
+              <p>
+                Walk down this 4-step DAG trace: whenever two long-lived feature branches pull changes from each other
+                multiple times (Step 3), their parent pointers form a criss-cross X-shape. When you later merge{' '}
+                <code>A2</code> and <code>B2</code>, there is no single closest ancestor—both <code>A1</code> and{' '}
+                <code>B1</code> tie as Lowest Common Ancestors!
+              </p>
+              <p>
+                Step 4 shows the key insight: instead of gambling on one arbitrary ancestor, a recursive merge engine
+                first merges the two tied ancestors (<code>A1</code> + <code>B1</code>) into a{' '}
+                <strong>virtual merge base</strong>, and then runs the 3-way merge of <code>A2</code> and{' '}
+                <code>B2</code> against that clean virtual base. Next, see how Git evolved from slow disk-based recursion
+                to modern <code>ORT</code>!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'criss-cross-recursive-ort',
-          title: 'Criss-Cross Merge Bases: `merge-recursive` → `ORT` (Git 2.34+)',
-          subtitle: 'What happens when two branches cross-merge and have NO unique Lowest Common Ancestor?',
+          title: 'Criss-Cross Merge Bases: merge-recursive → ORT (Git 2.34+)',
+          subtitle: 'Comparing resolve, merge-recursive, and ORT on virtual merge bases, disk I/O, and rename detection.',
           tag: 'Merge Engine',
           takeaway: 'When a DAG forms a criss-cross merge with two incomparable LCAs (B1 and B2), ORT recursively synthesizes a virtual merge base purely in memory—avoiding merge-recursive’s slow .git/objects/index disk writes and caching directory renames in O(1).',
           visual: (
@@ -182,7 +313,7 @@ export const mergeOrtPackfilesBitmapsTopic: Topic = {
     {
       id: 'packfiles-deltas-bitmaps',
       number: '2.2.2',
-      title: 'Packfiles (`.pack`/`.idx`), `OFS_DELTA` Chains, `commit-graph` & EWAH Bitmaps',
+      title: 'Packfiles (.pack/.idx), OFS_DELTA Chains, commit-graph & EWAH Bitmaps',
       depth: 'internals',
       summary:
         'Dissect how Git recovers 10x–50x storage efficiency via sliding-window delta compression, packfile binary lookups, and compressed reachability bitmaps.',
@@ -191,14 +322,25 @@ export const mergeOrtPackfilesBitmapsTopic: Topic = {
       slides: [
         {
           id: 'packfile-idx-ofs-delta',
-          title: 'Inside `.pack` & `.idx`: Sliding-Window Deltas & `OFS_DELTA`',
+          title: 'Inside .pack & .idx: Sliding-Window Deltas & OFS_DELTA',
           subtitle: 'Loose objects scale as O(commits × files); packfiles compress them via copy/insert bytecode.',
           tag: 'Storage Internals',
-          takeaway: 'Git sorts objects by `(type, basename_hash, size)` and scans a sliding window (default 10 objects, max chain depth 50) to emit copy/insert `OFS_DELTA` instructions relative to a newer full base object.',
+          takeaway: 'Git sorts objects by (type, basename_hash, size) and scans a sliding window (default 10 objects, max chain depth 50) to emit copy/insert OFS_DELTA instructions relative to a newer full base object.',
           visual: <PackfileLayoutSvg />,
           terms: ['packfile', 'fanout table', 'OFS_DELTA', 'sliding window'],
           notes: (
             <>
+              <p>
+                Walk the diagram from left to right. On the left is the lookup index <code>pack-*.idx</code>: to find an
+                object by hash, Git reads the first byte of its OID to index a 256-entry <strong>Fanout Table</strong>,
+                narrowing the search to 1/256th of the sorted OID table before jumping straight to its byte offset inside
+                <code>pack-*.pack</code>.
+              </p>
+              <p>
+                Now look at the right side (<code>pack-*.pack</code>) and follow the dashed curved arrow: Git stores the{' '}
+                <strong>newest</strong> version of a file as a full <code>zlib</code> base object, and older versions as
+                compact <strong><code>OFS_DELTA</code></strong> records pointing backward by a negative byte offset!
+              </p>
               <p>
                 Suppose a 10 MB repo has 1,000 commits touching a 500 KB source file. As loose objects, that single file
                 consumes ~500 MB (1,000 full zlib copies). Running <code>git gc</code> / <code>git repack</code>{' '}
@@ -215,7 +357,7 @@ export const mergeOrtPackfilesBitmapsTopic: Topic = {
         },
         {
           id: 'commit-graph-and-ewah-bitmaps',
-          title: '2024–2026 Scaling: `commit-graph`, `MIDX` & EWAH Reachability Bitmaps',
+          title: '2024–2026 Scaling: commit-graph, MIDX & EWAH Reachability Bitmaps',
           subtitle: 'Turning O(V+E) graph traversals and clone object enumeration into O(1) topological pruning and bitwise ORs.',
           tag: 'Graph & Bitmaps',
           fragments: 1,
@@ -293,7 +435,7 @@ export const mergeOrtPackfilesBitmapsTopic: Topic = {
         },
         {
           id: 'check-packfile-ort-bitmap',
-          title: 'Retrieval Check: Packfile Compression, `ORT` & Bitmaps',
+          title: 'Retrieval Check: Packfile Compression, ORT & Bitmaps',
           subtitle: 'Verify the exact invariants behind Git’s disk/network and merge performance.',
           tag: 'Retrieval Check',
           visual: (

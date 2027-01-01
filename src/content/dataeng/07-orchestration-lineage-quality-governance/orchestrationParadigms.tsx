@@ -105,7 +105,7 @@ function CrontabVsDagSvg() {
         • Explicit topological edge G=(V,E) triggers mart ONLY after audit passes.
       </text>
       <text x="448" y="190" fontSize="8.3" fill="var(--text-secondary)">
-        • Logical date T passed cleanly so re-runs on day T+10 produce identical output.
+        • Logical date T passed cleanly so T+10 re-runs match T.
       </text>
       <text x="448" y="208" fontSize="8.3" fill="var(--text-secondary)">
         • Bounded worker pools &amp; per-pool concurrency slots protect warehouses.
@@ -132,6 +132,50 @@ export const orchestrationParadigmsTopic: Topic = {
       prerequisites: ['Chapters 1–6 (Batch/Streaming ETL, Idempotency, Lakehouse Snapshots)'],
       terms: ['crontab', 'DAG', 'idempotency', 'logical date', 'backfill', 'topological sort'],
       slides: [
+        {
+          id: 'what-is-orchestration-primer',
+          title: 'Basics: Why Pipelines Need an Orchestrator Instead of Crontab',
+          subtitle: 'Define DAGs, topological ordering, logical dates, and persistent state before tracing the midnight race condition.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'An orchestrator separates dependency ordering (what must succeed first) and logical data dates from wall-clock execution time.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Core Orchestration Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Crontab:</strong> Classic Unix timer running scripts at fixed wall-clock minutes (e.g., <code>00:30</code>) with zero awareness of whether upstream jobs succeeded or failed.</li>
+                  <li><strong>DAG (Directed Acyclic Graph):</strong> A dependency graph with arrows pointing strictly forward (no loops) from upstream extraction to downstream marts.</li>
+                  <li><strong>Topological Sort:</strong> Executing tasks in an order where every node runs only after all incoming dependency arrows succeed.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Determinism &amp; State Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Logical Date / Data Interval:</strong> The explicit business window a run is responsible for (e.g., <code>[2026-02-14, 2026-02-15)</code>), completely separate from when the server runs it.</li>
+                  <li><strong>State Database:</strong> A transactional Postgres/MySQL DB tracking every task’s status, retries, and backfills so crashes don’t leave silent gaps.</li>
+                  <li><strong>Control Plane vs. Data Plane:</strong> The orchestrator (control plane) triggers jobs; engines like Spark/DuckDB/Trino (data plane) crunch the rows.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['crontab', 'DAG', 'topological sort', 'logical date', 'state database'],
+          notes: (
+            <>
+              <p>
+                Read the left card first: when teams have only two scripts, running them at <code>00:00</code> and{' '}
+                <code>00:30</code> in Unix <code>crontab</code> feels harmless. The moment an upstream API slows down to
+                48 minutes, however, time-based padding silently fails—the second script reads half-written data and exits
+                with code <code>0</code>!
+              </p>
+              <p>
+                Look at the right card for the two pillars of every real orchestrator: an explicit{' '}
+                <strong>state database</strong> tracking topological readiness, and an explicit{' '}
+                <strong>logical data interval</strong> so re-running February 14 six months later processes the exact
+                same data slice.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'cron-failure-worked-example',
           title: 'First Principles: The 3-Job Midnight Race Condition',
@@ -247,12 +291,20 @@ WHERE event_ts >= '{{ data_interval_start }}'
           ),
           terms: ['data_interval_start', 'data_interval_end', 'Functional Data Engineering', 'partition overwrite'],
           notes: (
-            <p>
-              This discipline—often called <strong>Functional Data Engineering</strong> (covered for modeling in
-              Chapter 1)—is what makes large-scale orchestration safe. When an Airflow DAG or Dagster partition run
-              starts for <code>2026-02-14</code> at <code>2026-02-15T00:05Z</code> (or during a backfill 6 months later),
-              the orchestrator injects the exact half-open interval <code>[2026-02-14T00:00Z, 2026-02-15T00:00Z)</code>.
-            </p>
+            <>
+              <p>
+                Compare the two SQL panels side by side. On the left (broken), the query reads{' '}
+                <code>CURRENT_DATE() - 1</code>—meaning if the job starts at <code>23:59</code> and retries at{' '}
+                <code>00:02</code>, the target partition shifts by an entire day mid-run, and backfilling last month is
+                impossible without editing code.
+              </p>
+              <p>
+                On the right (pure), this discipline—<strong>Functional Data Engineering</strong> (covered in Chapter
+                1)—binds every query strictly to the orchestrator’s half-open interval{' '}
+                <code>[data_interval_start, data_interval_end)</code>. Whether a run executes on time or during a
+                backfill 6 months later, it reads and replaces the exact same partition deterministically.
+              </p>
+            </>
           ),
         },
       ],

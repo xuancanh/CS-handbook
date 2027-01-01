@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, CodeWalkthrough, Fragment, MetricChart } from '@/primitives';
+import { CheckQuestion, CodeWalkthrough, Fragment, MetricChart, StateTrace } from '@/primitives';
 import { SalsaTreeSitterQueryLab } from './labs/SalsaTreeSitterQueryLab';
 
 function ZoektTrigramSvg() {
@@ -109,8 +109,69 @@ export const trigramSearchCodemodsLabTopic: Topic = {
       depth: 'mechanism',
       summary:
         'How Google Code Search and Zoekt invert 3-byte substrings into compressed posting lists so arbitrary regexes prune 99.99% of files before matching.',
-      terms: ['Zoekt', 'trigram index', 'posting list', 'mmap shard', 'regex pruning'],
+      terms: ['Zoekt', 'trigram index', 'posting list', 'inverted index', 'mmap shard', 'regex pruning'],
       slides: [
+        {
+          id: 'what-is-a-trigram-index-primer',
+          title: 'Why Linear Search Fails 100 GB Orgs: Trigrams & Inverted Indexes',
+          subtitle: 'Define 3-byte trigrams, inverted posting lists, and mmap shards before tracing Zoekt.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Even at 5 GB/s, scanning 100 GB of multi-repo code takes 20 seconds per query; an inverted trigram index pre-records which files contain every 3-byte window so queries prune 99.9%+ of files before running regex.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Why ripgrep Alone Cannot Power Web Search
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    Local <code>ripgrep</code> hits multi-GB/s speeds on a single repo, yet across 2,400 repositories or
+                    a 100 GB monorepo, scanning all bytes on every web query takes 10–30 seconds and thrashes disks. A
+                    search server needs sub-50 ms responses without reading 99.9% of files!
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Trigram, Posting List &amp; mmap Shard
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Trigram:</strong> Any 3 consecutive bytes in text (e.g., <code>&quot;Handle&quot;</code>{' '}
+                      yields <code>Han</code>, <code>and</code>, <code>ndl</code>, <code>dle</code>).
+                    </li>
+                    <li>
+                      <strong>Inverted Index / Posting List:</strong> A map from each trigram to the sorted list of
+                      document IDs (and byte offsets) where it appears.
+                    </li>
+                    <li>
+                      <strong><code>.zoekt</code> <code>mmap</code> Shard:</strong> Immutable pre-indexed repository
+                      chunks memory-mapped for zero-copy binary search.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['trigram', 'inverted index', 'posting list', 'mmap shard'],
+          notes: (
+            <>
+              <p>
+                On a single developer laptop (Chapter 1), <code>ripgrep</code> searches a warm repository in ~100 ms.
+                Across an engineering organization&apos;s entire fleet of thousands of repositories, however, even a
+                5 GB/s scan takes tens of seconds per keystroke.
+              </p>
+              <p>
+                Look at the right box for how <strong>Zoekt</strong> flips the cost from scanning every file to reading
+                only matching candidates: at index time, every 3-byte window (<strong>trigram</strong>) is recorded in a
+                sorted <strong>posting list</strong> inside memory-mapped shards. Walk through the 3-stage query flow on
+                the next slide.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'zoekt-trigram-mechanics',
           title: 'How Trigram Indexing Accelerates Arbitrary Regexes',
@@ -122,17 +183,16 @@ export const trigramSearchCodemodsLabTopic: Topic = {
           notes: (
             <>
               <p>
-                CLI tools like <code>ripgrep</code> achieve tremendous throughput on local repositories via SIMD Boyer-Moore
-                prefilters and parallel directory walks (Chapter 1). However, when an engineering org searches{' '}
-                <strong>thousands of repositories</strong> or a <strong>100 GB monorepo</strong> at interactive web
-                speed (&lt;50 ms), linear scanning—even at 5 GB/s—takes 20 seconds per query!
+                Walk through the three columns from left to right: in Step 1 (blue), Zoekt parses the regex{' '}
+                <code>/func\s+Handle[A-Z]\w+/</code> and extracts the required 3-byte literals (<code>fun</code>,{' '}
+                <code>unc</code>, <code>Han</code>, <code>and</code>, <code>ndl</code>, <code>dle</code>). In Step 2
+                (purple), intersecting those sorted posting lists narrows 1,200,000 files down to just 14 candidates. In
+                Step 3 (green), the full regex engine runs only on those 14 files!
               </p>
               <p>
                 Pioneered by Russ Cox for Google Code Search and modernized in <strong>Zoekt</strong> (used by
-                Sourcegraph and GitLab), <strong>trigram indexing</strong> extracts every overlapping 3-byte sequence from
-                every file (e.g., <code>&quot;Handle&quot;</code> yields <code>Han</code>, <code>and</code>,{' '}
-                <code>ndl</code>, <code>dle</code>) and stores delta-encoded document/byte-offset posting lists inside
-                immutable <code>.zoekt</code> shards mapped via <code>mmap</code>.
+                Sourcegraph and GitLab), delta-encoded document/byte-offset posting lists live inside immutable{' '}
+                <code>.zoekt</code> shards mapped via <code>mmap</code>.
               </p>
               <Callout kind="pitfall" title="When Trigram Indexing Degrades">
                 If a regex has fewer than 3 consecutive literal characters (e.g., <code>/a.*b/</code> or{' '}
@@ -140,6 +200,63 @@ export const trigramSearchCodemodsLabTopic: Topic = {
                 must fall back to scanning every shard—creating CPU/IOPS spikes! Production code-search clusters enforce
                 timeouts and shard parallelism caps on zero-trigram queries.
               </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'worked-trigram-posting-example',
+          title: 'Worked Example: 3-File Trigram Index & Intersection',
+          subtitle: 'Hand-trace how querying "handle" eliminates non-matching files without opening them.',
+          tag: 'Worked Trace',
+          takeaway: 'Intersecting sorted trigram posting lists guarantees zero false negatives: any file missing even one required trigram cannot possibly contain the substring and is skipped completely.',
+          visual: (
+            <StateTrace
+              title='Corpus: doc0="handle", doc1="handler", doc2="candle" | Query: /handle/'
+              columns={['Stage', 'Trigrams / Posting Lists', 'Candidate Docs']}
+              steps={[
+                {
+                  label: '1. Build Trigram Index',
+                  summary: 'Slide a 3-byte window across each file to populate inverted posting lists.',
+                  status: 'normal',
+                  state: {
+                    'han': '[doc0, doc1]',
+                    'and': '[doc0, doc1, doc2]',
+                    'ndl, dle': '[doc0, doc1, doc2]',
+                  },
+                },
+                {
+                  label: '2. Intersect Query Trigrams',
+                  summary: 'Query "handle" requires (han ∩ and ∩ ndl ∩ dle). Intersect sorted lists!',
+                  status: 'ok',
+                  state: {
+                    'han ∩ and': '[doc0, doc1] (doc2 pruned immediately!)',
+                    '∩ ndl ∩ dle': '[doc0, doc1]',
+                    'Files Read for Regex': '2 of 3 (doc2 never opened!)',
+                  },
+                },
+                {
+                  label: '3. Zero-Trigram Edge Case',
+                  summary: 'Query /a.*b/ has no 3-byte literal run → empty trigram set → full shard scan fallback.',
+                  status: 'fault',
+                  state: {
+                    'Extracted Trigrams': '∅ (none >= 3 chars)',
+                    'Candidate Docs': '[doc0, doc1, doc2] (0% pruned)',
+                    'Mitigation': 'Enforce query timeout & shard concurrency cap',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['posting intersection', 'zero-trigram query', 'false negatives'],
+          notes: (
+            <>
+              <p>
+                Trace this 3-file corpus step by step: <code>doc2</code> (&ldquo;candle&rdquo;) shares{' '}
+                <code>and</code>, <code>ndl</code>, and <code>dle</code>, so a naive keyword search might scan it—yet
+                intersecting with <code>han: [doc0, doc1]</code> eliminates <code>doc2</code> in microseconds without
+                ever reading its file bytes! Meanwhile, Step 3 reminds you why regexes without a 3-character literal
+                anchor (like <code>/a.*b/</code>) defeat trigram pruning and must be bounded by timeouts in production.
+              </p>
             </>
           ),
         },
@@ -154,6 +271,67 @@ export const trigramSearchCodemodsLabTopic: Topic = {
         'Why regex fails on nested delimiters, strings, and comments—and how Comby parser combinators and Tree-sitter ast-grep execute safe, large-scale codebase migrations.',
       terms: ['Comby', 'ast-grep', 'Tree-sitter CST', 'metavariable', 'relational rule', 'codemod'],
       slides: [
+        {
+          id: 'why-regex-fails-nested-syntax',
+          title: 'Why Regex Breaks on Nested Code Refactors',
+          subtitle: 'Illustrate the Pumping Lemma trap with nested parentheses and string literals before introducing Comby and ast-grep.',
+          tag: 'Motivation & Primer',
+          fragments: 1,
+          takeaway: 'Regular expressions cannot track arbitrary parenthesis nesting or distinguish code from comments and strings; structural codemods match balanced delimiters (Comby) or full Tree-sitter Concrete Syntax Trees (ast-grep).',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Broken Regex Refactor
+                  </div>
+                  <pre className="mono" style={{ margin: 0, fontSize: '0.75rem', whiteSpace: 'pre-wrap' }}>
+{`// Target code:
+retry(getUrl(), mkOpts(1))
+msg = "do not retry(a, b)"
+
+// sed 's/retry(\(.*\),\(.*\))/.../':
+// Greedy .* swallows across calls, or lazy .*?
+// stops at inner ')' inside getUrl()!`}
+                  </pre>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Structural Codemod Tools
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Comby:</strong> Uses lightweight parser combinators that count balanced{' '}
+                      <code>()</code>, <code>[]</code>, <code>&#123;&#125;</code> and skip strings/comments automatically.
+                    </li>
+                    <li>
+                      <strong><code>ast-grep</code> (<code>sg</code>):</strong> Compiles your pattern into a real{' '}
+                      <strong>Tree-sitter CST</strong> node query with metavariables (<code>$URL</code>,{' '}
+                      <code>$$$ARGS</code>) and relational rules (<code>inside</code>, <code>not</code>).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['codemod', 'balanced delimiters', 'Comby', 'ast-grep', 'metavariable'],
+          notes: (
+            <>
+              <p>
+                Once trigram search locates 10,000 call sites across a monorepo, how do you rewrite them safely? Look at
+                the red box: a regular expression has finite state and cannot count arbitrarily nested parentheses—so{' '}
+                <code>retry(getUrl(), mkOpts(1))</code> either stops at the closing parenthesis of <code>getUrl()</code>{' '}
+                or corrupts string literals like <code>&quot;do not retry(a, b)&quot;</code>.
+              </p>
+              <p>
+                Now look at the green box: <strong>Comby</strong> and <strong><code>ast-grep</code></strong> solve this
+                without booting a slow whole-repo compiler. Compare both on the next slide.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'comby-vs-ast-grep',
           title: 'Balanced Delimiters (Comby) vs. Full CST Patterns (ast-grep)',

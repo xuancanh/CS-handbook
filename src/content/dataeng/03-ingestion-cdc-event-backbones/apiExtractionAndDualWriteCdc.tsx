@@ -109,6 +109,56 @@ export const dataeng03Topic01IngestionCdc: Topic = {
       terms: ['pull ingestion', 'push ingestion', 'offset pagination', 'keyset cursor', 'watermark', 'transaction visibility gap'],
       slides: [
         {
+          id: 'ingestion-pull-push-primer',
+          title: 'Basics: Pull vs. Push Ingestion & Incremental Watermarks',
+          subtitle: 'Before extracting rows from APIs or databases, understand the two delivery directions and how incremental checkpoints work.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Pull ingestion queries sources on a schedule using a saved cursor/watermark; push ingestion receives events via webhooks or log streams.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Pull vs. Push Delivery (Plain English)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Pull Ingestion:</strong> Your pipeline calls a REST API or runs <code>SELECT ...</code> on an OLTP replica every N minutes (great for SaaS APIs like Stripe/Salesforce).</li>
+                  <li><strong>Push Ingestion:</strong> The source sends HTTP webhooks or streams log events to your collector as they happen (lower latency, requires durable buffering).</li>
+                  <li><strong>Offset Pagination:</strong> Asking for “rows 201–300” via <code>OFFSET 200 LIMIT 100</code>—fast to write, silently broken when rows shift!</li>
+                  <li><strong>Keyset (Seek) Cursor:</strong> Asking for “100 rows after <code>(updated_at, id) &gt; (last_ts, last_id)</code>”—stable even under concurrent writes.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Watermarks &amp; Transaction Visibility</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Watermark:</strong> The highest timestamp or cursor ID your extractor safely saved after the last run (e.g., <code>2025-03-02 10:00:00</code>).</li>
+                  <li><strong>Transaction Visibility Gap:</strong> A slow DB transaction starts at <code>10:00:00</code> (stamping <code>updated_at = 10:00:00</code>), but does not <code>COMMIT</code> until <code>10:00:06</code>—making it invisible to a poll at <code>10:00:02</code>!</li>
+                </ul>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.45rem', borderRadius: 5, marginTop: '0.4rem', color: 'var(--text)' }}>
+                  10:00:00 Txn A starts | 10:00:02 Poll sees Txn B (10:00:02) → watermark=10:00:02<br />
+                  10:00:06 Txn A commits (10:00:00) → NEXT poll (&gt;10:00:02) SKIPS Txn A!
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['pull ingestion', 'push ingestion', 'offset pagination', 'keyset cursor', 'watermark', 'transaction visibility gap'],
+          notes: (
+            <>
+              <p>
+                Start on the left panel to separate the two ways data enters your platform: <strong>Pull</strong> (your
+                scheduler periodically asks a REST endpoint or database for new rows) and <strong>Push</strong> (the
+                upstream system emits events directly to you). When pulling millions of rows in pages, developers often
+                reach for <code>OFFSET / LIMIT</code>—and the next slide traces why that silently duplicates and drops
+                records!
+              </p>
+              <p>
+                Now look at the small timeline on the right panel: even if you fix pagination with a keyset cursor,
+                timestamp polling still suffers from the <strong>transaction visibility gap</strong>. Because a database
+                transaction stamps <code>updated_at</code> when it <em>starts</em> rather than when it{' '}
+                <em>commits</em>, a slow transaction becomes visible only after your polling watermark has already moved
+                past it.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'offset-pagination-trap',
           title: 'Why OFFSET / LIMIT Silently Corrupts Incremental Extracts',
           subtitle: 'Paginating a mutating table by row offset shifts page boundaries under concurrent inserts and deletes.',
@@ -274,12 +324,22 @@ LIMIT 10000;`}
           ),
           terms: ['Dual-Write Problem', 'phantom event', 'silent data loss'],
           notes: (
-            <p>
-              Neither ordering (DB-first nor Kafka-first) is atomic! Two-Phase Commit (XA/2PC) across Postgres and Kafka
-              introduces blocking coordinator locks and breaks whenever Kafka brokers restart. The real solution is to
-              make <strong>one</strong> durable system (the database’s ACID log) the single source of truth, and derive
-              Kafka events asynchronously from it.
-            </p>
+            <>
+              <p>
+                Follow the sequence diagram top to bottom as two separate failure stories. In the top half (steps 1a and
+                2a), the Checkout App commits order <code>#501</code> to Postgres first, then crashes or times out
+                before Kafka receives the event—leaving a confirmed order in the database that analytics and billing
+                never hear about.
+              </p>
+              <p>
+                In the bottom half (steps 1b and 2b), the developer reverses the order to publish to Kafka first—and now
+                when Postgres rolls back order <code>#502</code> due to insufficient inventory, a phantom order already
+                lives in Kafka! Neither ordering is atomic. <strong>Two-Phase Commit (2PC)</strong> across Postgres and
+                Kafka adds heavy blocking coordinator locks and breaks whenever a broker restarts. The real fix is to
+                commit to <strong>one</strong> durable ACID log (Postgres) and derive Kafka events asynchronously from
+                that log.
+              </p>
+            </>
           ),
         },
         {
@@ -378,12 +438,23 @@ LIMIT 10000;`}
           ),
           terms: ['max_slot_wal_keep_size', 'REPLICA IDENTITY FULL', 'TOAST', 'confirmed_flush_lsn'],
           notes: (
-            <p>
-              Also beware <strong>heartbeats on low-traffic databases</strong>: if your Postgres cluster has 10 databases
-              and Debezium monitors a quiet database while another busy database generates gigabytes of WAL,{' '}
-              <code>confirmed_flush_lsn</code> on the quiet database won’t advance unless Debezium emits periodic{' '}
-              <code>heartbeat.interval.ms</code> writes into a heartbeat table so Postgres can reclaim shared WAL!
-            </p>
+            <>
+              <p>
+                Read both panels carefully because they represent two subtle production traps in PostgreSQL log-based CDC
+                (where <strong>LSN</strong> = Log Sequence Number, the byte offset in the WAL, and{' '}
+                <strong>TOAST</strong> = Postgres’s out-of-line storage for large columns &gt;2 KB):
+              </p>
+              <p>
+                On the left, when a Debezium replication slot stalls, <code>confirmed_flush_lsn</code> freezes—and
+                Postgres refuses to delete any newer WAL segments, eventually filling the primary’s disk. On the right,
+                updating only <code>status</code> under <code>REPLICA IDENTITY DEFAULT</code> causes Postgres to omit
+                unchanged TOASTed JSON blobs from the WAL update record. Also beware <strong>heartbeats on low-traffic
+                databases</strong>: if your Postgres cluster has 10 databases and Debezium monitors a quiet database
+                while another busy database generates gigabytes of WAL, <code>confirmed_flush_lsn</code> on the quiet
+                database won’t advance unless Debezium emits periodic <code>heartbeat.interval.ms</code> writes so
+                Postgres can reclaim shared WAL!
+              </p>
+            </>
           ),
         },
         {

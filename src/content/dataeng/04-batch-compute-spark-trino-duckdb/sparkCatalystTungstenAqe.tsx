@@ -219,6 +219,49 @@ export const sparkCatalystTungstenAqeTopic: Topic = {
       terms: ['Catalyst', 'TreeNode', 'predicate pushdown', 'column pruning', 'CBO', 'BroadcastHashJoin'],
       slides: [
         {
+          id: 'catalyst-primer',
+          title: 'Basics: Logical vs. Physical Plans, Pushdowns & CBO',
+          subtitle: 'Before tracing Catalyst’s 5 boxes, learn how SQL engines separate what you asked for from how hardware executes it.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'A query optimizer translates declarative SQL (what to compute) into the cheapest physical plan (which join/scan algorithm to run) using rules and table statistics.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Logical vs. Physical Plans</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>AST (Abstract Syntax Tree):</strong> Raw parsed SQL/DataFrame expression before column names or types are checked.</li>
+                  <li><strong>Logical Plan:</strong> Algebraic tree of <em>what</em> to compute (Filter, Join, Aggregate) without specifying algorithms.</li>
+                  <li><strong>Physical Plan:</strong> Concrete execution tree picking <em>how</em> to run it (e.g., <code>BroadcastHashJoin</code> vs. <code>SortMergeJoin</code>).</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Three Core Optimizations</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Predicate Pushdown:</strong> Moving <code>WHERE</code> filters <em>below</em> joins and down into Parquet Zone Maps so irrelevant rows are never even read from S3.</li>
+                  <li><strong>Column Pruning:</strong> Dropping unused columns early so Parquet only reads the 3 columns your query actually selects.</li>
+                  <li><strong>RBO vs. CBO:</strong> <em>Rule-Based</em> rules always help (push filters down); <em>Cost-Based Optimization</em> uses table row/byte histograms to pick join order and join strategy.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['AST', 'Logical Plan', 'Physical Plan', 'predicate pushdown', 'column pruning', 'RBO', 'CBO'],
+          notes: (
+            <>
+              <p>
+                When you write Python DataFrames or SQL, you describe <em>what</em> answer you want—you might even call{' '}
+                <code>.filter()</code> after <code>.join()</code>. Look at the two panels above: a query optimizer like
+                Spark <strong>Catalyst</strong> translates your code through a logical tree into a physical execution
+                plan.
+              </p>
+              <p>
+                Notice why <strong>Predicate Pushdown</strong> and <strong>Column Pruning</strong> on the right panel
+                matter so much: if a table on S3 has 40 columns and 2 TB of data, pushing a date filter and pruning 37
+                unused columns before the join can shrink network I/O by 100× before a single worker touches a byte!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'catalyst-four-phases',
           title: 'The Catalyst Optimization Pipeline',
           subtitle: 'Why Python DataFrames, Scala Datasets, and Spark SQL all compile down to identical JVM execution trees.',
@@ -247,7 +290,7 @@ export const sparkCatalystTungstenAqeTopic: Topic = {
         },
         {
           id: 'catalyst-explain-walkthrough',
-          title: 'Reading `.explain("extended")`: Spotting Missing Pushdowns',
+          title: 'Reading explain("extended"): Spotting Missing Pushdowns',
           subtitle: 'How Staff engineers verify partition pruning, column pruning, and *(N) Whole-Stage Codegen in production plans.',
           tag: 'Plan Triage',
           visual: (
@@ -304,9 +347,50 @@ export const sparkCatalystTungstenAqeTopic: Topic = {
       terms: ['Tungsten', 'UnsafeRow', 'off-heap memory', 'sun.misc.Unsafe', 'WholeStageCodegen', 'Janino'],
       slides: [
         {
+          id: 'jvm-gc-and-tungsten-primer',
+          title: 'Basics: Why JVM Objects & Virtual Iterators Bottleneck Analytics',
+          subtitle: 'Understanding JVM heap overhead, Stop-the-World GC, off-heap memory, and JIT code generation before reading Tungsten internals.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Boxed Java objects waste 4–8× RAM and trigger Garbage Collection stalls; Project Tungsten packs raw bytes off-heap and compiles tight loops.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Why Standard JVM Rows Are Slow</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Object Header Bloat:</strong> A regular 8-byte integer boxed as <code>java.lang.Long</code> costs 24 bytes on the JVM heap; a 4-char <code>String</code> costs ~48 bytes!</li>
+                  <li><strong>GC (Garbage Collection) Pauses:</strong> Creating millions of short-lived row objects forces the JVM to pause all worker threads to reclaim dead objects.</li>
+                  <li><strong>Volcano Iterator Tax:</strong> Classic query engines pull 1 row at a time via virtual <code>next()</code> calls across operators, preventing CPU register reuse.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Tungsten’s Two Hardware Fixes</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Off-Heap Binary Memory:</strong> Managing raw C-style byte arrays directly via <code>sun.misc.Unsafe</code> outside the JVM garbage collector—zero object headers, zero GC pauses.</li>
+                  <li><strong>JIT Whole-Stage Codegen:</strong> Using the embedded <strong>Janino</strong> compiler at runtime to fuse Scan + Filter + Project + Aggregate into one tight Java loop that HotSpot JIT compiles to native machine code.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['JVM heap', 'GC pause', 'Volcano iterator', 'off-heap memory', 'JIT', 'Janino'],
+          notes: (
+            <>
+              <p>
+                Before inspecting Tungsten’s bit-level byte layout on the next slide, look at the left card to see why
+                early Spark 1.x was CPU- and memory-bound: Java objects carry heavy metadata headers and force the JVM
+                garbage collector to scan billions of tiny objects.
+              </p>
+              <p>
+                On the right card are Tungsten’s two solutions: store rows in dense, unboxed byte buffers{' '}
+                <strong>off-heap</strong> (invisible to GC), and fuse operators into a single loop at runtime so values
+                stay in CPU registers instead of bouncing through virtual <code>next()</code> method calls.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'unsaferow-bitfield-layout',
-          title: 'Inside `UnsafeRow`: Cache-Friendly Binary Memory Layout',
-          subtitle: 'Replacing 100-byte JVM Heap Objects (`java.lang.String`, boxed `Long`) with compact 8-byte aligned raw memory.',
+          title: 'Inside UnsafeRow: Cache-Friendly Binary Memory Layout',
+          subtitle: 'Replacing 100-byte JVM Heap Objects (java.lang.String, boxed Long) with compact 8-byte aligned raw memory.',
           tag: 'Memory Layout',
           takeaway:
             'Tungsten stores rows in raw sun.misc.Unsafe off-heap buffers with an 8-byte-aligned null bitset, fixed-width slots, and packed variable-length payloads—invisible to the JVM garbage collector.',
@@ -499,78 +583,91 @@ export const sparkCatalystTungstenAqeTopic: Topic = {
           title: '2024–2026 SOTA: Remote Disaggregated Shuffle (Celeborn / Uniffle)',
           subtitle: 'Decoupling shuffle storage from ephemeral Kubernetes/Spot executors to cure M×R random reads and scale-down deadlocks.',
           tag: 'SOTA Architecture',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Push-based remote shuffle converts M×R random executor disk reads into sequential partition-merged writes on dedicated NVMe/memory workers—allowing stateless spot executors to scale down safely.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
-                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                    Local Executor Shuffle Traps (K8s / Spot)
-                  </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    <li><strong>Autoscaling Deadlock:</strong> Executors finished with Map tasks cannot be reclaimed while holding local shuffle files for later Reduce stages.</li>
-                    <li><strong>Spot Preemption Cascade:</strong> Losing 1 executor triggers <code>FetchFailedException</code>, recomputing whole upstream stages.</li>
-                    <li><strong>Random Read Storm:</strong> 1,000 reducers × 5,000 mappers = 5M tiny random disk seeks across EBS/NVMe.</li>
-                  </ul>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  Local Executor Shuffle Traps (K8s / Spot)
                 </div>
-
-                <Fragment index={1}>
-                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Apache Celeborn / Uniffle (Remote Push Shuffle)
-                    </div>
-                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <li><strong>Push-Merge Architecture:</strong> Mappers buffer &amp; push partition chunks to dedicated Celeborn Workers, which append them <em>sequentially</em> by reducer ID.</li>
-                      <li><strong>2× Replication + S3 Tiering:</strong> Survives spot preemption and overflows smoothly to S3/HDFS without executor disk exhaustion.</li>
-                      <li><strong>Stateless Executors:</strong> Compute nodes hold zero shuffle state and scale down instantaneously!</li>
-                    </ul>
-                  </div>
-                </Fragment>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Autoscaling Deadlock:</strong> Executors finished with Map tasks cannot be reclaimed while holding local shuffle files for later Reduce stages.</li>
+                  <li><strong>Spot Preemption Cascade:</strong> Losing 1 executor triggers <code>FetchFailedException</code>, recomputing whole upstream stages.</li>
+                  <li><strong>Random Read Storm:</strong> 1,000 reducers × 5,000 mappers = 5M tiny random disk seeks across EBS/NVMe.</li>
+                </ul>
               </div>
 
-              <Fragment index={2}>
-                <CheckQuestion
-                  scenario="A Spark cluster on Kubernetes runs Spot compute nodes with 100 GB local EBS volumes. A 10 TB join fails intermittently with `FetchFailedException` after autoscaler downscales idle-CPU executors or Spot nodes are reclaimed."
-                  prompt="Which architectural change eliminates BOTH the autoscaling lock-in and the M×R random read bottleneck on shuffle?"
-                  options={[
-                    {
-                      id: 'a',
-                      label: 'Increase `spark.sql.shuffle.partitions` from 2,000 to 20,000',
-                      detail: 'Creates 10× more shuffle fragments and worse random read amplification.',
-                    },
-                    {
-                      id: 'b',
-                      label: 'Switch from Sort-Merge Shuffle to legacy Hash Shuffle',
-                      detail: 'Creates M×R open local files and still stores them on Spot nodes.',
-                    },
-                    {
-                      id: 'c',
-                      label: 'Adopt a remote disaggregated shuffle service (Apache Celeborn / Uniffle)',
-                      detail: 'Offloads shuffle buffers off compute pods into sequentially merged, replicated remote shuffle workers.',
-                    },
-                    {
-                      id: 'd',
-                      label: 'Disable Catalyst predicate pushdown so fewer tasks run',
-                      detail: 'Increases I/O scanned from object storage without fixing shuffle locality.',
-                    },
-                  ]}
-                  correctId="c"
-                  explanation="Moving shuffle state off ephemeral Spot/K8s compute pods into a dedicated Remote Shuffle Service (like Apache Celeborn or Apache Uniffle) decouples compute elasticity from shuffle durability and transforms M×R random fetches into sequential partition reads."
-                />
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Apache Celeborn / Uniffle (Remote Push Shuffle)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <li><strong>Push-Merge Architecture:</strong> Mappers buffer &amp; push partition chunks to dedicated Celeborn Workers, which append them <em>sequentially</em> by reducer ID.</li>
+                    <li><strong>2× Replication + S3 Tiering:</strong> Survives spot preemption and overflows smoothly to S3/HDFS without executor disk exhaustion.</li>
+                    <li><strong>Stateless Executors:</strong> Compute nodes hold zero shuffle state and scale down instantaneously!</li>
+                  </ul>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                In cloud-native data platforms (2024–2026), compute nodes run on stateless Kubernetes pods or Spot VMs with modest local storage, making Spark’s original coupled local-disk shuffle model its biggest operational liability.
+                Compare the left and right panels: in classic Spark (left), shuffle files live on the compute executor’s
+                own local disk, which traps autoscalers and turns spot-VM preemptions into cascading stage retries.
               </p>
               <p>
-                <strong>Apache Celeborn</strong> (graduated TLP) and <strong>Apache Uniffle</strong> (incubating) solve this via <em>push-based disaggregated shuffle</em>: mappers stream partition buffers asynchronously to dedicated shuffle workers, which merge and flush sequential partition files (often backed by NVMe + optional object storage tiering). Once a mapper finishes pushing, the Kubernetes pod is completely stateless.
+                <strong>Apache Celeborn</strong> and <strong>Apache Uniffle</strong> (right) decouple shuffle storage from
+                compute via <em>push-based disaggregated shuffle</em>: mappers stream partition buffers asynchronously to
+                dedicated shuffle workers, which merge and flush sequential partition files (backed by NVMe + optional
+                object storage tiering). Once a mapper finishes pushing, the Kubernetes pod is completely stateless.
               </p>
             </>
+          ),
+        },
+        {
+          id: 'check-aqe-celeborn',
+          title: 'Retrieval Check: Kubernetes Spot Preemptions & Remote Shuffle',
+          subtitle: 'Diagnose FetchFailedException failures on ephemeral cloud compute fleets.',
+          tag: 'Retrieval Check',
+          visual: (
+            <CheckQuestion
+              scenario="A Spark cluster on Kubernetes runs Spot compute nodes with 100 GB local EBS volumes. A 10 TB join fails intermittently with FetchFailedException after autoscaler downscales idle-CPU executors or Spot nodes are reclaimed."
+              prompt="Which architectural change eliminates BOTH the autoscaling lock-in and the M×R random read bottleneck on shuffle?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Increase spark.sql.shuffle.partitions from 2,000 to 20,000',
+                  detail: 'Creates 10× more shuffle fragments and worse random read amplification.',
+                },
+                {
+                  id: 'b',
+                  label: 'Switch from Sort-Merge Shuffle to legacy Hash Shuffle',
+                  detail: 'Creates M×R open local files and still stores them on Spot nodes.',
+                },
+                {
+                  id: 'c',
+                  label: 'Adopt a remote disaggregated shuffle service (Apache Celeborn / Uniffle)',
+                  detail: 'Offloads shuffle buffers off compute pods into sequentially merged, replicated remote shuffle workers.',
+                },
+                {
+                  id: 'd',
+                  label: 'Disable Catalyst predicate pushdown so fewer tasks run',
+                  detail: 'Increases I/O scanned from object storage without fixing shuffle locality.',
+                },
+              ]}
+              correctId="c"
+              explanation="Moving shuffle state off ephemeral Spot/K8s compute pods into a dedicated Remote Shuffle Service (like Apache Celeborn or Apache Uniffle) decouples compute elasticity from shuffle durability and transforms M×R random fetches into sequential partition reads."
+            />
+          ),
+          notes: (
+            <p>
+              Remote shuffle services are now standard on large Kubernetes/Spot Spark fleets because compute nodes can
+              scale up and down freely without ever taking shuffle blocks offline.
+            </p>
           ),
         },
       ],

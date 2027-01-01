@@ -109,6 +109,59 @@ export const dataeng01Topic02DimensionalScd: Topic = {
       terms: ['Kimball', 'star schema', 'snowflake schema', 'grain', 'conformed dimension', 'additive fact', 'semi-additive fact', 'degenerate dimension', 'junk dimension'],
       slides: [
         {
+          id: 'why-facts-and-dimensions-exist',
+          title: 'Basics: Facts (Events), Dimensions (Context) & Surrogate Keys',
+          subtitle: 'Before designing a Star Schema, separate numeric measurements from descriptive context and understand why integer surrogate keys exist.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Facts record measurable events (amounts, quantities); dimensions describe who/what/where/when; surrogate keys decouple analytics from changing source IDs.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Fact vs. Dimension (Plain English)</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                    <li><strong>Fact Table:</strong> Long, narrow table of measurable business events (e.g., 1 row per line item sold, containing <code>qty</code> and <code>usd</code>). Billions of rows.</li>
+                    <li><strong>Dimension Table:</strong> Descriptive context used to filter or group facts (Who? <code>dim_customer</code>; What? <code>dim_product</code>; When? <code>dim_date</code>). Thousands to millions of rows.</li>
+                    <li><strong>Natural Key vs. Surrogate Key:</strong> The <em>natural key</em> is the app’s ID (<code>cust_id = 42</code>). A <em>surrogate key</em> (<code>cust_sk = 102</code>) is a warehouse-assigned key so multiple historical versions of customer 42 stay uniquely addressable.</li>
+                  </ul>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Worked 2-Row Example: Why Grain Matters</div>
+                  <div className="mono" style={{ fontSize: '0.76rem', color: 'var(--text)', background: 'var(--bg-subtle)', padding: '0.5rem', borderRadius: 5 }}>
+                    Order ORD-900: Shirt ($30) + Socks ($20) + $10 shipping<br />
+                    <span style={{ color: 'var(--danger)' }}>Bad mixed grain:</span><br />
+                    (ORD-900, line=1, item_usd=30, ship_usd=10)<br />
+                    (ORD-900, line=2, item_usd=20, ship_usd=10)<br />
+                    → SUM(ship_usd) = $20 (100% OVERCOUNT!)
+                  </div>
+                  <p style={{ margin: '0.4rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    Fix: declare 1 exact grain (line-item) and allocate shipping proportionally ($6 + $4) or put shipping in an order-header fact.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['fact table', 'dimension table', 'natural key', 'surrogate key', 'grain'],
+          notes: (
+            <>
+              <p>
+                Start on the left card: Ralph Kimball’s dimensional modeling splits every analytical schema into two
+                table roles. <strong>Fact tables</strong> hold numbers you sum or average (quantity, revenue, duration),
+                while <strong>dimension tables</strong> hold the human attributes you filter and <code>GROUP BY</code>{' '}
+                (product category, customer tier, calendar quarter). Notice the distinction between a{' '}
+                <strong>natural key</strong> (the ID coming from PostgreSQL or Stripe) and a{' '}
+                <strong>surrogate key</strong> (a warehouse-owned key): you need surrogate keys as soon as one customer
+                has multiple historical versions over time.
+              </p>
+              <p>
+                Now look at the worked 2-row box on the right: <code>ORD-900</code> has two items and one $10 shipping
+                fee. Copying the $10 order-level shipping fee onto both line-item rows mixes two grains in one table,
+                causing <code>SUM(ship_usd)</code> to return $20 instead of $10!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'fact-grain-and-additivity',
           title: 'The #1 Modeling Law: Declare Fact Table Grain First',
           subtitle: 'Every row in a fact table must represent one exact, uniform physical event or snapshot level.',
@@ -149,11 +202,17 @@ export const dataeng01Topic02DimensionalScd: Topic = {
           notes: (
             <>
               <p>
-                Suppose an order <code>ORD-900</code> has 2 line items ($30 shirt, $20 socks) and a $10 order-level
-                shipping fee. If you naively denormalize <code>shipping_fee = 10</code> onto both line-item rows and a BI
-                analyst writes <code>SELECT SUM(shipping_fee)</code>, shipping revenue inflates to $20 (100% error!).
-                Declaring an explicit <strong>grain</strong> forces you to either allocate shipping proportionally per
-                line item or model order-level charges in a separate header-grain fact table.
+                Walk through the left card first: once a fact table’s grain is fixed, classify every numeric column by{' '}
+                <strong>additivity</strong>. Additive metrics (<code>quantity</code>, <code>line_revenue_usd</code>) can
+                be summed freely in any <code>GROUP BY</code>. Semi-additive metrics like a daily bank balance can be
+                summed across all customers on Tuesday, but summing Tuesday’s balance + Wednesday’s balance doubles the
+                money! Non-additive ratios like <code>margin_pct</code> cannot be averaged across uneven orders—always
+                store raw numerator (<code>gross_margin_usd</code>) and denominator (<code>revenue_usd</code>) and
+                divide after summing.
+              </p>
+              <p>
+                Now inspect the right card for the four specialized dimension tools that keep Star Schemas clean without
+                creating dozens of tiny 2-column tables.
               </p>
               <Callout kind="invariant" title="Three Fact Table Families">
                 Kimball classifies every fact table into: (1) <strong>Transaction</strong> (1 row per event, sparse),
@@ -176,20 +235,66 @@ export const dataeng01Topic02DimensionalScd: Topic = {
           notes: (
             <>
               <p>
-                In a <strong>Star Schema</strong>, <code>dim_product</code> stores <code>brand_name</code>,{' '}
-                <code>category_name</code>, and <code>department_name</code> directly on the product row, even though
-                hundreds of SKUs share the same brand. In a <strong>Snowflake Schema</strong>, those hierarchies are
-                split into normalized 3NF sub-tables (<code>dim_product → dim_brand → dim_category</code>).
+                Compare the left half of the diagram with the right half. In the <strong>Star Schema</strong> (left),
+                the central <code>fact_sales</code> table connects directly in <strong>one join hop</strong> to flat
+                dimension tables (<code>dim_date</code>, <code>dim_product</code>, <code>dim_customer</code>). Notice
+                how <code>dim_product</code> stores <code>sku</code>, <code>brand</code>, and <code>category</code>{' '}
+                together on the same row. In the <strong>Snowflake Schema</strong> (right), those hierarchies are split
+                across extra normalized tables (<code>dim_product → dim_brand</code> and{' '}
+                <code>dim_customer → dim_city</code>), doubling the join hops required per BI query.
               </p>
               <p>
                 Why did Star Schemas win in modern cloud warehouses? Two physical reasons: (1) dimension tables are small
-                (kilobytes to tens of megabytes), whereas facts are terabytes, so 3NF normalization saves negligible
-                storage; and (2) columnar formats (Parquet/ORC/Snowflake micro-partitions) automatically{' '}
-                <strong>dictionary-encode</strong> repeated string columns like <code>category_name</code> into tiny
-                integer IDs under the hood — giving you snowflake-level storage density with zero multi-hop join
-                shuffles!
+                (kilobytes to tens of megabytes), whereas facts are terabytes, so normalizing repeated strings saves
+                negligible space; and (2) columnar formats (Parquet/ORC/Snowflake) automatically{' '}
+                <strong>dictionary-encode</strong> repeated strings like <code>category</code> into tiny integer codes
+                under the hood—giving you snowflake-level storage compactness with zero multi-hop joins!
               </p>
             </>
+          ),
+        },
+        {
+          id: 'check-grain-and-additivity',
+          title: 'Retrieval Check: Fact Grain & Semi-Additive Traps',
+          subtitle: 'Predict how a naive SQL sum fails on a daily inventory snapshot table.',
+          tag: 'Retrieval Check',
+          visual: (
+            <CheckQuestion
+              scenario="A warehouse stores fact_daily_inventory(ds, warehouse_sk, product_sk, units_on_hand) at the grain of 1 row per warehouse per product per day. For SKU-7 in Warehouse A, units_on_hand is 100 on Monday, 100 on Tuesday, and 100 on Wednesday. A BI dashboard runs SELECT SUM(units_on_hand) FROM fact_daily_inventory WHERE ds BETWEEN '2025-03-01' AND '2025-03-03'."
+              prompt="What happens, and what property of units_on_hand explains the mistake?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'The query reports 300 units instead of 100 because units_on_hand is a semi-additive snapshot metric that must NOT be summed across the time dimension',
+                  detail: 'You can sum inventory across warehouses on a single day, but across days you must take AVG or the latest day (LAST_VALUE / ds = MAX(ds))',
+                },
+                {
+                  id: 'b',
+                  label: 'The query returns 100 because SQL SUM() automatically detects Periodic Snapshot tables',
+                  detail: 'SQL engines infer fact additivity from table names',
+                },
+                {
+                  id: 'c',
+                  label: 'The bug disappears if you normalize dim_product into a Snowflake Schema',
+                  detail: 'Snowflake joins deduplicate daily snapshot rows',
+                },
+                {
+                  id: 'd',
+                  label: 'units_on_hand should be stored as a degenerate dimension instead of a fact column',
+                  detail: 'Moving counts to dimensions turns them into additive metrics',
+                },
+              ]}
+              correctId="a"
+              explanation="Inventory and account balances in a Periodic Snapshot fact table are semi-additive: summing across products or warehouses on a single date is valid, but summing across dates counts the same physical stock repeatedly. Semantic layers (dbt MetricFlow, LookML, Cube) tag these metrics with non-additive time aggregation (AVG or latest snapshot)."
+            />
+          ),
+          terms: ['semi-additive fact', 'periodic snapshot', 'grain'],
+          notes: (
+            <p>
+              Semi-additive snapshot bugs are among the most common BI reporting errors in finance and supply-chain
+              analytics. Always declare time-aggregation semantics explicitly in your metrics layer when publishing
+              snapshot tables.
+            </p>
           ),
         },
       ],
@@ -353,6 +458,26 @@ FROM state_transitions;`}
           terms: ['IS DISTINCT FROM', 'LEAD', 'deterministic surrogate key', 'half-open interval'],
           notes: (
             <>
+              <p>
+                Walk down the 3 highlighted steps on the left of the code walkthrough above:
+              </p>
+              <ol>
+                <li>
+                  <strong>Lines 5–12:</strong> <code>LAG(tier)</code> looks at the previous row for the same customer.
+                  Because operational databases frequently update unrelated columns like <code>last_login_at</code>,
+                  comparing <code>prev_tier IS DISTINCT FROM tier</code> collapses duplicate states and handles{' '}
+                  <code>NULL</code> safely (whereas <code>NULL != 'Silver'</code> returns <code>UNKNOWN</code> in SQL).
+                </li>
+                <li>
+                  <strong>Line 15:</strong> Hashing <code>customer_id || '|' || updated_at</code> generates a{' '}
+                  <strong>deterministic surrogate key</strong>—unlike auto-increment <code>IDENTITY</code> columns, a
+                  full historical backfill always emits the exact same key.
+                </li>
+                <li>
+                  <strong>Lines 18–23:</strong> <code>LEAD(updated_at)</code> pairs each change timestamp with the next
+                  change timestamp to create gap-free half-open intervals <code>[valid_from, valid_to)</code>.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Late-Arriving Dimensions & Inferred Member Rows">
                 Suppose an order arrives in streaming ingestion for <code>customer_id = 99</code> at <code>10:00:05</code>,
                 but the slower customer-profile batch won’t deliver row <code>99</code> until midnight. Never{' '}
@@ -401,11 +526,20 @@ FROM state_transitions;`}
           ),
           terms: ['semantic drift', 'bi-temporal', 'valid time', 'system time', 'inferred member'],
           notes: (
-            <p>
-              In SQL, always guard newly added boolean or categorical columns against 3-valued logic (<code>COALESCE(is_enterprise, false)</code>{' '}
-              or explicit <code>IS DISTINCT FROM true</code>), and never mutate unit semantics in place without versioning
-              a new column name (<code>amount_cents</code> vs <code>amount_usd</code>).
-            </p>
+            <>
+              <p>
+                Compare the two cards side by side. On the left are three real-world schema evolution traps that silently
+                corrupt metrics without raising a SQL error: semantic unit drift (dollars switched to cents),{' '}
+                <strong>SQL 3-valued logic</strong> (where <code>NOT NULL</code> evaluates to <code>UNKNOWN</code>,
+                dropping older rows), and putting noisy fields inside an SCD Type 2 dimension.
+              </p>
+              <p>
+                On the right is the fix used in regulated finance and insurance systems: <strong>bi-temporal modeling</strong>.
+                By storing <em>valid time</em> (when a contract rate actually took effect in the business) separately from{' '}
+                <em>system time</em> (when your pipeline recorded or corrected that fact), auditors can reproduce both
+                “what the Feb 1 report showed” and “what was actually true on Jan 15.”
+              </p>
+            </>
           ),
         },
         {

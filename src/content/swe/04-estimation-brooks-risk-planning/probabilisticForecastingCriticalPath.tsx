@@ -49,6 +49,88 @@ export const probabilisticForecastingCriticalPathTopic: Topic = {
       terms: ['PERT', 'Three-Point Estimate', 'Variance Additivity', 'Merge Bias'],
       slides: [
         {
+          id: 'three-point-estimates-and-variance-primer',
+          title: 'Three-Point Estimates, Variance & Parallel Merge Bias',
+          subtitle: 'Why teams replace single guesses with O/M/P bounds—and why two 50/50 parallel paths drop to 25% odds.',
+          tag: 'Vocabulary Primer',
+          fragments: 2,
+          takeaway: 'Independent serial swings partially cancel (variances σ² add, not standard deviations σ), whereas parallel join gates multiply failure odds.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Three-Point Bounds (O, M, P)</div>
+                  <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                    <div><strong>Optimistic (O):</strong> Best-case duration (~10% chance of finishing faster; zero blockers).</div>
+                    <div><strong>Most Likely (M):</strong> Normal expected duration (the Mode when flow is typical).</div>
+                    <div><strong>Pessimistic (P):</strong> Realistic tail bound (~90th percentile when bugs or dependencies hit).</div>
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Spread &amp; Join Risk Vocabulary</div>
+                  <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                    <div><strong>Standard Deviation (σ):</strong> Typical uncertainty width around the mean (<code>(P − O) / 6</code>).</div>
+                    <div><strong>Variance (σ²):</strong> Squared spread. Because independent serial surprises partially cancel out, <em>variances</em> add along a chain rather than <code>σ</code>.</div>
+                    <div><strong>Parallel Merge Bias:</strong> Delay amplification when multiple independent streams must all finish before a launch gate opens.</div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Serial Rule: Variances (σ²) Add, Not Buffers</div>
+                    <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                      <div>4 independent sequential tasks, each with <code>σ = 2d</code> (<code>σ² = 4</code>):</div>
+                      <div>Some finish early while others slip—they rarely all hit worst-case together.</div>
+                      <div>Combined spread: <code>√(4 + 4 + 4 + 4) = √16 = 4d</code> (<strong>not</strong> <code>2 + 2 + 2 + 2 = 8d</code>!).</div>
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Tiny 2-Team Coin-Flip Example (Merge Bias)</div>
+                    <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                      <div><strong>Backend Team</strong> and <strong>Mobile Team</strong> each have <strong>50% (0.5)</strong> odds of hitting Friday.</div>
+                      <div>Both must finish to launch—just like flipping two fair coins for Heads-Heads:</div>
+                      <div><strong>Joint Launch Odds = 0.5 × 0.5 = 25%</strong> (75% chance at least one team misses!).</div>
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Single-number estimates hide uncertainty. <strong>Three-point estimation</strong> asks engineers for
+                three numbers instead of one: <strong>Optimistic (<code>O</code>)</strong> when everything clicks,{' '}
+                <strong>Most Likely (<code>M</code>)</strong> under normal conditions, and{' '}
+                <strong>Pessimistic (<code>P</code>)</strong> when realistic snags occur.
+              </p>
+              <p>
+                From those three bounds, two statistical intuitions govern every multi-task schedule:
+              </p>
+              <ul>
+                <li>
+                  <strong>Standard Deviation (<code>σ</code>) vs. Variance (<code>σ²</code>) in Serial Chains:</strong>{' '}
+                  Each task&apos;s spread is <code>σ ≈ (P − O) / 6</code>, and its variance is <code>σ²</code>. When
+                  tasks run sequentially and independently, lucky breaks on one task partially offset delays on another—so
+                  variances add (<code>σ_total = √Σσ_i²</code>), meaning four <code>±2d</code> tasks have a combined{' '}
+                  <code>±4d</code> spread rather than <code>±8d</code>.
+                </li>
+                <li>
+                  <strong>Parallel Merge Bias (the Coin-Flip Trap):</strong> Parallel paths work in reverse. If two
+                  independent teams each have a 50/50 shot (<code>0.5</code>) of finishing by Friday, both finishing on
+                  time is like flipping two Heads in a row: <code>0.5 × 0.5 = 25%</code>.
+                </li>
+              </ul>
+            </>
+          ),
+          references: [
+            { label: 'PERT: Application of a Technique for Research and Development Program Evaluation', authors: 'Malcolm, Roseboom, Clark, Fazar', venue: 'Operations Research', year: 1959 },
+          ],
+        },
+        {
           id: 'pert-derivation',
           title: 'PERT Equations, Variance Sum & Parallel Merge Bias',
           subtitle: 'Sum variances along serial chains—and multiply probabilities across parallel join gates.',
@@ -159,47 +241,84 @@ export const probabilisticForecastingCriticalPathTopic: Topic = {
           subtitle: 'Replace story-point velocity theater with 10,000-trial historical throughput resampling.',
           tag: '2024–2026 SOTA',
           visual: (
-            <CodeWalkthrough
-              title="10,000-Trial Throughput Forecaster (Vacanti / Magennis Pattern)"
-              filename="monte_carlo_forecast.py"
-              language="python"
-              code={MONTE_CARLO_CODE}
-              steps={[
-                {
-                  title: 'Use completed item counts, not story points',
-                  lines: [3, 4, 5, 6],
-                  tag: 'Empirical Input',
-                  explanation: 'Right-sized stories/PRs merged per week capture real team friction (reviews, CI flakes, meetings) far more honestly than inflated story-point velocity.',
-                },
-                {
-                  title: 'Model tail-risk disruptions explicitly',
-                  lines: [13, 14, 15, 16],
-                  tag: 'Tail Risk',
-                  explanation: 'Pure Gaussian averages ignore rare outage/on-call/freeze weeks. Including an explicit incident_prob models the real right-skewed tail.',
-                },
-                {
-                  title: 'Resample historical throughput 10,000 times',
-                  lines: [17, 18],
-                  tag: 'Bootstrap',
-                  explanation: 'Each trial draws from actual past weekly throughput until remaining_items reaches zero—preserving empirical variance without assuming a bell curve.',
-                },
-                {
-                  title: 'Separate p50 targets from p85/p95 commitments',
-                  lines: [21, 22, 23, 24, 25],
-                  tag: 'Risk Tiers',
-                  explanation: 'Internal sprint goals can target p50; external customer contracts or compliance dates MUST commit to p85 or p95 (or reserve scope flexibility).',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <CodeWalkthrough
+                title="10,000-Trial Throughput Forecaster (Vacanti / Magennis Pattern)"
+                filename="monte_carlo_forecast.py"
+                language="python"
+                code={MONTE_CARLO_CODE}
+                steps={[
+                  {
+                    title: 'Use completed item counts, not story points',
+                    lines: [3, 4, 5, 6],
+                    tag: 'Empirical Input',
+                    explanation: 'Right-sized stories/PRs merged per week capture real team friction (reviews, CI flakes, meetings) far more honestly than inflated story-point velocity.',
+                  },
+                  {
+                    title: 'Model tail-risk disruptions explicitly',
+                    lines: [13, 14, 15, 16],
+                    tag: 'Tail Risk',
+                    explanation: 'Pure Gaussian averages ignore rare outage/on-call/freeze weeks. Including an explicit incident_prob models the real right-skewed tail.',
+                  },
+                  {
+                    title: 'Bootstrap by resampling historical throughput 10,000 times',
+                    lines: [17, 18],
+                    tag: 'Bootstrap',
+                    explanation: 'Each trial draws from actual past weekly throughput until remaining_items reaches zero—preserving empirical variance without assuming a bell curve.',
+                  },
+                  {
+                    title: 'Separate p50 targets from p85/p95 commitments',
+                    lines: [21, 22, 23, 24, 25],
+                    tag: 'Risk Tiers',
+                    explanation: 'Internal sprint goals can target p50; external customer contracts or compliance dates MUST commit to p85 or p95 (or reserve scope flexibility).',
+                  },
+                ]}
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Bootstrapping (Empirical Resampling)</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    Sampling random weeks <em>with replacement</em> directly from your team&apos;s real{' '}
+                    <code>weekly_throughput_history</code>—preserving holidays, review bottlenecks, and skew without
+                    assuming a synthetic bell curve.
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">What p85 Means for Commitments</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <strong>p85</strong> is the 85th-percentile week (<code>durations[8500]</code>): in 85% of the
+                    10,000 simulated futures, the backlog finishes on or before this week, leaving only 15% tail risk.
+                  </div>
+                </div>
+              </div>
+            </div>
           ),
           notes: (
             <>
               <p>
-                Modern 2024–2026 engineering analytics platforms (and tools derived from Daniel Vacanti and Troy
-                Magennis&apos;s probabilistic forecasting methods) bypass synthetic story-point estimation altogether: slice
-                work into roughly uniform deliverable items, measure weekly completion counts, and run 10,000 Monte
-                Carlo simulations.
+                Walk step-by-step through <code>monte_carlo_forecast.py</code> (the Vacanti / Magennis probabilistic
+                forecasting pattern):
               </p>
+              <ol>
+                <li>
+                  <strong>Inputs (lines 3–7):</strong> Pass <code>remaining_items</code> (count of right-sized tickets),{' '}
+                  <code>weekly_throughput_history</code> (observed items shipped per past week),{' '}
+                  <code>incident_prob = 0.10</code> (10% chance of a disruptive outage/freeze week), and{' '}
+                  <code>trials = 10_000</code>.
+                </li>
+                <li>
+                  <strong>Simulate one future (lines 10–19):</strong> Reset <code>done = 0, weeks = 0</code> and loop
+                  until <code>done &gt;= remaining_items</code> (capped at 104 weeks). Each week rolls{' '}
+                  <code>random.random() &lt; incident_prob</code>: on a disrupted week the team ships only{' '}
+                  <code>0</code> or <code>1</code> item; on a normal week line 18 <strong>bootstraps</strong> one past
+                  week via <code>random.choice(weekly_throughput_history)</code>.
+                </li>
+                <li>
+                  <strong>Extract percentiles (lines 21–26):</strong> Sort all 10,000 completion durations ascending and
+                  read index <code>5000</code> (<code>p50</code>), <code>8500</code> (<code>p85</code>), and{' '}
+                  <code>9500</code> (<code>p95</code>).
+                </li>
+              </ol>
               <Callout kind="research" title="p50 Is a Coin Flip, Not a Promise">
                 Never give an executive or customer your <strong>p50</strong> date as a hard deadline—by definition, a
                 p50 forecast misses half the time! Communicate two numbers: <em>&quot;50% likely by Oct 12; 85%
@@ -254,19 +373,21 @@ export const probabilisticForecastingCriticalPathTopic: Topic = {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
                 <Fragment index={1}>
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Critical Path vs. Float</div>
+                    <div className="panel-box-title">Critical Path vs. Float (Slack)</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      The <strong>Critical Path</strong> is the longest dependent sequence of tasks determining minimum
-                      project duration (zero schedule slack/float). Any 1-day slip on the critical path slips GA by 1 day.
+                      <strong>Float (Slack)</strong> is how many days a non-critical task can slip without delaying GA.
+                      The <strong>Critical Path</strong> is the longest dependent sequence of tasks—every task on it has{' '}
+                      <strong>zero float</strong>, so any 1-day slip pushes GA by 1 day.
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2}>
                   <div className="panel-box" style={{ minWidth: 0 }}>
-                    <div className="panel-box-title">Information Value Ordering</div>
+                    <div className="panel-box-title">Tracer Bullet &amp; Information Ordering</div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Always sequence <strong>highest σ² unknowns first</strong>: third-party integrations, legal/security
-                      reviews, data migrations, and novel load bottlenecks. Never bury unknowns behind 4 weeks of easy CRUD.
+                      A <strong>Tracer Bullet</strong> is a thin, end-to-end working slice wired across real auth,
+                      network, DB, and CI in Week 1—not a throwaway mock. Sequence highest <strong>σ² unknowns</strong>{' '}
+                      first (3rd-party APIs, security reviews, migrations) before easy CRUD.
                     </div>
                   </div>
                 </Fragment>
@@ -276,15 +397,30 @@ export const probabilisticForecastingCriticalPathTopic: Topic = {
           notes: (
             <>
               <p>
-                Human nature tempts teams to knock out easy, low-variance tasks first (&quot;Look! We&apos;re 70% done in
-                Week 3!&quot;) while postponing the murky legacy DB migration or external compliance review until Week 7.
-                That creates the classic <strong>watermelon status report</strong>: green on the outside, bright red on
-                the inside.
+                Walk through the sequence diagram above step-by-step:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Lead Eng → External / Auth):</strong> In Week 1, build an end-to-end{' '}
+                  <strong>Tracer Bullet</strong> spike against real sandbox credentials. Exercising real auth,
+                  network, and quotas immediately collapses the Cone of Uncertainty from <code>±4x</code> down to{' '}
+                  <code>±1.5x</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (External / Auth → Lead Eng, Fault):</strong> The Week 1–2 tracer bullet catches a
+                  missing webhook signature and strict rate limit 6 weeks early—giving you plenty of schedule buffer to
+                  redesign or negotiate quota before downstream UI work depends on it.
+                </li>
+                <li>
+                  <strong>Step 3 (Lead Eng → Core UI / CRUD):</strong> From Week 3 onward, low-variance CRUD and UI work
+                  (which has ample <strong>Float</strong>) proceeds deterministically behind a validated contract with
+                  zero late architectural rewrites.
+                </li>
+              </ol>
               <p>
-                Risk-driven planning flips the order: sort critical-path tasks by <strong>variance / uncertainty</strong>,
-                build an end-to-end <em>tracer bullet</em> in Week 1, and burn down external dependencies before committing
-                downstream effort.
+                Comfort-first sequencing—knocking out easy UI tasks in Weeks 1–4 while postponing murky migrations or
+                external reviews—produces the classic <strong>watermelon status report</strong>: green on the outside,
+                bright red on the inside.
               </p>
             </>
           ),
@@ -342,23 +478,27 @@ export const probabilisticForecastingCriticalPathTopic: Topic = {
           notes: (
             <>
               <p>
-                Use the three tabs above to verify every equation from Chapter 4 numerically:
+                Use the three interactive simulator tabs above to verify every Chapter 4 model numerically:
               </p>
               <ul>
                 <li>
-                  <strong>Brooks&apos;s Law tab:</strong> Start with <code>N₀ = 5</code>, <code>Remaining = 24</code>, and
-                  slide <code>Late Additions (k)</code> from <code>0</code> to <code>+5</code>. Observe the dashed
-                  trajectory dip <em>below</em> the baseline curve during the onboarding window and finish later!
+                  <strong>Brooks&apos;s Law tab:</strong> Start from the defaults (<code>Baseline Team (N₀) = 5</code>,{' '}
+                  <code>Remaining Work = 32 units</code>, <code>Onboarding Ramp Window (τ) = 4 weeks</code>) and slide{' '}
+                  <code>Late Additions (k)</code> from <code>0</code> to <code>+6</code>. Watch pairwise channels jump
+                  from <code>10</code> to <code>55</code> and notice the dashed curve dip <em>below</em> the green
+                  baseline during onboarding—pushing completion later!
                 </li>
                 <li>
-                  <strong>WIP &amp; Queues tab:</strong> Push utilization from <code>72%</code> to <code>96%</code> and
-                  WIP from <code>4</code> to <code>18</code> to watch cycle time explode via Little&apos;s Law and
-                  Kingman&apos;s <code>ρ/(1−ρ)</code> term.
+                  <strong>WIP &amp; Queues tab:</strong> Sweep <code>Active WIP Limit (L)</code> up toward{' '}
+                  <code>18–24</code> and <code>Reviewer / Team Utilization (ρ)</code> from <code>72%</code> to{' '}
+                  <code>96%</code>. Watch <code>M/M/1 Queue Wait</code> and <code>Little&apos;s Cycle Time (W = L / λ)</code>{' '}
+                  explode as <code>Flow Efficiency</code> collapses.
                 </li>
                 <li>
-                  <strong>Monte Carlo tab:</strong> Raise <code>Tail-Risk Disruption Prob</code> from <code>0%</code> to{' '}
-                  <code>20%</code> and notice how <code>p85</code> and <code>p95</code> pull dramatically further right
-                  than the naive deterministic mean!
+                  <strong>Monte Carlo tab:</strong> Adjust <code>Weekly Throughput (Min / Med / Max)</code> and raise{' '}
+                  <code>Tail-Risk Disruption Prob (0–1 items/wk)</code> from <code>0%</code> to <code>20%+</code>, then
+                  click <code>Re-run 5,000 Trials</code>. Observe how <code>p85</code> and <code>p95</code> pull far
+                  to the right of the deterministic <code>Naive Median Date</code>.
                 </li>
               </ul>
             </>

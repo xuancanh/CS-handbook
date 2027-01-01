@@ -131,6 +131,83 @@ export const sliSloErrorBudgetsTopic: Topic = {
       terms: ['SLI', 'good events', 'valid events', 'tail latency', 'p99', 'error budget'],
       slides: [
         {
+          id: 'sli-slo-sla-primer',
+          title: 'Zero-Jargon Primer: Why Server CPU Alerts Mislead & Core Reliability Terms',
+          subtitle: 'Define SLI, SLO, SLA, Error Budget, Tail Latency, and Availability Nines before inspecting the reliability stack.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Healthy CPU or average latency can hide a broken user experience — reliable teams measure user-facing SLIs, enforce internal SLOs with Error Budgets, and buffer external SLAs.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
+                    Why Raw Server Metrics (CPU 90%) Mislead Teams
+                  </div>
+                  <p style={{ margin: '0 0 0.5rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
+                    Infrastructure metrics describe machines, not customers. A cache worker running at{' '}
+                    <code className="mono">CPU 90%</code> while serving every request in <code className="mono">12 ms</code>{' '}
+                    with zero errors is healthy — paging at 3 AM is pure noise. Conversely, a deadlocked database pool
+                    sits at <code className="mono">CPU 5%</code> while <code className="mono">100%</code> of checkouts
+                    hang and return HTTP <code className="mono">503</code>.
+                  </p>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>Tail Latency (<code className="mono">p95</code> / <code className="mono">p99</code>):</strong>{' '}
+                      The response-time ceiling for the slowest 5% or 1% of requests (e.g., <code className="mono">p99 = 250 ms</code>{' '}
+                      means 99% finish within 250 ms, catching slow failures hidden by averages).
+                    </li>
+                    <li>
+                      <strong>Availability Nines:</strong> Shorthand for uptime tiers (<code className="mono">99%</code> = two
+                      nines, <code className="mono">99.9%</code> = three nines, <code className="mono">99.99%</code> = four
+                      nines); each extra nine cuts allowed monthly downtime by 10x.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                    The 4 Core Terms (Tiny Example: 1,000 Checkout Calls)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>SLI (Service Level Indicator):</strong> User-facing ratio of good events to valid events (e.g.,{' '}
+                      <code className="mono">999 / 1,000</code> valid checkouts return non-5xx under{' '}
+                      <code className="mono">250 ms</code> &rarr; <code className="mono">99.9%</code>).
+                    </li>
+                    <li>
+                      <strong>SLO (Service Level Objective):</strong> Internal engineering reliability goal for an SLI over a
+                      window (e.g., <code className="mono">SLI &gt;= 99.9%</code> over 30 days).
+                    </li>
+                    <li>
+                      <strong>Error Budget:</strong> <code className="mono">1 - SLO</code> — the allowed mistake quota (
+                      <code className="mono">0.1%</code> of 30 days = <code className="mono">43.2 min</code>, or 1 bad call per
+                      1,000) spent intentionally on releases and upgrades.
+                    </li>
+                    <li>
+                      <strong>SLA (Service Level Agreement):</strong> External legal contract with customers defining financial
+                      credits if reliability drops below a looser line (e.g., <code className="mono">99.5%</code> / month).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['SLI', 'SLO', 'SLA', 'error budget', 'tail latency', 'p95', 'p99', 'availability nines'],
+          notes: (
+            <p>
+              Reliability engineering starts at the <strong>user boundary</strong>, not on a host CPU graph. If{' '}
+              <code>CPU 90%</code> delivers fast, accurate checkout responses, users are happy; if <code>CPU 5%</code>{' '}
+              coincides with a hung lock, users experience an outage. Keep the four-layer vocabulary straight before
+              reading the architecture diagram next: an <strong>SLI</strong> measures the user-facing ratio, an{' '}
+              <strong>SLO</strong> sets the internal engineering bar, the leftover <code>1 - SLO</code> forms your{' '}
+              <strong>Error Budget</strong> for shipping safely, and the external <strong>SLA</strong> sits looser
+              below the SLO as your legal refund boundary.
+            </p>
+          ),
+        },
+        {
           id: 'sli-good-valid-intuition',
           title: 'What Actually Matters to Users: Good Events / Valid Events',
           subtitle: 'Why CPU at 92% is fine if requests succeed fast, while CPU at 10% can still be a total outage.',
@@ -173,10 +250,36 @@ export const sliSloErrorBudgetsTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>Service Level Indicator (SLI)</strong> answers one precise question: <em>&ldquo;Out of all valid
-                opportunities to serve a user, what fraction delivered a good outcome?&rdquo;</em> Framing SLIs as{' '}
-                <code>good / valid × 100%</code> keeps every service — synchronous RPCs, batch ETL pipelines (freshness
-                &amp; completeness), and storage engines (durability) — on a single bounded <code>[0%, 100%]</code> scale.
+                Walk left-to-right across the four cards in the stack diagram above to see how each layer builds on the one
+                before it:
+              </p>
+              <ol>
+                <li>
+                  <strong>1. SLI (Signal):</strong> The measurement foundation (<code>good_events / valid_events</code>). In
+                  the worked example, the edge proxy logs <code>100,000</code> total requests over 1 hour, excludes{' '}
+                  <code>2,000</code> malformed <code>400</code>s and blocked bots as non-valid, leaving{' '}
+                  <code>98,000</code> valid requests. Of those, <code>97,902</code> return non-5xx responses within{' '}
+                  <code>250 ms</code>, yielding <strong>SLI = 97,902 / 98,000 = 99.90%</strong>.
+                </li>
+                <li>
+                  <strong>2. SLO (Target):</strong> The internal engineering contract shared by Product and SRE (e.g.,{' '}
+                  <code>SLI &gt;= 99.9%</code> over a rolling 30-day window) — always stricter than the legal SLA and never{' '}
+                  <code>100%</code>.
+                </li>
+                <li>
+                  <strong>3. Error Budget:</strong> The inverse of the SLO (<code>1 - 99.9% = 0.1%</code>, or{' '}
+                  <code>43.2 minutes</code> per 30 days) that acts as a velocity throttle: teams spend it on feature
+                  deploys, chaos experiments, and upgrades, and freeze non-critical releases if it hits <code>0%</code>.
+                </li>
+                <li>
+                  <strong>4. SLA (Legal Pact):</strong> The commercial boundary negotiated with Legal (e.g.,{' '}
+                  <code>&gt;= 99.5%</code> monthly uptime), leaving a deliberate safety buffer below the internal SLO
+                  before customer credits trigger.
+                </li>
+              </ol>
+              <p>
+                Framing every SLI as <code>good / valid × 100%</code> keeps synchronous RPCs, batch ETL pipelines, and
+                storage systems on a single bounded <code>[0%, 100%]</code> scale.
               </p>
               <Callout kind="pitfall" title="Never Average Percentiles Across Servers">
                 Summing or averaging <code>p99</code> latency across 20 backend pods is mathematically invalid! A pod
@@ -234,7 +337,17 @@ export const sliSloErrorBudgetsTopic: Topic = {
           notes: (
             <>
               <p>
-                Match your SLI dimensions to the failure modes users actually feel:
+                Trace the log-scale monthly error budget cliff in the chart above (where 30 days equals{' '}
+                <code>43,200</code> minutes): moving from <strong>99.0%</strong> (<code>432.0 min</code> / 7.2 hrs of
+                monthly budget) down to <strong>99.9%</strong> cuts your entire mistake allowance by 10x to just{' '}
+                <code>43.2 min</code>. Tightening further to <strong>99.95%</strong> halves it to <code>21.6 min</code>,
+                and stepping to <strong>99.99%</strong> drops it another order of magnitude to <code>4.32 min</code> —
+                less time than a human takes to wake up and open a laptop, forcing multi-region redundancy and automated
+                rollback gates.
+              </p>
+              <p>
+                Alongside picking the right tier of nines, match your SLI dimensions to the failure modes users actually
+                feel:
               </p>
               <ul>
                 <li>
@@ -279,22 +392,22 @@ export const sliSloErrorBudgetsTopic: Topic = {
                 {
                   label: '30-Day Calendar Minutes',
                   tex: 'T_{30d} = 30 \\times 24 \\times 60 = 43{,}200\\text{ minutes}',
-                  note: 'Standard rolling 30-day SRE evaluation window (or 28 days = 40,320 minutes for exact 4-week weekday symmetry).',
+                  note: 'T_30d = total minutes in a standard rolling 30-day SRE evaluation window (or 28 days = 40,320 minutes for exact 4-week weekday symmetry).',
                 },
                 {
                   label: 'Time-Based Error Budget for 99.9% SLO',
                   tex: 'B_{\\text{time}} = (1 - 0.999) \\times 43{,}200 = 0.001 \\times 43{,}200 = 43.2\\text{ min}',
-                  note: 'At 99.95% it halves to 21.6 min; at 99.99% it shrinks to 4.32 min (less time than a human takes to open a laptop at 3 AM!).',
+                  note: 'B_time = time-based error budget in minutes allowed per T_30d before breaching SLO. At 99.95% B_time halves to 21.6 min; at 99.99% it shrinks to 4.32 min (less time than a human takes to open a laptop at 3 AM!).',
                 },
                 {
                   label: 'Event-Based Error Budget (Preferred for Spiky Traffic)',
                   tex: 'B_{\\text{req}} = (1 - \\text{SLO}) \\times N_{\\text{valid}} = 0.001 \\times 100{,}000{,}000 = 100{,}000\\text{ bad requests}',
-                  note: 'An outage at peak checkout traffic (10,000 RPS) burns budget 100x faster than an outage at 4 AM (100 RPS) — matching real user pain.',
+                  note: 'B_req = request-count error budget; N_valid = total valid requests over the 30-day window (100M here). An outage at peak checkout traffic (10,000 RPS) burns B_req 100x faster than at 4 AM (100 RPS) — matching real user pain.',
                 },
                 {
                   label: 'Serial Dependency Rule (Rule of the Extra Nine)',
                   tex: 'A_{\\text{sys}} = \\prod_{i=1}^{k} A_i \\;\\le\\; \\min_i(A_i)',
-                  note: 'If your service makes hard serial calls to 3 downstream services each targeting 99.9%, composite availability drops toward 99.7% unless you degrade gracefully or isolate critical paths.',
+                  note: 'A_sys = composite end-to-end system availability; A_i = individual availability of the i-th hard serial dependency (out of k dependencies). Serial calls to 3 services at 99.9% drop A_sys toward 99.7% unless you degrade gracefully or isolate critical paths.',
                 },
               ]}
             />

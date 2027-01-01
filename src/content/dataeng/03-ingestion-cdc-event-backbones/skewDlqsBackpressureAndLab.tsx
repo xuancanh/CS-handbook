@@ -28,6 +28,48 @@ export const dataeng03Topic03SkewDlqLab: Topic = {
       terms: ['hot-key skew', 'key salting', 'Dead-Letter Queue', 'poison pill', 'max.poll.interval.ms', 'head-of-line blocking', 'non-blocking retry'],
       slides: [
         {
+          id: 'skew-dlq-primer',
+          title: 'Basics: Zipfian Skew, Poison Pills & Head-of-Line Blocking',
+          subtitle: 'Why one huge customer or one malformed JSON row can stall an entire distributed Kafka consumer fleet.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Skew concentrates traffic onto one partition; a poison pill blocks every valid record behind it unless diverted to a Dead-Letter Queue (DLQ).',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Skew &amp; Ordering Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Zipfian Skew:</strong> Real-world power-law distribution where a tiny fraction of keys (e.g., 1% of enterprise tenants) generates 50–80% of all events.</li>
+                  <li><strong>Key Salting:</strong> Appending a small bucket suffix (e.g., <code>acme#0..7</code>) to split one hot key across multiple partitions.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Poison Pills &amp; DLQ Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Poison Pill:</strong> A malformed or invalid message that crashes or fails validation on every retry.</li>
+                  <li><strong>Head-of-Line Blocking:</strong> Because partition offsets commit sequentially, one stuck poison pill blocks millions of valid messages behind it.</li>
+                  <li><strong>Dead-Letter Queue (DLQ):</strong> A side Kafka topic storing failed records (raw bytes + stack trace) so the main partition keeps moving.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['Zipfian skew', 'key salting', 'poison pill', 'head-of-line blocking', 'Dead-Letter Queue'],
+          notes: (
+            <>
+              <p>
+                Before tuning Kafka consumer knobs, notice two everyday physics problems illustrated across the two cards:
+                on the left, hash partitioning (<code>hash(key) % P</code>) guarantees ordering per key, which means a
+                single giant customer under <strong>Zipfian skew</strong> pins 80% of cluster traffic onto one CPU core.
+              </p>
+              <p>
+                On the right, because a consumer group tracks progress with a single sequential offset per partition, one
+                unparseable <strong>poison pill</strong> creates <strong>head-of-line blocking</strong>—halting every
+                healthy event queued behind it until you route the bad record safely to a{' '}
+                <strong>Dead-Letter Queue (DLQ)</strong>.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'hot-key-skew-and-salting',
           title: 'Hot-Key Skew: When 1 Celebrity Tenant Paralyses a 64-Partition Topic',
           subtitle: 'Hash partitioning protects key ordering — which guarantees that a 50%-traffic tenant saturates 1 partition and 1 worker while 63 sit idle.',
@@ -64,11 +106,21 @@ export const dataeng03Topic03SkewDlqLab: Topic = {
           ),
           terms: ['hot-key skew', 'Zipfian skew', 'key salting'],
           notes: (
-            <p>
-              Always ask: <em>“At what exact entity granularity do we actually need strict ordering?”</em> Almost nobody
-              needs all 100,000 employees of <code>acme_corp</code> serialized into a single global FIFO pipe — keying by{' '}
-              <code>order_id</code> or <code>user_id</code> preserves entity ordering while shattering tenant-level skew.
-            </p>
+            <>
+              <p>
+                Read the left card to see the exact arithmetic: if <code>acme_corp</code> produces 75% of all events and you
+                partition by <code>tenant_id</code> across 64 partitions, <code>murmur2(&quot;acme_corp&quot;) % 64</code>{' '}
+                maps every single Acme event to one partition (Partition 19). Adding more pods does nothing because 1
+                partition can only be read by 1 consumer in a standard Consumer Group!
+              </p>
+              <p>
+                Look at the three fixes on the right card and always ask first:{' '}
+                <em>“At what exact entity granularity do we actually need strict ordering?”</em> Almost nobody needs all
+                100,000 employees of <code>acme_corp</code> serialized into a single global FIFO pipe—keying by{' '}
+                <code>(tenant_id, user_id)</code> or <code>order_id</code> preserves entity ordering while shattering
+                tenant-level skew, and adaptive salting handles cases where even a single key is too hot.
+              </p>
+            </>
           ),
         },
         {

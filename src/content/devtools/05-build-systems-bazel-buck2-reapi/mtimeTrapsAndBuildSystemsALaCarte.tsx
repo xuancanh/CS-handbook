@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, Derivation, Fragment } from '@/primitives';
+import { CheckQuestion, Derivation, Fragment, StateTrace } from '@/primitives';
 
 function BuildSystemsMatrixSvg() {
   return (
@@ -110,8 +110,77 @@ export const mtimeTrapsAndBuildSystemsALaCarteTopic: Topic = {
       depth: 'concept',
       summary:
         'Unpack the four classic failure modes of filesystem modification-time (mtime) heuristics in Make and Ninja—even when header depfiles (-MMD) are enabled.',
-      terms: ['mtime', 'clock skew', 'Make', 'Ninja', '.DELETE_ON_ERROR', 'depfile'],
+      terms: ['mtime', 'clock skew', 'Make', 'Ninja', '.DELETE_ON_ERROR', 'depfile', 'ABI'],
       slides: [
+        {
+          id: 'what-a-build-system-does-mtime',
+          title: 'First Principles: Build DAGs, Null Builds & Timestamp (mtime) Checks',
+          subtitle: 'Define targets, dependency graphs, and filesystem mtime before exposing why timestamp heuristics break.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Every build system executes a Directed Acyclic Graph (DAG) of compilation steps; classic tools like Make and Ninja decide whether to skip a target during a null build by checking whether output mtime >= max(input mtimes).',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Build Vocabulary (Target, DAG, Null Build)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Target &amp; Build DAG:</strong> Source files (<code>main.c</code>, <code>defs.h</code>)
+                      compile into intermediate artifacts (<code>main.o</code>) and link into binaries (<code>app</code>)
+                      forming an acyclic graph.
+                    </li>
+                    <li>
+                      <strong>Incremental / Null Build:</strong> Re-running the build after editing 0 or 1 files—ideally
+                      doing zero work on untouched targets.
+                    </li>
+                    <li>
+                      <strong>ABI (Application Binary Interface):</strong> The compiled struct field offsets and function
+                      calling conventions baked into <code>.o</code> files.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    The mtime Heuristic &amp; Depfiles (-MMD)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>mtime</code> (Modification Time):</strong> The filesystem timestamp updated whenever a
+                      file is written. Classic <code>Make</code> skips compiling <code>main.o</code> whenever{' '}
+                      <code>mtime(main.o) &gt;= mtime(main.c)</code>.
+                    </li>
+                    <li>
+                      <strong>Depfile (<code>-MMD -MF</code>):</strong> C/C++ compilers emit a <code>.d</code> list of
+                      transitively <code>#include</code>d headers so Ninja knows <code>main.o</code> also depends on{' '}
+                      <code>defs.h</code>.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['build DAG', 'null build', 'mtime', 'depfile', 'ABI'],
+          notes: (
+            <>
+              <p>
+                Suppose your project has 5,000 C++ files and you edit one line in <code>billing.cpp</code>. Rebuilding
+                everything from scratch takes 10 minutes, whereas an <strong>incremental build</strong> recompiles only{' '}
+                <code>billing.o</code> and relinks the final binary in 2 seconds.
+              </p>
+              <p>
+                Look at the right card to see how classic <code>Make</code> (1976) and <code>Ninja</code> decide which
+                nodes are stale: they ask the OS for each file&apos;s <strong>modification timestamp (<code>mtime</code>)</strong>.
+                On the next two slides, see the four real-world failure modes where comparing wall-clock timestamps
+                silently corrupts builds!
+              </p>
+            </>
+          ),
+        },
         {
           id: 'four-mtime-failure-modes',
           title: 'The Four Classical mtime Failure Modes in Make & Ninja',
@@ -159,9 +228,76 @@ export const mtimeTrapsAndBuildSystemsALaCarteTopic: Topic = {
           notes: (
             <div>
               <p>
+                Walk through the four failure boxes in order: (1) backward timestamps on <code>git checkout</code> or NFS
+                clock skew; (2) changing compiler flags like <code>-O2</code> without touching any <code>.c</code> file;
+                (3) killing a build mid-write leaves a half-written <code>.o</code> with a brand-new <code>mtime</code>;
+                and (4) missing transitive headers if depfiles (<code>-MMD -MF</code>) are omitted.
+              </p>
+              <p>
                 Notice why Ninja exists: Evan Martin designed Ninja specifically to strip away Make’s slow recursive shell evaluation and implicit suffix rules, making null-build stat checks take tens of milliseconds across Chromium’s 30,000+ targets—while still relying on filesystem <code>mtime</code> + <code>.ninja_log</code> command hashes for speed on a single local workstation.
               </p>
             </div>
+          ),
+        },
+        {
+          id: 'worked-mtime-skew-trace',
+          title: 'Worked Trace: Silent ABI Corruption from Backward mtime Skew',
+          subtitle: 'Hand-trace how git checkout sets an older mtime on a header, tricking Make into linking mismatched structs.',
+          tag: 'Worked Trace',
+          takeaway: 'When git checkout restores a branch whose header carries an older commit timestamp than an already-built .o file, mtime(out) >= mtime(in) falsely passes—linking two incompatible struct layouts without any compiler warning.',
+          visual: (
+            <StateTrace
+              title="Clock / Checkout Skew Trace: struct Config { int a; } vs { int a; int b; }"
+              columns={['Disk State', 'Timestamps & Contents', 'Make Decision']}
+              steps={[
+                {
+                  label: '1. Build on feat-branch',
+                  summary: 'At t=100, user compiles main.o against feat-branch config.h (has 2 fields: a, b).',
+                  status: 'normal',
+                  state: {
+                    'config.h': 'mtime = 95 (struct { int a; int b; })',
+                    'main.o': 'mtime = 100 (expects 8-byte struct)',
+                    'Make Check': '100 >= 95 → clean',
+                  },
+                },
+                {
+                  label: '2. git checkout main',
+                  summary: 'At t=105, switching back to main writes old config.h—OR NFS/tar preserves commit timestamp t=80!',
+                  status: 'fault',
+                  state: {
+                    'config.h': 'mtime = 80 (struct { int a; } ONLY 4 bytes!)',
+                    'main.o': 'mtime = 100 (still compiled for 8 bytes!)',
+                    'Make Check': '100 >= 80 → FALSELY CLEAN!',
+                  },
+                },
+                {
+                  label: '3. Final Link & Crash',
+                  summary: 'Make skips recompiling main.o, links it with freshly compiled parser.o (4-byte struct) → out-of-bounds read!',
+                  status: 'fault',
+                  state: {
+                    'config.h': 'mtime = 80 (4-byte struct)',
+                    'main.o': 'STALE (reads 8 bytes → memory corruption!)',
+                    'Content Hash Fix': 'SHA-256(config.h) changed → GUARANTEED rebuild',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['ABI corruption', 'mtime skew', 'content hashing'],
+          notes: (
+            <>
+              <p>
+                Walk down the three rows of this concrete bug: in Step 1, <code>main.o</code> is built at{' '}
+                <code>t = 100</code> against a 2-field struct. In Step 2, switching branches or extracting a tarball
+                restores a 1-field <code>config.h</code> whose preserved timestamp is <code>t = 80</code>.
+              </p>
+              <p>
+                Because <code>100 &gt;= 80</code>, an <code>mtime</code>-only build tool skips recompiling{' '}
+                <code>main.o</code> and links an 8-byte reader against a 4-byte producer (Step 3)! Switching from
+                timestamps to <strong>content hashes</strong> (Section 5.1.2) fixes this permanently because the SHA-256
+                digest of <code>config.h</code> changed regardless of what the clock reads.
+              </p>
+            </>
           ),
         },
       ],
@@ -202,6 +338,18 @@ export const mtimeTrapsAndBuildSystemsALaCarteTopic: Topic = {
           ),
           notes: (
             <div>
+              <p>
+                Read the 3×3 matrix row by row and column by column. The three <strong>rows</strong> show how the
+                scheduler discovers and orders work: <strong>Topological</strong> (Make/Ninja/Nix sort a static graph up
+                front), <strong>Restarting</strong> (Bazel Skyframe aborts and restarts a rule if a dependency wasn&apos;t
+                ready), and <strong>Suspending</strong> (Shake and Buck2 DICE pause the coroutine with{' '}
+                <code>await</code> and resume in place).
+              </p>
+              <p>
+                The three <strong>columns</strong> show how the build system checks freshness: <strong>mtime Dirty Bit</strong>{' '}
+                (fast but skew-prone), <strong>Verifying Traces</strong> (content-hash inputs locally), and{' '}
+                <strong>Constructive Traces</strong> (content-addressed storage + remote Action Cache + Early Cutoff).
+              </p>
               <Callout kind="research" title="Minimal & Early-Cutoff Correctness">
                 <p>
                   In <em>Build Systems à la Carte</em>, a build system is <strong>minimal</strong> if it executes each task at most once per build and only when its transitive inputs changed. Pairing a <strong>Verifying</strong> or <strong>Constructive</strong> trace with cryptographic output hashes enables <strong>Early Cutoff</strong>—a property impossible in bare <code>mtime</code> systems!

@@ -87,13 +87,185 @@ export const shellParsingExpansionTopic: Topic = {
       depth: 'concept',
       summary:
         'See how tokenization precedes variable substitution, why unquoted $VAR triggers IFS word splitting and pathname globbing, and how quoting preserves argv[] boundaries.',
-      prerequisites: ['Processes and execve(argv) from OS Fundamentals'],
-      terms: ['tokenization', 'word splitting', 'IFS', 'pathname expansion', 'globbing', 'quote removal'],
+      prerequisites: ['Basic familiarity with running commands in a terminal'],
+      terms: ['shell', 'execve', 'argv', 'environment variables', 'tokenization', 'word splitting', 'IFS', 'pathname expansion', 'globbing', 'file descriptor', 'subshell', 'PTY'],
       slides: [
         {
+          id: 'what-a-shell-actually-does',
+          title: 'What a Unix Command-Line Shell Actually Does',
+          subtitle: 'A shell is a text-line parser and process launcher—not a typed programming language.',
+          tag: 'First Principles',
+          fragments: 1,
+          takeaway: 'Every command you type is a raw line of text. The shell slices it into words, expands variables and wildcards, wires file descriptors (0, 1, 2), and calls the OS kernel syscall execve(path, argv[], envp[]) with an array of discrete strings.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ borderLeft: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    The Kernel Contract: execve(path, argv[], envp[])
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    When you run a command in a terminal, the operating system kernel does <strong>not</strong> parse a
+                    flat sentence like <code>&quot;rm 2026 Q4.csv&quot;</code>. Instead, the kernel&apos;s{' '}
+                    <code>execve(path, argv[], envp[])</code> system call requires three explicit inputs:
+                    (1) <code>path</code>, the executable binary on disk (e.g. <code>/bin/rm</code>);
+                    (2) <code>argv[]</code>, an array of discrete string arguments (<code>[&quot;rm&quot;, &quot;2026 Q4.csv&quot;]</code>); and
+                    (3) <code>envp[]</code>, an array of <strong>environment variables</strong>—key-value settings such as{' '}
+                    <code>PATH=/usr/bin:/bin</code> (where to look up command names) or <code>HOME=/Users/ada</code> inherited by child processes.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      Shell Text Rewrites Before execve()
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>IFS word splitting:</strong> <code>IFS</code> (<em>Internal Field Separator</em>, defaulting to space, tab, newline) chops unquoted variable text into separate <code>argv[]</code> elements.
+                      </li>
+                      <li>
+                        <strong>Wildcard globbing (<code>*.csv</code>):</strong> Unquoted patterns containing <code>*</code>, <code>?</code>, or <code>[...]</code> are replaced by matching filenames from disk before the program starts.
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      I/O Streams, Subshells &amp; Terminals
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong>Standard FDs (File Descriptors):</strong> Small integers identifying open streams—<code>0 stdin</code> (input), <code>1 stdout</code> (normal output), <code>2 stderr</code> (error output).
+                      </li>
+                      <li>
+                        <strong>Subshell:</strong> A forked child copy of the shell with its own isolated memory; variable changes inside it never flow back to the parent.
+                      </li>
+                      <li>
+                        <strong>TTY / PTY:</strong> The terminal (<em>teletype</em> / <em>pseudo-terminal</em>) device pair linking your keyboard and screen window to the shell&apos;s FDs and turning <code>Ctrl-C</code> into a process signal.
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['execve', 'argv[]', 'envp[]', 'IFS', 'globbing', 'stdin/stdout/stderr', 'subshell', 'TTY/PTY'],
+          notes: (
+            <>
+              <p>
+                Before studying shell bugs, anchor yourself on one mental model: a Unix shell (<code>bash</code>,{' '}
+                <code>zsh</code>, <code>sh</code>) sits between the text you type on your terminal (<strong>PTY</strong>)
+                and the operating system&apos;s program-loading syscall, <code>execve()</code>.
+              </p>
+              <p>
+                Notice the top panel first: a program like <code>ls</code> or <code>rm</code> never sees the raw string
+                you typed. It receives a pre-split array of strings called <code>argv[]</code> plus an array of{' '}
+                <strong>environment variables</strong> called <code>envp[]</code> (for instance, <code>PATH</code> tells
+                the shell which directories to search for <code>ls</code>), alongside three pre-opened I/O channels called{' '}
+                <strong>standard File Descriptors</strong> (<code>0 stdin</code>, <code>1 stdout</code>,{' '}
+                <code>2 stderr</code>).
+              </p>
+              <p>
+                Now look at the two bottom boxes: to build <code>argv[]</code> from a single line of text, the shell runs
+                automatic text rewrites—chopping unquoted expansions on <strong><code>IFS</code></strong> (space, tab,
+                newline) and expanding unquoted wildcard patterns like <code>*.csv</code> (<strong>globbing</strong>)—and
+                launches separate worker copies (<strong>subshells</strong>) whenever you group commands in{' '}
+                <code>(...)</code> or connect them with pipes (<code>|</code>). Every subtle shell bug in production
+                comes from forgetting one of these steps.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'trace-text-to-execve',
+          title: 'Worked Trace: From Typed Text Line to OS execve()',
+          subtitle: 'Follow one concrete command line step-by-step from PTY input to kernel process launch.',
+          tag: 'Worked Trace',
+          takeaway: 'Before any binary runs, the shell tokenizes the command line, sets up redirections on FDs 0/1/2, substitutes $VAR, splits unquoted text on IFS, expands *.csv globs against disk, and finally calls execve() with argv[].',
+          visual: (
+            <StateTrace
+              title="Step-by-Step Trace: DIR=reports; ls -l $DIR/*.csv 2>err.log"
+              columns={['Stage', 'Current Command State', 'Resulting Effect']}
+              steps={[
+                {
+                  label: '1. PTY Input',
+                  summary: 'Terminal window sends raw characters over the PTY slave (/dev/pts/1) to the waiting shell.',
+                  status: 'normal',
+                  state: {
+                    'Current Text': 'ls -l $DIR/*.csv 2>err.log',
+                    'Target FDs': '0=PTY, 1=PTY, 2=PTY',
+                    'argv[] Built': '(not yet tokenized)',
+                  },
+                },
+                {
+                  label: '2. Tokenize & Redirect',
+                  summary: 'Shell splits syntax tokens and peels off 2>err.log so FD 2 (stderr) will point to err.log.',
+                  status: 'normal',
+                  state: {
+                    'Current Text': 'words: ["ls", "-l", "$DIR/*.csv"]',
+                    'Target FDs': '0=PTY, 1=PTY, 2=err.log (open O_WRONLY)',
+                    'argv[] Built': '["ls", "-l", "$DIR/*.csv"]',
+                  },
+                },
+                {
+                  label: '3. $DIR + IFS Split',
+                  summary: 'Parameter $DIR expands from shell memory to "reports". No IFS spaces inside "reports", so word count stays 3.',
+                  status: 'normal',
+                  state: {
+                    'Current Text': '["ls", "-l", "reports/*.csv"]',
+                    'Target FDs': '0=PTY, 1=PTY, 2=err.log',
+                    'argv[] Built': '["ls", "-l", "reports/*.csv"]',
+                  },
+                },
+                {
+                  label: '4. Wildcard Globbing',
+                  summary: 'Shell scans directory reports/ for *.csv and replaces the unquoted pattern with sorted matches.',
+                  status: 'normal',
+                  state: {
+                    'Current Text': '["ls", "-l", "reports/q1.csv", "reports/q2.csv"]',
+                    'Target FDs': '0=PTY, 1=PTY, 2=err.log',
+                    'argv[] Built': '4 discrete strings',
+                  },
+                },
+                {
+                  label: '5. PATH Lookup & execve()',
+                  summary: 'Shell searches envp PATH, finds /bin/ls, forks a child, applies FD 2, and invokes execve().',
+                  status: 'ok',
+                  state: {
+                    'Current Text': 'execve("/bin/ls", argv, envp)',
+                    'Target FDs': '0=PTY, 1=PTY, 2=err.log',
+                    'argv[] Built': '["ls", "-l", "reports/q1.csv", "reports/q2.csv"]',
+                  },
+                },
+              ]}
+            />
+          ),
+          terms: ['tokenization', 'PATH lookup', 'execve', 'globbing', 'stderr'],
+          notes: (
+            <>
+              <p>
+                Walk down the five rows of this trace from top to bottom. Suppose you first set a shell variable{' '}
+                <code>DIR=reports</code> and then type <code>ls -l $DIR/*.csv 2&gt;err.log</code> on your terminal:
+              </p>
+              <ol>
+                <li><strong>Step 1 (PTY Input):</strong> Your terminal window delivers the raw line of text to the shell over the PTY device.</li>
+                <li><strong>Step 2 (Tokenize &amp; Redirect):</strong> The shell breaks the line on unquoted spaces into command words and recognizes <code>2&gt;err.log</code> as a redirection operator for File Descriptor 2 (<code>stderr</code>), leaving three command words.</li>
+                <li><strong>Step 3 (<code>$DIR</code> + <code>IFS</code> Split):</strong> The shell looks up <code>DIR</code> (<code>reports</code>) and checks <code>IFS</code> (space/tab/newline) to see if the expanded text should split into more words. Here <code>reports</code> has no spaces, so it stays one word: <code>reports/*.csv</code>.</li>
+                <li><strong>Step 4 (Wildcard Globbing):</strong> Because <code>*.csv</code> is unquoted, the shell reads the <code>reports/</code> directory on disk and expands the pattern into two sorted arguments: <code>reports/q1.csv</code> and <code>reports/q2.csv</code>. Notice <code>ls</code> itself never implements <code>*</code>—the shell did it!</li>
+                <li><strong>Step 5 (<code>PATH</code> Lookup &amp; <code>execve()</code>):</strong> Finally, the shell consults the <code>PATH</code> environment variable to resolve <code>ls</code> to <code>/bin/ls</code>, wires FD 2 to <code>err.log</code> in a forked child process, and calls <code>execve(&quot;/bin/ls&quot;, [&quot;ls&quot;, &quot;-l&quot;, &quot;reports/q1.csv&quot;, &quot;reports/q2.csv&quot;], envp)</code>.</li>
+              </ol>
+              <p>
+                Now see what happens in the next slide when a variable itself happens to contain a space and a{' '}
+                <code>*</code> character!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'why-unquoted-var-breaks',
-          title: 'First Principles: Unquoted $VAR Breaks Filenames & Triggers Globs',
-          subtitle: 'The kernel execve() takes a flat char *argv[] array—the shell constructs that array via post-expansion splitting.',
+          title: 'The Classic Trap: Unquoted $VAR Breaks Filenames & Triggers Globs',
+          subtitle: 'Because IFS splitting and globbing run AFTER $VAR substitution, an unquoted filename variable fractures into unintended argv[] entries.',
           tag: 'First Principles',
           fragments: 1,
           takeaway: 'In POSIX shells, variable values are NOT atomic strings: unless wrapped in double quotes ("$VAR"), the result of $VAR is immediately re-tokenized by IFS and expanded as filesystem globs.',
@@ -142,15 +314,19 @@ rm -- "$FILE"
           notes: (
             <>
               <p>
-                Unlike Python or C where a string variable <code>file</code> passed to <code>os.unlink(file)</code>{' '}
-                is always transmitted verbatim as one argument, a POSIX shell parses syntax first and builds an{' '}
-                <code>argv[]</code> string array dynamically through ordered rewrite passes.
+                Look closely at the two side-by-side boxes above. In Python or C, passing a variable <code>file</code> to{' '}
+                <code>os.unlink(file)</code> always transmits that exact string as a single argument. In a POSIX shell,
+                however, <code>rm $FILE</code> first substitutes the contents of <code>FILE</code> in Step 3, and{' '}
+                <em>then</em> feeds those unquoted bytes through Step 6 (<code>IFS</code> word splitting) and Step 7
+                (wildcard globbing).
               </p>
               <p>
-                Specifically, if <code>FILE</code> contains whitespace or glob characters (<code>*</code>,{' '}
-                <code>?</code>, <code>[...]</code>), leaving <code>$FILE</code> unquoted invites two distinct bugs:
-                <strong>word splitting</strong> on <code>$IFS</code> (defaulting to space, tab, newline) and{' '}
-                <strong>pathname expansion</strong> against the current directory.
+                Follow the left red box line-by-line: <code>FILE=&quot;2026 Q4 *.csv&quot;</code> turns into{' '}
+                <code>rm 2026 Q4 *.csv</code>, splits on spaces into 4 elements, and globs <code>*.csv</code> into{' '}
+                <code>a.csv</code> and <code>b.csv</code>—deleting completely unrelated files! Now follow the right green
+                box: wrapping <code>&quot;$FILE&quot;</code> in double quotes skips Steps 6 and 7 completely, so Step 8
+                (Quote Removal) hands <code>execve()</code> the exact 3-element array{' '}
+                <code>[&quot;rm&quot;, &quot;--&quot;, &quot;2026 Q4 *.csv&quot;]</code>.
               </p>
               <Callout kind="pitfall" title="Option Injection via Filenames Starting with '-'">
                 Even <code>rm &quot;$FILE&quot;</code> is vulnerable if <code>FILE=&quot;-rf&quot;</code> or{' '}
@@ -171,15 +347,16 @@ rm -- "$FILE"
           notes: (
             <>
               <p>
-                POSIX specifies a strict left-to-right expansion ordering for each command word:
+                Read the diagram from left to right starting at Box 1 (<code>Brace</code>) and ending at Box 8
+                (<code>Quote Rm → execve()</code>). Every command word marches strictly once through these eight phases:
               </p>
               <ol>
                 <li><strong>Brace expansion</strong> (Bash/Zsh extension, non-POSIX): <code>{'file_{a,b}.txt'}</code> runs before variables! That is why <code>{'{1..$N}'}</code> fails in Bash—<code>$N</code> has not expanded yet.</li>
                 <li><strong>Tilde expansion</strong> (<code>~</code> / <code>~user</code>): Only triggers when unquoted at the start of a word (or after <code>=</code>/<code>:</code> in assignments). <code>&quot;~/dir&quot;</code> stays literal!</li>
-                <li><strong>Parameter &amp; Variable expansion</strong> (<code>$VAR</code>, <code>{'${VAR:-default}'}</code>, <code>{'${VAR:?err}'}</code>), <strong>Command substitution</strong> (<code>$(cmd)</code>), and <strong>Arithmetic</strong> (<code>$((x+1))</code>) proceed left-to-right.</li>
-                <li><strong>Word Splitting (<code>IFS</code>)</strong>: Splits ONLY the unquoted results of step 3–5. Literal characters outside expansions are not re-split.</li>
-                <li><strong>Pathname Expansion (Globbing)</strong>: Replaces unquoted words containing <code>*</code>, <code>?</code>, <code>[...]</code> with sorted matching filenames (or keeps the literal pattern if 0 matches unless <code>shopt -s nullglob</code> is set in Bash).</li>
-                <li><strong>Quote Removal</strong>: Strips syntactic <code>&apos;</code>, <code>&quot;</code>, and <code>\</code> that were part of the original word before calling <code>execve()</code>.</li>
+                <li><strong>Parameter &amp; Variable expansion</strong> (<code>$VAR</code>, <code>{'${VAR:-default}'}</code>, <code>{'${VAR:?err}'}</code>), <strong>Command substitution</strong> (<code>$(cmd)</code>), and <strong>Arithmetic</strong> (<code>$((x+1))</code>) proceed left-to-right (Stages 3–5, shown in blue/purple).</li>
+                <li><strong>Word Splitting (<code>IFS</code>)</strong> (Stage 6, red): Splits ONLY the unquoted results of Stages 3–5. Notice the blue bar below Stages 3–5: double quotes <code>&quot;...&quot;</code> allow Stages 3–5 while skipping the red Danger Zone (Stages 6 &amp; 7).</li>
+                <li><strong>Pathname Expansion (Globbing)</strong> (Stage 7, red): Replaces unquoted words containing <code>*</code>, <code>?</code>, <code>[...]</code> with sorted matching filenames (or keeps the literal pattern if 0 matches unless <code>shopt -s nullglob</code> is set in Bash).</li>
+                <li><strong>Quote Removal</strong> (Stage 8, green): Strips syntactic <code>&apos;</code>, <code>&quot;</code>, and <code>\</code> that were part of the original word before calling <code>execve()</code>. Single quotes <code>&apos;...&apos;</code> suppress Stages 1–7 completely.</li>
               </ol>
               <Callout kind="invariant" title="Why Bash Arrays Exist (Instead of String-Packed Flags)">
                 Never store flags in a scalar string like <code>FLAGS=&quot;--msg &apos;hi there&apos;&quot;</code> and run{' '}
@@ -264,14 +441,69 @@ fi`}
       terms: ['subshell', 'fork', 'pipeline', 'process substitution', 'lastpipe', 'here-string'],
       slides: [
         {
+          id: 'what-is-a-subshell-and-pipe',
+          title: 'What Are Subshells and Kernel Pipes?',
+          subtitle: 'Every pipeline stage and (...) block runs inside a forked child process with Copy-on-Write private memory.',
+          tag: 'Core Concept',
+          fragments: 1,
+          takeaway: 'A subshell is a forked child copy of the shell process; because child processes only copy pages on write (COW), any variable assignment inside a subshell or pipeline stage stays invisible to the parent shell.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    fork() + Copy-on-Write (COW) Isolation
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    When the shell spawns a <strong>subshell</strong> via the OS <code>fork()</code> syscall, the child
+                    starts with an identical snapshot of variables and open file descriptors. Under{' '}
+                    <strong>Copy-on-Write (COW)</strong>, the kernel shares read-only memory pages until one process
+                    writes to a variable—at which point the child gets a private copy of that page. When the child exits,
+                    its private variables vanish.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    Three Syntax Forms That Spawn Subshells
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li><code>( cd /tmp &amp;&amp; make )</code> — explicit parentheses create a subshell (contrast <code>{'{ cd /tmp; }'}</code> which runs in-process).</li>
+                    <li><code>out=$(helper_fn)</code> — command substitution captures stdout over a kernel <strong>pipe</strong> from a child subshell.</li>
+                    <li><code>cmd1 | cmd2</code> — a pipeline creates a unidirectional kernel byte buffer (<code>pipe2()</code>) connecting <code>cmd1</code>&apos;s FD <code>1</code> to <code>cmd2</code>&apos;s FD <code>0</code>, forking each stage in Bash/Dash.</li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['fork', 'Copy-on-Write', 'subshell', 'pipe2', 'command substitution'],
+          notes: (
+            <>
+              <p>
+                Begin on the left card: whenever a shell cannot run a piece of syntax inside its own single process—for
+                example because two commands must run concurrently across a pipe—it calls <code>fork()</code> to create a
+                child process called a <strong>subshell</strong>. Thanks to <strong>Copy-on-Write (COW)</strong>, the
+                child inherits your variables cheaply, but any write to a variable creates a private copy in the child
+                that disappears on <code>exit()</code>.
+              </p>
+              <p>
+                Now read the right card for the three everyday triggers: explicit parentheses <code>(...)</code>, command
+                substitutions <code>$(...)</code>, and pipeline stages separated by <code>|</code>. Understanding this
+                single OS rule immediately explains why counters inside <code>cmd | while read</code> reset to zero!
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'subshell-variable-loss-trace',
-          title: 'Why `cmd | while read` Silently Loses Variable Mutations',
+          title: 'Why cmd | while read Silently Loses Variable Mutations',
           subtitle: 'Each stage in a POSIX pipeline executes in a forked child process with Copy-on-Write private memory.',
           tag: 'State Trace',
-          takeaway: 'In Bash (by default) and Dash, every side of a pipe `|` runs inside a child subshell; variable writes inside the loop modify the child’s private COW memory and vanish when the loop exits.',
+          takeaway: 'In Bash (by default) and Dash, every side of a pipe | runs inside a child subshell; variable writes inside the loop modify the child’s private COW memory and vanish when the loop exits.',
           visual: (
             <StateTrace
-              title="Memory & PID Trace: `printf 'a\nb\n' | while read line; do count=$((count+1)); done`"
+              title="Memory & PID Trace: printf 'a\nb\n' | while read line; do count=$((count+1)); done"
               columns={['Scope / Process', 'count Value', 'Kernel Mechanism']}
               steps={[
                 {

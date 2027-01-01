@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, Fragment, MetricChart, SequenceDiagram, StateTrace } from '@/primitives';
+import { CheckQuestion, Fragment, MathFormula, MetricChart, SequenceDiagram, StateTrace } from '@/primitives';
 
 export const cdclAndPubgrubSolversTopic: Topic = {
   id: 'cdcl-and-pubgrub-solvers',
@@ -20,6 +20,68 @@ export const cdclAndPubgrubSolversTopic: Topic = {
       prerequisites: ['Topic 4.1 (3-SAT Reduction)'],
       terms: ['CDCL', 'PubGrub', 'incompatibility', 'unit propagation', 'backjumping', '1-UIP'],
       slides: [
+        {
+          id: 'unit-propagation-and-backjumping-primer',
+          title: 'How Modern Solvers Escape Exponential Loops: Propagation & Learning',
+          subtitle: 'Define unit propagation, incompatibilities, decision levels, and backjumping before comparing CDCL and PubGrub.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'Instead of guessing blindly and undoing one step at a time, modern solvers force implied choices immediately (unit propagation), record the root cause of every dead end (conflict learning), and jump straight past irrelevant packages (backjumping).',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Unit Propagation &amp; Decision Levels
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Decision Level:</strong> Counts how many guesses the solver has made so far (Level 0 = forced
+                      by root manifest with zero guesses).
+                    </li>
+                    <li>
+                      <strong>Unit Propagation:</strong> Whenever a rule has only <em>one</em> remaining way to stay
+                      satisfied (e.g., <code>root</code> requires <code>web ^2.0</code>), the solver applies that
+                      constraint immediately without guessing!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Conflict Learning &amp; Non-Chronological Backjumping
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Incompatibility / Learned Clause:</strong> A compact rule recording which combination of
+                      versions caused a contradiction (e.g., <code>web ^2.0</code> clashes with <code>auth ^1.2</code>).
+                    </li>
+                    <li>
+                      <strong>Backjumping:</strong> Jumping straight back to the decision level of the culprit package,
+                      skipping all unrelated packages (<code>B..K</code>) in between!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['decision level', 'unit propagation', 'incompatibility', 'backjumping'],
+          notes: (
+            <>
+              <p>
+                Even though dependency solving is NP-complete in the worst case, modern package managers solve
+                thousands of packages in milliseconds by borrowing two ideas from hardware verification SAT solvers.
+              </p>
+              <p>
+                On the left card, <strong>unit propagation</strong> narrows domains deterministically before making any
+                guesses (incrementing the <strong>decision level</strong> only when forced to pick a version). On the
+                right card, when a conflict occurs, <strong>conflict learning</strong> records the exact pair of culprits
+                and <strong>backjumps</strong> past unrelated intermediate choices.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'cdcl-vs-pubgrub-architecture',
           title: 'Boolean CDCL vs. Interval-Native PubGrub',
@@ -174,8 +236,21 @@ export const cdclAndPubgrubSolversTopic: Topic = {
           notes: (
             <div>
               <p>
-                Notice that in Step 4, PubGrub never checks <code>web 2.3.0</code>, <code>web 2.2.0</code>, or <code>auth 1.2.1</code> because the dependency metadata for{' '}
-                <code>web</code> already grouped the whole range <code>[2.0.0, 3.0.0)</code> in <code>I₃</code>. That range-merging is what prevents patch-level backtracking storms.
+                Walk through the five rows of the trace from top to bottom. At <strong>Init Root</strong> (Level 0), the
+                solver registers root&apos;s two dependencies as incompatibilities <MathFormula tex="I_1, I_2" />. In{' '}
+                <strong>Unit Propagate</strong>, because <code>root 1.0.0</code> is already locked,{' '}
+                <MathFormula tex="I_1" /> and <MathFormula tex="I_2" /> immediately narrow <code>web</code> and{' '}
+                <code>auth</code> with zero guesses!
+              </p>
+              <p>
+                At <strong>Decide web=2.4.0</strong> (Level 1), the solver picks the newest <code>web</code>, which forces{' '}
+                <code>http ∈ [1.4.0, 2.0.0)</code>. Then at <strong>Conflict @ auth=1.2.0</strong> (Level 2),{' '}
+                <code>auth</code> demands <code>http &lt; 1.4</code>, collapsing <code>http</code> to empty{' '}
+                <MathFormula tex="\emptyset" />. Notice that PubGrub never checks <code>web 2.3.0</code>,{' '}
+                <code>web 2.2.0</code>, or <code>auth 1.2.1</code> because the dependency metadata for{' '}
+                <code>web</code> already grouped the whole range <code>[2.0.0, 3.0.0)</code> in <code>I₃</code>—and in
+                the final row it resolves <MathFormula tex="I_5" /> back to <code>I₆: &#123;root 1.0.0&#125;</code> at
+                Level 0, proving UNSAT with an exact explanation tree.
               </p>
             </div>
           ),

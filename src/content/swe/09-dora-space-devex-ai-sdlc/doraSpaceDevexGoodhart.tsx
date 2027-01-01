@@ -113,6 +113,132 @@ export const doraSpaceDevexGoodhartTopic: Topic = {
       terms: ['DORA', 'Deployment Frequency', 'Lead Time for Changes', 'Change Failure Rate', 'MTTR', 'SPACE', 'DevEx'],
       slides: [
         {
+          id: 'dora-four-keys-primer',
+          title: 'DORA Four Keys: Measuring Delivery Speed and Safety Together',
+          subtitle: 'Two throughput keys and two stability keys that move in tandem when teams ship small, well-tested batches.',
+          tag: 'First Principles',
+          fragments: 2,
+          takeaway: 'Elite teams do not sacrifice safety for speed: shipping smaller changes more often shrinks blast radius, speeds up recovery, and lowers Change Failure Rate.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                    Throughput Keys (How Fast Value Ships)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>Deployment Frequency (DF):</strong> How often production receives a release.{' '}
+                      <em>Low:</em> 1 deploy/month vs. <em>Elite:</em> 10+ deploys/day (on-demand).
+                    </li>
+                    <li>
+                      <strong>Lead Time for Changes (LTFC):</strong> Elapsed time from code commit to running safely in
+                      production. <em>Low:</em> 3 days (or weeks) vs. <em>Elite:</em> &lt;2 hours.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                    Stability Keys (How Safely It Lands)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
+                    <li>
+                      <strong>Change Failure Rate (CFR):</strong> Share of production deployments causing degraded service
+                      or requiring a rollback/hotfix. <em>Low:</em> 25% vs. <em>Elite:</em> &lt;5%.
+                    </li>
+                    <li>
+                      <strong>Failed Deployment Recovery Time (MTTR):</strong> Time from a broken deploy to restored
+                      service. <em>Low:</em> 12 hours vs. <em>Elite:</em> &lt;30 minutes.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['Deployment Frequency', 'Lead Time for Changes', 'Change Failure Rate', 'Failed Deployment Recovery Time', 'MTTR'],
+          notes: (
+            <>
+              <p>
+                Before combining frameworks, build intuition for the <strong>four DORA keys</strong> (from the DevOps
+                Research and Assessment longitudinal studies). Notice that two keys measure{' '}
+                <strong>delivery throughput</strong> (<em>Deployment Frequency</em> and <em>Lead Time for Changes</em>),
+                while two measure <strong>production stability</strong> (<em>Change Failure Rate</em> and{' '}
+                <em>Failed Deployment Recovery Time</em>, historically called <em>MTTR</em>).
+              </p>
+              <p>
+                Why do throughput and stability move together instead of trading off? Compare two teams: a monthly
+                release team bundles 40 features into one 6,000-line deploy (3-day lead time, 25% failure rate, 12-hour
+                debugging scramble because nobody knows which of the 40 changes broke prod). An elite team shipping 10
+                small 50-line deploys per day behind feature flags isolates each change in under 2 hours, sees far fewer
+                collisions (&lt;5% CFR), and rolls back or fixes forward in minutes.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'space-and-devex-primer',
+          title: 'SPACE & DevEx: Multi-Dimensional Telemetry and Human Friction',
+          subtitle: 'Why counting raw activity destroys trust, and how pairing system logs with developer surveys exposes real bottlenecks.',
+          tag: 'First Principles',
+          fragments: 2,
+          takeaway: 'Never evaluate productivity from Activity alone: SPACE requires at least 3 dimensions mixing system telemetry and perceptual surveys, while DevEx targets Feedback Loops, Cognitive Load, and Flow State.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
+                    The 5 SPACE Dimensions (&ge;3 Required)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.52 }}>
+                    <li><strong>Satisfaction:</strong> Developer well-being, tool satisfaction, burnout risk (survey).</li>
+                    <li><strong>Performance:</strong> Customer &amp; reliability outcomes, quality, SLO attainment.</li>
+                    <li><strong>Activity:</strong> Raw output counts (commits, PRs, deploys) — <em>toxic if used solo!</em></li>
+                    <li><strong>Communication:</strong> Review turnaround, doc clarity, cross-team alignment.</li>
+                    <li><strong>Efficiency:</strong> End-to-end flow without handoff stalls or flaky-CI waits.</li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                    The 3 DevEx Pillars + Why Telemetry Needs Surveys
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.52 }}>
+                    <li><strong>Feedback Loops:</strong> Speed of local tests, CI builds, and PR review turnaround.</li>
+                    <li><strong>Cognitive Load:</strong> Mental effort to understand architecture, docs, and deploy tools.</li>
+                    <li><strong>Flow State:</strong> Ability to work in deep, uninterrupted maker blocks.</li>
+                    <li>
+                      <strong>Why Mix Telemetry + Surveys:</strong> Logs show <em>what</em> took 4 hours; surveys reveal{' '}
+                      <em>why</em> (confusing legacy APIs, noisy Slack interrupts, flaky tests).
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['SPACE', 'Satisfaction', 'Activity', 'Feedback Loops', 'Cognitive Load', 'Flow State'],
+          notes: (
+            <>
+              <p>
+                DORA tells you how healthy the <em>delivery pipeline</em> is, but it cannot tell you if engineers are
+                burning out, drowning in brittle microservices, or splitting one change into 10 tiny PRs to look busy.
+                That is why Forsgren et al. introduced <strong>SPACE</strong>: <em>Satisfaction</em>,{' '}
+                <em>Performance</em>, <em>Activity</em>, <em>Communication</em>, and <em>Efficiency</em>.
+              </p>
+              <p>
+                Measuring <strong>Activity alone is toxic</strong>: counting commits, PRs, or lines of code rewards busywork,
+                penalizes deleting dead code, and discourages helping teammates review PRs. The SPACE rule therefore
+                mandates <strong>&ge;3 dimensions</strong> combining <strong>objective telemetry</strong> (e.g., CI
+                duration, PR review wait) with <strong>perceptual surveys</strong>. The <strong>DevEx</strong> framework
+                then turns those insights into concrete platform work across <strong>Feedback Loops</strong>,{' '}
+                <strong>Cognitive Load</strong>, and <strong>Flow State</strong>.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'dora-space-devex-stack',
           title: 'The Three Complementary Lenses: DORA, SPACE & DevEx',
           subtitle: 'DORA measures the software delivery pipeline; SPACE guards against blind spots; DevEx pinpoints daily developer friction.',
@@ -155,6 +281,31 @@ export const doraSpaceDevexGoodhartTopic: Topic = {
           terms: ['DORA Four Keys', 'Failed Deployment Recovery Time', 'SPACE', 'DevEx'],
           notes: (
             <>
+              <p>
+                Walk left-to-right across the three complementary cards in the diagram to see how they form one layered
+                measurement stack:
+              </p>
+              <ul>
+                <li>
+                  <strong>Card 1 — DORA (System Delivery):</strong> Measures the automated software pipeline from commit
+                  to production. The top blue box tracks <strong>Velocity</strong> (<em>Deployment Frequency</em> and{' '}
+                  <em>Lead Time for Changes</em>), while the bottom green box tracks <strong>Stability</strong> (
+                  <em>Change Failure Rate</em> and <em>Failed Deployment Recovery Time / MTTR</em>) plus operational{' '}
+                  <strong>Reliability</strong> (meeting SLOs).
+                </li>
+                <li>
+                  <strong>Card 2 — SPACE (Multi-Dimensional Guardrail):</strong> Surrounds DORA with five human and
+                  system lenses — <strong>S</strong>atisfaction, <strong>P</strong>erformance, <strong>A</strong>ctivity
+                  (never solo!), <strong>C</strong>ommunication, and <strong>E</strong>fficiency — ensuring speed gains
+                  do not come from heroics, burnout, or metric gaming.
+                </li>
+                <li>
+                  <strong>Card 3 — DevEx (Human Friction):</strong> Pinpoints the daily engineering levers behind SPACE
+                  and DORA: faster <strong>Feedback Loops</strong> (local tests, CI, PR review), lower{' '}
+                  <strong>Cognitive Load</strong> (clear docs, Paved Roads, low toil), and protected{' '}
+                  <strong>Flow State</strong> (uninterrupted maker time).
+                </li>
+              </ul>
               <p>
                 In the 2023–2024 DORA reports, <em>Mean Time to Recovery (MTTR)</em> was refined into{' '}
                 <strong>Failed Deployment Recovery Time</strong> to separate recovery from code/config pushes from
@@ -233,12 +384,33 @@ export const doraSpaceDevexGoodhartTopic: Topic = {
           ),
           terms: ['Goodhart Law', 'counter-metrics', 'rework rate', 'system bottlenecks'],
           notes: (
-            <Callout kind="pitfall" title="The 'Lines of Code' Zombie Returns in the AI Era">
-              In 2024–2026, vendors selling naive &ldquo;AI developer productivity dashboards&rdquo; sometimes celebrate
-              &ldquo;+45% more lines of code generated!&rdquo; Without pairing against 14-day code churn, duplication,
-              and Change Failure Rate, high AI line counts often measure <em>technical debt generation speed</em> rather
-              than delivered customer value.
-            </Callout>
+            <>
+              <p>
+                Walk through both panels to see how incentive design either corrupts or strengthens engineering culture:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left Panel — Classic Metric Gaming Failure Modes:</strong> When leadership turns raw counts into
+                  individual targets, engineers rationally optimize the number rather than the software.{' '}
+                  <em>Lines of Code (LOC)</em> rewards verbose copy-paste bloat and punishes deleting dead code;{' '}
+                  <em>PR Count / Commits</em> causes engineers to split one logical feature into eight micro-PRs and
+                  avoid mentoring or deep code reviews; <em>Story Point Targets</em> simply trigger point inflation.
+                </li>
+                <li>
+                  <strong>Right Panel — Goodhart-Resistant Telemetry Design:</strong> Keep metrics scoped to{' '}
+                  <strong>teams and pipelines</strong> (to spot slow CI or flaky tests, never to stack-rank individuals),
+                  always <strong>pair speed with counter-metrics</strong> (CFR, 14-day rework/churn, and DevEx surveys),
+                  and instrument <strong>system wait times</strong> (PR pickup latency, CI p90) rather than human typing
+                  speed.
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="The 'Lines of Code' Zombie Returns in the AI Era">
+                In 2024–2026, vendors selling naive &ldquo;AI developer productivity dashboards&rdquo; sometimes celebrate
+                &ldquo;+45% more lines of code generated!&rdquo; Without pairing against 14-day code churn, duplication,
+                and Change Failure Rate, high AI line counts often measure <em>technical debt generation speed</em> rather
+                than delivered customer value.
+              </Callout>
+            </>
           ),
         },
         {
@@ -255,17 +427,17 @@ export const doraSpaceDevexGoodhartTopic: Topic = {
                   {
                     label: 'Annual Reclaimed Engineering Value',
                     tex: 'V_{\\text{saved}} = N_{\\text{devs}} \\times \\Delta h_{\\text{wk}} \\times 48\\text{ wks} \\times C_{\\text{hr}}',
-                    note: 'Example: 120 devs saving 2.5 hrs/wk (faster CI + 1-click preview envs + Paved Road) at $100/hr blended cost = $1,440,000/yr capacity reclaimed.',
+                    note: 'Variables: V_saved = annual reclaimed engineering value ($/yr); N_devs = supported product engineers; Δh_wk = hours saved per developer per week; 48 wks = working weeks/yr; C_hr = blended hourly developer cost ($/hr). Example: 120 devs × 2.5 hrs/wk × 48 wks × $100/hr = $1,440,000/yr.',
                   },
                   {
                     label: 'Annual Platform Investment Cost',
                     tex: 'C_{\\text{plat}} = N_{\\text{plat}} \\times C_{\\text{eng,yr}} + C_{\\text{infra}}',
-                    note: 'Example: 6 platform engineers at $220k fully-loaded + $40k cloud tooling = $1,360,000/yr (or break-even around ~114 supported product devs at 2.5 hrs/wk).',
+                    note: 'Variables: C_plat = total annual platform cost ($/yr); N_plat = platform engineers on the team; C_eng,yr = fully-loaded annual cost per platform engineer ($/yr); C_infra = annual platform cloud & tooling spend ($/yr). Example: 6 × $220k + $40k = $1,360,000/yr.',
                   },
                   {
                     label: 'Net Leverage & Break-Even Org Threshold',
                     tex: 'N_{\\text{break-even}} = \\left\\lceil \\frac{C_{\\text{plat}}}{\\Delta h_{\\text{wk}} \\times 48 \\times C_{\\text{hr}}} \\right\\rceil',
-                    note: 'Tiny orgs (<40 devs) rarely get positive ROI from a large dedicated Platform team — use managed SaaS + 1–2 DevEx generalists until scale justifies custom platforms.',
+                    note: 'Variables: N_break-even = minimum supported product engineers needed for V_saved >= C_plat (rounded up to whole engineers). With C_plat = $1.36M, Δh_wk = 2.5 hrs/wk, and C_hr = $100/hr, break-even is ceil(1,360,000 / 12,000) = 114 devs. Tiny orgs (<40 devs) should use managed SaaS + 1–2 DevEx generalists.',
                   },
                 ]}
               />
@@ -283,12 +455,33 @@ export const doraSpaceDevexGoodhartTopic: Topic = {
           ),
           terms: ['Platform ROI', 'break-even headcount', 'Time-to-First-PR', 'capacity recovery'],
           notes: (
-            <p>
-              Notice why early-stage startups (20–35 engineers) over-investing in a 6-person bespoke Kubernetes platform
-              lose money: the denominator (<code>N_devs</code>) is too small to amortize the fixed cost. Scale platform
-              headcount in proportion to total product engineers (commonly ~5–10% of engineering once past ~60–80
-              engineers).
-            </p>
+            <>
+              <p>
+                Walk through the three bars in the chart assuming a fixed 6-engineer Platform team costing{' '}
+                <code>$1.36M/yr</code> and saving <code>2.5 hrs/wk</code> per developer at <code>$100/hr</code> (
+                <code>$12k/yr</code> reclaimed per supported engineer):
+              </p>
+              <ul>
+                <li>
+                  <strong>30 Devs (Red — Negative ROI):</strong> Reclaims only <code>30 × $12k = $360k/yr</code> against{' '}
+                  <code>$1.36M</code> cost (<code>-74% ROI</code>). A small startup over-investing in bespoke platform
+                  infrastructure loses money because <code>N_devs</code> is too small to amortize the fixed team cost.
+                </li>
+                <li>
+                  <strong>120 Devs (Amber — Break-Even Region):</strong> Reclaims <code>120 × $12k = $1.44M/yr</code>{' '}
+                  against <code>$1.36M</code> cost (<code>+6% ROI</code>), sitting just past the{' '}
+                  <code>N_break-even = 114</code> threshold where the platform begins paying for itself in recovered
+                  engineering hours alone.
+                </li>
+                <li>
+                  <strong>250 Devs (Green — Strong Platform Leverage):</strong> Reclaims{' '}
+                  <code>250 × $12k = $3.00M/yr</code> against the same <code>$1.36M</code> platform cost (
+                  <code>2.2x ROI</code>). Because platform tooling amortizes across hundreds of engineers, scaling
+                  platform headcount at roughly ~5–10% of product engineering past ~60–80 engineers creates compounding
+                  leverage.
+                </li>
+              </ul>
+            </>
           ),
         },
         {

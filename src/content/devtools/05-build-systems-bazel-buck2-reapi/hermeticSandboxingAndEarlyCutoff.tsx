@@ -102,11 +102,74 @@ export const hermeticSandboxingAndEarlyCutoffTopic: Topic = {
       summary:
         'How Bazel linux-sandbox and remote workers use unshare(CLONE_NEWNS | CLONE_NEWPID | CLONE_NEWNET) to guarantee that actions only read declared inputs.',
       prerequisites: ['Topic 5.1 (Constructive Traces)'],
-      terms: ['hermeticity', 'mount namespace', 'CLONE_NEWNET', 'CLONE_NEWPID', 'SOURCE_DATE_EPOCH', 'persistent worker'],
+      terms: ['hermeticity', 'mount namespace', 'unshare', 'pivot_root', 'CLONE_NEWNET', 'CLONE_NEWPID', 'SOURCE_DATE_EPOCH', 'persistent worker'],
       slides: [
         {
+          id: 'what-hermeticity-and-namespaces-mean',
+          title: 'First Principles: Hermeticity & Linux Kernel Namespaces',
+          subtitle: 'Define hermeticity, mount/PID/network namespaces, and reproducibility before entering linux-sandbox.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'A hermetic build seals every compile step inside isolated OS namespaces so it can ONLY read declared inputs and never touch /usr/local, the internet, or host processes—preventing poisoned shared caches.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Why Content Caching Requires Hermeticity
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    Content hashing assumes a build command is a <strong>pure function</strong> of its declared inputs.
+                    If <code>gcc</code> silently reads an undeclared header from <code>/usr/local/include/foo.h</code>{' '}
+                    on Alice&apos;s laptop and uploads the resulting <code>.o</code> to a shared cache keyed only by
+                    declared inputs, Bob downloads a broken binary! <strong>Hermeticity</strong> blocks all undeclared
+                    reads and network calls at the kernel boundary.
+                  </p>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Linux Kernel Namespaces Used by Sandboxes
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong><code>unshare()</code> + Mount NS (<code>CLONE_NEWNS</code> / <code>pivot_root</code>):</strong>{' '}
+                      Gives the build step a private root filesystem staging <em>only</em> declared input symlinks.
+                    </li>
+                    <li>
+                      <strong>Network NS (<code>CLONE_NEWNET</code>):</strong> Drops all network interfaces except{' '}
+                      <code>127.0.0.1</code>—blocking accidental <code>curl</code>/<code>pip</code> downloads.
+                    </li>
+                    <li>
+                      <strong>PID NS (<code>CLONE_NEWPID</code>):</strong> Makes the action PID 1 so killing it reaps any
+                      orphan child daemons automatically.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['hermeticity', 'unshare', 'CLONE_NEWNS', 'CLONE_NEWNET', 'CLONE_NEWPID', 'pivot_root'],
+          notes: (
+            <>
+              <p>
+                Section 5.1 showed that cryptographic caching skips work whenever input hashes match. Look at the left
+                card to see the hidden trap: if a compiler reads an undeclared file or pulls from the internet, the hash
+                key lies!
+              </p>
+              <p>
+                Now read the right card: Linux solves this cheaply without booting a full virtual machine by calling{' '}
+                <code>unshare()</code> to create three isolated kernel <strong>namespaces</strong> (Mount, Network, and
+                PID) around each build command. Walk through the full <code>linux-sandbox</code> diagram on the next
+                slide.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'hermetic-namespaces-diagram',
-          title: 'Inside `linux-sandbox`: Enforcing Input Completeness at Kernel Level',
+          title: 'Inside linux-sandbox: Enforcing Input Completeness at Kernel Level',
           subtitle: 'Cryptographic caching is dangerous without sandboxing—a cached artifact that silently read /usr/local/include will poison every CI machine.',
           tag: 'Kernel Isolation',
           fragments: 1,
@@ -130,6 +193,14 @@ export const hermeticSandboxingAndEarlyCutoffTopic: Topic = {
           ),
           notes: (
             <div>
+              <p>
+                Read the diagram from left to right across the dashed <code>unshare()</code> boundary. On the red left
+                side sits all ambient host state (<code>/usr/local/include</code>, internet access over <code>eth0</code>,
+                random env vars, host PIDs). Inside the green right box, <code>pivot_root</code> mounts only declared
+                inputs read-only under <code>/execroot/</code> (so missing declarations fail immediately with{' '}
+                <code>ENOENT</code>), locks networking to loopback, scrubs environment variables via <code>env -i</code>,
+                and stamps deterministic builds using <code>SOURCE_DATE_EPOCH</code>.
+              </p>
               <p>
                 Without hermetic sandboxing, a build action might accidentally <code>#include &lt;openssl/ssl.h&gt;</code> from the developer’s Homebrew or apt directory, succeed locally, upload that <code>.o</code> to the shared CI Action Cache tagged only with the declared inputs, and then fail or segfault on another engineer’s machine!
               </p>
@@ -208,6 +279,63 @@ def handle_work_request(req):
       prerequisites: ['Section 5.2.1 (Hermetic Sandboxing)'],
       terms: ['Starlark', 'monadic build', 'ijar', 'rmeta', 'pipelined compilation', 'interface stub'],
       slides: [
+        {
+          id: 'why-binary-cutoff-needs-abi-stubs',
+          title: 'Why Byte-Level Early Cutoff Still Rebuilds on Private Method Edits',
+          subtitle: 'Introduce ABI metadata extraction (ijar, rmeta, llvm-ifs) with a small 2-module example.',
+          tag: 'Motivation & Primer',
+          fragments: 1,
+          takeaway: 'Editing a private function body changes the compiled .jar or .rlib hash even though public types and method signatures stayed identical; extracting tiny ABI-only stubs lets downstream targets hit early cutoff and compile in parallel.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    Without ABI Extraction (Coarse Output Hash)
+                  </div>
+                  <pre className="mono" style={{ margin: 0, fontSize: '0.76rem', whiteSpace: 'pre-wrap' }}>
+{`// Edit 1 line inside private helper:
+lib.jar  SHA: 9a1f... -> 4c02...  (CHANGED!)
+
+// Downstream app only calls public API,
+// yet depends on lib.jar's full hash:
+app.jar  -> FORCED TO RECOMPILE!`}
+                  </pre>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    With ABI-Only Stubs (ijar / .rmeta / .ifs)
+                  </div>
+                  <pre className="mono" style={{ margin: 0, fontSize: '0.76rem', whiteSpace: 'pre-wrap' }}>
+{`// Tool strips private method bodies:
+lib-hjar.jar SHA: 7e11... -> 7e11... (IDENTICAL!)
+
+// Downstream app compiles against lib-hjar.jar:
+app.jar  -> EARLY CUTOFF HIT (0s)!`}
+                  </pre>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['ABI stub', 'ijar', 'rmeta', 'llvm-ifs', 'early cutoff'],
+          notes: (
+            <>
+              <p>
+                In Section 5.1, you saw Early Cutoff stop rebuilds when an output file&apos;s hash stays identical. In
+                real languages like Java, Rust, or C++, however, most edits change the <em>body</em> of a function without
+                altering its public signature.
+              </p>
+              <p>
+                Compare the red and green boxes: if downstream modules read the full compiled library (left), their input
+                hash changes on every body edit. Extracting a stripped <strong>ABI-only interface artifact</strong> (right—such
+                as Java <code>ijar</code>, Rust <code>.rmeta</code>, or C++ <code>.ifs</code>) keeps the interface hash
+                constant and unlocks true monorepo-scale early cutoff!
+              </p>
+            </>
+          ),
+        },
         {
           id: 'static-vs-dynamic-and-language-cutoff',
           title: 'Two-Phase Graphs vs. Unified DICE & Language-Level Early Cutoff',

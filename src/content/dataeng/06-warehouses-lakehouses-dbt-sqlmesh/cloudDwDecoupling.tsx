@@ -90,50 +90,120 @@ export const cloudDwDecouplingTopic: Topic = {
       terms: ['shared-nothing', 'storage-compute decoupling', 'workload isolation', 'local SSD cache'],
       slides: [
         {
+          id: 'decoupling-basics-and-sizing',
+          title: 'Basics: Why Storage & Compute Were Separated in the Cloud',
+          subtitle: 'Understand Shared-Nothing appliances, object-storage decoupling, Virtual Warehouses, and local NVMe caching.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Shared-nothing ties disks to CPUs; cloud decoupling keeps durable data once on S3/GCS so independent compute clusters scale cleanly.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Core Cloud Warehouse Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Shared-Nothing Appliance:</strong> Legacy architecture where each server owns local disks + CPUs; scaling storage forces buying extra CPUs and redistributing terabytes.</li>
+                  <li><strong>Storage-Compute Decoupling:</strong> Storing data once on durable cloud object storage (S3/GCS) while spinning up stateless compute clusters on demand.</li>
+                  <li><strong>Virtual Warehouse / Slots:</strong> An isolated pool of cloud compute (e.g., an ETL cluster vs. a BI cluster) reading the same shared tables with zero lock contention.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Worked Cost Example (500 TB History)</div>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Data: 500 TB total, but nightly ETL touches 2 TB/day<br />
+                  • <strong>Coupled Cluster:</strong> Must stay provisioned for 500 TB of local SSD 24×7 even at 3 PM idle!<br />
+                  • <strong>Decoupled:</strong> 500 TB on S3 (~$23/TB/mo) + XL compute only 30 min/night + Medium BI compute 9am–5pm!
+                </div>
+                <p style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong>NVMe SSD Cache:</strong> Compute nodes cache hot files on local SSDs via consistent hashing so repeated BI queries skip S3’s 10–50 ms first-byte latency.
+                </p>
+              </div>
+            </div>
+          ),
+          terms: ['shared-nothing', 'storage-compute decoupling', 'Virtual Warehouse', 'local SSD cache'],
+          notes: (
+            <>
+              <p>
+                Start on the left card to learn the three architectural terms behind Snowflake and BigQuery. In a{' '}
+                <strong>shared-nothing</strong> warehouse, every node stores a permanent slice of the database on its own
+                local disks—meaning storage and compute are welded together.
+              </p>
+              <p>
+                Look at the small cost math on the right card: most warehouses hold years of cold history (500 TB), yet
+                daily jobs only touch a tiny working set (2 TB). Decoupling lets you pay cheap object-storage prices for
+                all 500 TB while suspending compute to $0 when idle, and local NVMe caches keep hot dashboards fast.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'why-decoupling-won',
-          title: 'First Principles: Why Coupled Shared-Nothing Appliances Hit a Wall',
+          title: 'Shared-Nothing vs. Decoupled Cloud Warehouses',
           subtitle: 'You cannot scale ETL CPU independently from 500 TB of cold historical data when data lives on local disks.',
           tag: 'Architecture Shift',
-          fragments: 2,
+          fragments: 1,
           takeaway:
-            'Decoupling durable object storage (S3/GCS) from stateless elastic compute turns storage scaling into $20/TB/month and grants instant workload isolation.',
+            'Decoupling durable object storage (S3/GCS) from stateless elastic compute turns storage scaling into ~$23/TB/month and grants instant workload isolation.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
-                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                    Coupled Shared-Nothing (Legacy Teradata / Redshift DC2)
-                  </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                    <li>Data partitioned statically across node-local HDD/SSD disks.</li>
-                    <li>Adding storage forces buying idle CPUs; resizing cluster triggers hours-long data redistribution.</li>
-                    <li>Nightly ETL spikes steal CPU/IOPS from morning executive BI dashboards!</li>
-                  </ul>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--danger-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  Coupled Shared-Nothing (Legacy Teradata / Redshift DC2)
                 </div>
-
-                <Fragment index={1}>
-                  <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Decoupled Storage &amp; Compute (Snowflake / BigQuery)
-                    </div>
-                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <li>Source of truth lives on cheap, 11-nines object storage (S3/GCS/Colossus).</li>
-                      <li>Independent compute pools (Virtual Warehouses / Slot Reservations) read the same tables simultaneously with <strong>zero lock or CPU contention</strong>.</li>
-                      <li>Compute scales to zero when idle and bursts to 64+ nodes in seconds.</li>
-                    </ul>
-                  </div>
-                </Fragment>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <li>Data partitioned statically across node-local HDD/SSD disks.</li>
+                  <li>Adding storage forces buying idle CPUs; resizing cluster triggers hours-long data redistribution.</li>
+                  <li>Nightly ETL spikes steal CPU/IOPS from morning executive BI dashboards!</li>
+                </ul>
               </div>
 
-              <Fragment index={2}>
-                <StorageComputeDecouplingSvg />
+              <Fragment index={1}>
+                <div className="panel-box" style={{ minWidth: 0, borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Decoupled Storage &amp; Compute (Snowflake / BigQuery)
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <li>Source of truth lives on cheap, 11-nines object storage (S3/GCS/Colossus).</li>
+                    <li>Independent compute pools (Virtual Warehouses / Slot Reservations) read the same tables simultaneously with <strong>zero lock or CPU contention</strong>.</li>
+                    <li>Compute scales to zero when idle and bursts to 64+ nodes in seconds.</li>
+                  </ul>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
             <>
               <p>
-                Decoupling does introduce one physical penalty: S3/GCS access has ~10–50 ms first-byte latency compared to sub-millisecond local NVMe. Cloud warehouses overcome this with two defenses: (1) coarse-grained <strong>columnar micro-partitions</strong> (50–500 MB) amortized over large sequential range reads, and (2) <strong>ephemeral local NVMe SSD caching</strong> on compute nodes via consistent-hashing of file names so hot working sets rarely hit S3 twice!
+                Compare the two panels side by side: in legacy coupled appliances (left), adding 100 TB of historical logs
+                forced buying extra compute nodes and running multi-hour data reshuffles, while ETL loads contended
+                directly with executive BI dashboards.
+              </p>
+              <p>
+                In a decoupled warehouse (right), ETL and BI run on physically separate Virtual Warehouses against the
+                same immutable files—giving instant workload isolation and elastic auto-suspend.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'decoupled-architecture-diagram',
+          title: 'Visual Walkthrough: Decoupled Compute, SSD Cache & Micro-Partitions',
+          subtitle: 'How Snowflake and BigQuery overcome object-storage latency with local NVMe caching and zero-copy cloning.',
+          tag: 'Mental Model',
+          takeaway:
+            'Immutable micro-partitions on S3/GCS allow zero-copy cloning (metadata pointer duplication) and consistent-hashed local SSD caching.',
+          visual: <StorageComputeDecouplingSvg />,
+          notes: (
+            <>
+              <p>
+                Walk top to bottom through the diagram above. Across the top row sit independent compute tiers: an{' '}
+                <code>XL</code> warehouse for nightly ETL, an isolated <code>M</code> multi-cluster warehouse for BI
+                dashboards, and a Cloud Services / metadata pruning layer that skips irrelevant partitions before compute
+                even starts reading.
+              </p>
+              <p>
+                Across the bottom row sits shared durable object storage holding immutable 50–500 MB{' '}
+                <strong>micro-partitions</strong>. Because S3/GCS first-byte latency is ~10–50 ms, compute nodes cache
+                hot files on local NVMe SSDs using consistent hashing of file names—and because files are immutable,
+                cloning a 10 TB production database for dev testing simply copies metadata pointers in milliseconds!
               </p>
             </>
           ),
@@ -149,6 +219,51 @@ export const cloudDwDecouplingTopic: Topic = {
         'Compare Snowflake’s immutable micro-partition pruning & clustering keys against BigQuery’s multi-level Dremel execution tree, Capacitor storage format, and disaggregated shuffle.',
       terms: ['micro-partition', 'zone map', 'clustering depth', 'Dremel', 'Capacitor', 'search optimization'],
       slides: [
+        {
+          id: 'micro-partitions-and-overlap-primer',
+          title: 'Basics: Micro-Partitions, NDV & Clustering Overlap Depth',
+          subtitle: 'Before comparing Snowflake and BigQuery, trace how min/max zone maps skip 99% of files—and when overlap breaks them.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Every micro-partition stores column min/max bounds; pruning fails when random writes make all partitions overlap across the same key range.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Storage &amp; Pruning Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Micro-Partition:</strong> An immutable 50–500 MB (uncompressed) columnar blob managed automatically by Snowflake without manual partitioning DDL.</li>
+                  <li><strong>NDV (Number of Distinct Values):</strong> Count of unique values stored in metadata to estimate join selectivity.</li>
+                  <li><strong>Clustering Overlap Depth:</strong> How many micro-partitions contain overlapping <code>[min, max]</code> ranges for a given filter value (ideal depth = 1).</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>3-Partition Pruning Example</div>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Query: WHERE event_date = &apos;2026-01-05&apos;<br /><br />
+                  MP_1: [Jan 01 .. Jan 03] → <span style={{ color: 'var(--ok)' }}>SKIPPED</span><br />
+                  MP_2: [Jan 04 .. Jan 06] → <span style={{ color: 'var(--accent)' }}>SCANNED</span><br />
+                  MP_3: [Jan 07 .. Jan 09] → <span style={{ color: 'var(--ok)' }}>SKIPPED</span><br /><br />
+                  <span style={{ color: 'var(--danger)' }}>Overlap Decay:</span> Random backfill puts Jan 01..Dec 31 in ALL MPs → 0 skipped!
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['micro-partition', 'NDV', 'clustering depth', 'zone map'],
+          notes: (
+            <>
+              <p>
+                Look at the 3-partition trace on the right: when rows arrive naturally ordered by date, each{' '}
+                <strong>micro-partition</strong> covers a tight 2–3 day slice, so querying January 5 scans only{' '}
+                <code>MP_2</code> and skips <code>MP_1</code> and <code>MP_3</code> at compile time.
+              </p>
+              <p>
+                Now notice how overlap decay happens: if an engineer later updates or backfills rows in random order,
+                every micro-partition ends up spanning <code>[Jan 01 .. Dec 31]</code>—pushing{' '}
+                <strong>clustering overlap depth</strong> up and forcing full-table scans unless background clustering
+                sorts the files again.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'snowflake-vs-bigquery-arch',
           title: 'Inside Snowflake & BigQuery: Pruning, Clustering & Shuffle',

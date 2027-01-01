@@ -112,6 +112,55 @@ export const dataeng03Topic02Backbones: Topic = {
       terms: ['partition', 'murmur2', 'ISR', 'High Watermark', 'LSO', 'KRaft', 'Redpanda', 'idempotent producer'],
       slides: [
         {
+          id: 'kafka-log-abstraction-primer',
+          title: 'Basics: The Append-Only Partitioned Log & Durability Watermarks',
+          subtitle: 'Understand topics, partitions, integer offsets, ISR replication, and KRaft consensus before reading the cluster diagram.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'A Kafka topic is split into append-only ordered partitions; replicas stay durable via In-Sync Replicas (ISR) and a Raft metadata log (KRaft).',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Tiny Partition Example &amp; Core Terms</div>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.5rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Partition 0: [0: ord1] [1: ord2] [2: ord3] [3: uncommitted] →<br />
+                  HW = 2 (safe to read) · LSO = 2 (safe for transactional readers)
+                </div>
+                <ul style={{ margin: '0.45rem 0 0', paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Partition &amp; Offset:</strong> An immutable, numbered sequence of messages on disk; new writes always append at the right end.</li>
+                  <li><strong>Replication Factor (RF=3):</strong> Each partition has 1 leader + 2 followers across machines/zones so losing a node never loses data.</li>
+                  <li><strong>ISR (In-Sync Replicas):</strong> The subset of replicas currently caught up with the leader.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Watermarks &amp; KRaft Consensus</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>High Watermark (HW):</strong> Highest offset safely written to all ISR replicas—consumers can never read uncommitted offsets past HW.</li>
+                  <li><strong>Last Stable Offset (LSO):</strong> For transactional producers, stops readers before any open/uncommitted transaction so aborted writes stay invisible.</li>
+                  <li><strong>KRaft (Kafka Raft):</strong> Built-in Raft consensus protocol (a majority quorum, e.g. 2 of 3 controllers, agrees on every cluster state change) replacing legacy ZooKeeper.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['partition', 'offset', 'ISR', 'High Watermark', 'LSO', 'KRaft'],
+          notes: (
+            <>
+              <p>
+                Look at the one-line partition strip at the top left: unlike a traditional queue that deletes messages as
+                soon as a worker pops them, an event backbone like <strong>Kafka</strong> or <strong>Redpanda</strong>{' '}
+                stores messages in an <strong>append-only log</strong> numbered <code>0, 1, 2, 3...</code>. Multiple
+                independent consumer groups (analytics, billing, search) can read the same log at different offsets
+                without interfering with each other.
+              </p>
+              <p>
+                On the right panel, lock in two safety boundaries: the <strong>High Watermark (HW)</strong> guarantees a
+                consumer never reads a message before followers replicate it, while <strong>KRaft</strong> uses majority
+                Raft consensus across controller nodes so the cluster elects a new partition leader in milliseconds if a
+                broker crashes.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'kafka-redpanda-log-architecture',
           title: 'Kafka & Redpanda Log Internals + KRaft Control Plane',
           subtitle: 'Every partition is an immutable, offset-indexed commit log backed by OS page cache or thread-per-core DMA.',
@@ -137,8 +186,9 @@ export const dataeng03Topic02Backbones: Topic = {
                   <code>min.insync.replicas=2</code> (on RF=3), a write succeeds only after the leader and at least one
                   in-sync follower persist it, advancing the <strong>High Watermark (HW)</strong>. Transactional
                   producers additionally bracket batches with commit/abort markers so <code>read_committed</code>{' '}
-                  consumers stop at the <strong>Last Stable Offset (LSO)</strong> and never read aborted writes. (For
-                  formal Raft/consensus quorum proofs, see <em>Book #13 Distributed Systems</em>.)
+                  consumers stop at the <strong>Last Stable Offset (LSO)</strong> and never read aborted writes. (In
+                  distributed consensus, requiring a strict majority quorum—such as 2 of 3 replicas—ensures two leaders
+                  can never both commit conflicting writes during a network split.)
                 </li>
                 <li>
                   <strong>KRaft Metadata Quorum (Kafka 3.3+ / 4.0):</strong> Historically, Apache Kafka stored cluster
@@ -189,12 +239,26 @@ export const dataeng03Topic02Backbones: Topic = {
           ),
           terms: ['Tiered Storage', 'Diskless Kafka', 'cross-AZ replication', 'RemoteLogManager'],
           notes: (
-            <Callout kind="production" title="Choosing Between Classic NVMe, Tiered, and Diskless">
-              Keep low-latency broker NVMe + <strong>Tiered Storage</strong> for sub-20ms financial/fraud pipelines where
-              tail produce latency is critical. Choose <strong>Diskless / Object-First</strong> (e.g., WarpStream,
-              AutoMQ) for high-volume telemetry, CDC ingestion, and log pipelines (100 MB/s–10 GB/s) where 150ms latency
-              is invisible and eliminating cross-AZ replication saves tens of thousands of dollars per month.
-            </Callout>
+            <>
+              <p>
+                Compare the two cards side by side to understand why cloud data teams increasingly replace local broker
+                disks with object storage. On the left, <strong>Tiered Storage</strong> keeps the hot active tail on
+                broker NVMe for fast ~5–15 ms writes, then ships closed segments asynchronously to S3/GCS so holding 1
+                year of replay history no longer requires giant NVMe fleets.
+              </p>
+              <p>
+                On the right, <strong>Diskless / Object-First</strong> engines (WarpStream, AutoMQ) attack an even bigger
+                cloud bill: cross-Availability-Zone broker replication fees! By batching incoming records for ~100 ms and
+                writing straight to multi-AZ object storage, they cut cloud streaming bills by 50–80% while trading away
+                single-digit-millisecond produce latency.
+              </p>
+              <Callout kind="production" title="Choosing Between Classic NVMe, Tiered, and Diskless">
+                Keep low-latency broker NVMe + <strong>Tiered Storage</strong> for sub-20ms financial/fraud pipelines where
+                tail produce latency is critical. Choose <strong>Diskless / Object-First</strong> (e.g., WarpStream,
+                AutoMQ) for high-volume telemetry, CDC ingestion, and log pipelines (100 MB/s–10 GB/s) where 150ms latency
+                is invisible and eliminating cross-AZ replication saves tens of thousands of dollars per month.
+              </Callout>
+            </>
           ),
         },
       ],
@@ -259,10 +323,17 @@ export const dataeng03Topic02Backbones: Topic = {
           notes: (
             <>
               <p>
-                Always configure <code>partition.assignment.strategy=CooperativeStickyAssignor</code> (now default in
-                modern clients) paired with <code>group.instance.id</code> (<strong>Static Group Membership</strong>) so
-                rolling pod restarts within <code>session.timeout.ms</code> don’t even trigger partition migrations at
-                all!
+                Step through the three rows of the trace above comparing classic <strong>Eager</strong> rebalancing with{' '}
+                <strong>Cooperative Sticky</strong> rebalancing when Worker <code>W3</code> joins a 4-partition topic.
+                In Row 2 (Eager), both <code>W1</code> and <code>W2</code> must drop <em>all four</em> partitions at
+                once, halting the entire cluster until every worker finishes rejoining.
+              </p>
+              <p>
+                In Row 3 (Cooperative Sticky), <code>W1</code> keeps <code>P0</code> and <code>W2</code> keeps{' '}
+                <code>P2</code> and <code>P3</code> uninterrupted—only <code>P1</code> is handed off to <code>W3</code>!
+                Always configure <code>partition.assignment.strategy=CooperativeStickyAssignor</code> paired with{' '}
+                <code>group.instance.id</code> (<strong>Static Group Membership</strong>) so rolling pod restarts within{' '}
+                <code>session.timeout.ms</code> don’t even trigger partition migrations at all.
               </p>
             </>
           ),

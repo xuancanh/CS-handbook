@@ -29,7 +29,7 @@ const INITIAL_STRIPE: StripeState = {
   d1: '0x44',
   d2: '0x09',
   p: '0x5F', // 0x12 ^ 0x44 ^ 0x09 = 0x5F
-  q: '0xA7',
+  q: '0xBE', // 0x12 ^ (0x02*0x44=0x88) ^ (0x04*0x09=0x24) = 0xBE in GF(2^8) mod 0x11d
   d1Failed: false,
   reconstructedD1: null,
   corrupted: false,
@@ -337,7 +337,7 @@ export function RaidWriteHoleRebuildLab() {
                 { name: 'Disk 2 (D2)', val: stripe.d2, changed: false, failed: false },
                 { name: 'Parity (P)', val: stripe.p, changed: stripe.p.includes('STALE'), failed: false },
                 ...(raidKind === 'raid6'
-                  ? [{ name: 'Syndrome (Q)', val: stripe.p.includes('STALE') ? '0xA7 (STALE)' : stripe.q, changed: stripe.p.includes('STALE'), failed: false }]
+                  ? [{ name: 'Syndrome (Q)', val: stripe.p.includes('STALE') ? '0xBE (STALE)' : stripe.q, changed: stripe.p.includes('STALE'), failed: false }]
                   : []),
               ].map((disk) => (
                 <div

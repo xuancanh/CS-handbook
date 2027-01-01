@@ -90,6 +90,94 @@ export const estimationFailureModesTopic: Topic = {
       terms: ['Cone of Uncertainty', 'Hofstadter’s Law', 'Parkinson’s Law', 'Right-Skewed Tail', 'Planning Fallacy'],
       slides: [
         {
+          id: 'why-estimates-feel-right-and-fail',
+          title: 'Why Estimates Feel Right—and Still Fail',
+          subtitle: 'Six core vocabulary terms that explain why honest happy-path guesses turn into late deliveries.',
+          tag: 'Vocabulary Primer',
+          fragments: 2,
+          takeaway: 'Engineers naturally quote the Mode (happy path), whereas schedules are governed by the right-skewed tail (p50, Mean, p85/p90) and Cone of Uncertainty.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Distribution Milestones (Mode, p50, Mean, p85/p90)</div>
+                  <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                    <div><strong>Mode:</strong> Most frequent happy-path duration when nothing unexpected goes wrong.</div>
+                    <div><strong>Median (p50):</strong> The 50/50 halfway mark—half of runs finish sooner, half take longer.</div>
+                    <div><strong>Mean (Expected Value):</strong> Arithmetic average across all outcomes, pulled up by rare blowups.</div>
+                    <div><strong>Tail Percentile (p85 / p90):</strong> Reliable budget bound—85% or 90% of runs finish on or before this date.</div>
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Why Software Uncertainty Is Asymmetric</div>
+                  <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                    <div><strong>Right-Skewed Lognormal Tail:</strong> Tasks hit a hard floor near 0 days (you cannot finish in negative time), while surprises stretch rightward without a hard cap.</div>
+                    <div><strong>Cone of Uncertainty (0.25x–4.0x):</strong> Early concept estimates can be off by 4x in either direction (a 16x span!) until specs, APIs, and prototypes resolve unknowns.</div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Tiny Example: 5 Past Password-Reset Tickets</div>
+                    <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                      <div>Observed durations: <strong>2d, 2d, 4d, 7d, 15d</strong> (30 days total across 5 tickets)</div>
+                      <div><strong>Mode = 2d</strong> (most common happy path—what people instinctively quote)</div>
+                      <div><strong>Median (p50) = 4d</strong> (middle run; quoting 2d misses 60% of the time)</div>
+                      <div><strong>Mean = 6.0d</strong> (30 / 5) · <strong>p85/p90 ≈ 13–15d</strong> (driven by 1 auth bug)</div>
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">How to Read Estimates Without Illusion</div>
+                    <div className="kv-list" style={{ fontSize: '0.8rem' }}>
+                      <div>1. Always ask: <em>&quot;Is that number a Mode (target) or a p85 (commitment)?&quot;</em></div>
+                      <div>2. Early in the Cone (0.25x–4.0x), quote a <strong>range</strong>, never a false point date.</div>
+                      <div>3. Narrow the Cone by shipping a prototype or RFC—not by debating spreadsheets.</div>
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before blaming team discipline for missed dates, notice that &quot;how long will this take?&quot; has
+                four different mathematical answers:
+              </p>
+              <ul>
+                <li>
+                  <strong>Mode (most likely happy-path duration):</strong> When engineers recall similar work, they picture
+                  the smooth run—<code>2 days</code> in our 5-ticket password-reset example (<code>2d, 2d, 4d, 7d, 15d</code>).
+                </li>
+                <li>
+                  <strong>Median (<code>p50</code>):</strong> Half of actual runs take <code>4 days</code> or less, and
+                  half take more. Even a <code>p50</code> estimate fails half the time!
+                </li>
+                <li>
+                  <strong>Mean (Expected Value):</strong> One 15-day ticket caused by an undocumented OAuth provider quirk
+                  pulls the true average to <code>6.0 days</code>—<strong>3× the Mode</strong>.
+                </li>
+                <li>
+                  <strong>Tail Percentile (<code>p85</code> / <code>p90</code>):</strong> Only when you budget near{' '}
+                  <code>13–15 days</code> (or cut scope) do 85–90% of deliveries land on schedule.
+                </li>
+              </ul>
+              <p>
+                This asymmetry happens because software tasks follow a <strong>right-skewed lognormal tail</strong>: best
+                cases are bounded near zero, whereas edge cases have no upper bound. On top of that, the{' '}
+                <strong>Cone of Uncertainty</strong> starts at <strong>0.25× to 4.0×</strong> at initial product idea and
+                only shrinks as concrete architecture decisions and prototypes eliminate unknowns.
+              </p>
+            </>
+          ),
+          references: [
+            { label: 'Software Estimation: Demystifying the Black Art', authors: 'Steve McConnell', venue: 'Microsoft Press', year: 2006 },
+          ],
+        },
+        {
           id: 'tail-skew-and-cone',
           title: 'Asymmetric Tails & the Cone of Uncertainty',
           subtitle: 'Software tasks have a hard floor at zero—and an unbounded right tail of unknown unknowns.',
@@ -127,31 +215,26 @@ export const estimationFailureModesTopic: Topic = {
           notes: (
             <>
               <p>
-                Ask an engineer how long adding a third-party OAuth integration will take, and they mentally trace the
-                happy path: read SDK docs (1 day), wire callback route (2 days), write tests (1–2 days) → <strong>&quot;5 days.&quot;</strong>
+                Walk through both panels of the diagram above from left to right:
               </p>
-              <p>
-                The flaw is mathematical, not moral. Software engineering effort is governed by a{' '}
-                <strong>right-skewed (lognormal-like) distribution</strong>:
-              </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Hard left wall:</strong> You cannot finish the task in <code>-2 days</code> to compensate for
-                  an unexpected outage; best-case speedups rarely exceed 20–30%.
+                  <strong>Left Panel — Cone of Uncertainty (Boehm / McConnell):</strong> At <code>Idea</code> (left edge),
+                  actual effort spans from <code>0.25x</code> to <code>4.0x</code> around the dashed <code>1.0x</code>{' '}
+                  baseline (labeled <code>Initial Concept (±4x)</code>). Moving right to <code>Specs</code> and{' '}
+                  <code>Prototype</code>, approving design docs narrows the band to <code>RFC Approved (±1.5x)</code>. Only
+                  at <code>GA</code> does the cone collapse to <code>Shipped (1.0x)</code>. Uncertainty narrows{' '}
+                  <em>only</em> when decisions and integrations are proven—not merely as calendar days pass.
                 </li>
                 <li>
-                  <strong>Unbounded right tail:</strong> One undocumented vendor rate-limit, a flaky CI test, or a
-                  missing database index can triple duration. Because the tail stretches far right, the{' '}
-                  <strong>mean</strong> and <strong>p85</strong> lie well above the <strong>mode</strong> (most frequent
-                  best-case estimate).
+                  <strong>Right Panel — Lognormal Tail Curve:</strong> Effort hits a hard vertical wall at{' '}
+                  <code>0d (hard floor)</code>—you cannot finish in <code>-2 days</code> to offset a future outage. The
+                  probability curve spikes quickly to its peak at <code>Mode: 4d</code> (the happy-path OAuth guess),
+                  then slopes gently right past the median <code>p50: 6d</code> (meaning over half the area lies beyond 6
+                  days!) and stretches past <code>p90: 14d (tail)</code> toward <code>20+ days (unbounded tail)</code>{' '}
+                  whenever vendor sandbox bugs or security schema changes appear.
                 </li>
-              </ul>
-              <p>
-                Meanwhile, Boehm and McConnell&apos;s <strong>Cone of Uncertainty</strong> shows that at initial product
-                conception, actual cost/duration spans roughly <strong>0.25× to 4.0×</strong> (a 16× spread!). The cone
-                narrows <em>only</em> as decisions solidify (approved RFC, validated API contract, tracer-bullet
-                prototype)—not merely as calendar days pass.
-              </p>
+              </ol>
               <Callout kind="pitfall" title="Why Local Task Buffers Fail (Goldratt's Insight)">
                 Adding +50% safety padding inside every individual ticket fails because of{' '}
                 <strong>Student Syndrome</strong> (starting late because buffer exists) and{' '}
@@ -216,32 +299,52 @@ export const estimationFailureModesTopic: Topic = {
           tag: 'Formal Model',
           takeaway: 'Adding k engineers late reduces net team velocity whenever mentorship drain + quadratic coordination exceed newcomer output.',
           visual: (
-            <Derivation
-              title="Brooks's Law: Communication & Ramp-Up Equation"
-              revealAllByDefault={false}
-              steps={[
-                {
-                  label: 'Pairwise communication edges in an N-person team',
-                  tex: 'E(N) = \\binom{N}{2} = \\frac{N(N-1)}{2}',
-                  note: 'Every pair of engineers must stay aligned on interfaces, state invariants, and merge decisions.',
-                },
-                {
-                  label: 'Steady-state effective output after coordination tax c',
-                  tex: 'O_{\\text{steady}}(N) = N \\cdot p - c \\cdot \\frac{N(N-1)}{2}',
-                  note: 'At N = 5, E = 10 edges. At N = 10, E = 45 edges (4.5× coordination load for 2× headcount).',
-                },
-                {
-                  label: 'Optimal team ceiling before marginal output turns negative',
-                  tex: '\\frac{dO}{dN} = p - c\\left(N - \\frac{1}{2}\\right) = 0 \\implies N^* = \\frac{p}{c} + \\frac{1}{2}',
-                  note: 'Beyond N*, each additional engineer actually lowers total team throughput even at steady state!',
-                },
-                {
-                  label: 'Transient late-addition shock (adding k hires over ramp window τ)',
-                  tex: '\\Delta O_{\\text{short}}(t) = \\underbrace{k \\cdot \\alpha(t)}_{\\text{newcomer ramp}} - \\underbrace{k \\cdot \\tau_{\\text{mentor}}(t)}_{\\text{senior drain}} - \\underbrace{c \\cdot \\Delta E}_{\\text{new edges}} < 0',
-                  note: 'During weeks 1..τ, α(t) ≈ 0.1 while mentor drain τ_mentor ≈ 0.35 per hire—making a late project even later.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <Derivation
+                title="Brooks's Law: Communication & Ramp-Up Equation"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: 'Pairwise communication edges E(N) in an N-person team',
+                    tex: 'E(N) = \\binom{N}{2} = \\frac{N(N-1)}{2}',
+                    note: 'N = team headcount; E(N) = pairwise alignment paths for interfaces, state invariants, and merges.',
+                  },
+                  {
+                    label: 'Steady-state effective output O_steady(N) with per-engineer rate p and channel tax c',
+                    tex: 'O_{\\text{steady}}(N) = N \\cdot p - c \\cdot \\frac{N(N-1)}{2}',
+                    note: 'p = solo engineer output rate; c = coordination drag per edge. N=5 → E=10; N=10 → E=45 (4.5× tax).',
+                  },
+                  {
+                    label: 'Optimal team ceiling N* before marginal output turns negative',
+                    tex: '\\frac{dO}{dN} = p - c\\left(N - \\frac{1}{2}\\right) = 0 \\implies N^* = \\frac{p}{c} + \\frac{1}{2}',
+                    note: 'N* = headcount ceiling where coordination tax equals one more engineer’s output; above N*, adding staff lowers output.',
+                  },
+                  {
+                    label: 'Transient late-addition shock ΔO_short(t) when adding k hires',
+                    tex: '\\Delta O_{\\text{short}}(t) = \\underbrace{k \\cdot \\alpha(t)}_{\\text{newcomer ramp}} - \\underbrace{k \\cdot \\tau_{\\text{mentor}}(t)}_{\\text{senior drain}} - \\underbrace{c \\cdot \\Delta E}_{\\text{new edges}} < 0',
+                    note: 'k = late hires; α(t) ≈ 0.1 newcomer output fraction; τ_mentor(t) ≈ 0.35 senior drain; ΔE = E(N+k) − E(N) new channels.',
+                  },
+                ]}
+              />
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Steady-State Variables</div>
+                  <div className="kv-list" style={{ fontSize: '0.78rem' }}>
+                    <div><strong>N:</strong> Current team headcount · <strong>E(N):</strong> Pairwise channels <code>N(N−1)/2</code></div>
+                    <div><strong>p:</strong> Nominal output per engineer · <strong>c:</strong> Sync drag per channel</div>
+                    <div><strong>N*:</strong> Optimal ceiling (<code>p/c + 0.5</code>) where marginal output hits zero</div>
+                  </div>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title">Late-Addition Shock Variables</div>
+                  <div className="kv-list" style={{ fontSize: '0.78rem' }}>
+                    <div><strong>k:</strong> Late-added engineers · <strong>ΔE:</strong> New channels <code>E(N+k) − E(N)</code></div>
+                    <div><strong>α(t):</strong> Newcomer ramp productivity fraction at week <code>t</code> (starts ~0.1)</div>
+                    <div><strong>τ_mentor(t):</strong> Senior capacity consumed mentoring each hire (~0.35)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           ),
           notes: (
             <>
@@ -297,9 +400,35 @@ export const estimationFailureModesTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk down the five bars to feel how fast quadratic <code>N(N−1)/2</code> growth overtakes linear staffing:
+              </p>
+              <ul>
+                <li>
+                  <strong>N = 4 (Tiny Cell) → 6 channels:</strong> Minimal sync overhead; everyone shares context without
+                  formal sub-teams.
+                </li>
+                <li>
+                  <strong>N = 7 (Two-Pizza Team) → 21 channels:</strong> High-cohesion sweet spot—3.5× the edges of{' '}
+                  <code>N = 4</code> for 1.75× headcount, still small enough for one daily standup.
+                </li>
+                <li>
+                  <strong>N = 10 (Stretched Squad) → 45 channels:</strong> Over double the edges of <code>N = 7</code>;
+                  standups, RFC reviews, and PR queues noticeably slow down.
+                </li>
+                <li>
+                  <strong>N = 14 (Monolith Team) → 91 channels:</strong> Sub-factions and duplicated work appear as
+                  shared context breaks down.
+                </li>
+                <li>
+                  <strong>N = 20 (All-Hands Chaos) → 190 channels:</strong> 31.7× the edges of <code>N = 4</code> for
+                  only 5× the staff—coordination consumes most of the week.
+                </li>
+              </ul>
+              <p>
                 Notice why <strong>modular architecture</strong> (Chapter 2) and <strong>team size</strong> are duals
-                (Conway&apos;s Law): replacing an all-to-all mesh of 14 engineers (91 channels) with two decoupled teams
-                of 7 communicating through one stable API boundary cuts coordination overhead by more than half.
+                (Conway&apos;s Law): splitting an all-to-all mesh of 14 engineers (91 channels) into two decoupled teams of
+                7 behind one clean API boundary cuts total channels from <strong>91</strong> to{' '}
+                <strong>21 + 21 + 1 = 43</strong>—more than halving coordination tax without firing anyone.
               </p>
             </>
           ),

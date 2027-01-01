@@ -9,6 +9,120 @@ import {
   StateTrace,
 } from '@/primitives';
 
+function PipelinePrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 190"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Data pipeline flow from operational app database and click events through extract, clean and join, to analytical tables for dashboards and machine learning"
+    >
+      <defs>
+        <marker id="pipeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <rect x="14" y="24" width="165" height="142" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="96" y="46" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">1. App Sources (OLTP)</text>
+      <rect x="28" y="60" width="137" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="96" y="77" textAnchor="middle" fontSize="9" fontWeight="650" fill="var(--text)">Checkout DB (Postgres)</text>
+      <text x="96" y="91" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">1 row = 1 live order</text>
+      <rect x="28" y="110" width="137" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="96" y="127" textAnchor="middle" fontSize="9" fontWeight="650" fill="var(--text)">App Events / Logs</text>
+      <text x="96" y="141" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">Clicks, payments, APIs</text>
+
+      <line x1="179" y1="95" x2="225" y2="95" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#pipeArrow)" />
+
+      <rect x="229" y="34" width="170" height="122" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.4" />
+      <text x="314" y="56" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">2. Ingestion &amp; Cleaning</text>
+      <text x="314" y="78" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">• Copy safely without slowing</text>
+      <text x="314" y="92" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">  customer checkouts</text>
+      <text x="314" y="112" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">• Deduplicate retries, fix</text>
+      <text x="314" y="126" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">  nulls &amp; timezones (UTC)</text>
+      <text x="314" y="144" textAnchor="middle" fontSize="8" fontWeight="650" fill="var(--accent)">Preserve raw history!</text>
+
+      <line x1="399" y1="95" x2="445" y2="95" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#pipeArrow)" />
+
+      <rect x="449" y="34" width="168" height="122" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.4" />
+      <text x="533" y="56" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">3. Analytical Store (OLAP)</text>
+      <text x="533" y="78" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">• Columnar tables built for</text>
+      <text x="533" y="92" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">  multi-year scans</text>
+      <text x="533" y="112" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">• Joins orders + customers</text>
+      <text x="533" y="126" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">  into trusted metrics</text>
+      <text x="533" y="144" textAnchor="middle" fontSize="8" fontWeight="650" fill="var(--ok)">Repeatable &amp; audited</text>
+
+      <line x1="617" y1="95" x2="663" y2="95" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#pipeArrow)" />
+
+      <rect x="667" y="24" width="139" height="142" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.4" />
+      <text x="736" y="46" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--purple)">4. Consumers</text>
+      <rect x="680" y="62" width="113" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="736" y="84" textAnchor="middle" fontSize="8.5" fontWeight="650" fill="var(--text)">BI &amp; Finance KPIs</text>
+      <rect x="680" y="108" width="113" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="736" y="130" textAnchor="middle" fontSize="8.5" fontWeight="650" fill="var(--text)">ML &amp; AI Features</text>
+    </svg>
+  );
+}
+
+function RowVsColumnDiskSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 228"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Physical byte layout comparison for 3 rows of orders stored row-oriented vs column-oriented on disk"
+    >
+      {/* Top tiny 3-row table */}
+      <rect x="14" y="10" width="792" height="58" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.2" />
+      <text x="28" y="30" fontSize="10" fontWeight="700" fill="var(--text)">Logical 3-Row Table: orders(id, country, total_usd) — Query: SELECT SUM(total_usd) FROM orders;</text>
+      <text x="28" y="50" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Row 1: (1, "US", 50)   |   Row 2: (2, "US", 80)   |   Row 3: (3, "US", 40)     [24 bytes logical data]
+      </text>
+
+      {/* Left: Row-oriented */}
+      <rect x="14" y="80" width="388" height="136" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.4" />
+      <text x="208" y="102" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">Row-Oriented Page (OLTP: Postgres / MySQL)</text>
+      <rect x="30" y="114" width="356" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="208" y="136" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        [1,"US",50] [2,"US",80] [3,"US",40]
+      </text>
+      <text x="208" y="170" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        Fast to write or fetch 1 entire order (1 contiguous read).
+      </text>
+      <text x="208" y="187" textAnchor="middle" fontSize="8.5" fontWeight="650" fill="var(--warn)">
+        SUM(total_usd) MUST read ALL 24 bytes (100% of columns)!
+      </text>
+      <text x="208" y="203" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
+        With 150 columns, 99% of disk I/O is wasted skipping unused fields.
+      </text>
+
+      {/* Right: Column-oriented */}
+      <rect x="418" y="80" width="388" height="136" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.4" />
+      <text x="612" y="102" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">Column-Oriented File (OLAP: Parquet / Snowflake)</text>
+      <rect x="434" y="114" width="110" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="489" y="130" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--text-muted)">id col</text>
+      <text x="489" y="143" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">[1, 2, 3]</text>
+
+      <rect x="554" y="114" width="114" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="611" y="130" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--text-muted)">country col</text>
+      <text x="611" y="143" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">["US" x 3]</text>
+
+      <rect x="678" y="114" width="112" height="36" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="734" y="130" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--accent)">total_usd</text>
+      <text x="734" y="143" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--accent)">[50, 80, 40]</text>
+
+      <text x="612" y="170" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        SUM(total_usd) reads ONLY the 3rd chunk (skips id &amp; country)!
+      </text>
+      <text x="612" y="187" textAnchor="middle" fontSize="8.5" fontWeight="650" fill="var(--ok)">
+        Identical neighbors ("US"x3) compress 5–20x via Run-Length Encoding.
+      </text>
+      <text x="612" y="203" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
+        Contiguous numbers [50,80,40] feed CPU vector instructions (SIMD).
+      </text>
+    </svg>
+  );
+}
+
 function EtlVsEltVsZeroEtlSvg() {
   return (
     <svg
@@ -175,11 +289,163 @@ export const dataeng01Topic01EtlFunctional: Topic = {
       depth: 'concept',
       summary:
         'Trace how analytical workloads differ from transactional databases and why industry moved from external ETL servers to ELT and managed Zero-ETL replication.',
-      terms: ['OLTP', 'OLAP', 'ETL', 'ELT', 'Zero-ETL', 'Medallion Architecture', 'schema-on-write', 'schema-on-read'],
+      terms: ['data pipeline', 'OLTP', 'OLAP', 'p99', 'buffer pool', 'WAL', 'B+Tree', 'LSM-Tree', 'MVCC', 'CDC', 'MPP', 'ETL', 'ELT', 'Zero-ETL', 'Medallion Architecture', 'schema-on-write', 'schema-on-read'],
       slides: [
         {
+          id: 'what-is-a-data-pipeline',
+          title: 'First Principles: What Is a Data Pipeline?',
+          subtitle: 'Before moving a single byte, define the gap between apps that run the business and analytics that measure it.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'A data pipeline safely extracts history from live app databases (OLTP) and reshapes it into fast, trustworthy analytical tables (OLAP) without harming user latency.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <PipelinePrimerSvg />
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderLeft: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title">Core Terms (Plain English)</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <li><strong>Data Pipeline:</strong> Automated steps that copy, clean, join, and publish data on a schedule or stream.</li>
+                    <li><strong>OLTP (Online Transaction Processing):</strong> Databases built for live app actions (e.g., placing an order, updating a password) — thousands of small reads/writes per second.</li>
+                    <li><strong>OLAP (Online Analytical Processing):</strong> Systems built for reporting and ML — scanning millions or billions of historical rows at once.</li>
+                  </ul>
+                </div>
+                <div className="panel-box" style={{ borderLeft: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title">Why We Cannot Share One Database</div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <li><strong>p99 Tail Latency:</strong> The slowest 1% of user requests (e.g., 99 of 100 checkouts finish in &le; 15 ms). Heavy analytics queries wreck p99 latency.</li>
+                    <li><strong>Lost History:</strong> An app table overwrites status from <code>PENDING</code> to <code>CANCELED</code> in place; pipelines preserve every historical state.</li>
+                    <li><strong>Siloed Truth:</strong> Finance needs Postgres orders joined with Stripe fees and ad spend — data that never lives in one app DB.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['data pipeline', 'OLTP', 'OLAP', 'p99'],
+          notes: (
+            <>
+              <p>
+                Start at the left box of the diagram above: every software company runs operational databases (such as
+                PostgreSQL or MySQL) and emits event logs (clicks, payments). That operational world is called{' '}
+                <strong>OLTP (Online Transaction Processing)</strong> because it handles thousands of tiny, fast user
+                transactions every second.
+              </p>
+              <p>
+                Follow the arrows left to right: a <strong>data pipeline</strong> moves copies of that data into an{' '}
+                <strong>OLAP (Online Analytical Processing)</strong> store designed for analysts, finance dashboards, and
+                machine learning teams. Why not just run SQL dashboards directly on the checkout database? Because
+                analytical queries scan millions of rows, steal disk bandwidth and memory, and spike{' '}
+                <strong>p99 tail latency</strong> (the slowest 1% of customer checkouts). Worse, operational databases
+                overwrite past values in place, erasing the history analysts need.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'row-vs-column-disk-physics',
+          title: 'Physical Storage: Row-Oriented vs. Column-Oriented Files',
+          subtitle: 'How bytes sit on disk explains why OLTP and OLAP databases have completely different internal engines.',
+          tag: 'Disk Physics',
+          takeaway: 'Row stores group all fields of one record together (fast point writes); column stores group all values of one field together (fast analytical scans + compression).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <RowVsColumnDiskSvg />
+              <div className="lab-grid-3">
+                <div className="panel-box">
+                  <div className="panel-box-title">Buffer Pool</div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    A reserved slice of fast RAM holding hot 4–16 KiB disk pages so repeated lookups never wait for SSD/disk reads.
+                  </p>
+                </div>
+                <div className="panel-box">
+                  <div className="panel-box-title">WAL (Write-Ahead Log)</div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    An append-only file recording every insert/update/delete <em>before</em> data pages change, enabling crash recovery and change streaming.
+                  </p>
+                </div>
+                <div className="panel-box">
+                  <div className="panel-box-title">B+Tree vs. LSM-Tree</div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    Two OLTP index layouts: <strong>B+Tree</strong> updates sorted tree pages in place (fast reads); <strong>LSM-Tree</strong> buffers writes in RAM and merges immutable sorted files (fast writes).
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['row-oriented', 'column-oriented', 'buffer pool', 'WAL', 'B+Tree', 'LSM-Tree'],
+          notes: (
+            <>
+              <p>
+                Look at the 3-row table at the top of the visual: three orders with <code>id</code>, <code>country</code>,
+                and <code>total_usd</code>. Now compare the two halves below it:
+              </p>
+              <ol>
+                <li>
+                  <strong>Left (Row-Oriented):</strong> All fields of Row 1 sit next to each other, followed by Row 2, then
+                  Row 3. When a user checks out, the OLTP engine inserts one contiguous tuple into a{' '}
+                  <strong>B+Tree</strong> or <strong>LSM-Tree</strong>, logs the change to the{' '}
+                  <strong>WAL (Write-Ahead Log)</strong> for crash safety, and keeps the hot page in its{' '}
+                  <strong>buffer pool</strong>. That makes single-order lookups blazingly fast—but running{' '}
+                  <code>SUM(total_usd)</code> forces the engine to load all 24 bytes (or 150 columns in real tables!)
+                  just to read one number, evicting hot checkout pages from the buffer pool.
+                </li>
+                <li>
+                  <strong>Right (Column-Oriented):</strong> All <code>id</code> values are packed together, then all{' '}
+                  <code>country</code> values, then all <code>total_usd</code> values. Running <code>SUM(total_usd)</code>{' '}
+                  reads <em>only</em> the highlighted third chunk (<code>[50, 80, 40]</code>). Because values of the same
+                  type sit side by side, repeated strings like <code>"US"</code> compress tightly and numbers feed CPU
+                  vector instructions (<strong>SIMD</strong>, Single Instruction Multiple Data, which adds 8 or 16 numbers
+                  in one CPU cycle).
+                </li>
+              </ol>
+            </>
+          ),
+        },
+        {
+          id: 'cdc-and-mpp-primer',
+          title: 'Vocabulary Primer: CDC, MPP & Medallion Zones',
+          subtitle: 'Define the remaining architectural terms on-canvas before comparing OLTP vs. OLAP and ETL vs. ELT.',
+          tag: 'Vocabulary',
+          takeaway: 'CDC streams row changes from the WAL without polling; MPP splits analytical scans across many worker nodes; Medallion zones separate raw history from curated business tables.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Ingestion &amp; Compute Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>CDC (Change Data Capture):</strong> Continuously reading an OLTP database’s <code>WAL</code> to emit every <code>INSERT</code>, <code>UPDATE</code>, and <code>DELETE</code> as a stream—avoiding heavy <code>SELECT *</code> queries on production.</li>
+                  <li><strong>MPP (Massively Parallel Processing):</strong> Splitting one large analytical query across many independent worker nodes so each scans and aggregates a slice of files in parallel.</li>
+                  <li><strong>MVCC (Multi-Version Concurrency Control):</strong> Keeping temporary row versions in OLTP so readers see a consistent snapshot without blocking writers—long analytics scans delay cleanup of old versions.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Storage Zones &amp; Schema Timing</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Medallion Architecture:</strong> Organizing analytical tables into <strong>Bronze</strong> (raw immutable history), <strong>Silver</strong> (cleaned, deduplicated, joined), and <strong>Gold</strong> (business-ready KPIs).</li>
+                  <li><strong>Schema-on-Write:</strong> Enforcing strict column names and data types <em>before</em> writing bytes into the table (classic warehouses).</li>
+                  <li><strong>Schema-on-Read:</strong> Landing raw JSON/files first and parsing column types at query time (flexible, but shifts validation downstream).</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['CDC', 'MPP', 'MVCC', 'Medallion Architecture', 'schema-on-write', 'schema-on-read'],
+          notes: (
+            <>
+              <p>
+                Every data engineering system mixes two ideas from this slide: how data leaves the source safely (
+                <strong>CDC</strong> reading the <code>WAL</code> instead of polling the live tables) and how the warehouse
+                chews through terabytes quickly (<strong>MPP</strong> fan-out across many workers).
+              </p>
+              <p>
+                Notice also how <strong>MVCC</strong> interacts with analytical queries on OLTP replicas: when an analyst
+                runs a 20-minute query on a PostgreSQL read replica, PostgreSQL must keep every dead row version created
+                during those 20 minutes so the query sees a stable snapshot—causing table bloat and slowing down later
+                point lookups. Moving analytics to an OLAP store eliminates that coupling completely.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'oltp-vs-olap-first-principles',
-          title: 'First Principles: Why You Cannot Run Analytics on Production OLTP',
+          title: 'Comparing OLTP vs. OLAP Workloads Side by Side',
           subtitle: 'OLTP optimizes point mutations under strict locks; OLAP optimizes billion-row columnar scans.',
           tag: 'First Principles',
           fragments: 1,
@@ -193,7 +459,7 @@ export const dataeng01Topic01EtlFunctional: Topic = {
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                     <li><strong>Workload:</strong> Thousands of short queries/sec touching 1–10 rows (checkout, ledger debit, session write).</li>
-                    <li><strong>Storage layout:</strong> Row-oriented pages (B+Tree / LSM) so inserting one order touches one contiguous tuple.</li>
+                    <li><strong>Storage layout:</strong> Row-oriented pages (B+Tree / LSM-Tree) so inserting one order touches one contiguous tuple.</li>
                     <li><strong>State model:</strong> Mutable <em>current state</em> via <code>UPDATE</code>/<code>DELETE</code>; yesterday’s customer tier is overwritten.</li>
                     <li><strong>Analytical hazard:</strong> A single <code>GROUP BY</code> over 200M rows evicts the OLTP buffer pool and stalls customer checkouts.</li>
                   </ul>
@@ -218,16 +484,18 @@ export const dataeng01Topic01EtlFunctional: Topic = {
           notes: (
             <>
               <p>
-                Every data engineering platform starts with a fundamental physical divergence: an operational database
-                serving user traffic (<strong>OLTP</strong>, such as PostgreSQL or MySQL) stores complete rows together
-                and maintains a warm in-RAM buffer pool for point lookups (<em>low-level B+Tree/MVCC internals live in
-                Book #11 Databases</em>). Running a full-table revenue aggregation across 12 months of orders forces
-                sequential reads that thrash that buffer pool and contend on I/O bandwidth.
+                Walk through the left card first, then compare line-by-line with the right card. An operational database
+                (<strong>OLTP</strong>, like PostgreSQL or MySQL) keeps complete rows on 8–16 KiB pages indexed by a{' '}
+                <strong>B+Tree</strong> (or <strong>LSM-Tree</strong>) and caches hot pages in a RAM{' '}
+                <strong>buffer pool</strong>. Under <strong>MVCC</strong> (Multi-Version Concurrency Control), readers
+                see a consistent point-in-time snapshot without blocking writers, while old row versions are cleaned up in
+                the background. Running a 200-million-row <code>GROUP BY</code> forces sequential scans that flush that
+                buffer pool and stall vacuuming, hurting checkout <strong>p99</strong> latency.
               </p>
               <p>
-                <strong>OLAP</strong> systems (Snowflake, BigQuery, ClickHouse, Trino, DuckDB) invert those choices:
-                they co-locate values of the same column, compress runs with dictionary/RLE encodings, and absorb
-                hundreds of milliseconds of startup overhead to achieve tens of gigabytes per second of scan throughput.
+                Now inspect the right card: <strong>OLAP</strong> engines (Snowflake, BigQuery, ClickHouse, Trino,
+                DuckDB) accept ~100 ms of query planning startup in exchange for scanning tens of gigabytes per second
+                across compressed columnar files on object storage.
               </p>
               <Callout kind="invariant" title="History Is Lost Unless Captured">
                 An OLTP database is optimized for <em>what is true right now</em>. Once an order status flips from{' '}
@@ -249,32 +517,31 @@ export const dataeng01Topic01EtlFunctional: Topic = {
           notes: (
             <>
               <p>
-                Consider a concrete e-commerce pipeline: an operational PostgreSQL cluster records{' '}
-                <code>orders(order_id, user_id, total_cents, currency, updated_at)</code>. Analytics needs daily net
-                revenue in USD after excluding test accounts and refunds. Three architectural patterns exist:
+                Read the diagram row by row from top to bottom. Suppose an operational PostgreSQL cluster records{' '}
+                <code>orders(order_id, user_id, total_cents, currency, updated_at)</code>, and Finance needs daily net
+                revenue in USD after excluding test accounts and refunds:
               </p>
               <ul>
                 <li>
-                  <strong>Batch ETL (1990s–2010s):</strong> Extract rows into a middle-tier engine (Informatica,
-                  custom Python/MapReduce), filter/join/aggregate in flight, and load only curated rows into expensive
-                  coupled warehouse storage (Teradata/Netezza). <em>Trap:</em> if Finance discovers a currency-rounding
-                  bug in last year’s transform, raw data was discarded before load — forcing painful re-extraction from
-                  upstream sources (if they even retained history).
+                  <strong>Row 1 — Classic Batch ETL (1990s–2010s):</strong> Follow the left-to-right arrows: rows leave
+                  the OLTP source, enter a middle-tier ETL server that filters, joins, and aggregates in flight, and only
+                  the final curated result lands in expensive coupled warehouse disks. <em>Why it hurts:</em> raw bytes
+                  were thrown away before loading, so a currency-rounding bug forces painful re-extraction from upstream
+                  sources (if history still exists).
                 </li>
                 <li>
-                  <strong>Modern ELT:</strong> Decoupled object storage (S3/GCS/ADLS) costs ~$0.023/GB-month, 100×
-                  cheaper than coupled SSD warehouse nodes. Ingestion pipelines (Airbyte, Fivetran, custom CDC) land
-                  raw, untransformed <strong>Bronze</strong> tables first, then SQL/Python engines (dbt, Spark,
-                  SQLMesh) refine them into conformed <strong>Silver</strong> and business-ready <strong>Gold</strong>{' '}
-                  models. Any logic bug is fixed by re-running SQL against immutable Bronze partitions.
+                  <strong>Row 2 — Modern ELT:</strong> Notice the middle box swapped places! Extraction loads raw,
+                  untransformed partitions straight into cheap object-storage <strong>Bronze</strong> (~$0.023/GB-month),
+                  and then elastic <strong>MPP</strong> SQL/Spark engines transform Bronze into cleaned{' '}
+                  <strong>Silver</strong> and business-ready <strong>Gold</strong> tables. Fix a bug? Just re-run SQL on
+                  immutable Bronze bytes.
                 </li>
                 <li>
-                  <strong>Zero-ETL (2023–2026 managed offerings):</strong> Cloud providers (e.g., AWS Aurora →
-                  Redshift, RDS/DynamoDB → SageMaker Lakehouse/Redshift, BigQuery CDC/Datastream) ship transaction-log
-                  deltas directly into analytical storage without user-managed extraction DAGs. However,{' '}
-                  <strong>Zero-ETL is really Zero-E(L)</strong>: you still receive raw operational schemas that contain
-                  soft deletes, leaked PII, and un-conformed foreign keys, so you still require ELT transformations to
-                  produce trusted Gold metrics.
+                  <strong>Row 3 — Zero-ETL (2023–2026 managed offerings):</strong> Follow the dashed arrow: cloud vendors
+                  (Aurora → Redshift, BigQuery CDC/Datastream) ship <code>WAL</code> log deltas via managed{' '}
+                  <strong>CDC</strong> directly into analytical storage with no user-managed ingestion DAGs. However,{' '}
+                  <strong>Zero-ETL is really Zero-E(L)</strong>: mirrored tables still contain raw schemas, soft
+                  deletes, and un-conformed keys, so you still run SQL transforms to build Gold metrics.
                 </li>
               </ul>
               <Callout kind="pitfall" title="When Classic ETL Still Beats ELT">
@@ -331,11 +598,21 @@ export const dataeng01Topic01EtlFunctional: Topic = {
           ),
           terms: ['EtLT', 'backfill recovery', 'Bronze layer'],
           notes: (
-            <p>
-              In practice, mature teams converge on <strong>EtLT</strong> (Extract → tiny stateless sanitize/mask →
-              Load immutable Bronze → Transform Silver/Gold inside the lakehouse) or managed <strong>Zero-ETL</strong>{' '}
-              for homogeneous cloud OLTP-to-warehouse pairs followed by versioned SQL transformations.
-            </p>
+            <>
+              <p>
+                Compare the first two bars of the chart: because <strong>ETL</strong> discards raw inputs before loading,
+                fixing a bug in a revenue formula takes hours or days of upstream re-extraction. Switching to{' '}
+                <strong>ELT</strong> keeps immutable raw partitions in Bronze so fixing the same bug takes minutes of
+                recomputation.
+              </p>
+              <p>
+                The third bar highlights ELT’s main operational trap: dumping unredacted tables into Bronze increases PII
+                exposure unless you apply a tiny stateless masking step before landing (often called{' '}
+                <strong>EtLT</strong>). The fourth bar shows why <strong>Zero-ETL</strong> shines when your OLTP and
+                warehouse live inside one cloud provider—ingestion ops drop near zero, while Gold modeling remains your
+                team’s responsibility.
+              </p>
+            </>
           ),
         },
       ],

@@ -437,7 +437,9 @@ export function PipelineTtyJobControlLab() {
               </div>
 
               <div className="panel-box">
-                <div className="panel-box-title">Session 100 (/dev/pts/3) Process Group Table</div>
+                <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                  Session 100 (/dev/pts/3) Process Group Table
+                </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                   {jobs.map((j) => {
                     const isFg = j.pgid === fgPgid;

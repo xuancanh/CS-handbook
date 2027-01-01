@@ -146,6 +146,31 @@ export const arenaAllocatorsLabTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>How to read the 4-allocator comparison diagram (left to right):</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Column 1 (Bump / Linear Arena):</strong> Allocates by simply aligning and advancing a byte
+                  cursor (<code>ptr += aligned_size</code>) inside pre-allocated slabs—costing ~2–4 CPU cycles with zero
+                  per-object headers, freed all at once in <code>O(1)</code> when the request or pass finishes.
+                </li>
+                <li>
+                  <strong>Column 2 (Fixed Slab / Pool):</strong> For objects of one identical size with staggered
+                  lifetimes, freed slots store the <code>next_free</code> pointer directly inside their own unused bytes
+                  (an <em>intrusive freelist</em>), giving <code>O(1)</code> individual <code>free()</code> with zero
+                  fragmentation.
+                </li>
+                <li>
+                  <strong>Column 3 (Generational Handles):</strong> Stores objects in a flat array and hands callers a{' '}
+                  <code>{'{idx, gen}'}</code> pair instead of a raw pointer—surviving array <code>realloc()</code> moves
+                  and catching stale-handle Use-After-Free whenever <code>gen</code> mismatches.
+                </li>
+                <li>
+                  <strong>Column 4 (General <code>malloc()</code>):</strong> Handles arbitrary sizes and lifetimes via
+                  size-classed bins and thread caches, paying 8–16 B metadata and fragmentation risk.
+                </li>
+              </ol>
+              <p>
                 Think in <strong>lifetimes</strong> rather than individual objects. In a typical RPC server or compiler,
                 95% of allocations live only until the current request or translation unit finishes. Replacing 50,000{' '}
                 <code>malloc()</code> + <code>free()</code> calls with a single thread-local bump arena shrinks allocator
@@ -200,7 +225,7 @@ void *arena_alloc(Arena *a, size_t size, size_t align) {
                       lines: [9, 10, 11, 12],
                       tag: 'Alignment',
                       explanation:
-                        'Aligning the virtual address `base + s->used` rather than just offset ensures alignments > 16B (e.g. 64B cache line) work if the slab base itself is aligned.',
+                        'Aligning the virtual address base + s->used rather than just offset ensures alignments > 16B (e.g. 64B cache line) work if the slab base itself is aligned.',
                     },
                     {
                       title: 'Slab chaining preserves every old pointer',
@@ -249,7 +274,7 @@ impl<T> Pool<T> {
                       lines: [2, 3, 4, 5],
                       tag: 'bumpalo / typed-arena',
                       explanation:
-                        'All nodes share the invariant arena lifetime `\'a`. Rust guarantees no `&\'a Node` can outlive the `Bump` arena, enabling graphs/ASTs with zero Rc/Arc refcount overhead.',
+                        'All nodes share the invariant arena lifetime \'a. Rust guarantees no &\'a Node can outlive the Bump arena, enabling graphs/ASTs with zero Rc/Arc refcount overhead.',
                     },
                     {
                       title: 'Pattern B: Handle survives Vec::push reallocation',

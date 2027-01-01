@@ -94,6 +94,46 @@ export const asofFeatureOpsAndRagTopic: Topic = {
       terms: ['ASOF JOIN', 'feature leakage', 'training-serving skew', 'availability timestamp', 'Feast', 'Tecton'],
       slides: [
         {
+          id: 'feature-leakage-primer',
+          title: 'Basics: What Are Feature Leakage, Training-Serving Skew & ASOF Joins?',
+          subtitle: 'Why an ML model with 0.98 offline test accuracy can fail catastrophically on live checkout traffic.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'An ASOF JOIN matches each prediction event with the most recent feature value that was actually available BEFORE or AT the prediction timestamp.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Two Silent ML Data Bugs</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Future Feature Leakage:</strong> Joining historical orders to a mutable user table lets a checkout at <code>12:44</code> accidentally read a chargeback flag or lifetime spend updated at <code>12:55</code>!</li>
+                  <li><strong>Training-Serving Skew:</strong> Offline training sees a feature at <code>12:42</code>, but because the streaming pipeline took 5 minutes to update Redis, the live model at <code>12:44</code> saw an older value!</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Point-in-Time ASOF Join (Plain English)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>ASOF JOIN:</strong> A temporal join meaning “for each label row at time <code>t_p</code>, attach the latest feature snapshot for that user with timestamp <code>&le; t_p</code>.”</li>
+                  <li><strong>Availability Timestamp (<code>t_avail</code>):</strong> The exact moment the feature landed in the online store (<code>t_event + pipeline_lag</code>)—ensuring 100% parity between training and serving.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['ASOF JOIN', 'feature leakage', 'training-serving skew', 'availability timestamp'],
+          notes: (
+            <>
+              <p>
+                Read the left card first: when building fraud or recommendation training tables, a plain SQL{' '}
+                <code>JOIN ON user_id</code> is almost always wrong because user features change over time. Worse, even
+                joining on <code>feature_event_ts &le; pred_ts</code> still hides subtle{' '}
+                <strong>ingestion-lag skew</strong> if your streaming pipeline takes several minutes to reach Redis.
+              </p>
+              <p>
+                On the right card, an <strong>ASOF JOIN</strong> using <strong>availability time</strong> reconstructs
+                the exact feature vector the live model actually saw at the millisecond it made its prediction.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'asof-formal-invariant',
           title: 'The Temporal Causality Invariant: Event Time vs. Availability Time',
           subtitle: 'Training on what happened before t_p vs. what the online store could actually observe at t_p.',

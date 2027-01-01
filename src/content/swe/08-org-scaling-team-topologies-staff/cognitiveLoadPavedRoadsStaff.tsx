@@ -132,12 +132,112 @@ export const cognitiveLoadPavedRoadsStaffTopic: Topic = {
             <>
               <p>
                 Adapted from educational psychologist John Sweller&apos;s Cognitive Load Theory, Team Topologies treats a
-                team&apos;s total cognitive capacity as a hard ceiling. When organizations chant &ldquo;you build it, you
-                run it&rdquo; <em>without</em> investing in a Platform, Stream-Aligned teams drown in{' '}
-                <strong>extraneous load</strong> (Kubernetes RBAC, IAM wiring, Terraform drift) and deliver slower than
-                before.
+                team&apos;s total cognitive capacity as a hard ceiling. Walk through the two horizontal budget bars in the
+                diagram above from top to bottom:
               </p>
+              <ul>
+                <li>
+                  <strong>Before Golden Path (Top Bar — 30% / 62% / 8%):</strong> Notice that{' '}
+                  <strong>Intrinsic Load (30%)</strong> reflects the essential checkout domain rules that never vanish.
+                  Because squads must hand-roll Terraform, nurse flaky CI, configure custom TLS, and follow 9-step
+                  deploy runbooks, <strong>Extraneous Load balloons to 62%</strong> — starving{' '}
+                  <strong>Germane Load down to 8%</strong>. Engineers are exhausted yet have almost no mental bandwidth
+                  for product architecture.
+                </li>
+                <li>
+                  <strong>After Platform Paved Road (Bottom Bar — 30% / 18% / 52%):</strong> Intrinsic Load stays at{' '}
+                  <strong>30%</strong>, because the business domain is unchanged. Replacing bespoke infra toil with a
+                  1-click Internal Developer Portal (IDP) and curated SDK shrinks Extraneous Load from{' '}
+                  <strong>62% down to 18%</strong>, freeing <strong>52% Germane cognitive capacity</strong> for reliability
+                  tuning, cleaner bounded contexts, and customer features.
+                </li>
+              </ul>
             </>
+          ),
+        },
+        {
+          id: 'paved-road-worked-example',
+          title: 'Worked Example: DIY Infrastructure vs. 15-Minute Golden Path',
+          subtitle: 'Compare launching one production service off-road vs. on a Paved Road — and master the core Platform vocabulary.',
+          tag: 'Worked Example',
+          fragments: 2,
+          takeaway: 'A Golden Path cuts new-service setup from 3 weeks of extraneous toil (62% load) to 15 minutes (18% load) while keeping an explicit escape hatch for edge cases.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
+                      Off-Road DIY Stack (Terraform + K8s + Helm)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.55 }}>
+                      <li><strong>Lead Time to Prod:</strong> <strong>3 weeks</strong> before shipping the first real business endpoint.</li>
+                      <li><strong>Extraneous Load (~62%):</strong> Hand-writing VPC/IAM Terraform modules, an 800-line Helm chart, custom TLS cert rotation, and manual CI runner secrets.</li>
+                      <li><strong>Hidden Tax:</strong> Every Stream squad maintains its own Snowflake YAML forever and queues for manual security sign-offs.</li>
+                    </ul>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)', textTransform: 'none' }}>
+                      15-Min IDP Golden Path Scaffolder
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', lineHeight: 1.55 }}>
+                      <li><strong>Lead Time to Prod:</strong> <strong>15 minutes</strong> from clicking &ldquo;New Service&rdquo; to live staging deploy.</li>
+                      <li><strong>Batteries Included (~18% Extraneous Load):</strong> Pre-wired <code>OTel</code> traces/metrics, <code>OpenSLO</code> error-budget alerts, hardened CI/CD, and automatic TLS out of the box.</li>
+                      <li><strong>Outcome:</strong> Squad spends Day 1 modeling domain rules and customer APIs instead of debugging YAML.</li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    ARB (Architecture Review Board)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', lineHeight: 1.5 }}>
+                    A central committee reviewing technical designs. When run as a mandatory human PR/meeting gate, it turns into a multi-week queue bottleneck.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    IDP (Internal Developer Portal)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', lineHeight: 1.5 }}>
+                    A self-serve web hub (e.g., Backstage or Port) centralizing service catalogs, Golden Path scaffolders, docs, and one-click infra provisioning.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    Platform NPS (Net Promoter Score)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', lineHeight: 1.5 }}>
+                    A product-health metric measuring whether internal engineers would recommend the platform — treating developers as customers, not captives.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none' }}>
+                    Escape Hatch
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', lineHeight: 1.5 }}>
+                    A sanctioned off-road option for unusual workloads (e.g., a Rust ML proxy), provided the owning squad accepts responsibility for its own on-call and compliance.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['ARB', 'IDP', 'Platform NPS', 'escape hatch', 'OTel', 'OpenSLO'],
+          notes: (
+            <p>
+              This concrete comparison shows why Platform Engineering behaves like product management. On the left, a
+              squad spinning up a service from scratch burns <strong>3 weeks</strong> and <strong>62%</strong> of its
+              mental budget wiring Terraform, Kubernetes, Helm, TLS, and CI before writing one customer feature. On the
+              right, a self-serve <strong>IDP</strong> Golden Path gives them <strong>OTel</strong> observability,{' '}
+              <strong>OpenSLO</strong> alerting, CI, and TLS in <strong>15 minutes</strong>. Notice the four governance
+              terms at the bottom: replace blocking <strong>ARB</strong> sign-offs with a self-serve <strong>IDP</strong>
+              , measure developer delight with <strong>Platform NPS</strong>, and always preserve an{' '}
+              <strong>Escape Hatch</strong> so outlier workloads are never trapped.
+            </p>
           ),
         },
         {
@@ -177,13 +277,24 @@ export const cognitiveLoadPavedRoadsStaffTopic: Topic = {
           ),
           terms: ['Golden Path', 'Paved Road', 'escape hatch', 'Platform-as-a-Product'],
           notes: (
-            <Callout kind="production" title="Treat the Platform as a Product, Not a Monopoly">
-              Spotify and Netflix popularized the <strong>Golden Path / Paved Road</strong> rule: if teams are
-              abandoning your internal platform for DIY Terraform, the fix is rarely &ldquo;ban DIY Terraform.&rdquo;
-              First interview those teams — you usually discover your Paved Road lacks a critical capability, has slow
-              support, or imposes painful local dev loops. Compete on developer delight and measure{' '}
-              <strong>Platform NPS &amp; time-to-first-PR</strong>.
-            </Callout>
+            <>
+              <p>
+                Contrast the two organizational postures side by side. On the left, an{' '}
+                <strong>Ivory-Tower Mandate</strong> relies on static 40-page Confluence documents and slow human
+                Architecture Review Board (ARB) gates without giving squads turnkey tooling — predicting shadow
+                infrastructure and resentment (&ldquo;platform tax&rdquo;). On the right, a{' '}
+                <strong>Golden Path / Paved Road</strong> wins 85–95% voluntary adoption by making the safe, observable
+                path effortless in 15 minutes while preserving an explicit <strong>Escape Hatch</strong> so genuinely
+                unusual workloads are never blocked.
+              </p>
+              <Callout kind="production" title="Treat the Platform as a Product, Not a Monopoly">
+                Spotify and Netflix popularized the <strong>Golden Path / Paved Road</strong> rule: if teams are
+                abandoning your internal platform for DIY Terraform, the fix is rarely &ldquo;ban DIY Terraform.&rdquo;
+                First interview those teams — you usually discover your Paved Road lacks a critical capability, has slow
+                support, or imposes painful local dev loops. Compete on developer delight and measure{' '}
+                <strong>Platform NPS &amp; time-to-first-PR</strong>.
+              </Callout>
+            </>
           ),
         },
       ],
@@ -287,8 +398,8 @@ export const cognitiveLoadPavedRoadsStaffTopic: Topic = {
                     1. IDPs &amp; Platform-as-a-Product Telemetry
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.55 }}>
-                    <li><strong>Service Catalogs (Backstage / Port):</strong> Every repo declares owning team, Tier/SLO, runbook, and Golden Path version in <code>catalog-info.yaml</code> — ending &ldquo;who owns this pager?&rdquo;</li>
-                    <li><strong>AI-Ready Paved Roads:</strong> Standardized scaffolding + MCP-exposed platform docs let coding agents provision compliant services instead of inventing bespoke Terraform.</li>
+                    <li><strong>Service Catalogs (Backstage / Port):</strong> Every repo includes a Backstage metadata descriptor (<code>catalog-info.yaml</code> declaring owning team, Tier/SLO, runbook, and Golden Path version) — ending &ldquo;who owns this pager?&rdquo;</li>
+                    <li><strong>AI-Ready Paved Roads:</strong> Standardized scaffolding + platform docs exposed via <strong>MCP (Model Context Protocol</strong> — a standard interface giving AI coding assistants structured access to internal catalogs and templates) let coding agents provision compliant services instead of inventing bespoke Terraform.</li>
                   </ul>
                 </div>
               </Fragment>
@@ -307,11 +418,22 @@ export const cognitiveLoadPavedRoadsStaffTopic: Topic = {
           ),
           terms: ['Backstage', 'Internal Developer Portal', 'socio-technical coupling', 'catalog-info.yaml'],
           notes: (
-            <Callout kind="research" title="Detecting Broken Team Boundaries via Git History">
-              When three separate Stream-Aligned teams repeatedly edit the exact same module in the same week, you have
-              empirical proof of a socio-technical boundary mismatch (either missing API ownership, an unextracted
-              shared library, or two teams that should merge/re-slice around the domain boundary).
-            </Callout>
+            <>
+              <p>
+                Modern 2024–2026 platform engineering turns Conway&apos;s Law and Golden Paths from tribal slides into
+                machine-readable infrastructure. On the left panel, every service carries a{' '}
+                <code>catalog-info.yaml</code> ownership file inside an IDP like Backstage or Port, and exposes platform
+                templates through <strong>MCP (Model Context Protocol)</strong> so both human engineers and AI coding
+                assistants scaffold compliant services automatically. On the right panel, leaders continuously validate
+                team boundaries using empirical <strong>Code-Churn × Org-Chart</strong> Git mining alongside quarterly
+                cognitive-load pulse surveys.
+              </p>
+              <Callout kind="research" title="Detecting Broken Team Boundaries via Git History">
+                When three separate Stream-Aligned teams repeatedly edit the exact same module in the same week, you have
+                empirical proof of a socio-technical boundary mismatch (either missing API ownership, an unextracted
+                shared library, or two teams that should merge/re-slice around the domain boundary).
+              </Callout>
+            </>
           ),
         },
         {
@@ -352,8 +474,14 @@ export const cognitiveLoadPavedRoadsStaffTopic: Topic = {
           terms: ['extraneous cognitive load', 'Golden Path', 'ARB anti-pattern', 'influence without authority'],
           notes: (
             <p>
-              Great Staff engineers measure their impact by how fast <em>other teams</em> ship safely — never by how many
-              approvals pass through their personal inbox.
+              Notice the two signals in the scenario: spending <strong>55%</strong> of the week on custom Kubernetes and
+              flaky shared staging is classic <strong>Extraneous cognitive load</strong>, while waiting on a 3-person
+              Architecture committee for every API change is an <strong>ARB queue bottleneck</strong>. Option{' '}
+              <strong>b</strong> eliminates both at the root (self-serve Golden Paths + automated API contract checks).
+              By contrast, adding more signatures (<strong>a</strong>) lengthens the queue, removing Platform (
+              <strong>c</strong>) duplicates infra toil across 50 squads, and making one Staff Solver write all YAML (
+              <strong>d</strong>) creates a single-person bottleneck. Great Staff engineers measure impact by how fast{' '}
+              <em>other teams</em> ship safely — never by how many approvals pass through their personal inbox.
             </p>
           ),
         },

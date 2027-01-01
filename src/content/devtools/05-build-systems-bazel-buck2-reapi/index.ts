@@ -10,7 +10,7 @@ export const devtoolsModule05BuildSystems: Module = {
   subtitle:
     'Timestamp (mtime) skew traps in Make/Ninja, Build Systems à la Carte (Mokhov, Mitchell & Peyton Jones, ICFP 2018) Scheduler × Trace taxonomy, Early Cutoff invariants, Linux namespace hermetic sandboxing, ijar/rmeta pipelining, REAPI v2 CAS + Action Cache, Build-Without-the-Bytes (BwoB), and Buck2 DICE.',
   prerequisites:
-    'Chapter 4 (Dependency Resolution & Hermetic Stores) & OS Processes/Namespaces.',
+    'Chapter 4 (Dependency Resolution & Hermetic Stores); Linux namespaces and sandboxing are introduced from first principles in Section 5.2.',
   status: 'ready',
   topics: [
     mtimeTrapsAndBuildSystemsALaCarteTopic,

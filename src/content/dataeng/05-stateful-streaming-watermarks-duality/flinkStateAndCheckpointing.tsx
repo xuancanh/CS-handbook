@@ -1,6 +1,6 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, Fragment, MetricChart, SequenceDiagram } from '@/primitives';
+import { CheckQuestion, MetricChart, SequenceDiagram } from '@/primitives';
 
 function KeyGroupStateSvg() {
   return (
@@ -69,7 +69,7 @@ function KeyGroupStateSvg() {
         State &gt; JVM Heap (terabytes per cluster) + TTL compaction filter
       </text>
       <text x="413" y="184" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
-        (See DB Ch 2 for full LSM-Tree compaction &amp; Bloom filter math)
+        Immutable SSTs merged in background; Bloom filters skip misses
       </text>
 
       <line x1="558" y1="113" x2="598" y2="113" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#kgArr)" />
@@ -186,6 +186,49 @@ export const flinkStateAndCheckpointingTopic: Topic = {
       terms: ['Keyed State', 'Key-Group', 'EmbeddedRocksDBStateBackend', 'incremental checkpoint', 'SerDe tax', 'State TTL'],
       slides: [
         {
+          id: 'why-streaming-needs-keyed-state',
+          title: 'Basics: Keyed State, Key-Groups & RocksDB LSM Storage',
+          subtitle: 'How a streaming engine remembers counts, sessions, and deduplication keys across terabytes and worker restarts.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Flink partitions state by Key-Groups for instant rescaling and uses Embedded RocksDB (an off-heap LSM-Tree) when state exceeds JVM heap RAM.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Keyed State &amp; Key-Groups (Plain English)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Keyed State:</strong> Per-key memory (e.g., <code>user_42 → last_5_clicks</code>) maintained locally on the exact task slot assigned to that key.</li>
+                  <li><strong>Key-Group:</strong> A logical bucket (e.g., 128 fixed buckets) sitting between keys and worker slots so scaling 2 → 4 workers moves bucket files without rehashing billions of keys.</li>
+                  <li><strong>State TTL:</strong> Automatic expiration rule deleting stale keys (e.g., inactive users after 30 days) so state doesn’t grow forever.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Heap vs. Embedded RocksDB (JNI + SSTables)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>JVM Heap State:</strong> Fast in-RAM Java objects (~50 ns reads), but GC pauses explode above tens of gigabytes.</li>
+                  <li><strong>RocksDB (Off-Heap LSM-Tree):</strong> Buffers writes in a RAM <strong>MemTable</strong>, flushes sorted immutable <strong>SSTables</strong> (Sorted String Tables) to NVMe, and uses C++ <strong>JNI</strong> (Java Native Interface) calls—paying a byte serialization tax (~1.5 μs) to hold terabytes safely!</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['Keyed State', 'Key-Group', 'State TTL', 'SSTable', 'JNI'],
+          notes: (
+            <>
+              <p>
+                Before reading the architecture diagram on the next slide, check the two fundamental building blocks here.
+                On the left, Flink avoids reshuffling billions of individual keys during scaling by grouping them into
+                fixed <strong>Key-Groups</strong>: rescaling simply reassigns whole Key-Group ranges to new worker
+                slots.
+              </p>
+              <p>
+                On the right, you see the core storage trade-off: storing state on the JVM heap is nanosecond-fast but
+                capped by RAM and Garbage Collection, whereas <strong>Embedded RocksDB</strong> runs an off-heap C++
+                LSM-Tree on local NVMe—paying a small JNI serialization tax on every lookup in exchange for multi-terabyte
+                capacity and incremental immutable file checkpoints.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'key-group-and-rocksdb',
           title: 'Key-Group Partitioning & Embedded RocksDB Architecture',
           subtitle: 'Storing terabytes of keyed state per job while retaining sub-minute rescaling and incremental S3 snapshots.',
@@ -258,7 +301,16 @@ export const flinkStateAndCheckpointingTopic: Topic = {
           notes: (
             <>
               <p>
-                A classic production pitfall with <code>StateTtlConfig</code> is using event-time / processing-time timer callbacks for millions of keys instead of RocksDB’s compaction filter—creating millions of timer objects that bloat checkpoints. For RocksDB, always prefer <code>cleanupInRocksdbCompactFilter</code> for non-windowed dedup or session metadata.
+                Read the three log-scale bars from top to bottom to feel the exact hardware cost of state backends:
+                reading a Java object on the JVM heap takes ~50 nanoseconds (Bar 1). Moving to RocksDB adds a JNI call
+                plus byte deserialization—raising a RAM BlockCache hit to ~1.5 microseconds (Bar 2, 30× slower). If
+                BlockCache is undersized and misses to NVMe, latency jumps another 30× to ~45 microseconds (Bar 3)!
+              </p>
+              <p>
+                Below the chart, note the classic production pitfall with <code>StateTtlConfig</code>: using event-time
+                or processing-time timer callbacks for millions of keys creates millions of timer objects that bloat
+                checkpoints. For RocksDB, always prefer <code>cleanupInRocksdbCompactFilter()</code> so expired keys are
+                dropped naturally during background SSTable merges.
               </p>
             </>
           ),
@@ -274,6 +326,49 @@ export const flinkStateAndCheckpointingTopic: Topic = {
         'Trace how barrier markers flow through DAG edges to produce a globally consistent cut—and why aligned barriers stall under backpressure while unaligned checkpoints spill channel buffers.',
       terms: ['Chandy–Lamport', 'checkpoint barrier', 'barrier alignment', 'unaligned checkpoint', 'exactly-once'],
       slides: [
+        {
+          id: 'chandy-lamport-primer',
+          title: 'Basics: Taking a Consistent Snapshot Without Stopping the Stream',
+          subtitle: 'The Chandy–Lamport barrier intuition — how Flink snapshots state across 100 workers while records keep flowing.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Checkpoint barriers act like floating cut-lines in the data stream: everything before Barrier #N belongs to Checkpoint #N, everything after belongs to #N+1.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>The Distributed Snapshot Problem</div>
+                <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  Imagine 50 Flink operators streaming 1M events/sec. If Worker A snapshots its RocksDB count at{' '}
+                  <code>12:00:00</code> and Worker B snapshots at <code>12:00:02</code>, events sent between{' '}
+                  <code>12:00:00</code> and <code>12:00:02</code> would be counted twice or lost on crash! Stopping the
+                  whole cluster for 30 seconds to snapshot would violate streaming latency SLAs.
+                </p>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Chandy–Lamport Solution (Barrier Markers)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Checkpoint Barrier:</strong> A tiny control marker (<code>#42</code>) injected by Kafka sources right into the data stream—no global pause needed!</li>
+                  <li><strong>Aligned Barrier:</strong> Operator waits until Barrier <code>#42</code> arrives on <em>every</em> input channel before snapshotting (small S3 size, blocks fast channels).</li>
+                  <li><strong>Unaligned Barrier:</strong> Barrier jumps ahead of queued channel buffers and saves in-flight records in the checkpoint (fast under backpressure).</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['Chandy–Lamport', 'checkpoint barrier', 'barrier alignment', 'unaligned checkpoint'],
+          notes: (
+            <>
+              <p>
+                Read the left card to understand why taking a distributed snapshot is tricky: you cannot snapshot
+                different machines at different points in the message stream without double-counting or dropping in-flight
+                events.
+              </p>
+              <p>
+                On the right card, the classic 1985 <strong>Chandy–Lamport</strong> algorithm solves this without a
+                stop-the-world pause by flowing <strong>Barrier Markers</strong> down the exact same pipes as normal
+                events. The next slide diagrams what happens when one input channel backs up and delays a barrier.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'aligned-vs-unaligned-diagram',
           title: 'Aligned vs. Unaligned Chandy–Lamport Barrier Mechanics',
@@ -303,87 +398,104 @@ export const flinkStateAndCheckpointingTopic: Topic = {
         },
         {
           id: 'checkpoint-sequence-and-check',
-          title: 'Barrier Alignment Sequence & Retrieval Check',
+          title: 'Barrier Alignment Sequence: Async Snapshot to S3',
           subtitle: 'Trace the distributed snapshot protocol from JobManager CheckpointCoordinator to S3.',
           tag: 'Protocol Trace',
-          fragments: 1,
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <SequenceDiagram
-                title="Flink Asynchronous Checkpoint Protocol (Incremental + Exactly-Once)"
-                actors={[
-                  { id: 'jm', label: 'JobManager', sublabel: 'CheckpointCoordinator' },
-                  { id: 'src', label: 'Kafka Source', sublabel: 'Partitions P0, P1' },
-                  { id: 'op', label: 'Stateful Join', sublabel: 'RocksDB Backend' },
-                  { id: 's3', label: 'S3 / Object Store', sublabel: 'Durable Storage' },
-                ]}
-                steps={[
-                  {
-                    from: 'jm',
-                    to: 'src',
-                    label: 'Trigger Checkpoint #42',
-                    detail: 'CheckpointCoordinator broadcasts RPC to all source subtasks.',
-                  },
-                  {
-                    from: 'src',
-                    to: 'op',
-                    label: 'Record Kafka Offsets & Inject Barrier #42',
-                    detail: 'Source snapshots exact Kafka partition offsets (P0=9012, P1=4410) and emits Barrier #42 downstream.',
-                  },
-                  {
-                    from: 'op',
-                    to: 's3',
-                    label: 'Async Snapshot: Upload New SSTables (Non-blocking)',
-                    detail: 'RocksDB flushes MemTable + uploads only new SST files asynchronously while operator resumes processing records!',
-                  },
-                  {
-                    from: 'op',
-                    to: 'jm',
-                    label: 'Acknowledge Checkpoint #42 (State Handles)',
-                    detail: 'Once all sinks also ack Barrier #42 (two-phase commit for exactly-once sinks), Checkpoint #42 is atomically finalized.',
-                    kind: 'return',
-                  },
-                ]}
-              />
-
-              <Fragment index={1}>
-                <CheckQuestion
-                  scenario="A Flink job with a skewed `keyBy` join hits heavy backpressure during peak traffic. Checkpoints start taking >10 minutes and repeatedly time out, causing the job to fail and replay from an hour-old snapshot."
-                  prompt="Why does enabling `aligned-checkpoint-timeout` (falling back to Unaligned Checkpoints) resolve the checkpoint timeout?"
-                  options={[
-                    {
-                      id: 'a',
-                      label: 'Barriers jump ahead of queued channel buffers and snapshot in-flight records immediately instead of waiting for queues to drain',
-                      detail: 'Checkpoint duration becomes independent of backpressured buffer drain time.',
-                    },
-                    {
-                      id: 'b',
-                      label: 'Unaligned checkpoints skip saving Kafka offsets so sources restart faster',
-                      detail: 'Kafka offsets are still strictly required for exactly-once replay.',
-                    },
-                    {
-                      id: 'c',
-                      label: 'Unaligned checkpoints disable RocksDB compaction forever',
-                      detail: 'RocksDB compaction continues independently of barrier alignment.',
-                    },
-                    {
-                      id: 'd',
-                      label: 'Unaligned checkpoints convert the job to at-most-once semantics',
-                      detail: 'Unaligned checkpoints preserve full exactly-once state + buffer consistency.',
-                    },
-                  ]}
-                  correctId="a"
-                  explanation="Under backpressure, aligned barriers get stuck behind full network buffers. Falling back to unaligned checkpoints lets the barrier overtake queued buffers and persist those in-flight records directly into the checkpoint—preserving exactly-once consistency while completing in seconds."
-                />
-              </Fragment>
-            </div>
+            <SequenceDiagram
+              title="Flink Asynchronous Checkpoint Protocol (Incremental + Exactly-Once)"
+              actors={[
+                { id: 'jm', label: 'JobManager', sublabel: 'CheckpointCoordinator' },
+                { id: 'src', label: 'Kafka Source', sublabel: 'Partitions P0, P1' },
+                { id: 'op', label: 'Stateful Join', sublabel: 'RocksDB Backend' },
+                { id: 's3', label: 'S3 / Object Store', sublabel: 'Durable Storage' },
+              ]}
+              steps={[
+                {
+                  from: 'jm',
+                  to: 'src',
+                  label: 'Trigger Checkpoint #42',
+                  detail: 'CheckpointCoordinator broadcasts RPC to all source subtasks.',
+                },
+                {
+                  from: 'src',
+                  to: 'op',
+                  label: 'Record Kafka Offsets & Inject Barrier #42',
+                  detail: 'Source snapshots exact Kafka partition offsets (P0=9012, P1=4410) and emits Barrier #42 downstream.',
+                },
+                {
+                  from: 'op',
+                  to: 's3',
+                  label: 'Async Snapshot: Upload New SSTables (Non-blocking)',
+                  detail: 'RocksDB flushes MemTable + uploads only new SST files asynchronously while operator resumes processing records!',
+                },
+                {
+                  from: 'op',
+                  to: 'jm',
+                  label: 'Acknowledge Checkpoint #42 (State Handles)',
+                  detail: 'Once all sinks also ack Barrier #42 (two-phase commit for exactly-once sinks), Checkpoint #42 is atomically finalized.',
+                  kind: 'return',
+                },
+              ]}
+            />
           ),
           notes: (
             <>
               <p>
-                Notice the best-practice setting in modern Flink production configs: rather than turning Unaligned Checkpoints on permanently (which slightly inflates checkpoint storage during healthy operation), set <code>execution.checkpointing.aligned-checkpoint-timeout: 15s</code>. Healthy checkpoints stay compact and aligned; only backpressured checkpoints seamlessly degrade to unaligned mode!
+                Follow the four arrows top to bottom: (1) the JobManager triggers Checkpoint #42; (2) the Kafka source
+                records its exact partition offsets and injects Barrier #42 into the stream; (3) the stateful operator
+                flushes a local snapshot and uploads only newly created immutable SSTables asynchronously to S3 while
+                continuing to process new records; and (4) once all sinks confirm, Checkpoint #42 is committed atomically.
+              </p>
+              <p>
+                In modern Flink production configs, rather than turning Unaligned Checkpoints on permanently (which
+                slightly inflates checkpoint storage during healthy operation), set{' '}
+                <code>execution.checkpointing.aligned-checkpoint-timeout: 15s</code>. Healthy checkpoints stay compact
+                and aligned; only backpressured checkpoints seamlessly degrade to unaligned mode!
               </p>
             </>
+          ),
+        },
+        {
+          id: 'check-unaligned-checkpoints',
+          title: 'Retrieval Check: Backpressure & Unaligned Checkpoints',
+          subtitle: 'Diagnose why checkpoints time out under heavy downstream backpressure.',
+          tag: 'Retrieval Check',
+          visual: (
+            <CheckQuestion
+              scenario="A Flink job with a skewed keyBy join hits heavy backpressure during peak traffic. Checkpoints start taking >10 minutes and repeatedly time out, causing the job to fail and replay from an hour-old snapshot."
+              prompt="Why does enabling aligned-checkpoint-timeout (falling back to Unaligned Checkpoints) resolve the checkpoint timeout?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Barriers jump ahead of queued channel buffers and snapshot in-flight records immediately instead of waiting for queues to drain',
+                  detail: 'Checkpoint duration becomes independent of backpressured buffer drain time.',
+                },
+                {
+                  id: 'b',
+                  label: 'Unaligned checkpoints skip saving Kafka offsets so sources restart faster',
+                  detail: 'Kafka offsets are still strictly required for exactly-once replay.',
+                },
+                {
+                  id: 'c',
+                  label: 'Unaligned checkpoints disable RocksDB compaction forever',
+                  detail: 'RocksDB compaction continues independently of barrier alignment.',
+                },
+                {
+                  id: 'd',
+                  label: 'Unaligned checkpoints convert the job to at-most-once semantics',
+                  detail: 'Unaligned checkpoints preserve full exactly-once state + buffer consistency.',
+                },
+              ]}
+              correctId="a"
+              explanation="Under backpressure, aligned barriers get stuck behind full network buffers. Falling back to unaligned checkpoints lets the barrier overtake queued buffers and persist those in-flight records directly into the checkpoint—preserving exactly-once consistency while completing in seconds."
+            />
+          ),
+          notes: (
+            <p>
+              With <code>aligned-checkpoint-timeout: 15s</code>, Flink automatically adapts between compact aligned
+              checkpoints during normal traffic and fast unaligned snapshots whenever backpressure spikes.
+            </p>
           ),
         },
       ],

@@ -125,6 +125,51 @@ export const multimodalAiPipelinesTopic: Topic = {
       terms: ['multimodal ETL', 'bulk-synchronous', 'GPU starvation', 'binary blob OOM', 'Ray Data', 'Daft'],
       slides: [
         {
+          id: 'multimodal-tensor-expansion-basics',
+          title: 'Basics: Why Unstructured Media Explodes RAM & Starves GPUs',
+          subtitle: 'Hand-calculate the 1,100× video expansion cliff and define bulk-synchronous vs. streaming actor pools.',
+          tag: 'Basics & Vocabulary',
+          takeaway: 'Compressed media on S3 expands 100–1,100× when decoded into float32 tensors; streaming actor pipelines decode tiny bounded batches right before GPU inference.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Worked Expansion Math (1 Video Clip)</div>
+                <div className="mono" style={{ fontSize: '0.75rem', background: 'var(--bg-subtle)', padding: '0.55rem', borderRadius: 5, color: 'var(--text)' }}>
+                  Compressed H.265 video on S3 = <strong>40 MB</strong><br />
+                  1,800 frames × 1920 × 1080 × 3 RGB × 4B (float32):<br />
+                  = <strong>44.8 GB in RAM!</strong> (<strong>1,120× blowup!</strong>)
+                </div>
+                <p style={{ margin: '0.45rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  Materializing decoded tensors for even 10 videos in one Spark stage instantly OOM-kills executors!
+                </p>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Multimodal Pipeline Terms</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Bulk-Synchronous Execution:</strong> Classic Spark model where Stage 1 finishes across 100% of data before Stage 2 begins—forcing huge intermediate materialization.</li>
+                  <li><strong>GPU Starvation:</strong> Expensive A100/L40S GPUs sitting idle at 0–15% utilization while waiting on S3 downloads or CPU PDF/video decoding.</li>
+                  <li><strong>Stateful Actor Pool:</strong> Long-lived worker processes (in Ray Data / Daft) that load 4 GB model weights into GPU VRAM <em>once</em> and stream bounded Arrow batches continuously.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['multimodal ETL', 'bulk-synchronous', 'GPU starvation', 'binary blob OOM', 'stateful actors'],
+          notes: (
+            <>
+              <p>
+                Check the worked arithmetic on the left card: a 40 MB compressed video clip explodes to nearly 45 GB of
+                uncompressed <code>float32</code> RGB tensors in RAM. Classical SQL and Spark engines were designed for
+                numbers and short strings that shrink or stay ~3× size in memory—never 1,100× expansion!
+              </p>
+              <p>
+                On the right card, note the second killer: attaching GPUs to every batch worker wastes expensive VRAM
+                while CPUs download S3 files and parse PDFs. Separating CPU decode pools from{' '}
+                <strong>Stateful GPU Actor Pools</strong> keeps RAM flat and GPU utilization near 95%.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'multimodal-three-cliffs',
           title: 'Three Failure Modes of Classical Batch Engines on Unstructured Data',
           subtitle: 'Processing 10M PDFs or 500k videos is fundamentally a heterogeneous pipeline—not a homogenous SQL shuffle.',
@@ -151,7 +196,7 @@ export const multimodalAiPipelinesTopic: Topic = {
                     2. Barrier Amplification &amp; OOM
                   </div>
                   <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    A single 100 MB video file decodes into <strong>12 GB of raw RGB float32 tensors</strong>!
+                    A single 100 MB video file decodes into <strong>12+ GB of raw RGB float32 tensors</strong>!
                     Materializing a whole stage before the next stage runs instantly blows executor heap &amp; disk spill.
                   </p>
                 </div>
@@ -172,13 +217,50 @@ export const multimodalAiPipelinesTopic: Topic = {
           ),
           terms: ['GPU starvation', 'tensor expansion OOM', 'stateful actors'],
           notes: (
+            <>
+              <p>
+                Walk across the three failure cards left to right: (1) homogeneous executors waste GPU dollars during
+                CPU-bound OCR/decode steps; (2) stage barriers force gigabytes of decoded tensors into RAM/disk at once;
+                and (3) stateless UDFs reload multi-gigabyte model weights from disk on every task partition.
+              </p>
+              <p>
+                That is why 2024–2026 multimodal pipelines (<strong>Ray Data</strong> and <strong>Daft</strong>) keep
+                raw media as lightweight URI strings until the exact moment a streaming operator decodes one small batch,
+                feeds a persistent GPU actor pool, and frees the decoded frames immediately after writing embeddings.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'multimodal-vs-batch-comparison',
+          title: 'Architectural Fit: Classical SQL/Spark vs. Ray Data / Daft',
+          subtitle: 'Choosing the right distributed engine by payload shape and hardware heterogeneity.',
+          tag: 'Decision Matrix',
+          takeaway: 'Use Spark/DuckDB/Trino for tabular SQL joins and aggregations; use Ray Data or Daft when mixing async S3 blob fetches, CPU decode, and GPU inference.',
+          visual: (
+            <div className="lab-grid-2">
+              <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Classic Tabular Batch (Spark / Trino / DuckDB)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Strength:</strong> Complex multi-way SQL joins, window functions, CBO query optimization over Parquet/Iceberg tables.</li>
+                  <li><strong>Weakness:</strong> Bulk-synchronous stage barriers and uniform CPU worker pools struggle with 100× tensor expansion and fractional GPU sharing.</li>
+                </ul>
+              </div>
+              <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--purple)' }}>Streaming Multimodal (Ray Data / Daft)</div>
+                <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                  <li><strong>Strength:</strong> Overlaps async S3 downloads, CPU decoding, and persistent fractional GPU actors (<code>num_gpus=0.5</code>) with bounded memory backpressure.</li>
+                  <li><strong>Output:</strong> Writes compact embeddings &amp; metadata directly into Arrow-native Lance or Iceberg/Parquet tables.</li>
+                </ul>
+              </div>
+            </div>
+          ),
+          terms: ['Ray Data', 'Daft', 'Lance', 'fractional GPU'],
+          notes: (
             <p>
-              Think about the data-expansion ratio of unstructured media: an H.265 compressed 1080p video might be 40 MB
-              on S3, but decoding 1,800 frames into <code>float32[1800, 3, 1080, 1920]</code> inflates it to{' '}
-              <strong>~45 GB in RAM</strong>—a 1,100x blowup! That is why 2024–2026 multimodal pipelines (e.g.,{' '}
-              <strong>Ray Data</strong> and <strong>Daft</strong>) keep raw bytes as URI references until the exact moment
-              a streaming operator decodes a tiny bounded batch, feeds a persistent GPU actor pool, and immediately frees
-              the decoded frames.
+              In practice, production AI platforms run both engines side by side: DuckDB/Spark/Trino prepare the
+              filtered metadata index of URIs (e.g., “active product catalog images updated today”), and Ray Data or Daft
+              streams those URIs through CPU+GPU actor pools to produce embeddings.
             </p>
           ),
         },

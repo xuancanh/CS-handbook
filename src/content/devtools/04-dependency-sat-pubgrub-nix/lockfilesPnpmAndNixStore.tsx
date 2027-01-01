@@ -102,8 +102,77 @@ export const lockfilesPnpmAndNixStoreTopic: Topic = {
       summary:
         'Why lockfiles must record cryptographic digests plus ABI/platform markers, how pnpm enforces strict Node resolution via hardlinks, and how Nix/Guix functional stores achieve OS-level closure purity.',
       prerequisites: ['Topic 4.2 (CDCL & PubGrub Solvers)'],
-      terms: ['lockfile', 'phantom dependency', 'pnpm', 'Nix store', 'input-addressed', 'content-addressed derivation'],
+      terms: ['lockfile', 'ABI tag', 'phantom dependency', 'pnpm', 'CAS hardlink', 'Nix store', 'NAR', 'input-addressed', 'content-addressed derivation'],
       slides: [
+        {
+          id: 'phantom-deps-and-hermetic-closures-primer',
+          title: 'From Lockfiles to Hermetic Closures: Solving Phantom & Host Leaks',
+          subtitle: 'Define lockfiles, ABI markers, phantom dependencies, hardlinks, and Nix closures before comparing store designs.',
+          tag: 'Vocabulary Primer',
+          fragments: 1,
+          takeaway: 'A lockfile pins exact artifact hashes across platforms, but language installers can still leak undeclared ("phantom") dependencies or host OS libraries (/usr/lib); pnpm isolates Node graphs via CAS hardlinks, while Nix seals the entire OS closure.',
+          visual: (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.85rem' }}>
+              <Fragment index={0} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Lockfiles, ABI Tags &amp; Phantom Dependencies
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>Lockfile:</strong> A machine-generated file recording the exact resolved versions and SHA-256
+                      hashes so CI installs the identical graph every time.
+                    </li>
+                    <li>
+                      <strong>ABI / Platform Markers:</strong> Tags specifying OS, CPU architecture, and C library
+                      (e.g., <code>manylinux_x86_64</code> vs <code>macosx_arm64</code>).
+                    </li>
+                    <li>
+                      <strong>Phantom Dependency:</strong> Code importing a transitive package (like <code>ms</code>)
+                      that it never declared in its own manifest—only working by accident because npm hoisted{' '}
+                      <code>ms</code> to the top <code>node_modules/</code> folder!
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    CAS Hardlinks &amp; Nix Functional Closures
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                    <li>
+                      <strong>CAS Hardlinks (<code>pnpm</code>):</strong> Store one physical copy per file hash in{' '}
+                      <code>~/.pnpm-store</code> and hardlink it into per-package private directories connected by
+                      symlinks—zero disk bloat and zero phantom leaks.
+                    </li>
+                    <li>
+                      <strong>Closure &amp; NAR (Nix):</strong> A <strong>closure</strong> is a binary plus every library,
+                      compiler, and config file it references; <strong>NAR</strong> (Nix Archive) is Nix&apos;s
+                      deterministic archive format hashed to identify store paths in <code>/nix/store/</code>.
+                    </li>
+                  </ul>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          terms: ['lockfile', 'ABI tag', 'phantom dependency', 'CAS hardlink', 'closure', 'NAR'],
+          notes: (
+            <>
+              <p>
+                Once PubGrub or MVS chooses package versions, two reproducibility gaps remain: first, saving the
+                solution across multiple OSes/CPUs inside a <strong>lockfile</strong>; second, guaranteeing that runtime
+                lookup rules match what you declared.
+              </p>
+              <p>
+                Read the left box for the classic <strong>phantom dependency</strong> bug in JavaScript, and the right box
+                for how <code>pnpm</code> uses <strong>Content-Addressable Store (CAS) hardlinks</strong> while{' '}
+                <strong>Nix/Guix</strong> extend content addressing to the entire operating-system{' '}
+                <strong>closure</strong> (all transitive runtime binaries and C libraries).
+              </p>
+            </>
+          ),
+        },
         {
           id: 'lockfiles-wheels-and-platform-markers',
           title: 'Anatomy of a Reproducible Lockfile: Hashes, Wheels & Platform Markers',
@@ -202,7 +271,15 @@ export const lockfilesPnpmAndNixStoreTopic: Topic = {
           notes: (
             <div>
               <p>
-                GNU Guix shares Nix’s functional store architecture (<code>/gnu/store/&lt;hash&gt;-name</code>, isolated build daemon, pure Scheme expressions) and pioneered deep source-bootstrapping chains (minimizing opaque binary seeds down to a tiny hex0 bootstrap).
+                Walk left-to-right across the three columns of the diagram above. In Column 1 (red), classic flat{' '}
+                <code>node_modules</code> hoists transitive dependency <code>ms</code> to the top level, so{' '}
+                <code>import &quot;ms&quot;</code> succeeds locally even though your <code>package.json</code> omitted
+                it—and breaks months later when <code>express</code> updates! In Column 2 (blue), <code>pnpm</code>{' '}
+                links only direct dependencies at the top level while hardlinking deduplicated files from{' '}
+                <code>~/.pnpm-store</code>, catching undeclared imports immediately.
+              </p>
+              <p>
+                In Column 3 (green), <strong>Nix</strong> and <strong>GNU Guix</strong> (<code>/gnu/store/&lt;hash&gt;-name</code>, isolated build daemon, pure Scheme expressions) extend isolation to C headers, compilers, and <code>glibc</code>, ensuring zero ambient <code>/usr/lib</code> leaks.
               </p>
               <Callout kind="invariant" title="Why Nix Input-Addressed Builds Still Need Fixed-Output Derivations (FODs)">
                 <p>

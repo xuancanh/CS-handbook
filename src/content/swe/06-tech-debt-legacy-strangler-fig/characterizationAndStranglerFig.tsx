@@ -40,6 +40,79 @@ export const characterizationAndStranglerFigTopic: Topic = {
       terms: ['Characterization Test', 'Golden Master', 'Seam', 'Hyrum’s Law'],
       slides: [
         {
+          id: 'characterization-and-seams-primer',
+          title: 'Legacy Code, Characterization Tests & Seams',
+          subtitle: 'Pin what undocumented code actually does today using seams before changing a single line of logic.',
+          tag: 'First Principles',
+          fragments: 2,
+          takeaway: 'Never refactor blind: inject a seam to make legacy code runnable, record a Golden Master of its real output, then refactor safely.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box">
+                <div className="panel-box-title">What Is Legacy Code? (Michael Feathers, 2004)</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  In <em>Working Effectively with Legacy Code</em>, Michael Feathers defines <strong>legacy code</strong>{' '}
+                  simply as <strong>code without tests</strong>—regardless of whether it is 10 years old or written last
+                  week. Without an automated safety net, &quot;reading carefully&quot; misses hidden side effects and
+                  implicit downstream contracts.
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Characterization Test vs. Unit Test &amp; Golden Master</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <strong>Unit Test:</strong> Asks <em>&quot;Does the code match the ideal spec?&quot;</em>
+                      <br />
+                      <strong>Characterization Test:</strong> Asks <em>&quot;What does the code ACTUALLY do today?&quot;</em>{' '}
+                      (including strange quirks downstream callers rely on via Hyrum&apos;s Law).
+                      <br />
+                      <strong>Golden Master:</strong> Recorded snapshot of real inputs and observed legacy outputs used to
+                      verify 100% parity during refactoring.
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Seam: Altering Behavior Without Editing Core Logic</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      A <strong>seam</strong> is a boundary where you can swap an external dependency—such as a system
+                      clock, random seed, or live database snapshot—from your test harness <em>without</em> rewriting the
+                      tangled core algorithm first. Injecting <code>clock=fixed_clock</code> and{' '}
+                      <code>tax_table=PROD_SNAPSHOT</code> makes legacy code deterministic in seconds.
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before refactoring a fragile 2,000-line function, you face a catch-22: you need tests to refactor safely,
+                yet the code is too tightly coupled to test! Seams and characterization tests break that deadlock:
+              </p>
+              <ol>
+                <li>
+                  <strong>Identify a seam</strong> (e.g., constructor parameter, environment wrapper, or link-time stub) to
+                  isolate non-deterministic clocks, network calls, or DB queries.
+                </li>
+                <li>
+                  <strong>Run the existing code</strong> on a broad matrix of boundary inputs and capture its exact
+                  observed outputs as a <strong>Golden Master</strong>.
+                </li>
+                <li>
+                  <strong>Refactor structure only</strong> while keeping the characterization suite green; handle any
+                  intentional bug fixes in a separate, explicitly reviewed follow-up PR.
+                </li>
+              </ol>
+            </>
+          ),
+          references: [
+            { label: 'Working Effectively with Legacy Code', authors: 'Michael C. Feathers', venue: 'Prentice Hall', year: 2004 },
+          ],
+        },
+        {
           id: 'characterization-walkthrough',
           title: 'Building a Golden-Master Characterization Harness',
           subtitle: 'Never "fix" legacy quirks silently while extracting modules—pin exact behavior first.',
@@ -133,6 +206,20 @@ export const characterizationAndStranglerFigTopic: Topic = {
                 Every production outage during a &quot;clean rewrite&quot; happens because someone silently fixed an
                 ugly legacy quirk like option B without realizing another system depended on it!
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option A wins:</strong> Pinning <code>CREDIT_NOTE</code> first guarantees 100% behavioral
+                  parity while you extract the service cleanly, then moves the spec question to an explicit Finance ticket.
+                </li>
+                <li>
+                  <strong>Why Option C fails:</strong> Skipping the weird input leaves the riskiest production branch
+                  untested during extraction.
+                </li>
+                <li>
+                  <strong>Why Option D fails:</strong> Waiting for a complete retroactive spec stalls modernization for
+                  months when the code itself already tells you what it does today.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -147,6 +234,83 @@ export const characterizationAndStranglerFigTopic: Topic = {
         'Incrementally replacing a monolith behind an L7 routing seam using asynchronous dark/shadow traffic comparison, CDC data sync, and progressive canary cutover.',
       terms: ['Strangler Fig', 'Shadow Traffic', 'Semantic Diff', 'CDC Dual-Write', 'Progressive Cutover'],
       slides: [
+        {
+          id: 'strangler-fig-primer',
+          title: 'Strangler Fig Pattern: L7 Seams, Shadow Traffic & CDC',
+          subtitle: 'Replace a monolith route by route behind an edge proxy—never via a high-risk Big-Bang rewrite.',
+          tag: 'First Principles',
+          fragments: 2,
+          takeaway: 'Shadow idempotent reads freely with bounded timeouts; isolate side-effecting writes behind dry-run stubs and CDC sync.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box">
+                <div className="panel-box-title">Big-Bang Rewrite vs. Strangler Fig Pattern</div>
+                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                  A <strong>Big-Bang Rewrite</strong> freezes product features for 12–24 months and flips 100% of users on
+                  day 1—where undocumented edge cases trigger catastrophic outages. Named after Australian strangler fig
+                  vines that grow around a host tree before replacing it, the <strong>Strangler Fig Pattern</strong>{' '}
+                  inserts an <strong>L7 Routing Seam</strong> (HTTP/gRPC edge proxy) in front of the monolith and replaces
+                  one route at a time under live production telemetry.
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.75rem' }}>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Core Strangler Primitives</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <strong>L7 Routing Seam:</strong> Proxy steering traffic by path/header with zero client changes.
+                      <br />
+                      <strong>Shadow / Dark Traffic:</strong> Async mirror of live requests to v2 while v1 serves users.
+                      <br />
+                      <strong>Semantic Diff:</strong> Compares v1 vs. v2 JSON payloads, ignoring timestamps/UUIDs.
+                      <br />
+                      <strong>CDC (Change Data Capture):</strong> Streams v1 DB writes (Debezium/outbox) to keep v2&apos;s DB fresh.
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
+                    <div className="panel-box-title">Reads vs. Side-Effecting Writes</div>
+                    <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                      <strong>Idempotent Reads (<code>GET /invoices</code>):</strong> Safe to shadow directly to v2 via
+                      fire-and-forget async forks with strict timeouts so v2 never slows v1.
+                      <br />
+                      <strong>Side-Effecting Writes (<code>POST /charge</code>):</strong> NEVER mirror live! v2 would
+                      double-charge cards or send duplicate emails—writes require <strong>dry-run / stubbed
+                      gateways</strong> or isolated replay.
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Notice how Strangler Fig turns a terrifying multi-year bet into a series of reversible, low-blast-radius
+                steps:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why L7 Routing Seams matter:</strong> Clients keep calling the exact same hostname and URL; the
+                  edge proxy (Envoy, NGINX, or API Gateway) decouples external contracts from internal service split-ups.
+                </li>
+                <li>
+                  <strong>Why Semantic Diffs beat byte-for-byte diffs:</strong> Two services rarely emit identical map key
+                  ordering, request IDs, or server timestamps. A semantic diff normalizes benign fields and alerts only on
+                  domain mismatches (such as a 1-cent tax rounding difference).
+                </li>
+                <li>
+                  <strong>Why CDC comes before cutover:</strong> Shadow reads to v2 are meaningless if v2 reads stale data;
+                  CDC continuously replicates v1&apos;s committed mutations into v2&apos;s store until write ownership flips.
+                </li>
+              </ul>
+            </>
+          ),
+          references: [
+            { label: 'StranglerFigApplication', authors: 'Martin Fowler', venue: 'martinfowler.com', year: 2004 },
+          ],
+        },
         {
           id: 'strangler-shadow-seq',
           title: 'Strangler Fig Edge Router & Shadow-Traffic Diff Gate',
@@ -219,25 +383,32 @@ export const characterizationAndStranglerFigTopic: Topic = {
           notes: (
             <>
               <p>
-                Named by Martin Fowler after Australian strangler fig vines that grow around a host tree before
-                eventually replacing it, the <strong>Strangler Fig pattern</strong> avoids the catastrophic{' '}
-                <em>&quot;Big-Bang Rewrite&quot;</em> failure mode.
+                Step through the sequence diagram from top to bottom to see how live verification achieves zero user risk:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Client → Strangler Proxy):</strong> External caller sends{' '}
+                  <code>GET /v1/invoices/8842</code> to the existing public endpoint—unaware any migration exists.
+                </li>
+                <li>
+                  <strong>Step 2 (Strangler Proxy → Legacy Monolith):</strong> Proxy forwards the request synchronously to
+                  v1, which returns the authoritative production response with zero added user latency.
+                </li>
+                <li>
+                  <strong>Step 3 (Strangler Proxy → New Service v2):</strong> Proxy asynchronously forks a shadow copy to
+                  v2 in a bounded queue with a strict timeout. If v2 stalls or crashes, v1&apos;s P99 latency stays untouched.
+                </li>
+                <li>
+                  <strong>Step 4 (Async Semantic Diff):</strong> Parity engine strips non-deterministic fields and catches
+                  <code>tax=80</code> vs. v1&apos;s <code>tax=81</code>—logging a mismatch alert with{' '}
+                  <strong>0 user impact</strong>!
+                </li>
+              </ol>
               <p>
-                Key operational guardrails for shadow traffic:
+                Operational guardrails: never shadow mutating writes (<code>POST /charge</code>,{' '}
+                <code>POST /send-email</code>) unless v2&apos;s external gateways are dry-run stubbed, and keep
+                backpressure isolation enabled so v2 saturation fails silently.
               </p>
-              <ul>
-                <li>
-                  <strong>Never shadow mutating requests blindly:</strong> Mirroring a <code>POST /charge</code> or{' '}
-                  <code>POST /send-email</code> directly onto v2 will double-charge customers or spam users! Isolate
-                  writes in a sandboxed shadow ledger or validate writes via deterministic replay against isolated DB
-                  snapshots.
-                </li>
-                <li>
-                  <strong>Backpressure isolation:</strong> Shadow forks MUST be asynchronous, queue-bounded, and fail
-                  silently if v2 saturates—so a v2 bug never degrades v1&apos;s P99 latency.
-                </li>
-              </ul>
             </>
           ),
           references: [
@@ -274,6 +445,13 @@ export const characterizationAndStranglerFigTopic: Topic = {
                 timeouts) vs. <strong>side-effecting writes</strong> (require dry-run/stubbed external sinks or CDC
                 state comparison).
               </p>
+              <ul>
+                <li>
+                  <strong>Why Option D is critical:</strong> Envoy happily mirrors <code>POST</code> payloads (ruling out
+                  A), DNS resolution is cached (ruling out B), and Strangler Fig works for REST, gRPC, and GraphQL alike
+                  (ruling out C). The real danger is executing real credit-card charges and emails twice!
+                </li>
+              </ul>
             </>
           ),
         },

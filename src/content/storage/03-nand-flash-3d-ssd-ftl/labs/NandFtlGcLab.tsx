@@ -191,33 +191,43 @@ function stepFtlWrites(
         validEntries.push({ lba: victim.pageLba[p]! });
       }
     }
-    // Erase victim first if we already have an active write block with space, or copy valid pages first
-    // Find a spare block to relocate valid pages if active write block is full
-    for (const entry of validEntries) {
-      if (writePage >= PAGES_PER_BLOCK || blocks[writeBlock].pages[writePage] !== 'free') {
+
+    // Relocate as many valid pages as fit into free pages of other blocks first
+    let entryIdx = 0;
+    while (entryIdx < validEntries.length) {
+      if (writeBlock < 0 || writePage >= PAGES_PER_BLOCK || blocks[writeBlock].pages[writePage] !== 'free') {
         const freeBlk = findNextFreeBlock(blocks, victimId);
-        if (freeBlk >= 0) {
-          writeBlock = freeBlk;
-          writePage = 0;
-        }
+        if (freeBlk < 0) break;
+        writeBlock = freeBlk;
+        writePage = 0;
       }
-      if (writeBlock >= 0 && writePage < PAGES_PER_BLOCK && blocks[writeBlock].pages[writePage] === 'free') {
-        blocks[writeBlock].pages[writePage] = 'valid';
-        blocks[writeBlock].pageLba[writePage] = entry.lba;
-        l2p[entry.lba] = writeBlock * PAGES_PER_BLOCK + writePage;
-        writePage++;
-        gcCopies++;
-      }
+      const entry = validEntries[entryIdx++];
+      blocks[writeBlock].pages[writePage] = 'valid';
+      blocks[writeBlock].pageLba[writePage] = entry.lba;
+      l2p[entry.lba] = writeBlock * PAGES_PER_BLOCK + writePage;
+      writePage++;
+      gcCopies++;
     }
+
     // Erase victim block -> all pages become 'free'
     victim.pages = Array.from({ length: PAGES_PER_BLOCK }, () => 'free');
     victim.pageLba = Array.from({ length: PAGES_PER_BLOCK }, () => null);
     victim.eraseCount += 1;
     blockErases += 1;
     lastVictimBlock = victimId;
-    if (writePage >= PAGES_PER_BLOCK) {
+
+    // If no other free block was available, write remaining valid pages into the freshly erased block
+    if (entryIdx < validEntries.length || writeBlock < 0 || writePage >= PAGES_PER_BLOCK) {
       writeBlock = victimId;
       writePage = 0;
+      while (entryIdx < validEntries.length && writePage < PAGES_PER_BLOCK) {
+        const entry = validEntries[entryIdx++];
+        blocks[writeBlock].pages[writePage] = 'valid';
+        blocks[writeBlock].pageLba[writePage] = entry.lba;
+        l2p[entry.lba] = writeBlock * PAGES_PER_BLOCK + writePage;
+        writePage++;
+        gcCopies++;
+      }
     }
   };
 

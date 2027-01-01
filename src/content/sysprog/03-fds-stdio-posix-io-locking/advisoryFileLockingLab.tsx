@@ -93,35 +93,62 @@ export const advisoryFileLockingLabTopic: Topic = {
       slides: [
         {
           id: 'advisory-lock-models-compared',
-          title: 'Three Advisory Locking APIs — One Notorious Trap',
+          title: 'Three Advisory Locking APIs — Ownership Keys & One Notorious Trap',
           subtitle: 'Advisory locks cooperate between consenting callers; the critical difference lies in WHICH kernel object owns the lock.',
           tag: 'Lock Ownership',
           fragments: 1,
           takeaway: 'POSIX fcntl(F_SETLK) binds locks to (PID, inode), so closing ANY fd to that inode drops ALL locks in the process; flock() and F_OFD_SETLK bind locks to the Open File Description.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderLeft: '4px solid var(--warn)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                    Advisory vs. Mandatory Locking (Removed in Linux 5.15)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                    <strong>Advisory lock:</strong> Cooperating callers agree to check/acquire a lock before reading or
+                    writing, but an uncooperative process calling <code>open()</code> + <code>write()</code> directly
+                    still succeeds! <strong>Mandatory lock</strong> (kernel blocks uncooperative <code>write()</code> via{' '}
+                    <code>mount -o mand</code> + setgid) was permanently removed in <strong>Linux 5.15</strong> due to
+                    deadlocks and trivial unlink/truncate bypasses.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderLeft: '4px solid var(--accent)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                    Lock Ownership Key: (PID, Inode) vs. Open File Description (OFD)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                    A lock&apos;s <strong>ownership key</strong> is the kernel object that holds it. Keying by{' '}
+                    <code>(PID, Inode)</code> (<code>F_SETLK</code>) ties the lock to the entire process—so{' '}
+                    <code>close()</code> on <em>any</em> FD drops it and threads share one key. Keying by{' '}
+                    <code>OFD</code> (<code>flock</code> / <code>F_OFD_SETLK</code>) isolates each <code>open()</code>{' '}
+                    and survives <code>dup()</code>/unrelated <code>close()</code>.
+                  </p>
+                </div>
+              </div>
+
               <LockOwnershipModelsSvg />
+
               <div className="lab-grid-2">
                 <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--warn)', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Advisory vs. Mandatory Locking (Linux 5.15+ Note)
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--teal)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--teal)', textTransform: 'none' }}>
+                      Close Hazard &amp; Thread Isolation Summary
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      All three APIs (<code>flock</code>, <code>F_SETLK</code>, <code>F_OFD_SETLK</code>) are{' '}
-                      <strong>advisory</strong>: an uncooperative process calling <code>open()</code> +{' '}
-                      <code>write()</code> without acquiring the lock still succeeds! Legacy Linux mandatory locking (
-                      <code>mount -o mand</code> + setgid bit) was permanently removed in <strong>Linux 5.15</strong>{' '}
-                      due to deadlock hazards and trivial unlink/truncate bypasses.
+                    <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                      If a helper library opens and closes the same file (<code>close(tmp_fd)</code>),{' '}
+                      <code>fcntl(F_SETLK)</code> drops your process&apos;s lock immediately! Worse, two threads in one
+                      PID calling <code>open()</code> + <code>F_SETLK</code> overwrite each other&apos;s lock instead of
+                      blocking. Both bugs disappear with <code>OFD</code>-owned locks.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      2024–2026 Standard: `F_OFD_SETLK` (Linux 3.15+ &amp; POSIX.1-2024)
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      2024–2026 Standard: F_OFD_SETLK (Linux 3.15+ &amp; POSIX.1-2024)
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                       Introduced in Linux 3.15 and standardized in <strong>POSIX.1-2024</strong> (IEEE Std 1003.1-2024),{' '}
                       <code>F_OFD_SETLK</code> / <code>F_OFD_SETLKW</code> combine byte-range locking (like{' '}
                       <code>F_SETLK</code>) with clean OFD ownership (like <code>flock</code>)—fixing both the close
@@ -136,12 +163,36 @@ export const advisoryFileLockingLabTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice an extra trap with <strong>POSIX <code>F_SETLK</code></strong> inside multithreaded servers: because
-                locks are keyed by <code>(PID, inode)</code> and all threads share one PID, Thread 2 calling{' '}
-                <code>open()</code> + <code>fcntl(F_SETLK, F_WRLCK)</code> on the same file silently succeeds or overwrites
-                Thread 1&apos;s lock rather than blocking! With <code>F_OFD_SETLK</code> (or <code>flock</code> on separate{' '}
-                <code>open()</code> calls), Thread 1 and Thread 2 each get distinct OFDs and mutually exclude each other
-                properly.
+                <strong>Walk through the three columns of LockOwnershipModelsSvg from left to right:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Column 1 — BSD flock(fd, LOCK_EX):</strong> Its ownership key is the{' '}
+                  <strong>Open File Description (OFD)</strong>, and its granularity is the <strong>whole file</strong>.
+                  Because <code>fork()</code> and <code>dup()</code> share the same OFD, the lock stays shared until the
+                  last FD pointing to that OFD closes—and closing some <em>other</em> FD opened separately to the same
+                  file is 100% safe.
+                </li>
+                <li>
+                  <strong>Column 2 — POSIX fcntl(F_SETLK):</strong> Its ownership key is the{' '}
+                  <strong>(PID, Inode) pair</strong>, with byte-range granularity <code>[start, len)</code>. Notice the
+                  two traps highlighted in red: (a) <code>fork()</code> does not inherit the lock to the child, and (b){' '}
+                  <code>close(ANY fd to inode)</code> immediately drops ALL <code>F_SETLK</code> locks held by that PID
+                  on that inode—even if your primary <code>lock_fd</code> is still open!
+                </li>
+                <li>
+                  <strong>Column 3 — Linux / POSIX.1-2024 F_OFD_SETLK:</strong> Gives you the best of both worlds—{' '}
+                  <strong>OFD ownership</strong> (safe across unrelated <code>close()</code> calls, and independent{' '}
+                  <code>open()</code> calls by different threads mutually exclude each other!) combined with{' '}
+                  <strong>byte-range</strong> <code>[start, len)</code> granularity.
+                </li>
+              </ol>
+              <p>
+                Notice that extra multithreaded trap with <strong>POSIX <code>F_SETLK</code></strong>: because all
+                threads share one PID, Thread 2 calling <code>open()</code> + <code>fcntl(F_SETLK, F_WRLCK)</code> on the
+                same file silently succeeds or overwrites Thread 1&apos;s lock rather than blocking! With{' '}
+                <code>F_OFD_SETLK</code> (or <code>flock</code> on separate <code>open()</code> calls), Thread 1 and
+                Thread 2 get distinct OFDs and mutually exclude each other properly.
               </p>
               <Callout kind="production" title="How SQLite Survives the POSIX fcntl() Close Hazard">
                 SQLite defaults to POSIX <code>fcntl(F_SETLK)</code> for broad UNIX portability (including macOS/BSD where
@@ -156,14 +207,14 @@ export const advisoryFileLockingLabTopic: Topic = {
         {
           id: 'fcntl-close-hazard-and-pidfile-recipes',
           title: 'Tracing the fcntl() Close Hazard & Writing Safe Daemon Lockfiles',
-          subtitle: 'Why `unlink()` on a `flock()` lockfile creates a split-brain race—and the exact non-unlink daemon lock pattern.',
+          subtitle: 'Why unlink() on a flock() lockfile creates a split-brain race—and the exact non-unlink daemon lock pattern.',
           tag: 'Production Recipes',
           takeaway: 'Never unlink() an active flock() lockfile on exit (a third process can lock a newly created inode while a second still holds the old unlinked inode!).',
           visual: (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
               <div style={{ minWidth: 0 }}>
                 <StateTrace
-                  title="The `flock()` + `unlink()` Split-Brain Race"
+                  title="The flock() + unlink() Split-Brain Race"
                   columns={['Step', 'Path / Inode State', 'Lock Owner']}
                   steps={[
                     {
@@ -238,14 +289,14 @@ int acquire_singleton_lock(const char *path) {
                       lines: [9, 10, 11, 13],
                       tag: 'F_OFD_SETLK',
                       explanation:
-                        'Unlike F_SETLK, F_OFD_SETLK returns EINVAL if `l_pid != 0`. Setting `l_len = 0` locks the entire file from offset 0 through future EOF.',
+                        'Unlike F_SETLK, F_OFD_SETLK returns EINVAL if l_pid != 0. Setting l_len = 0 locks the entire file from offset 0 through future EOF.',
                     },
                     {
                       title: 'Keep lockfile on disk; truncate + write PID after locking',
                       lines: [17, 18, 19],
                       tag: 'No unlink()',
                       explanation:
-                        'Never use `O_TRUNC` inside `open()` (that wipes the old PID BEFORE you win the lock!). Truncate only AFTER acquiring the lock, and never `unlink()` on shutdown.',
+                        'Never use O_TRUNC inside open() (that wipes the old PID BEFORE you win the lock!). Truncate only AFTER acquiring the lock, and never unlink() on shutdown.',
                     },
                   ]}
                 />
@@ -255,10 +306,20 @@ int acquire_singleton_lock(const char *path) {
           notes: (
             <>
               <p>
-                Notice that tiny detail on lines 6 and 18: if you passed <code>O_TRUNC</code> inside <code>open()</code>, a
-                second racing process that fails to acquire the lock would still zero out the running daemon&apos;s PID file!
-                Open with <code>O_CREAT | O_RDWR | O_CLOEXEC</code>, win the lock, and only THEN call{' '}
-                <code>ftruncate(fd, 0)</code> + <code>dprintf(fd, ...)</code>.
+                <strong>Walk through the split-brain trace on the left:</strong> In Step 1, Daemon A holds{' '}
+                <code>LOCK_EX</code> on Inode #10 while Daemon B is already open and waiting on Inode #10. In Step 2,
+                Daemon A tries to &quot;clean up&quot; by calling <code>unlink(&quot;/run/svc.lock&quot;)</code> before
+                exiting. Unlinking removes the directory entry, so when Daemon A closes its FD, Daemon B wakes up and
+                acquires the lock on the now-nameless Inode #10! Seconds later in Step 3, Daemon C opens{' '}
+                <code>/run/svc.lock</code> with <code>O_CREAT</code>, creating a brand-new Inode #11 and locking it
+                immediately. Now both Daemon B and Daemon C believe they are the sole singleton!
+              </p>
+              <p>
+                On the right, notice that tiny detail on lines 6 and 18: if you passed <code>O_TRUNC</code> inside{' '}
+                <code>open()</code>, a second racing process that fails to acquire the lock would still zero out the
+                running daemon&apos;s PID file! Open with <code>O_CREAT | O_RDWR | O_CLOEXEC</code>, win the lock, and
+                only THEN call <code>ftruncate(fd, 0)</code> + <code>dprintf(fd, ...)</code>—and leave the empty
+                lockfile on disk forever.
               </p>
               <Callout kind="pitfall" title="Do NOT Mix flock() and fcntl() on Linux">
                 On Linux, <code>flock()</code> locks and <code>fcntl()</code> (<code>F_SETLK</code> /{' '}
@@ -304,8 +365,8 @@ int acquire_singleton_lock(const char *path) {
           tag: 'Check',
           visual: (
             <CheckQuestion
-              scenario="A daemon acquires an exclusive POSIX `fcntl(lock_fd, F_SETLK, &fl)` lock on `/var/lib/app/data.db` at startup. Later, a logging library inside the SAME process opens `/var/lib/app/data.db` read-only to check its mtime/header and calls `close(tmp_fd)`. Seconds later, a second daemon instance starts and ALSO acquires `F_SETLK` on `/var/lib/app/data.db`."
-              prompt="Why did the second daemon acquire the lock while the first daemon never closed `lock_fd`?"
+              scenario="A daemon acquires an exclusive POSIX fcntl(lock_fd, F_SETLK, &fl) lock on /var/lib/app/data.db at startup. Later, a logging library inside the SAME process opens /var/lib/app/data.db read-only to check its mtime/header and calls close(tmp_fd). Seconds later, a second daemon instance starts and ALSO acquires F_SETLK on /var/lib/app/data.db."
+              prompt="Why did the second daemon acquire the lock while the first daemon never closed lock_fd?"
               options={[
                 {
                   id: 'a',
@@ -314,7 +375,7 @@ int acquire_singleton_lock(const char *path) {
                 },
                 {
                   id: 'b',
-                  label: 'POSIX fcntl(F_SETLK) locks are bound to the (PID, inode) pair, NOT the FD or OFD—so closing ANY file descriptor referencing that inode (`close(tmp_fd)`) drops ALL fcntl locks held by that PID on that file. Switching to `F_OFD_SETLK` (or `flock`) binds the lock to the OFD and eliminates the hazard.',
+                  label: 'POSIX fcntl(F_SETLK) locks are bound to the (PID, inode) pair, NOT the FD or OFD—so closing ANY file descriptor referencing that inode (close(tmp_fd)) drops ALL fcntl locks held by that PID on that file. Switching to F_OFD_SETLK (or flock) binds the lock to the OFD and eliminates the hazard.',
                   detail: 'POSIX explicitly mandates that closing any fd associated with the inode releases all F_SETLK locks held by the process.',
                 },
                 {
@@ -329,7 +390,7 @@ int acquire_singleton_lock(const char *path) {
                 },
               ]}
               correctId="b"
-              explanation="Under POSIX.1 semantics for `fcntl(F_SETLK)`, locks are owned by `(process, inode)`. Closing ANY descriptor referring to that inode (`close(tmp_fd)`) immediately releases all `F_SETLK` locks that process held on that inode—even though `lock_fd` stayed open! Using Linux/POSIX.1-2024 `F_OFD_SETLK` (or `flock()` for whole-file locks) ties ownership to the Open File Description so `close(tmp_fd)` leaves `lock_fd`'s lock untouched."
+              explanation="Under POSIX.1 semantics for fcntl(F_SETLK), locks are owned by (process, inode). Closing ANY descriptor referring to that inode (close(tmp_fd)) immediately releases all F_SETLK locks that process held on that inode—even though lock_fd stayed open! Using Linux/POSIX.1-2024 F_OFD_SETLK (or flock() for whole-file locks) ties ownership to the Open File Description so close(tmp_fd) leaves lock_fd's lock untouched."
             />
           ),
           notes: (
