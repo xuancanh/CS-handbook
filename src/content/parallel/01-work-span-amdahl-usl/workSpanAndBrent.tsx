@@ -129,6 +129,103 @@ function ComputationDagSvg() {
   );
 }
 
+function SumTree8Svg() {
+  return (
+    <svg
+      viewBox="0 0 820 202"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Comparison of a sequential 7-step sum chain versus a balanced 8-element binary sum tree with Span 3 executed on 4 cores"
+    >
+      {/* Left: Serial Sum */}
+      <rect x="12" y="10" width="286" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="26" y="32" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+        A. Serial Loop Sum (Span T∞ = 7)
+      </text>
+      <text x="26" y="48" fontSize="9.1" fill="var(--text-muted)">
+        acc += a[i] chains every addition sequentially
+      </text>
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <g key={`ser-${i}`}>
+          <rect x={28 + i * 37} y="78" width="28" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+          <text x={42 + i * 37} y="94" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            +{i + 1}
+          </text>
+          {i < 6 && <line x1={56 + i * 37} y1="90" x2={65 + i * 37} y2="90" stroke="var(--danger)" strokeWidth="1.4" />}
+        </g>
+      ))}
+      <rect x="26" y="124" width="258" height="54" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="155" y="144" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Work T₁ = 7 adds · Span T∞ = 7 steps
+      </text>
+      <text x="155" y="164" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Parallelism T₁/T∞ = 1.0× (3 of 4 cores sit idle!)
+      </text>
+
+      {/* Right: 8-Element Binary Tree */}
+      <rect x="312" y="10" width="496" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="328" y="32" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        B. 8-Element Binary Sum Tree on P = 4 Cores (Span T∞ = 3)
+      </text>
+      <text x="328" y="48" fontSize="9.1" fill="var(--text-muted)">
+        Inputs a = [3, 1, 4, 2, 5, 1, 2, 6] → total sum = 24
+      </text>
+
+      {/* Level 1: 4 adds (Cores 0..3) */}
+      {[
+        { x: 378, lbl: 'C0: 3+1=4' },
+        { x: 492, lbl: 'C1: 4+2=6' },
+        { x: 606, lbl: 'C2: 5+1=6' },
+        { x: 720, lbl: 'C3: 2+6=8' },
+      ].map((n) => (
+        <g key={n.lbl}>
+          <rect x={n.x - 46} y="62" width="92" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={n.x} y="78" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.lbl}
+          </text>
+        </g>
+      ))}
+      <text x="794" y="78" textAnchor="end" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        t=1
+      </text>
+
+      {/* Level 2: 2 adds (Cores 0..1) */}
+      <line x1="378" y1="86" x2="420" y2="104" stroke="var(--ok)" strokeWidth="1.4" />
+      <line x1="492" y1="86" x2="450" y2="104" stroke="var(--ok)" strokeWidth="1.4" />
+      <line x1="606" y1="86" x2="648" y2="104" stroke="var(--ok)" strokeWidth="1.4" />
+      <line x1="720" y1="86" x2="678" y2="104" stroke="var(--ok)" strokeWidth="1.4" />
+      {[
+        { x: 435, lbl: 'C0: 4+6=10' },
+        { x: 663, lbl: 'C1: 6+8=14' },
+      ].map((n) => (
+        <g key={n.lbl}>
+          <rect x={n.x - 52} y="104" width="104" height="24" rx="5" fill="var(--teal-soft)" stroke="var(--teal)" />
+          <text x={n.x} y="120" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            {n.lbl}
+          </text>
+        </g>
+      ))}
+      <text x="794" y="120" textAnchor="end" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        t=2
+      </text>
+
+      {/* Level 3: Root add (Core 0) */}
+      <line x1="435" y1="128" x2="532" y2="146" stroke="var(--ok)" strokeWidth="1.5" />
+      <line x1="663" y1="128" x2="566" y2="146" stroke="var(--ok)" strokeWidth="1.5" />
+      <rect x="490" y="146" width="118" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="549" y="163" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        C0: 10+14 = 24
+      </text>
+      <text x="794" y="163" textAnchor="end" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        t=3
+      </text>
+      <text x="328" y="182" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Work T₁ = 7 adds · Span T∞ = 3 steps · Parallelism = 7/3 = 2.33×
+      </text>
+    </svg>
+  );
+}
+
 function GreedySchedulingSvg() {
   return (
     <svg
@@ -286,26 +383,31 @@ export const workSpanAndBrentTopic: Topic = {
           notes: (
             <>
               <p>
-                Why avoid measuring parallel algorithms immediately in terms of a fixed core count{' '}
-                <code>P</code>? Because hardware changes every generation (4 cores on a laptop, 128 cores on a server
-                socket, thousands of lanes on a graphics processor), while the <strong>algorithm’s intrinsic structure</strong>{' '}
-                stays fixed.
+                Walk through the <code>ComputationDagSvg</code> diagram above node by node before checking the summary card
+                on the right:
               </p>
-              <p>
-                Modeling a computation as a <strong>Directed Acyclic Graph (DAG)</strong>{' '}
-                <MathFormula tex="G = (V, E)" /> cleanly separates algorithm structure from scheduler details:
-              </p>
-              <ul>
+              <ol>
                 <li>
-                  Each vertex <MathFormula tex="u \in V" /> is a sequential strand of instructions (often normalized to
-                  unit cost 1, or weighted by duration <MathFormula tex="w(u)" />).
+                  <strong>Reading the Graph:</strong> Each rectangle is a task with its unit duration in parentheses (for
+                  example, <code>left (2)</code> takes 2 time units). Arrows denote happens-before dependencies: a task
+                  cannot begin until every incoming arrow’s source task completes.
                 </li>
                 <li>
-                  Each directed edge <MathFormula tex="(u, v) \in E" /> expresses a happens-before dependency: task{' '}
-                  <MathFormula tex="v" /> cannot begin until task <MathFormula tex="u" /> finishes (via fork/spawn or
-                  join/sync edges).
+                  <strong>Computing Work <MathFormula tex="T_1" />:</strong> A single core must execute every node one by
+                  one, so add all node weights: <MathFormula tex="1 + 2 + 1 + 1 + 2 + 1 + 1 + 1 = 10" /> time units.
                 </li>
-              </ul>
+                <li>
+                  <strong>Computing Span <MathFormula tex="T_\infty" /> (Critical Path):</strong> Follow the red chain:{' '}
+                  <code>split (1) → left (2) → subA (2) → join (1)</code> = <MathFormula tex="1 + 2 + 2 + 1 = 6" /> time
+                  units. Notice the middle/bottom paths (<code>1 + 1 + 1 + 1 = 4</code>) finish earlier and simply wait
+                  at <code>join (1)</code>!
+                </li>
+                <li>
+                  <strong>Average Parallelism:</strong> Dividing <MathFormula tex="T_1 / T_\infty = 10 / 6 = 1.67\times" />{' '}
+                  tells you immediately that throwing 16 cores at this tiny DAG will never yield more than{' '}
+                  <MathFormula tex="1.67\times" /> speedup.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Hardware-Independent Algorithm Signature">
                 Once you know <MathFormula tex="T_1(n)" /> and <MathFormula tex="T_\infty(n)" /> for an algorithm of
                 input size <MathFormula tex="n" />, you can immediately predict its scaling ceiling on <em>any</em>{' '}
@@ -328,6 +430,71 @@ export const workSpanAndBrentTopic: Topic = {
               year: 1999,
             },
           ],
+        },
+        {
+          id: 'sum-tree-8-elem-worked-trace',
+          title: 'Worked Example: 8-Element Sum Tree vs. Serial Loop on 4 Cores',
+          subtitle: 'Hand-tracing how reassociating [3, 1, 4, 2, 5, 1, 2, 6] shrinks critical-path depth from 7 to 3 steps',
+          tag: 'Concept · Concrete Trace',
+          fragments: 2,
+          takeaway:
+            'Keeping total additions fixed at T₁ = 7 while restructuring the dependency DAG from a linear chain (T∞ = 7) into a balanced binary tree (T∞ = 3) finishes in 3 steps on 4 cores.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <SumTree8Svg />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Step-by-Step 4-Core Execution</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      At <code>t = 1</code>, all 4 cores (<code>C0..C3</code>) add 4 disjoint pairs simultaneously. At{' '}
+                      <code>t = 2</code>, <code>C0, C1</code> add partial sums (2 cores idle). At <code>t = 3</code>,{' '}
+                      <code>C0</code> finishes the final root sum <code>10 + 14 = 24</code>.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Why Work Stayed Exactly 7 Additions
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Both the serial chain and the binary tree execute <MathFormula tex="n - 1 = 7" /> additions total—we
+                      did zero extra work! Only the <strong>DAG depth (Span)</strong> shrank from{' '}
+                      <MathFormula tex="n - 1 = 7" /> to <MathFormula tex="\log_2 n = 3" />.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Compare Panels A and B in <code>SumTree8Svg</code> above to build intuition for Work vs. Span:
+              </p>
+              <ol>
+                <li>
+                  <strong>In Panel A (Serial Loop):</strong> Even if you own a 4-core or 1,024-core processor, addition #2
+                  needs the result of addition #1, so every addition sits on the critical path (<MathFormula tex="T_\infty = 7" />).
+                  Three of your four cores sit idle 100% of the time.
+                </li>
+                <li>
+                  <strong>In Panel B (8-Element Sum Tree):</strong> Because integer addition is associative, we group pairs
+                  into a tree of height <MathFormula tex="\log_2 8 = 3" />. Count the boxes in Panel B: 4 boxes at{' '}
+                  <code>t = 1</code>, 2 boxes at <code>t = 2</code>, and 1 box at <code>t = 3</code> ={' '}
+                  <MathFormula tex="4 + 2 + 1 = 7" /> additions total (<MathFormula tex="T_1 = 7" />), completed in{' '}
+                  <MathFormula tex="T_4 = 3" /> wall-clock steps!
+                </li>
+              </ol>
+              <p>
+                Notice what happens as <MathFormula tex="n" /> grows to <MathFormula tex="n = 1{,}024" />: the serial loop
+                still has <MathFormula tex="T_1 / T_\infty = 1" />, while the tree has <MathFormula tex="T_1 = 1{,}023" />{' '}
+                and <MathFormula tex="T_\infty = 10" />—exposing <MathFormula tex="102.3\times" /> parallelism!
+              </p>
+            </>
+          ),
+          terms: ['Computation DAG', 'Work (T₁)', 'Span / Critical Path (T∞)'],
         },
         {
           id: 'parallelism-ratio-and-speedup-laws',
@@ -396,16 +563,29 @@ export const workSpanAndBrentTopic: Topic = {
           notes: (
             <>
               <p>
+                Step through the four-stage <code>Derivation</code> above and check how both lower bounds work together:
+              </p>
+              <ol>
+                <li>
+                  <strong>Steps 1–2 (Work Law &amp; Span Law):</strong> Think of Work <MathFormula tex="T_1 / P" /> as
+                  dividing total food among <MathFormula tex="P" /> workers, and Span <MathFormula tex="T_\infty" /> as
+                  the single slowest recipe chain that cannot be split. Neither bound can ever be beaten, so{' '}
+                  <MathFormula tex="T_P \ge \max(T_1/P,\, T_\infty)" />.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (Speedup &amp; Slackness):</strong> Plugging in our 8-element sum tree (
+                  <MathFormula tex="T_1 = 7, T_\infty = 3" />) on <MathFormula tex="P = 4" /> cores gives{' '}
+                  <MathFormula tex="S_4 \le \min(4,\, 7/3) = 2.33\times" />. Only when <strong>slackness</strong>{' '}
+                  <MathFormula tex="T_1 / (P \cdot T_\infty) \gg 1" /> (e.g., <MathFormula tex="n = 1{,}024" /> elements
+                  on <MathFormula tex="P = 4" /> cores) does speedup approach <MathFormula tex="P" />.
+                </li>
+              </ol>
+              <p>
                 Notice the subtle distinction between <strong>Speedup</strong> relative to the <em>same</em> parallel
                 algorithm on 1 core (<MathFormula tex="T_1 / T_P" />) versus <strong>Absolute Speedup</strong> relative
-                to the fastest known sequential algorithm (<MathFormula tex="T_{\text{seq}}^* / T_P" />).
-              </p>
-              <p>
-                An algorithm is called <strong>work-efficient</strong> when its parallel work matches the optimal
-                sequential complexity: <MathFormula tex="T_1(n) = \Theta(T_{\text{seq}}^*(n))" />. In Chapter 4, we
-                will see how Blelloch’s parallel prefix scan carefully preserves <MathFormula tex="T_1 = \Theta(n)" />{' '}
-                while achieving <MathFormula tex="T_\infty = \Theta(\log n)" />, whereas naive Hillis–Steele scan
-                incurs <MathFormula tex="T_1 = \Theta(n \log n)" />.
+                to the fastest known sequential algorithm (<MathFormula tex="T_{\text{seq}}^* / T_P" />). An algorithm is{' '}
+                <strong>work-efficient</strong> when <MathFormula tex="T_1(n) = \Theta(T_{\text{seq}}^*(n))" /> (as we
+                will see in Chapter 4 with Blelloch scan vs. Hillis–Steele scan).
               </p>
               <Callout kind="pitfall" title="Superlinear Speedup Myths">
                 Under the pure DAG model, <MathFormula tex="S_P &gt; P" /> is mathematically impossible by the Work Law.
@@ -544,6 +724,7 @@ export const workSpanAndBrentTopic: Topic = {
           title: 'Diagnostic Check: Work Law, Span Law & Parallelism Ceiling',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 2.1.1',
+          fragments: 0,
           takeaway:
             'Whenever P exceeds T₁ / T∞, the Span Law T_P ≥ T∞ dominates and caps achievable speedup at T₁ / T∞.',
           visual: (
@@ -577,11 +758,28 @@ export const workSpanAndBrentTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Keep the direction of inequalities crystal clear: <MathFormula tex="\max(T_1/P, T_\infty)" /> is a{' '}
-              <strong>lower bound</strong> on runtime <MathFormula tex="T_P" />, while in Section 2.1.2 Brent’s Theorem
-              proves <MathFormula tex="T_1/P + T_\infty" /> is an <strong>upper bound</strong>!
-            </p>
+            <>
+              <p>
+                Walk through the two lower bounds step by step:
+              </p>
+              <ol>
+                <li>
+                  <strong>Work Law:</strong> <MathFormula tex="T_{16} \ge T_1 / P = 120 / 16 = 7.5\text{ ms}" />.
+                </li>
+                <li>
+                  <strong>Span Law:</strong> <MathFormula tex="T_{16} \ge T_\infty = 15\text{ ms}" />.
+                </li>
+                <li>
+                  <strong>Take the maximum:</strong> <MathFormula tex="\max(7.5,\, 15) = 15\text{ ms}" />, so speedup is
+                  capped at <MathFormula tex="T_1 / T_{16} = 120 / 15 = 8\times" />—half the cores stay idle on average!
+                </li>
+              </ol>
+              <p>
+                Keep the direction of inequalities crystal clear: <MathFormula tex="\max(T_1/P, T_\infty)" /> is a{' '}
+                <strong>lower bound</strong> on runtime <MathFormula tex="T_P" />, while in Section 2.1.2 Brent’s Theorem
+                proves <MathFormula tex="T_1/P + T_\infty" /> is an <strong>upper bound</strong>!
+              </p>
+            </>
           ),
         },
       ],
@@ -731,21 +929,21 @@ export const workSpanAndBrentTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why the greedy incomplete-step argument is one of the cleanest proofs in parallel algorithms:
+                Read the left and right panels of <code>GreedySchedulingSvg</code> above side by side to see why every
+                time step of a greedy scheduler must make measurable progress:
               </p>
               <ol>
                 <li>
-                  Suppose at step <MathFormula tex="t" />, fewer than <MathFormula tex="P" /> tasks are ready (no
-                  unmet predecessors).
+                  <strong>Panel A (Complete Step — ≥ 4 ready tasks):</strong> Cores 0, 1, 2, and 3 all execute ready
+                  tasks simultaneously, retiring <MathFormula tex="P = 4" /> units of Work in 1 step. There can be at
+                  most <MathFormula tex="\lfloor T_1 / P \rfloor" /> such steps before all work runs out.
                 </li>
                 <li>
-                  Because the scheduler is <strong>work-conserving</strong> (greedy), it never leaves a ready task
-                  sitting in a queue while a core sits idle—so <em>every</em> ready task in the remaining DAG executes
-                  at step <MathFormula tex="t" />.
-                </li>
-                <li>
-                  Every longest path in any DAG must start at a ready (in-degree 0) node. Executing all ready nodes
-                  therefore chops the head off every longest path, reducing remaining Span by 1!
+                  <strong>Panel B (Incomplete Step — &lt; 4 ready tasks):</strong> Only 2 tasks are unblocked, so Cores 2
+                  and 3 sit idle. Crucially, because the scheduler is <strong>work-conserving</strong> (never leaves a
+                  ready task queued while a core is free), <em>every</em> unblocked source node of the remaining DAG runs
+                  right now—chopping the head off every longest path and shrinking remaining Span by 1! Thus at most{' '}
+                  <MathFormula tex="T_\infty" /> incomplete steps can ever happen.
                 </li>
               </ol>
               <Callout kind="research" title="From Greedy Theory to Work-Stealing Runtimes">
@@ -877,6 +1075,7 @@ double par_sum(const double *a, size_t lo, size_t hi) {
           title: 'Diagnostic Check: Applying Brent’s Scheduling Theorem',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 2.1.2',
+          fragments: 0,
           takeaway:
             'Brent’s Theorem bounds greedy runtime from above by T_P ≤ T₁/P + T∞ (and tightly by (T₁ − T∞)/P + T∞), guaranteeing near-linear speedup when T₁/P ≫ T∞.',
           visual: (
@@ -910,12 +1109,27 @@ double par_sum(const double *a, size_t lo, size_t hi) {
             />
           ),
           notes: (
-            <p>
-              Notice how high slackness helps here: <MathFormula tex="\bar{P} = T_1 / T_\infty = 400 / 20 = 20" />, which
-              is <MathFormula tex="2\times" /> the core count <MathFormula tex="P = 10" />—ensuring speedup of at least{' '}
-              <MathFormula tex="400 / 58 \approx 6.9\times" /> and up to <MathFormula tex="10\times" /> regardless of
-              greedy tie-breaking order.
-            </p>
+            <>
+              <p>
+                Plug the numbers into both bounds cleanly:
+              </p>
+              <ul>
+                <li>
+                  <strong>Lower bound (Work &amp; Span Laws):</strong>{' '}
+                  <MathFormula tex="T_{10} \ge \max(400 / 10,\, 20) = \max(40,\, 20) = 40\text{ ms}" />.
+                </li>
+                <li>
+                  <strong>Upper bound (Brent’s Theorem):</strong>{' '}
+                  <MathFormula tex="T_{10} \le (400 - 20)/10 + 20 = 38 + 20 = 58\text{ ms}" /> (or loose form{' '}
+                  <MathFormula tex="400/10 + 20 = 60\text{ ms}" />).
+                </li>
+              </ul>
+              <p>
+                Notice how high slackness (<MathFormula tex="\bar{P} = T_1 / T_\infty = 400 / 20 = 20" />, which is{' '}
+                <MathFormula tex="2\times" /> the core count <MathFormula tex="P = 10" />) guarantees speedup of at least{' '}
+                <MathFormula tex="400 / 58 \approx 6.9\times" /> regardless of greedy tie-breaking order.
+              </p>
+            </>
           ),
         },
       ],

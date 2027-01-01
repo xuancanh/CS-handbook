@@ -264,21 +264,27 @@ export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the unified pattern across all three algorithms—directly inheriting Chapter 3’s PRAM lessons:
+                Walk across the three panels of <code>CcMstMisSvg</code> above from left to right—each replaces a
+                sequential priority queue or union-find loop with an <MathFormula tex="O(\log V)" />-round local rule:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>No Global Priority Queue:</strong> Prim’s MST and sequential Dijkstra/DFS serialize on a single
-                  min-heap. Borůvka, Shiloach–Vishkin, and Luby’s MIS operate <em>locally at every vertex/edge in
-                  parallel</em> and converge in <MathFormula tex="O(\log V)" /> synchronous or asynchronous rounds!
+                  <strong>1. Shiloach–Vishkin / Afforest (CC):</strong> Vertices hook larger component IDs into smaller
+                  IDs and shortcut pointers (`p[u] = p[p[u]]`). Afforest adds <MathFormula tex="k = 2" /> neighbor
+                  sampling first to identify the giant component and skip scanning its internal edges.
                 </li>
                 <li>
-                  <strong>Work Efficiency:</strong> Simple Shiloach–Vishkin does <MathFormula tex="O((V+E)\log V)" />{' '}
-                  work, whereas <strong>Afforest</strong> (Sutton et al., IPDPS 2018) achieves near-linear{' '}
-                  <MathFormula tex="O(E)" /> practical work on power-law graphs by sampling <MathFormula tex="k = 2" />{' '}
-                  neighbors first!
+                  <strong>2. Parallel Borůvka (MST):</strong> Every component independently selects its minimum-weight
+                  outgoing edge (here <code>w=3</code> beats <code>w=9</code>) and merges concurrently—halving
+                  component count every round for at most <MathFormula tex="\log_2 V" /> rounds!
                 </li>
-              </ul>
+                <li>
+                  <strong>3. Luby’s MIS:</strong> Look at the 3-vertex triangle with random scores{' '}
+                  <code>0.91, 0.42, 0.18</code>. Because <code>0.91</code> is strictly larger than both neighbors, it
+                  enters the Maximal Independent Set immediately and deletes itself plus neighbors <code>0.42, 0.18</code>—eliminating
+                  at least half the edges in expectation per round!
+                </li>
+              </ol>
             </>
           ),
           terms: ['Parallel Borůvka Minimum Spanning Tree (MST)', 'Luby’s Maximal Independent Set (MIS)'],
@@ -393,10 +399,105 @@ export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
           ],
         },
         {
+          id: 'boruvka-mst-and-luby-mis-worked-trace',
+          title: 'Worked Traces: Parallel Borůvka MST & Luby’s Randomized MIS',
+          subtitle: 'Hand-tracing 4-component Borůvka edge contraction and Luby’s symmetry-breaking round on small concrete graphs',
+          tag: 'Mechanism · Concrete Traces',
+          fragments: 2,
+          takeaway:
+            'Borůvka merges components without global sorting by picking each super-vertex’s lightest outgoing edge (breaking ties by edge ID to avoid cycles); Luby’s MIS breaks symmetric ties via random per-vertex priorities.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="Worked Trace: Parallel Borůvka MST on 4-Vertex Square {A–B:2, B–C:5, C–D:1, D–A:4, A–C:3}"
+                columns={['Borůvka Round', 'Min Outgoing Edge per Component', 'Merged Super-Vertices & MST Edges']}
+                steps={[
+                  {
+                    label: 'Round 0 (4 Comp)',
+                    summary: 'Every vertex starts as its own singleton component: {A}, {B}, {C}, {D}.',
+                    state: {
+                      'Components': '{A}, {B}, {C}, {D} (4 total)',
+                      'MST Edges': '∅',
+                    },
+                  },
+                  {
+                    label: 'Round 1 (Parallel Min)',
+                    summary: 'All 4 components pick their lightest outgoing edge simultaneously: A→B(2), B→A(2), C→D(1), D→C(1).',
+                    state: {
+                      'Picked Edges': '{A–B (w=2), C–D (w=1)} (note A–B picked twice, deduped)',
+                      'Components Left': '{A, B} and {C, D} (4 → 2 components!)',
+                    },
+                  },
+                  {
+                    label: 'Round 2 (Merge Final)',
+                    status: 'ok',
+                    summary: '{A,B} picks lightest edge to {C,D}: A–C(3) vs B–C(5) vs D–A(4) → A–C(3) wins!',
+                    state: {
+                      'Picked Edge': 'A–C (w=3)',
+                      'Final MST (Total w=6)': '{A–B(2), C–D(1), A–C(3)} in 2 rounds!',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Breaking Equal-Weight Cycles in Borůvka</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      If a triangle has equal weights <code>(w=5, w=5, w=5)</code>, could three components pick a cycle{' '}
+                      <code>A→B, B→C, C→A</code>? Yes—unless we break ties consistently by{' '}
+                      <strong>lexicographic (weight, edge_id)</strong>! A strict total order guarantees zero cycles!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Why Luby’s MIS Uses Random Priorities
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      In a deterministic ring of identical nodes, every node looks identical and cannot pick an
+                      independent set simultaneously. Assigning independent random hashes{' '}
+                      <MathFormula tex="r(v) \in [0, 1)" /> lets every strict local maximum{' '}
+                      <MathFormula tex="r(v) &gt; \max_{u \in N(v)} r(u)" /> join the MIS safely in parallel!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 4-vertex Borůvka <code>StateTrace</code> above step by step:
+              </p>
+              <ol>
+                <li>
+                  <strong>Round 1:</strong> Each of the 4 singleton components scans its own incident edges in parallel.{' '}
+                  <code>A</code> and <code>B</code> both pick <code>A–B (w=2)</code>, while <code>C</code> and{' '}
+                  <code>D</code> both pick <code>C–D (w=1)</code>. Notice that 4 components collapsed to 2 components in
+                  one parallel step—component count at least halves every round!
+                </li>
+                <li>
+                  <strong>Round 2:</strong> Super-vertex <code>{'{A,B}'}</code> and super-vertex <code>{'{C,D}'}</code>{' '}
+                  both find the minimum-weight cross-component edge <code>A–C (w=3)</code>, finishing the MST of total
+                  weight <MathFormula tex="2 + 1 + 3 = 6" /> in <MathFormula tex="2 = \log_2 4" /> rounds!
+                </li>
+              </ol>
+              <p>
+                On a <MathFormula tex="V" />-vertex graph, Borůvka takes at most <MathFormula tex="\lceil \log_2 V \rceil" />{' '}
+                rounds (<MathFormula tex="O(E \log V)" /> work, <MathFormula tex="O(\log^2 V)" /> span).
+              </p>
+            </>
+          ),
+          terms: ['Parallel Borůvka Minimum Spanning Tree (MST)', 'Luby’s Maximal Independent Set (MIS)'],
+        },
+        {
           id: 'check-afforest-and-boruvka',
           title: 'Diagnostic Check: Afforest Giant-Component Skipping & Parallel MST',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 7.2.1',
+          fragments: 0,
           takeaway:
             'Afforest remains 100% exact even when skipping vertices already in c_giant because non-giant endpoints still scan all their incident edges and hook into c_giant.',
           visual: (
@@ -430,11 +531,17 @@ export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note that this invariant requires an <strong>undirected</strong> symmetric graph representation (where
-              every edge <MathFormula tex="\{u, v\}" /> is stored in both <MathFormula tex="u" />’s and{' '}
-              <MathFormula tex="v" />’s CSR lists).
-            </p>
+            <>
+              <p>
+                Keep the exact undirected invariant in mind: every edge <MathFormula tex="\{u, v\}" /> lives in{' '}
+                <em>both</em> <code>u</code>’s and <code>v</code>’s CSR lists.
+              </p>
+              <p>
+                Because <code>u</code> is already inside <code>c_giant</code>, <code>u</code> skips scanning its edges;
+                because satellite vertex <code>v</code> has <code>p[v] ≠ c_giant</code>, <code>v</code> still scans all
+                its edges—including <code>(v, u)</code>—and hooks into <code>c_giant</code> with 100% exactness!
+              </p>
+            </>
           ),
         },
       ],
@@ -465,36 +572,57 @@ export const connectedComponentsMstMisAndGpuGraphsTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <MerrillAnd2dPartitionSvg />
-              <Fragment index={1}>
-                <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--accent)' }}>
-                  <span className="mono" style={{ fontSize: '0.77rem', fontWeight: 700, color: 'var(--accent)' }}>
-                    Why 1D METIS Breaks on Scale-Free Graphs:{' '}
-                  </span>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    METIS (k-way multilevel edge-cut) shines on regular 2D/3D finite-element meshes with bounded degree,
-                    but on power-law graphs a 1D row cut leaves hubs touching all <MathFormula tex="P" /> GPUs.{' '}
-                    <strong>2D checkerboard partitioning</strong> (vertex-cut) limits every vertex’s replica sync to{' '}
-                    <MathFormula tex="\sqrt{P}" /> GPUs along its row/column!
-                  </span>
-                </div>
-              </Fragment>
+              <div className="lab-grid-2">
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--accent)' }}>
+                    <div className="mono" style={{ fontSize: '0.77rem', fontWeight: 700, color: 'var(--accent)' }}>
+                      Quick Primer: GPU Warps &amp; CTAs (Full Detail in Ch. 8)
+                    </div>
+                    <p style={{ margin: '0.2rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      A Graphics Processing Unit (GPU) executes 32 threads in lockstep as a <strong>warp</strong>, grouped
+                      into a thread block called a <strong>CTA (Cooperative Thread Array)</strong>. If 1 thread in a warp
+                      gets a 50k-edge hub, the other 31 threads wait idle! Merrill groups hub edges across whole warps
+                      or CTAs and reads adjacent memory in coalesced 128-byte bursts.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={1}>
+                  <div className="panel-box" style={{ padding: '0.6rem 0.85rem', borderColor: 'var(--ok)' }}>
+                    <div className="mono" style={{ fontSize: '0.77rem', fontWeight: 700, color: 'var(--ok)' }}>
+                      Why 1D METIS Breaks on Scale-Free Graphs
+                    </div>
+                    <p style={{ margin: '0.2rem 0 0', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      METIS (k-way multilevel edge-cut) shines on regular 2D/3D finite-element meshes with bounded degree,
+                      but on power-law graphs a 1D row cut leaves hubs touching all <MathFormula tex="P" /> GPUs.{' '}
+                      <strong>2D checkerboard partitioning</strong> (vertex-cut) limits every vertex’s replica sync to{' '}
+                      <MathFormula tex="\sqrt{P}" /> GPUs along its row/column!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
-                On a GPU (detailed further in Chapter 8), launching 1 thread per frontier vertex destroys SIMT
-                efficiency: if Thread 0 expands a 50,000-edge celebrity hub while Threads 1–31 finish 2 edges each, all 31
-                peer lanes in that warp sit idle for 49,998 iterations!
+                Walk through Panels A and B of <code>MerrillAnd2dPartitionSvg</code> above:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Merrill, Garland &amp; Grimshaw (PPoPP 2012):</strong> Performs a parallel prefix scan over
-                  frontier vertex degrees, partitions edge offsets into fixed-size <strong>CTA (thread-block)</strong>{' '}
-                  tiles, and uses warp/CTA binary search (<code>MergePath</code>) in shared memory so all threads in a
-                  CTA expand adjacent edges of even a 1M-degree hub in 128-byte coalesced memory transactions!
+                  <strong>Panel A (Merrill GPU Expansion):</strong> Instead of assigning 1 GPU thread per vertex, Merrill,
+                  Garland &amp; Grimshaw (PPoPP 2012) route frontier vertices by degree tier: tiny vertices run per-thread,
+                  medium vertices share a 32-thread <strong>warp</strong> (exchanging offsets via{' '}
+                  <code>__shfl_sync</code> register shuffles), and mega-hubs (&gt;256 edges) recruit an entire{' '}
+                  <strong>CTA (thread block)</strong> via prefix-sum flattening so all threads expand contiguous edges in
+                  128-byte coalesced transactions!
                 </li>
-              </ul>
+                <li>
+                  <strong>Panel B (Multi-GPU 2D Checkerboard):</strong> Notice the highlighted row and column around{' '}
+                  <code>G(1,1)</code>: placing edges on a <MathFormula tex="\sqrt{P} \times \sqrt{P}" /> grid ensures a
+                  vertex only replicates across its 1 row + 1 column (<MathFormula tex="O(\sqrt{P})" /> peers) instead of
+                  all <MathFormula tex="P" /> GPUs!
+                </li>
+              </ol>
             </>
           ),
           terms: ['Merrill Scan-Based Warp/CTA Load Balancing', '2D Checkerboard vs. METIS Partitioning'],
@@ -609,6 +737,7 @@ for (int64_t depth = 1; nvals > 0; ++depth) {
           title: 'Interactive Lab: Push–Pull Crossover, Merrill Skew & Afforest Skip',
           subtitle: 'Simulate Beamer α/β BFS thresholds, hub-degree GPU balancing, and Afforest giant-component skipping',
           tag: 'Interactive Lab · Section 7.2.2',
+          fragments: 0,
           takeaway:
             'Combining Beamer Push–Pull direction switching, Merrill prefix-scan edge balancing, and Afforest neighbor sampling cuts irregular graph memory traffic by 4×–10×.',
           visual: <ParallelGraphBfsLab />,
@@ -639,6 +768,7 @@ for (int64_t depth = 1; nvals > 0; ++depth) {
           title: 'Diagnostic Check: GPU Load Balancing & Multi-GPU Partitioning',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 7.2.2',
+          fragments: 0,
           takeaway:
             'Merrill scan-based expansion eliminates hub warp starvation via prefix-sum edge flattening; 2D checkerboard partitioning caps vertex replication at O(√P) across GPUs.',
           visual: (

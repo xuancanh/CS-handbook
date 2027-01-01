@@ -101,52 +101,52 @@ function B4UtilizationSvg() {
       aria-label="Comparison of 35% WAN utilization under legacy shortest-path ECMP versus over 95% utilization in Google B4 and Microsoft SWAN via centralized Multi-Commodity Flow traffic engineering"
     >
       {/* Left: Legacy ECMP */}
-      <rect x="14" y="10" width="396" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.6" />
-      <text x="212" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
+      <rect x="14" y="10" width="400" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.6" />
+      <text x="214" y="32" textAnchor="middle" fontSize="11.0" fontWeight="700" fill="var(--danger)">
         Legacy IGP / ECMP WAN: ~35–40% Average Utilization
       </text>
-      <text x="212" y="49" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
+      <text x="214" y="49" textAnchor="middle" fontSize="9.1" fill="var(--text-muted)">
         Shortest path saturates while non-shortest fibers sit nearly empty
       </text>
 
-      <rect x="34" y="68" width="356" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <rect x="34" y="68" width="340" height="32" rx="6" fill="var(--danger)" opacity="0.22" />
-      <text x="212" y="88" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Direct Path A-&gt;B: 100% SATURATED (Drops Backup Traffic)
+      <rect x="30" y="68" width="368" height="32" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <rect x="30" y="68" width="352" height="32" rx="6" fill="var(--danger)" opacity="0.22" />
+      <text x="214" y="88" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Direct A-&gt;B: 100% SATURATED (Drops Backup Traffic)
       </text>
 
-      <rect x="34" y="114" width="356" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <rect x="34" y="114" width="42" height="32" rx="6" fill="var(--text-muted)" opacity="0.25" />
-      <text x="212" y="134" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        2-Hop Path A-&gt;C-&gt;B: ~10% Utilized (Wasted $$$ Fiber)
+      <rect x="30" y="114" width="368" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <rect x="30" y="114" width="42" height="32" rx="6" fill="var(--text-muted)" opacity="0.25" />
+      <text x="214" y="134" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        2-Hop A-&gt;C-&gt;B: ~10% Utilized (Wasted $$$ Fiber)
       </text>
 
-      <text x="212" y="172" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="214" y="172" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--danger)">
         Requires 2.5x–3x fiber overprovisioning to absorb burst peaks
       </text>
 
       {/* Right: B4 / SWAN */}
-      <rect x="430" y="10" width="396" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="628" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+      <rect x="426" y="10" width="400" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="626" y="32" textAnchor="middle" fontSize="11.0" fontWeight="700" fill="var(--ok)">
         Google B4 &amp; Microsoft SWAN: &gt;95% Link Utilization
       </text>
-      <text x="628" y="49" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
+      <text x="626" y="49" textAnchor="middle" fontSize="9.0" fill="var(--text-muted)">
         Multi-Commodity Flow LP + Weighted-ECMP (WCMP) + Bandwidth Calendaring
       </text>
 
-      <rect x="450" y="68" width="356" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <rect x="450" y="68" width="338" height="32" rx="6" fill="var(--ok)" opacity="0.22" />
-      <text x="628" y="88" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Direct Path A-&gt;B: 95% (Priority 1 Interactive + Slice of P2)
+      <rect x="442" y="68" width="368" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <rect x="442" y="68" width="350" height="32" rx="6" fill="var(--ok)" opacity="0.22" />
+      <text x="626" y="88" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Direct A-&gt;B: 95% (P1 Interactive + Slice of P2)
       </text>
 
-      <rect x="450" y="114" width="356" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <rect x="450" y="114" width="330" height="32" rx="6" fill="var(--accent)" opacity="0.2" />
-      <text x="628" y="134" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        2-Hop Path A-&gt;C-&gt;B: 93% (Elastic Replication + Bulk Backup)
+      <rect x="442" y="114" width="368" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <rect x="442" y="114" width="342" height="32" rx="6" fill="var(--accent)" opacity="0.2" />
+      <text x="626" y="134" textAnchor="middle" fontSize="9.1" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        2-Hop A-&gt;C-&gt;B: 93% (Replication + Bulk Backup)
       </text>
 
-      <text x="628" y="172" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="626" y="172" textAnchor="middle" fontSize="9.0" fontFamily="var(--font-mono)" fill="var(--ok)">
         Zero-transient two-phase updates prevent micro-burst drops
       </text>
     </svg>
@@ -171,8 +171,8 @@ function AndromedaNitroVpcSvg() {
       </defs>
 
       {/* Left: Google Andromeda */}
-      <rect x="14" y="10" width="396" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="212" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+      <rect x="12" y="10" width="402" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="213" y="32" textAnchor="middle" fontSize="11.0" fontWeight="700" fill="var(--accent)">
         A. Google Andromeda: Hierarchical Fast-Path + Hoverboards
       </text>
 
@@ -208,36 +208,36 @@ function AndromedaNitroVpcSvg() {
       <line x1="97" y1="94" x2="138" y2="120" stroke="var(--warn)" strokeWidth="1.8" strokeDasharray="3 2" markerEnd="url(#vpc-arr-w)" />
       <line x1="286" y1="120" x2="327" y2="94" stroke="var(--warn)" strokeWidth="1.8" strokeDasharray="3 2" markerEnd="url(#vpc-arr-w)" />
 
-      <text x="212" y="192" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="213" y="192" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Avoids O(N^2) host flow explosion while keeping hot paths direct
       </text>
 
       {/* Right: AWS Nitro */}
-      <rect x="430" y="10" width="396" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="628" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--purple)">
+      <rect x="426" y="10" width="402" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="627" y="32" textAnchor="middle" fontSize="11.0" fontWeight="700" fill="var(--purple)">
         B. AWS Nitro VPC: Dedicated Hardware PCIe Offload
       </text>
 
-      <rect x="450" y="50" width="356" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="628" y="70" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="442" y="50" width="370" height="52" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="627" y="70" textAnchor="middle" fontSize="10.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Guest EC2 Instance (100% Host CPU &amp; RAM!)
       </text>
-      <text x="628" y="88" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Speaks directly to SR-IOV Virtual Function (ENA) — 0 hypervisor tax
+      <text x="627" y="88" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Direct SR-IOV Virtual Function (ENA) — 0 hypervisor tax
       </text>
 
-      <line x1="628" y1="102" x2="628" y2="122" stroke="var(--purple)" strokeWidth="2.2" />
+      <line x1="627" y1="102" x2="627" y2="122" stroke="var(--purple)" strokeWidth="2.2" />
 
-      <rect x="450" y="124" width="356" height="54" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="628" y="144" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="442" y="124" width="370" height="54" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="627" y="144" textAnchor="middle" fontSize="10.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         Nitro VPC Card (Custom Hardware ASIC)
       </text>
-      <text x="628" y="162" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="627" y="162" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Geneve Encap + Security Group Conntrack + NAT + Rate Limit
       </text>
 
-      <text x="628" y="195" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Hardware cryptographic isolation + deterministic multi-100 Gbps line rate
+      <text x="627" y="195" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        HW crypto isolation + deterministic multi-100G line rate
       </text>
     </svg>
   );
@@ -462,11 +462,12 @@ export const virtualSwitchingWanTeAndP4Topic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Early OVS (v1.x) cached exact 5-tuple <strong>microflows</strong> in the kernel: every
-                      new ephemeral source port missed and stalled on a Netlink upcall! Modern OVS tracks which
-                      header bits <code>ovs-vswitchd</code> actually inspected during OpenFlow{' '}
-                      <strong>Tuple Space Search (TSS)</strong>—emitting a{' '}
-                      <strong>Megaflow mask</strong> (e.g., <code>tp_src=0x0000</code> wildcarded) so 1
-                      entry serves millions of connections.
+                      new ephemeral source port missed and stalled on a <strong>Netlink upcall</strong> (a
+                      kernel-to-userspace socket message asking <code>ovs-vswitchd</code> how to handle the new
+                      flow)! Modern OVS tracks which header bits <code>ovs-vswitchd</code> actually inspected during
+                      OpenFlow <strong>Tuple Space Search (TSS</strong> — grouping wildcard rules by bitmask into
+                      separate hash tables)—emitting a <strong>Megaflow mask</strong> (e.g.,{' '}
+                      <code>tp_src=0x0000</code> wildcarded) so 1 entry serves millions of connections.
                     </p>
                   </div>
                 </Fragment>
@@ -566,9 +567,11 @@ export const virtualSwitchingWanTeAndP4Topic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       <strong>Data Plane Development Kit (DPDK)</strong> replaces Linux kernel interrupts and{' '}
-                      <code>sk_buff</code> allocations with userspace <strong>Poll Mode Drivers (PMDs)</strong>{' '}
-                      spinning in a tight loop over 2 MB/1 GB hugepage rings. Throughput jumps ~8x over kernel
-                      OVS, but pinned PMD cores sit at <strong>100% CPU utilization</strong> even at 0% traffic!
+                      <code>sk_buff</code> (the Linux kernel per-packet socket buffer struct) allocations with
+                      userspace <strong>Poll Mode Drivers (PMDs)</strong> spinning in a tight loop over{' '}
+                      <strong>hugepage rings</strong> (large 2 MiB / 1 GiB pinned memory pages avoiding
+                      virtual-memory TLB translation misses). Throughput jumps ~8x over kernel OVS, but pinned PMD
+                      cores sit at <strong>100% CPU utilization</strong> even at 0% traffic!
                     </p>
                   </div>
                 </Fragment>
@@ -578,12 +581,13 @@ export const virtualSwitchingWanTeAndP4Topic: Topic = {
                       2. SmartNIC / Data Processing Unit (DPU) TC flower Offload
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Modern SmartNICs/DPUs (NVIDIA BlueField, Intel IPU) embed a hardware{' '}
-                      <strong>eSwitch</strong>. When <code>hw-offload=true</code>, <code>ovs-vswitchd</code>{' '}
-                      translates Megaflows into Linux <strong>Traffic Control (TC)</strong>{' '}
-                      <code>flower</code> rules pushed straight into NIC silicon—delivering packets via{' '}
-                      <strong>Single-Root I/O Virtualization (SR-IOV) Virtual Functions (VFs)</strong> with
-                      zero host CPU overhead.
+                      Modern SmartNICs/DPUs (NVIDIA BlueField, Intel Infrastructure Processing Unit [IPU]) embed a
+                      hardware <strong>eSwitch</strong> (an embedded switch inside the NIC silicon). When{' '}
+                      <code>hw-offload=true</code>, <code>ovs-vswitchd</code> translates Megaflows into Linux{' '}
+                      <strong>Traffic Control (TC)</strong> <code>flower</code> rules pushed straight into NIC
+                      silicon—delivering packets via{' '}
+                      <strong>Single-Root I/O Virtualization (SR-IOV) Virtual Functions (VFs)</strong> with zero
+                      host CPU overhead.
                     </p>
                   </div>
                 </Fragment>
@@ -643,7 +647,15 @@ export const virtualSwitchingWanTeAndP4Topic: Topic = {
           takeaway:
             'Google B4 and Microsoft SWAN replace myopic shortest-path ECMP with centralized Multi-Commodity Flow optimization and capacity-preserving two-phase updates, driving WAN utilization past 95%.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.6rem 0.85rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                <strong>Context — Google B4 &amp; Microsoft SWAN:</strong> <strong>Google B4</strong> (Google&apos;s
+                global inter-datacenter WAN SDN) and <strong>Microsoft SWAN</strong> (Microsoft&apos;s Software-Driven
+                WAN controller) replaced traditional <strong>IGP (Interior Gateway Protocol</strong> — distributed
+                shortest-path routing like OSPF/IS-IS) with centralized{' '}
+                <strong>Linear Programming (LP</strong> — mathematical optimization maximizing link utilization subject
+                to physical edge capacity constraints).
+              </div>
               <B4UtilizationSvg />
               <Derivation
                 title="B4 / SWAN Multi-Commodity Flow (MCF) Linear Program & Zero-Transient Updates"
@@ -744,10 +756,14 @@ export const virtualSwitchingWanTeAndP4Topic: Topic = {
                       2. AWS Nitro VPC: Zero-Hypervisor Hardware Offload
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      Instead of burning host x86 cores on virtual switching, AWS moved VPC encapsulation,
-                      security-group <code>conntrack</code>, Elastic Fabric Adapter (EFA) Scalable Reliable
-                      Datagram (SRD), and encryption onto custom <strong>Nitro PCIe ASICs</strong>—exposing an
-                      SR-IOV hardware NIC directly to the guest OS with near-bare-metal jitter.
+                      Instead of burning host x86 cores on virtual switching, AWS moved VPC encapsulation via{' '}
+                      <strong>Geneve (Generic Network Virtualization Encapsulation</strong> — an extensible UDP
+                      tunnel header), security-group <code>conntrack</code> (Linux stateful connection-tracking table),
+                      <strong>Elastic Fabric Adapter (EFA</strong> — HPC/ML bypass NIC) with{' '}
+                      <strong>Scalable Reliable Datagram (SRD</strong> — multipath out-of-order-tolerant transport),
+                      and encryption onto custom <strong>Nitro PCIe (Peripheral Component Interconnect Express)</strong>{' '}
+                      ASICs—exposing an SR-IOV <strong>Elastic Network Adapter (ENA)</strong> NIC directly to the
+                      guest OS with near-bare-metal jitter.
                     </p>
                   </div>
                 </Fragment>
@@ -827,10 +843,31 @@ export const virtualSwitchingWanTeAndP4Topic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Distributed update consistency (<em>consistent network updates</em>) is a classic SDN systems invariant:
-              never shift all flows in one blind broadcast when link slack is tight!
-            </p>
+            <>
+              <p>
+                Walk through why the 400 ms drop spike happens even when both the &ldquo;before&rdquo; and
+                &ldquo;after&rdquo; Multi-Commodity Flow (MCF) Linear Program plans are 100% valid:
+              </p>
+              <ol>
+                <li>
+                  <strong>Asynchronous update race:</strong> WAN switches cannot apply a global WCMP weight vector
+                  atomically on the exact same microsecond. If Switch A shifts 20 Gbps onto Link L before Switch B
+                  drains 20 Gbps off Link L, Link L momentarily carries 120% of capacity and tail-drops interactive
+                  RPCs during the 400 ms transition window.
+                </li>
+                <li>
+                  <strong>SWAN / B4 staged solution:</strong> Both systems reserve a small safety headroom{' '}
+                  <code>α</code> (e.g., 5–10% capacity slack) and break large transitions into small incremental
+                  stages where old traffic drains before new splits are raised—guaranteeing every link stays below
+                  100% throughout the transition.
+                </li>
+                <li>
+                  <strong>Why the distractors fail:</strong> OVS Megaflows/DPDK (A) and OVSDB (B) operate on host
+                  virtual switches, while Andromeda Hoverboards and Nitro SR-IOV (D) belong to intra-datacenter cloud
+                  VPCs rather than global WAN updates.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -871,9 +908,12 @@ export const virtualSwitchingWanTeAndP4Topic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Unlike an x86 CPU (unpredictable cache misses, loops, branch mispredicts), a{' '}
-                      <strong>Protocol-Independent Switch Architecture (PISA)</strong> ASIC bans arbitrary
-                      loops inside <strong>Match–Action Units (MAUs)</strong>. Every packet marches
-                      strictly forward through 12–20 pipeline stages in ~1 ns per stage, using dedicated{' '}
+                      <strong>Protocol-Independent Switch Architecture (PISA)</strong> ASIC extracts fields into a{' '}
+                      <strong>Packet Header Vector (PHV</strong> — a fixed-width hardware register bus), routes
+                      packets through <strong>Virtual Output Queues (VOQs</strong> — per-egress-port buffer queues
+                      preventing head-of-line blocking), and bans arbitrary loops inside{' '}
+                      <strong>Match–Action Units (MAUs)</strong>. Every packet marches strictly forward through 12–20
+                      pipeline stages in ~1 ns per stage, using dedicated{' '}
                       <strong>Static Random-Access Memory (SRAM)</strong>, TCAM, and stateless/stateful{' '}
                       Arithmetic Logic Units (ALUs)—sustaining 12.8–51.2 Tbps!
                     </p>
@@ -1026,11 +1066,37 @@ control MyDeparser(packet_out pkt, in headers_t hdr) {
           notes: (
             <>
               <p>
-                Look at line 31: <code>hdr.ipv4.totalLen = hdr.ipv4.totalLen + 8;</code> (plus updating IPv4 header
-                checksum in a real <code>MyComputeChecksum</code> block). Because INT grows packet length by 8 bytes
-                per hop, operators must size datacenter path MTU (e.g., 9,000 B jumbo frames) or configure INT sinks
-                to strip telemetry headers before delivering packets to end hosts!
+                Walk step-by-step through all four control/parser blocks of <code>int_lpm_pipeline.p4</code>:
               </p>
+              <ol>
+                <li>
+                  <strong><code>MyParser</code> (Lines 8–12):</strong> Starts at <code>state start</code>, extracts the
+                  14-byte Ethernet header, branches on <code>hdr.eth.etherType == 0x0800</code> to{' '}
+                  <code>parse_ipv4</code>, and then inspects <code>hdr.ipv4.proto == 0xFE</code> to extract{' '}
+                  <code>hdr.int_shim</code> into the Packet Header Vector (PHV). Unknown protocols fall through to{' '}
+                  <code>accept</code> untouched.
+                </li>
+                <li>
+                  <strong><code>MyIngress</code> (Lines 14–22):</strong> Defines the <code>ipv4_lpm</code> Longest
+                  Prefix Match table (populated at runtime by the SDN controller via P4Runtime using the auto-generated{' '}
+                  <code>P4Info</code> schema). When matched, <code>forward(nhopMac, port)</code> rewrites the next-hop
+                  MAC, decrements IPv4 TTL, and assigns <code>meta.egress_spec</code>.
+                </li>
+                <li>
+                  <strong><code>MyEgress</code> (Lines 24–34):</strong> Runs <em>after</em> the packet traverses the
+                  Traffic Manager buffer, so hardware metadata now holds the true dequeue queue depth (
+                  <code>meta.deq_qdepth</code>). If <code>hdr.int_shim.isValid()</code>, it shifts{' '}
+                  <code>hdr.int_hops.push_front(1)</code>, stamps <code>(switch_id, egress_port, deq_qdepth)</code>,
+                  increments <code>hopCount</code>, and adds <code>8</code> bytes to <code>hdr.ipv4.totalLen</code>{' '}
+                  (a real program also recomputes IPv4 checksum in <code>MyComputeChecksum</code>).
+                </li>
+                <li>
+                  <strong><code>MyDeparser</code> (Lines 36–38):</strong> Re-emits only valid headers (
+                  <code>eth</code>, <code>ipv4</code>, <code>int_shim</code>, <code>int_hops</code>) onto the wire,
+                  followed by the original payload. Because INT adds 8 bytes per hop, size path MTU (e.g., 9,000 B
+                  jumbo frames) or strip INT at the sink switch before host delivery!
+                </li>
+              </ol>
               <Callout kind="invariant" title="No Dynamic Loops = Guaranteed Timing Closure">
                 Notice <code>int_hop_t[4]</code> has a statically bounded size (4 hops) and <code>MyParser</code>{' '}
                 has an acyclic graph without unbounded recursion—guaranteeing the compiler maps every stage onto
@@ -1104,8 +1170,8 @@ control MyDeparser(packet_out pkt, in headers_t hdr) {
                       2. Production CI/CD: Batfish + HSA + Live Data-Plane Probes
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      <strong>Batfish</strong> simulates BGP/OSPF/ACL configs on pull requests to catch policy
-                      bugs pre-merge (solving the <em>control-to-FIB</em> gap), while{' '}
+                      <strong>Batfish</strong> simulates BGP/OSPF/ACL configs on Continuous Integration (CI) pull requests
+                      (PRs) to catch policy bugs pre-merge (solving the <em>control-to-FIB</em> gap), while{' '}
                       <strong>Header Space Analysis (HSA)</strong> / NetPlumber proves data-plane invariants
                       (<em>no path from Untrusted VLAN to Prod DB</em>). Together, they catch outages before
                       packets drop!
@@ -1118,10 +1184,32 @@ control MyDeparser(packet_out pkt, in headers_t hdr) {
           notes: (
             <>
               <p>
-                Why did formal network verification graduate from academia to production at AWS (Tiros/Zelkova),
-                Azure (SecGuru), Meta, and Alibaba? Because traditional testing (<code>ping</code>/<code>curl</code>)
-                only tests <em>one concrete IP/port</em>, whereas a wildcard ACL bug or BGP leak hides in an untested
-                corner of the <MathFormula tex="2^{104}" /> 5-tuple header space!
+                Walk left-to-right through all three complementary verification layers in the diagram:
+              </p>
+              <ol>
+                <li>
+                  <strong>Layer 1 — Batfish (Pre-Deploy CI / Control Plane):</strong> Runs on pull requests before
+                  configs ever touch routers. Batfish parses vendor BGP, OSPF, and ACL configurations, simulates
+                  convergence to compute exact per-device FIBs, and catches blackholes or route leaks before merge.
+                </li>
+                <li>
+                  <strong>Layer 2 — Header Space Analysis / HSA (Geometric Data Plane):</strong> Models every packet
+                  header as a point in <MathFormula tex="\{0, 1\}^L" /> and each switch as a transfer function{' '}
+                  <code>T(h, port)</code> propagating wildcard header cubes across hops—mathematically proving
+                  loop-freedom, reachability, and tenant slice isolation across the whole graph.
+                </li>
+                <li>
+                  <strong>Layer 3 — VeriFlow (Live &lt;1 ms Runtime Guard):</strong> Sits inline as a proxy on the
+                  Southbound channel between controller and switches. By slicing the header space into Equivalence
+                  Classes (ECs) inside a trie, each incoming <code>FlowMod</code> only re-checks the small subset
+                  of ECs intersecting that rule—blocking loop-forming or blackhole updates in <code>~0.4 ms</code>{' '}
+                  before touching switch silicon!
+                </li>
+              </ol>
+              <p>
+                Traditional testing (<code>ping</code>/<code>curl</code>) only probes <em>one concrete IP/port</em>,
+                whereas a wildcard ACL bug or BGP leak hides in an untested corner of the{' '}
+                <MathFormula tex="2^{104}" /> 5-tuple header space!
               </p>
               <Callout kind="research" title="Data-Plane vs. Control-Plane Verification">
                 <strong>HSA &amp; VeriFlow</strong> verify the <em>data plane</em> (given FIB/OpenFlow tables, can
@@ -1164,7 +1252,7 @@ control MyDeparser(packet_out pkt, in headers_t hdr) {
           visual: (
             <div className="lab-grid-2">
               <Fragment index={1} focusMode="highlight">
-                <div className="panel-box">
+                <div className="panel-box" style={{ minWidth: 0 }}>
                   <div className="panel-box-title">
                     1. Live Staff SDN &amp; Offload Triage CLI
                   </div>
@@ -1208,20 +1296,25 @@ ethtool -S eth0 | grep -E "rx_dropped|tcam|drop"`}</code>
                   <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.45rem' }}>
                     <div>
                       <strong>P4-Programmable SmartNICs / DPUs &amp; DASH:</strong> Microsoft Azure{' '}
-                      <strong>DASH</strong> (Disaggregated API for SONiC Hosts) moves millions of stateful
-                      VPC/conntrack flows onto P4-programmed DPUs (AMD Pensando, NVIDIA BlueField-3, Intel
-                      IPU), scaling to 10M+ CPS per server.
+                      <strong>DASH</strong> (Disaggregated API for <strong>SONiC</strong> [Software for Open
+                      Networking in the Cloud] Hosts) moves millions of stateful VPC/conntrack flows onto
+                      P4-programmed DPUs (AMD Pensando, NVIDIA BlueField-3, Intel IPU), scaling to 10M+{' '}
+                      <strong>CPS (Connections Per Second)</strong> per server.
                     </div>
                     <div>
                       <strong>Extended Berkeley Packet Filter (eBPF) / XDP Cloud-Native SDN:</strong>{' '}
                       Kubernetes Cilium replaces multi-table OVS/iptables with socket-level{' '}
-                      <code>eBPF</code> + <code>XDP</code> (eXpress Data Path) DSR and BGP EVPN—cutting
-                      service LB hops entirely.
+                      <code>eBPF</code> + <code>XDP</code> (eXpress Data Path){' '}
+                      <strong>DSR (Direct Server Return</strong> — backends reply directly to clients, bypassing
+                      the load balancer) and BGP <strong>EVPN (Ethernet VPN</strong> — BGP-based VXLAN control
+                      plane)—cutting service LB hops entirely.
                     </div>
                     <div>
                       <strong>AI Fabric Telemetry &amp; SRv6:</strong> Programmable ASICs stream nanosecond
-                      INT queue-depth telemetry into B4/Orion-style WAN controllers and AI collective schedulers
-                      to preempt RoCEv2 tail stalls.
+                      INT queue-depth telemetry into B4/Orion-style WAN controllers and{' '}
+                      <strong>SRv6 (Segment Routing IPv6</strong> — source-routed paths encoded in IPv6 headers)
+                      paths to preempt <strong>RoCEv2 (RDMA over Converged Ethernet v2</strong> — lossless Remote
+                      Direct Memory Access) tail stalls.
                     </div>
                   </div>
                 </div>
@@ -1269,11 +1362,34 @@ ethtool -S eth0 | grep -E "rx_dropped|tcam|drop"`}</code>
             'Hands-on exploration confirms how wildcard masking, centralized LP path splitting, and programmable PISA parsers eliminate software bottlenecks at each SDN layer.',
           visual: <SdnPipelineAndTeLab />,
           notes: (
-            <p>
-              Work through all three scenarios in Step-0 POE order: commit to a prediction first, then step through
-              initial lookup, pipeline action, and final metrics while toggling between Exact Microflow vs.
-              Megaflow vs. SmartNIC TC flower, Legacy ECMP vs. B4 WCMP, and Fixed-Function vs. P4 PISA!
-            </p>
+            <>
+              <p>
+                Run all three guided experiments in Step-0 POE (Predict → Observe → Explain) order inside the lab:
+              </p>
+              <ol>
+                <li>
+                  <strong>Tab 1 (<code>1. OpenFlow &amp; OVS Megaflow</code>):</strong> Commit to a prediction on Step 1,
+                  then step through 1 → 4. Toggle the <strong>Datapath</strong> buttons to contrast{' '}
+                  <em>Exact Microflow</em> (10,000 misses, 94% Host CPU, 0.4 Mpps/core) against{' '}
+                  <em>Megaflow Mask</em> (1 upcall then 9,999 hits via <code>src_port=0x0000</code>, 2.1 Mpps/core)
+                  and <em>SmartNIC TC flower</em> (hardware eSwitch hits 59.5 Mpps at &lt;2% CPU).
+                </li>
+                <li>
+                  <strong>Tab 2 (<code>2. Google B4 WAN TE</code>):</strong> Compare{' '}
+                  <em>IGP / Shortest-Path ECMP</em> (pins all 14 Gbps onto the 10G <code>S1-&gt;S2</code> link,
+                  dropping 4.0 Gbps while <code>S1-&gt;S3-&gt;S2</code> sits idle at 0%) against{' '}
+                  <em>Google B4 MCF LP (WCMP)</em> (shifts 4.5 Gbps of App B onto <code>S1-&gt;S3-&gt;S2</code>,
+                  delivering 14/14 Gbps with 0 drops and 95% bottleneck utilization).
+                </li>
+                <li>
+                  <strong>Tab 3 (<code>3. P4 PISA &amp; INT Telemetry</code>):</strong> Toggle{' '}
+                  <strong>Switch Silicon</strong> between <em>Fixed-Function ASIC</em> (ROM parser stops at{' '}
+                  <code>IPv4 proto=0xFE</code>, leaving INT headers opaque) and <em>P4 PISA Programmable</em>{' '}
+                  (parser transitions on <code>0xFE</code>, MAU pushes <code>sw_id=7, qdepth=42us</code> at line rate,
+                  and Deparser emits the updated packet in ~1 µs).
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -1315,11 +1431,27 @@ ethtool -S eth0 | grep -E "rx_dropped|tcam|drop"`}</code>
             />
           ),
           notes: (
-            <p>
-              Notice how this capstone scenario unifies Chapter 8: disaggregated control planes (8.1.1–8.1.3),
-              hardware-offloaded host datapaths (8.2.1), programmable P4 switch silicon + INT (8.2.3), and
-              real-time formal verification (8.2.4)!
-            </p>
+            <>
+              <p>
+                Walk through both halves of this capstone synthesis scenario:
+              </p>
+              <ol>
+                <li>
+                  <strong>Live INT data packets (Data Plane):</strong> Because the top-of-rack switch uses a P4 PISA
+                  pipeline, its programmable parser explicitly matches <code>IPv4 proto=0xFE</code>, extracts the
+                  custom INT shim, stamps <code>switch_id</code> and queue depth in Egress MAU, and re-emits the
+                  packet in the Deparser at 100 Gbps line rate (~0 CPU). Fixed-function ASICs (Option D) would treat
+                  <code>0xFE</code> as opaque payload, and PISA never traps INT packets to <code>ovs-vswitchd</code>{' '}
+                  (ruling out Option A).
+                </li>
+                <li>
+                  <strong>Buggy P4Runtime route (Control Plane):</strong> Sitting inline on the Southbound channel,
+                  VeriFlow slices the affected prefix into Equivalence Classes (ECs) in its trie and detects the
+                  Leaf-1 ↔ Spine-2 cycle in <code>&lt;1 ms</code>—blocking the update before it hits silicon (whereas
+                  Batfish checks configs offline in CI, not live P4Runtime messages).
+                </li>
+              </ol>
+            </>
           ),
         },
       ],

@@ -137,14 +137,14 @@ function CircuitVsPacketSvg() {
       </text>
 
       {/* Left Callers */}
-      <rect x="30" y="46" width="84" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <rect x="24" y="46" width="96" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x="72" y="61" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--accent)">User A</text>
 
-      <rect x="30" y="74" width="84" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <rect x="24" y="74" width="96" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="72" y="89" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--ok)">User B</text>
 
-      <rect x="30" y="102" width="84" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="3 2" />
-      <text x="72" y="117" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">User D: BUSY!</text>
+      <rect x="24" y="102" width="96" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="3 2" />
+      <text x="72" y="117" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">User D: BUSY!</text>
 
       {/* Reserved Tracks */}
       <rect x="146" y="46" width="466" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
@@ -188,17 +188,17 @@ function CircuitVsPacketSvg() {
       </text>
 
       {/* Left Senders */}
-      <rect x="30" y="190" width="84" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <rect x="24" y="190" width="96" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x="72" y="204" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--accent)">User A</text>
-      <rect x="30" y="216" width="84" height="20" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <rect x="24" y="216" width="96" height="20" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="72" y="230" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--ok)">User B</text>
-      <rect x="30" y="242" width="84" height="20" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="72" y="256" textAnchor="middle" fontSize="10" fontWeight="600" fill="var(--purple)">Users C &amp; D</text>
+      <rect x="24" y="242" width="96" height="20" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="72" y="256" textAnchor="middle" fontSize="9.8" fontWeight="600" fill="var(--purple)">Users C &amp; D</text>
 
       {/* Merging arrows to Router */}
-      <line x1="114" y1="200" x2="148" y2="225" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <line x1="114" y1="226" x2="148" y2="226" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <line x1="114" y1="252" x2="148" y2="227" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="120" y1="200" x2="148" y2="225" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="120" y1="226" x2="148" y2="226" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <line x1="120" y1="252" x2="148" y2="227" stroke="var(--border-strong)" strokeWidth="1.5" />
 
       {/* Router Box */}
       <rect x="148" y="196" width="76" height="60" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.6" />
@@ -683,7 +683,7 @@ function EndToEndFailurePathSvg() {
     >
       {/* Top End-to-End Bracket */}
       <path d="M 52 24 L 52 14 L 728 14 L 728 24" fill="none" stroke="var(--ok)" strokeWidth="1.8" />
-      <rect x="208" y="3" width="364" height="19" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <rect x="170" y="3" width="440" height="19" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="390" y="16" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         End-to-End Checksum &amp; Retries (ONLY check covering the whole path!)
       </text>
@@ -1353,11 +1353,27 @@ export const packetSwitchingAndLayeringTopic: Topic = {
           ),
           terms: ['Encapsulation', 'L3 Router', 'Statistical Multiplexing', 'Packet Loss'],
           notes: (
-            <p>
-              Keep both invariants sharp: (1) <strong>L2 headers are rewritten on every physical hop</strong>{' '}
-              while L3/L4/L5 travel end-to-end; and (2) <strong>statistical multiplexing assumes independent
-              bursts</strong> — synchronized human or machine events collapse that safety margin immediately.
-            </p>
+            <>
+              <p>
+                Walk through both invariants carefully before moving to the End-to-End Principle:
+              </p>
+              <ul>
+                <li>
+                  <strong>Hop-by-hop L2 vs. End-to-End L3–L5:</strong> Inside the ISP router, only
+                  Layers 1–3 execute. The router strips the Wi-Fi L2 header, verifies the Hop 1 checksum,
+                  reads the untouched L3 destination address, and wraps the packet in a brand-new fiber L2
+                  header and checksum. Neither the L4 Transport header nor the L5 payload is altered or
+                  replaced.
+                </li>
+                <li>
+                  <strong>Why the shared fiber floods:</strong> Statistical multiplexing relies on the
+                  independence assumption (<code>X ~ Binomial(N, p)</code>). A live championship finale
+                  synchronizes thousands of fans into a correlated burst, overwhelming the router’s
+                  finite output queue and causing tail drops — while fiber light speed itself never slows
+                  down under congestion.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -1514,11 +1530,22 @@ export const packetSwitchingAndLayeringTopic: Topic = {
           ),
           terms: ['End-to-End Principle', 'Stateless Core', 'Best-Effort Delivery'],
           notes: (
-            <p>
-              Notice how the Internet’s "dumb, fast, best-effort core" makes <em>both</em> reliable file
-              transfers and ultra-low-latency live video possible on the exact same cables — each endpoint
-              chooses the exact transport behavior its application actually wants.
-            </p>
+            <>
+              <p>
+                This diagnostic highlights the core architectural bargain of the Internet. Store-and-forward
+                routers <em>do</em> buffer full packets in high-speed memory (so option A is false), and
+                strict layering forbids core routers from inspecting L5 payloads (so option B is backwards).
+                Statistical multiplexing thrives without fixed circuit reservations (ruling out option C).
+              </p>
+              <p>
+                Instead, forcing reliability into the core violates Saltzer, Reed &amp; Clark’s{' '}
+                <strong>End-to-End Principle</strong>: hop-by-hop retries cannot catch bit flips inside
+                router RAM, OS bugs, or disk corruption, so endpoints must still run end-to-end checksums
+                and retries anyway — while core per-flow state hurts scalability and penalizes real-time
+                apps (voice, live video, gaming) that prefer skipping a lost frame over waiting for
+                in-order recovery.
+              </p>
+            </>
           ),
         },
       ],

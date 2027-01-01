@@ -366,8 +366,8 @@ function OotaCausalLoopSvg() {
       <text x="614" y="138" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
         3. T1’s store x=42 retroactively justifies T0 reading 42!
       </text>
-      <text x="614" y="158" textAnchor="middle" fontSize="9.8" fill="var(--text-secondary)">
-        No real CPU does this—yet banning all R→W reordering breaks compiler optimization.
+      <text x="614" y="158" textAnchor="middle" fontSize="9.1" fill="var(--text-secondary)">
+        No CPU does this—yet banning all R→W breaks optimization.
       </text>
       <text x="614" y="174" textAnchor="middle" fontSize="9.8" fontWeight="600" fill="var(--purple)">
         Solved formally by Promising Semantics 2.0 (POPL 2017 / PLDI 2020)
@@ -608,15 +608,19 @@ export const scDrfAndHardwareFencesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Rust’s <code>std::sync::atomic::Ordering</code> exposes 5 of the 6 variants (omitting{' '}
-                <code>consume</code>, which compilers universally promoted to <code>acquire</code> anyway and which C++26
-                formally deprecates).
+                <strong>How to Read the Six-Order Table Above:</strong> Start at the top with <code>relaxed</code>, which
+                only guarantees atomicity of a single variable and a consistent per-variable Modification Order—allowing
+                surrounding non-atomic loads and stores to cross it freely. Move down to <code>acquire</code> (loads)
+                and <code>release</code> (stores), which act as one-way &ldquo;roach-motel&rdquo; gates around a
+                critical section: work can move <em>into</em> the guarded region, never <em>out</em>.
               </p>
               <p>
-                Also note a classic subtlety: <code>seq_cst</code> only guarantees a total order among operations that
-                all use <code>seq_cst</code>! Mixing <code>relaxed</code> or <code>release/acquire</code> writes with{' '}
-                <code>seq_cst</code> reads on the same multi-variable litmus test weakens the guarantee back toward
-                acquire/release.
+                Note that Rust’s <code>std::sync::atomic::Ordering</code> exposes 5 of the 6 variants (omitting{' '}
+                <code>consume</code>, which compilers universally promoted to <code>acquire</code> and C++26 formally
+                deprecates). Also watch a classic subtlety: <code>seq_cst</code> only guarantees a single global order{' '}
+                <code>S</code> among operations that <em>all</em> use <code>seq_cst</code>—mixing{' '}
+                <code>relaxed</code> or <code>acq_rel</code> operations on a multi-variable litmus test drops back to
+                acquire/release visibility.
               </p>
             </>
           ),
@@ -742,7 +746,7 @@ export const scDrfAndHardwareFencesTopic: Topic = {
             'Release/Acquire prevents Message Passing anomalies on a shared flag, NOT Store Buffering across two independent variables.',
           visual: (
             <CheckQuestion
-              scenario="In Store Buffering (x = 0, y = 0 initially), Thread 0 runs `x.store(1, memory_order_release); r0 = y.load(memory_order_acquire);` and Thread 1 runs `y.store(1, memory_order_release); r1 = x.load(memory_order_acquire);`."
+              scenario="In Store Buffering (x = 0, y = 0 initially), Thread 0 runs x.store(1, memory_order_release); r0 = y.load(memory_order_acquire); and Thread 1 runs y.store(1, memory_order_release); r1 = x.load(memory_order_acquire)."
               prompt="Can Thread 0 observe r0 == 0 AND Thread 1 observe r1 == 0 under C++20 / Rust Acquire-Release semantics?"
               options={[
                 {
@@ -771,12 +775,21 @@ export const scDrfAndHardwareFencesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This is the canonical test distinguishing <strong>Acquire-Release</strong> (one-way barriers, cheap on
-              x86-64 and ARMv8.3 <code>LDAPR</code>) from <strong>Sequentially Consistent</strong> (global total order{' '}
-              <code>S</code>, requiring store-buffer draining via <code>XCHG</code>/<code>MFENCE</code> or{' '}
-              <code>STLR</code>+<code>LDAR</code>).
-            </p>
+            <>
+              <p>
+                <strong>Step-by-Step Reasoning:</strong> Recall the one-way barrier rule from the matrix above: a{' '}
+                <code>release</code> store blocks <em>prior</em> operations from sinking past it, and an{' '}
+                <code>acquire</code> load blocks <em>later</em> operations from hoisting before it. Neither prevents an{' '}
+                <code>acquire</code> load from bypassing an <em>older</em> <code>release</code> store to a different
+                address (which is why Option A and Option B are wrong).
+              </p>
+              <p>
+                When Thread 0’s store <code>x = 1</code> sits in its store buffer and Thread 1’s store <code>y = 1</code>{' '}
+                sits in its store buffer, both <code>acquire</code> loads read <code>0</code>—and because neither load
+                read the value stored by the other thread, <em>zero Synchronizes-With edges form</em>. Only{' '}
+                <code>memory_order_seq_cst</code> drains store buffers to forbid <code>(0, 0)</code>.
+              </p>
+            </>
           ),
         },
       ],
@@ -1022,7 +1035,7 @@ export const scDrfAndHardwareFencesTopic: Topic = {
             'Compiling for generic armv8-a lowers acquire loads to RCsc LDAR, stalling behind prior STLR stores until -march=armv8.3-a enables LDAPR.',
           visual: (
             <CheckQuestion
-              scenario="Your C++20 lock-free ring buffer uses memory_order_release on producer tail stores and memory_order_acquire on consumer tail loads. Moving from x86-64 to AWS Graviton3 (ARMv8.4), you compile with generic `-march=armv8-a` and profile unexpected pipeline stalls right after STLR instructions."
+              scenario="Your C++20 lock-free ring buffer uses memory_order_release on producer tail stores and memory_order_acquire on consumer tail loads. Moving from x86-64 to AWS Graviton3 (ARMv8.4), you compile with generic -march=armv8-a and profile unexpected pipeline stalls right after STLR instructions."
               prompt="Which compiler/ISA mechanism causes those stalls, and how do you eliminate them without sacrificing correctness?"
               options={[
                 {
@@ -1051,10 +1064,21 @@ export const scDrfAndHardwareFencesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Verify this yourself on any ARM64 binary using <code>objdump -d</code>: search for <code>ldar</code> vs.{' '}
-              <code>ldapr</code> in lock-free fast paths.
-            </p>
+            <>
+              <p>
+                <strong>Connecting the Diagram to Your Binary:</strong> Recall the side-by-side ARMv8 comparison above:
+                under generic <code>-march=armv8-a</code>, the compiler must assume ARMv8.0 silicon that lacks{' '}
+                <code>LDAPR</code>, so it emits <code>LDAR</code> (RCsc) for every <code>memory_order_acquire</code>{' '}
+                load. Whenever a consumer thread executes a release store (<code>STLR</code>) followed closely by an
+                acquire load (<code>LDAR</code>), the CPU stalls waiting for <code>STLR</code> to drain globally.
+              </p>
+              <p>
+                Compiling with <code>-march=armv8.3-a</code> or <code>-mcpu=neoverse-v1</code> switches those loads to{' '}
+                <code>LDAPR</code> (RCpc), allowing reads to bypass older <code>STLR</code>s safely. You can verify the
+                exact emitted instruction in any ARM64 binary using <code>objdump -d</code> by grepping for{' '}
+                <code>ldar</code> vs. <code>ldapr</code> in lock-free hot loops.
+              </p>
+            </>
           ),
         },
       ],
@@ -1285,6 +1309,19 @@ export const scDrfAndHardwareFencesTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>How to Use These Four Tools Together:</strong> Start with <strong>Step 1 (TSan)</strong> in CI
+                on every pull request to catch unsynchronized non-atomic accesses with <code>-fsanitize=thread</code>. Next,
+                use <strong>Step 2 (<code>objdump -d</code>)</strong> on performance-critical lock-free paths—especially on
+                ARM64—to confirm the compiler actually emitted <code>STLR</code>/<code>LDAPR</code> rather than plain
+                loads/stores or slow <code>LDAR</code>/<code>XCHG</code> instructions.
+              </p>
+              <p>
+                For subtle <code>relaxed</code>/<code>acq_rel</code> state machines, run{' '}
+                <strong>Step 3 (Rust <code>loom</code>)</strong> to exhaustively check weak-memory permutations, and run{' '}
+                <strong>Step 4 (<code>perf c2c</code>)</strong> in staging to spot hardware cache-line bouncing (HITM)
+                when throughput flattens.
+              </p>
               <Callout kind="production" title="Critical TSan Blind Spot: Unobserved Schedules & Relaxed Atomics">
                 ThreadSanitizer only detects data races along the <em>single interleaving</em> executed during a test run,
                 and it models C++ atomics conservatively without simulating all ARM64 <code>relaxed</code> reorderings.
@@ -1304,7 +1341,7 @@ export const scDrfAndHardwareFencesTopic: Topic = {
             'volatile provides zero atomicity or happens-before edges; C++20 Double-Checked Locking requires std::atomic with release/acquire (or std::call_once).',
           visual: (
             <CheckQuestion
-              scenario="A C++20 service uses Double-Checked Locking with `volatile Singleton* instance = nullptr;` to publish an initialized object across 16 cores on AWS Graviton4 (ARM64). Under `-fsanitize=thread`, CI reports a data race, and production sees rare segfaults reading `instance->table`."
+              scenario="A C++20 service uses Double-Checked Locking with volatile Singleton* instance = nullptr; to publish an initialized object across 16 cores on AWS Graviton4 (ARM64). Under -fsanitize=thread, CI reports a data race, and production sees rare segfaults reading instance->table."
               prompt="Why do BOTH C++20 semantics and ARM64 hardware allow crashes here—and what is the exact minimal fix?"
               options={[
                 {
@@ -1333,12 +1370,22 @@ export const scDrfAndHardwareFencesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With Language Memory Models, Store Buffers, <code>SC-DRF</code>, <code>acquire/release</code>, and{' '}
-              <code>LDAPR</code> mastered, Chapter 3 builds scalable <strong>lock-based primitives</strong> (spinlocks,
-              MCS/CNA NUMA locks, false-sharing padding, and Gunther’s Universal Scalability Law) right on top of these
-              exact hardware coherence and barrier costs.
-            </p>
+            <>
+              <p>
+                <strong>Why Every Other Option Fails:</strong> Option A gets the hardware direction backwards—adding{' '}
+                <code>MFENCE</code> is x86-only and using <code>relaxed</code> atomics leaves ARM64 free to reorder
+                constructor writes past pointer publication. Option C fails because marking object fields{' '}
+                <code>volatile</code> neither creates a <code>Synchronizes-With</code> edge nor stops Data Race UB in
+                C++20. Option D ignores a real crash-inducing bug flagged legitimately by TSan.
+              </p>
+              <p>
+                Only Option B establishes a formal <code>release → acquire</code> Happens-Before edge (or delegates safely
+                to <code>std::call_once</code> / C++11 magic statics). With Language Memory Models, Store Buffers,{' '}
+                <code>SC-DRF</code>, and <code>LDAPR</code> mastered, Chapter 3 builds scalable <strong>locks</strong>{' '}
+                (spinlocks, MCS/CNA NUMA locks, false-sharing padding, and Gunther’s Universal Scalability Law) right on
+                top of these exact hardware coherence and barrier costs.
+              </p>
+            </>
           ),
         },
       ],

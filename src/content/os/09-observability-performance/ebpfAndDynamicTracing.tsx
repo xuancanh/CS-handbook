@@ -494,11 +494,14 @@ export const ebpfAndDynamicTracingTopic: Topic = {
 
               <div className="panel-box" style={{ padding: '0.45rem 0.8rem', borderLeft: '4px solid var(--teal)' }}>
                 <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
-                  <strong style={{ color: 'var(--teal)' }}>Two Essential Kernel Building Blocks Used Next:</strong>{' '}
+                  <strong style={{ color: 'var(--teal)' }}>Essential Kernel &amp; Hook Building Blocks Used Next:</strong>{' '}
                   <strong>BTF (BPF Type Format)</strong> embeds compact kernel struct &amp; function type metadata at{' '}
                   <code>/sys/kernel/btf/vmlinux</code>. <strong>ftrace</strong> is Linux’s built-in function tracer
                   that places a 5-byte compiler-emitted <code>NOP</code> at every kernel function prologue (
-                  <code>-mfentry</code> / <code>-pg</code>) so hooks can be patched live!
+                  <code>-mfentry</code> / <code>-pg</code>) so hooks can be patched live!{' '}
+                  <strong>XDP (eXpress Data Path)</strong> runs eBPF directly in the NIC driver before packet socket
+                  buffer allocation; <strong>LSM (Linux Security Module)</strong> hooks enforce access control inside
+                  security-sensitive syscalls.
                 </div>
               </div>
             </div>
@@ -575,7 +578,7 @@ export const ebpfAndDynamicTracingTopic: Topic = {
                     4. uprobes / uretprobes (Userspace Dynamic Probes)
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <li><strong>Mechanism:</strong> Kernel COW-patches target binary’s page-cache text with <code>int3</code>; hitting it traps Ring 3 → Ring 0, runs eBPF, single-steps original instruction in an <strong>XOL</strong> (Execute-Out-of-Line) VMA, and returns Ring 0 → Ring 3!</li>
+                    <li><strong>Mechanism:</strong> Kernel <strong>COW (Copy-on-Write)</strong>-patches target binary’s shared page-cache text privately with <code>int3</code>; hitting it traps Ring 3 → Ring 0, runs eBPF, single-steps original instruction in an <strong>XOL</strong> (Execute-Out-of-Line) <strong>VMA (Virtual Memory Area)</strong>, and returns Ring 0 → Ring 3!</li>
                     <li><strong>ABI:</strong> Tracks ELF symbols (e.g., <code>libssl.so:SSL_write</code>, Go/C++ funcs).</li>
                     <li><strong>Cost:</strong> <strong>~1,200–2,500 ns</strong> per hit — catastrophic on hot loops like <code>malloc()</code>!</li>
                   </ul>
@@ -642,11 +645,14 @@ export const ebpfAndDynamicTracingTopic: Topic = {
               <LivePatchingComparisonSvg />
               <div className="panel-box" style={{ padding: '0.5rem 0.85rem', borderLeft: '4px solid var(--accent)' }}>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                  <strong style={{ color: 'var(--accent)' }}>Atomic Live-Patching Safety (<code>text_poke_bp</code>):</strong>{' '}
+                  <strong style={{ color: 'var(--accent)' }}>Atomic Live-Patching Safety (<code>text_poke_bp</code>) &amp; Uprobe COW/VMA:</strong>{' '}
                   On SMP x86-64 machines, Linux cannot blindly overwrite 5 bytes while other CPUs fetch that cache line!
                   The kernel patches byte 0 with <code>0xCC</code> (<code>int3</code>), sends an IPI (Inter-Processor
                   Interrupt) serializing all cores, writes bytes 1–4, sends another IPI, and finally replaces byte 0
-                  with the <code>JMP</code>/<code>CALL</code> opcode — zero torn instructions!
+                  with the <code>JMP</code>/<code>CALL</code> opcode — zero torn instructions! For <code>uprobe</code>,
+                  the kernel uses <strong>COW (Copy-on-Write)</strong> to clone the shared text page before writing{' '}
+                  <code>0xCC</code> and allocates a per-process <strong>XOL VMA (Virtual Memory Area)</strong> to
+                  single-step the displaced instruction safely.
                 </div>
               </div>
             </div>
@@ -686,13 +692,23 @@ export const ebpfAndDynamicTracingTopic: Topic = {
           ),
           terms: ['probe overhead', 'event frequency budget', 'BPF_TRAMPOLINE', 'uprobe cost'],
           notes: (
-            <p>
-              Staff engineers always compute the <strong>tracing CPU budget</strong> before attaching a probe in
-              production: <code>CPU_cores = event_rate × per_event_cost</code>. Tracing <code>sched_switch</code>{' '}
-              at 200k switches/sec with <code>tp_btf</code> (~25 ns) costs just <code>5 ms/sec</code> (0.5% of a
-              single core). Tracing <code>malloc()</code> at 2M calls/sec with a <code>uprobe</code> (~1.8 µs)
-              burns <code>3.6 full CPU cores</code> and destroys tail latency!
-            </p>
+            <>
+              <p>
+                Notice the 80× per-event cost gap on the log₁₀ chart above: a disabled jump-label tracepoint is a
+                5-byte <code>NOP</code> (~0 ns), an enabled <code>tp_btf</code> / <code>fentry</code> direct{' '}
+                <code>BPF_TRAMPOLINE</code> call costs just ~15–30 ns, an ftrace-backed <code>kprobe</code> at
+                function entry adds ~60–90 ns, a mid-function <code>int3</code> trap jumps to ~300–600 ns (full{' '}
+                <code>#BP</code> exception + single-step), and a userspace <code>uprobe</code> leaps to ~1,200–2,500 ns
+                due to two Ring 3↔0 crossings (which widen further when KPTI page-table isolation is active).
+              </p>
+              <p>
+                Staff engineers always compute the <strong>tracing CPU budget</strong> before attaching a probe in
+                production: <code>CPU_cores = event_rate × per_event_cost</code>. Tracing <code>sched_switch</code>{' '}
+                at 200k switches/sec with <code>tp_btf</code> (~25 ns) costs just <code>5 ms/sec</code> (0.5% of a
+                single core). Tracing <code>malloc()</code> at 2M calls/sec with a <code>uprobe</code> (~1.8 µs)
+                burns <code>3.6 full CPU cores</code> and destroys tail latency!
+              </p>
+            </>
           ),
         },
         {
@@ -702,8 +718,8 @@ export const ebpfAndDynamicTracingTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="An engineer wants to diagnose latency on a busy production C++ server handling two events: (1) `malloc()` at 2,000,000 calls/sec in userspace, and (2) `vfs_read()` at 500,000 calls/sec in the kernel."
-              prompt="What is the approximate CPU overhead of attaching a `uprobe` (~1.8 µs/hit) to `malloc()` vs. an `fentry` (~20 ns/hit) to `vfs_read()` — and what should the engineer do?"
+              scenario="An engineer wants to diagnose latency on a busy production C++ server handling two events: (1) malloc() at 2,000,000 calls/sec in userspace, and (2) vfs_read() at 500,000 calls/sec in the kernel."
+              prompt="What is the approximate CPU overhead of attaching a uprobe (~1.8 µs/hit) to malloc() vs. an fentry (~20 ns/hit) to vfs_read() — and what should the engineer do?"
               options={[
                 {
                   id: 'a',
@@ -722,7 +738,7 @@ export const ebpfAndDynamicTracingTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'Run `strace -f -T` on the C++ server instead since it avoids loading eBPF programs',
+                  label: 'Run strace -f -T on the C++ server instead since it avoids loading eBPF programs',
                   detail: 'ptrace syscall tracing has lower overhead than eBPF fentry',
                 },
               ]}
@@ -732,11 +748,26 @@ export const ebpfAndDynamicTracingTopic: Topic = {
           ),
           terms: ['tracing CPU budget', 'uprobe overhead', 'fentry overhead', 'event rate'],
           notes: (
-            <p>
-              This quick back-of-the-envelope multiplication (<code>event_rate × per_event_cost</code>) prevents
-              one of the most common production observability self-owns: crashing a live service by attaching a
-              userspace <code>uprobe</code> to a multi-million-calls/sec allocator or mutex function.
-            </p>
+            <>
+              <p>
+                This quick back-of-the-envelope multiplication (<code>event_rate × per_event_cost</code>) prevents
+                one of the most common production observability self-owns: crashing a live service by attaching a
+                userspace <code>uprobe</code> to a multi-million-calls/sec allocator or mutex function:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (a) is right:</strong> <code>2,000,000/s × 1.8 µs = 3.6 s/s</code> (3.6 full CPU cores
+                  wasted on Ring 3↔0 traps + XOL stepping), whereas <code>500,000/s × 20 ns = 0.01 s/s</code> (1% of
+                  one core) via direct <code>fentry</code> trampoline.
+                </li>
+                <li>
+                  <strong>Why (b), (c), and (d) fail:</strong> JIT speeds up the eBPF body, not the hardware{' '}
+                  <code>uprobe</code> trap round-trip; <code>kprobes</code> only attach to kernel-space text, never
+                  userspace <code>malloc()</code>; and <code>strace</code> halts the thread twice per syscall via{' '}
+                  <code>SIGTRAP</code>, making it orders of magnitude slower than <code>fentry</code>.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -794,10 +825,11 @@ export const ebpfAndDynamicTracingTopic: Topic = {
                       </tbody>
                     </table>
                     <p style={{ margin: 0, fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                      <strong><code>tnum</code> (tristate number)</strong> tracks every bit as <code>0</code>,{' '}
-                      <code>1</code>, or <code>unknown</code> alongside <code>[smin,smax]</code> /{' '}
-                      <code>[umin,umax]</code> bounds, refines <code>PTR_TO_MAP_VALUE_OR_NULL</code> on{' '}
-                      <code>if (!p)</code>, and injects <strong>Spectre v1</strong> pointer-arithmetic masks!
+                      Verifier checks a <strong>DAG (Directed Acyclic Graph)</strong> for termination, tracks bits with{' '}
+                      <strong><code>tnum</code> (tristate number)</strong> (<code>0</code>, <code>1</code>, or{' '}
+                      <code>unknown</code>) alongside <code>[smin,smax]</code> / <code>[umin,umax]</code> bounds,
+                      refines <code>PTR_TO_MAP_VALUE_OR_NULL</code> on <code>if (!p)</code>, and injects{' '}
+                      <strong>Spectre v1</strong> pointer-arithmetic masks!
                     </p>
                   </div>
                 </Fragment>
@@ -809,7 +841,7 @@ export const ebpfAndDynamicTracingTopic: Topic = {
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                       <li><strong>Replaces legacy BCC</strong> (BPF Compiler Collection, which shipped a 100+ MiB Clang/LLVM compiler + <code>linux-headers</code> onto every prod host!).</li>
-                      <li><strong>Compact BTF:</strong> <code>/sys/kernel/btf/vmlinux</code> (~4–6 MiB vs. hundreds of MiB for DWARF). <code>libbpf</code> rewrites struct field offsets from <code>.BTF.ext</code> at load time.</li>
+                      <li><strong>Compact BTF:</strong> <code>/sys/kernel/btf/vmlinux</code> (~4–6 MiB vs. hundreds of MiB for <strong>DWARF</strong> debug tables — Debugging With Attributed Record Formats). <code>libbpf</code> rewrites struct field offsets from <code>.BTF.ext</code> at load time.</li>
                       <li><strong>Native JIT:</strong> Maps eBPF regs <code>r0–r10</code> 1:1 onto native x86-64/ARM64 regs.</li>
                     </ul>
                   </div>
@@ -820,6 +852,31 @@ export const ebpfAndDynamicTracingTopic: Topic = {
           terms: ['tnum', 'abstract interpretation', 'PTR_TO_MAP_VALUE_OR_NULL', 'Spectre v1 mitigation', 'BTF', 'CO-RE', 'BCC', 'libbpf', 'CAP_BPF', 'CAP_PERFMON'],
           notes: (
             <>
+              <p>
+                Walk step-by-step through the 4-line packet-bounds Verifier trace on the left panel:
+              </p>
+              <ol>
+                <li>
+                  <strong>Line 1 (<code>p = ctx-&gt;data</code>):</strong> The Verifier types <code>p</code> as{' '}
+                  <code>PTR_TO_PACKET</code> with <code>off=0, range=0</code> — meaning 0 packet bytes are proven
+                  readable yet, so dereferencing <code>*p</code> here would be rejected.
+                </li>
+                <li>
+                  <strong>Line 2 (<code>off = (raw &amp; 0x3) | 0x4</code>):</strong> Bitwise masking and ORing yields{' '}
+                  <code>tnum(val=4, mask=3)</code> (<code>0b01xx</code>: bit 2 is known <code>1</code>, bits 0–1 are
+                  unknown), tightening the unsigned interval to <code>[umin=4, umax=7]</code>.
+                </li>
+                <li>
+                  <strong>Line 3 (<code>if (p + off + 14 &gt; data_end) return;</code>):</strong> Along the
+                  fall-through branch, the Verifier proves <code>pkt_range &gt;= off + 14</code> bytes from{' '}
+                  <code>ctx-&gt;data</code>.
+                </li>
+                <li>
+                  <strong>Line 4 (<code>*(u8 *)(p + off + 9)</code>):</strong> Because <code>off + 9 ∈ [13, 16]</code>{' '}
+                  is strictly less than the proven <code>off + 14</code> bound, the Verifier allows the load and emits a
+                  Spectre v1 speculative pointer-masking sequence before JIT compilation.
+                </li>
+              </ol>
               <p>
                 Before BTF and CO-RE (2019–2020), tools built on legacy <strong>BCC (BPF Compiler Collection)</strong>{' '}
                 had to ship an entire embedded Clang/LLVM compiler (~100+ MiB) onto every production server and
@@ -899,6 +956,9 @@ export const ebpfAndDynamicTracingTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <RingbufVsPerfArraySvg />
+              <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', textAlign: 'center' }}>
+                <strong>MPSC</strong> = Multi-Producer Single-Consumer (all CPU cores write concurrently; one userspace reader consumes in global timestamp order).
+              </div>
               <div className="lab-grid-3">
                 <Fragment index={0} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', padding: '0.55rem 0.75rem' }}>
@@ -940,10 +1000,30 @@ export const ebpfAndDynamicTracingTopic: Topic = {
           notes: (
             <>
               <p>
-                With the CO-RE pipeline, Verifier safety proofs, and BPF Map / Ringbuf semantics now clear, you are
-                ready to read a complete, real production eBPF C program on the next slide without a single mystery
-                macro!
+                Walk through <code>RingbufVsPerfArraySvg</code> and the three BPF Map types above before reading the
+                complete 46-line C program on the next slide:
               </p>
+              <ul>
+                <li>
+                  <strong>Why <code>BPF_MAP_TYPE_RINGBUF</code> (Linux 5.8+) beats legacy <code>PERF_EVENT_ARRAY</code>:</strong>{' '}
+                  <code>PERF_EVENT_ARRAY</code> allocates isolated per-CPU ring buffers — forcing eBPF programs to build
+                  structs on the cramped 512 B stack and copy them into the perf ring, wasting memory on idle cores,
+                  and delivering cross-CPU events <em>out of order</em>. <code>RINGBUF</code> uses a single shared{' '}
+                  <strong>MPSC</strong> (Multi-Producer Single-Consumer) <code>mmap</code>’d ring: all CPUs reserve
+                  variable-sized slots directly in shared memory via <code>bpf_ringbuf_reserve()</code>, write in
+                  place (zero extra copy), and call <code>submit()</code>/<code>discard()</code> with strict global
+                  timestamp ordering (verified leak-free by the Verifier!).
+                </li>
+                <li>
+                  <strong><code>BPF_MAP_TYPE_HASH</code>:</strong> stores mutable per-thread/per-request state across
+                  hooks (e.g., <code>tid → entry_ts</code> between <code>fentry</code> and <code>fexit</code>); lookups
+                  return <code>PTR_TO_MAP_VALUE_OR_NULL</code> so the Verifier enforces a NULL check.
+                </li>
+                <li>
+                  <strong><code>BPF_MAP_TYPE_PERCPU_ARRAY</code>:</strong> gives each core its own cache-line-isolated
+                  array slot, eliminating lock/atomic contention for millions-per-second log₂ latency histograms.
+                </li>
+              </ul>
               <Callout kind="invariant" title="Filter & Aggregate In-Kernel — Stream Only Outliers">
                 The golden rule of production eBPF telemetry: never push 1,000,000 raw events/sec across the
                 kernel-to-userspace boundary! Compute latency deltas in-kernel, fold every call into a lock-free{' '}
@@ -1030,7 +1110,7 @@ export const ebpfAndDynamicTracingTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="An engineer converts a hot-path tracer from kprobe/vfs_read (int3 trap) to fentry/vfs_read, and accidentally deletes the `if (!tsp) return 0;` check right after `u64 *tsp = bpf_map_lookup_elem(&start_ts, &tid);`."
+              scenario="An engineer converts a hot-path tracer from kprobe/vfs_read (int3 trap) to fentry/vfs_read, and accidentally deletes the if (!tsp) return 0; check right after u64 *tsp = bpf_map_lookup_elem(&start_ts, &tid);."
               prompt="What happens at load time, and why is fentry ~10× faster than an int3 kprobe once fixed?"
               options={[
                 {
@@ -1060,11 +1140,28 @@ export const ebpfAndDynamicTracingTopic: Topic = {
           ),
           terms: ['PTR_TO_MAP_VALUE_OR_NULL', 'BPF_TRAMPOLINE', 'int3', 'eBPF Verifier'],
           notes: (
-            <p>
-              This combination — <strong>compile-time/load-time memory &amp; termination safety</strong> plus{' '}
-              <strong>direct native-JIT trampoline dispatch</strong> — is why eBPF has replaced out-of-tree C
-              kernel modules across observability, networking (Cilium/XDP), and runtime security (Tetragon/Falco).
-            </p>
+            <>
+              <p>
+                This combination — <strong>compile-time/load-time memory &amp; termination safety</strong> plus{' '}
+                <strong>direct native-JIT trampoline dispatch</strong> — is why eBPF has replaced out-of-tree C
+                kernel modules across observability, networking (Cilium/XDP), and runtime security (Tetragon/Falco):
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (a) is right:</strong> <code>bpf_map_lookup_elem()</code> returns{' '}
+                  <code>PTR_TO_MAP_VALUE_OR_NULL</code>; without <code>if (!tsp) return 0;</code>, the Verifier
+                  rejects <code>bpf(BPF_PROG_LOAD)</code> statically. Once fixed, <code>fentry</code> replaces the
+                  5-byte <code>-mfentry</code> NOP with a direct <code>CALL BPF_TRAMPOLINE</code>, avoiding{' '}
+                  <code>int3</code> traps and full <code>pt_regs</code> marshaling.
+                </li>
+                <li>
+                  <strong>Why (b), (c), and (d) fail:</strong> eBPF executes in Ring 0 (not Ring 3) and cannot
+                  crash the kernel when verified; <code>fentry</code> never disables interrupts; and{' '}
+                  <code>clang</code> does not perform kernel Verifier pointer-provenance checks, nor does{' '}
+                  <code>fentry</code> use userspace XOL single-stepping.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

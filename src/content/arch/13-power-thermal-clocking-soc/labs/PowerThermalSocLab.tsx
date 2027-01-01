@@ -221,7 +221,7 @@ export function PowerThermalSocLab({ initialTab = 'dvfs' }: { initialTab?: LabTa
       {tab === 'dvfs' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
           <div className="lab-grid-2">
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <div className="panel-box-title" style={{ marginBottom: 0 }}>
                 Voltage, Activity &amp; Thermal Controls
               </div>
@@ -287,7 +287,7 @@ export function PowerThermalSocLab({ initialTab = 'dvfs' }: { initialTab?: LabTa
               </div>
             </div>
 
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
               <div className="panel-box-title" style={{ marginBottom: 0 }}>
                 Live Power, Junction Temp &amp; EDP Telemetry
               </div>
@@ -342,6 +342,7 @@ export function PowerThermalSocLab({ initialTab = 'dvfs' }: { initialTab?: LabTa
                 ? 'lab-banner--ok'
                 : ''
             }`}
+            style={{ transition: reducedMotion ? 'none' : 'all 0.15s ease' }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               {curPoint.runaway || curPoint.tj > 100 ? (
@@ -389,13 +390,13 @@ export function PowerThermalSocLab({ initialTab = 'dvfs' }: { initialTab?: LabTa
           </div>
 
           <div className="lab-grid-2">
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <div className="panel-box-title" style={{ marginBottom: 0 }}>
-                Socket RAPL Power Envelope (TDP)
+                Socket <span style={{ textTransform: 'none' }}>RAPL</span> Power Envelope (TDP)
               </div>
               <label className="slider-control">
                 <div className="kv-row">
-                  <span>PL1 (Sustained TDP Cap)</span>
+                  <span>PL1 (Sustained Thermal Design Power Cap)</span>
                   <span className="mono" style={{ fontWeight: 700, color: 'var(--accent)' }}>{pl1Watts} W</span>
                 </div>
                 <input
@@ -424,7 +425,7 @@ export function PowerThermalSocLab({ initialTab = 'dvfs' }: { initialTab?: LabTa
               </label>
             </div>
 
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
               <div className="panel-box-title" style={{ marginBottom: 0 }}>
                 Frequency License &amp; Power-Rail Outcome
               </div>
@@ -486,8 +487,10 @@ export function PowerThermalSocLab({ initialTab = 'dvfs' }: { initialTab?: LabTa
           </div>
 
           <div className="lab-grid-2">
-            <div className="panel-box">
-              <div className="panel-box-title">{soc.name}</div>
+            <div className="panel-box" style={{ minWidth: 0 }}>
+              <div className="panel-box-title">
+                <span style={{ textTransform: 'none' }}>{soc.name}</span>
+              </div>
               <div className="kv-list">
                 <div className="kv-row">
                   <span>Memory / Fabric</span>
@@ -511,10 +514,10 @@ export function PowerThermalSocLab({ initialTab = 'dvfs' }: { initialTab?: LabTa
               </p>
             </div>
 
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
                 <div className="panel-box-title" style={{ marginBottom: 0 }}>
-                  Live Telemetry &amp; HFT P-State Pinning
+                  Live Telemetry &amp; HFT (Low-Latency) P-State Pinning
                 </div>
                 <button
                   type="button"
@@ -524,18 +527,18 @@ export function PowerThermalSocLab({ initialTab = 'dvfs' }: { initialTab?: LabTa
                   <Activity size={13} /> {hftPinning ? 'HFT Pinned (C0 / Perf)' : 'Default OS schedutil'}
                 </button>
               </div>
-              <div className="lab-banner" style={{ padding: '0.5rem 0.7rem' }}>
+              <div className="lab-banner" style={{ padding: '0.5rem 0.7rem', transition: reducedMotion ? 'none' : 'all 0.15s ease' }}>
                 <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--accent)' }}>
                   <Server size={13} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 5 }} />
                   {soc.turbostatSample}
                 </span>
               </div>
-              <div className={`lab-banner ${hftPinning ? 'lab-banner--ok' : 'lab-banner--warn'}`} style={{ padding: '0.5rem 0.7rem' }}>
+              <div className={`lab-banner ${hftPinning ? 'lab-banner--ok' : 'lab-banner--warn'}`} style={{ padding: '0.5rem 0.7rem', transition: reducedMotion ? 'none' : 'all 0.15s ease' }}>
                 <span style={{ fontSize: '0.78rem' }}>
                   {hftPinning ? (
                     <>
                       <strong>HFT P-State &amp; C-State Pinning Active:</strong> <code>max_cstate=0</code> +{' '}
-                      <code>/dev/cpu_dma_latency=0</code> + <code>EPP=performance</code> → <strong>&lt;1 µs</strong>{' '}
+                      <code>/dev/cpu_dma_latency=0</code> + <code>EPP=performance</code> (Energy Performance Preference) → <strong>&lt;1 µs</strong>{' '}
                       wake jitter (burns idle watts for deterministic tail latency!).
                     </>
                   ) : (

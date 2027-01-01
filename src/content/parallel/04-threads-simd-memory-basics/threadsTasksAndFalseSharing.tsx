@@ -194,7 +194,8 @@ function MesiCacheLineSvg() {
       y: 28,
       color: 'var(--ok)',
       bg: 'var(--ok-soft)',
-      desc: 'Dirty & exclusive. Only this L1D holds valid data; RAM is stale.',
+      line1: 'Dirty & exclusive copy.',
+      line2: 'Only this L1D is valid; RAM stale.',
     },
     {
       code: 'E',
@@ -203,7 +204,8 @@ function MesiCacheLineSvg() {
       y: 28,
       color: 'var(--teal)',
       bg: 'var(--teal-soft)',
-      desc: 'Clean & only copy. Can silently upgrade E → M on local write.',
+      line1: 'Clean & only cached copy.',
+      line2: 'Silently upgrades E → M on write.',
     },
     {
       code: 'S',
@@ -212,7 +214,8 @@ function MesiCacheLineSvg() {
       y: 28,
       color: 'var(--accent)',
       bg: 'var(--accent-soft)',
-      desc: 'Clean; ≥1 other core may also cache it. Write requires RFO!',
+      line1: 'Clean; ≥1 peers cache it.',
+      line2: 'Writing requires an RFO first!',
     },
     {
       code: 'I',
@@ -221,7 +224,8 @@ function MesiCacheLineSvg() {
       y: 28,
       color: 'var(--danger)',
       bg: 'var(--danger-soft)',
-      desc: 'Stale/absent. Any read or write misses L1D and triggers bus/dir.',
+      line1: 'Stale or absent in L1D.',
+      line2: 'Read/write misses to bus/dir.',
     },
   ];
 
@@ -246,11 +250,11 @@ function MesiCacheLineSvg() {
           <text x={s.x + 36} y={s.y + 30} fontSize="11.2" fontWeight="700" fill="var(--text)">
             {s.name}
           </text>
-          <text x={s.x + 14} y={s.y + 52} fontSize="9.2" fill="var(--text-secondary)">
-            {s.desc.slice(0, 32)}
+          <text x={s.x + 14} y={s.y + 52} fontSize="9.1" fill="var(--text-secondary)">
+            {s.line1}
           </text>
-          <text x={s.x + 14} y={s.y + 68} fontSize="9.2" fill="var(--text-secondary)">
-            {s.desc.slice(32)}
+          <text x={s.x + 14} y={s.y + 68} fontSize="9.1" fill="var(--text-secondary)">
+            {s.line2}
           </text>
         </g>
       ))}
@@ -304,6 +308,140 @@ export const threadsTasksAndFalseSharingTopic: Topic = {
       ],
       slides: [
         {
+          id: 'parallel-vocab-onramp',
+          title: 'First-Principles On-Ramp: Cores, Threads & 4-Task Execution Trace',
+          subtitle: 'Building a zero-jargon mental model of sequential vs. concurrent vs. parallel hardware before taxonomy or synchronization',
+          tag: 'Concept · Opening On-Ramp',
+          fragments: 2,
+          takeaway:
+            'A CPU core executes one instruction stream at a time; dividing 4 independent 1 ms tasks across 4 cores cuts wall-clock time from 4 ms to 1 ms—while 1 core interleaving them stays at 4 ms.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderColor: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Plain-English Hardware Vocabulary Primer
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>CPU Core:</strong> An independent hardware processor brain with its own registers,{' '}
+                      <strong>Arithmetic Logic Unit (ALU)</strong>, and Program Counter (PC) tracking the next instruction.
+                    </li>
+                    <li>
+                      <strong>Instruction Stream vs. Data Stream:</strong> The sequence of machine instructions a core
+                      executes vs. the memory values those instructions read and modify.
+                    </li>
+                    <li>
+                      <strong>Wall-Clock Time (Latency) vs. Throughput:</strong> How many milliseconds one job takes end-to-end
+                      vs. how many total jobs or operations complete per second.
+                    </li>
+                  </ul>
+                </div>
+                <StateTrace
+                  title="Concrete Example: 4 Independent 1-ms Tasks [T0, T1, T2, T3]"
+                  columns={['Hardware Setup', 'Execution Timeline', 'Wall Time']}
+                  steps={[
+                    {
+                      label: '1 Core (Serial)',
+                      summary: 'Core 0 runs T0 → T1 → T2 → T3 back-to-back with zero switching.',
+                      state: {
+                        'Active Cores': '1 core (Core 0)',
+                        'Order': 'T0 (0..1ms) → T1 (1..2ms) → T2 (2..3ms) → T3 (3..4ms)',
+                        'Wall Time / Speedup': '4.0 ms (1.0× baseline)',
+                      },
+                    },
+                    {
+                      label: '1 Core (Concurrent)',
+                      summary: 'Core 0 time-slices T0..T3 in 0.5 ms quanta so all 4 start early, but still 1 at a time.',
+                      state: {
+                        'Active Cores': '1 core (context-switching)',
+                        'Order': 'T0a → T1a → T2a → T3a → T0b → ... (4 ms + switch tax)',
+                        'Wall Time / Speedup': '≥ 4.0 ms (responsiveness ↑, speed ≤ 1.0×)',
+                      },
+                    },
+                    {
+                      label: '2 Cores (Parallel)',
+                      summary: 'Core 0 runs [T0, T1] while Core 1 simultaneously runs [T2, T3].',
+                      status: 'ok',
+                      state: {
+                        'Active Cores': '2 cores (Core 0 + Core 1)',
+                        'Order': 'Core 0: T0 → T1 || Core 1: T2 → T3 (same clock!)',
+                        'Wall Time / Speedup': '2.0 ms (2.0× speedup)',
+                      },
+                    },
+                    {
+                      label: '4 Cores (Parallel)',
+                      summary: 'All 4 cores run T0, T1, T2, T3 simultaneously in the exact same 1 ms window.',
+                      status: 'ok',
+                      state: {
+                        'Active Cores': '4 cores (Cores 0..3)',
+                        'Order': 'Core 0: T0 || Core 1: T1 || Core 2: T2 || Core 3: T3',
+                        'Wall Time / Speedup': '1.0 ms (4.0× speedup)',
+                      },
+                    },
+                  ]}
+                />
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Why Single-Core Clocks Hit a Wall</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Until ~2004, CPU frequency doubled every 2 years—giving software "free" speedups. Physics (power density{' '}
+                      <MathFormula tex="P \propto C V^2 f" /> and thermal limits) ended Dennard scaling, forcing chips to
+                      multiply <strong>cores</strong> (4, 16, 128+) and <strong>vector lanes</strong> instead.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. What You Will Master in This Book
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Parallel speed is never automatic: hardware cache lines, synchronization, critical paths, memory
+                      bandwidth, and network latency all limit scaling. This 10-chapter handbook builds every layer from
+                      first principles up to multi-GPU and cluster runtimes.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Let’s trace the four rows of the <strong>4-Task Trace</strong> on the right step by step so every term
+                above feels concrete before we introduce formal diagrams:
+              </p>
+              <ol>
+                <li>
+                  <strong>1 Core (Serial):</strong> Core 0 has one Arithmetic Logic Unit (ALU) pipeline. It finishes{' '}
+                  <code>T0</code> completely, then <code>T1</code>, <code>T2</code>, and <code>T3</code>—taking{' '}
+                  <MathFormula tex="4.0\text{ ms}" /> total.
+                </li>
+                <li>
+                  <strong>1 Core (Concurrent):</strong> If the Operating System (OS) rapidly swaps between the 4 tasks every{' '}
+                  <MathFormula tex="0.5\text{ ms}" />, all 4 make early progress (useful when waiting on network/disk I/O),
+                  yet only one instruction stream runs at any nanosecond—so total CPU work still takes at least{' '}
+                  <MathFormula tex="4.0\text{ ms}" /> plus small switching overhead.
+                </li>
+                <li>
+                  <strong>2 Cores &amp; 4 Cores (Parallel):</strong> Adding physical cores adds independent execution
+                  pipelines, cutting wall-clock time cleanly from <MathFormula tex="4.0\text{ ms} \to 2.0\text{ ms} \to 1.0\text{ ms}" />.
+                </li>
+              </ol>
+              <p>
+                Notice the key equation inside Panel 1: dynamic power scales as <MathFormula tex="P \propto C V^2 f" />{' '}
+                (capacitance × voltage² × frequency). Pushing frequency <MathFormula tex="f" /> up forces higher voltage{' '}
+                <MathFormula tex="V" />, causing cubic heat spikes—which is why modern chips run many cooler cores in
+                parallel instead of one ultra-hot 10 GHz core.
+              </p>
+            </>
+          ),
+          terms: ['Concurrency vs. Parallelism'],
+        },
+        {
           id: 'concurrency-vs-parallelism',
           title: 'Concurrency (Structure) vs. Parallelism (Hardware Execution)',
           subtitle:
@@ -344,16 +482,32 @@ export const threadsTasksAndFalseSharingTopic: Topic = {
           notes: (
             <>
               <p>
-                As Rob Pike famously summarized: <em>“Concurrency is about dealing with lots of things at once;
-                parallelism is about doing lots of things at once.”</em> A concurrent program is structured so that
-                subtasks can progress out of order without deadlocking; whether it executes in parallel depends on
-                available hardware cores and vector units.
+                Walk through the two side-by-side panels of the diagram above from left to right:
               </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Concurrency on 1 Core):</strong> Follow the horizontal timeline under{' '}
+                  <code>Core 0</code>: <code>Task A₁ → Task B₁ → Task A₂ → Task B₂</code>. Only <em>one</em> box is
+                  active at any instant, so the core is alternating (interleaving) between two logical flows. As Rob Pike
+                  put it: <em>“Concurrency is about dealing with lots of things at once; parallelism is about doing lots of
+                  things at once.”</em>
+                </li>
+                <li>
+                  <strong>Panel B (Parallelism on 2 Cores):</strong> Now look vertically at the same horizontal time
+                  coordinate: <code>Core 0</code> executes <code>Task A₁</code> in the exact same clock cycle that{' '}
+                  <code>Core 1</code> executes <code>Task B₁</code>. That physical overlap is parallelism.
+                </li>
+                <li>
+                  <strong>Simultaneous Multithreading (SMT / Hyper-Threading):</strong> One physical core exposes 2
+                  architectural register sets so a second thread can fill stalled ALU slots while thread 1 waits on cache—giving
+                  partial concurrency + ~15–30% extra parallel throughput without doubling silicon.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="Single-Core Concurrency Still Races">
-                Developers sometimes assume single-core execution cannot have data races. False! If the OS kernel
-                preempts Task A right after it loads <code>counter</code> into a register and schedules Task B, both
-                tasks compute stale updates and overwrite each other—requiring proper synchronization on 1 core just as
-                on 64 cores.
+                Developers sometimes assume single-core execution cannot have data races. False! Look at the orange banner
+                at the bottom of Panel A: if the OS kernel preempts <code>Task A₁</code> right after it loads{' '}
+                <code>counter</code> into a register and schedules <code>Task B₁</code>, both tasks compute stale updates
+                and overwrite each other—requiring proper synchronization on 1 core just as on 64 cores.
               </Callout>
             </>
           ),
@@ -415,28 +569,33 @@ export const threadsTasksAndFalseSharingTopic: Topic = {
           notes: (
             <>
               <p>
-                Michael Flynn’s 1972 taxonomy classifies computers along two orthogonal axes: how many{' '}
-                <strong>instruction streams</strong> are decoded per cycle (Single vs. Multiple) and how many{' '}
-                <strong>data items</strong> each instruction operates on (Single vs. Multiple).
+                Read the 2×2 matrix above by crossing its two axes: <strong>Instruction Streams</strong> (Single vs.
+                Multiple) and <strong>Data Streams</strong> (Single vs. Multiple), introduced by Michael Flynn in 1972:
               </p>
               <ul>
                 <li>
-                  <strong>SISD:</strong> Traditional uniprocessor executing one instruction stream on one scalar datum
-                  (still features instruction-level pipelining and superscalar dispatch under the hood).
+                  <strong>Top-Left — SISD (Single Instruction, Single Data):</strong> One sequential program counter feeding
+                  one Arithmetic Logic Unit (ALU) on one scalar word at a time.
                 </li>
                 <li>
-                  <strong>SIMD:</strong> One instruction counter drives 4, 8, or 16 parallel lanes simultaneously—zero
-                  extra instruction-fetch/decode energy per lane.
+                  <strong>Top-Right — SIMD (Single Instruction, Multiple Data):</strong> One instruction counter drives 4, 8,
+                  or 16 identical vector lanes simultaneously—zero extra instruction-fetch/decode energy per lane.
                 </li>
                 <li>
-                  <strong>MISD:</strong> Almost nonexistent in general-purpose compute; used in safety-critical aerospace
-                  voting systems where N distinct software stacks verify one sensor stream.
+                  <strong>Bottom-Left — MISD (Multiple Instruction, Single Data):</strong> Rare outside safety-critical
+                  aerospace voting systems, where multiple independent programs check the exact same sensor stream.
                 </li>
                 <li>
-                  <strong>MIMD:</strong> Today’s dominant multi-core and distributed paradigm—every core maintains its own
-                  program counter, registers, and private L1/L2 caches.
+                  <strong>Bottom-Right — MIMD (Multiple Instruction, Multiple Data):</strong> Today’s dominant multi-core
+                  and cluster model—every core has its own program counter, registers, and private L1/L2 caches.
                 </li>
               </ul>
+              <p>
+                Now connect Panel 1 &amp; Panel 2 below the matrix: <strong>Data parallelism</strong> maps naturally onto
+                SIMD vector units (same operation across array elements), whereas <strong>Task parallelism</strong> and{' '}
+                <strong>Pipeline parallelism</strong> execute across MIMD cores. Real servers stack both: 64 MIMD cores,
+                each running 8–16 SIMD lanes internally!
+              </p>
             </>
           ),
           terms: [
@@ -497,11 +656,28 @@ export const threadsTasksAndFalseSharingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Real-world performance engineering always stacks both layers: coarse-grained{' '}
-              <strong>MIMD task/data partitioning</strong> across cores and fine-grained <strong>SIMD vectorization</strong>{' '}
-              inside each core.
-            </p>
+            <>
+              <p>
+                Walk through the two dimensions in the question cleanly:
+              </p>
+              <ol>
+                <li>
+                  <strong>Across the 16 CPU cores:</strong> Each core runs its own OS worker thread with an independent
+                  Program Counter and independent call stack—that is <strong>MIMD</strong> (Multiple Instruction, Multiple
+                  Data).
+                </li>
+                <li>
+                  <strong>Inside each CPU core:</strong> Each 256-bit Advanced Vector Extensions 2 (AVX2) instruction
+                  executes one math operation across 8 separate 32-bit floats simultaneously—that is <strong>SIMD</strong>{' '}
+                  (Single Instruction, Multiple Data).
+                </li>
+              </ol>
+              <p>
+                Real-world performance engineering always stacks both layers (<MathFormula tex="16 \times 8 = 128" /> floats
+                in flight per cycle): coarse-grained <strong>MIMD partitioning</strong> across cores and fine-grained{' '}
+                <strong>SIMD vectorization</strong> inside each core.
+              </p>
+            </>
           ),
         },
       ],
@@ -597,10 +773,23 @@ export const threadsTasksAndFalseSharingTopic: Topic = {
           notes: (
             <>
               <p>
-                A classic mistake in parallel C++/Rust services is spawning one OS thread per sub-task or per network
-                connection. Beyond ~10,000 threads, Linux CFS/EEVDF runqueue contention, TLB shootdowns, and L1/L2 cache
-                thrashing degrade latency nonlinearly.
+                Read the Log₁₀ bar chart above from top to bottom—notice the horizontal axis jumps by{' '}
+                <strong>orders of magnitude (10× per tick)</strong>, not linearly:
               </p>
+              <ul>
+                <li>
+                  <strong>Top two bars (OS Kernel Threads):</strong> Spawning an OS thread via Linux <code>clone()</code>{' '}
+                  allocates kernel metadata (<code>task_struct</code>) and reserves 2–8 MiB of virtual stack (~10–20 µs),
+                  and every OS context switch traps into the kernel, flushes scheduler queues, and warms Translation
+                  Lookaside Buffer (TLB) entries (~1,500–3,000 ns). Beyond ~10,000 threads, kernel scheduling and TLB
+                  pressure degrade throughput nonlinearly.
+                </li>
+                <li>
+                  <strong>Bottom two bars (User-Space Tasks):</strong> A lightweight task (Go goroutine, Tokio future, or
+                  Rayon closure) is just a tiny user-space frame pushed onto a local queue (~20–60 ns to spawn, ~15–40 ns
+                  to switch)—roughly <strong>50×–300× cheaper</strong> than OS kernel threads!
+                </li>
+              </ul>
               <Callout kind="production" title="Rule of Thumb for Thread Pools">
                 Pin <strong>compute-bound</strong> worker pools to physical core count (<MathFormula tex="P" /> or{' '}
                 <MathFormula tex="P - 1" />), and express fine-grained parallelism as lightweight tasks pushed onto
@@ -709,10 +898,25 @@ export const threadsTasksAndFalseSharingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that even if a single-word aligned <code>STORE</code> is atomic on x86-64/ARM64, a compound{' '}
-                <strong>Read–Modify–Write (RMW)</strong> like <code>counter++</code> or <code>map[k] += v</code> is{' '}
-                <em>never</em> atomic unless explicitly compiled to a hardware atomic RMW instruction.
+                Step through all four stages of the <code>StateTrace</code> table above and watch how{' '}
+                <code>counter++</code> fails even though it looks like one line of C:
               </p>
+              <ol>
+                <li>
+                  <strong>Init &amp; C0 Load:</strong> Shared memory holds <code>42</code>. Core 0 executes a{' '}
+                  <code>LOAD</code> (<code>MOV eax, [counter]</code>), copying <code>42</code> into its private register{' '}
+                  <code>eax</code>.
+                </li>
+                <li>
+                  <strong>C1 Load (Fault):</strong> Before Core 0 writes back, Core 1 runs its own <code>LOAD</code>,
+                  also reading <code>42</code> into <code>ebx</code>. Both cores now hold the stale value <code>42</code>!
+                </li>
+                <li>
+                  <strong>Both Add &amp; Store (Lost Update):</strong> Core 0 computes <code>42 + 1 = 43</code> and stores
+                  <code>43</code>; Core 1 computes <code>42 + 1 = 43</code> and overwrites RAM with <code>43</code>. Two
+                  increments happened, yet memory only advanced by +1!
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Why volatile Does NOT Fix Data Races in C/C++">
                 <code>volatile</code> only prevents the compiler from caching a variable in a register or eliding loads;
                 it provides <strong>zero atomicity</strong> for RMW operations and <strong>zero memory-ordering guarantees</strong>{' '}
@@ -818,10 +1022,26 @@ void run_phased_step(pthread_barrier_t *bar, double *grid) {
           notes: (
             <>
               <p>
-                Notice <code>memory_order_relaxed</code> on a pure statistics counter: it guarantees{' '}
-                <strong>atomicity</strong> (zero lost updates) and per-variable modification order without inserting
-                unnecessary cross-variable memory fences on weakly ordered architectures like ARM64.
+                Click through the three highlighted blocks in <code>sync_primitives.c</code> above to match each tool to its
+                exact job:
               </p>
+              <ul>
+                <li>
+                  <strong>1. Mutex (lines 5–9):</strong> Protects multi-field updates (like updating both{' '}
+                  <code>q-&gt;buf[...]</code> and <code>q-&gt;tail</code> together). Fast in user space (~15–25 ns) when
+                  uncontended, sleeping in the Linux kernel via <code>futex</code> when contended.
+                </li>
+                <li>
+                  <strong>2. Hardware Atomic RMW (lines 12–14):</strong> Compiles to one CPU instruction (
+                  <code>LOCK XADD</code> on x86-64, <code>LDADDAL</code> on ARM64). Here <code>memory_order_relaxed</code>{' '}
+                  guarantees atomicity (no lost updates) without extra cross-variable fences—yet as Panel 1 notes, 64 cores
+                  hammering one address still serialize on cache-line ownership (~100 ns/op)!
+                </li>
+                <li>
+                  <strong>3. Barrier (lines 17–21):</strong> Separates independent phases so all <MathFormula tex="P" />{' '}
+                  workers finish writing Phase 1 before any worker reads neighbor data in Phase 2.
+                </li>
+              </ul>
               <Callout kind="invariant" title="When Atomics Cannot Replace a Mutex">
                 A lock-free atomic instruction only modifies one aligned word (or 16B double-word with{' '}
                 <code>LOCK CMPXCHG16B</code>). Whenever an invariant spans multiple disjoint locations (e.g., updating a
@@ -885,10 +1105,25 @@ void run_phased_step(pthread_barrier_t *bar, double *grid) {
             />
           ),
           notes: (
-            <p>
-              This is the exact pattern used inside Linux kernel <code>percpu_counter</code> and high-throughput
-              metrics collectors (e.g., Prometheus/eBPF per-CPU maps).
-            </p>
+            <>
+              <p>
+                Trace why options (a), (b), and (d) fail on a 64-core counter receiving 100M updates/sec:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why shared atomics and mutexes stall:</strong> Even with <code>memory_order_relaxed</code>,{' '}
+                  <code>LOCK XADD</code> requires the writing core to hold exclusive ownership of that single 64-byte cache
+                  line. Passing one cache line sequentially across 64 cores limits throughput to ~10M ops/s (~100 ns/op),
+                  well below 100M packets/sec.
+                </li>
+                <li>
+                  <strong>Why private local counters win:</strong> Giving each of the 64 workers its own private local
+                  counter keeps every increment inside its own register or L1 cache (0 cross-core transfers on the hot
+                  path!), and a single final sum of 64 integers takes nanoseconds—the exact design behind Linux kernel{' '}
+                  <code>percpu_counter</code> and Prometheus/eBPF per-CPU metrics.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -949,15 +1184,28 @@ void run_phased_step(pthread_barrier_t *bar, double *grid) {
           notes: (
             <>
               <p>
-                Modern x86-64 CPUs actually use 5-state extensions like <strong>MESIF</strong> (Intel adds{' '}
-                <em>Forward</em>) or <strong>MOESI</strong> (AMD adds <em>Owned</em> so dirty lines can be shared
-                without writing back to DRAM immediately), while Apple Silicon M-series uses <strong>128-byte</strong>{' '}
-                cache lines. All share the same 4-state MESI core logic.
+                Read the two halves of <code>MesiCacheLineSvg</code> above from top to bottom:
               </p>
+              <ol>
+                <li>
+                  <strong>Top Row (4 Coherence States — M, E, S, I):</strong> Hardware tracks ownership so a cache line
+                  never has two conflicting writers at once. If a line is <code>E</code> (Exclusive) or{' '}
+                  <code>M</code> (Modified) in Core 0’s L1D, Core 0 writes locally in ~1 ns. If the line is{' '}
+                  <code>S</code> (Shared across multiple cores) or <code>I</code> (Invalid), Core 0 must first broadcast
+                  a <strong>Read-For-Ownership (RFO)</strong> request (~30–80 ns same-socket, &gt;120 ns cross-socket) to
+                  invalidate all peer copies before writing.
+                </li>
+                <li>
+                  <strong>Bottom Bar (64-Byte Cache Line Anatomy):</strong> Notice the 8 boxes labeled{' '}
+                  <code>+0B (8B)</code> through <code>+56B (8B)</code> sharing a <em>single</em>{' '}
+                  <code>Tag + MESI</code> header! Cache hardware identifies blocks by <code>address &gt;&gt; 6</code>, so
+                  eight independent 8-byte counters at <code>0x1000, 0x1008, ..., 0x1038</code> share one MESI state.
+                </li>
+              </ol>
               <p>
-                Crucially, cache tags identify <code>address &gt;&gt; 6</code> (64-byte aligned blocks). Two distinct
-                8-byte integers at <code>0x1000</code> and <code>0x1008</code> are indistinguishable to the coherence
-                directory!
+                Modern x86-64 CPUs use 5-state extensions like <strong>MESIF</strong> (Intel adds <em>Forward</em>) or{' '}
+                <strong>MOESI</strong> (AMD adds <em>Owned</em>), while Apple Silicon M-series uses <strong>128-byte</strong>{' '}
+                cache lines—all obeying the same Single-Writer / Multiple-Reader rule.
               </p>
             </>
           ),
@@ -976,6 +1224,116 @@ void run_phased_step(pthread_barrier_t *bar, double *grid) {
               year: 2020,
             },
           ],
+        },
+        {
+          id: 'false-sharing-worked-example',
+          title: 'Worked Example: 4 Cores Writing Adjacent Counters on One 64B Line',
+          subtitle: 'Hand-tracing byte offsets +0, +8, +16, +24 across Core 0..Core 3 to see why independent variables serialize',
+          tag: 'Internals · Concrete Trace',
+          fragments: 2,
+          takeaway:
+            'Four threads writing disjoint slots stats[0..3] (32 bytes total) still sit inside the exact same 64-byte cache line [0x1000..0x103F], forcing serial ownership handoffs on every write.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="4-Core False Sharing Trace: uint64_t stats[4] at Base Address 0x1000 (1 Cache Line = 0x1000..0x103F)"
+                columns={['Step / Event', 'Cache Line 0x1000 State per Core', 'Cost & Ownership']}
+                steps={[
+                  {
+                    label: '0. Cold Start',
+                    summary: 'All 4 cores read stats[] during setup; every core holds line 0x1000 in Shared (S) state.',
+                    state: {
+                      'Core 0 (writes stats[0] @ +0B)': 'S (clean copy)',
+                      'Core 1 (writes stats[1] @ +8B)': 'S (clean copy)',
+                      'Core 2 (writes stats[2] @ +16B)': 'S (clean copy)',
+                      'Core 3 (writes stats[3] @ +24B)': 'S (clean copy)',
+                    },
+                  },
+                  {
+                    label: '1. Core 0 writes stats[0]',
+                    status: 'fault',
+                    summary: 'Core 0 sends RFO to upgrade S → M; Cores 1, 2, 3 are all invalidated to I!',
+                    state: {
+                      'Core 0 (writes stats[0] @ +0B)': 'M (owner, writes +0B)',
+                      'Core 1 (writes stats[1] @ +8B)': 'I (INVALIDATED!)',
+                      'Core 2 (writes stats[2] @ +16B)': 'I (INVALIDATED!)',
+                      'Core 3 (writes stats[3] @ +24B)': 'I (INVALIDATED!)',
+                    },
+                  },
+                  {
+                    label: '2. Core 1 writes stats[1]',
+                    status: 'fault',
+                    summary: 'Core 1 misses (I), stalls ~45 ns while stealing 64B line 0x1000 from Core 0, and invalidates Core 0!',
+                    state: {
+                      'Core 0 (writes stats[0] @ +0B)': 'I (INVALIDATED!)',
+                      'Core 1 (writes stats[1] @ +8B)': 'M (owner, writes +8B)',
+                      'Core 2 (writes stats[2] @ +16B)': 'I (INVALID)',
+                      'Core 3 (writes stats[3] @ +24B)': 'I (INVALID)',
+                    },
+                  },
+                  {
+                    label: '3. Cores 2 & 3 repeat',
+                    status: 'fault',
+                    summary: 'Core 2 steals from Core 1 (~45 ns), then Core 3 steals from Core 2 (~45 ns). 4 cores serialize 1-by-1!',
+                    state: {
+                      'Core 0..2': 'I (waiting in RFO queue)',
+                      'Core 3 (writes stats[3] @ +24B)': 'M (owner, writes +24B)',
+                      'Aggregate Speedup': '~0.04× (25× SLOWER than 1 core!)',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Why 4 Cores Lose to 1 Core</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      On <strong>1 core</strong>, <code>stats[0]</code> stays in state <code>M</code> in L1D (~1 ns/write).
+                      On <strong>4 cores</strong>, every write by Core <MathFormula tex="k" /> must pull the entire
+                      64-byte line across the interconnect (~45 ns/handoff), turning 1 ns hits into 45 ns stalls!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Why Debuggers &amp; Race Detectors Miss It
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      <code>stats[0]</code> through <code>stats[3]</code> are 4 completely separate memory addresses—so
+                      ThreadSanitizer reports <strong>zero data races</strong> and outputs are 100% correct, yet
+                      throughput collapses as you add cores!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 4-step trace above carefully:
+              </p>
+              <ol>
+                <li>
+                  <strong>Address arithmetic:</strong> Because a cache line is 64 bytes aligned at multiples of 64 (
+                  <code>0x1000..0x103F</code>), all four 8-byte elements <code>stats[0]</code> (<code>0x1000</code>),{' '}
+                  <code>stats[1]</code> (<code>0x1008</code>), <code>stats[2]</code> (<code>0x1010</code>), and{' '}
+                  <code>stats[3]</code> (<code>0x1018</code>) live inside the exact same coherence block.
+                </li>
+                <li>
+                  <strong>Serializing RFO chain:</strong> In Step 1, Core 0 writes <code>+0B</code> and invalidates Cores
+                  1–3. In Step 2, Core 1 writes <code>+8B</code>, hits <code>Invalid (I)</code>, and stalls ~45 ns waiting
+                  for Core 0 to flush the dirty 64-byte line. In Step 3, Cores 2 and 3 take turns stealing ownership.
+                </li>
+              </ol>
+              <p>
+                Even though zero logical synchronization exists in the C source code, the hardware cache-coherence directory
+                effectively wraps every loop iteration in a hidden cross-core lock!
+              </p>
+            </>
+          ),
+          terms: ['False Sharing', 'Read-For-Ownership (RFO)'],
         },
         {
           id: 'false-sharing-ping-pong',
@@ -1057,16 +1415,28 @@ void run_phased_step(pthread_barrier_t *bar, double *grid) {
           notes: (
             <>
               <p>
-                Notice why False Sharing is so insidious in code review: <strong>there is zero logical bug</strong>!
-                Mutexes aren’t needed, race detectors (TSan) report zero data races (because <code>c[0]</code> and{' '}
-                <code>c[1]</code> are disjoint addresses), yet multi-threaded throughput collapses far below single-threaded
-                execution.
+                Read the <code>SequenceDiagram</code> from top to bottom as two cores fight over byte offsets{' '}
+                <code>+0B</code> and <code>+8B</code> on the same 64B line, then step through the 2-step{' '}
+                <code>Derivation</code> below it:
               </p>
-              <p>
-                In terms of Gunther’s Universal Scalability Law (Chapter 2 of this series), False Sharing injects a large
-                quadratic coherence penalty <MathFormula tex="\beta &gt; 0" />, causing severe retrograde scaling as you
-                add cores.
-              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–3 of the Sequence:</strong> Both cores start in <code>Shared (S)</code>. Core 0’s write
+                  to <code>c[0]</code> forces the <code>L3 Directory</code> to invalidate Core 1’s copy (<code>S → I</code>).
+                </li>
+                <li>
+                  <strong>Steps 4–5 of the Sequence:</strong> Immediately afterward, Core 1 writes its own variable{' '}
+                  <code>c[1]</code>, hits <code>Invalid (I)</code>, and triggers a ~45 ns <code>RFO</code> stall to pull
+                  the dirty 64B line back across the interconnect.
+                </li>
+                <li>
+                  <strong>Quantified Slowdown (Derivation):</strong> Compare <MathFormula tex="0.10\text{ s}" /> (padded
+                  1 ns L1 hits) against <MathFormula tex="9.0\text{ s}" /> (two cores bouncing 45 ns RFOs)—a ~90× wall-clock
+                  collapse! Because cross-core invalidation cost grows as cores are added, False Sharing causes{' '}
+                  <strong>retrograde scaling</strong> (adding cores makes throughput worse—a quadratic coherence penalty
+                  formalized in Chapter 2 as Gunther’s <MathFormula tex="\beta" />).
+                </li>
+              </ul>
             </>
           ),
           terms: ['False Sharing', 'Read-For-Ownership (RFO)'],
@@ -1169,11 +1539,26 @@ struct alignas(64) PaddedSlot {
           notes: (
             <>
               <p>
-                A famous real-world production case: Linux kernel <code>struct net_device</code> and lock-free ring buffers
-                (such as Disruptor / DPDK / Tokio queues) carefully separate producer <code>head</code> and consumer{' '}
-                <code>tail</code> indices by 64–128 bytes specifically to prevent read/write false sharing between the
-                enqueue thread and dequeue thread.
+                Step through the 3 highlights in <code>pad_and_profile.c</code> and the 2 panels below it:
               </p>
+              <ul>
+                <li>
+                  <strong>Lines 4–5 vs. 8–11:</strong> <code>uint64_t hits[8]</code> packs all 8 slots into 64 bytes (1
+                  cache line). Adding <code>alignas(64)</code> plus explicit trailing padding forces each worker’s slot onto
+                  its own 64-byte line.
+                </li>
+                <li>
+                  <strong>Lines 13–15 (128-Byte Guard):</strong> Apple Silicon M-series uses 128-byte cache lines, and
+                  Intel’s L2 spatial prefetcher pairs adjacent 64B lines into 128B blocks—which is why Rust’s{' '}
+                  <code>crossbeam_utils::CachePadded</code> aligns to 128 bytes.
+                </li>
+                <li>
+                  <strong>Production Diagnosis (Panel 1):</strong> Run <code>perf c2c record</code> and look for high{' '}
+                  <strong>HITM (Hit-In-Modified)</strong> counts where distinct thread IDs write to different byte offsets
+                  inside the same cache-line address. Also watch heap allocators (Panel 2) packing small per-thread structs
+                  onto one 64B slab line!
+                </li>
+              </ul>
               <Callout kind="production" title="Read-Mostly vs. Write-Hot Fields">
                 Never pad cold read-only fields away from each other—putting read-only configuration constants together on
                 one shared cache line improves spatial locality! Only isolate <strong>write-hot</strong> fields mutated by
@@ -1196,6 +1581,56 @@ struct alignas(64) PaddedSlot {
               year: 2024,
             },
           ],
+        },
+        {
+          id: 'check-mesi-false-sharing',
+          title: 'Diagnostic Check: MESI Cache-Line False Sharing',
+          subtitle: 'Predict → Observe → Explain (POE)',
+          tag: 'Retrieval Check · Section 1.1.3',
+          fragments: 0,
+          takeaway:
+            'Two threads writing disjoint variables inside the same 64-byte cache line bounce Modified (M) ownership via RFO invalidations; isolating write-hot fields to separate 64B/128B lines eliminates the stall.',
+          visual: (
+            <CheckQuestion
+              scenario="A high-frequency matching engine pins Producer Thread 0 to Core 0 and Consumer Thread 1 to Core 1. They communicate via a ring buffer whose struct RingMeta { uint64_t head; uint64_t tail; } places head at offset +0B and tail at offset +8B on a CPU with 64-byte cache lines."
+              prompt="Thread 0 only writes head, and Thread 1 only writes tail. Why does throughput degrade dramatically, and how do you fix it?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Both head and tail sit in the same 64B cache line, causing continuous MESI RFO invalidations (False Sharing); align head and tail to separate 64B/128B boundaries (alignas(64)/alignas(128))',
+                  detail: 'Separating write-hot producer and consumer indices onto distinct cache lines lets each stay in local M state.',
+                },
+                {
+                  id: 'b',
+                  label: 'Thread 0 and Thread 1 share the same CPU register file, causing register spills',
+                  detail: 'Separate physical cores have completely separate register files.',
+                },
+                {
+                  id: 'c',
+                  label: 'Converting uint64_t head and tail to uint32_t cuts cache-line size in half',
+                  detail: 'Hardware cache lines remain 64 bytes; packing fields tighter keeps them on the same line.',
+                },
+                {
+                  id: 'd',
+                  label: 'Wrapping both indices in one pthread_mutex eliminates cache-line transfers',
+                  detail: 'A shared mutex adds kernel/CAS contention on top of cache-line bouncing.',
+                },
+              ]}
+              correctId="a"
+              explanation="Because head (+0B) and tail (+8B) share one 64-byte cache line, every write to head by Core 0 invalidates Core 1’s cached copy of tail (and vice versa) via MESI Read-For-Ownership (RFO) messages. Placing alignas(64) (or alignas(128) to guard against 128B lines / L2 spatial prefetching) between head and tail isolates them onto separate cache lines, restoring ~1 ns L1D hits."
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Real-world confirmation: high-performance queues like LMAX Disruptor, DPDK <code>rte_ring</code>, and
+                Linux kernel <code>struct net_device</code> explicitly separate producer and consumer fields with{' '}
+                <code>alignas(64)</code> / <code>____cacheline_aligned_in_smp</code> for this exact reason—and you can
+                verify zero cross-core contention afterward using <code>perf c2c report</code> (checking that{' '}
+                <code>HITM</code> stalls drop to zero).
+              </p>
+            </>
+          ),
         },
       ],
     },

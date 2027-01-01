@@ -164,24 +164,24 @@ function BwTreeVsOlcSvg() {
       </text>
 
       <rect x="442" y="46" width="372" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="456" y="65" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="456" y="65" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         Leaf Node: [versionLock=0x44] | [10, 18, 25, 42, 60, ...]
       </text>
-      <text x="456" y="83" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Contiguous sorted array (1–2 cache lines) · Binary/SIMD search · 0 read RFOs!
+      <text x="456" y="83" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Contiguous array (1–2 cache lines) · Binary/SIMD search · 0 read RFOs!
       </text>
 
       <rect x="442" y="106" width="372" height="86" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="454" y="126" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+      <text x="454" y="126" fontSize="9.6" fontWeight="700" fill="var(--ok)">
         Why OLC Dominates In-Memory Ordered Indexes:
       </text>
-      <text x="454" y="144" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="454" y="144" fontSize="8.7" fill="var(--text-secondary)">
         • Readers load versionLock (even), search dense array, re-check version.
       </text>
-      <text x="454" y="160" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="454" y="160" fontSize="8.6" fill="var(--text-secondary)">
         • Zero Mapping Table indirection, zero delta chains, L1/L2 prefetcher friendly.
       </text>
-      <text x="454" y="176" fontSize="9.2" fill="var(--text-secondary)">
+      <text x="454" y="176" fontSize="8.6" fill="var(--text-secondary)">
         • Writers mutate in-place under node lock; splits use EBR for obsolete nodes.
       </text>
     </svg>
@@ -553,9 +553,17 @@ export const skiplistsOlcAndProductionEnginesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 5’s Safe Memory Reclamation (EBR/QSBR) pairs directly with OLC’s{' '}
-                <code>OBSOLETE</code> bit—just as it did with Harris’s <code>mark</code> bit in lock-free lists and
-                SkipLists!
+                <strong>Why Optimistic Readers Need Both SMR and OBSOLETE:</strong> Unlike lock coupling, an OLC reader
+                acquires zero locks while descending the tree—so Option A is dangerous (read-only access does not stop a
+                writer from calling <code>free(old_node)</code> and triggering <code>SIGSEGV</code>). Even if you defer{' '}
+                <code>free()</code> with EBR/QSBR, omitting the <code>OBSOLETE</code> bit allows a reader who entered{' '}
+                <code>old_node</code> right before a split/merge to finish reading stale keys out of a detached node
+                whose version stays even forever!
+              </p>
+              <p>
+                Setting <code>OBSOLETE = 1</code> under the writer lock before retiring the node to EBR/QSBR forces every
+                concurrent reader to detect the retirement and restart cleanly from the root—just as Harris’s mark bit
+                protected lock-free linked lists and SkipLists in Chapter 5.
               </p>
             </>
           ),
@@ -802,10 +810,14 @@ export const skiplistsOlcAndProductionEnginesTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Read-Before-Lock Optimization on Skewed Updates:</strong> In OLC or sharded maps handling
-                idempotent updates (e.g., <code>upsert(hot_key, same_val)</code> or deduplication caches), checking the
-                value optimistically <em>without acquiring the write lock</em> and returning immediately if unchanged
-                eliminates 90%+ of write-side RFO bouncing under skewed workloads!
+                <strong>Walking Through the Three Production Cliffs:</strong> (1) <strong>Resize tail stalls</strong>{' '}
+                occur when a map locks or rehashes 10M+ entries synchronously—mitigate by pre-sizing and using
+                incremental/extendible designs (<code>Dash</code>, <code>papaya</code>, <code>scc</code>). (2){' '}
+                <strong>Zipfian hot-key skew</strong> turns a 1M-bucket table back into single-core bottleneck whenever
+                most writes hit one key; for idempotent updates (e.g., <code>upsert(hot_key, same_val)</code> or
+                deduplication caches), checking the value optimistically <em>before</em> acquiring the write lock cuts
+                90%+ of write-side RFO bouncing! (3) <strong>Unpadded metadata</strong> co-locating mutable counters
+                with read-mostly root pointers invalidates every reader’s cache line on writes.
               </p>
             </>
           ),

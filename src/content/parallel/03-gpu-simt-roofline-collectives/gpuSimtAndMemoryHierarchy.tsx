@@ -5,6 +5,7 @@ import {
   CodeWalkthrough,
   Fragment,
   MathFormula,
+  StateTrace,
 } from '@/primitives';
 
 function CpuVsGpuSiliconSvg() {
@@ -451,14 +452,17 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
           notes: (
             <>
               <p>
-                A common misconception is that GPUs have "faster memory latency" than CPUs. In reality, off-chip GPU DRAM
-                latency is roughly 300–500 nanoseconds—comparable to or slower than a CPU DRAM access! The difference is
-                how the two architectures react to that latency.
+                Walk through the two silicon floorplans in the diagram above. On the left, a CPU core gives most of its
+                transistors to control logic, branch predictors, Out-of-Order (OoO) reorder buffers, and multi-megabyte
+                L1/L2/L3 caches so <strong>one or two threads</strong> finish as quickly as possible. On the right, a GPU
+                <strong>Streaming Multiprocessor (SM)</strong> strips away deep speculation and giant per-core caches,
+                packing in dense compute lanes alongside a <strong>256 KB register file</strong> per SM.
               </p>
               <Callout kind="invariant" title="Latency Tolerance vs. Latency Reduction">
-                A CPU core reduces latency for 1–2 threads via speculative execution, prefetchers, and multi-megabyte
-                caches. A GPU SM tolerates latency by over-subscribing arithmetic pipelines with 48–64 resident warps
-                whose architectural registers stay permanently live in on-chip Static Random-Access Memory (SRAM).
+                A common misconception is that GPUs have "faster memory latency" than CPUs. In reality, off-chip GPU DRAM
+                takes ~400 cycles (~300–500 ns)—just as slow! A CPU core tries to <em>avoid</em> that stall via huge
+                caches; a GPU SM <em>hides</em> the stall by keeping 48–64 warps permanently loaded in on-chip SRAM
+                registers so switching away from a stalled warp costs <strong>0 cycles</strong>.
               </Callout>
             </>
           ),
@@ -513,13 +517,17 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle trade-off: SIMT looks like multi-threading in source code, but at the hardware front-end
-                all 32 threads in a warp share one instruction fetch/decode stream whenever their control flow agrees.
+                Compare the two execution diagrams above line by line. On the left, CPU <strong>SIMD</strong> (covered in
+                Chapter 1) puts 8 floats into one explicit vector register (<code>ymm0</code>) and forces you to manage
+                tail elements and mask registers manually in a single thread. On the right, GPU <strong>SIMT</strong>{' '}
+                lets you write scalar-looking code for thread <code>tid</code>, while hardware groups 32 consecutive
+                threads (<code>0..31</code>) into one lockstep <strong>warp</strong> that shares one instruction fetch.
               </p>
               <Callout kind="production" title="Sub-Core Partitioning in Modern NVIDIA SMs">
-                In Volta, Ampere, and Hopper SMs, each SM is split into 4 processing blocks (sub-partitions). Each block
-                houses 1 warp scheduler, 1 instruction buffer, 16,384 registers, and 32 FP32 CUDA cores—issuing one
-                32-thread warp instruction across two 16-wide datapath cycles or a full 32-wide cycle.
+                Notice the subtle trade-off: SIMT feels like independent multithreading, but all 32 lanes of a warp still
+                broadcast one instruction stream whenever control flow agrees. In Volta, Ampere, and Hopper GPUs, each
+                SM is split into 4 sub-partitions, each holding 1 warp scheduler, 16,384 32-bit registers, and 32 FP32
+                CUDA cores—keeping dozens of warps ready to feed the arithmetic pipes every cycle.
               </Callout>
             </>
           ),
@@ -544,10 +552,109 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
           ],
         },
         {
+          id: 'warp-scheduling-latency-hiding-trace',
+          title: 'Worked Trace: Zero-Cycle Warp Switching & Little’s Law',
+          subtitle: 'Hand-tracing how 1 SM sub-partition hides a 400-cycle HBM load by issuing ready Warps 1..15 back-to-back',
+          tag: 'Trace · Latency Hiding',
+          fragments: 1,
+          takeaway:
+            'Because every resident warp owns private registers in the 256 KB SM register file, stalling Warp 0 triggers an instant 0-cycle switch to Warp 1; by Little’s Law, hiding a 400-cycle stall across 4 warp schedulers demands ~50 resident warps (1,600 ops).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <StateTrace
+                title="1 SM Sub-Partition Timeline (400-cycle HBM stall hidden by round-robin ready warps)"
+                columns={['Warp / Pipe Slot', 'State Value', 'Transition']}
+                steps={[
+                  {
+                    label: 'Cycle 0: W0 Issues LDG',
+                    summary: 'Warp 0 requests data from HBM3 global memory and stalls while waiting ~400 cycles.',
+                    status: 'fault',
+                    state: {
+                      'Warp 0 State': 'STALLED (waiting 400 cyc on HBM3)',
+                      'Warp 1..3 State': 'READY (operands live in regfile)',
+                      'Active ALU Issue': 'Warp 0 LDG.E [addr]',
+                      'Context Switch Cost': '0 cycles (regs stay pinned)',
+                    },
+                  },
+                  {
+                    label: 'Cycle 1: W1 Issues FFMA',
+                    summary: 'Hardware warp scheduler switches to ready Warp 1 in 0 cycles because every warp keeps private registers in SRAM.',
+                    status: 'ok',
+                    state: {
+                      'Warp 0 State': 'STALLED (399 cyc left)',
+                      'Warp 1..3 State': 'RUNNING -> W1 FFMA on 32 CUDA cores',
+                      'Active ALU Issue': 'Warp 1 FFMA (100% ALU busy!)',
+                      'Context Switch Cost': '0 cycles (no register save/restore)',
+                    },
+                  },
+                  {
+                    label: 'Cycle 2..399: W2..W15 Keep Pipes Full',
+                    summary: 'Remaining resident warps rotate through the sub-core pipelines every cycle, completely masking W0 HBM latency.',
+                    status: 'normal',
+                    state: {
+                      'Warp 0 State': 'STALLED -> W1..W15 absorb latency',
+                      'Warp 1..3 State': 'READY queue rotates every cycle',
+                      'Active ALU Issue': '32 ops/cyc sustained across 4 sub-cores',
+                      'Context Switch Cost': '0 cycles',
+                    },
+                  },
+                  {
+                    label: 'Cycle 400: W0 Resumes Ready',
+                    summary: 'HBM3 line arrives in register R4; Warp 0 resumes arithmetic immediately with zero pipeline bubbles.',
+                    status: 'ok',
+                    state: {
+                      'Warp 0 State': 'READY (HBM3 line arrived in R4)',
+                      'Warp 1..3 State': 'Continue round-robin interleaved',
+                      'Active ALU Issue': 'Warp 0 FADD R4 (0 cycles wasted!)',
+                      'Context Switch Cost': '0 cycles',
+                    },
+                  },
+                ]}
+              />
+              <Fragment index={1} focusMode="highlight">
+                <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    Worked Sizing: Why 16 Resident Warps Starve While 50+ Saturate the SM
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    An SM has <strong>4 warp schedulers</strong> issuing up to 1 instruction/cycle each (4 warp-insts/cyc)
+                    with <strong>400 cycles</strong> HBM3 latency: by Little’s Law,{' '}
+                    <MathFormula tex="L = \lambda \cdot W = 4\text{ insts/cyc} \times 400\text{ cyc} = 1{,}600\text{ in-flight ops}" />
+                    . At 1 instruction per warp in flight (32 threads), you need{' '}
+                    <MathFormula tex="50\text{ warps}" /> (or 25 warps if each thread issues 2 independent operations via
+                    Instruction-Level Parallelism). With only <strong>16 warps</strong> and 1 op/warp, the pipelines go
+                    idle for <MathFormula tex="400 - 16/4 = 396" /> cycles!
+                  </p>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Step through the four timeline snapshots in the trace above to see what makes GPU latency hiding work. At{' '}
+                <strong>Cycle 0</strong>, Warp 0 executes a global memory load (<code>LDG.E</code>) and stalls for 400
+                cycles waiting for High Bandwidth Memory (HBM3). On a CPU core, switching threads would mean saving 32
+                registers onto a stack and reloading another thread’s state—hundreds of cycles of overhead. On a GPU SM,
+                Warp 1’s registers are <em>already sitting</em> in its slice of the 256 KB register file, so at{' '}
+                <strong>Cycle 1</strong> the scheduler immediately dispatches Warp 1’s floating-point math (<code>FFMA</code>)
+                with zero stall!
+              </p>
+              <p>
+                Read the <strong>Worked Sizing</strong> card below the trace carefully: hiding 400 cycles across all 4
+                sub-partitions of one SM requires roughly <strong>50 resident warps</strong> when each warp has 1 load in
+                flight (or fewer if you extract Instruction-Level Parallelism by unrolling 2–4 independent loads per
+                thread before using them).
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'check-sm-latency-hiding',
           title: 'Diagnostic Check: GPU Register Files vs. CPU Caches',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 8.1.1',
+          fragments: 0,
           takeaway:
             'GPUs allocate massive register files (e.g., 256 KB per SM) instead of multi-megabyte L1/L2 per-core caches so warp schedulers can context-switch in zero cycles to hide ~400-cycle DRAM stalls.',
           visual: (
@@ -581,10 +688,19 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In CUDA profiling (Nsight Compute), this stall reason shows up directly as{' '}
-              <code>Stall Long Scoreboard</code> (waiting on global DRAM) combined with low achieved occupancy.
-            </p>
+            <>
+              <p>
+                Look at the register budget in the prompt: an SM has <code>65,536</code> 32-bit registers total. If every
+                thread requests <code>128</code> registers, the SM can hold at most{' '}
+                <code>65,536 / 128 = 512</code> threads = <code>512 / 32 = 16</code> resident warps (25% occupancy).
+              </p>
+              <p>
+                Connecting this to the Little’s Law calculation on the previous slide: across 4 warp schedulers, 16 warps
+                only give each scheduler 4 warps to cycle through—far short of covering a 400-cycle DRAM fetch. In NVIDIA
+                Nsight Compute, this bottleneck appears as low achieved occupancy paired with{' '}
+                <code>Stall Long Scoreboard</code> (waiting on global DRAM).
+              </p>
+            </>
           ),
         },
       ],
@@ -647,10 +763,18 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how compilers mitigate tiny divergent branches automatically using <strong>predication</strong>{' '}
-                (evaluating a short condition into a predicate register and masking the single instruction rather than
-                branching). For longer divergent loops, grouping threads with similar workloads into contiguous warps—or
-                using warp-level stream compaction from Chapter 4—eliminates idle lanes.
+                Follow the execution masks in the warp divergence diagram above from top to bottom. Suppose Lanes{' '}
+                <code>0..31</code> hit <code>if (tid % 2 == 0)</code>. First, hardware executes the <code>then</code>{' '}
+                path with active bitmask <code>0x55555555</code>—all odd lanes remain powered on in lockstep but have
+                their register writes masked off. Next, hardware flips the bitmask to <code>0xAAAAAAAA</code> and
+                executes the <code>else</code> path while the even lanes sit masked out. Total cost is{' '}
+                <strong>Cost(then) + Cost(else)</strong>!
+              </p>
+              <p>
+                On short conditional branches (a few instructions), the compiler avoids branching entirely using{' '}
+                <strong>predication</strong> (introduced in Chapter 1): it sets a per-lane boolean predicate and issues
+                both sides cleanly. For heavy divergent loops, compacting work items ahead of time using Chapter 4’s
+                stream compaction keeps all 32 lanes doing real work.
               </p>
             </>
           ),
@@ -713,19 +837,22 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
           ),
           notes: (
             <>
-              <Callout kind="pitfall" title="Broadcast vs. Bank Conflict">
-                A classic exam/interview trap: "All 32 threads read <code>tile[0][0]</code>—how many bank conflicts?"
-                Answer: <strong>Zero!</strong> Reading the exact same 32-bit word triggers a hardware broadcast/multicast
-                in 1 cycle. A 32-way conflict happens when threads read 32 <em>different</em> addresses in the same bank
-                (e.g., <code>tile[tid][0]</code> with stride 32).
-              </Callout>
               <p>
-                Why does XOR swizzling (<code>col ^ row</code>) beat <code>+1</code> padding in Tensor Core kernels such
-                as FlashAttention and CUTLASS? Because <code>tile[32][33]</code> wastes 3.1% SRAM and breaks 128-bit
-                vectorized load/store alignment (<code>ldmatrix</code> / <code>cp.async</code>), whereas{' '}
-                <code>col ^ row</code> is a bijection on <code>0..31</code> that keeps rows 16-byte aligned with zero
-                wasted SRAM!
+                Examine the Shared Memory (SRAM) bank map in the diagram above. Shared Memory slices consecutive 4-byte
+                words round-robin across <strong>32 banks</strong>: word 0 sits in Bank 0, word 1 in Bank 1, and word 32
+                wraps back to Bank 0 (<code>bank = word_addr mod 32</code>). In the unpadded <code>tile[32][32]</code>{' '}
+                column read on the left, row <code>r</code> starts at word <code>32·r</code>, so every thread reads a
+                different address in Bank 0—forcing <strong>32 serialized replay cycles</strong>. Adding <code>+1</code>{' '}
+                padding (<code>tile[32][33]</code>) shifts each row by 1 bank so all 32 threads land on Banks{' '}
+                <code>0..31</code> simultaneously in 1 cycle!
               </p>
+              <Callout kind="pitfall" title="Broadcast vs. Bank Conflict &amp; XOR Swizzling">
+                A classic trap: if all 32 threads read the <em>exact same</em> word (<code>tile[0][0]</code>), hardware
+                triggers a free 1-cycle broadcast with <strong>zero</strong> conflicts. For 128-bit Tensor Core loads (
+                <code>ldmatrix</code>) where <code>tile[32][33]</code> breaks 16-byte alignment and wastes 3.1% SRAM,
+                FlashAttention and CUTLASS use an <strong>XOR swizzle</strong> (<code>tile[r][c ^ r]</code>)—a bijection
+                on <code>0..31</code> that gives conflict-free column access with zero wasted bytes!
+              </Callout>
             </>
           ),
           terms: [
@@ -821,11 +948,26 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              This transpose pattern—coalesced global load into SRAM, conflict-free swizzled permutation on-chip,
-              coalesced global write—is the foundational building block of GPU matrix multiplication, Fast Fourier
-              Transform (FFT) kernels, and FlashAttention.
-            </p>
+            <>
+              <p>
+                Walk through the two phases of <code>transposeCoalesced</code> above separated by{' '}
+                <code>__syncthreads()</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Stage 1 (Global Load → SRAM):</strong> Threads with consecutive <code>threadIdx.x</code> load
+                  a horizontal row <code>idata[...]</code> (coalesced 128-byte DRAM reads) and write horizontally into{' '}
+                  <code>tile[threadIdx.y][threadIdx.x]</code> (1 conflict-free SRAM store per bank).
+                </li>
+                <li>
+                  <strong>Stage 2 (SRAM → Coalesced Global Write):</strong> After <code>__syncthreads()</code> ensures
+                  the 32×32 tile is populated, threads swap roles: consecutive <code>threadIdx.x</code> read down a
+                  column of <code>tile[threadIdx.x][threadIdx.y]</code> (free of Bank-0 conflicts thanks to{' '}
+                  <code>[32][33]</code> padding) and write horizontally to transposed output <code>odata[...]</code>—keeping
+                  the slow off-chip DRAM write 100% coalesced!
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -841,6 +983,7 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
           title: 'Diagnostic Check: 32-Bank Shared-Memory Conflict Degree',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 8.1.2',
+          fragments: 0,
           takeaway:
             'Bank index is (word_address) mod 32. Stride-32 column access maps all 32 warp threads to distinct addresses in Bank 0 (32-way conflict); +1 padding shifts stride to 33 (gcd(33,32)=1), yielding 1 conflict-free transaction.',
           visual: (
@@ -874,10 +1017,25 @@ export const gpuSimtAndMemoryHierarchyTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              What if a kernel uses 8-byte <code>double</code> elements? In 64-bit bank mode, two 4-byte phases or 8-byte
-              bank width still require odd padding (<code>+1</code>) to make row stride coprime to 32.
-            </p>
+            <>
+              <p>
+                Verify the bank formula yourself with <code>tid = 0, 1, 2</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Unpadded <code>tile[32][32]</code>:</strong> <code>tile[0][0]</code> is word <code>0</code>{' '}
+                  (Bank 0), <code>tile[1][0]</code> is word <code>32</code> (<code>32 mod 32 = Bank 0</code>), and{' '}
+                  <code>tile[2][0]</code> is word <code>64</code> (Bank 0). All 32 lanes collide on Bank 0 at distinct
+                  words → <strong>32 serialized replays</strong>.
+                </li>
+                <li>
+                  <strong>Padded <code>tile[32][33]</code>:</strong> <code>tile[1][0]</code> shifts to word{' '}
+                  <code>33</code> (Bank 1), and <code>tile[2][0]</code> shifts to word <code>66</code> (Bank 2). Every
+                  thread hits <code>Bank tid</code> → <strong>1 conflict-free cycle</strong>! (For 8-byte{' '}
+                  <code>double</code> elements in 64-bit bank mode, odd <code>+1</code> padding still works.)
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

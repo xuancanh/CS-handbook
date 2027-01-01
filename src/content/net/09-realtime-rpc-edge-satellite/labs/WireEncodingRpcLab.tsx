@@ -463,6 +463,7 @@ export function WireEncodingRpcLab() {
                   className="panel-box-title"
                   style={{
                     margin: 0,
+                    textTransform: 'none',
                     color:
                       pbSignedMode === 'int32' && priceDelta < 0
                         ? 'var(--danger)'

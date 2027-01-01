@@ -597,7 +597,7 @@ function MiraiVerizonOutageSvg() {
 function TcpTwoQueueListenSvg() {
   return (
     <svg
-      viewBox="0 0 860 206"
+      viewBox="0 0 860 220"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Linux TCP two-queue listening socket architecture showing the half-open SYN queue and the completed Accept queue capped by somaxconn"
@@ -679,10 +679,13 @@ function TcpTwoQueueListenSvg() {
       <path d="M 688 77 L 722 77" fill="none" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#tqOk)" />
 
       {/* Overflow Callout Bar */}
-      <path d="M 565 138 L 565 156" fill="none" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#tqDanger)" />
-      <rect x="10" y="160" width="840" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--danger-border)" />
-      <text x="430" y="182" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Accept Queue Full (tcp_abort_on_overflow=0): Kernel SILENTLY DROPS final ACK → Client thinks ESTAB, Server retries SYN-ACK (+TcpExtListenOverflows)!
+      <path d="M 565 138 L 565 154" fill="none" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#tqDanger)" />
+      <rect x="10" y="158" width="840" height="48" rx="6" fill="var(--bg-subtle)" stroke="var(--danger-border)" />
+      <text x="430" y="177" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Accept Queue Full (tcp_abort_on_overflow=0): Kernel SILENTLY DROPS final ACK
+      </text>
+      <text x="430" y="195" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--danger)">
+        → Client thinks ESTAB while Server retries SYN-ACK (+TcpExtListenOverflows)!
       </text>
     </svg>
   );
@@ -924,7 +927,7 @@ export const productionForensicsPlaybookTopic: Topic = {
           subtitle: 'Distinguish app-limited vs. network-limited vs. receiver-limited sockets in 5 seconds',
           tag: 'Socket Forensics',
           takeaway:
-            'A single `ss -ti` snapshot exposes live kernel TCP state (cwnd, ssthresh, rtt, ato, rwnd_limited, sndbuf_limited) and verifies Bandwidth–Delay Product limits (Throughput ≤ Window / RTT) without capturing a packet.',
+            'A single ss -ti snapshot exposes live kernel TCP state (cwnd, ssthresh, rtt, ato, rwnd_limited, sndbuf_limited) and verifies Bandwidth–Delay Product limits (Throughput ≤ Window / RTT) without capturing a packet.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <CodeWalkthrough
@@ -945,7 +948,7 @@ export const productionForensicsPlaybookTopic: Topic = {
                     lines: [5],
                     tag: 'Path & Timers',
                     explanation:
-                      'Shows BBR active, wscale:7,7 (×128 window shift so rwnd exceeds 64 KiB), rtt:42.4/3.1 (smoothed RTT ± jitter), ato:40 (40 ms Delayed ACK timeout—critical when debugging Nagle stalls!), mss:1448 and pmtu:1500.',
+                      'Shows BBR (Bottleneck Bandwidth and Round-trip propagation time) active, wscale:7,7 (×128 window shift so rwnd exceeds 64 KiB), rtt:42.4/3.1 (smoothed RTT ± jitter), ato:40 (40 ms Delayed ACK timeout—critical when debugging Nagle stalls!), mss:1448 and pmtu:1500 (Path Maximum Transmission Unit, tracked by Path MTU Discovery / PMTUD).',
                   },
                   {
                     title: 'Congestion Window (cwnd), ssthresh & Delivery Rate',
@@ -972,7 +975,7 @@ export const productionForensicsPlaybookTopic: Topic = {
               />
               <div className="lab-banner lab-banner--ok" style={{ fontSize: '0.78rem', padding: '0.42rem 0.7rem' }}>
                 <div>
-                  <strong>Worked BDP Throughput Ceiling (Ch. 1 × <code>ss -ti</code>):</strong>{' '}
+                  <strong>Worked BDP (Bandwidth–Delay Product = Bandwidth × RTT) Ceiling:</strong>{' '}
                   <code className="mono">Max Throughput ≤ rwnd / RTT</code>. If a receiver advertises only{' '}
                   <code className="mono">64 KiB</code> (65,536 B) over an <code className="mono">80 ms</code> WAN:{' '}
                   <code className="mono">(65,536 × 8 bits) / 0.080 s = 6.55 Mbps</code>—even on a 10 Gbps fiber with 0%
@@ -1029,15 +1032,15 @@ export const productionForensicsPlaybookTopic: Topic = {
           tag: 'Listen Internals',
           fragments: 2,
           takeaway:
-            'Linux splits every LISTEN socket into a half-open SYN queue (tcp_max_syn_backlog) and a completed Accept queue capped at min(listen(backlog), somaxconn)—exposed by `ss -lnt` Recv-Q/Send-Q.',
+            'Linux splits every LISTEN socket into a half-open SYN queue (tcp_max_syn_backlog) and a completed Accept queue capped at min(listen(backlog), somaxconn)—exposed by ss -lnt Recv-Q/Send-Q.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <TcpTwoQueueListenSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Reading `ss -lnt` on LISTEN Sockets (The 129 / 128 Quirk)
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
+                      Reading <code>ss -lnt</code> on LISTEN Sockets (The 129 / 128 Quirk)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       On a <code>LISTEN</code> socket, <code>ss -lnt</code> reuses <strong><code>Recv-Q</code></strong> for
@@ -1051,8 +1054,8 @@ export const productionForensicsPlaybookTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      What Happens on Overflow (`tcp_abort_on_overflow`)
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
+                      What Happens on Overflow (<code>tcp_abort_on_overflow</code>)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       When worker threads block (e.g., on a slow DB mutex) and stop calling <code>accept()</code>, the
@@ -1102,7 +1105,7 @@ export const productionForensicsPlaybookTopic: Topic = {
           subtitle: 'Capture safely in production without filling root disk or dropping packets',
           tag: 'Packet Forensics',
           takeaway:
-            'Always run production `tcpdump` with `-nn` (no DNS stalls), `-s 96` (headers only), a tight classic BPF filter, and ring-buffer rotation (`-C -W`)—then read flags, deltas (`-ttt`), zero windows, and RST sources.',
+            'Always run production tcpdump with -nn (no DNS stalls), -s 96 (headers only), a tight classic BPF filter, and ring-buffer rotation (-C -W)—then read flags, deltas (-ttt), zero windows, and RST sources.',
           visual: (
             <CodeWalkthrough
               title="Production-Safe tcpdump Invocation & Wire-Level TCP Decoding"
@@ -1122,7 +1125,7 @@ export const productionForensicsPlaybookTopic: Topic = {
                   lines: [3],
                   tag: 'cBPF Filter',
                   explanation:
-                    'libpcap compiles this expression into classic BPF (cBPF)—the original 2-register packet-filter bytecode that preceded modern 64-bit eBPF (Ch. 7 & 9.1)—executed inside the kernel BEFORE copying packets to user space so tcpdump reports "0 packets dropped by kernel".',
+                    'libpcap compiles this expression into classic BPF (cBPF — Berkeley Packet Filter), the original 2-register packet-filter bytecode that preceded modern 64-bit eBPF (Ch. 7 & 9.1), executed inside the kernel BEFORE copying packets to user space so tcpdump reports "0 packets dropped by kernel".',
                 },
                 {
                   title: '3-Way Handshake & Flags ([S], [S.], [P.])',
@@ -1250,7 +1253,7 @@ export const productionForensicsPlaybookTopic: Topic = {
           tag: 'Drop Forensics',
           fragments: 2,
           takeaway:
-            'Never guess where packets disappear inside a Linux host: walk the RX pipeline in order—`ethtool -S` (NIC ring) → `/proc/net/softnet_stat` (NAPI) → `dmesg`/`ip -s link` (conntrack/rp_filter) → `nstat -az` (TCP MIBs).',
+            'Never guess where packets disappear inside a Linux host: walk the RX pipeline in order—ethtool -S (NIC ring) → /proc/net/softnet_stat (NAPI) → dmesg / ip -s link (conntrack/rp_filter) → nstat -az (TCP MIBs).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <DropPointsPipelineSvg />
@@ -1276,8 +1279,8 @@ export const productionForensicsPlaybookTopic: Topic = {
                 </Fragment>
                 <Fragment index={2}>
                   <div className="panel-box" style={{ padding: '0.6rem 0.78rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Essential `nstat -az` (SNMP/MIB Kernel Counters) &amp; `rp_filter`
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      Essential <code>nstat -az</code> (SNMP/MIB — Simple Network Management Protocol / Management Information Base) &amp; <code>rp_filter</code>
                     </div>
                     <div className="kv-list" style={{ fontSize: '0.77rem', gap: '0.26rem' }}>
                       <div className="kv-row">
@@ -1294,7 +1297,7 @@ export const productionForensicsPlaybookTopic: Topic = {
                       </div>
                       <div className="kv-row">
                         <code className="mono" style={{ color: 'var(--accent)' }}>rp_filter (Reverse Path)</code>
-                        <span style={{ color: 'var(--text-secondary)' }}>Kernel uRPF drop on asymmetric routes</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>Kernel uRPF (Unicast Reverse Path Forwarding) drop</span>
                       </div>
                     </div>
                   </div>
@@ -1321,11 +1324,13 @@ export const productionForensicsPlaybookTopic: Topic = {
                 encapsulated VXLAN/GRE packets hashing to one RX queue!), starving a single core while 15 cores sit idle.
               </Callout>
               <Callout kind="production" title="AI/GPU Fabric Forensics: Diagnosing RoCEv2 PFC Storms with ethtool -S">
-                On lossless RDMA/RoCEv2 AI training clusters (Chapter 7), <code>ethtool -S</code> and{' '}
-                <code>rdma statistic</code> are the first commands run during collective all-reduce stalls: watch{' '}
-                <code>rx_prio3_pause</code> / <code>tx_prio3_pause</code> (Priority Flow Control pause frames) and{' '}
-                <code>np_ecn_marked_roce_packets</code> / <code>rp_cnp_handled</code> (DCQCN congestion notifications).
-                Spiking pause duration with zero ECN/CNP pacing signals an incipient <strong>PFC pause-frame storm</strong>!
+                On lossless <strong>RDMA/RoCEv2</strong> (Remote Direct Memory Access over Converged Ethernet — kernel-bypass
+                memory-to-memory GPU transfers that stall if even 0.1% of packets drop) AI training clusters,{' '}
+                <code>ethtool -S</code> and <code>rdma statistic</code> are the first commands run during collective
+                all-reduce stalls: watch <code>rx_prio3_pause</code> / <code>tx_prio3_pause</code> (Priority Flow Control
+                pause frames) and <code>np_ecn_marked_roce_packets</code> / <code>rp_cnp_handled</code> (DCQCN congestion
+                notifications). Spiking pause duration with zero ECN/CNP pacing signals an incipient{' '}
+                <strong>PFC pause-frame storm</strong>!
               </Callout>
             </>
           ),
@@ -1353,8 +1358,8 @@ export const productionForensicsPlaybookTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Single-Host Precision: `pwru` + `SKB_DROP_REASON_*`
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
+                      Single-Host Precision: <code>pwru</code> + <code>SKB_DROP_REASON_*</code>
                     </div>
                     <div
                       className="mono"
@@ -1376,8 +1381,9 @@ export const productionForensicsPlaybookTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       Since Linux 5.17, every kernel drop passes an explicit enum to <code>kfree_skb_reason()</code>;{' '}
-                      <code>pwru</code> (&ldquo;packet, where are you?&rdquo;) uses eBPF kprobes to trace the exact kernel
-                      function that killed your packet!
+                      <code>pwru</code> (&ldquo;packet, where are you?&rdquo;) uses eBPF <code>kprobe</code> /{' '}
+                      <code>fentry</code> (kernel function entry trace hooks) to trace the exact kernel function that killed
+                      your packet!
                     </div>
                   </div>
                 </Fragment>
@@ -1393,10 +1399,10 @@ export const productionForensicsPlaybookTopic: Topic = {
                         thousands of nodes with zero <code>tcpdump</code> SSH sessions.
                       </div>
                       <div>
-                        <strong>IPFIX / sFlow &amp; INT:</strong> Switch ASICs export sampled 5-tuple flow records
-                        (<strong>IPFIX/sFlow</strong>) to spot elephant flows &amp; DDoS, while{' '}
-                        <strong>In-Band Network Telemetry (INT)</strong> stamps live per-hop switch queue depth &amp;
-                        nanosecond latency directly into packet metadata!
+                        <strong>IPFIX / sFlow &amp; INT:</strong> Switch ASICs export sampled 5-tuple flow records via{' '}
+                        <strong>IPFIX</strong> (IP Flow Information Export) / <strong>sFlow</strong> (sampled packet-flow
+                        telemetry) to spot elephant flows &amp; DDoS, while <strong>In-Band Network Telemetry (INT)</strong>{' '}
+                        stamps live per-hop switch queue depth &amp; nanosecond latency directly into packet metadata!
                       </div>
                     </div>
                   </div>
@@ -1528,9 +1534,9 @@ export const productionForensicsPlaybookTopic: Topic = {
                       Elastic Sketch (Yang et al., SIGCOMM 2018) in P4 / XDP
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      Internet workloads follow heavy-tailed Zipf distributions (~90% tiny mice, ~10% huge
-                      elephants). <strong>Elastic Sketch</strong> keeps heavy elephants exact in a tiny hash
-                      table and pushes evicted mice into a Count-Min Light Part — adapting dynamically across
+                      Internet workloads follow heavy-tailed <strong>Zipf</strong> (power-law flow popularity) distributions
+                      (~90% tiny mice, ~10% huge elephants). <strong>Elastic Sketch</strong> keeps heavy elephants exact in a
+                      tiny hash table and pushes evicted mice into a Count-Min Light Part — adapting dynamically across
                       traffic skew inside programmable P4 switch stages and XDP maps!
                     </p>
                   </div>
@@ -1555,16 +1561,33 @@ export const productionForensicsPlaybookTopic: Topic = {
           notes: (
             <>
               <p>
-                Why can&apos;t a 25.6 Tbps switch ASIC or an XDP scrubber just maintain a hash map of every
-                active 5-tuple? During a 10M-flow DDoS attack, exact per-flow keys exceed on-chip fast SRAM
-                (tens of MB shared across all ports) and suffer lock contention across CPU cores. Streaming
-                sketches guarantee constant <strong>O(d) ≈ 3–4 array lookups per packet</strong> with zero
-                dynamic memory allocation!
+                Why can&apos;t a 25.6 Tbps switch ASIC or an XDP scrubber maintain an exact hash map of every active 5-tuple?
+                During a 10M-flow DDoS attack, per-flow keys overflow fast on-chip SRAM (tens of MB shared across all ports)
+                and trigger lock contention across CPU cores. Walk left to right through the{' '}
+                <strong>Elastic Sketch</strong> diagram above to see how streaming sketches guarantee constant{' '}
+                <strong>O(1) memory and O(d) ≈ 3–4 array lookups per packet</strong>:
               </p>
+              <ol>
+                <li>
+                  <strong>Heavy Part (Exact O(1) Elephant Table):</strong> Incoming 5-tuples hash into a small bucket array.
+                  Matching keys increment <code>pos_vote++</code>; colliding keys increment <code>neg_vote++</code>. Only
+                  when <code>neg_vote / pos_vote ≥ λ</code> (<code>λ = 8</code>) does the new flow evict (&ldquo;ostracize&rdquo;)
+                  the incumbent—protecting true heavy-hitter elephants from mouse pollution.
+                </li>
+                <li>
+                  <strong>Count-Min Light Part (Mice Compression):</strong> Evicted mouse flows increment <code>d</code>{' '}
+                  independent rows of tiny counters; querying <code>minᵢ CM[i, hᵢ(f)]</code> cancels overcounting
+                  collisions with error <code>≤ ε·N</code> with probability <code>1 − δ</code>.
+                </li>
+                <li>
+                  <strong>HyperLogLog (DDoS Cardinality):</strong> Tracks the maximum number of leading zero bits across
+                  hashed source IPs to count <code>10⁶+</code> unique attack sources in ~1.5 KB!
+                </li>
+              </ol>
               <Callout kind="production" title="Deploying Sketches in Linux XDP & P4 Switches">
-                In Linux eBPF/XDP, declare fixed <code>BPF_MAP_TYPE_PERCPU_ARRAY</code> tables for
-                Count-Min rows or HyperLogLog buckets: per-CPU arrays avoid atomic lock contention at
-                20–40 Mpps/core, letting user-space telemetry daemons sum slices every 1 second cleanly!
+                In Linux eBPF/XDP, declare fixed <code>BPF_MAP_TYPE_PERCPU_ARRAY</code> tables for Count-Min rows or
+                HyperLogLog buckets: per-CPU arrays avoid atomic lock contention at 20–40 Mpps/core, letting user-space
+                telemetry daemons sum slices every 1 second cleanly!
               </Callout>
             </>
           ),
@@ -1606,11 +1629,23 @@ export const productionForensicsPlaybookTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always cross-verify throughput math against the Bandwidth–Delay Product from Chapter 1:{' '}
-              <code>Max Throughput ≤ Window / RTT</code>. Here <code>65,536 B × 8 bits / 0.080 s = 6.55 Mbps</code>—an
-              exact match to the observed ceiling!
-            </p>
+            <>
+              <p>
+                Always correlate path tools (<code>mtr</code>) with kernel socket state (<code>ss -ti</code>) before
+                escalating to carriers or tuning congestion control. Reading <code>mtr</code> bottom-up shows{' '}
+                <strong>0.0% loss at Hop 11</strong>, and <code>ss -ti</code> confirms <code>retrans:0/0</code>—together
+                proving Hop 5&apos;s 45% loss is strictly router Control Plane Policing (CoPP) rate-limiting ICMP Time
+                Exceeded replies, not real transit packet drops.
+              </p>
+              <p>
+                Meanwhile, cross-verify throughput against the <strong>Bandwidth–Delay Product</strong> ceiling:{' '}
+                <code>Max Throughput ≤ rwnd / RTT</code>. Here <code>65,536 B × 8 bits / 0.080 s = 6.55 Mbps</code>—an
+                exact match to both the observed ceiling and <code>rwnd_limited:98.2%</code>! Raising sender{' '}
+                <code>tcp_wmem</code> or switching from CUBIC to BBR cannot exceed a receiver-advertised window limit;
+                only raising receiver <code>tcp_rmem</code> (or unblocking the receiver&apos;s <code>read()</code> loop)
+                removes the ceiling.
+              </p>
+            </>
           ),
         },
       ],
@@ -1777,8 +1812,8 @@ export const productionForensicsPlaybookTopic: Topic = {
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                     <div>
-                      <strong>QUIC Flight-1 PQ Budget:</strong>{' '}
-                      <code>Leaf + Intermediate + ML-KEM-768 ≤ 3,600 B</code> (3 × 1,200 B Initial) to keep 1-RTT handshakes!
+                      <strong>QUIC Flight-1 PQ (Post-Quantum) Budget:</strong>{' '}
+                      <code>Leaf + Intermediate + ML-KEM-768 (Module-Lattice Key Encapsulation) ≤ 3,600 B</code> (3 × 1,200 B Initial) to keep 1-RTT handshakes!
                     </div>
                     <div style={{ marginTop: '0.26rem' }}>
                       <strong>Host Buffers &amp; Tables:</strong>{' '}
@@ -1787,18 +1822,20 @@ export const productionForensicsPlaybookTopic: Topic = {
                     </div>
                   </div>
                 </div>
-                <div className="panel-box" style={{ padding: '0.58rem 0.82rem' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                    2. Hardware Offload Traps (ethtool)
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.58rem 0.82rem' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Hardware Offload Traps (ethtool)
+                    </div>
+                    <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      • <code>ethtool -C eth0 rx-usecs 0</code> (kill 50–200 µs IRQ coalescing tail)<br />
+                      • <code>ethtool -K eth0 lro off gro on</code> (NIC Large Receive Offload breaks XDP; Generic Receive Offload is kernel-safe)<br />
+                      • <code>ethtool -L eth0 combined N</code> (align RSS queues to local NUMA cores)
+                    </div>
                   </div>
-                  <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                    • <code>ethtool -C eth0 rx-usecs 0</code> (kill 50–200 µs IRQ coalescing tail)<br />
-                    • <code>ethtool -K eth0 lro off gro on</code> (NIC LRO breaks VXLAN/XDP/forwarding)<br />
-                    • <code>ethtool -L eth0 combined N</code> (align RSS queues to local NUMA cores)
-                  </div>
-                </div>
+                </Fragment>
               </div>
-              <Fragment index={1} focusMode="highlight">
+              <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ padding: '0.58rem 0.82rem' }}>
                   <div className="panel-box-title" style={{ marginBottom: '0.35rem' }}>
                     Fast-Path &amp; Kernel-Bypass Decision Matrix
@@ -1817,7 +1854,7 @@ export const productionForensicsPlaybookTopic: Topic = {
                         <td style={{ padding: '0.25rem 0.4rem' }}><strong>eBPF / XDP</strong></td>
                         <td style={{ padding: '0.25rem 0.4rem' }}>NIC driver hook (in-kernel)</td>
                         <td style={{ padding: '0.25rem 0.4rem' }}>20–40 Mpps/core</td>
-                        <td style={{ padding: '0.25rem 0.4rem' }}>L4 DSR LB (Katran), DDoS XDP_DROP</td>
+                        <td style={{ padding: '0.25rem 0.4rem' }}>L4 DSR (Direct Server Return) LB (Katran), DDoS XDP_DROP</td>
                       </tr>
                       <tr style={{ borderBottom: '1px solid var(--border)' }}>
                         <td style={{ padding: '0.25rem 0.4rem' }}><strong>AF_XDP</strong></td>
@@ -1829,13 +1866,13 @@ export const productionForensicsPlaybookTopic: Topic = {
                         <td style={{ padding: '0.25rem 0.4rem' }}><strong>DPDK (VFIO)</strong></td>
                         <td style={{ padding: '0.25rem 0.4rem' }}>Full bypass (100% CPU poll)</td>
                         <td style={{ padding: '0.25rem 0.4rem' }}>~1.0–1.8 µs</td>
-                        <td style={{ padding: '0.25rem 0.4rem' }}>Telco UPF, NFV routers, custom L2/L3 appliances</td>
+                        <td style={{ padding: '0.25rem 0.4rem' }}>Telco 5G UPF (User Plane Function), NFV (Network Functions Virtualization)</td>
                       </tr>
                       <tr>
                         <td style={{ padding: '0.25rem 0.4rem' }}><strong>OpenOnload / ef_vi</strong></td>
                         <td style={{ padding: '0.25rem 0.4rem' }}>POSIX LD_PRELOAD / raw rings</td>
                         <td style={{ padding: '0.25rem 0.4rem' }}>~1.0 µs</td>
-                        <td style={{ padding: '0.25rem 0.4rem' }}>Financial HFT market data &amp; exchange order entry</td>
+                        <td style={{ padding: '0.25rem 0.4rem' }}>Financial HFT (High-Frequency Trading) feeds &amp; orders</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1951,7 +1988,7 @@ export const productionForensicsPlaybookTopic: Topic = {
                 <span><strong className="mono" style={{ color: 'var(--accent)' }}>VFIO:</strong> safe userspace PCIe driver API</span>
                 <span><strong className="mono" style={{ color: 'var(--accent)' }}>isolcpus / nohz_full:</strong> boot flags removing OS ticks from cores</span>
                 <span><strong className="mono" style={{ color: 'var(--accent)' }}>LD_PRELOAD:</strong> swaps POSIX socket calls into user-space stack</span>
-                <span><strong className="mono" style={{ color: 'var(--accent)' }}>HugePages / C-states:</strong> 2M/1G pages (0 TLB miss) + no CPU sleep</span>
+                <span><strong className="mono" style={{ color: 'var(--accent)' }}>HugePages / C-states:</strong> 2M/1G pages (0 TLB — Translation Lookaside Buffer address-cache miss) + no CPU sleep</span>
               </div>
             </div>
           ),
@@ -2015,16 +2052,18 @@ export const productionForensicsPlaybookTopic: Topic = {
                       1. HFT &amp; Regulatory Compliance
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      EU <strong>MiFID II</strong> mandates ≤100 µs UTC traceability for HFT venues (and firms track
-                      internal tick-to-trade in <strong>nanoseconds</strong>). NIC hardware timestamps (<code>SO_TIMESTAMPING</code>)
-                      record exact wire arrival independent of OS scheduling.
+                      EU <strong>MiFID II</strong> (<em>Markets in Financial Instruments Directive II</em>) mandates ≤100 µs
+                      UTC traceability (versus <strong>NTP</strong> — Network Time Protocol at ~100 µs–5 ms).{' '}
+                      <strong>PTP</strong> (<em>Precision Time Protocol, IEEE 1588</em>) NIC <strong>PHY</strong>{' '}
+                      (<em>Physical-layer transceiver chip</em>) timestamps (<code>SO_TIMESTAMPING</code>) record exact
+                      wire arrival in nanoseconds!
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.78rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. 5G RAN &amp; O-RAN Fronthaul
+                      2. 5G RAN &amp; O-RAN (Open Radio Access Network)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       5G Time-Division Duplexing (TDD) cell towers must align uplink/downlink radio frames within{' '}
@@ -2213,7 +2252,7 @@ export const productionForensicsPlaybookTopic: Topic = {
                       Cloudflare (June 21, 2022 — 67 Minutes)
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      <div><strong>• Trigger:</strong> BGP policy refactor across 19 major Clos PoPs placed a catch-all <code>reject</code> term ahead of prefix announcements.</div>
+                      <div><strong>• Trigger:</strong> BGP policy refactor across 19 major <strong>Clos PoPs</strong> (Leaf-Spine Points of Presence) placed a catch-all <code>reject</code> term ahead of prefix announcements.</div>
                       <div><strong>• Blast Radius:</strong> Simultaneous global withdrawal of Anycast prefixes across 19 Tier-1 datacenters (~50% of HTTP traffic blackholed).</div>
                       <div><strong>• Invariant Fix:</strong> Progressive canary PoP rollouts + automated <strong>withdraw circuit breakers</strong> halting any push dropping &gt;X% of active prefixes.</div>
                     </div>
@@ -2224,8 +2263,8 @@ export const productionForensicsPlaybookTopic: Topic = {
                 <div>
                   <strong>National Telecom Parallels — Rogers (July 2022, Canada · 19 hrs) &amp; Optus (Nov 2023, Australia · 14 hrs):</strong>{' '}
                   Rogers deleted core distribution routing filters during maintenance, flooding &amp; crashing core routers
-                  (taking down Interac &amp; 911); Optus hit cascading <code>max-prefix</code> safety disconnects across 90+
-                  PE routers after an upstream peering route surge!
+                  (taking down Interac &amp; 911); Optus hit cascading <code>max-prefix</code> safety disconnects across 90+{' '}
+                  <strong>PE (Provider Edge)</strong> routers after an upstream peering route surge!
                 </div>
               </div>
             </div>
@@ -2321,7 +2360,7 @@ export const productionForensicsPlaybookTopic: Topic = {
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <div><strong>• Trigger:</strong> Regional ISP <strong>DQE Communications (AS33154)</strong> leaked optimizer-synthesized <code>/24</code>s through customer <strong>Allegheny Technologies (AS396531)</strong> to Tier-1 <strong>Verizon (AS701)</strong>.</div>
                       <div><strong>• Blast Radius:</strong> Missing BGP filters let Verizon announce the more-specific <code>/24</code>s globally—Longest-Prefix Match hijacked Cloudflare &amp; major web traffic for ~2 hours!</div>
-                      <div><strong>• Invariant Fix:</strong> Enforce <strong>IRR customer-cone</strong> prefix filters (authorized AS/customer registry), <code>max-prefix</code> caps, and <strong>RPKI ROV</strong>.</div>
+                      <div><strong>• Invariant Fix:</strong> Enforce <strong>IRR customer-cone</strong> prefix filters (authorized AS/customer registry), <code>max-prefix</code> caps, and <strong>RPKI ROV</strong> (Resource Public Key Infrastructure Route Origin Validation).</div>
                     </div>
                   </div>
                 </Fragment>
@@ -2353,9 +2392,10 @@ export const productionForensicsPlaybookTopic: Topic = {
                   <strong>Allegheny Technologies (AS396531)</strong> straight into Tier-1 transit provider{' '}
                   <strong>Verizon (AS701)</strong>. Because Verizon did not enforce <strong>IRR customer-cone</strong>{' '}
                   prefix filters (Internet Routing Registry lists of prefixes a customer AS and its downstream customers are
-                  authorized to announce), <code>max-prefix</code> thresholds, or RPKI Route Origin Validation (Chapter 3),
-                  AS701 propagated the leaked <code>/24</code>s globally—and Longest-Prefix Match sucked Cloudflare&apos;s
-                  and other networks&apos; traffic into a tiny regional pipe for ~2 hours!
+                  authorized to announce), <code>max-prefix</code> thresholds, or <strong>RPKI ROV</strong> (cryptographic
+                  Route Origin Authorizations letting routers reject hijacked BGP prefixes), AS701 propagated the leaked{' '}
+                  <code>/24</code>s globally—and Longest-Prefix Match sucked Cloudflare&apos;s and other networks&apos; traffic
+                  into a tiny regional pipe for ~2 hours!
                 </li>
               </ul>
               <Callout kind="production" title="Cross-Chapter Synthesis: Every Outage Maps to a Fundamental Mechanism">
@@ -2417,13 +2457,22 @@ export const productionForensicsPlaybookTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              You have now completed <strong>Chapters 1–9</strong> of Computer Networks! From a single voltage pulse on
-              fiber and BDP math in Chapter 1, all the way to XDP 100 Gbps scrubbing, WireGuard kernel cryptography, HFT
-              microsecond kernel bypass, PTP hardware time sync, and live Linux production forensics in Chapter 9, every
-              production failure mode reduces cleanly to first-principles invariants. Next up:{' '}
-              <strong>Chapter 10 — RPC, WebRTC, CDN Edge &amp; 5G/LEO/SRv6</strong>!
-            </p>
+            <>
+              <p>
+                Two textbook forensics signatures separate this incident cleanly from distractors like{' '}
+                <code>TCP_NODELAY</code> (which causes an exact 40 ms floor on small writes, not 30 s hangs on 4 KB
+                payloads) or <code>nf_conntrack_max</code> (raising table capacity only gives Netfilter more entries to
+                allocate, still melting <code>ksoftirqd</code> at 15 Mpps!).
+              </p>
+              <p>
+                First, WireGuard&apos;s outer IP/UDP/ChaCha20 headers consume 60–80 bytes, shrinking path MTU to ~1420 B:
+                100 B healthchecks fit under 1420 B, while 4 KB responses split into full-sized segments that blackhole if
+                ICMP Fragmentation Needed is dropped—solved by clamping SYN MSS and enabling <code>tcp_mtu_probing=1</code>.
+                Second, at 15 Mpps, <code>iptables -j DROP</code> runs <em>after</em> <code>sk_buff</code> allocation,
+                whereas <code>XDP_DROP</code> drops forged UDP frames inside the NIC DMA ring before kernel memory is
+                touched. Next up: <strong>Chapter 10 — RPC, WebRTC, CDN Edge &amp; 5G/LEO/SRv6</strong>!
+              </p>
+            </>
           ),
         },
       ],

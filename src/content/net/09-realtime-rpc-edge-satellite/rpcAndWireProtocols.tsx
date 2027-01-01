@@ -42,42 +42,42 @@ function RestVsGrpcSvg() {
       </text>
 
       <rect
-        x="26"
+        x="24"
         y="46"
-        width="102"
+        width="108"
         height="72"
         rx="7"
         fill="var(--bg-subtle)"
         stroke="var(--border-strong)"
       />
-      <text x="77" y="72" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+      <text x="78" y="72" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
         Order Svc
       </text>
-      <text x="77" y="88" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="78" y="88" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         JSON.stringify()
       </text>
-      <text x="77" y="102" textAnchor="middle" fontSize="8.2" fill="var(--danger)">
+      <text x="78" y="102" textAnchor="middle" fontSize="8.2" fill="var(--danger)">
         16 TCP sockets
       </text>
 
       {/* Multiple serial HTTP/1.1 pipes */}
       {[58, 76, 94, 112].map((y, i) => (
         <g key={y}>
-          <line x1="128" y1={y} x2="292" y2={y} stroke="var(--danger)" strokeWidth="1.6" />
+          <line x1="132" y1={y} x2="290" y2={y} stroke="var(--danger)" strokeWidth="1.6" />
           <rect
-            x="156"
+            x="146"
             y={y - 7}
-            width="106"
+            width="130"
             height="13"
             rx="3"
             fill="var(--danger-soft)"
             stroke="var(--danger-border)"
           />
           <text
-            x="209"
+            x="211"
             y={y + 3}
             textAnchor="middle"
-            fontSize="8.6"
+            fontSize="8.2"
             fontFamily="var(--font-mono)"
             fill="var(--danger)"
           >
@@ -87,21 +87,21 @@ function RestVsGrpcSvg() {
       ))}
 
       <rect
-        x="292"
+        x="290"
         y="46"
-        width="110"
+        width="112"
         height="72"
         rx="7"
         fill="var(--bg-subtle)"
         stroke="var(--border-strong)"
       />
-      <text x="347" y="72" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+      <text x="346" y="72" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
         Risk Svc
       </text>
-      <text x="347" y="88" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="346" y="88" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         JSON.parse()
       </text>
-      <text x="347" y="102" textAnchor="middle" fontSize="8.2" fill="var(--danger)">
+      <text x="346" y="102" textAnchor="middle" fontSize="8.2" fill="var(--danger)">
         Heap allocs + GC
       </text>
 
@@ -114,14 +114,14 @@ function RestVsGrpcSvg() {
         fill="var(--danger-soft)"
         stroke="var(--danger-border)"
       />
-      <text x="38" y="151" fontSize="9.2" fontWeight="700" fill="var(--danger)">
-        Hidden Fan-Out Tax (1 user click → 30 internal microservice hops):
+      <text x="38" y="151" fontSize="9.1" fontWeight="700" fill="var(--danger)">
+        Hidden Fan-Out Tax (1 click → 30 internal RPC hops):
       </text>
-      <text x="38" y="168" fontSize="8.6" fill="var(--text-secondary)">
-        • Field names repeated as UTF-8 strings on every message + verbose ASCII headers
+      <text x="38" y="168" fontSize="8.3" fill="var(--text-secondary)">
+        • Repeats UTF-8 key names per message + verbose ASCII headers
       </text>
-      <text x="38" y="184" fontSize="8.6" fill="var(--text-secondary)">
-        • No native server-push / bidirectional streaming; drift between docs &amp; runtime JSON
+      <text x="38" y="184" fontSize="8.3" fill="var(--text-secondary)">
+        • Heap allocs trigger GC pauses; no native bidi streaming
       </text>
 
       {/* Right: gRPC / HTTP/2 + Protobuf */}
@@ -147,58 +147,58 @@ function RestVsGrpcSvg() {
       </text>
 
       <rect
-        x="458"
+        x="456"
         y="46"
-        width="104"
+        width="112"
         height="72"
         rx="7"
         fill="var(--ok-soft)"
         stroke="var(--ok-border)"
       />
-      <text x="510" y="69" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+      <text x="512" y="69" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
         Client Stub
       </text>
-      <text x="510" y="85" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="512" y="85" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--ok)">
         risk.Check(req)
       </text>
-      <text x="510" y="101" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
+      <text x="512" y="101" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">
         Generated from .proto
       </text>
 
       {/* Single multiplexed HTTP/2 tunnel */}
       <rect
-        x="562"
+        x="572"
         y="62"
-        width="164"
+        width="146"
         height="40"
         rx="6"
         fill="var(--accent-soft)"
         stroke="var(--accent)"
         strokeWidth="1.6"
       />
-      <text x="644" y="78" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--accent)">
+      <text x="645" y="78" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)">
         1 Persistent HTTP/2 Conn
       </text>
-      <text x="644" y="94" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="645" y="94" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Streams #1, #3, #5 (16 B)
       </text>
 
       <rect
-        x="726"
+        x="722"
         y="46"
-        width="108"
+        width="114"
         height="72"
         rx="7"
         fill="var(--ok-soft)"
         stroke="var(--ok-border)"
       />
-      <text x="780" y="69" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+      <text x="779" y="69" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
         Server Stub
       </text>
-      <text x="780" y="85" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="779" y="85" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--ok)">
         Check(ctx, req)
       </text>
-      <text x="780" y="101" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
+      <text x="779" y="101" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">
         HPACK + Binary Decode
       </text>
 
@@ -211,14 +211,14 @@ function RestVsGrpcSvg() {
         fill="var(--ok-soft)"
         stroke="var(--ok-border)"
       />
-      <text x="470" y="151" fontSize="9.2" fontWeight="700" fill="var(--ok)">
+      <text x="470" y="151" fontSize="9.1" fontWeight="700" fill="var(--ok)">
         Why Hyperscalers Standardize on Binary RPC:
       </text>
-      <text x="470" y="168" fontSize="8.6" fill="var(--text-secondary)">
-        • Strict IDL schema (.proto) generates Go/C++/Rust/Java stubs with deadline propagation
+      <text x="470" y="168" fontSize="8.3" fill="var(--text-secondary)">
+        • .proto IDL generates Go/C++/Rust stubs + deadline budgets
       </text>
-      <text x="470" y="184" fontSize="8.6" fill="var(--text-secondary)">
-        • 3–5× smaller wire payloads, 5–10× faster parsing, native bidirectional streaming
+      <text x="470" y="184" fontSize="8.3" fill="var(--text-secondary)">
+        • 3–5× smaller payloads, 5–10× faster decode, bidi streams
       </text>
     </svg>
   );
@@ -334,68 +334,68 @@ function GrpcL4SkewSvg() {
 function FlatBuffersVtableSvg() {
   return (
     <svg
-      viewBox="0 0 860 208"
+      viewBox="0 0 920 214"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Byte-level walkthrough of a FlatBuffers buffer showing the root offset, inline table with negative relative soffset32 pointing back to a uint16 field-offset vtable, and zero-copy O(1) field read"
     >
-      <rect x="8" y="8" width="844" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--purple-border)" strokeWidth="1.5" />
-      <text x="430" y="29" textAnchor="middle" fontSize="11.4" fontWeight="750" fill="var(--purple)">
+      <rect x="8" y="8" width="904" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--purple-border)" strokeWidth="1.5" />
+      <text x="460" y="29" textAnchor="middle" fontSize="11.4" fontWeight="750" fill="var(--purple)">
         FlatBuffers Byte Layout: In-Place Field-Offset Table (NOT a C++ Virtual-Method Table!)
       </text>
 
       {/* Contiguous Receive Buffer Bar */}
       {/* 1. Root pointer */}
-      <rect x="24" y="54" width="96" height="58" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="72" y="72" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">buf +0</text>
-      <text x="72" y="87" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--accent)">uoffset32=24</text>
-      <text x="72" y="102" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">Root → table</text>
+      <rect x="20" y="54" width="96" height="58" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="68" y="72" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">buf +0</text>
+      <text x="68" y="87" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--accent)">uoffset32=24</text>
+      <text x="68" y="102" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">Root → table</text>
 
       {/* 2. vtable (byte +12..+23) */}
-      <rect x="138" y="54" width="248" height="58" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.7" />
-      <text x="262" y="71" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--purple)">
-        vtable @ buf +12 (array of uint16 field offsets)
+      <rect x="128" y="54" width="276" height="58" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.7" />
+      <text x="266" y="71" textAnchor="middle" fontSize="9.1" fontWeight="750" fill="var(--purple)">
+        vtable @ buf +12 (uint16 field offsets)
       </text>
-      <text x="262" y="87" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="266" y="87" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text)">
         [vlen=10 | tlen=16 | f0:+4 | f1:+8 | f2:+12]
       </text>
-      <text x="262" y="103" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
-        0 = optional/absent field (enables schema evolution!)
+      <text x="266" y="103" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+        0 = optional/absent field (schema evolution!)
       </text>
 
       {/* 3. Inline Table (byte +24..+39) */}
-      <rect x="404" y="54" width="270" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.7" />
-      <text x="539" y="71" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--accent)">
+      <rect x="416" y="54" width="328" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.7" />
+      <text x="580" y="71" textAnchor="middle" fontSize="9.2" fontWeight="750" fill="var(--accent)">
         OrderEvent Table @ buf +24 (Little-Endian)
       </text>
-      <text x="539" y="87" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="580" y="87" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
         +0: soffset=-12 | +4: id=150 | +8: delta=-25 | +12: str→
       </text>
-      <text x="539" y="103" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+      <text x="580" y="103" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
         Negative offset (−12) jumps back to shared vtable
       </text>
 
       {/* 4. String Payload */}
-      <rect x="692" y="54" width="144" height="58" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="764" y="72" textAnchor="middle" fontSize="9.2" fontWeight="750" fill="var(--teal)">String @ buf +40</text>
-      <text x="764" y="88" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">len=4 | &quot;NVDA\0&quot;</text>
-      <text x="764" y="103" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">Read in-place!</text>
+      <rect x="756" y="54" width="146" height="58" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="829" y="72" textAnchor="middle" fontSize="9.2" fontWeight="750" fill="var(--teal)">String @ buf +40</text>
+      <text x="829" y="88" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">len=4 | &quot;NVDA\0&quot;</text>
+      <text x="829" y="103" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">Read in-place!</text>
 
       {/* Connecting arrows */}
       {/* Root -> Table */}
-      <path d="M 72 54 Q 260 34, 460 52" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="4 3" />
+      <path d="M 68 54 Q 270 34, 470 52" fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="4 3" />
       {/* Table -> vtable negative jump */}
-      <path d="M 442 112 Q 352 132, 268 114" fill="none" stroke="var(--purple)" strokeWidth="2.1" />
-      <polygon points="264,113 273,110 272,119" fill="var(--purple)" />
+      <path d="M 454 112 Q 360 132, 272 114" fill="none" stroke="var(--purple)" strokeWidth="2.1" />
+      <polygon points="268,113 277,110 276,119" fill="var(--purple)" />
       {/* Table -> String */}
-      <line x1="674" y1="83" x2="690" y2="83" stroke="var(--teal)" strokeWidth="2" />
+      <line x1="744" y1="83" x2="754" y2="83" stroke="var(--teal)" strokeWidth="2" />
 
       {/* Bottom worked step strip */}
-      <rect x="24" y="138" width="812" height="48" rx="7" fill="var(--bg-code)" stroke="var(--border-strong)" />
-      <text x="38" y="157" fontSize="9.2" fontWeight="750" fill="var(--ok)">
+      <rect x="20" y="138" width="882" height="48" rx="7" fill="var(--bg-code)" stroke="var(--border-strong)" />
+      <text x="36" y="157" fontSize="9.2" fontWeight="750" fill="var(--ok)">
         Zero-Copy Read of order.price_delta() (field #1) in ~18 ns, 0 malloc(), 0 unpacking:
       </text>
-      <text x="38" y="175" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="36" y="175" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
         1) vtable = table − *(int32_t*)table  →  2) off = vtable[f1] (+8)  →  3) return *(int32_t*)(table + 8) = −25
       </text>
     </svg>
@@ -443,37 +443,59 @@ export const rpcAndWireProtocolsTopic: Topic = {
           takeaway:
             'In deep microservice fan-outs, binary RPCs (gRPC + HTTP/2) replace text parsing and ad-hoc HTTP contracts with compiled IDL stubs and multiplexed binary streams.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
+              <div className="panel-box" style={{ padding: '0.58rem 0.85rem', borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.3rem' }}>
+                  Zero-Jargon Intuition &amp; On-Canvas Vocabulary Primer (OrderEvent: 42 B JSON vs. 11 B Protobuf)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  A classic <strong>REST</strong> (Representational State Transfer — HTTP resource URLs + verbs like{' '}
+                  <span className="mono">POST /orders</span>) call sends human-readable <strong>JSON</strong>{' '}
+                  (JavaScript Object Notation — UTF-8 text like{' '}
+                  <span className="mono">{'{"id":150,"price_delta":-25,"symbol":"NVDA"}'}</span> = <strong>42 B</strong>{' '}
+                  + ~200 B text headers, ~1,400 ns to parse with heap allocations triggering <strong>GC</strong>{' '}
+                  [Garbage Collection — runtime memory reclamation pausing CPU]). <strong>gRPC</strong> (Google Remote
+                  Procedure Call framework) encodes the same struct in <strong>Protobuf</strong> (Protocol Buffers
+                  binary wire format) = <strong>11 B</strong> (16 B with framing) + <strong>HPACK</strong> (HTTP/2
+                  header compression) in ~180 ns over <strong>HTTP/2</strong> (multiplexed binary HTTP).
+                </p>
+              </div>
               <RestVsGrpcSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      1. RPC &amp; IDL Contract
+                      1. RPC, IDL &amp; Stubs
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      An <strong>RPC (Remote Procedure Call)</strong> makes a network call look like a local function. An{' '}
-                      <strong>IDL (Interface Definition Language)</strong> like <span className="mono">.proto</span> defines exact types once and generates client/server <strong>stubs</strong> across languages.
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      An <strong>RPC (Remote Procedure Call)</strong> makes a network hop look like a local function. An{' '}
+                      <strong>IDL (Interface Definition Language)</strong> schema (<span className="mono">.proto</span>)
+                      compiles into type-safe client/server <strong>stubs</strong> (auto-generated boilerplate code)
+                      across Go, C++, Rust, and Java.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      2. Serialization Tax
+                      2. Serialization &amp; GC Tax
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <strong>Serialization (marshaling)</strong> converts in-memory structs to wire bytes. JSON repeats every key string in UTF-8 and forces float/integer ASCII parsing—burning 15–30% CPU at scale.
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <strong>Serialization</strong> converts structs to wire bytes. JSON repeats every key in UTF-8 and
+                      allocates throwaway strings/maps—burning 15–30% CPU and spiking <strong>GC</strong> pauses across
+                      30-hop microservice fan-outs.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.7rem 0.85rem' }}>
+                  <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      3. Multiplexing &amp; Deadlines
+                      3. HTTP/2 Multiplexing &amp; HPACK
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Running over <strong>HTTP/2</strong> lets gRPC multiplex thousands of concurrent calls over one TCP connection, propagate strict <strong>deadlines</strong>, and stream bidirectionally.
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      Over <strong>HTTP/2</strong>, gRPC runs thousands of concurrent streams on one TCP socket,
+                      compresses metadata with <strong>HPACK</strong>, propagates strict <strong>deadlines</strong>, and
+                      supports native bidirectional streaming.
                     </p>
                   </div>
                 </Fragment>
@@ -550,7 +572,7 @@ export const rpcAndWireProtocolsTopic: Topic = {
                     widthWeight: 4.5,
                     tone: 'ok',
                     description:
-                      'Opaque N-byte message body. gRPC is codec-agnostic: Protobuf is the default (content-type: application/grpc+proto), but FlatBuffers or custom binary codecs plug straight in.',
+                      'Opaque N-byte message body. gRPC is codec-agnostic: Protobuf is the default (content-type: application/grpc+proto), while zero-copy formats like FlatBuffers or SBE (Simple Binary Encoding — fixed-offset HFT wire codec covered in §10.1.2) plug straight in.',
                     hardwareEffect:
                       'Default max receive size is 4 MiB in most gRPC implementations to prevent unbounded heap allocation attacks.',
                   },
@@ -570,7 +592,7 @@ export const rpcAndWireProtocolsTopic: Topic = {
                       </div>
                       <div className="kv-row">
                         <strong className="mono">Server Streaming</strong>
-                        <span style={{ color: 'var(--text-secondary)' }}>1 req → N resp msgs (market quotes, LLM tokens)</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>1 req → N resp msgs (quotes, LLM [Large Language Model] tokens)</span>
                       </div>
                       <div className="kv-row">
                         <strong className="mono">Client Streaming</strong>
@@ -586,7 +608,7 @@ export const rpcAndWireProtocolsTopic: Topic = {
 
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.7rem 0.85rem', borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       Why grpc-status Lives in HTTP/2 TRAILERS (Not Headers!)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
@@ -734,7 +756,7 @@ export const rpcAndWireProtocolsTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.82rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       Fix 3: MAX_CONNECTION_AGE
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -742,6 +764,14 @@ export const rpcAndWireProtocolsTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
+              </div>
+              <div className="lab-banner" style={{ fontSize: '0.78rem' }}>
+                <span>
+                  <strong>Acronym Key:</strong> <strong>AWS NLB</strong> = Network Load Balancer (L4 TCP/UDP balancer);{' '}
+                  <strong>IPVS</strong> = IP Virtual Server (Linux kernel L4 hash-table balancer used by K8s{' '}
+                  <span className="mono">ClusterIP</span>); <strong>HPA</strong> = Horizontal Pod Autoscaler (auto-adds
+                  Kubernetes pods on CPU/RPS spikes).
+                </span>
               </div>
             </div>
           ),
@@ -854,9 +884,14 @@ export const rpcAndWireProtocolsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice why option C is a classic trap: even with a 1-second DNS TTL, a gRPC client that already established a single TCP connection to a ClusterIP VIP never needs to re-resolve DNS or re-open its socket while that TCP connection stays healthy! You must either resolve individual Pod IPs with client-side balancing (Headless Service / xDS), insert an L7 HTTP/2-aware proxy, or force periodic graceful reconnection via server <span className="mono">MAX_CONNECTION_AGE</span>.
-            </p>
+            <>
+              <p>
+                <strong>Answer: B.</strong> Kubernetes <span className="mono">ClusterIP</span> (implemented via <span className="mono">iptables</span>, <strong>IPVS</strong> [IP Virtual Server], or eBPF L4 NAT) picks a destination Pod IP <em>once</em> when a TCP connection sends its initial <span className="mono">SYN</span> packet. Because existing gRPC clients keep those long-lived HTTP/2 TCP sockets open indefinitely and multiplex every new RPC onto them, the 8 newly autoscaled pods receive zero <span className="mono">SYN</span> packets and sit idle at 0% CPU. Switching to an L7 HTTP/2-aware proxy (Envoy / Gateway API) or a Headless Service / xDS with client-side round-robin (plus optional server <span className="mono">MAX_CONNECTION_AGE</span> rotation) distributes traffic per-RPC across all 12 pods.
+              </p>
+              <p>
+                <strong>Why the other options fail:</strong> Option A raises the HTTP/2 flow-control window (fixing the 64 KiB BDP throughput ceiling, not connection pinning) and never causes <span className="mono">kube-proxy</span> to re-hash live TCP sockets. Option C is a classic trap: lowering CoreDNS TTL to 1 second only affects <em>new</em> lookups—a client holding an already-open TCP socket to a <span className="mono">ClusterIP</span> VIP never re-resolves DNS! Option D is backwards: <span className="mono">kube-proxy</span> forwards L4 packets and never parses or strips L7 HTTP/2 <span className="mono">TRAILERS</span>.
+              </p>
+            </>
           ),
         },
       ],
@@ -994,16 +1029,16 @@ export const rpcAndWireProtocolsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       ZigZag Mapping Table (sint32)
                     </div>
-                    <div className="mono" style={{ fontSize: '0.78rem', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.3rem', color: 'var(--text-secondary)' }}>
-                      <span>0 → <strong>0</strong> (0x00)</span>
-                      <span>-1 → <strong>1</strong> (0x01)</span>
-                      <span>+1 → <strong>2</strong> (0x02)</span>
-                      <span>-2 → <strong>3</strong> (0x03)</span>
-                      <span>-25 → <strong>49</strong> (0x31)</span>
-                      <span>+25 → <strong>50</strong> (0x32)</span>
+                    <div className="mono" style={{ fontSize: '0.78rem', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', minWidth: 0, gap: '0.3rem', color: 'var(--text-secondary)' }}>
+                      <span style={{ minWidth: 0 }}>0 → <strong>0</strong> (0x00)</span>
+                      <span style={{ minWidth: 0 }}>-1 → <strong>1</strong> (0x01)</span>
+                      <span style={{ minWidth: 0 }}>+1 → <strong>2</strong> (0x02)</span>
+                      <span style={{ minWidth: 0 }}>-2 → <strong>3</strong> (0x03)</span>
+                      <span style={{ minWidth: 0 }}>-25 → <strong>49</strong> (0x31)</span>
+                      <span style={{ minWidth: 0 }}>+25 → <strong>50</strong> (0x32)</span>
                     </div>
                   </div>
                 </Fragment>
@@ -1129,7 +1164,7 @@ int32_t read_delta(const uint8_t *rx_ring_buf) {
                     title="Single-Field Decode Latency (OrderEvent, x86-64)"
                     defaultScale="log"
                     items={[
-                      { label: 'JSON (UTF-8 DOM parse)', sublabel: '4+ heap allocs, atoi/strcmp', value: 1400, displayValue: '~1,400 ns', tone: 'danger' },
+                      { label: 'JSON (UTF-8 DOM tree parse)', sublabel: 'Document Object Model · 4+ allocs', value: 1400, displayValue: '~1,400 ns', tone: 'danger' },
                       { label: 'Protobuf (Unpack message)', sublabel: 'Varint branches + 1–2 allocs', value: 180, displayValue: '~180 ns', tone: 'accent' },
                       { label: 'FlatBuffers / Cap’n Proto', sublabel: '0 allocs · vtable/word offset', value: 18, displayValue: '~18 ns', tone: 'purple' },
                       { label: 'HFT SBE (Direct overlay)', sublabel: '0 allocs · 1 CPU load instr', value: 5, displayValue: '~5 ns', tone: 'ok' },
@@ -1140,7 +1175,14 @@ int32_t read_delta(const uint8_t *rx_ring_buf) {
               </div>
               <div className="lab-banner lab-banner--ok" style={{ fontSize: '0.79rem' }}>
                 <span>
-                  <strong>Endianness Cheat Sheet:</strong> Network headers (IP, TCP, gRPC 4B length) use <strong>Big-Endian (BE)</strong>—most-significant byte first (<span className="mono">150 = 00 00 00 96</span>). Zero-copy formats (SBE, FlatBuffers, Cap’n Proto) use <strong>Little-Endian (LE)</strong>—least-significant byte first (<span className="mono">150 = 96 00 00 00</span>)—matching x86-64/ARM64 CPUs with zero byte-swap (<span className="mono">bswap</span>) cost!
+                  <strong>On-Canvas Glossary &amp; Endianness:</strong> <strong>HFT</strong> = High-Frequency Trading;{' '}
+                  <strong>FIX</strong> = Financial Information eXchange (legacy ASCII trading protocol);{' '}
+                  <strong>SBE</strong> = Simple Binary Encoding (zero-copy fixed-offset FIX codec);{' '}
+                  <strong>DMA</strong> = Direct Memory Access (NIC writing frames straight to RAM);{' '}
+                  <strong>DOM</strong> = Document Object Model (parsed node tree). Network headers use{' '}
+                  <strong>Big-Endian (BE)</strong> (<span className="mono">150 = 00 00 00 96</span>), while SBE/FlatBuffers
+                  use <strong>Little-Endian (LE)</strong> (<span className="mono">96 00 00 00</span>) matching x86-64/ARM64
+                  with zero <span className="mono">bswap</span>!
                 </span>
               </div>
             </div>
@@ -1214,9 +1256,14 @@ int32_t read_delta(const uint8_t *rx_ring_buf) {
             />
           ),
           notes: (
-            <p>
-              Every serialization format optimizes a different corner of the triangle: <strong>JSON</strong> optimizes human readability, <strong>Protobuf</strong> optimizes wire compactness + effortless schema evolution across polyglot fleets, and <strong>FlatBuffers / Cap’n Proto / SBE</strong> optimize zero-copy decode latency and zero GC/allocator pressure.
-            </p>
+            <>
+              <p>
+                <strong>Answer: C.</strong> In Team A’s schema, plain Protobuf <span className="mono">int32</span> never uses ZigZag—every negative tick (<span className="mono">-5..-1</span>) is sign-extended to a 64-bit two’s complement integer, exploding from 1 byte to <strong>10 wire bytes</strong> per tick! At 2,000,000 ticks/sec, just that single field wastes ~20 MB/s of bandwidth and still forces sequential varint decoding plus heap allocations into unpacked structs. By contrast, Team B’s <strong>HFT SBE</strong> places <span className="mono">price_delta</span> at fixed Little-Endian offset <span className="mono">+12</span> inside the NIC DMA ring buffer, reading it with one CPU load (<span className="mono">~5 ns</span>, 0 allocations).
+              </p>
+              <p>
+                <strong>Why the other options fail:</strong> Option A confuses <span className="mono">int32</span> with <span className="mono">sint32</span> (only <span className="mono">sint32/sint64</span> apply ZigZag). Option B is backwards: fixed-offset SBE always writes its full fixed block even for unset fields, trading wire compactness for O(1) zero-copy access. Option D is also backwards: Protobuf’s TLV numeric field tags make schema evolution its core strength, whereas SBE relies on strict <span className="mono">block_len/version</span> headers.
+              </p>
+            </>
           ),
         },
       ],

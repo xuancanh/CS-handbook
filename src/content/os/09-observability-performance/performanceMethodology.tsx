@@ -182,7 +182,7 @@ function PsiTimelineSvg() {
 function TopDownTmaSvg() {
   return (
     <svg
-      viewBox="0 0 820 226"
+      viewBox="0 0 820 246"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Intel and AMD Top-Down Microarchitecture Analysis 4-way pipeline slot tree"
@@ -229,7 +229,7 @@ function TopDownTmaSvg() {
         pipeline flushes (~15–20 cyc).
       </text>
       <text x="305" y="132" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
-        Fix: branchless / CMOV.
+        Fix: branchless CMOV.
       </text>
 
       {/* 3. Frontend Bound */}
@@ -263,29 +263,41 @@ function TopDownTmaSvg() {
       </text>
 
       {/* Level 2 split under Backend Bound */}
-      <line x1="660" y1="140" x2="540" y2="164" stroke="var(--danger)" strokeWidth="1.5" />
-      <line x1="752" y1="140" x2="720" y2="164" stroke="var(--accent)" strokeWidth="1.5" />
+      <line x1="660" y1="140" x2="495" y2="164" stroke="var(--danger)" strokeWidth="1.5" />
+      <line x1="752" y1="140" x2="725" y2="164" stroke="var(--accent)" strokeWidth="1.5" />
 
-      <rect x="382" y="164" width="256" height="54" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="510" y="182" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--danger)">
+      <rect x="356" y="164" width="278" height="72" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="495" y="181" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--danger)">
         Memory Bound (DRAM / L3 / dTLB)
       </text>
-      <text x="510" y="198" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
-        Pointer chasing, LLC misses, NUMA hops, 4 KiB TLB walks
+      <text x="495" y="196" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+        Pointer chasing, L3 misses, NUMA,
       </text>
-      <text x="510" y="211" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Fix: 2 MiB Huge Pages · NUMA pinning · cache-friendly structs
+      <text x="495" y="208" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+        and 4 KiB TLB page walks
+      </text>
+      <text x="495" y="222" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Fix: 2 MiB Huge Pages · NUMA pin
+      </text>
+      <text x="495" y="233" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        · cache-friendly struct layout
       </text>
 
-      <rect x="648" y="164" width="158" height="54" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="727" y="182" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+      <rect x="644" y="164" width="162" height="72" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="725" y="181" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
         Core Bound (Ports)
       </text>
-      <text x="727" y="198" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
-        ALU / divider / port saturation
+      <text x="725" y="196" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+        ALU (logic) / divider /
       </text>
-      <text x="727" y="211" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Fix: break dep chains / ILP
+      <text x="725" y="208" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
+        execution port saturation
+      </text>
+      <text x="725" y="222" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Fix: break dep chains
+      </text>
+      <text x="725" y="233" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        to increase ILP
       </text>
     </svg>
   );
@@ -329,29 +341,29 @@ function FlamegraphComparisonSvg() {
         kernel_net (34%)
       </text>
 
-      <rect x="28" y="168" width="150" height="26" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="103" y="185" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="28" y="168" width="164" height="26" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="110" y="185" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
         json_parse() (42%)
       </text>
-      <rect x="182" y="168" width="76" height="26" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="220" y="185" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        zstd (21%)
+      <rect x="196" y="168" width="62" height="26" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="227" y="185" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        zstd 21%
       </text>
       <rect x="262" y="168" width="122" height="26" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" />
       <text x="323" y="185" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         tcp_sendmsg()
       </text>
 
-      <rect x="28" y="138" width="150" height="26" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="103" y="155" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
-        hash_probe() ← Wide plateau!
+      <rect x="28" y="138" width="164" height="26" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <text x="110" y="155" textAnchor="middle" fontSize="9.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        hash_probe() ← Plateau!
       </text>
 
       <rect x="28" y="88" width="356" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="206" y="104" textAnchor="middle" fontSize="10.2" fontWeight="600" fill="var(--text)">
         Blind spot: ZERO visibility into sleeping / blocked threads
       </text>
-      <text x="206" y="119" textAnchor="middle" fontSize="9.8" fill="var(--text-muted)">
+      <text x="206" y="119" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
         Pair with PMU events (-e LLC-load-misses) to see WHY cycles stalled
       </text>
 
@@ -369,39 +381,39 @@ function FlamegraphComparisonSvg() {
         all (100% blocked / off-CPU wall time)
       </text>
 
-      <rect x="436" y="198" width="215" height="26" rx="3" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="543" y="215" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="436" y="198" width="202" height="26" rx="3" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="537" y="215" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         pthread_mutex_lock (60%)
       </text>
-      <rect x="655" y="198" width="137" height="26" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="723" y="215" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="642" y="198" width="150" height="26" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="717" y="215" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
         fsync() (38%)
       </text>
 
-      <rect x="436" y="168" width="215" height="26" rx="3" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="543" y="185" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="436" y="168" width="202" height="26" rx="3" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="537" y="185" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         __x64_sys_futex()
       </text>
-      <rect x="655" y="168" width="137" height="26" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="723" y="185" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="642" y="168" width="150" height="26" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="717" y="185" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text)">
         jbd2_log_wait_commit
       </text>
 
-      <rect x="436" y="138" width="215" height="26" rx="3" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
-      <text x="543" y="155" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="436" y="138" width="202" height="26" rx="3" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <text x="537" y="155" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         futex_wait_queue() ← Lock!
       </text>
-      <rect x="655" y="138" width="137" height="26" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.8" />
-      <text x="723" y="155" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
-        io_schedule() ← Disk!
+      <rect x="642" y="138" width="150" height="26" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.8" />
+      <text x="717" y="155" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        io_schedule() ← Disk
       </text>
 
       <rect x="436" y="88" width="356" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="614" y="104" textAnchor="middle" fontSize="10.2" fontWeight="600" fill="var(--text)">
         Captures exact stacks where threads deschedule &amp; sleep
       </text>
-      <text x="614" y="119" textAnchor="middle" fontSize="9.8" fill="var(--text-muted)">
-        jbd2 = ext4 journal commit · io_schedule = block I/O sleep (filter idle loops)
+      <text x="614" y="119" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
+        jbd2 = ext4 journal · io_schedule = disk I/O sleep (filter idle)
       </text>
     </svg>
   );
@@ -432,13 +444,26 @@ export const performanceMethodologyTopic: Topic = {
           tag: 'Chapter Roadmap',
           takeaway: 'Start at Layer 1 (~0% kernel counters & PSI), drill down to Layer 2 (PMU sampling) or Layer 3 (eBPF/ftrace) — and never run strace on a hot production service!',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <ObservabilityStackSvg />
-              <div className="panel-box" style={{ borderLeft: '4px solid var(--danger)', padding: '0.6rem 0.85rem' }}>
+              <div className="panel-box" style={{ padding: '0.5rem 0.8rem', borderLeft: '4px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
+                  On-Canvas Stack Glossary (Zero-External-Lookup)
+                </div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Layer 1–2:</strong> <strong>PSI</strong> = Pressure Stall Information (% time tasks wait on CPU/RAM/I/O) ·{' '}
+                  <strong>PMU</strong> = hardware Performance Monitoring Unit · <strong>TMA</strong> = Top-Down Microarchitecture Analysis.{' '}
+                  <strong>Layer 3 (eBPF hooks):</strong> <code>tp_btf</code> = typed static tracepoint · <code>fentry</code> = direct function-entry trampoline ·{' '}
+                  <code>kprobe</code> / <code>uprobe</code> = dynamic kernel / userspace breakpoint probes.{' '}
+                  <strong>Layer 4 (Forensics):</strong> <code>kdump</code> = kexec crash RAM capture · <strong>Lockdep</strong> = runtime lock-order deadlock prover ·{' '}
+                  <strong>KASAN</strong> (Kernel Address Sanitizer), <strong>MTE</strong> (ARM64 Memory Tagging Extension), <strong>KFENCE</strong> (sampling guard-page slab detector), <strong>KCSAN</strong> (Kernel Concurrency Sanitizer for data races).
+                </div>
+              </div>
+              <div className="panel-box" style={{ borderLeft: '4px solid var(--danger)', padding: '0.55rem 0.85rem' }}>
                 <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.2rem' }}>
                   Why strace Kills Production Services (ptrace SIGTRAP Storms)
                 </div>
-                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                   <code>strace</code> uses <code>ptrace()</code> to halt the target thread with a <code>SIGTRAP</code>{' '}
                   signal <strong>twice per syscall</strong> (entry + exit), forcing two extra context switches into the
                   tracer process every single time — imposing <strong>10×–100× slowdown</strong>. Modern Staff engineers
@@ -457,16 +482,16 @@ export const performanceMethodologyTopic: Topic = {
               </p>
               <ul>
                 <li>
-                  <strong>Topic 10.1 (Counters, Queueing &amp; PMU):</strong> Use zero-overhead OS counters,
+                  <strong>Topic 11.1 (Counters, Queueing &amp; PMU):</strong> Use zero-overhead OS counters,
                   Little’s Law, Linux PSI (Pressure Stall Information), and hardware PMU (Performance Monitoring
                   Unit) sampling to pinpoint <em>which layer</em> owns the latency.
                 </li>
                 <li>
-                  <strong>Topic 10.2 (Dynamic Tracing &amp; eBPF):</strong> Attach safe, JIT-compiled in-kernel
+                  <strong>Topic 11.2 (Dynamic Tracing &amp; eBPF):</strong> Attach safe, JIT-compiled in-kernel
                   tracers dynamically without stopping processes or loading risky kernel modules.
                 </li>
                 <li>
-                  <strong>Topic 10.3 (Kernel Forensics &amp; Sanitizers):</strong> Decode Kernel Oops/Panics,
+                  <strong>Topic 11.3 (Kernel Forensics &amp; Sanitizers):</strong> Decode Kernel Oops/Panics,
                   capture post-mortem RAM via <code>kdump</code>, run live <code>ftrace</code> call graphs,
                   and prevent/triage OOM kills, lockups, RCU stalls, and NUMA pathologies.
                 </li>
@@ -544,14 +569,14 @@ export const performanceMethodologyTopic: Topic = {
                     <tr>
                       <td className="mono" style={{ fontWeight: 600 }}>CPU</td>
                       <td><code>mpstat -P ALL</code> (per-core %usr/%sys)</td>
-                      <td><code>cpu.pressure</code> (PSI, 10.1.2), <code>runqlat</code> (eBPF wait)</td>
+                      <td><code>cpu.pressure</code> (PSI = Pressure Stall Info, Section 11.1.2), <code>runqlat</code> (eBPF wait)</td>
                       <td>Machine Check Exceptions (<code>mcelog</code>)</td>
                     </tr>
                     <tr>
                       <td className="mono" style={{ fontWeight: 600 }}>Memory</td>
                       <td><code>free</code> / cgroup <code>memory.current</code></td>
                       <td><code>memory.pressure</code>, <code>vmstat si/so</code> (swap), <code>pgscan_direct</code> (sync reclaim)</td>
-                      <td><code>edac-util</code> (ECC DRAM errors), OOM kills</td>
+                      <td><code>edac-util</code> (ECC = Error-Correcting Code DRAM errors), OOM kills</td>
                     </tr>
                     <tr>
                       <td className="mono" style={{ fontWeight: 600 }}>Storage</td>
@@ -567,7 +592,7 @@ export const performanceMethodologyTopic: Topic = {
                     </tr>
                     <tr>
                       <td className="mono" style={{ fontWeight: 600 }}>Interconnect</td>
-                      <td><code>perf stat</code> UPI/xGMI/PCIe bw</td>
+                      <td><code>perf stat</code> UPI (Intel) / xGMI (AMD) / PCIe bw</td>
                       <td><code>perf mem</code> remote-NUMA latency, L3 stalls</td>
                       <td>PCIe AER (Advanced Error Reporting) logs</td>
                     </tr>
@@ -600,7 +625,7 @@ export const performanceMethodologyTopic: Topic = {
                 (Linux PSI, covered in Section 11.1.2) instead. (2) <strong><code>top</code> CPU%</strong> counts
                 stalled cycles waiting on remote DRAM as "busy CPU" — only hardware <strong>PMU</strong>{' '}
                 (Performance Monitoring Unit) <strong>CPU IPC</strong> (Instructions Per Cycle, distinct from
-                Inter-Process Communication; covered in 10.1.2) distinguishes productive compute from memory stalls!
+                Inter-Process Communication; covered in Section 11.1.2) distinguishes productive compute from memory stalls!
               </p>
             </>
           ),
@@ -779,6 +804,16 @@ export const performanceMethodologyTopic: Topic = {
                 microburst pushes it to 95%, instantly tripling queueing latency and triggering client retries that
                 push <MathFormula tex="\rho > 1" /> (a classic retry storm / metastable failure).
               </p>
+              <p>
+                <strong>Never Average p99 Across Hosts:</strong> Percentiles are non-additive order statistics, not
+                linear means. Suppose 99 healthy hosts serve at <code>p99 = 5 ms</code> while 1 degraded host fails
+                requests at <code>p99 = 5,000 ms</code> (and handles 10× fewer QPS because slow calls tie up its
+                workers). Taking a naive mean of per-host p99s yields <code>(99 × 5 + 5,000) / 100 ≈ 55 ms</code> —
+                completely hiding an outage on Host 100, and ignoring traffic weighting! Instead, emit mergeable
+                distributions (<strong>HDR Histograms</strong>, <strong>DDSketch</strong>, or eBPF{' '}
+                <code>BPF_MAP_TYPE_PERCPU_ARRAY</code> log₂ latency buckets) so your aggregator sums exact counts per
+                bucket across all hosts before computing the true global <code>p99</code>.
+              </p>
               <Callout kind="pitfall" title="Why Coordinated Omission Produces Fake 10×-Better Benchmarks">
                 As Gil Tene demonstrated in <em>How NOT to Measure Latency</em>, if a server freezes for 5 seconds
                 out of a 100-second test, a closed-loop client records only <em>one</em> 5-second outlier (hiding it
@@ -809,8 +844,8 @@ export const performanceMethodologyTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A transactional database must sustain λ = 10,000 req/s with mean query latency W = 6 ms. Monitoring shows its NVMe SSD at `iostat -xz`: `%util = 100%`, `aqu-sz = 2.1`, `await = 0.35 ms`, `io.pressure some = 0.0%`. Meanwhile, the application’s DB connection pool is capped at 32 connections and clients observe 40 ms p99 wait."
-              prompt="Using Little’s Law and the USE method, what is the actual bottleneck — and why is NVMe `%util = 100%` a red herring?"
+              scenario="A transactional database must sustain λ = 10,000 req/s with mean query latency W = 6 ms. Monitoring shows its NVMe SSD at iostat -xz: %util = 100%, aqu-sz = 2.1, await = 0.35 ms, io.pressure some = 0.0%. Meanwhile, the application’s DB connection pool is capped at 32 connections and clients observe 40 ms p99 wait."
+              prompt="Using Little’s Law and the USE method, what is the actual bottleneck — and why is NVMe %util = 100% a red herring?"
               options={[
                 {
                   id: 'a',
@@ -839,12 +874,28 @@ export const performanceMethodologyTopic: Topic = {
           ),
           terms: ['Little’s Law', 'iostat %util trap', 'USE Saturation', 'connection pool sizing'],
           notes: (
-            <p>
-              This exact pair of insights — using <strong>Little’s Law</strong> to verify concurrency caps and
-              checking <strong>Saturation</strong> (<code>await</code>, <code>aqu-sz</code>, PSI) instead of
-              naive <code>%util</code> on parallel hardware — immediately differentiates Staff engineers from
-              dashboard-glancers.
-            </p>
+            <>
+              <p>
+                This exact pair of insights — using <strong>Little’s Law</strong> to verify concurrency caps and
+                checking <strong>Saturation</strong> (<code>await</code>, <code>aqu-sz</code>, PSI) instead of
+                naive <code>%util</code> on parallel hardware — immediately separates disciplined triage from
+                dashboard-glancing:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (a) is right:</strong> <code>L = 10,000 × 0.006 = 60</code> concurrent queries exceeds
+                  the 32-connection pool (<code>max = 32 / 0.006 = 5,333 req/s</code>), forcing callers to queue in front of the
+                  pool while the 64-queue NVMe device sits comfortably at <code>aqu-sz = 2.1</code> and{' '}
+                  <code>0.35 ms</code> latency.
+                </li>
+                <li>
+                  <strong>Why (b), (c), and (d) fail:</strong> <code>iostat %util</code> measures Utilization (at
+                  least 1 I/O active), not Saturation on parallel NVMe queues; Little’s Law holds for <em>any</em>{' '}
+                  stable arrival/service distribution; and averaging per-host p99 across hosts is statistically
+                  invalid because quantiles are non-additive.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -861,7 +912,7 @@ export const performanceMethodologyTopic: Topic = {
       slides: [
         {
           id: 'wall-clock-and-psi-foundation',
-          title: 'Wall-Clock Decomposition & Linux PSI (some vs. full)',
+          title: 'Wall-Clock Decomposition & Linux PSI (Pressure Stall Information: some vs. full)',
           subtitle: 'Before running any profiler, partition request latency into 3 mutually exclusive OS thread states — then read PSI.',
           tag: 'Foundation',
           fragments: 2,
@@ -876,7 +927,7 @@ export const performanceMethodologyTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                       Executing instructions (or stalled on DRAM/TLB) on a core. Inspect with{' '}
-                      <strong>PMU (<code>perf stat</code>)</strong> &amp; On-CPU flamegraphs.
+                      <strong>PMU (Performance Monitoring Unit, <code>perf stat</code>)</strong> &amp; On-CPU flamegraphs.
                     </p>
                   </div>
                 </Fragment>
@@ -898,8 +949,9 @@ export const performanceMethodologyTopic: Topic = {
                       3. Blocked (S / D State)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      Off-CPU waiting on disk I/O, direct memory reclaim (<code>shrink_folio_list</code> /{' '}
-                      <code>folio_wait_bit_common</code>), or a userspace <code>futex</code>. Inspect with{' '}
+                      Off-CPU in <strong>S</strong> (<code>TASK_INTERRUPTIBLE</code>: futex/socket sleep) or{' '}
+                      <strong>D</strong> (<code>TASK_UNINTERRUPTIBLE</code>: unkillable disk I/O or direct reclaim like{' '}
+                      <code>shrink_folio_list</code> / <code>folio_wait_bit_common</code>). Inspect with{' '}
                       <strong><code>memory/io.pressure</code></strong> &amp; <code>offcputime</code>.
                     </p>
                   </div>
@@ -914,7 +966,7 @@ export const performanceMethodologyTopic: Topic = {
                   <code>/proc/pressure/&#123;cpu,memory,io&#125;</code> only tracks <em>kernel-managed hardware/cgroup</em>{' '}
                   stalls (run-queue/quota, direct reclaim/refaults, block I/O). If Blocked time is huge yet all PSI metrics
                   read <strong>0.0%</strong>, threads are blocked on a <strong>userspace lock (<code>futex</code>)</strong>{' '}
-                  or downstream RPC wait — run <code>offcputime</code> (an eBPF off-CPU stack tracer, internals in 10.2)!
+                  or downstream RPC wait — run <code>offcputime</code> (an eBPF off-CPU stack tracer, internals in Section 11.2)!
                 </div>
               </div>
             </div>
@@ -928,6 +980,25 @@ export const performanceMethodologyTopic: Topic = {
                 <code>/proc/pressure/*</code>) and per cgroup v2 (<code>cpu.pressure</code>,{' '}
                 <code>memory.pressure</code>, <code>io.pressure</code>).
               </p>
+              <p>
+                Walk the two-thread math in <code>PsiTimelineSvg</code> over the 10-second window:
+              </p>
+              <ul>
+                <li>
+                  <strong>Thread A</strong> is stalled in Direct Reclaim from <code>t = 2s</code> to <code>6s</code>{' '}
+                  (4 s); <strong>Thread B</strong> is stalled from <code>t = 4s</code> to <code>8s</code> (4 s).
+                </li>
+                <li>
+                  <strong><code>PSI some</code> (Union):</strong> measures the fraction of time <em>at least one</em>{' '}
+                  non-idle task is stalled — the union <code>[2s, 8s]</code> spans <code>6s / 10s = 60.0%</code>,
+                  signaling direct latency impact on requests.
+                </li>
+                <li>
+                  <strong><code>PSI full</code> (Intersection):</strong> measures the fraction of time <em>all</em>{' '}
+                  non-idle tasks are stalled simultaneously — the overlap <code>[4s, 6s]</code> spans{' '}
+                  <code>2s / 10s = 20.0%</code>, during which 0% productive CPU work occurred (classic thrashing!).
+                </li>
+              </ul>
               <p>
                 Key kernel reclaim terms you will encounter in Incident 2 of the upcoming lab:
               </p>
@@ -1167,8 +1238,9 @@ export const performanceMethodologyTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                       <strong>ORC</strong> (<em>Oops Rewind Capability</em>): compact Linux kernel unwind tables safe
-                      in NMI context. <strong>DWARF</strong> (<code>--call-graph dwarf</code>): copies ~8 KiB of user
-                      stack per sample offline — heavy overhead when frame pointers are missing.
+                      in NMI context. <strong>DWARF</strong> (Debugging With Attributed Record Formats,{' '}
+                      <code>--call-graph dwarf</code>): copies ~8 KiB of user stack per sample offline — heavy overhead
+                      when frame pointers are missing.
                     </p>
                   </div>
                 </Fragment>
@@ -1190,6 +1262,28 @@ export const performanceMethodologyTopic: Topic = {
           terms: ['On-CPU flamegraph', 'Off-CPU flamegraph', 'differential flamegraph', 'frame pointer', 'ORC unwinder', 'DWARF unwinding', '99 Hz sampling', 'NMI'],
           notes: (
             <>
+              <p>
+                Walk through the two flamegraph panels side-by-side: remember that the X-axis is sorted{' '}
+                <strong>alphabetically</strong> by function name (merging identical call prefixes into wider bars),
+                not by chronological time, while the Y-axis stacks caller → callee from bottom to top:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left — On-CPU Flamegraph (<code>perf record -F 99 -g</code>):</strong> captures only threads
+                  actively running on a CPU core. Here <code>handle_rpc()</code> (64% of sampled cycles) splits into{' '}
+                  <code>json_parse()</code> (42%) and <code>zstd</code> (21%), with a wide leaf plateau at{' '}
+                  <code>hash_probe()</code> — proving CPU time is burning in hash lookups (pair with PMU{' '}
+                  <code>LLC-load-misses</code> to see if those cycles are cache stalls).
+                </li>
+                <li>
+                  <strong>Right — Off-CPU Flamegraph (<code>sched_switch</code> tracer):</strong> captures threads
+                  descheduled off-CPU, weighted by blocked wall-clock time. Here <code>pthread_mutex_lock</code> →{' '}
+                  <code>__x64_sys_futex()</code> → <code>futex_wait_queue()</code> accounts for 60% of blocked wall
+                  time (lock contention), while <code>fsync()</code> → <code>jbd2_log_wait_commit</code> →{' '}
+                  <code>io_schedule()</code> accounts for 38% (ext4 journal block I/O sleep), after filtering out
+                  idle polling loops like <code>epoll_wait</code>.
+                </li>
+              </ul>
               <p>
                 A frequent production trap with <code>perf record -g</code> is broken stack unwinding: compilers
                 historically defaulted to <code>-fomit-frame-pointer</code> on x86-64, causing <code>perf</code> to
@@ -1258,6 +1352,16 @@ export const performanceMethodologyTopic: Topic = {
                     </ul>
                   </div>
                 </Fragment>
+              </div>
+              <div className="panel-box" style={{ padding: '0.45rem 0.8rem', borderLeft: '4px solid var(--accent)' }}>
+                <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }}>
+                  <strong style={{ color: 'var(--accent)' }}>Acronyms Used Above:</strong>{' '}
+                  <strong>CMOV</strong> = Conditional Move instruction (branchless select) ·{' '}
+                  <strong>PGO / BOLT</strong> = Profile-Guided Optimization / Binary Optimization &amp; Layout Tool ·{' '}
+                  <strong>ALU</strong> = Arithmetic Logic Unit ·{' '}
+                  <strong>ILP</strong> = Instruction-Level Parallelism ·{' '}
+                  <strong>RCU</strong> = Read-Copy-Update synchronization.
+                </div>
               </div>
             </div>
           ),
@@ -1333,11 +1437,27 @@ export const performanceMethodologyTopic: Topic = {
           ),
           terms: ['PSI blind spot', 'futex contention', 'offcputime', 'wall-clock decomposition'],
           notes: (
-            <p>
-              This exact diagnostic signature — <em>low CPU + high p99 + zero PSI</em> — is one of the highest-signal
-              patterns in Staff-level incident response. Recognizing immediately that PSI measures only OS-managed
-              hardware/cgroup contention saves hours of barking up the wrong kernel subsystem.
-            </p>
+            <>
+              <p>
+                This exact diagnostic signature — <em>low CPU + high p99 + zero PSI</em> — is one of the highest-signal
+                patterns in Staff-level incident response. Recognizing immediately that PSI measures only OS-managed
+                hardware/cgroup contention saves hours of barking up the wrong kernel subsystem:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (a) is right:</strong> <code>24%</code> CPU + healthy <code>CPU IPC = 1.55</code> and{' '}
+                  <code>5% LLC-load-misses</code> rule out On-CPU compute or memory stalls; <code>0.00%</code> across{' '}
+                  <code>cpu/memory/io</code> PSI rules out scheduler run-queue/quota throttling, direct reclaim, and
+                  block I/O waits. The remaining bucket is Off-CPU voluntary blocking (e.g., <code>futex_wait</code>{' '}
+                  on a mutex or synchronous RPC wait), immediately surfaced by <code>offcputime</code>.
+                </li>
+                <li>
+                  <strong>Why (b), (c), and (d) fail:</strong> TLB page-walk stalls drive <code>CPU IPC</code> below
+                  ~0.7 (not 1.55); cgroup <code>cpu.max</code> throttling spikes <code>cpu.pressure</code>; and direct
+                  memory reclaim spikes <code>memory.pressure</code>.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

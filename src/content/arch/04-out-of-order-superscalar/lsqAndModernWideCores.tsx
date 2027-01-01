@@ -1134,8 +1134,10 @@ export const lsqAndModernWideCoresTopic: Topic = {
                 </Fragment>
                 <Fragment index={1} focusMode="highlight">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', height: '100%' }}>
-                    <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
-                      <div className="panel-box-title">Little’s Law (L = λW) → Out-of-Order MLP</div>
+                    <div className="panel-box" style={{ background: 'var(--bg-subtle)', minWidth: 0 }}>
+                      <div className="panel-box-title">
+                        Little’s Law (<span style={{ textTransform: 'none' }}>L = λW</span>) → Out-of-Order MLP
+                      </div>
                       <MathFormula
                         tex="L = \lambda W \;\Longrightarrow\; \lambda_{\text{miss}} = \frac{\text{MLP}}{L_{\text{DRAM}}}, \quad \text{MLP} \le \min\!\left(N_{\text{MSHR}},\; \frac{N_{\text{ROB}}}{\text{Instrs / LLC Miss}}\right)"
                         display
@@ -1146,7 +1148,7 @@ export const lsqAndModernWideCoresTopic: Topic = {
                         <strong>MLP ≈ 15</strong> (<strong>4.7× speedup at identical GHz!</strong>).
                       </div>
                     </div>
-                    <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', flex: 1 }}>
+                    <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', flex: 1, minWidth: 0 }}>
                       <div className="panel-box-title">Code Contrast: Serial Chase (MLP=1) vs. AMAC (MLP=8+)</div>
                       <pre
                         className="mono"
@@ -1307,7 +1309,9 @@ for (int k = 0; k < 8; k++) { // interleave 8 walks round-robin
             <div className="lab-grid-2" style={{ gap: '0.75rem' }}>
               <Fragment index={0} focusMode="highlight">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
-                  <div className="panel-box-title">1. Frontend Bound (Starved of µops)</div>
+                  <div className="panel-box-title">
+                    1. Frontend Bound (Starved of <span style={{ textTransform: 'none' }}>µops</span>)
+                  </div>
                   <div className="kv-list" style={{ fontSize: '0.79rem' }}>
                     <div className="kv-row">
                       <span>Ch. 5 Hardware</span>

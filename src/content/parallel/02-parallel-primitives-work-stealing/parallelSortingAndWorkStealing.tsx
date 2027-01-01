@@ -7,6 +7,7 @@ import {
   Fragment,
   MathFormula,
   MetricChart,
+  StateTrace,
 } from '@/primitives';
 import { ParallelPrefixSortLab } from './labs/ParallelPrefixSortLab';
 
@@ -370,6 +371,102 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
           ],
         },
         {
+          id: 'parallel-merge-worked-example',
+          title: 'Worked Trace: Splitting Two Sorted Arrays for Parallel Merge',
+          subtitle: 'Hand-tracing how binary-search / co-ranking decouples A = [2, 5, 9, 14] and B = [1, 6, 8, 12] across 2 cores',
+          tag: 'Mechanism · Concrete Trace',
+          fragments: 2,
+          takeaway:
+            'By binary-searching the median of sorted array A inside sorted array B, we know every element’s exact output boundary upfront—splitting one sequential merge into two independent parallel sub-merges.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="Parallel Binary-Search Merge Trace: A = [2, 5, 9, 14], B = [1, 6, 8, 12] (Total 8 Elements)"
+                columns={['Step', 'Array Split Coordinates', 'Parallel Sub-Merges']}
+                steps={[
+                  {
+                    label: '1. Pick Median of A',
+                    summary: 'Select midpoint index q₁ = 2 in A: pivot value x = A[2] = 9 (strictly 2 elements [2, 5] precede it in A).',
+                    state: {
+                      'A Pivot': 'A[2] = 9 (A_left = [2, 5], A_right = [14])',
+                      'Binary Search in B': 'Find first element ≥ 9 in B = [1, 6, 8, 12]',
+                    },
+                  },
+                  {
+                    label: '2. Co-Rank in B',
+                    summary: 'Binary search finds 3 elements in B strictly less than 9: B_left = [1, 6, 8], B_right = [12].',
+                    state: {
+                      'Exact Output Slot of 9': 'pos = q₁ + q₂ = 2 + 3 = 5 (out[5] = 9!)',
+                      'Disjoint Sub-Problems': 'Left gets out[0..4], Right gets out[6..7]',
+                    },
+                  },
+                  {
+                    label: '3. Parallel Merge (2 Cores)',
+                    status: 'ok',
+                    summary: 'Core 0 merges [2, 5] + [1, 6, 8] → out[0..4]; Core 1 merges [14] + [12] → out[6..7] simultaneously!',
+                    state: {
+                      'Core 0 Output [0..4]': '[1, 2, 5, 6, 8]',
+                      'Pivot [5]': '9',
+                      'Core 1 Output [6..7]': '[12, 14]  ⇒  [1, 2, 5, 6, 8, 9, 12, 14]',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Why Co-Ranking Beats Recursive Median Split</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Recursive median-split spawns <MathFormula tex="\log n" /> sequential split rounds before leaves run (
+                      <MathFormula tex="O(\log^2 n)" /> merge span). <strong>Co-ranking</strong> jumps directly to{' '}
+                      <MathFormula tex="P" /> evenly spaced output diagonals <MathFormula tex="k = t \cdot (n/P)" /> in{' '}
+                      <MathFormula tex="O(\log n)" /> time via 1 binary search per core!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Zero Write Contention
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Because Core 0 writes strictly to <code>out[0..4]</code> and Core 1 writes strictly to{' '}
+                      <code>out[6..7]</code>, parallel sub-merges never collide—and coarsening sub-arrays of ≤ 4,096
+                      elements runs blazingly fast sequential SIMD merges at the leaves!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 3-step <code>StateTrace</code> above with pencil and paper:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Pick Pivot):</strong> Take the middle element of <code>A = [2, 5, 9, 14]</code>, which
+                  is <code>A[2] = 9</code>. We know <code>2</code> elements in <code>A</code> are smaller than{' '}
+                  <code>9</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (Binary Search <code>B</code>):</strong> Searching <code>B = [1, 6, 8, 12]</code> for{' '}
+                  <code>9</code> reveals <code>3</code> elements smaller than <code>9</code> (<code>[1, 6, 8]</code>).
+                  Therefore, in the final sorted output, exactly <MathFormula tex="2 + 3 = 5" /> elements belong before{' '}
+                  <code>9</code>—so we write <code>out[5] = 9</code> immediately!
+                </li>
+                <li>
+                  <strong>Step 3 (Independent Parallel Sub-Merges):</strong> Core 0 merges <code>[2, 5]</code> with{' '}
+                  <code>[1, 6, 8]</code> into <code>out[0..4]</code> at the exact same moment Core 1 merges{' '}
+                  <code>[14]</code> with <code>[12]</code> into <code>out[6..7]</code>!
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Parallel Binary-Search Merge', 'Co-Ranking Merge'],
+        },
+        {
           id: 'parallel-radix-and-sample-sort',
           title: 'Parallel Radix Sort & Sample Sort: Escaping Comparison-Merge Traffic',
           subtitle: 'Why production CPU & GPU sorters prefer 1-pass distribution or scan-based radix passes over merge trees',
@@ -415,22 +512,28 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>memory bandwidth</strong> and <strong>cache locality</strong> determine which sorter
-                wins in production:
+                Compare the two 3-step pipelines in <code>RadixVsSampleSortSvg</code> side by side:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>GPU (NVIDIA CUB <code>DeviceRadixSort</code>):</strong> Satish, Harris &amp; Garland (2009)
-                  showed that 4-bit or 8-bit tile-local radix sort using on-chip shared memory coalesces global memory
-                  scatters and avoids comparison branches entirely—sorting billions of 32-bit/64-bit keys per second.
+                  <strong>Panel A (LSD Radix Sort):</strong> Splits 32-bit integers into 8-bit digits (4 passes). Each
+                  pass counts local 256-bucket histograms in L1 cache, runs one exclusive prefix scan across the{' '}
+                  <code>P × 256</code> table to assign collision-free output offsets, and scatters in parallel—never
+                  comparing two keys!
                 </li>
                 <li>
-                  <strong>Multi-core CPU (<code>ips4o</code> — In-Place Parallel Super Scalar Samplesort):</strong> Uses
-                  a branchless binary tree of <MathFormula tex="2^k - 1" /> splitters stored in L1 cache and small
-                  per-bucket buffers, finishing in roughly <MathFormula tex="1\text{–}2" /> DRAM passes instead of{' '}
-                  <MathFormula tex="\log_2 P" /> merge passes.
+                  <strong>Panel B (Parallel Sample Sort):</strong> Works on arbitrary comparison keys (strings, structs).
+                  Each core samples a few keys, sorts the tiny sample to pick <code>P − 1</code> balanced quantile
+                  pivots, partitions elements once into <code>P</code> disjoint buckets, and finishes with a fast
+                  cache-resident local sort inside each core.
                 </li>
-              </ul>
+              </ol>
+              <p>
+                Notice why <strong>memory bandwidth</strong> and <strong>cache locality</strong> decide which sorter
+                wins in production: GPU libraries like NVIDIA CUB <code>DeviceRadixSort</code> saturate HBM with 4–8 bit
+                shared-memory tiles, while multi-core CPU <code>ips4o</code> finishes in 1–2 DRAM passes using an
+                L1-resident pivot tree!
+              </p>
             </>
           ),
           terms: ['Parallel Radix Sort', 'Parallel Sample Sort'],
@@ -492,9 +595,21 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the Work–Span model from Chapter 2 predicts this exact scaling wall before writing a
-                single benchmark!
+                Trace the recurrence directly with Chapter 2’s Work–Span laws:
               </p>
+              <ol>
+                <li>
+                  At the root of the Merge Sort tree, <code>std::merge()</code> processes all <MathFormula tex="n" />{' '}
+                  elements on <strong>1 single core</strong> (<MathFormula tex="\Theta(n)" /> time). At the level below,
+                  at most 2 cores work simultaneously (<MathFormula tex="\Theta(n/2)" />).
+                </li>
+                <li>
+                  Summing the critical path gives <MathFormula tex="T_\infty(n) = n + n/2 + n/4 + \dots = 2n = \Theta(n)" />.
+                  Dividing <MathFormula tex="T_1 = n \log_2 n" /> by <MathFormula tex="T_\infty = 2n" /> caps max
+                  possible speedup at <MathFormula tex="\frac{1}{2} \log_2(16\text{M}) = 12\times" /> theoretically (and{' '}
+                  ~4×–6× after memory/thread overhead)—even with 64 cores!
+                </li>
+              </ol>
             </>
           ),
         },
@@ -564,20 +679,26 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
           notes: (
             <>
               <p>
-                Why not push spawned tasks into a single shared First-In, First-Out (FIFO) thread-pool queue? Two fatal
-                flaws:
+                Walk through <code>ForkJoinDagSvg</code> above from left to right:
               </p>
               <ol>
                 <li>
-                  <strong>Contention cliff:</strong> Every <code>spawn</code> and <code>pop</code> hits the same global
-                  mutex or Compare-and-Swap (CAS) pointer, triggering cache-line bouncing across all{' '}
-                  <MathFormula tex="P" /> cores.
+                  <strong>Root (spawn, cost = 2) splits into two paths:</strong> The orange <code>spawn edge</code>{' '}
+                  creates <code>Child Task A (cost = 8)</code> → <code>Sub-leaf A2 (cost = 5)</code>, while the blue{' '}
+                  <code>continuation</code> edge represents the caller’s own remaining work (<code>Task B, cost = 6</code>)
+                  before both meet at <code>sync (Join, cost = 2)</code>.
                 </li>
                 <li>
-                  <strong>Stack explosion:</strong> A breadth-first global FIFO queue expands all shallow levels of a
-                  binary divide-and-conquer tree simultaneously—requiring <MathFormula tex="\Theta(n)" /> live task
-                  frames in RAM instead of <MathFormula tex="O(P \log n)" />! Depth-first LIFO execution per worker
-                  preserves serial space efficiency up to a factor of <MathFormula tex="P" />.
+                  <strong>Work vs. Span on this DAG:</strong> Summing every box gives{' '}
+                  <MathFormula tex="T_1 = 2 + 8 + 5 + 6 + 2 = 23" />. Following the orange critical path gives{' '}
+                  <MathFormula tex="T_\infty = 2 + 8 + 5 + 2 = 17" />.
+                </li>
+                <li>
+                  <strong>Why not use a single global FIFO queue?</strong> Two fatal flaws: (1) every <code>spawn</code>{' '}
+                  and <code>pop</code> would contend on one lock/CAS pointer across all <MathFormula tex="P" /> cores;
+                  (2) breadth-first FIFO execution expands all shallow levels of a recursion tree at once, blowing up
+                  live RAM from <MathFormula tex="O(P \log n)" /> to <MathFormula tex="\Theta(n)" />! Depth-first LIFO
+                  per worker keeps stack memory bounded at <MathFormula tex="O(P \cdot S_1)" />.
                 </li>
               </ol>
             </>
@@ -653,20 +774,26 @@ export const parallelSortingAndWorkStealingTopic: Topic = {
           notes: (
             <>
               <p>
-                Observe the brilliant physical synergy of the Chase–Lev deque:
+                Trace both ends of <code>ChaseLevDequeSvg</code> above carefully:
               </p>
               <ul>
                 <li>
-                  <strong>Cache-line separation:</strong> Place <code>top</code> and <code>bottom</code> on separate
-                  64-byte cache lines (<code>alignas(64)</code>). While the owner runs 1,000 local pushes and pops,{' '}
-                  <code>bottom</code> stays Modified/Exclusive in the owner’s private Level-1 (L1) cache—never
-                  invalidated unless an idle thief actually inspects the deque!
+                  <strong>Right End (Owner Thread, <code>bot = 7</code>):</strong> The owner pushes and pops strictly at{' '}
+                  <code>slot[bot - 1]</code> (here <code>slot 6: T_new</code>) in LIFO order—which keeps the most
+                  recently created tiny sub-task hot in L1 cache and needs <strong>zero CAS</strong> whenever{' '}
+                  <code>top &lt; bot - 1</code>!
                 </li>
                 <li>
-                  <strong>Circular index wrapping:</strong> Using power-of-2 capacity <MathFormula tex="C = 2^k" /> lets
-                  monotonically increasing 64-bit counters <code>top</code> and <code>bottom</code> index via cheap
-                  bitwise <code>&amp; (C - 1)</code> (avoiding modulo division and ABA wrap-around on indices for{' '}
-                  <MathFormula tex="2^{64}" /> operations).
+                  <strong>Left End (Thief Workers, <code>top = 4</code>):</strong> Only when another core runs out of
+                  local tasks does it steal from <code>slot[top]</code> (here <code>slot 4: T_old</code>) using one{' '}
+                  <code>CAS(&amp;top, 4, 5)</code>. Stealing from the <em>oldest</em> end grabs the largest remaining
+                  subtree, keeping the thief busy for a long time!
+                </li>
+                <li>
+                  <strong>Cache-line &amp; wrapping hygiene:</strong> Placing <code>top</code> and <code>bottom</code> on
+                  separate 64-byte cache lines (<code>alignas(64)</code>) prevents False Sharing while the owner runs
+                  local pushes/pops, and power-of-2 capacity <MathFormula tex="C = 2^k" /> indexes via{' '}
+                  <code>&amp; (C - 1)</code> without division.
                 </li>
               </ul>
             </>
@@ -962,6 +1089,105 @@ Task *ws_steal(Deque *q) {
             </>
           ),
           terms: ['Rayon Work-Stealing', 'Go GMP Scheduler', 'Steal-Half Policy', 'Lazy Demand Splitting (oneTBB)'],
+        },
+        {
+          id: 'scheduler-selection-decision-guide',
+          title: 'Staff Decision Guide: Choosing Runtimes & Sizing K_cutoff in Practice',
+          subtitle: 'Worked coarsening calculation (N = 10⁶ elements, P = 16 cores) and runtime trade-off checklist',
+          tag: 'SOTA · Production Sizing',
+          fragments: 2,
+          takeaway:
+            'Target leaf durations of 10–50 μs (~100× larger than a ~120 ns cross-core steal) while maintaining at least 8P leaf tasks so thieves balance skew without thrashing deque cache lines.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="Worked Sizing: Parallel Sum of N = 1,000,000 Ints on P = 16 Cores (t_elem = 1 ns, c_spawn = 40 ns)"
+                columns={['Leaf Cutoff K', 'Spawn Count & Overhead Tax', 'Parallel Slackness & Speedup']}
+                steps={[
+                  {
+                    label: 'K = 1 (Un-coarsened)',
+                    status: 'fault',
+                    summary: '1,000,000 closures spawned × 40 ns = 40 ms pure scheduling overhead (vs. 1 ms sequential!).',
+                    state: {
+                      'Leaf Tasks (N/K)': '1,000,000 tasks',
+                      'Overhead Tax': '40.0 ms / 1.0 ms = 4,000% overhead!',
+                      'Net Speedup on 16 Cores': '~0.3× (3× SLOWER than 1 core!)',
+                    },
+                  },
+                  {
+                    label: 'K = 4,096 (Sweet Spot)',
+                    status: 'ok',
+                    summary: '244 leaf tasks (~4.1 μs work each) give 15×P slackness for 16 cores with < 1% overhead.',
+                    state: {
+                      'Leaf Tasks (N/K)': '244 tasks (~15× P slackness)',
+                      'Overhead Tax': '244 × 40 ns = 9.8 μs (< 1% of 1 ms!)',
+                      'Net Speedup on 16 Cores': '~14.5×–15.5× (memory/cache bound)',
+                    },
+                  },
+                  {
+                    label: 'K = 250,000 (Over-Coarsened)',
+                    status: 'fault',
+                    summary: 'Only 4 tasks total for 16 cores → 12 of 16 cores sit completely idle!',
+                    state: {
+                      'Leaf Tasks (N/K)': '4 tasks (< P = 16 cores)',
+                      'Overhead Tax': '0.16 μs (tiny, but irrelevant)',
+                      'Net Speedup on 16 Cores': '≤ 4.0× (75% of cores starved!)',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Compute-Bound vs. I/O-Bound Pools</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Use <strong>Rayon / oneTBB / Cilk</strong> for CPU-bound Fork–Join data parallelism pinned to{' '}
+                      <MathFormula tex="P" /> cores. Use <strong>Go GMP / Tokio</strong> for I/O-bound async tasks, and
+                      offload heavy CPU blocks via <code>spawn_blocking</code> so compute tasks never starve network
+                      polls!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Production Triage Signals
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      If <code>perf stat</code> shows high <code>cache-misses</code> + low IPC on a small array,{' '}
+                      <MathFormula tex="K" /> is too small (increase <code>with_min_len</code>). If cores sit idle in{' '}
+                      <code>htop</code> / <code>tokio-console</code>, <MathFormula tex="K" /> is too large or a serial
+                      lock is blocking workers!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the three rows of the worked sizing table above to see the Goldilocks window for leaf cutoff{' '}
+                <MathFormula tex="K" />:
+              </p>
+              <ol>
+                <li>
+                  <strong>Too small (<MathFormula tex="K = 1" />):</strong> Spawning 1M tasks for 1 ns additions wastes{' '}
+                  <MathFormula tex="40\text{ ms}" /> of deque overhead on <MathFormula tex="1\text{ ms}" /> of real
+                  work—running slower on 16 cores than 1 core.
+                </li>
+                <li>
+                  <strong>Just right (<MathFormula tex="K = 4{,}096" />):</strong> Produces <MathFormula tex="244" />{' '}
+                  SIMD-friendly 32 KiB L1-resident leaves—less than 1% overhead while still providing{' '}
+                  <MathFormula tex="244 / 16 \approx 15\times" /> parallel slackness for thieves.
+                </li>
+                <li>
+                  <strong>Too large (<MathFormula tex="K = 250{,}000" />):</strong> Leaves 12 out of 16 cores idle.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Task Coarsening Cutoff (K)', 'Rayon Work-Stealing'],
         },
         {
           id: 'lab-parallel-prefix-sort',

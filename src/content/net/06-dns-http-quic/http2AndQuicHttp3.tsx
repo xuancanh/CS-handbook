@@ -14,61 +14,61 @@ import { HttpQuicHolLab } from './labs/HttpQuicHolLab';
 function Http11BottleneckSvg() {
   return (
     <svg
-      viewBox="0 0 860 218"
+      viewBox="0 0 860 234"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="HTTP/1.1 pipelining Head-of-Line blocking versus browser 6-connection domain sharding hack"
     >
       {/* Left: HTTP/1.1 Pipelining HoL Failure */}
-      <rect x="10" y="10" width="410" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="26" y="34" fontSize="11.2" fontWeight="700" fill="var(--danger)">
+      <rect x="12" y="12" width="408" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="28" y="35" fontSize="11" fontWeight="700" fill="var(--danger)">
         1. HTTP/1.1 Pipelining: Application HoL Blocking
       </text>
-      <text x="26" y="49" fontSize="8.8" fill="var(--text-muted)">
+      <text x="28" y="51" fontSize="8.7" fill="var(--text-muted)">
         Responses MUST arrive in strict FIFO order on a single TCP connection
       </text>
 
       {/* Request pipe */}
-      <rect x="26" y="64" width="378" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="34" y="82" fontSize="8.3" fontWeight="700" fill="var(--text-muted)">
+      <rect x="28" y="66" width="376" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="38" y="84" fontSize="8.2" fontWeight="700" fill="var(--text-muted)">
         Client →
       </text>
-      <rect x="86" y="68" width="96" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="134" y="81" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <rect x="88" y="70" width="96" height="20" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="136" y="83" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         GET /slow-api
       </text>
-      <rect x="190" y="68" width="96" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="238" y="81" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+      <rect x="192" y="70" width="96" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="240" y="83" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
         GET /style.css
       </text>
-      <rect x="294" y="68" width="100" height="20" rx="4" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="344" y="81" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--teal)">
+      <rect x="296" y="70" width="98" height="20" rx="4" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="345" y="83" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--teal)">
         GET /logo.svg
       </text>
 
       {/* Response pipe stalled */}
-      <rect x="26" y="104" width="378" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="34" y="122" fontSize="8.4" fontWeight="700" fill="var(--danger)">
+      <rect x="28" y="106" width="376" height="46" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="40" y="125" fontSize="8.3" fontWeight="700" fill="var(--danger)">
         Server ← STALLED 300 ms waiting on DB query for /slow-api!
       </text>
-      <text x="34" y="138" fontSize="8.3" fill="var(--text-secondary)">
+      <text x="40" y="141" fontSize="8.2" fill="var(--text-secondary)">
         Static style.css &amp; logo.svg are ready in RAM, but CANNOT overtake /slow-api!
       </text>
 
-      <rect x="26" y="158" width="378" height="38" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="36" y="174" fontSize="8.3" fill="var(--text-secondary)">
+      <rect x="28" y="162" width="376" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="40" y="180" fontSize="8.2" fill="var(--text-secondary)">
         + Broken transparent proxies corrupted pipelined responses →
       </text>
-      <text x="36" y="188" fontSize="8.4" fontWeight="700" fill="var(--danger)">
+      <text x="40" y="196" fontSize="8.3" fontWeight="700" fill="var(--danger)">
         Browsers permanently disabled HTTP/1.1 pipelining!
       </text>
 
       {/* Right: Browser 6-Connection + Domain Sharding Hack */}
-      <rect x="436" y="10" width="414" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="452" y="34" fontSize="11.2" fontWeight="700" fill="var(--warn)">
+      <rect x="436" y="12" width="412" height="210" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="452" y="35" fontSize="11" fontWeight="700" fill="var(--warn)">
         2. The Workaround: 6 TCP Conns × Domain Sharding
       </text>
-      <text x="452" y="49" fontSize="8.8" fill="var(--text-muted)">
+      <text x="452" y="51" fontSize="8.7" fill="var(--text-muted)">
         static1.site.com + static2.site.com → 12–18 parallel TCP sockets!
       </text>
 
@@ -76,17 +76,17 @@ function Http11BottleneckSvg() {
         <g key={idx}>
           <rect
             x="452"
-            y={60 + idx * 19}
-            width="382"
+            y={62 + idx * 19}
+            width="380"
             height="15"
             rx="3"
             fill={idx < 3 ? 'var(--accent-soft)' : 'var(--warn-soft)'}
             stroke={idx < 3 ? 'var(--accent-border)' : 'var(--warn-border)'}
           />
           <text
-            x="460"
-            y={71 + idx * 19}
-            fontSize="8"
+            x="464"
+            y={73 + idx * 19}
+            fontSize="7.9"
             fontFamily="var(--font-mono)"
             fontWeight="650"
             fill={idx < 3 ? 'var(--accent)' : 'var(--warn)'}
@@ -96,8 +96,8 @@ function Http11BottleneckSvg() {
         </g>
       ))}
 
-      <rect x="452" y="178" width="382" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="643" y="192" textAnchor="middle" fontSize="8.1" fontWeight="650" fill="var(--text-secondary)">
+      <rect x="452" y="182" width="380" height="24" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="642" y="197" textAnchor="middle" fontSize="8" fontWeight="650" fill="var(--text-secondary)">
         Cost: 6× handshakes, 6× server socket RAM, 6× competing cwnd windows!
       </text>
     </svg>
@@ -107,7 +107,7 @@ function Http11BottleneckSvg() {
 function HpackAndRapidResetSvg() {
   return (
     <svg
-      viewBox="0 0 860 224"
+      viewBox="0 0 860 238"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Worked HTTP/2 HPACK Static and Dynamic Table compression trace alongside HTTP/2 Rapid Reset CVE-2023-44487 attack loop"
@@ -119,94 +119,94 @@ function HpackAndRapidResetSvg() {
       </defs>
 
       {/* Left Panel: Worked HPACK 2-Request Byte Trace */}
-      <rect x="10" y="10" width="424" height="204" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="26" y="32" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+      <rect x="12" y="12" width="422" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="28" y="34" fontSize="10.7" fontWeight="700" fill="var(--purple)">
         1. Worked HPACK Trace (RFC 7541): 210 B → 14 B (93% Saved!)
       </text>
 
-      <rect x="24" y="44" width="396" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="34" y="60" fontSize="8.7" fontWeight="700" fill="var(--accent)">
+      <rect x="26" y="46" width="394" height="60" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="38" y="63" fontSize="8.6" fontWeight="700" fill="var(--accent)">
         Request #1 (Cold Connection — 210 B Plaintext → 62 B Wire)
       </text>
-      <text x="34" y="75" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="38" y="79" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         :method: GET → Static #2 (1 B) · :scheme: https → Static #7 (1 B)
       </text>
-      <text x="34" y="90" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="38" y="94" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Insert Dynamic #62 (authority), #63 (cookie=9f8a…), #64 (user-agent)
       </text>
 
-      <rect x="24" y="112" width="396" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="34" y="128" fontSize="8.7" fontWeight="700" fill="var(--ok)">
+      <rect x="26" y="116" width="394" height="60" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="38" y="133" fontSize="8.6" fontWeight="700" fill="var(--ok)">
         Request #2 (Warm Dynamic Table — 210 B Plaintext → 14 B Wire!)
       </text>
-      <text x="34" y="143" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="38" y="149" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
         [0x82] [0x87] [0xBE=#62] [0xBF=#63] [0xC0=#64] + :path /cart (9 B)
       </text>
-      <text x="34" y="158" fontSize="7.8" fill="var(--ok)">
+      <text x="38" y="164" fontSize="7.7" fill="var(--ok)">
         Exact-match table indices + fixed Huffman → zero LZ77 CRIME oracle!
       </text>
 
-      <rect x="24" y="178" width="396" height="26" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="34" y="195" fontSize="7.9" fill="var(--text-muted)">
-        Tradeoff: Dynamic Table requires strict TCP ordering → QUIC must replace with QPACK!
+      <rect x="26" y="186" width="394" height="28" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="38" y="203" fontSize="7.8" fill="var(--text-muted)">
+        Tradeoff: Dynamic Table requires strict TCP order → QUIC uses QPACK!
       </text>
 
       {/* Right Panel: HTTP/2 Rapid Reset (CVE-2023-44487) */}
-      <rect x="448" y="10" width="402" height="204" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.4" />
-      <text x="464" y="32" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+      <rect x="448" y="12" width="400" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.4" />
+      <text x="464" y="34" fontSize="10.7" fontWeight="700" fill="var(--danger)">
         2. HTTP/2 Rapid Reset DDoS (CVE-2023-44487 · 398M RPS)
       </text>
-      <text x="464" y="47" fontSize="8.3" fill="var(--text-muted)">
+      <text x="464" y="49" fontSize="8.2" fill="var(--text-muted)">
         Bypasses MAX_CONCURRENT_STREAMS = 100 by cancelling instantly!
       </text>
 
-      <rect x="464" y="58" width="112" height="84" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="520" y="78" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">
+      <rect x="464" y="62" width="112" height="86" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="520" y="82" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">
         Botnet Client
       </text>
-      <text x="520" y="95" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="520" y="99" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         1 TCP socket
       </text>
-      <text x="520" y="110" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="520" y="114" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         0 open streams
       </text>
-      <text x="520" y="126" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="var(--danger)">
+      <text x="520" y="131" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="var(--danger)">
         Tiny upload BW!
       </text>
 
-      <path d="M 576 78 L 714 78" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#rrArrDanger)" />
-      <text x="645" y="72" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <path d="M 576 82 L 712 82" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#rrArrDanger)" />
+      <text x="644" y="75" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         1. HEADERS (S1, S3, S5…)
       </text>
 
-      <path d="M 576 116 L 714 116" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 2" markerEnd="url(#rrArrDanger)" />
-      <text x="645" y="109" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <path d="M 576 120 L 712 120" stroke="var(--danger)" strokeWidth="2" strokeDasharray="4 2" markerEnd="url(#rrArrDanger)" />
+      <text x="644" y="113" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         2. RST_STREAM (1 ms later!)
       </text>
-      <text x="645" y="131" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">
+      <text x="644" y="135" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">
         Frees slot immediately!
       </text>
 
-      <rect x="718" y="58" width="118" height="84" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="777" y="78" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--warn)">
+      <rect x="716" y="62" width="116" height="86" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="774" y="82" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--warn)">
         Edge / Origin
       </text>
-      <text x="777" y="95" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
+      <text x="774" y="99" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
         Parses HPACK,
       </text>
-      <text x="777" y="108" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
+      <text x="774" y="112" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
         spawns backend RPC
       </text>
-      <text x="777" y="126" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--danger)">
+      <text x="774" y="131" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--danger)">
         CPU 100% MELT!
       </text>
 
-      <rect x="464" y="154" width="372" height="48" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="476" y="172" fontSize="8.3" fontWeight="700" fill="var(--ok)">
+      <rect x="464" y="160" width="368" height="52" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="476" y="179" fontSize="8.2" fontWeight="700" fill="var(--ok)">
         Production Fix (Google / Cloudflare / AWS Oct 2023):
       </text>
-      <text x="476" y="189" fontSize="7.9" fill="var(--text-secondary)">
-        Track rapid RST_STREAM rate per TCP conn → terminate with GOAWAY(ENHANCE_YOUR_CALM)!
+      <text x="476" y="196" fontSize="7.8" fill="var(--text-secondary)">
+        Rate-limit RST_STREAM per conn → close w/ GOAWAY(ENHANCE_YOUR_CALM)
       </text>
     </svg>
   );
@@ -388,7 +388,7 @@ function QuicStackComparisonSvg() {
 function Http3DiscoverySvg() {
   return (
     <svg
-      viewBox="0 0 860 212"
+      viewBox="0 0 860 228"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="HTTP/3 discovery via Alt-Svc and DNS HTTPS records with Happy Eyeballs fallback over UDP-blocking firewalls"
@@ -406,62 +406,62 @@ function Http3DiscoverySvg() {
       </defs>
 
       {/* Top: Discovery Paths */}
-      <rect x="10" y="10" width="405" height="86" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="24" y="30" fontSize="10.2" fontWeight="700" fill="var(--warn)">
-        1. Legacy Discovery: Alt-Svc Header (Visit #2 Only)
+      <rect x="12" y="12" width="404" height="88" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="26" y="32" fontSize="10.2" fontWeight="700" fill="var(--warn)">
+        1. Legacy: Alt-Svc (Alternative Services, Visit #2)
       </text>
-      <text x="24" y="48" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="26" y="50" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Visit #1: TCP+TLS+HTTP/2 → Server replies:
       </text>
-      <rect x="24" y="56" width="376" height="28" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="34" y="74" fontSize="8.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+      <rect x="26" y="58" width="376" height="30" rx="5" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="38" y="77" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
         Alt-Svc: h3=&quot;:443&quot;; ma=86400
       </text>
 
-      <rect x="432" y="10" width="418" height="86" rx="9" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="446" y="30" fontSize="10.2" fontWeight="700" fill="var(--ok)">
+      <rect x="432" y="12" width="416" height="88" rx="9" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="446" y="32" fontSize="10.2" fontWeight="700" fill="var(--ok)">
         2. Modern Discovery: DNS HTTPS RR (Visit #1 QUIC!)
       </text>
-      <text x="446" y="48" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="446" y="50" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Browser resolves HTTPS RR in parallel with A/AAAA:
       </text>
-      <rect x="446" y="56" width="390" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="456" y="74" fontSize="8.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <rect x="446" y="58" width="388" height="30" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="458" y="77" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         example.com. IN HTTPS 1 . alpn=&quot;h3,h2&quot; ipv4hint=...
       </text>
 
       {/* Bottom: Happy Eyeballs Race */}
-      <rect x="10" y="108" width="840" height="94" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="26" y="128" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+      <rect x="12" y="112" width="836" height="104" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="28" y="134" fontSize="10.5" fontWeight="700" fill="var(--accent)">
         Happy Eyeballs Racing: Surviving Corporate Firewalls That Block UDP/443 (~3–7% of Networks)
       </text>
 
       {/* Browser */}
-      <rect x="26" y="140" width="110" height="48" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="81" y="161" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
+      <rect x="28" y="146" width="110" height="52" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="83" y="168" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
         Browser
       </text>
-      <text x="81" y="176" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="83" y="184" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         t = 0 ms
       </text>
 
       {/* QUIC Attempt */}
-      <path d="M 136 152 L 486 152" stroke="var(--danger)" strokeWidth="2" strokeDasharray="5 3" markerEnd="url(#h3ArrDanger)" />
-      <text x="146" y="145" textAnchor="start" fontSize="8" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--danger)">
+      <path d="M 138 158 L 488 158" stroke="var(--danger)" strokeWidth="2" strokeDasharray="5 3" markerEnd="url(#h3ArrDanger)" />
+      <text x="150" y="150" textAnchor="start" fontSize="8" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--danger)">
         UDP/443 QUIC Initial (t = 0 ms) → Blackholed by Hotel Firewall ✕
       </text>
 
       {/* TCP Fallback */}
-      <path d="M 136 176 L 688 176" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#h3ArrOk)" />
-      <text x="146" y="191" textAnchor="start" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <path d="M 138 182 L 686 182" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#h3ArrOk)" />
+      <text x="150" y="199" textAnchor="start" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         TCP/443 HTTP/2 starts after ~150–300 ms head-start → Wins &amp; cancels QUIC!
       </text>
 
-      <rect x="694" y="140" width="140" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="764" y="161" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
+      <rect x="692" y="146" width="140" height="52" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="762" y="168" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
         Origin Edge
       </text>
-      <text x="764" y="176" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="762" y="184" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Zero user failure!
       </text>
     </svg>
@@ -471,93 +471,93 @@ function Http3DiscoverySvg() {
 function WebTransportMasqueSvg() {
   return (
     <svg
-      viewBox="0 0 860 216"
+      viewBox="0 0 860 232"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="WebTransport reliable streams and unreliable datagrams plus MASQUE two-hop HTTP/3 CONNECT-UDP proxy"
     >
       {/* Left: WebTransport */}
-      <rect x="10" y="10" width="405" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="26" y="34" fontSize="11" fontWeight="700" fill="var(--accent)">
+      <rect x="12" y="12" width="404" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="28" y="36" fontSize="11" fontWeight="700" fill="var(--accent)">
         1. WebTransport over HTTP/3 (Browser &amp; Native)
       </text>
-      <text x="26" y="49" fontSize="8.5" fill="var(--text-muted)">
+      <text x="28" y="52" fontSize="8.5" fill="var(--text-muted)">
         Replaces WebSockets (TCP HoL) &amp; WebRTC Data Channels (heavy ICE/SDP)
       </text>
 
-      <rect x="26" y="62" width="373" height="54" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="38" y="80" fontSize="9.2" fontWeight="700" fill="var(--ok)">
+      <rect x="28" y="64" width="372" height="58" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="40" y="83" fontSize="9.2" fontWeight="700" fill="var(--ok)">
         Reliable Multiplexed Streams (QUIC Streams)
       </text>
-      <text x="38" y="96" fontSize="8.2" fill="var(--text-secondary)">
+      <text x="40" y="99" fontSize="8.2" fill="var(--text-secondary)">
         Control RPCs, chat messages, asset chunks — zero cross-stream HoL!
       </text>
-      <text x="38" y="109" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="40" y="113" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Bidirectional &amp; Unidirectional · Encrypted TLS 1.3
       </text>
 
-      <rect x="26" y="126" width="373" height="64" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="38" y="144" fontSize="9.2" fontWeight="700" fill="var(--purple)">
+      <rect x="28" y="132" width="372" height="72" rx="7" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="40" y="152" fontSize="9.2" fontWeight="700" fill="var(--purple)">
         Unreliable QUIC Datagrams (RFC 9221)
       </text>
-      <text x="38" y="160" fontSize="8.2" fill="var(--text-secondary)">
+      <text x="40" y="169" fontSize="8.2" fill="var(--text-secondary)">
         Congestion-controlled &amp; encrypted, but NEVER retransmitted on drop!
       </text>
-      <text x="38" y="176" fontSize="8" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="40" y="187" fontSize="8" fontFamily="var(--font-mono)" fill="var(--purple)">
         Ideal for: Cloud Gaming · Real-Time Video · Live Telemetry
       </text>
 
       {/* Right: MASQUE (RFC 9298) */}
-      <rect x="434" y="10" width="416" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="450" y="34" fontSize="10.4" fontWeight="700" fill="var(--teal)">
+      <rect x="432" y="12" width="416" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="448" y="36" fontSize="10.4" fontWeight="700" fill="var(--teal)">
         2. MASQUE: Multiplexed Substrate over QUIC (RFC 9298)
       </text>
-      <text x="450" y="49" fontSize="8.5" fill="var(--text-muted)">
+      <text x="448" y="52" fontSize="8.5" fill="var(--text-muted)">
         Powers Apple iCloud Private Relay &amp; Cloudflare WARP over HTTP/3
       </text>
 
       {/* 3-node hop */}
-      <rect x="448" y="66" width="82" height="50" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="489" y="88" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">
+      <rect x="446" y="66" width="84" height="58" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="488" y="88" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">
         Device
       </text>
-      <text x="489" y="104" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="488" y="106" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Knows IP+Dest
       </text>
 
-      <rect x="556" y="66" width="114" height="50" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="613" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)">
+      <rect x="554" y="66" width="114" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="611" y="85" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)">
         Ingress Proxy
       </text>
-      <text x="613" y="101" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)">
+      <text x="611" y="101" textAnchor="middle" fontSize="7.5" fill="var(--text-secondary)">
         Sees IP only (Apple)
       </text>
-      <text x="613" y="111" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="611" y="114" textAnchor="middle" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         HTTP/3 MASQUE
       </text>
 
-      <rect x="696" y="66" width="138" height="50" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="765" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--teal)">
+      <rect x="692" y="66" width="142" height="58" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="763" y="85" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--teal)">
         Egress Proxy → Site
       </text>
-      <text x="765" y="101" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)">
+      <text x="763" y="101" textAnchor="middle" fontSize="7.5" fill="var(--text-secondary)">
         Sees Dest only (CDN)
       </text>
-      <text x="765" y="111" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        No single party knows both!
+      <text x="763" y="114" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Neither sees both!
       </text>
 
-      <line x1="530" y1="91" x2="556" y2="91" stroke="var(--accent)" strokeWidth="2" />
-      <line x1="670" y1="91" x2="696" y2="91" stroke="var(--teal)" strokeWidth="2" />
+      <line x1="530" y1="95" x2="554" y2="95" stroke="var(--accent)" strokeWidth="2" />
+      <line x1="668" y1="95" x2="692" y2="95" stroke="var(--teal)" strokeWidth="2" />
 
-      <rect x="448" y="128" width="386" height="62" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="460" y="146" fontSize="9" fontWeight="700" fill="var(--ok)">
+      <rect x="446" y="136" width="388" height="68" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="460" y="155" fontSize="9" fontWeight="700" fill="var(--ok)">
         Why MASQUE Kills &quot;TCP-over-TCP Meltdown&quot;:
       </text>
-      <text x="460" y="162" fontSize="8.1" fill="var(--text-secondary)">
+      <text x="460" y="173" fontSize="8.1" fill="var(--text-secondary)">
         Inner packets ride inside unreliable RFC 9221 QUIC Datagrams — outer QUIC
       </text>
-      <text x="460" y="177" fontSize="8.1" fill="var(--text-secondary)">
+      <text x="460" y="189" fontSize="8.1" fill="var(--text-secondary)">
         never double-retransmits inner TCP segments, while blending into UDP/443!
       </text>
     </svg>
@@ -567,106 +567,106 @@ function WebTransportMasqueSvg() {
 function QuicFrontierSvg() {
   return (
     <svg
-      viewBox="0 0 860 204"
+      viewBox="0 0 860 220"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Modern QUIC Frontier covering Multipath QUIC simultaneous Wi-Fi and 5G aggregation, RFC 9218 Extensible HTTP Priorities, and RFC 9484 CONNECT-IP L3 tunneling"
     >
       {/* Panel 1: Single-Path Migration vs Multipath QUIC */}
-      <rect x="10" y="10" width="276" height="184" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="24" y="32" fontSize="10.3" fontWeight="700" fill="var(--ok)">
+      <rect x="12" y="12" width="274" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="26" y="34" fontSize="10.3" fontWeight="700" fill="var(--ok)">
         1. Multipath QUIC (MP-QUIC)
       </text>
-      <text x="24" y="47" fontSize="8" fill="var(--text-muted)">
+      <text x="26" y="50" fontSize="8" fill="var(--text-muted)">
         Simultaneous Wi-Fi + 5G vs. single-path failover
       </text>
 
-      <rect x="24" y="58" width="248" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="34" y="74" fontSize="8.2" fontWeight="700" fill="var(--text-secondary)">
+      <rect x="26" y="62" width="246" height="46" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="38" y="79" fontSize="8.2" fontWeight="700" fill="var(--text-secondary)">
         RFC 9000 Migration (1 Active Path):
       </text>
-      <text x="34" y="90" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="38" y="95" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Wi-Fi drops → switch DCID → 5G takes over
       </text>
 
-      <rect x="24" y="110" width="248" height="72" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="34" y="127" fontSize="8.4" fontWeight="700" fill="var(--ok)">
+      <rect x="26" y="118" width="246" height="74" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="38" y="135" fontSize="8.4" fontWeight="700" fill="var(--ok)">
         MP-QUIC (Simultaneous Aggregation!):
       </text>
-      <text x="34" y="143" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="38" y="151" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Path A (Wi-Fi): CID_A · PN_A · cwnd_A
       </text>
-      <text x="34" y="157" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="38" y="166" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Path B (5G):    CID_B · PN_B · cwnd_B
       </text>
-      <text x="34" y="173" fontSize="7.6" fill="var(--text-secondary)">
+      <text x="38" y="182" fontSize="7.6" fill="var(--text-secondary)">
         Aggregates BW &amp; smooths Wi-Fi fadeouts!
       </text>
 
       {/* Panel 2: RFC 9218 Extensible Priorities */}
-      <rect x="298" y="10" width="268" height="184" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="312" y="32" fontSize="10.3" fontWeight="700" fill="var(--accent)">
+      <rect x="298" y="12" width="268" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="314" y="34" fontSize="10.3" fontWeight="700" fill="var(--accent)">
         2. Extensible Priorities (RFC 9218)
       </text>
-      <text x="312" y="47" fontSize="8" fill="var(--text-muted)">
+      <text x="314" y="50" fontSize="8" fill="var(--text-muted)">
         Flat urgency u=0..7 + incremental flag i
       </text>
 
       {[
-        { y: 58, u: 'u=0', label: 'HTML / CSS (Render-Blocking)', tone: 'danger', note: 'Strict first!' },
-        { y: 92, u: 'u=2, i', label: 'Progressive Hero Image', tone: 'accent', note: 'Interleaved' },
-        { y: 126, u: 'u=5', label: 'Analytics / Prefetch JSON', tone: 'purple', note: 'Best-effort' },
+        { y: 62, u: 'u=0', label: 'HTML / CSS (Render-Blocking)', tone: 'danger' },
+        { y: 98, u: 'u=2, i', label: 'Progressive Hero Image', tone: 'accent' },
+        { y: 134, u: 'u=5', label: 'Analytics / Prefetch JSON', tone: 'purple' },
       ].map((row) => (
         <g key={row.u}>
           <rect
             x="312"
             y={row.y}
             width="240"
-            height="28"
+            height="30"
             rx="5"
             fill={`var(--${row.tone}-soft)`}
             stroke={`var(--${row.tone}-border)`}
           />
-          <text x="320" y={row.y + 17} fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill={`var(--${row.tone})`}>
+          <text x="324" y={row.y + 18} fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill={`var(--${row.tone})`}>
             {row.u}
           </text>
-          <text x="364" y={row.y + 17} fontSize="7.7" fill="var(--text)">
+          <text x="370" y={row.y + 18} fontSize="7.7" fill="var(--text)">
             {row.label}
           </text>
         </g>
       ))}
-      <text x="312" y="176" fontSize="7.8" fill="var(--text-secondary)">
+      <text x="314" y="188" fontSize="7.8" fill="var(--text-secondary)">
         Header: Priority: u=0, i (replaces HTTP/2 trees!)
       </text>
 
       {/* Panel 3: RFC 9484 CONNECT-IP */}
-      <rect x="578" y="10" width="272" height="184" rx="10" fill="var(--bg-elevated)" stroke="var(--teal-border)" strokeWidth="1.3" />
-      <text x="592" y="32" fontSize="10.3" fontWeight="700" fill="var(--teal)">
+      <rect x="578" y="12" width="270" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--teal-border)" strokeWidth="1.3" />
+      <text x="594" y="34" fontSize="10.3" fontWeight="700" fill="var(--teal)">
         3. MASQUE CONNECT-IP (RFC 9484)
       </text>
-      <text x="592" y="47" fontSize="8" fill="var(--text-muted)">
+      <text x="594" y="50" fontSize="8" fill="var(--text-muted)">
         Full Layer-3 IP VPN inside HTTP/3 UDP/443
       </text>
 
-      <rect x="592" y="58" width="244" height="58" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="602" y="75" fontSize="8.2" fontWeight="700" fill="var(--teal)">
+      <rect x="592" y="62" width="242" height="60" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="604" y="80" fontSize="8.2" fontWeight="700" fill="var(--teal)">
         HTTP/3 Capsule Control Plane:
       </text>
-      <text x="602" y="90" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="604" y="96" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text)">
         ADDRESS_ASSIGN · ROUTE_ADVERTISEMENT
       </text>
-      <text x="602" y="105" fontSize="7.6" fill="var(--text-secondary)">
+      <text x="604" y="111" fontSize="7.6" fill="var(--text-secondary)">
         Negotiates virtual VPN IP &amp; subnet routes
       </text>
 
-      <rect x="592" y="124" width="244" height="58" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="602" y="141" fontSize="8.2" fontWeight="700" fill="var(--purple)">
+      <rect x="592" y="132" width="242" height="60" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="604" y="150" fontSize="8.2" fontWeight="700" fill="var(--purple)">
         Data Plane (RFC 9221 QUIC Datagrams):
       </text>
-      <text x="602" y="156" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="604" y="166" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Raw Inner IPv4/IPv6 → Unreliable Datagram
       </text>
-      <text x="602" y="171" fontSize="7.6" fill="var(--text-secondary)">
+      <text x="604" y="181" fontSize="7.6" fill="var(--text-secondary)">
         Zero TCP-over-TCP meltdown + NAT-proof!
       </text>
     </svg>
@@ -752,8 +752,9 @@ export const http2AndQuicHttp3Topic: Topic = {
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       HTTP/1.0 opened a fresh TCP socket for <em>every</em> image and script.{' '}
                       <strong>HTTP/1.1 Keep-Alive</strong> reused one TCP connection across sequential requests,
-                      avoiding repeated 3WHS + TLS + Slow Start — yet only <strong>one response</strong> could occupy
-                      the wire at a time.
+                      avoiding repeated <strong>3WHS</strong> (TCP 3-Way Handshake: <code>SYN → SYN-ACK → ACK</code>) +
+                      TLS + Slow Start — yet only <strong>one response</strong> could occupy the wire at a time (
+                      <strong>HoL</strong> = Head-of-Line blocking).
                     </div>
                   </div>
                 </Fragment>
@@ -764,8 +765,9 @@ export const http2AndQuicHttp3Topic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       A modern page loads 80–120 assets. Opening 6 sockets × 3 sharded hostnames = 18 TCP sockets that
-                      never share congestion feedback, trigger bursty packet loss on home routers, and re-send 1–4 KB of
-                      uncompressed plaintext <code>Cookie</code>/<code>User-Agent</code> headers on every request!
+                      each start with <strong>IW10</strong> (Initial Congestion Window = 10 segments, ~14.6 KB), never
+                      share congestion feedback, and re-send 1–4 KB of uncompressed plaintext{' '}
+                      <code>Cookie</code>/<code>User-Agent</code> headers!
                     </div>
                   </div>
                 </Fragment>
@@ -886,13 +888,13 @@ export const http2AndQuicHttp3Topic: Topic = {
                 <Fragment index={2} focusMode="keep">
                   <div className="panel-box" style={{ padding: '0.62rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      HPACK Compression (RFC 7541)
+                      HPACK Header Compression (RFC 7541)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Combines a 61-entry <strong>Static Table</strong>, a per-connection <strong>Dynamic Table</strong>,
-                      and <strong>static Huffman</strong> bit-coding — sending 1-byte indices instead of repeating 2 KB
-                      of <code>Cookie</code> headers, while immune to <strong>CRIME</strong> (LZ77 sliding-window)
-                      side-channel leaks!
+                      HTTP/2&apos;s header compression format combines a 61-entry <strong>Static Table</strong>, a
+                      per-connection <strong>Dynamic Table</strong>, and <strong>static Huffman</strong> bit-coding —
+                      sending 1-byte indices instead of repeating 2 KB of <code>Cookie</code> headers, while immune to{' '}
+                      <strong>CRIME</strong> (compression side-channel) leaks!
                     </div>
                   </div>
                 </Fragment>
@@ -979,20 +981,20 @@ export const http2AndQuicHttp3Topic: Topic = {
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       Client and server mutate the FIFO <strong>Dynamic Table</strong> (entries #62+) in lockstep as
                       each <code>HEADERS</code> frame arrives. That works cleanly over ordered TCP — but on out-of-order
-                      QUIC packets, a dropped insert would corrupt every later stream (motivating <strong>QPACK</strong>{' '}
-                      in §6.2.2!).
+                      QUIC packets, a dropped insert would corrupt every later stream (motivating <strong>QPACK</strong>,
+                      HTTP/3&apos;s out-of-order header compression format, in §6.2.2!).
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="keep">
                   <div className="panel-box" style={{ padding: '0.6rem 0.82rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Cloud / K8s Reality: L4 Load Balancer Stickiness
+                      Rapid Reset DDoS &amp; L4 Load Balancer Stickiness
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      Multiplexing onto 1 persistent TCP connection breaks default Kubernetes{' '}
-                      <code>ClusterIP</code>/<code>kube-proxy</code> L4 balancing (all gRPC/HTTP/2 streams stick to one
-                      pod!) — requiring <strong>L7 stream-aware proxies</strong> (Envoy) or client-side balancing.
+                      Over 1 TCP socket, Rapid Reset launches a <strong>DDoS</strong> (Distributed Denial-of-Service)
+                      flood by cancelling streams immediately, while default Kubernetes <code>ClusterIP</code> L4
+                      balancing pins all multiplexed streams to one pod — requiring <strong>L7 proxies</strong> (Envoy)!
                     </div>
                   </div>
                 </Fragment>
@@ -1079,10 +1081,30 @@ export const http2AndQuicHttp3Topic: Topic = {
           notes: (
             <>
               <p>
-                This slide captures the exact causal bridge from Chapter 4 (TCP reliability) to Chapter 6 (QUIC):
-                HTTP/2 solved <em>Layer 7</em> Head-of-Line blocking, only to expose an architectural mismatch at{' '}
-                <em>Layer 4</em>.
+                This slide captures the exact causal bridge from Chapter 4 (TCP reliability) to QUIC (HTTP/3): HTTP/2
+                solved <em>Layer 7</em> Head-of-Line blocking, only to expose an unfixable bottleneck at{' '}
+                <em>Layer 4</em>. Walk through <code>TcpHolWallSvg</code> from left to right:
               </p>
+              <ol>
+                <li>
+                  <strong>HTTP/2 Server Multiplexing (Left Panel):</strong> The server interleaves frames from three
+                  independent assets — Stream 1 (<code>app.js</code>), Stream 2 (<code>style.css</code>), and Stream 3 (
+                  <code>hero.webp</code>) — onto a single TCP socket.
+                </li>
+                <li>
+                  <strong>One Ordered TCP Pipe (Middle Panel):</strong> <code>SEQ 1000</code> (carrying Stream 1) drops
+                  on the wire, while <code>SEQ 2460</code> (Stream 2), <code>SEQ 3920</code> (Stream 3), and{' '}
+                  <code>SEQ 5380</code> (Stream 2 completion) all arrive cleanly at the receiver.
+                </li>
+                <li>
+                  <strong>Kernel Receive Queue Locked (Bottom &amp; Right Panel):</strong> Even though{' '}
+                  <strong>TCP SACK</strong> tells the sender not to retransmit <code>SEQ 2460–5380</code>, the POSIX{' '}
+                  <code>recv()</code> contract forbids the kernel from delivering out-of-order bytes past the gap at{' '}
+                  <code>SEQ 1000</code>. Both <code>style.css</code> and <code>hero.webp</code> become innocent victims
+                  stalled in user space for a full RTT — explaining why above ~2% packet loss, 1-connection HTTP/2 loses
+                  to 6 parallel HTTP/1.1 sockets!
+                </li>
+              </ol>
               <Callout kind="invariant" title="Layer Abstraction Violation Is the Root Cause">
                 TCP&apos;s fundamental abstraction is a <strong>single, reliable, strictly in-order byte stream</strong>.
                 Because HTTP/2 frames are encrypted inside TLS 1.3 records sitting on top of TCP, the OS kernel has
@@ -1131,10 +1153,35 @@ export const http2AndQuicHttp3Topic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact mobile tail-latency regression on lossy cellular networks was Google&apos;s primary production
-              motivation for inventing <strong>QUIC</strong> (Langley et al., SIGCOMM 2017) and moving HTTP/3 onto UDP.
-            </p>
+            <>
+              <p>
+                Walk through why <strong>D</strong> explains the mobile tail-latency regression while options{' '}
+                <strong>A</strong>, <strong>B</strong>, and <strong>C</strong> fail:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why p50 Improved but p99 Regressed:</strong> On 0% loss fiber, HTTP/2&apos;s single warm TCP
+                  connection and multiplexed framing beat HTTP/1.1 by 25%. On a 3% loss cellular link, however, dropping
+                  just one packet stalls the <em>entire</em> kernel TCP receive buffer until retransmitted — freezing
+                  unrelated CSS/image streams that had already arrived. Under HTTP/1.1, a drop on 1 of 6 sockets left
+                  the other 5 sockets delivering assets normally.
+                </li>
+                <li>
+                  <strong>Why SACK Did Not Save It:</strong> TCP SACK avoids wasting bandwidth retransmitting already
+                  received out-of-order segments, but POSIX <code>recv()</code> still cannot hand those buffered bytes
+                  to user-space HTTP/2 ahead of the missing sequence gap.
+                </li>
+                <li>
+                  <strong>Why Distractors Fail:</strong> HPACK sits above TCP&apos;s lossless stream and never sees wire
+                  drops (<strong>A</strong>); HTTP/2 <code>SETTINGS</code> is not re-run per drop (<strong>B</strong>);
+                  and TLS 1.3 never encrypts TCP header options like SACK (<strong>C</strong>).
+                </li>
+              </ol>
+              <p>
+                This exact mobile tail-latency regression on lossy cellular networks was Google&apos;s primary production
+                motivation for inventing <strong>QUIC</strong> (Langley et al., SIGCOMM 2017) and moving HTTP/3 onto UDP.
+              </p>
+            </>
           ),
         },
       ],
@@ -1208,8 +1255,9 @@ export const http2AndQuicHttp3Topic: Topic = {
                       Anti-Ossification Encryption
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      QUIC encrypts <em>almost all</em> transport metadata (Packet Numbers, ACKs, Stream IDs, flow
-                      control) using TLS 1.3 keys — denying middleboxes the ability to inspect, tamper, or freeze QUIC!
+                      <strong>QUIC</strong> (encrypted, multi-stream UDP-based transport protocol powering HTTP/3) encrypts{' '}
+                      <em>almost all</em> transport metadata (Packet Numbers, ACKs, Stream IDs, flow control) using TLS
+                      1.3 keys — denying middleboxes the ability to inspect, tamper, or freeze QUIC!
                     </div>
                   </div>
                 </Fragment>
@@ -1428,10 +1476,13 @@ export const http2AndQuicHttp3Topic: Topic = {
               />
               <div className="lab-banner">
                 <span style={{ fontSize: '0.78rem' }}>
-                  <strong>How QPACK (RFC 9204) Avoids HPACK HoL:</strong> Dynamic-table inserts travel on dedicated
-                  unidirectional <strong>Encoder/Decoder</strong> streams (<code>bits 10/11</code>), and each header
-                  block carries a <code>Required Insert Count</code> referencing only already-acknowledged entries — so
-                  Streams 4 &amp; 8 decode immediately even while Stream 0 is missing!
+                  <strong>Karn&apos;s RTT Ambiguity &amp; QPACK (RFC 9204):</strong> In TCP, a retransmitted packet
+                  reuses the same sequence number, making it ambiguous whether an ACK measured the original send or the
+                  retry (<strong>Karn&apos;s RTT ambiguity</strong>) — solved by QUIC&apos;s strictly monotonic packet
+                  numbers. Meanwhile, <strong>QPACK</strong> (HTTP/3&apos;s header compression format) pushes dynamic
+                  table updates on dedicated unidirectional Encoder/Decoder streams (<code>bits 10/11</code>) and tags
+                  headers with a <code>Required Insert Count</code> so Streams 4 &amp; 8 decode immediately even while
+                  Stream 0 is missing!
                 </span>
               </div>
             </div>
@@ -1693,11 +1744,35 @@ export const http2AndQuicHttp3Topic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note also the privacy protection built into RFC 9000 §9.5: before migrating, the client should switch to
-              an unused <code>DCID</code> previously supplied by the server via <code>NEW_CONNECTION_ID</code> frames so
-              that an eavesdropper observing both networks cannot trivially link the user&apos;s Wi-Fi IP to their 5G IP.
-            </p>
+            <>
+              <p>
+                Walk through both halves of option <strong>A</strong> to see why it is the exact RFC 9000 design:
+              </p>
+              <ol>
+                <li>
+                  <strong>1. Accurate RTT During Loss (Monotonic Packet Numbers):</strong> When a frame from Stream 4
+                  drops, QUIC places the retransmitted Stream 4 data inside a <em>brand-new</em> strictly monotonic
+                  Packet Number rather than reusing the lost packet&apos;s number. That eliminates Karn&apos;s RTT
+                  ambiguity completely: the ACK identifies the exact retransmission timestamp, keeping BBR/CUBIC RTT
+                  measurements accurate even during packet loss.
+                </li>
+                <li>
+                  <strong>2. Safe Wi-Fi → 5G Roaming (<code>DCID</code> + <code>PATH_CHALLENGE</code>):</strong> When the
+                  phone switches from <code>198.51.100.12</code> to <code>203.0.113.77</code>, the server still matches
+                  the session via its 64-bit Destination Connection ID (<code>DCID</code>). To prevent an off-path
+                  attacker from spoofing the 5G source IP and redirecting victim traffic, the server sends an 8-byte
+                  random <code>PATH_CHALLENGE</code> (capped by the 3× anti-amplification limit) and resets{' '}
+                  <code>cwnd</code> for the new path once <code>PATH_RESPONSE</code> returns.
+                </li>
+                <li>
+                  <strong>Privacy &amp; Distractors:</strong> Per RFC 9000 §9.5, the client rotates to an unused{' '}
+                  <code>DCID</code> from prior <code>NEW_CONNECTION_ID</code> frames so sniffers cannot correlate the
+                  Wi-Fi and 5G IPs. Options <strong>B</strong>, <strong>C</strong>, and <strong>D</strong> fail because
+                  QUIC never reuses packet numbers, never requires a TLS re-handshake on migration, and never disables
+                  AEAD encryption.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -1764,7 +1839,7 @@ export const http2AndQuicHttp3Topic: Topic = {
                   },
                   {
                     label: 'Kernel TCP + 64 KiB TSO/GRO + kTLS',
-                    sublabel: '20 years of NIC segmentation offloads + 16 KiB TLS records in kernel',
+                    sublabel: 'TSO (TCP Segmentation Offload: NIC slices 64 KiB writes) + 16 KiB kernel TLS',
                     value: 1950,
                     displayValue: '~1,950 /s',
                     tone: 'accent',
@@ -1813,17 +1888,33 @@ export const http2AndQuicHttp3Topic: Topic = {
           notes: (
             <>
               <p>
-                Before inspecting the Linux C socket API on the next slide, internalize the conceptual reason early edge
-                QUIC deployments (2018–2020) burned <strong>2–3× more CPU per Gbps</strong> than Linux TCP: Linux TCP
-                benefited from two decades of NIC hardware offloads (TSO/GSO/GRO) and <strong>kTLS</strong> (in-kernel
-                TLS encryption), allowing one 64 KiB <code>write()</code> syscall to transmit ~44 TCP segments.
+                Walk through the three bars of the <code>MetricChart</code> above to see why early QUIC (2018–2020)
+                burned <strong>2–3× more CPU per Gbps</strong> than kernel TCP and how Linux offloads closed the gap:
               </p>
+              <ol>
+                <li>
+                  <strong>Bar 1 — Naive User-Space QUIC (<code>~100,000 /s</code>):</strong> At 1 Gbps with ~1,200 B
+                  packets, issuing one <code>sendmsg()</code> / <code>recvmsg()</code> per packet forces ~100k
+                  user↔kernel transitions per second (each paying Spectre/Meltdown isolation overhead), plus per-packet
+                  AEAD, per-packet header-protection masking, and user-space BBR pacing timers firing every ~50 µs.
+                </li>
+                <li>
+                  <strong>Bar 2 — Optimized Linux QUIC (<code>~11,000 /s</code>):</strong> Batching 8–10 packet pacing
+                  bursts via <code>UDP_SEGMENT</code> (GSO), coalescing RX packets via <code>UDP_GRO</code>, offloading
+                  nanosecond BBR release to <code>SO_TXTIME</code>, and queuing via <code>io_uring</code> cuts syscall
+                  rate by <strong>~9×</strong> — slashing QUIC TX/RX CPU by 50–65% in production edge servers.
+                </li>
+                <li>
+                  <strong>Bar 3 — Kernel TCP + 64 KiB TSO/GRO + kTLS (<code>~1,950 /s</code>):</strong> Two decades of
+                  NIC hardware segmentation offloads (<strong>TSO</strong>) plus 16 KiB in-kernel TLS (<code>kTLS</code>)
+                  let a single 64 KiB <code>write()</code> emit ~44–53 wire segments, setting the efficiency baseline
+                  that batched UDP offloads nearly match.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Syscall Amortization & Why User-Space Timers Don't Scale">
-                Post-2018 CPU mitigations for <strong>Spectre/Meltdown</strong> made every user↔kernel syscall transition
-                noticeably pricier. Firing 100,000 <code>sendmsg()</code> / <code>recvmsg()</code> calls per second per
-                Gbps — plus spinning user-space timers to pace BBR packets every 50 microseconds — burned entire CPU cores
-                on kernel-entry overhead alone. Linux 4.18–5.x solved this by bringing <code>UDP_SEGMENT</code> (GSO),{' '}
-                <code>UDP_GRO</code>, <code>SO_TXTIME</code> kernel pacing, and <code>io_uring</code> to UDP sockets!
+                Post-2018 CPU mitigations for <strong>Spectre/Meltdown</strong> made every user↔kernel transition
+                noticeably pricier. Amortizing that fixed transition cost across multi-packet GSO/GRO bursts is mandatory
+                before deploying QUIC at multi-Tbps scale (code details on the next slide).
               </Callout>
             </>
           ),
@@ -1939,9 +2030,11 @@ export const http2AndQuicHttp3Topic: Topic = {
                       Automatic Fallback &amp; Live QUIC Observability
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      <strong>Happy Eyeballs</strong> races TCP/443 if QUIC stalls (~100–300 ms). Inspect live:{' '}
-                      <code>curl -v --http3-only https://example.com</code>, <code>SSLKEYLOGFILE</code> +{' '}
-                      <code>tshark -Y quic</code>, or <code>qlog</code> / <code>qvis</code> (3× stalls &amp; PTOs).
+                      <strong>Happy Eyeballs</strong> races TCP/443 if QUIC stalls (~100–300 ms) — upgrading from legacy{' '}
+                      <strong>Alt-Svc</strong> (Alternative Services) headers to Visit-#1 DNS <code>HTTPS</code>{' '}
+                      discovery. Inspect live: <code>curl -v --http3-only https://example.com</code>,{' '}
+                      <code>SSLKEYLOGFILE</code> + <code>tshark -Y quic</code>, or <code>qlog</code> / <code>qvis</code>{' '}
+                      (tracking 3× stalls &amp; <strong>PTOs</strong> — Probe Timeouts when ACKs stop arriving).
                     </div>
                   </div>
                 </Fragment>
@@ -2002,9 +2095,10 @@ export const http2AndQuicHttp3Topic: Topic = {
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       <strong>WebSockets</strong> run over a single TCP stream (suffering full HoL stalls for live
                       feeds). <strong>WebRTC</strong> offers UDP datagrams but drags in heavy P2P{' '}
-                      <code>ICE/STUN/SDP</code> (Session Description Protocol) &amp; <code>SCTP</code> machinery.{' '}
-                      <strong>WebTransport</strong> gives client–server apps BOTH multiplexed reliable streams AND
-                      unreliable RFC 9221 datagrams over standard HTTP/3!
+                      <code>ICE/STUN</code> (NAT-traversal protocols: Interactive Connectivity Establishment &amp;
+                      Session Traversal Utilities for NAT), <code>SDP</code> (Session Description Protocol), &amp;{' '}
+                      <code>SCTP</code> machinery. <strong>WebTransport</strong> gives client–server apps BOTH
+                      multiplexed reliable streams AND unreliable RFC 9221 datagrams over standard HTTP/3!
                     </div>
                   </div>
                 </Fragment>
@@ -2209,11 +2303,39 @@ export const http2AndQuicHttp3Topic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With DNS, TLS 1.3, HTTP/2, and QUIC/HTTP/3 mastered, Chapter 7 zooms inside the datacenter and cloud
-              fabric — exploring how Clos networks, ECMP hashing, L4 DSR / L7 load balancers, VPC overlays, and AI GPU
-              RoCEv2 fabrics carry these flows at 400–800 Gbps scale!
-            </p>
+            <>
+              <p>
+                Walk through why <strong>C</strong> solves both production bottlenecks in the scenario while{' '}
+                <strong>A</strong>, <strong>B</strong>, and <strong>D</strong> fail:
+              </p>
+              <ol>
+                <li>
+                  <strong>1. Eliminating the 2.5× Server CPU Tax:</strong> Enabling Linux <code>UDP_SEGMENT</code>{' '}
+                  (GSO) batches multi-packet BBR pacing bursts into one <code>sendmsg()</code> syscall,{' '}
+                  <code>UDP_GRO</code> coalesces incoming packets in kernel before waking user space, and{' '}
+                  <code>SO_TXTIME</code> offloads nanosecond packet pacing to the kernel/NIC — collapsing the ~100k/s
+                  syscall overhead.
+                </li>
+                <li>
+                  <strong>2. Eliminating TCP-over-TCP Meltdown:</strong> Tunneling inner TCP inside reliable HTTP/2
+                  streams causes outer TCP retransmissions to stall the inner flow until inner RTOs fire duplicate
+                  retransmits. Tunneling via <strong>MASQUE</strong> (RFC 9298/9484) inside{' '}
+                  <strong>unreliable QUIC Datagrams (RFC 9221)</strong> ensures outer QUIC encrypts and
+                  congestion-controls the tunnel without ever double-retransmitting dropped inner packets.
+                </li>
+                <li>
+                  <strong>Why Distractors Fail:</strong> Reverting to 6 HTTP/1.1 TCP tunnels still melts down under loss
+                  and strips security (<strong>A</strong>); 64-byte segments multiply syscalls 20× while disabling
+                  congestion control collapses the network (<strong>B</strong>); and <code>Alt-Svc</code>, DNSSEC, and
+                  QPACK do not address kernel syscalls or tunnel retransmissions (<strong>D</strong>).
+                </li>
+              </ol>
+              <p>
+                With DNS, TLS 1.3, HTTP/2, and QUIC/HTTP/3 mastered, Chapter 7 zooms inside the datacenter and cloud
+                fabric — exploring how Clos networks, ECMP hashing, L4 DSR / L7 load balancers, VPC overlays, and AI GPU
+                RoCEv2 fabrics carry these flows at 400–800 Gbps scale!
+              </p>
+            </>
           ),
         },
       ],

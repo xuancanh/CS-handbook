@@ -37,7 +37,7 @@ function BusTopologyEvolutionSvg() {
       </text>
 
       <line x1="205" y1="74" x2="205" y2="96" stroke="var(--danger)" strokeWidth="2.2" markerEnd="url(#busArrow)" />
-      <text x="285" y="89" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="218" y="89" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
         Shared FSB (~10 GB/s)
       </text>
 
@@ -50,7 +50,7 @@ function BusTopologyEvolutionSvg() {
       </text>
 
       <line x1="205" y1="132" x2="205" y2="154" stroke="var(--text-muted)" strokeWidth="1.6" markerEnd="url(#busArrow)" />
-      <rect x="95" y="156" width="220" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="54" y="156" width="302" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="205" y="174" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
         Southbridge / PCH (Shared 33 MHz PCI / ISA)
       </text>
@@ -71,14 +71,14 @@ function BusTopologyEvolutionSvg() {
       <text x="610" y="60" textAnchor="middle" fontSize="10" fontWeight="750" fill="var(--accent)">
         CPU Die / IOD: Cores + LLC + Integrated IMC + PCIe RC
       </text>
-      <rect x="448" y="70" width="154" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="446" y="70" width="158" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="525" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">
         8–12 Ch DDR5 IMC
       </text>
       <text x="525" y="99" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--ok)">
         ~460 GB/s · ~90 ns
       </text>
-      <rect x="618" y="70" width="154" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <rect x="616" y="70" width="158" height="34" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="695" y="86" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">
         PCIe 5.0/6.0 Root + IOMMU
       </text>
@@ -86,28 +86,28 @@ function BusTopologyEvolutionSvg() {
         80–128 lanes · DDIO to LLC
       </text>
 
-      <line x1="505" y1="114" x2="505" y2="148" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#busArrow)" />
-      <line x1="695" y1="114" x2="695" y2="148" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#busArrow)" />
+      <line x1="514" y1="114" x2="514" y2="148" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#busArrow)" />
+      <line x1="703" y1="114" x2="703" y2="148" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#busArrow)" />
 
-      <rect x="434" y="150" width="152" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="510" y="169" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
+      <rect x="426" y="150" width="176" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="514" y="169" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
         NVMe Gen5 x4 / 400GbE
       </text>
-      <text x="510" y="185" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="514" y="185" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         14 GB/s · 50 GB/s full-duplex
       </text>
-      <text x="510" y="199" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
+      <text x="514" y="199" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
         Dedicated point-to-point SerDes
       </text>
 
-      <rect x="604" y="150" width="182" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
-      <text x="695" y="169" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">
+      <rect x="612" y="150" width="182" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="703" y="169" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">
         PCIe Gen5 x16 GPU / CXL
       </text>
-      <text x="695" y="185" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="703" y="185" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         128 GB/s bidir · ~500 ns MMIO
       </text>
-      <text x="695" y="199" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
+      <text x="703" y="199" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
         DMA bypasses CPU cores
       </text>
     </svg>
@@ -134,37 +134,37 @@ function AmbaAxiChiSvg() {
         AMBA AXI4: 5 Decoupled Burst Channels (VALID / READY Handshake)
       </text>
 
-      <rect x="28" y="46" width="112" height="154" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="84" y="68" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--accent)">
+      <rect x="24" y="46" width="116" height="154" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="82" y="68" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--accent)">
         AXI Manager
       </text>
-      <text x="84" y="84" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
+      <text x="82" y="84" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
         CPU / DMA / GPU
       </text>
-      <text x="84" y="114" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="82" y="114" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Issues AxID tags
       </text>
-      <text x="84" y="130" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="82" y="130" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Out-of-order OK
       </text>
-      <text x="84" y="146" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="82" y="146" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         across diff IDs
       </text>
 
-      <rect x="334" y="46" width="112" height="154" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="390" y="68" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+      <rect x="332" y="46" width="118" height="154" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="391" y="68" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         AXI Subordinate
       </text>
-      <text x="390" y="84" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
+      <text x="391" y="84" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
         DRAM / SRAM / Periph
       </text>
-      <text x="390" y="114" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="391" y="114" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         In-order per ID
       </text>
-      <text x="390" y="130" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="391" y="130" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         VALID &amp;&amp; READY
       </text>
-      <text x="390" y="146" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="391" y="146" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         transfers beat
       </text>
 
@@ -177,52 +177,52 @@ function AmbaAxiChiSvg() {
       ].map((ch) => (
         <g key={ch.label}>
           <line
-            x1={ch.dir === 'right' ? 144 : 330}
+            x1={ch.dir === 'right' ? 142 : 330}
             y1={ch.y}
-            x2={ch.dir === 'right' ? 330 : 144}
+            x2={ch.dir === 'right' ? 330 : 142}
             y2={ch.y}
             stroke={ch.color}
             strokeWidth="1.7"
             markerEnd="url(#axiArrow)"
           />
-          <rect x="158" y={ch.y - 12} width="158" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--border)" />
-          <text x="237" y={ch.y} textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
+          <rect x="154" y={ch.y - 12} width="164" height="17" rx="3" fill="var(--bg-elevated)" stroke="var(--border)" />
+          <text x="236" y={ch.y} textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
             {ch.label}
           </text>
         </g>
       ))}
 
       {/* Right: AMBA CHI Coherent Mesh */}
-      <rect x="476" y="10" width="330" height="206" rx="10" fill="var(--bg-subtle)" stroke="var(--purple-border)" />
-      <text x="641" y="30" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--purple)">
+      <rect x="472" y="10" width="334" height="206" rx="10" fill="var(--bg-subtle)" stroke="var(--purple-border)" />
+      <text x="639" y="30" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--purple)">
         AMBA CHI: Packetized Coherent SoC Mesh
       </text>
-      <text x="641" y="45" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+      <text x="639" y="45" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         ARM Neoverse / Server SoCs (Replaces AXI/ACE Buses)
       </text>
 
       {[
-        { x: 494, y: 60, title: 'RN-F (CPU Cluster)', sub: 'Fully Coherent Req', tone: 'var(--accent)' },
-        { x: 652, y: 60, title: 'RN-I (PCIe / DMA)', sub: 'I/O Coherent Req', tone: 'var(--warn)' },
-        { x: 494, y: 136, title: 'HN-F (Home + SLC)', sub: 'Directory + Snoop Filter', tone: 'var(--purple)' },
-        { x: 652, y: 136, title: 'SN-F (DDR5 / HBM)', sub: 'Memory Subordinate', tone: 'var(--ok)' },
+        { x: 484, y: 60, title: 'RN-F (CPU Cluster)', sub: 'Fully Coherent Req', tone: 'var(--accent)' },
+        { x: 646, y: 60, title: 'RN-I (PCIe / DMA)', sub: 'I/O Coherent Req', tone: 'var(--warn)' },
+        { x: 484, y: 136, title: 'HN-F (Home + SLC)', sub: 'Directory + Snoop Filter', tone: 'var(--purple)' },
+        { x: 646, y: 136, title: 'SN-F (DDR5 / HBM)', sub: 'Memory Subordinate', tone: 'var(--ok)' },
       ].map((n) => (
         <g key={n.title}>
-          <rect x={n.x} y={n.y} width="136" height="50" rx="6" fill="var(--bg-elevated)" stroke={n.tone} strokeWidth="1.5" />
-          <text x={n.x + 68} y={n.y + 21} textAnchor="middle" fontSize="8.8" fontWeight="750" fill={n.tone}>
+          <rect x={n.x} y={n.y} width="148" height="50" rx="6" fill="var(--bg-elevated)" stroke={n.tone} strokeWidth="1.5" />
+          <text x={n.x + 74} y={n.y + 21} textAnchor="middle" fontSize="8.8" fontWeight="750" fill={n.tone}>
             {n.title}
           </text>
-          <text x={n.x + 68} y={n.y + 37} textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+          <text x={n.x + 74} y={n.y + 37} textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
             {n.sub}
           </text>
         </g>
       ))}
 
-      <line x1="630" y1="85" x2="652" y2="85" stroke="var(--text-muted)" strokeWidth="1.6" />
-      <line x1="630" y1="161" x2="652" y2="161" stroke="var(--text-muted)" strokeWidth="1.6" />
-      <line x1="562" y1="110" x2="562" y2="136" stroke="var(--purple)" strokeWidth="1.8" />
+      <line x1="632" y1="85" x2="646" y2="85" stroke="var(--text-muted)" strokeWidth="1.6" />
+      <line x1="632" y1="161" x2="646" y2="161" stroke="var(--text-muted)" strokeWidth="1.6" />
+      <line x1="558" y1="110" x2="558" y2="136" stroke="var(--purple)" strokeWidth="1.8" />
       <line x1="720" y1="110" x2="720" y2="136" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="641" y="204" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="639" y="204" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         REQ / RSP / SNP / DAT flit channels · Credit flow control
       </text>
     </svg>
@@ -244,32 +244,32 @@ function PcieStackCreditsSvg() {
       </text>
 
       <rect x="28" y="44" width="438" height="46" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="40" y="62" fontSize="9.8" fontWeight="750" fill="var(--accent)">
+      <text x="42" y="62" fontSize="9.8" fontWeight="750" fill="var(--accent)">
         1. Transaction Layer (TLPs)
       </text>
-      <text x="40" y="79" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="42" y="79" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         3/4DW Header + Payload + ECRC · MemRd (Non-Posted) | MemWr (Posted) | CplD
       </text>
 
       <rect x="28" y="100" width="438" height="48" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="40" y="118" fontSize="9.8" fontWeight="750" fill="var(--purple)">
+      <text x="42" y="118" fontSize="9.8" fontWeight="750" fill="var(--purple)">
         2. Data Link Layer (DLLPs + Replay Buffer)
       </text>
-      <text x="40" y="135" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="42" y="135" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         SeqNum + LCRC · Ack/Nak retry · InitFC/UpdateFC (P / NP / Cpl Credits)
       </text>
 
       <rect x="28" y="158" width="438" height="42" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="40" y="175" fontSize="9.6" fontWeight="750" fill="var(--ok)">
+      <text x="42" y="175" fontSize="9.6" fontWeight="750" fill="var(--ok)">
         3. Physical Layer (SerDes Lanes ×1..×16)
       </text>
-      <text x="40" y="191" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="42" y="191" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Differential Tx/Rx pairs · 128b/130b (Gen3–5) · 256B Flit + PAM4 (Gen6)
       </text>
 
       {/* Right: Credit Pools & Gen Bandwidth */}
-      <rect x="496" y="10" width="310" height="202" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="651" y="30" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--text)">
+      <rect x="494" y="10" width="312" height="202" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="650" y="30" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--text)">
         3 Independent Flow-Control Credit Pools
       </text>
 
@@ -279,21 +279,21 @@ function PcieStackCreditsSvg() {
         { y: 116, name: 'Completion (Cpl): Cpl / CplD', note: 'Highest priority (breaks deadlock)', color: 'var(--ok)' },
       ].map((p) => (
         <g key={p.name}>
-          <rect x="510" y={p.y} width="282" height="30" rx="5" fill="var(--bg-elevated)" stroke={p.color} />
-          <text x="520" y={p.y + 13} fontSize="8.5" fontWeight="700" fill={p.color}>
+          <rect x="506" y={p.y} width="288" height="30" rx="5" fill="var(--bg-elevated)" stroke={p.color} />
+          <text x="518" y={p.y + 13} fontSize="8.5" fontWeight="700" fill={p.color}>
             {p.name}
           </text>
-          <text x="520" y={p.y + 24} fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+          <text x="518" y={p.y + 24} fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">
             {p.note}
           </text>
         </g>
       ))}
 
-      <rect x="510" y="154" width="282" height="46" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="651" y="170" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--text)">
+      <rect x="506" y="154" width="288" height="46" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="650" y="170" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--text)">
         x16 Unidir Raw Payload Bandwidth
       </text>
-      <text x="651" y="187" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="650" y="187" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--accent)">
         Gen3: 15.8 · Gen4: 31.5 · Gen5: 63 · Gen6: 121 GB/s
       </text>
     </svg>
@@ -339,10 +339,28 @@ export const ioFoundationsAndFabricsTopic: Topic = {
           takeaway: 'Modern CPUs integrate DDR5 controllers and point-to-point PCIe Root Complexes onto the processor die/IOD so high-rate NICs and NVMe SSDs never share a single slow Southbridge bus.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="panel-box" style={{ padding: '0.45rem 0.65rem', background: 'var(--bg-subtle)' }}>
+                <div className="panel-box-title" style={{ marginBottom: '0.2rem' }}>
+                  On-Canvas Vocabulary Primer (Hardware I/O Building Blocks)
+                </div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>FSB</strong> (Front-Side Bus: legacy shared CPU–chipset bus) ·{' '}
+                  <strong>MCH</strong> (Memory Controller Hub / Northbridge) ·{' '}
+                  <strong>PCH</strong> (Platform Controller Hub / Southbridge) ·{' '}
+                  <strong>SerDes</strong> (Serializer/Deserializer: point-to-point differential serial lanes) ·{' '}
+                  <strong>IOD / IMC / LLC / RC</strong> (I/O Die / Integrated Memory Controller / Last-Level Cache / PCIe Root Complex) ·{' '}
+                  <strong>MMIO</strong> (Memory-Mapped I/O: device registers mapped to physical addresses) ·{' '}
+                  <strong>DMA</strong> (Direct Memory Access: device bulk RAM transfers bypassing CPU cores) ·{' '}
+                  <strong>IFG</strong> (Interframe Gap + preamble: 20 B Ethernet wire framing) ·{' '}
+                  <strong>Mpps</strong> (Million packets/sec). <em>Later sections unpack</em>{' '}
+                  <strong>IOMMU</strong> (DMA translator/firewall), <strong>DDIO</strong> (cache-injecting DMA), and{' '}
+                  <strong>CXL</strong> (coherent memory fabric).
+                </div>
+              </div>
               <BusTopologyEvolutionSvg />
               <div className="lab-grid-2">
                 <Fragment index={1}>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--warn)' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--warn)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
                       Worked Scale Check: 100GbE Line Rate
                     </div>
@@ -353,7 +371,7 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2}>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--accent)' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--accent)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
                       Why CPU Loads Can&apos;t Touch Devices Per-Packet
                     </div>
@@ -370,24 +388,36 @@ export const ioFoundationsAndFabricsTopic: Topic = {
           notes: (
             <>
               <p>
-                Early PCs routed every peripheral through a shared multi-drop parallel bus (ISA at ~8 MB/s, 32-bit PCI at
-                133 MB/s) hanging off a Southbridge chip behind a shared Front-Side Bus (FSB). Two structural flaws doomed
-                shared buses above ~100 MB/s:
+                Walk through the two halves of the diagram from top to bottom. On the <strong>left (Legacy Shared-Bus
+                Bottleneck)</strong>, every CPU core inside the socket shared one parallel electrical highway called the{' '}
+                <strong>Front-Side Bus (FSB)</strong> to reach the <strong>Northbridge / Memory Controller Hub
+                (MCH)</strong>, which in turn multiplexed DRAM refills alongside graphics and a second{' '}
+                <strong>Southbridge / Platform Controller Hub (PCH)</strong> running a 33 MHz shared parallel PCI/ISA
+                bus (133 MB/s total). Two laws of physics broke this topology above ~100 MB/s:
               </p>
               <ul>
                 <li>
-                  <strong>Electrical Reflection &amp; Skew:</strong> Multi-drop stubs create capacitive reflections,
-                  capping parallel clock speeds, while clock skew across 32/64 traces breaks timing at GHz rates.
+                  <strong>Electrical Reflection &amp; Clock Skew:</strong> Multi-drop parallel traces act like tiny
+                  antennas that reflect voltage edges, capping clock frequency, while millimeter-scale length differences
+                  across 32 or 64 parallel wires cause bits to arrive at different times (skew) at GHz speeds.
                 </li>
                 <li>
-                  <strong>Arbitration &amp; Contention:</strong> Only one master could drive the bus at a time — so a
-                  disk burst stalled CPU DRAM refills.
+                  <strong>Arbitration &amp; Contention:</strong> Only one master could drive the shared bus per cycle,
+                  so a disk burst starved CPU cache misses, and a single modern 100GbE link (12.5 GB/s) would saturate
+                  the 133 MB/s PCI bus 94× over.
                 </li>
               </ul>
               <p>
-                Modern CPUs (Intel Xeon, AMD EPYC, Apple Silicon, AWS Graviton) integrate the{' '}
-                <strong>PCIe Root Complex</strong> and memory controllers directly onto the CPU package (or central I/O
-                Die), replacing shared buses with differential point-to-point serial lanes (<strong>SerDes</strong>).
+                On the <strong>right (Modern Integrated Root Complex)</strong>, Intel Xeon, AMD EPYC, Apple Silicon, and
+                AWS Graviton pull both the <strong>Integrated Memory Controller (IMC)</strong> (~460 GB/s across 8–12 DDR5
+                channels) and the <strong>PCIe Root Complex (RC)</strong> directly onto the CPU package or central{' '}
+                <strong>I/O Die (IOD)</strong>. Shared parallel wires are replaced by dedicated point-to-point{' '}
+                <strong>SerDes (Serializer/Deserializer)</strong> differential pairs—each NVMe drive or GPU gets private
+                lanes with no bus arbitration. Now check the two worked cards at the bottom: at 100GbE line rate,
+                64-byte minimum frames plus the mandatory 20-byte Ethernet Interframe Gap (IFG) + preamble leave just{' '}
+                <strong>6.72 ns</strong> per packet, whereas a single CPU-initiated uncached{' '}
+                <strong>MMIO (Memory-Mapped I/O)</strong> read takes ~400–600 ns (~2,000 cycles). That 75× gap is why
+                high-speed I/O must rely on <strong>DMA (Direct Memory Access)</strong> rather than per-packet CPU loads.
               </p>
             </>
           ),
@@ -403,27 +433,30 @@ export const ioFoundationsAndFabricsTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <div className="lab-grid-2">
                 <Fragment index={0}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
-                    <div className="panel-box-title">Legacy Port I/O (x86 IN / OUT)</div>
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--warn)', minWidth: 0 }}>
+                    <div className="panel-box-title">Legacy Port I/O (PIO via x86 IN / OUT)</div>
                     <ul className="compact-list">
                       <li>
-                        <strong>Separate 16-bit Space:</strong> 64 KiB isolated address space (<code>0x0000–0xFFFF</code>)
-                        accessed only by special opcodes (<code>IN AL, DX</code> / <code>OUT DX, AL</code>).
+                        <strong>Separate 16-bit Space:</strong> 64 KiB isolated I/O space (<code>0x0000–0xFFFF</code>)
+                        accessed only by special opcodes (<code>IN AL, DX</code> / <code>OUT DX, AL</code>), a form of
+                        CPU-driven <strong>PIO (Programmed I/O)</strong>.
                       </li>
                       <li>
-                        <strong>Pipeline Serialization:</strong> Forces strict core serialization (stalls OoO ROB) and
-                        cannot be granted selectively per page using standard page tables (relies on coarse TSS I/O
-                        permission bitmaps).
+                        <strong>Pipeline Serialization:</strong> Stalls the core&apos;s <strong>OoO ROB</strong>{' '}
+                        (Out-of-Order Reorder Buffer) and cannot be isolated per 4 KiB page using standard{' '}
+                        <strong>PTE</strong> (Page Table Entry) permissions (relies on coarse <strong>TSS</strong> Task
+                        State Segment bitmaps).
                       </li>
                       <li>
-                        <strong>Status Today:</strong> Deprecated for high-speed PCIe; remains only for legacy PC timers,
-                        serial UART <code>0x3F8</code>, and ACPI power ports.
+                        <strong>Status Today:</strong> Deprecated for PCIe; remains only for legacy timers,{' '}
+                        <strong>UART</strong> (serial console) <code>0x3F8</code>, and <strong>ACPI</strong> (power
+                        management) ports.
                       </li>
                     </ul>
                   </div>
                 </Fragment>
                 <Fragment index={1}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', minWidth: 0 }}>
                     <div className="panel-box-title">Memory-Mapped I/O (MMIO via PCIe BARs)</div>
                     <ul className="compact-list">
                       <li>
@@ -433,13 +466,14 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                       </li>
                       <li>
                         <strong>OS Page-Table Isolation:</strong> Kernel can safely <code>mmap()</code> one 4 KiB
-                        doorbell page into a specific user process (RDMA, DPDK, GPU) using normal PTE R/W bits!
+                        doorbell page into a user process (<strong>RDMA</strong> Remote DMA, <strong>DPDK</strong>{' '}
+                        Data Plane Development Kit, GPU) using normal PTE R/W bits!
                       </li>
                       <li>
                         <strong>Memory Type Rules:</strong> Control registers MUST be mapped{' '}
-                        <strong>Uncacheable (<code>UC</code> / ARM <code>Device-nGnRnE</code>)</strong> so reads aren&apos;t
-                        cached or speculatively prefetched; framebuffers/TX rings use{' '}
-                        <strong>Write-Combining (<code>WC</code>)</strong> to burst 64 B PCIe writes.
+                        <strong>UC (Uncacheable</strong> / ARM <code>Device-nGnRnE</code>) so reads aren&apos;t cached
+                        or speculatively prefetched; transmit (<strong>TX</strong>) rings/framebuffers use{' '}
+                        <strong>WC (Write-Combining)</strong> to burst 64 B PCIe packets (<strong>TLPs</strong>).
                       </li>
                     </ul>
                   </div>
@@ -447,14 +481,14 @@ export const ioFoundationsAndFabricsTopic: Topic = {
               </div>
               <Fragment index={2}>
                 <BitField
-                  title="x86-64 Memory Attribute / PAT Selection for MMIO vs. DRAM Pages"
+                  title="x86-64 Page Attribute Table (PAT) Selection for DRAM (WB) vs. MMIO (WC / UC) Pages"
                   wordWidthLabel="Physical Address Space Regions"
                   defaultSelectedId="mmio-uc"
                   segments={[
                     {
                       id: 'dram-wb',
                       bits: 'WB (PAT 0)',
-                      name: 'Write-Back RAM',
+                      name: 'Write-Back (WB) RAM',
                       value: 'Cached + Speculative',
                       widthWeight: 1.3,
                       tone: 'ok',
@@ -464,7 +498,7 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                     {
                       id: 'mmio-wc',
                       bits: 'WC (PAT 1)',
-                      name: 'Write-Combining BAR',
+                      name: 'Write-Combining (WC) BAR',
                       value: '64B Burst Writes',
                       widthWeight: 1.2,
                       tone: 'purple',
@@ -474,7 +508,7 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                     {
                       id: 'mmio-uc',
                       bits: 'UC (PAT 3)',
-                      name: 'Uncacheable MMIO',
+                      name: 'Uncacheable (UC) MMIO',
                       value: 'Exact Accesses',
                       widthWeight: 1.3,
                       tone: 'warn',
@@ -490,19 +524,42 @@ export const ioFoundationsAndFabricsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why can&apos;t the CPU cache an MMIO control register? Two reasons: (1) a device updates its status
-                register asynchronously without participating in CPU L1/L2 snoop invalidation, and (2) many hardware
-                registers have <strong>read side effects</strong> (e.g., reading an RX FIFO pops the next byte, or reading
-                an Interrupt Status Register clears pending bits). Speculative execution or hardware prefetching into an
-                MMIO page would corrupt device state — which is why <code>UC</code> (x86) and{' '}
-                <code>Device-nGnRnE</code> (ARM64: non-Gathering, non-Reordering, no Early Write Ack) suppress speculation.
+                Compare the two top cards side-by-side to see why modern systems abandoned <strong>Port I/O</strong> in
+                favor of <strong>MMIO</strong>. On x86, <code>IN</code> and <code>OUT</code> address a separate 64 KiB
+                I/O space that bypasses normal MMU page tables; to keep user code safe, the core must serialize its
+                Out-of-Order Reorder Buffer (ROB) and consult a legacy TSS I/O permission bitmap. By contrast,{' '}
+                <strong>MMIO</strong> places device registers inside the regular physical address space via{' '}
+                <strong>BARs (Base Address Registers)</strong> configured at boot. Because BARs live in physical address
+                space, the OS kernel uses ordinary Page Table Entries (PTEs) to grant a single user-space process
+                safe direct access to a 4 KiB GPU or RDMA doorbell page.
               </p>
+              <p>
+                Now inspect the three <strong>PAT (Page Attribute Table)</strong> memory-type segments in the interactive{' '}
+                <code>BitField</code> above—this is where most driver bugs happen:
+              </p>
+              <ul>
+                <li>
+                  <strong>WB (Write-Back):</strong> Default for normal RAM. The CPU caches lines in L1/L2 and
+                  speculatively reads ahead—disastrous for MMIO because devices do not invalidate CPU caches on register
+                  changes, and speculative reads trigger destructive <strong>read side effects</strong> (e.g., popping
+                  an RX FIFO or auto-clearing an interrupt status register).
+                </li>
+                <li>
+                  <strong>UC (Uncacheable / ARM Device-nGnRnE):</strong> Non-Gathering, non-Reordering, no Early Write
+                  Ack. Every load/store crosses the Root Complex verbatim, making it mandatory for control and status
+                  registers.
+                </li>
+                <li>
+                  <strong>WC (Write-Combining):</strong> Disables caching and read speculation, but lets the CPU pack
+                  adjacent stores into a 64-byte write-combining buffer before flushing one burst write.
+                </li>
+              </ul>
               <Callout kind="production" title="Write-Combining (WC) in High-Frequency NICs & GPUs">
                 Issuing 16 separate 4-byte <code>UC</code> MMIO writes sends 16 tiny PCIe TLP headers (~16 B header per
                 4 B data = 80% header waste!). Mapping a device&apos;s transmit doorbell buffer as{' '}
                 <strong>Write-Combining (<code>WC</code>)</strong> lets the CPU pack a full 64-byte descriptor into its
                 WC buffer and emit a single PCIe <code>MemWr</code> TLP — used by NVIDIA Mellanox ConnectX &ldquo;BlueFlame&rdquo;
-                and Intel/AMD GPU command rings.
+                and Intel/AMD GPU command rings (with an explicit <code>SFENCE</code> to flush).
               </Callout>
             </>
           ),
@@ -521,7 +578,7 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                 defaultScale="log"
                 items={[
                   {
-                    label: '1. PIO Polling (512 × 8B MMIO reads)',
+                    label: '1. PIO (Programmed I/O) Polling (512 × 8B MMIO reads)',
                     sublabel: 'Core stalls ~500 ns per uncached read',
                     value: 768000,
                     displayValue: '~768,000 cyc (256 µs core 100% blocked)',
@@ -529,7 +586,7 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                   },
                   {
                     label: '2. Interrupt-per-64B (64 IRQs × ~3,000 cyc)',
-                    sublabel: 'Trap + save regs + ISR + MMIO read',
+                    sublabel: 'IRQ trap + save regs + ISR + MMIO read',
                     value: 192000,
                     displayValue: '~192,000 cyc (IRQ storm destroys L1/BTB)',
                     tone: 'warn',
@@ -542,7 +599,7 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                     tone: 'ok',
                   },
                 ]}
-                footnote="Note: DMA engines transfer the 4 KiB payload autonomously across PCIe while the CPU core executes unrelated threads or sleeps in C-states."
+                footnote="Definitions: PIO = CPU copying every word via MMIO; SQE = Submission Queue Entry (64 B command descriptor); IRQ/ISR = Interrupt Request / Interrupt Service Routine; BTB = Branch Target Buffer; MSI-X = per-queue PCIe interrupt."
               />
               <Fragment index={1}>
                 <div className="panel-box" style={{ padding: '0.5rem 0.7rem', borderLeft: '3px solid var(--ok)' }}>
@@ -550,10 +607,14 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                     When Polling Beats Interrupts (The Crossover Rule)
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                    An OS interrupt trap + context save/restore + cache-cold ISR costs <strong>~1–2 µs (~3,000–6,000 cycles)</strong>.
-                    If packets or NVMe completions arrive every <strong>&lt;2 µs</strong> (e.g., 100GbE at 115 Mpps or
-                    Optane/Gen5 NVMe IOPS &gt;500k/core), polling (Linux NAPI, <code>io_uring IOPOLL</code>, DPDK) is
-                    strictly cheaper and avoids livelock — whereas at low rate (&lt;50k/s), interrupts let cores sleep!
+                    An OS <strong>IRQ (Interrupt Request)</strong> trap + register save/restore + cache-cold{' '}
+                    <strong>ISR (Interrupt Service Routine)</strong> costs <strong>~1–2 µs (~3,000–6,000 cycles)</strong>{' '}
+                    and evicts <strong>L1 / BTB (Branch Target Buffer)</strong> state. If packets or NVMe{' '}
+                    <strong>IOPS (I/O Operations Per Second)</strong> arrive every <strong>&lt;2 µs</strong> (e.g.,
+                    100GbE at 115 Mpps or Gen5 NVMe &gt;500k IOPS/core), adaptive polling — Linux{' '}
+                    <strong>NAPI (New API</strong> interrupt-mitigated Rx loop), <code>io_uring</code>{' '}
+                    <strong>IOPOLL (I/O Polling</strong> of hardware completion rings), or DPDK — is strictly cheaper
+                    and prevents livelock; at low rate (&lt;50k/s), interrupts let cores sleep!
                   </div>
                 </div>
               </Fragment>
@@ -561,13 +622,42 @@ export const ioFoundationsAndFabricsTopic: Topic = {
           ),
           terms: ['Programmed I/O (PIO)', 'DMA engine', 'interrupt livelock', 'NAPI', 'IOPOLL'],
           notes: (
-            <p>
-              This worked crossover explains almost all modern OS and networking I/O design: at low IOPS,{' '}
-              <strong>interrupts</strong> save power and CPU; under high sustained load, interrupt handling wastes more
-              cycles than the work itself (classic Mogul &amp; Ramakrishnan 1997 <em>Receive Livelock</em>), so drivers
-              disable interrupts and switch to <strong>adaptive polling</strong> (Linux NAPI, NVMe polling queues) until
-              the ring drains.
-            </p>
+            <>
+              <p>
+                Walk down the three log-scale bars in the <code>MetricChart</code> to build exact cycle-cost intuition for
+                moving one 4 KiB (4,096-byte) block on a 3.0 GHz CPU (where 1 ns = 3 cycles):
+              </p>
+              <ul>
+                <li>
+                  <strong>Bar 1 — PIO Polling (~768,000 cycles / 256 µs):</strong> In <strong>Programmed I/O
+                  (PIO)</strong>, the CPU core itself executes 512 separate 8-byte uncached MMIO reads (512 × 8 B = 4 KiB)
+                  across the PCIe link. At ~500 ns (~1,500 cycles) per round-trip, the core sits 100% stalled for a
+                  quarter-millisecond just copying one page!
+                </li>
+                <li>
+                  <strong>Bar 2 — Unbatched Interrupts (~192,000 cycles):</strong> Letting the device raise an{' '}
+                  <strong>IRQ (Interrupt Request)</strong> every 64 bytes avoids idle spin-waiting, but trapping into the
+                  kernel, saving registers, running the <strong>ISR (Interrupt Service Routine)</strong>, and polluting
+                  L1 instruction/data caches and the <strong>BTB (Branch Target Buffer)</strong> costs ~3,000 cycles per
+                  interrupt × 64 = 192,000 cycles.
+                </li>
+                <li>
+                  <strong>Bar 3 — DMA + 1 MSI-X (~3,400 cycles, or &lt;300 cycles polled):</strong> With{' '}
+                  <strong>DMA</strong>, the CPU writes one 64-byte command descriptor called an{' '}
+                  <strong>SQE (Submission Queue Entry)</strong> into normal Write-Back RAM, writes one 4-byte Uncacheable
+                  MMIO doorbell, and moves on to other work (or sleeps). The device&apos;s DMA engine autonomously copies
+                  all 4,096 bytes over PCIe and fires a single MSI-X interrupt (or writes a completion record polled by
+                  Linux <strong>NAPI</strong> / <code>io_uring IOPOLL</code>).
+                </li>
+              </ul>
+              <p>
+                The green callout card below the chart gives the <strong>Interrupt-vs.-Polling Crossover Rule</strong>:
+                when completions arrive more slowly than the ~1–2 µs trap cost, interrupts win on power and CPU efficiency;
+                when completions arrive faster than every ~2 µs (&gt;500k events/s/core), interrupts spend 100% of CPU
+                time trapping—the classic Mogul &amp; Ramakrishnan (1997) <em>Receive Livelock</em>—so high-speed
+                drivers mask interrupts and poll until the ring drains.
+              </p>
+            </>
           ),
         },
         {
@@ -607,10 +697,24 @@ export const ioFoundationsAndFabricsTopic: Topic = {
           ),
           terms: ['Write-Back vs. UC', 'speculative MMIO read', 'DMA'],
           notes: (
-            <p>
-              In Linux kernel drivers, <code>ioremap()</code> maps PCIe BARs as <code>UC</code> (or{' '}
-              <code>ioremap_wc()</code> explicitly for safe Write-Combining command/framebuffer apertures).
-            </p>
+            <>
+              <p>
+                Walk through why option <strong>(c)</strong> is the only physically accurate explanation. First, a PCIe
+                device&apos;s hardware registers do not participate in CPU L1/L2 cache-coherence snooping, and reading an
+                Interrupt Status Register often has a destructive <strong>read side effect</strong> (the hardware clears
+                pending status bits as soon as a read hits the register). Mapping that BAR as <strong>Write-Back
+                (WB)</strong> lets the core return stale cached values and allows the CPU&apos;s speculative execution /
+                hardware prefetcher to issue phantom reads that silently wipe out status bits before the driver inspects
+                them. Mapping the BAR as <strong>Uncacheable (UC)</strong> via Linux <code>ioremap()</code> prevents
+                both caching and speculation.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(a)</strong> confuses WB MMIO pages with legacy x86{' '}
+                <code>IN/OUT</code> Port I/O; <strong>(b)</strong> wrongly claims WB disables MMU translation and that
+                DMA writes to L1i; <strong>(d)</strong> confuses Write-Combining (which merges stores, not reads) and
+                inverts DMA&apos;s massive cycle savings over PIO.
+              </p>
+            </>
           ),
         },
       ],
@@ -651,17 +755,17 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                   {
                     label: 'Invariant 1 (CPU → RAM vs. MMIO Doorbell): Descriptor Visibility Before Doorbell',
                     tex: '\\text{Store}(\\text{Desc}_{\\text{WB}}) \\;\\xrightarrow{\\text{dma\\_wmb()}}\\; \\text{Store}(\\text{Doorbell}_{\\text{UC}})',
-                    note: 'Because Descriptor sits in coherent Write-Back RAM while Doorbell targets Uncacheable MMIO, weak architectures (ARM64/RISC-V) can let the MMIO store overtake the RAM store in the store buffer unless fenced by DMB OSHST / fence ow,o!',
+                    note: 'Desc_WB = descriptor in coherent Write-Back RAM; Doorbell_UC = Uncacheable MMIO trigger. Weak CPUs (ARM64/RISC-V) can let the MMIO store overtake the RAM store in the store buffer unless ordered by dma_wmb() (ARM64 DMB OSHST = Data Memory Barrier, Outer Shareable Store / RISC-V fence ow,o)!',
                   },
                   {
-                    label: 'Invariant 2 (PCIe Fabric): Posted Writes vs. Non-Posted Reads',
+                    label: 'Invariant 2 (PCIe Fabric): Posted Writes (P) vs. Non-Posted Reads (NP)',
                     tex: '\\text{Posted MemWr}_1 \\;\\prec_{\\text{PCIe}}\\; \\text{Posted MemWr}_2 \\quad\\text{and}\\quad \\text{Posted MemWr} \\;\\prec_{\\text{PCIe}}\\; \\text{Non-Posted CplD}',
-                    note: 'PCIe guarantees a Non-Posted Read Completion (CplD) CANNOT overtake any earlier Posted MemWr traveling in the same direction — so an MMIO readl() forces all prior MMIO writel()s to reach the endpoint!',
+                    note: 'MemWr = Memory Write TLP (Posted: fire-and-forget); CplD = Completion with Data (reply to a Non-Posted MemRd). PCIe guarantees a Non-Posted CplD CANNOT overtake any earlier Posted MemWr in the same direction — so an MMIO readl() forces all prior MMIO writel()s to reach the endpoint!',
                   },
                   {
-                    label: 'Invariant 3 (Device → CPU Completion): DMA Payload Before IRQ / CQE Read',
+                    label: 'Invariant 3 (Device → CPU Completion): DMA Payload Before CQE / MSI-X Read',
                     tex: '\\text{DMA MemWr(Payload)} \\;\\prec_{\\text{PCIe}}\\; \\text{Posted MemWr(CQE/MSI-X)} \\quad;\\quad \\text{Load(CQE)} \\;\\xrightarrow{\\text{dma\\_rmb()}}\\; \\text{Load(Payload)}',
-                    note: 'PCIe ensures the device payload write arrives before its completion/MSI-X write in the same direction; on the CPU side, dma_rmb() ensures the core does not speculatively load payload bytes before observing valid CQE ownership.',
+                    note: 'CQE = Completion Queue Entry (device status record in RAM). PCIe keeps the device payload write ahead of its CQE/MSI-X write; on the CPU side, dma_rmb() prevents speculative CPU loads from reading stale payload bytes before observing the valid CQE!',
                   },
                 ]}
               />
@@ -671,22 +775,25 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                     Why PCIe Has Posted Writes (And Why They Trap Drivers)
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    PCIe <code>MemWr</code> TLPs are <strong>Posted</strong> (fire-and-forget: sender gets no TLP
-                    completion back) so DMA and MMIO bursts stream at full link rate. Consequence: after{' '}
-                    <code>writel(val, reg)</code> returns in C, the write may still sit inside Root Complex or switch
-                    buffers! If you start a <code>udelay(10)</code> reset timer immediately, the device may not even see
-                    the write until after the timer expires unless you issue a dummy <code>readl(reg)</code> flush.
+                    PCIe categorizes requests into <strong>Posted (P)</strong> (<code>MemWr</code>: fire-and-forget with
+                    no reply packet), <strong>Non-Posted (NP)</strong> (<code>MemRd</code>: waits for a{' '}
+                    <strong>Completion / Cpl</strong> or <code>CplD</code> reply), and <strong>Completion (Cpl)</strong>
+                    . Posted writes let DMA and MMIO stream at full link rate—but after <code>writel(val, reg)</code>{' '}
+                    returns in C, the write may still sit inside Root Complex or switch buffers! Starting a{' '}
+                    <code>udelay(10)</code> reset timer immediately can expire before the device even sees the write
+                    unless you issue a dummy <code>readl(reg)</code> flush.
                   </div>
                 </div>
               </Fragment>
               <Fragment index={2}>
                 <div className="panel-box" style={{ padding: '0.45rem 0.7rem', borderLeft: '3px solid var(--accent)' }}>
                   <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
-                    Linux Kernel Barrier Mapping (x86-64 vs. ARM64)
+                    Linux Kernel Barrier Mapping (x86-64 TSO vs. ARM64 Weak Order)
                   </div>
                   <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                    dma_wmb(): x86 = barrier() (TSO orders WB→UC) · ARM64 = dmb oshst | writel() also includes wmb()
-                    before MMIO, whereas writel_relaxed() omits it for batched multi-register setup!
+                    dma_wmb(): x86-64 TSO (Total Store Order) = compiler barrier() · ARM64 = dmb oshst (Outer Shareable
+                    Store) | writel() also includes wmb() before MMIO, whereas writel_relaxed() omits it for batched
+                    multi-register setup!
                   </div>
                 </div>
               </Fragment>
@@ -694,13 +801,39 @@ export const ioFoundationsAndFabricsTopic: Topic = {
           ),
           terms: ['dma_wmb()', 'dma_rmb()', 'Posted MemWr', 'Non-Posted CplD', 'writel_relaxed'],
           notes: (
-            <p>
-              This bridges Chapter 7&apos;s memory consistency models directly into hardware I/O: on weakly ordered CPUs
-              (ARM64, Power, RISC-V), stores to coherent RAM and stores to MMIO Device apertures travel on separate
-              internal paths. <code>dma_wmb()</code> compiles to <code>dmb oshst</code> (Outer Shareable Store Barrier),
-              spanning the CPU cores and the coherent I/O root complex without stalling unrelated loads or across the
-              entire cluster unnecessarily.
-            </p>
+            <>
+              <p>
+                This derivation bridges memory consistency models (Chapter 7) directly into physical I/O hardware.
+                Because a DMA submission touches <strong>two different memory spaces</strong>—coherent Write-Back RAM
+                for descriptors and Uncacheable MMIO for the device doorbell—there are <strong>two separate ordering
+                boundaries</strong> you must never conflate:
+              </p>
+              <ol>
+                <li>
+                  <strong>Inside the CPU &amp; Root Complex (Invariant 1):</strong> On x86-64 (<strong>TSO — Total
+                  Store Order</strong>), hardware keeps stores ordered in a FIFO store buffer, so <code>dma_wmb()</code>{' '}
+                  only needs a compiler barrier (<code>barrier()</code>) to stop GCC/Clang reordering. On weakly ordered
+                  CPUs (ARM64, RISC-V, POWER), coherent RAM stores and Device MMIO stores take separate internal paths;
+                  without <code>dma_wmb()</code> (ARM64 <code>dmb oshst</code>, draining stores to the Outer-Shareable
+                  Point of Coherency), the MMIO doorbell can race ahead of the descriptor write and wake the device on
+                  uninitialized memory!
+                </li>
+                <li>
+                  <strong>Across the External PCIe Fabric (Invariant 2):</strong> Once the MMIO write leaves the CPU as a{' '}
+                  <strong>Posted (P)</strong> <code>MemWr</code> TLP, the CPU gets zero acknowledgment back—so{' '}
+                  <code>writel()</code> returns while the packet is still buffered in a switch. Issuing a{' '}
+                  <strong>Non-Posted (NP)</strong> <code>readl()</code> triggers a <code>MemRd</code> whose{' '}
+                  <strong>Completion with Data (CplD)</strong> cannot pass earlier Posted writes, flushing them to the
+                  endpoint.
+                </li>
+                <li>
+                  <strong>Device-to-CPU Completion (Invariant 3):</strong> In the reverse direction, PCIe ensures the
+                  device&apos;s payload <code>MemWr</code> lands before its <strong>CQE (Completion Queue Entry)</strong>{' '}
+                  or MSI-X write, while <code>dma_rmb()</code> stops the CPU from speculatively loading payload bytes
+                  before verifying the CQE flag.
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -729,22 +862,22 @@ export const ioFoundationsAndFabricsTopic: Topic = {
                     from: 'cpu',
                     to: 'rc',
                     label: '2. dma_wmb() (dmb oshst)',
-                    detail: 'Drains descriptor stores to Outer-Shareable Point of Coherency BEFORE MMIO doorbell can leave the core.',
+                    detail: 'Drains descriptor stores to Outer-Shareable Point of Coherency (PoC) BEFORE MMIO doorbell can leave the core.',
                     cost: '~15–30 cyc',
                   },
                   {
                     from: 'cpu',
                     to: 'dev',
                     label: '3. writel_relaxed(tail+1, DB)',
-                    detail: 'Uncacheable MMIO store crosses Root Complex as a Posted MemWr TLP to BAR0 doorbell register.',
+                    detail: 'Uncacheable MMIO store to Doorbell (DB) register crosses Root Complex as a Posted MemWr TLP.',
                     cost: '~250 ns (posted)',
                   },
                   {
                     from: 'dev',
                     to: 'rc',
                     label: '4. DMA MemRd SQE[tail]',
-                    detail: 'Device wakes on Doorbell, issues Non-Posted DMA Read; snoops/reads guaranteed-fresh len=1500, addr=dma_addr!',
-                    cost: '~450 ns RTT',
+                    detail: 'Device wakes on Doorbell, issues Non-Posted DMA Read; snoops/reads fresh len=1500, addr=dma_addr!',
+                    cost: '~450 ns RTT (Round-Trip)',
                     kind: 'return',
                   },
                   {
@@ -795,12 +928,40 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
           ),
           terms: ['writel_relaxed', 'dma_wmb', 'readl flush', 'SQE'],
           notes: (
-            <p>
-              Notice the subtle distinction in Linux: <code>writel()</code> implicitly executes a full <code>wmb()</code>{' '}
-              (expensive <code>DSB ST</code> on ARM64) before every single MMIO write, whereas{' '}
-              <code>writel_relaxed()</code> omits the barrier so drivers can issue a single explicit{' '}
-              <code>dma_wmb()</code> once after filling a batch of descriptors.
-            </p>
+            <>
+              <p>
+                Follow the <code>SequenceDiagram</code> and the Linux C snippet together from step 1 to step 5—every
+                cycle counts here:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 (Lines 1–2):</strong> The driver writes the packet&apos;s DMA address and byte length
+                  into <code>SQE[tail]</code> in coherent Write-Back DRAM. Because that write is cached, it sits inside
+                  the CPU core&apos;s Store Buffer and L1d cache in ~1 cycle—invisible to the NIC until drained.
+                </li>
+                <li>
+                  <strong>Step 2 (Line 3):</strong> Calling <code>dma_wmb()</code> forces the Store Buffer to drain
+                  those descriptor writes out to the Outer-Shareable <strong>Point of Coherency (PoC)</strong> before
+                  any later MMIO write can leave the core (~15–30 cycles). Notice why the driver then calls{' '}
+                  <code>writel_relaxed()</code> (Line 4) instead of <code>writel()</code>: standard{' '}
+                  <code>writel()</code> embeds a heavy full <code>wmb()</code> (ARM64 <code>DSB ST</code>) on every
+                  single call, whereas <code>writel_relaxed()</code> omits it so you pay for one crisp{' '}
+                  <code>dma_wmb()</code> after writing an entire batch of descriptors!
+                </li>
+                <li>
+                  <strong>Steps 3–4 (Doorbell → DMA Fetch):</strong> Writing the <strong>Doorbell (DB)</strong>{' '}
+                  register sends a Posted <code>MemWr</code> TLP across the Root Complex; the NIC wakes up, issues a
+                  Non-Posted <code>MemRd</code> (~450 ns Round-Trip Time), and snoops the coherent descriptor cleanly.
+                </li>
+                <li>
+                  <strong>Step 5 (Fault Path) &amp; Lines 6–7 (Read Flush):</strong> If <code>dma_wmb()</code> is
+                  omitted on ARM64, Step 3 can reach the NIC before Step 1 drains—so the NIC reads stale{' '}
+                  <code>len=0</code> or a dangling pointer! Conversely, Lines 6–7 show how to synchronously flush a
+                  control write like <code>INT_MASK_REG</code>: issuing a dummy <code>readl()</code> forces a Non-Posted
+                  Completion behind the Posted write so the mask is guaranteed active before the driver proceeds.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -815,31 +976,36 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
               <AmbaAxiChiSvg />
               <Fragment index={1}>
                 <div className="lab-grid-3">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
-                      AXI4 (Peripherals / DMA)
+                      AMBA AXI4 (Peripherals / DMA)
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      Point-to-point bursts (up to 256 beats), no built-in snoop coherence; uses <code>AxID</code> to
-                      overlap multiple outstanding misses without head-of-line blocking.
+                      <strong>AMBA</strong> (Advanced Microcontroller Bus Architecture) <strong>AXI4</strong>{' '}
+                      (Advanced eXtensible Interface 4): 5 decoupled channels (<code>AW/W/B/AR/R</code>,{' '}
+                      <code>OKAY/SLVERR</code> write status) up to 256-beat bursts; <code>AxID</code> tags overlap
+                      outstanding misses without head-of-line blocking.
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
                       ACE (Small SMP Clusters)
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      Adds 3 snoop channels (<code>AC</code>, <code>CR</code>, <code>CD</code>) to AXI4; works for
-                      2–4 clusters but broadcast snooping hits a wire wall at ≥16 cores.
+                      <strong>ACE (AXI Coherency Extensions)</strong> adds 3 snoop channels (<code>AC</code> Address,{' '}
+                      <code>CR</code> Response, <code>CD</code> Data) onto AXI4; works for 2–4 CPU clusters, but
+                      broadcast snooping hits a wire/power wall at ≥16 cores.
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
-                      CHI (Neoverse / Graviton)
+                      CHI (Neoverse / Graviton Mesh)
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      AMBA 5 Coherent Hub Interface: packetized flits over a 2D mesh with Home Nodes (<code>HN-F</code>)
-                      holding System-Level Cache + snoop filters, plus <code>RN-I</code> for coherent PCIe DMA!
+                      <strong>CHI (Coherent Hub Interface)</strong> sends <code>REQ/RSP/SNP/DAT</code> flits across a
+                      2D mesh: <strong>RN-F</strong> (Request Node – Fully Coherent CPU), <strong>RN-I</strong>{' '}
+                      (I/O-Coherent PCIe/DMA), <strong>HN-F</strong> (Home Node with <strong>SLC</strong> System-Level
+                      Cache + directory), <strong>SN-F</strong> (Subordinate DDR5/HBM).
                     </div>
                   </div>
                 </div>
@@ -848,14 +1014,29 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
           ),
           terms: ['AMBA AXI4', 'VALID/READY', 'AMBA ACE', 'AMBA CHI', 'HN-F', 'RN-I'],
           notes: (
-            <p>
-              Every AXI channel follows a strict deadlock-avoidance handshake rule: the sender may assert{' '}
-              <code>VALID</code> without waiting for <code>READY</code>, and once asserted, <code>VALID</code> and
-              payload must stay stable until a clock edge where both <code>VALID &amp;&amp; READY</code> are high. A
-              subordinate may wait for <code>VALID</code> before asserting <code>READY</code>, but a manager must{' '}
-              <em>never</em> wait for <code>READY</code> before asserting <code>VALID</code> — otherwise two sides
-              waiting on each other deadlock permanently!
-            </p>
+            <>
+              <p>
+                Before signals ever leave the chip onto PCIe, they cross an on-die <strong>AMBA (Advanced
+                Microcontroller Bus Architecture)</strong> interconnect. Examine the <strong>left half</strong> of the
+                diagram first: <strong>AXI4</strong> decouples writes and reads across five independent channels—Write
+                Address (<code>AW</code>), Write Data (<code>W</code>), Write Response (<code>B</code>), Read Address (
+                <code>AR</code>), and Read Data (<code>R</code>)—so a slow DRAM write never blocks an urgent MMIO read.
+                Each channel uses a strict two-wire <code>VALID / READY</code> deadlock-avoidance rule: a sender may
+                assert <code>VALID</code> without waiting for <code>READY</code> (and must hold payload steady until
+                both are high on a rising clock edge), whereas a sender must <em>never</em> wait for <code>READY</code>{' '}
+                before raising <code>VALID</code>—otherwise both sides wait forever! Meanwhile, transaction ID tags (
+                <code>AxID</code>) enforce in-order delivery per ID while letting different IDs complete out of order.
+              </p>
+              <p>
+                Now inspect the <strong>right half</strong>: adding broadcast snoop channels to AXI4 yields{' '}
+                <strong>ACE (AXI Coherency Extensions)</strong>, which saturates beyond ~4 clusters. Large server SoCs
+                (ARM Neoverse, AWS Graviton, Ampere) therefore replace bus wires with an <strong>AMBA 5 CHI (Coherent
+                Hub Interface)</strong> 2D packetized mesh: <strong>RN-F</strong> CPU clusters hold coherent caches,{' '}
+                <strong>RN-I</strong> bridges let non-caching PCIe/DMA engines issue snooped reads/writes,{' '}
+                <strong>HN-F</strong> Home Nodes serialize requests using a directory/snoop filter and shared{' '}
+                <strong>SLC (System-Level Cache)</strong>, and <strong>SN-F</strong> controllers drive DDR5/HBM.
+              </p>
+            </>
           ),
         },
         {
@@ -867,6 +1048,20 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
           takeaway: 'PCIe guarantees lossless delivery via DLLP Ack/Nak replay buffers and prevents fabric deadlock by maintaining separate Posted, Non-Posted, and Completion credit pools.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="panel-box" style={{ padding: '0.4rem 0.65rem', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>PCIe Packet &amp; Integrity Terms:</strong>{' '}
+                  <strong>TLP</strong> (Transaction Layer Packet: end-to-end read/write/completion message) ·{' '}
+                  <strong>DLLP</strong> (Data Link Layer Packet: link-local Ack/Nak &amp; credit control) ·{' '}
+                  <strong>P / NP / Cpl</strong> (Posted / Non-Posted / Completion credit pools) ·{' '}
+                  <strong>LCRC</strong> (Link Cyclic Redundancy Check: per-hop wire checksum) ·{' '}
+                  <strong>ECRC</strong> (End-to-End CRC: optional payload checksum checked at destination) ·{' '}
+                  <strong>BDF</strong> (Bus:Device.Function ID) ·{' '}
+                  <strong>MPS</strong> (Max Payload Size, 128–512 B) ·{' '}
+                  <strong>DW</strong> (Double Word = 4 B) ·{' '}
+                  <strong>GT/s</strong> (Gigatransfers/s).
+                </div>
+              </div>
               <PcieStackCreditsSvg />
               <Fragment index={1}>
                 <BitField
@@ -881,18 +1076,18 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
                       value: 'MRd / MWr / CplD',
                       widthWeight: 1.0,
                       tone: 'accent',
-                      description: '3-bit Format (3DW/4DW header, has data) + 5-bit Type (MemRd, MemWr, Cfg, Msg, Cpl).',
+                      description: '3-bit Format (3 or 4 DW = Double Word header, has data) + 5-bit Type (MemRd, MemWr, Cfg Config, Msg Message, Cpl Completion).',
                       hardwareEffect: 'Routes TLP into Posted (MWr), Non-Posted (MRd), or Completion (CplD) credit queue.',
                     },
                     {
                       id: 'len',
                       bits: 'DW0 [9:0]',
                       name: 'Length (DW)',
-                      value: 'MaxPayloadSize',
+                      value: 'MPS (128–512 B)',
                       widthWeight: 0.9,
                       tone: 'purple',
-                      description: 'Payload size in 32-bit Double Words (1..1024 DW, capped by negotiated MPS: 128B–512B).',
-                      hardwareEffect: 'Larger MPS (e.g. 256B vs 128B) cuts 16–20 B header overhead on NVMe/GPU DMA.',
+                      description: 'Payload size in 32-bit Double Words (1..1024 DW), capped by negotiated Max Payload Size (MPS: 128 B–512 B).',
+                      hardwareEffect: 'Larger MPS (e.g. 256 B vs 128 B) cuts 16–20 B header overhead on NVMe/GPU DMA.',
                     },
                     {
                       id: 'req-id',
@@ -901,7 +1096,7 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
                       value: 'Bus:Dev.Fn',
                       widthWeight: 1.2,
                       tone: 'danger',
-                      description: '16-bit PCIe Bus (8b) : Device (5b) : Function (3b) uniquely identifying the sender.',
+                      description: '16-bit PCIe Bus (8b) : Device (5b) : Function (3b) uniquely identifying the sending device.',
                       hardwareEffect: 'Used to route Completions back AND as the hardware lookup key in the IOMMU!',
                     },
                     {
@@ -911,7 +1106,7 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
                       value: 'IOVA / HPA',
                       widthWeight: 1.5,
                       tone: 'ok',
-                      description: 'Target memory/MMIO address plus 2-bit Address Type (00=Untranslated, 10=ATS Translated).',
+                      description: 'Target memory/MMIO address plus 2-bit Address Type (AT: 00=Untranslated, 10=ATS Translated).',
                       hardwareEffect: 'IOMMU intercepts Untranslated TLPs; switches check ACS before P2P forwarding.',
                     },
                     {
@@ -921,7 +1116,7 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
                       value: 'DMA / MMIO Data',
                       widthWeight: 1.3,
                       tone: 'teal',
-                      description: 'Up to MPS bytes of data (never crossing a 4 KiB page boundary in one TLP!).',
+                      description: 'Up to MPS bytes of data + optional End-to-End CRC (never crossing a 4 KiB page boundary in one TLP!).',
                       hardwareEffect: '4 KiB boundary rule simplifies switch/IOMMU decoding so one TLP hits one page.',
                     },
                   ]}
@@ -933,13 +1128,26 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
           notes: (
             <>
               <p>
-                <strong>Why Completions Must Bypass Blocked Requests:</strong> Suppose a GPU fills a PCIe switch&apos;s
-                inbound Non-Posted (<code>MemRd</code>) buffer while waiting for its own earlier read completion (
-                <code>CplD</code>) to return. If <code>MemRd</code> and <code>CplD</code> shared one FIFO buffer,
-                <code>CplD</code> could never pass the stalled <code>MemRd</code> — causing instant fabric deadlock!
-                PCIe solves this with separate Virtual Channel credit counters for <strong>Posted (P)</strong>,{' '}
-                <strong>Non-Posted (NP)</strong>, and <strong>Completion (Cpl)</strong> headers and data, enforced via
-                <code>InitFC</code> / <code>UpdateFC</code> DLLPs.
+                Walk down the <strong>3-layer PCIe stack</strong> on the left side of the diagram: (1) the{' '}
+                <strong>Transaction Layer</strong> builds <strong>TLPs</strong> carrying a 3- or 4-Double-Word (12–16 B)
+                header, optional data payload, and optional <strong>ECRC (End-to-End CRC)</strong> checked by the final
+                receiver; (2) the <strong>Data Link Layer</strong> wraps each TLP with a sequence number and a per-hop{' '}
+                <strong>LCRC (Link CRC)</strong>, holding a copy in a Replay Buffer until the next hop returns an{' '}
+                <code>Ack</code> <strong>DLLP</strong> (or triggers a <code>Nak</code> retransmission on bit errors);
+                and (3) the <strong>Physical Layer</strong> drives differential Tx/Rx SerDes pairs using 128b/130b
+                encoding on Gen3–Gen5 or 256-byte Flits on Gen6.
+              </p>
+              <p>
+                Now look at the <strong>right side</strong>—<strong>Why Completions Must Bypass Blocked Requests</strong>:
+                suppose a GPU fills a PCIe switch&apos;s inbound Non-Posted (<code>MemRd</code>) buffer while waiting for
+                its own earlier read completion (<code>CplD</code>) to return. If <code>MemRd</code> and{' '}
+                <code>CplD</code> shared one FIFO buffer, <code>CplD</code> could never pass the stalled{' '}
+                <code>MemRd</code>—causing instant fabric deadlock! PCIe solves this with separate Virtual Channel
+                credit counters for <strong>Posted (P)</strong>, <strong>Non-Posted (NP)</strong>, and{' '}
+                <strong>Completion (Cpl)</strong> headers and data, advertised via <code>InitFC</code> /{' '}
+                <code>UpdateFC</code> DLLPs. Finally, click through the <code>BitField</code> segments below to see how
+                the 16-bit <strong>BDF (Bus:Device.Function)</strong> Requester ID routes Completions back AND indexes
+                the IOMMU, and why TLPs never cross a 4 KiB page boundary.
               </p>
               <Callout kind="invariant" title="Bandwidth Math: GT/s vs. GB/s Across PCIe Generations">
                 <ul>
@@ -1002,11 +1210,22 @@ writel(IRQ_MASK_ALL, hw->bar0 + INT_MASK_REG);
           ),
           terms: ['dma_wmb', 'Posted MemWr', 'Non-Posted readl flush'],
           notes: (
-            <p>
-              Always keep both rules separate in your mental model: <code>dma_wmb()</code> orders{' '}
-              <em>CPU → RAM vs. CPU → MMIO</em> inside the CPU/root complex, whereas <code>readl()</code> flushes{' '}
-              <em>already-emitted Posted MMIO writes</em> across the external PCIe fabric.
-            </p>
+            <>
+              <p>
+                Always keep both ordering rules separate in your mental model—option <strong>(b)</strong> pairs both
+                hazards accurately. First, <code>dma_wmb()</code> orders <em>CPU → WB RAM vs. CPU → UC MMIO</em> inside
+                the CPU and coherent Root Complex: on ARM64, skipping it lets the <code>writel_relaxed()</code>{' '}
+                doorbell overtake the descriptor stores in the store buffer. Second, <code>readl()</code> flushes{' '}
+                <em>already-emitted Posted MMIO writes</em> across the external PCIe fabric: because{' '}
+                <code>MemWr</code> is Posted, the IRQ-mask write can still be buffered in PCIe switch queues while the
+                CPU spins for 5 µs unless a Non-Posted <code>MemRd</code>/<code>CplD</code> forces it ahead.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(a)</strong> misattributes the error to AMBA CHI and DLLP replay (which
+                is lossless); <strong>(c)</strong> swaps Posted and Non-Posted; <strong>(d)</strong> wrongly claims
+                ARM64 behaves like x86-TSO and that BARs are Write-Back.
+              </p>
+            </>
           ),
         },
       ],

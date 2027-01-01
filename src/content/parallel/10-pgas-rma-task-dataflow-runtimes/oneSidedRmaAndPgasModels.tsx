@@ -159,20 +159,19 @@ export const oneSidedRmaAndPgasModelsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Chapters 7 and 9 lead into Chapter 10:
+                Walk through Panels A and B of the diagram above. In <strong>Panel A (Two-Sided MPI)</strong>, Rank 1
+                never knows in advance that Rank 0 wants 3 hash buckets, so every rank must first stop at a global{' '}
+                <code>MPI_Alltoall</code> metadata exchange just to share send counts—adding <MathFormula tex="O(P)" />{' '}
+                coordination latency and an implicit Bulk Synchronous Parallel (BSP) barrier before a single byte of data
+                moves.
               </p>
-              <ul>
-                <li>
-                  In <strong>regular dense grids and dense linear algebra</strong> (Chapters 5, 6, 9), communication
-                  patterns are known statically ahead of time, so <code>MPI_Sendrecv</code> and{' '}
-                  <code>MPI_Ibcast</code> match naturally.
-                </li>
-                <li>
-                  In <strong>irregular adaptive applications</strong> (AMR meshes, distributed hash tables, graph
-                  traversal, dynamic work-stealing), communication graphs change every millisecond—making two-sided
-                  envelope matching and BSP barriers the dominant scaling bottleneck.
-                </li>
-              </ul>
+              <p>
+                In <strong>Panel B (One-Sided RDMA)</strong>, Ranks 1 and 3 publish their hash tables into an{' '}
+                <code>MPI_Win</code> memory window once at setup. Rank 0 then reads remote entries directly via{' '}
+                <code>MPI_Get</code> over the Network Interface Controller (NIC) while Ranks 1–3 keep computing with zero
+                interruption—cleanly bridging regular dense grids (Chapters 5, 6, 9) to irregular adaptive workloads in
+                Chapter 10.
+              </p>
             </>
           ),
           references: [
@@ -185,97 +184,158 @@ export const oneSidedRmaAndPgasModelsTopic: Topic = {
           ],
         },
         {
+          id: 'rma-epochs-completion-trace',
+          title: 'Worked Trace: RMA Access Epochs & Local vs. Remote Completion',
+          subtitle: 'Hand-tracing Origin Rank 0 → Target Rank 1 step by step to expose the MPI_Win_flush_local race trap',
+          tag: 'Trace · Section 10.1.1',
+          fragments: 0,
+          takeaway:
+            'One-sided RMA separates origin-buffer reuse (MPI_Win_flush_local) from target memory visibility (MPI_Win_flush / MPI_Win_unlock); reading target DRAM before remote flush is a silent data race.',
+          visual: (
+            <StateTrace
+              title="Tracing MPI-3 RMA Consistency & Race Hazard (Origin Rank 0 → Target Rank 1)"
+              columns={['Operation / State', 'Origin Buffer & NIC', 'Target Window & Consistency']}
+              steps={[
+                {
+                  label: 'Win_lock(SHARED, 1)',
+                  status: 'normal',
+                  summary: 'Origin Rank 0 opens a passive-target Access Epoch on Rank 1 without Rank 1 calling any MPI function.',
+                  state: {
+                    'Origin Access Epoch': 'OPEN (SHARED lock on Rank 1)',
+                    'Origin Local src_buf': 'Pinned [42, 99]',
+                    'Target Rank 1 Window': 'Stale [0, 0] (NO read allowed yet)',
+                  },
+                },
+                {
+                  label: 'MPI_Put(src_buf → 1)',
+                  status: 'normal',
+                  summary: 'Non-blocking initiation: RMA op is queued. NEITHER src_buf reuse NOR target visibility is guaranteed yet!',
+                  state: {
+                    'Origin Access Epoch': 'Put in-flight / queued in UCX/IB',
+                    'Origin Local src_buf': 'LOCKED (modifying src_buf = UB!)',
+                    'Target Rank 1 Window': 'Indeterminate (partial DMA possible)',
+                  },
+                },
+                {
+                  label: 'Win_flush_local(1) [TRAP]',
+                  status: 'fault',
+                  summary: 'Local completion ONLY: src_buf can now be reused, BUT if Rank 1 reads its window now it triggers a DATA RACE!',
+                  state: {
+                    'Origin Access Epoch': 'Local DMA drained; NIC ACK pending',
+                    'Origin Local src_buf': 'SAFE to overwrite on Rank 0',
+                    'Target Rank 1 Window': 'RACE HAZARD if read now (bytes may still be on wire!)',
+                  },
+                },
+                {
+                  label: 'Win_flush(1) / Unlock',
+                  status: 'ok',
+                  summary: 'Remote completion: all preceding Put/Accumulate ops are globally visible in Rank 1’s window (provided async progress ran).',
+                  state: {
+                    'Origin Access Epoch': 'Remote RDMA ACK received',
+                    'Origin Local src_buf': 'SAFE',
+                    'Target Rank 1 Window': 'CONSISTENT [42, 99] (safe for Rank 1 read)',
+                  },
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Step through all four rows of the state trace above carefully—notice the stark difference between Step 3
+                and Step 4:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1–2 (<code>Win_lock</code> + <code>MPI_Put</code>):</strong> Submitting <code>MPI_Put</code>{' '}
+                  only enqueues a descriptor; Rank 0 cannot touch <code>src_buf</code> yet, and Rank 1 cannot read its
+                  window.
+                </li>
+                <li>
+                  <strong>Step 3 (<code>Win_flush_local</code> trap):</strong> The NIC finished copying{' '}
+                  <code>[42, 99]</code> out of Rank 0’s memory, so Rank 0 can reuse <code>src_buf</code>—<em>but the
+                  bytes may still be crossing InfiniBand switches!</em> Signaling Rank 1 here produces intermittent stale
+                  reads.
+                </li>
+                <li>
+                  <strong>Step 4 (<code>Win_flush</code>):</strong> Rank 0 waits for the remote RDMA acknowledgment,
+                  making <code>[42, 99]</code> guaranteed visible inside Rank 1’s DRAM.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: 'rma-progress-and-consistency-invariants',
           title: 'Formal Theory: Progress Engines & One-Sided RMA Consistency Invariants',
-          subtitle: 'Unified vs. Separate windows, Access/Exposure epochs, and Local vs. Remote completion',
+          subtitle: 'The four rules governing Unified vs. Separate windows, atomics, and background RDMA progress',
           tag: 'Formal Theory · Section 10.1.1',
           fragments: 1,
           takeaway:
-            'One-sided RMA follows a weak, epoch-based consistency model: MPI_Put/Get visibility is guaranteed ONLY at remote epoch completion (Win_flush / Win_unlock / Win_fence)—never after Win_flush_local!',
+            'Safe RMA demands explicit remote epoch completion, conflict-free writes (exclusive locks or MPI_Accumulate), Unified vs. Separate window synchronization (MPI_Win_sync), and hardware/thread async progress.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <StateTrace
-                title="Tracing MPI-3 RMA Consistency & Race Hazard (Origin Rank 0 → Target Rank 1)"
-                columns={['Operation / State', 'Origin Buffer & NIC', 'Target Window & Consistency']}
-                steps={[
-                  {
-                    label: 'Win_lock(SHARED, 1)',
-                    status: 'normal',
-                    summary: 'Origin Rank 0 opens a passive-target Access Epoch on Rank 1 without Rank 1 calling any MPI function.',
-                    state: {
-                      'Origin Access Epoch': 'OPEN (SHARED lock on Rank 1)',
-                      'Origin Local src_buf': 'Pinned [42, 99]',
-                      'Target Rank 1 Window': 'Stale [0, 0] (NO read allowed yet)',
-                    },
-                  },
-                  {
-                    label: 'MPI_Put(src_buf → 1)',
-                    status: 'normal',
-                    summary: 'Non-blocking initiation: RMA op is queued. NEITHER src_buf reuse NOR target visibility is guaranteed yet!',
-                    state: {
-                      'Origin Access Epoch': 'Put in-flight / queued in UCX/IB',
-                      'Origin Local src_buf': 'LOCKED (modifying src_buf = UB!)',
-                      'Target Rank 1 Window': 'Indeterminate (partial DMA possible)',
-                    },
-                  },
-                  {
-                    label: 'Win_flush_local(1) [TRAP]',
-                    status: 'fault',
-                    summary: 'Local completion ONLY: src_buf can now be reused, BUT if Rank 1 reads its window now it triggers a DATA RACE!',
-                    state: {
-                      'Origin Access Epoch': 'Local DMA drained; NIC ACK pending',
-                      'Origin Local src_buf': 'SAFE to overwrite on Rank 0',
-                      'Target Rank 1 Window': 'RACE HAZARD if read now (bytes may still be on wire!)',
-                    },
-                  },
-                  {
-                    label: 'Win_flush(1) / Unlock',
-                    status: 'ok',
-                    summary: 'Remote completion: all preceding Put/Accumulate ops are globally visible in Rank 1’s window (provided async progress ran).',
-                    state: {
-                      'Origin Access Epoch': 'Remote RDMA ACK received',
-                      'Origin Local src_buf': 'SAFE',
-                      'Target Rank 1 Window': 'CONSISTENT [42, 99] (safe for Rank 1 read)',
-                    },
-                  },
-                ]}
-              />
+              <Callout kind="invariant" title="Four Non-Negotiable One-Sided RMA Invariants">
+                <ol style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.83rem' }}>
+                  <li>
+                    <strong>Local vs. Remote Completion:</strong> <code>MPI_Win_flush_local</code> /{' '}
+                    <code>MPI_Rput</code>+<code>MPI_Wait</code> only free the <em>origin</em> buffer. Target DRAM
+                    visibility requires <code>MPI_Win_flush</code>, <code>MPI_Win_unlock</code>, or{' '}
+                    <code>MPI_Win_fence</code>.
+                  </li>
+                  <li>
+                    <strong>Non-Conflicting Concurrent Writes:</strong> Two <code>MPI_Put</code>s (or a{' '}
+                    <code>Put</code> + local store) targeting overlapping bytes in the same epoch are an{' '}
+                    <strong>undefined data race</strong> unless serialized via <code>MPI_LOCK_EXCLUSIVE</code> or
+                    ordered atomically via <code>MPI_Accumulate</code>.
+                  </li>
+                  <li>
+                    <strong>Unified vs. Separate Memory Model:</strong> On cache-coherent RDMA (<code>MPI_WIN_UNIFIED</code>),
+                    public and private windows alias; on non-coherent accelerators (<code>MPI_WIN_SEPARATE</code>),
+                    an explicit <code>MPI_Win_sync</code> is required to reconcile private caches!
+                  </li>
+                  <li>
+                    <strong>Asynchronous Progress Engine:</strong> Passive-target RMA fails to progress if the target
+                    spends 100 ms in compute without entering MPI—unless hardware RDMA offload (<code>UCX</code> /{' '}
+                    <code>IB</code>) or an async progress thread (<code>MPICH_ASYNC_PROGRESS=1</code>) is active!
+                  </li>
+                </ol>
+              </Callout>
               <Fragment index={1}>
-                <Callout kind="invariant" title="Four Non-Negotiable One-Sided RMA Invariants">
-                  <ol style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.83rem' }}>
-                    <li>
-                      <strong>Local vs. Remote Completion:</strong> <code>MPI_Win_flush_local</code> /{' '}
-                      <code>MPI_Rput</code>+<code>MPI_Wait</code> only free the <em>origin</em> buffer. Target DRAM
-                      visibility requires <code>MPI_Win_flush</code>, <code>MPI_Win_unlock</code>, or{' '}
-                      <code>MPI_Win_fence</code>.
-                    </li>
-                    <li>
-                      <strong>Non-Conflicting Concurrent Writes:</strong> Two <code>MPI_Put</code>s (or a{' '}
-                      <code>Put</code> + local store) targeting overlapping bytes in the same epoch are an{' '}
-                      <strong>undefined data race</strong> unless serialized via <code>MPI_LOCK_EXCLUSIVE</code> or
-                      ordered atomically via <code>MPI_Accumulate</code>.
-                    </li>
-                    <li>
-                      <strong>Unified vs. Separate Memory Model:</strong> On cache-coherent RDMA (<code>MPI_WIN_UNIFIED</code>),
-                      public and private windows alias; on non-coherent accelerators (<code>MPI_WIN_SEPARATE</code>),
-                      an explicit <code>MPI_Win_sync</code> is required to reconcile private caches!
-                    </li>
-                    <li>
-                      <strong>Asynchronous Progress Engine:</strong> Passive-target RMA fails to progress if the target
-                      spends 100 ms in compute without entering MPI—unless hardware RDMA offload (<code>UCX</code> /{' '}
-                      <code>IB</code>) or an async progress thread (<code>MPICH_ASYNC_PROGRESS=1</code>) is active!
-                    </li>
-                  </ol>
-                </Callout>
+                <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    Signaling Protocol After Win_flush
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Wait: once Origin Rank 0 completes <code>MPI_Win_flush(1, win)</code>, how does Target Rank 1 know
+                    data is ready without calling <code>MPI_Recv</code>? Rank 0 either issues a second ordered flag write
+                    (<code>MPI_Put</code> / <code>MPI_Fetch_and_op</code> after <code>Win_flush</code>) or enters an
+                    active-target <code>MPI_Win_fence</code> / lightweight barrier.
+                  </p>
+                </div>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Even after <code>MPI_Win_flush(target)</code> completes on Origin Rank 0, how does Target Rank 1 know it is
-              safe to read? Either Rank 0 writes a monotonic flag via a second ordered <code>MPI_Put</code> /{' '}
-              <code>MPI_Fetch_and_op</code> after <code>Win_flush</code>, or both participate in a lightweight barrier/notification!
-            </p>
+            <>
+              <p>
+                Review these four invariants together because breaking any single one causes silent memory corruption rather
+                than clean crashes:
+              </p>
+              <ul>
+                <li>
+                  <strong>Ordering (Rule 1 + Notification):</strong> Always sequence{' '}
+                  <code>MPI_Put(payload) → MPI_Win_flush() → flag update</code> so Target Rank 1 never polls a ready
+                  flag whose payload DMA is still in flight.
+                </li>
+                <li>
+                  <strong>Hardware Offload (Rule 3 + 4):</strong> Query <code>MPI_WIN_MODEL</code> at startup; if your
+                  system reports <code>MPI_WIN_SEPARATE</code>, call <code>MPI_Win_sync</code> before local loads, and
+                  confirm UCX/OFI hardware RDMA or <code>MPICH_ASYNC_PROGRESS=1</code> is enabled so target compute loops
+                  never starve remote requests.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -317,10 +377,18 @@ export const oneSidedRmaAndPgasModelsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact bug is one of the top two silent corruption sources in production RMA codes—and we will see how
-              tools like <code>MUST</code> detect it automatically in Section 10.2.2.
-            </p>
+            <>
+              <p>
+                Match this scenario back to Step 3 of the worked trace two slides earlier: calling{' '}
+                <code>MPI_Win_flush_local(1)</code> only means the NIC is done reading <code>sendbuf</code> out of Rank
+                0’s RAM—packets can still be crossing InfiniBand switches when Rank 0 flips the notification flag!
+              </p>
+              <p>
+                Replacing <code>MPI_Win_flush_local(1)</code> with <code>MPI_Win_flush(1, win)</code> waits for the
+                remote RDMA acknowledgment from Rank 1 before notifying. This exact missing-remote-flush bug is caught
+                deterministically by runtime verifiers like <code>MUST</code> (covered in Section 10.2.2).
+              </p>
+            </>
           ),
         },
       ],
@@ -342,19 +410,18 @@ export const oneSidedRmaAndPgasModelsTopic: Topic = {
       slides: [
         {
           id: 'mpi3-rma-vs-pgas-code',
-          title: 'MPI-3 RMA vs. PGAS (UPC++ Futures/RPC & OpenSHMEM Symmetric Heap)',
-          subtitle: 'Comparing Win_allocate + CAS against global_ptr<T> and active-message RPCs',
-          tag: 'Core Mechanisms · Section 10.1.2',
-          fragments: 1,
+          title: 'MPI-3 One-Sided RMA Walkthrough: Win_allocate, Lock_all & Fetch_and_op',
+          subtitle: 'Claiming remote atomic slots and writing payloads without interrupting the target CPU',
+          tag: 'Code Walkthrough · Section 10.1.2',
+          fragments: 0,
           takeaway:
-            'PGAS languages/libraries (UPC++, OpenSHMEM) promote remote addresses to typed global pointers with zero tag-matching overhead; UPC++ adds non-blocking futures and remote RPCs for pointer-chasing.',
+            'MPI_Win_allocate registers symmetric RDMA memory, MPI_Win_lock_all avoids per-call lock round trips, and MPI_Fetch_and_op + MPI_Win_flush executes lock-free remote queue appends in hardware.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <CodeWalkthrough
-                title="MPI-3 Passive-Target RMA Lock-Free Counter & Window Update"
-                filename="mpi3_rma_atomic.c"
-                language="c"
-                code={`// Allocate RDMA-ready symmetric memory directly via MPI_Win_allocate
+            <CodeWalkthrough
+              title="MPI-3 Passive-Target RMA Lock-Free Counter & Window Update"
+              filename="mpi3_rma_atomic.c"
+              language="c"
+              code={`// Allocate RDMA-ready symmetric memory directly via MPI_Win_allocate
 int *win_mem;
 MPI_Win win;
 MPI_Win_allocate(sizeof(int) * N, sizeof(int), MPI_INFO_NULL, MPI_COMM_WORLD, &win_mem, &win);
@@ -371,78 +438,123 @@ MPI_Win_flush(0, win);  // Guarantees prev_idx is valid locally AND Rank 0 updat
 MPI_Put(&payload, 1, MPI_DOUBLE, /*target=*/0, prev_idx, 1, MPI_DOUBLE, win);
 MPI_Win_flush(0, win);
 MPI_Win_unlock_all(win);`}
-                steps={[
-                  {
-                    title: 'Allocate RDMA-pinned window memory',
-                    lines: [2, 3, 4],
-                    tag: 'Win_allocate',
-                    explanation:
-                      'MPI_Win_allocate lets the MPI/UCX runtime allocate contiguous, NIC-registered memory (or shared memory intra-node) for zero-copy Put/Get/Atomics.',
-                  },
-                  {
-                    title: 'Open persistent lock_all passive epoch',
-                    lines: [7],
-                    tag: 'Passive Epoch',
-                    explanation:
-                      'MPI_Win_lock_all opens a shared access epoch to all ranks once per phase, avoiding per-transfer lock round-trips.',
-                  },
-                  {
-                    title: 'Atomic Fetch_and_op + remote Win_flush',
-                    lines: [11, 12],
-                    tag: 'RMA Atomic',
-                    explanation:
-                      'Hardware InfiniBand/RoCE NIC atomics execute fetch-and-add on Rank 0 without interrupting Rank 0’s CPU; Win_flush ensures prev_idx is ready before using it.',
-                  },
-                  {
-                    title: 'Write payload & flush before signaling',
-                    lines: [15, 16, 17],
-                    tag: 'Remote Completion',
-                    explanation:
-                      'MPI_Put writes directly into the claimed slot, and Win_flush guarantees Rank 0 memory holds the payload prior to barrier/unlock.',
-                  },
-                ]}
-              />
-              <Fragment index={1}>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                    gap: '0.75rem',
-                  }}
-                >
-                  <div className="panel-box" style={{ borderColor: 'var(--accent)', minWidth: 0 }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      OpenSHMEM (Symmetric Heap RMA)
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Every PE (rank) allocates identical offsets via <code>shmem_malloc()</code>. Calls like{' '}
-                      <code>shmem_put_nbi()</code> + <code>shmem_quiet()</code> strip away MPI communicators, tags, and
-                      datatypes for ultra-low <MathFormula tex="\alpha" /> latency (<MathFormula tex="\sim 1\,\mu\text{s}" />)
-                      on Cray Slingshot / InfiniBand.
-                    </p>
+              steps={[
+                {
+                  title: 'Allocate RDMA-pinned window memory',
+                  lines: [2, 3, 4],
+                  tag: 'Win_allocate',
+                  explanation:
+                    'MPI_Win_allocate lets the MPI/UCX runtime allocate contiguous, NIC-registered memory (or shared memory intra-node) for zero-copy Put/Get/Atomics.',
+                },
+                {
+                  title: 'Open persistent lock_all passive epoch',
+                  lines: [7],
+                  tag: 'Passive Epoch',
+                  explanation:
+                    'MPI_Win_lock_all opens a shared access epoch to all ranks once per phase, avoiding per-transfer lock round-trips.',
+                },
+                {
+                  title: 'Atomic Fetch_and_op + remote Win_flush',
+                  lines: [11, 12],
+                  tag: 'RMA Atomic',
+                  explanation:
+                    'Hardware InfiniBand/RoCE NIC atomics execute fetch-and-add on Rank 0 without interrupting Rank 0’s CPU; Win_flush ensures prev_idx is ready before using it.',
+                },
+                {
+                  title: 'Write payload & flush before signaling',
+                  lines: [15, 16, 17],
+                  tag: 'Remote Completion',
+                  explanation:
+                    'MPI_Put writes directly into the claimed slot, and Win_flush guarantees Rank 0 memory holds the payload prior to barrier/unlock.',
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Walk down the 17 lines of C above step by step to see a lock-free distributed append without a single{' '}
+                <code>MPI_Send</code> or <code>MPI_Recv</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Lines 4 &amp; 7:</strong> <code>MPI_Win_allocate</code> pins RDMA-capable memory on every rank,
+                  and <code>MPI_Win_lock_all(MPI_MODE_NOCHECK)</code> opens one long-lived shared epoch instead of paying
+                  lock/unlock handshakes per item.
+                </li>
+                <li>
+                  <strong>Lines 11–16:</strong> Notice the two separate <code>MPI_Win_flush(0, win)</code> barriers! The
+                  first ensures <code>prev_idx</code> returned from the remote InfiniBand atomic fetch-and-add before
+                  Rank 0 uses it as an array offset; the second ensures <code>payload</code> actually lands in Rank 0’s
+                  slot before unlocking.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
+          id: 'pgas-openshmem-and-upcxx-rpc',
+          title: 'PGAS Models: OpenSHMEM Symmetric Heap vs. UPC++ Futures & RPC',
+          subtitle: 'Partitioned Global Address Space (PGAS) typed pointers and 1-RTT Active Messages for pointer-chasing',
+          tag: 'Mechanism · Section 10.1.2',
+          fragments: 1,
+          takeaway:
+            'PGAS frameworks expose remote memory as global pointers with ~1 μs RDMA overhead (OpenSHMEM) or composable Futures + 1-RTT Active Message RPCs (UPC++) that turn multi-hop pointer chasing into one round trip.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '0.75rem',
+                }}
+              >
+                <div className="panel-box" style={{ borderColor: 'var(--accent)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    OpenSHMEM (Symmetric Heap RMA)
                   </div>
-                  <div className="panel-box" style={{ borderColor: 'var(--ok)', minWidth: 0 }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      UPC++ (Global Pointers, Futures &amp; RPC)
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      Wraps <code>(rank, addr)</code> in <code>upcxx::global_ptr&lt;T&gt;</code>;{' '}
-                      <code>upcxx::rget()</code> returns a composable <code>upcxx::future&lt;T&gt;</code>, and{' '}
-                      <code>upcxx::rpc(target, fn, args)</code> ships a lightweight <strong>Active Message</strong> to
-                      execute a pointer-chase or hash insert directly on the owner node in 1 RTT!
-                    </p>
-                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Every Processing Element (PE / rank) allocates identical virtual offsets via{' '}
+                    <code>shmem_malloc()</code>. Calls like <code>shmem_put_nbi()</code> +{' '}
+                    <code>shmem_quiet()</code> strip away MPI communicators, tags, and derived datatypes for ultra-low{' '}
+                    <MathFormula tex="\alpha" /> latency (<MathFormula tex="\sim 1\,\mu\text{s}" />) on Cray Slingshot and
+                    InfiniBand.
+                  </p>
                 </div>
+                <div className="panel-box" style={{ borderColor: 'var(--ok)', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    UPC++ (Global Pointers, Futures &amp; RPC)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    Wraps <code>(rank, addr)</code> inside typed <code>upcxx::global_ptr&lt;T&gt;</code>;{' '}
+                    <code>upcxx::rget()</code> returns a composable <code>upcxx::future&lt;T&gt;</code>, and{' '}
+                    <code>upcxx::rpc(target, fn, args)</code> ships a lightweight <strong>Active Message</strong> to
+                    execute a pointer chase or hash insert directly on the owner node in 1 RTT!
+                  </p>
+                </div>
+              </div>
+              <Fragment index={1}>
+                <Callout kind="invariant" title="Worked Latency Win: Linked-Bucket Insert in 1 RTT vs. 3 RTTs">
+                  Suppose Rank 0 wants to insert key <code>k</code> into a chained hash bucket owned by Rank 1. Using raw
+                  one-sided <code>Get</code>/<code>Put</code> requires: (1) fetch bucket head pointer (1 RTT), (2) acquire
+                  remote CAS lock (1 RTT), (3) write new node + release (1 RTT) = <strong>3+ sequential round trips (~6–12 μs)</strong>.
+                  With <code>upcxx::rpc(1, insert_fn, k, v)</code>, Rank 0 sends the key/value once and Rank 1 updates its
+                  local bucket in L1 cache in <strong>1 RTT (~2 μs)</strong>!
+                </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Compare <strong>one-sided Put/Get</strong> vs. <strong>Active Messages (<code>upcxx::rpc</code>)</strong>:
-              if Rank 0 wants to insert into a linked-list bucket on Rank 1, naive RMA requires 2–4 sequential{' '}
-              <code>MPI_Fetch_and_op</code> / <code>MPI_Get</code> RTTs across the network. Sending a single{' '}
-              <code>upcxx::rpc(1, insert_fn, key, val)</code> moves the <em>compute to the data</em> in 1 RTT!
-            </p>
+            <>
+              <p>
+                Compare both PGAS columns above against raw MPI-3 RMA on the previous slide. In <strong>OpenSHMEM</strong>,
+                all ranks mirror offsets on a symmetric heap so remote writes compile straight to NIC RDMA offsets with
+                zero envelope overhead. In <strong>UPC++</strong>, <code>global_ptr&lt;T&gt;</code> and futures let you
+                pipeline hundreds of non-blocking reads cleanly, while Active Messages (<code>upcxx::rpc</code>) flip the
+                paradigm whenever pointer-chasing would take multiple network round trips: instead of pulling data to the
+                compute, ship a tiny lambda to the node holding the data!
+              </p>
+            </>
           ),
           references: [
             {
@@ -511,12 +623,20 @@ MPI_Win_unlock_all(win);`}
             </div>
           ),
           notes: (
-            <p>
-              Note the hardware difference intra-node vs. inter-node in <code>NVSHMEM</code>: within an 8-GPU NVLink/NVSwitch
-              node, <code>nvshmem_put</code> compiles down to direct GPU global store instructions (<code>STG</code>) over
-              NVLink peer mappings; across nodes, <code>IBGDA</code> allows the GPU to ring InfiniBand ConnectX-7/8 NIC
-              doorbells directly without touching the host x86/ARM CPU!
-            </p>
+            <>
+              <p>
+                Compare the red fault path against the green return path in the sequence diagram above. In legacy GPU
+                pipelines, a kernel must stop (<code>cudaStreamSynchronize</code>, ~8–15 µs), notify the host CPU to post{' '}
+                <code>MPI_Isend</code>, and relaunch the next GPU kernel (+11–25 µs)—turning sub-millisecond MoE token
+                hops into CPU launch stalls!
+              </p>
+              <p>
+                <strong>NVSHMEM</strong> removes the CPU entirely: intra-node, <code>nvshmem_put</code> compiles to a
+                direct GPU global store (<code>STG</code>) across NVLink; inter-node via <strong>IBGDA</strong>, a single
+                warp leader writes one Work Queue Element (WQE) and rings the ConnectX-7/8 InfiniBand doorbell straight
+                from GPU memory (~2.4 µs), avoiding per-thread doorbell storms.
+              </p>
+            </>
           ),
           references: [
             {
@@ -566,10 +686,18 @@ MPI_Win_unlock_all(win);`}
             />
           ),
           notes: (
-            <p>
-              This warp-coalesced pattern is the exact engine behind 2024–2026 fused MoE All-to-All and disaggregated
-              KV-cache kernels!
-            </p>
+            <>
+              <p>
+                Re-read the two bottlenecks side by side to lock in the hardware mental model: calling scalar{' '}
+                <code>nvshmem_float_put()</code> from 256 threads per block turns one 1 KiB token transfer into 256 tiny
+                PCIe MMIO doorbell writes hammering the same NIC Queue Pair lock.
+              </p>
+              <p>
+                Switching to warp-coalesced <code>nvshmemx_putmem_nbi_warp()</code> elects one leader lane to post a
+                single contiguous 1 KiB WQE over IBGDA—the exact pattern behind 2024–2026 fused Mixture-of-Experts (MoE)
+                All-to-All and disaggregated LLM KV-cache kernels.
+              </p>
+            </>
           ),
         },
       ],

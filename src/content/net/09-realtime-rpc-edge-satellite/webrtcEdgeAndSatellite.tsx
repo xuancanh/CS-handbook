@@ -46,8 +46,8 @@ function MouthToEarBudgetSvg() {
 
       {/* 150 ms vertical threshold line */}
       <line x1="464" y1="26" x2="464" y2="174" stroke="var(--warn)" strokeWidth="2" strokeDasharray="5 4" />
-      <rect x="394" y="174" width="144" height="20" rx="4" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="466" y="187.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+      <rect x="376" y="174" width="178" height="20" rx="4" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="465" y="187.5" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
         150 ms Conversational Limit
       </text>
 
@@ -62,20 +62,20 @@ function MouthToEarBudgetSvg() {
       <rect x="84" y="114" width="110" height="36" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" />
       <text x="139" y="136" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--teal)">35 ms</text>
 
-      <rect x="198" y="114" width="374" height="36" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
-      <text x="385" y="129" textAnchor="middle" fontSize="9.3" fontWeight="750" fill="var(--danger)">
+      <rect x="198" y="114" width="400" height="36" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <text x="398" y="129" textAnchor="middle" fontSize="9.1" fontWeight="750" fill="var(--danger)">
         TCP HoL Stall: Retransmit + Wait for 1 Lost Packet (+150–250 ms)
       </text>
-      <text x="385" y="143" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Newer audio frames sit trapped in kernel recv buffer while speaker freezes!
+      <text x="398" y="143" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Newer frames sit trapped in kernel recv buffer; speaker freezes!
       </text>
 
-      <rect x="576" y="114" width="114" height="36" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="633" y="129" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--warn)">Inflated Jitter</text>
-      <text x="633" y="143" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">+60 ms catchup</text>
+      <rect x="604" y="114" width="114" height="36" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="661" y="129" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--warn)">Inflated Jitter</text>
+      <text x="661" y="143" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">+60 ms catchup</text>
 
-      <rect x="694" y="114" width="80" height="36" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="734" y="136" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">25 ms</text>
+      <rect x="722" y="114" width="76" height="36" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="760" y="136" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">25 ms</text>
     </svg>
   );
 }
@@ -83,76 +83,76 @@ function MouthToEarBudgetSvg() {
 function AdaptiveJitterBufferSvg() {
   return (
     <svg
-      viewBox="0 0 860 156"
+      viewBox="0 0 900 160"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Adaptive jitter buffer smoothing uneven WAN packet arrival intervals into steady 20 ms Opus audio playout ticks while dropping an overly late packet and invoking Packet Loss Concealment"
     >
-      <rect x="8" y="8" width="844" height="140" rx="9" fill="var(--bg-elevated)" stroke="var(--purple-border)" strokeWidth="1.5" />
-      <text x="430" y="27" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--purple)">
+      <rect x="8" y="8" width="884" height="144" rx="9" fill="var(--bg-elevated)" stroke="var(--purple-border)" strokeWidth="1.5" />
+      <text x="450" y="27" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--purple)">
         Adaptive Jitter Buffer (30 ms Playout Hold): Trading Bounded Delay for Smooth Audio
       </text>
 
       {/* Left: Uneven WAN Arrivals */}
-      <rect x="22" y="40" width="248" height="94" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="146" y="57" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--text)">
+      <rect x="18" y="40" width="298" height="94" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="167" y="57" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--text)">
         1. Bursty WAN Arrivals (Sent q=20 ms)
       </text>
-      <rect x="34" y="66" width="52" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="60" y="81.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">#1 +12ms</text>
+      <rect x="28" y="66" width="64" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="60" y="81.5" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">#1 +12ms</text>
 
-      <rect x="92" y="66" width="52" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="118" y="81.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">#2 +26ms</text>
+      <rect x="98" y="66" width="64" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="130" y="81.5" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">#2 +26ms</text>
 
-      <rect x="150" y="66" width="52" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="176" y="81.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">#3 +18ms</text>
+      <rect x="168" y="66" width="64" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="200" y="81.5" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--ok)">#3 +18ms</text>
 
-      <rect x="208" y="66" width="52" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="234" y="81.5" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">#4 +65ms</text>
+      <rect x="238" y="66" width="64" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="270" y="81.5" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">#4 +65ms</text>
 
-      <text x="146" y="109" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="167" y="109" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         Wi-Fi/router queues stretch spacing unpredictably
       </text>
-      <text x="146" y="124" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)">
+      <text x="167" y="124" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)">
         #4 arrives 35 ms PAST playout deadline!
       </text>
 
       {/* Arrow */}
-      <line x1="270" y1="86" x2="300" y2="86" stroke="var(--purple)" strokeWidth="2.2" />
-      <polygon points="304,86 296,81 296,91" fill="var(--purple)" />
+      <line x1="316" y1="86" x2="340" y2="86" stroke="var(--purple)" strokeWidth="2.2" />
+      <polygon points="344,86 336,81 336,91" fill="var(--purple)" />
 
       {/* Center: Adaptive Jitter Buffer */}
-      <rect x="304" y="40" width="236" height="94" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="422" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--purple)">
+      <rect x="344" y="40" width="248" height="94" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="468" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--purple)">
         2. Jitter Buffer (Reorder + Hold)
       </text>
-      <text x="422" y="76" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="468" y="76" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Target Depth = 30 ms (adapts 20–60 ms)
       </text>
-      <text x="422" y="95" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="468" y="95" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         • Sorts packets by RTP Sequence Number
       </text>
-      <text x="422" y="111" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="468" y="111" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         • Holds early #1–#3 so speaker never starves
       </text>
-      <text x="422" y="126" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)">
+      <text x="468" y="126" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--danger)">
         • Drops late #4 → invokes Opus PLC / FEC
       </text>
 
       {/* Arrow */}
-      <line x1="540" y1="86" x2="570" y2="86" stroke="var(--ok)" strokeWidth="2.2" />
-      <polygon points="574,86 566,81 566,91" fill="var(--ok)" />
+      <line x1="592" y1="86" x2="616" y2="86" stroke="var(--ok)" strokeWidth="2.2" />
+      <polygon points="620,86 612,81 612,91" fill="var(--ok)" />
 
       {/* Right: Steady Playout */}
-      <rect x="574" y="40" width="264" height="94" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="706" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--ok)">
+      <rect x="620" y="40" width="262" height="94" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="751" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--ok)">
         3. Steady 20 ms Playout to Speaker
       </text>
       {[
-        { x: 586, lbl: '#1', ok: true },
-        { x: 648, lbl: '#2', ok: true },
-        { x: 710, lbl: '#3', ok: true },
-        { x: 772, lbl: 'PLC', ok: false },
+        { x: 632, lbl: '#1', ok: true },
+        { x: 694, lbl: '#2', ok: true },
+        { x: 756, lbl: '#3', ok: true },
+        { x: 818, lbl: 'PLC', ok: false },
       ].map((f) => (
         <g key={f.lbl}>
           <rect
@@ -177,10 +177,10 @@ function AdaptiveJitterBufferSvg() {
           </text>
         </g>
       ))}
-      <text x="706" y="109" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="751" y="109" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         Zero robotic stutter; PLC synthesizes missing 20 ms
       </text>
-      <text x="706" y="124" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
+      <text x="751" y="124" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--ok)">
         Total mouth-to-ear stays locked at ~110 ms!
       </text>
     </svg>
@@ -202,18 +202,18 @@ function GccDelayGradientSvg() {
       </text>
 
       {/* Axes */}
-      <line x1="46" y1="154" x2="416" y2="154" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <line x1="46" y1="44" x2="46" y2="154" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="232" y="175" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+      <line x1="52" y1="154" x2="416" y2="154" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <line x1="52" y1="44" x2="52" y2="154" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="234" y="175" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
         Time → (T_i = send time, t_i = arrival time)
       </text>
-      <text x="24" y="100" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" transform="rotate(-90 24 100)">
+      <text x="30" y="100" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)" transform="rotate(-90 30 100)">
         Queue Delay
       </text>
 
       {/* CUBIC dashed disaster curve */}
       <path
-        d="M 50 146 L 126 144 L 210 96 L 268 50 L 275 146 L 372 72"
+        d="M 56 146 L 128 144 L 210 96 L 268 50 L 275 146 L 372 72"
         fill="none"
         stroke="var(--danger)"
         strokeWidth="1.8"
@@ -225,7 +225,7 @@ function GccDelayGradientSvg() {
 
       {/* GCC smooth curve */}
       <path
-        d="M 50 148 L 126 147 L 184 124 L 214 132 L 258 144 L 406 146"
+        d="M 56 148 L 128 147 L 184 124 L 214 132 L 258 144 L 406 146"
         fill="none"
         stroke="var(--ok)"
         strokeWidth="2.8"
@@ -247,22 +247,22 @@ function GccDelayGradientSvg() {
 
       {/* Compact worked table */}
       <rect x="462" y="38" width="374" height="66" rx="6" fill="var(--bg-code)" stroke="var(--border-strong)" />
-      <text x="472" y="53" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+      <text x="474" y="53" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
         Pkt   Send T_i   Recv t_i   Inter-Arr Δd   Trendline / Kalman
       </text>
-      <text x="472" y="69" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="474" y="69" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         #1      0 ms      35 ms      baseline      steady (0 ms)
       </text>
-      <text x="472" y="83" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="474" y="83" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--warn)">
         #2     10 ms      48 ms      (13−10)=+3ms  queue growing!
       </text>
-      <text x="472" y="97" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <text x="474" y="97" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         #3     20 ms      62 ms      (14−10)=+4ms  OVERUSE → throttle!
       </text>
 
       <rect x="462" y="111" width="182" height="32" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
       <text x="553" y="125" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--purple)">RTCP NACK / PLI</text>
-      <text x="553" y="138" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">Fast RTX or fresh keyframe</text>
+      <text x="553" y="138" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">Fast RTX or fresh keyframe</text>
 
       <rect x="654" y="111" width="182" height="32" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="745" y="125" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">Encoder Adaptation</text>
@@ -528,21 +528,21 @@ function HttpCacheLifecycleSvg() {
         1. RFC 9111 Cache Lifecycle: Cache-Control: max-age=60, stale-while-revalidate=30
       </text>
 
-      <rect x="24" y="38" width="246" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="147" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--ok)">t = 0..60 s · HIT (FRESH)</text>
-      <text x="147" y="74" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Served in 5 ms from Edge RAM</text>
+      <rect x="24" y="38" width="242" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="145" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--ok)">t = 0..60 s · HIT (FRESH)</text>
+      <text x="145" y="74" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Served in 5 ms from Edge RAM</text>
 
-      <line x1="270" y1="62" x2="294" y2="62" stroke="var(--warn)" strokeWidth="2.2" />
+      <line x1="266" y1="62" x2="284" y2="62" stroke="var(--warn)" strokeWidth="2.2" />
 
-      <rect x="294" y="38" width="318" height="48" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="453" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--warn)">t = 60..90 s · STALE (Serve 5 ms + Async Refresh)</text>
-      <text x="453" y="74" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">User gets stale immediately; Edge sends If-None-Match ETag</text>
+      <rect x="284" y="38" width="336" height="48" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="452" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--warn)">t = 60..90 s · STALE (Serve 5 ms + Async Refresh)</text>
+      <text x="452" y="74" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Serves stale instantly; Edge checks If-None-Match ETag</text>
 
-      <line x1="612" y1="62" x2="636" y2="62" stroke="var(--ok)" strokeWidth="2.2" />
+      <line x1="620" y1="62" x2="638" y2="62" stroke="var(--ok)" strokeWidth="2.2" />
 
-      <rect x="636" y="38" width="200" height="48" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="736" y="57" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--teal)">304 Not Modified → FRESH</text>
-      <text x="736" y="74" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">TTL resets · 0 body bytes sent!</text>
+      <rect x="638" y="38" width="198" height="48" rx="6" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="737" y="57" textAnchor="middle" fontSize="9.2" fontWeight="750" fill="var(--teal)">304 Not Modified → FRESH</text>
+      <text x="737" y="74" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">TTL resets · 0 body bytes sent!</text>
 
       {/* Bottom: Dynamic API TLS 1.3 Offload */}
       <rect x="10" y="108" width="840" height="82" rx="9" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
@@ -1205,7 +1205,7 @@ function WebRtcJitterGccLab() {
               Green = Played Smoothly · Amber = Opus PLC/FEC · Red = Late Drop (jitter &gt; {jitterTarget} ms)
             </span>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '0.45rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', minWidth: 0, gap: '0.45rem' }}>
             {metrics.packets.map((p) => {
               const color =
                 p.status === 'ok' ? 'var(--ok)' : p.status === 'plc' ? 'var(--warn)' : 'var(--danger)';
@@ -1220,6 +1220,7 @@ function WebRtcJitterGccLab() {
                   key={p.seq}
                   className="mono"
                   style={{
+                    minWidth: 0,
                     padding: '0.35rem 0.45rem',
                     borderRadius: 6,
                     background: bg,
@@ -1308,7 +1309,7 @@ export const webrtcAndEdgeTopic: Topic = {
                       Human Conversational Physics (ITU-T G.114)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Below <strong>150 ms</strong> one-way feels instant; above <strong>300 ms</strong> speakers talk over each other. An adaptive <strong>Jitter Buffer</strong> absorbs ~30 ms of WAN timing variance, while the <strong>Opus</strong> audio codec masks a single dropped 20 ms packet via <strong>PLC</strong> (Packet Loss Concealment, synthesizing missing audio) or <strong>media FEC</strong> (in-band redundant audio)—whereas TCP Head-of-Line stalls freeze every newer frame!
+                      Below <strong>150 ms</strong> one-way feels instant; above <strong>300 ms</strong> speakers talk over each other. <strong>WebRTC (Web Real-Time Communication)</strong> runs over UDP using <strong>SRTP</strong> (Secure Real-Time Transport Protocol — AES-encrypted media): an adaptive <strong>Jitter Buffer</strong> absorbs ~30 ms of WAN timing variance, while <strong>Opus PLC</strong> (Packet Loss Concealment) or <strong>media FEC</strong> masks a dropped 20 ms frame—avoiding TCP <strong>HoL (Head-of-Line blocking)</strong> stalls!
                     </p>
                   </div>
                 </Fragment>
@@ -1328,7 +1329,10 @@ export const webrtcAndEdgeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that even <strong>QUIC reliable streams</strong> (HTTP/3) suffer inside a <em>single</em> stream if you put continuous audio frames onto one reliable QUIC stream—losing packet #42 still blocks packet #43 until retransmitted! That is why real-time transport either uses <strong>WebRTC (UDP/SRTP)</strong> or <strong>QUIC Unreliable Datagrams (RFC 9221 / Media over QUIC)</strong>.
+                Walk through the <strong>MouthToEarBudgetSvg</strong> segment math step by step. On a healthy <strong>WebRTC (UDP/SRTP)</strong> call, each frame passes through four stages: (1) <strong>20 ms</strong> microphone capture &amp; Opus frame batching, (2) <strong>35 ms</strong> one-way WAN transit, (3) <strong>30 ms</strong> Adaptive Jitter Buffer hold to smooth arrival variance, and (4) <strong>25 ms</strong> audio decode &amp; speaker render—summing to <span className="mono">20 + 35 + 30 + 25 = 110 ms</span>, comfortably under the <strong>150 ms ITU-T G.114</strong> conversational limit.
+              </p>
+              <p>
+                Now compare the bottom bar under <strong>1% random packet loss</strong> over TCP/WebSockets: after the same <span className="mono">20 ms</span> capture and <span className="mono">35 ms</span> WAN transit, one dropped packet triggers a <strong>+150–250 ms TCP Head-of-Line (HoL) stall</strong>—newer audio frames sit trapped in the kernel <span className="mono">recv</span> buffer waiting for that single retransmission—plus <strong>+60 ms</strong> inflated jitter catchup and <span className="mono">25 ms</span> render, pushing latency to <strong>280+ ms</strong> and causing talk-over collisions. Even <strong>QUIC reliable streams</strong> (HTTP/3) suffer inside a single stream if audio frames share one ordered stream, which is why real-time transport uses <strong>WebRTC (UDP/SRTP)</strong> or <strong>QUIC Unreliable Datagrams (RFC 9221 / Media over QUIC)</strong>.
               </p>
               <Callout kind="invariant" title="Timeliness Over Completeness">
                 <p>
@@ -1357,7 +1361,7 @@ export const webrtcAndEdgeTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <BitField
-                title="RTP Fixed Header (12 Bytes — RFC 3550, paired with RTCP Control Protocol)"
+                title="RTP (Real-time Transport Protocol) Fixed Header (12 Bytes — RFC 3550, paired with RTCP Control Protocol)"
                 wordWidthLabel="96-bit header over UDP (encrypted as SRTP in WebRTC)"
                 defaultSelectedId="seq"
                 segments={[
@@ -1369,7 +1373,7 @@ export const webrtcAndEdgeTopic: Topic = {
                     widthWeight: 1.2,
                     tone: 'default',
                     description:
-                      'Version (2 bits = 2), Padding flag, Header Extension flag (X=1 enables TWCC transport-wide sequence numbers!), and CSRC contributor count (4 bits).',
+                      'Version (2 bits = 2), Padding flag, Header Extension flag (X=1 enables TWCC [Transport-Wide Congestion Control] shared sequence numbers), and CSRC (Contributing Source — mixed participants in a conference stream) count (4 bits).',
                   },
                   {
                     id: 'mpt',
@@ -1389,7 +1393,7 @@ export const webrtcAndEdgeTopic: Topic = {
                     widthWeight: 1.7,
                     tone: 'accent',
                     description:
-                      '16-bit counter incremented by +1 per RTP packet sent. Lets the jitter buffer reorder out-of-order UDP datagrams and spot missing gaps immediately for RTCP NACK.',
+                      '16-bit counter incremented by +1 per RTP packet sent. Lets the jitter buffer reorder out-of-order UDP datagrams and spot gaps immediately for RTCP NACK (Negative Acknowledgment — requesting retransmit of a missing packet).',
                     hardwareEffect: 'Without Sequence Number, UDP gives zero ordering or gap-detection visibility.',
                   },
                   {
@@ -1416,6 +1420,13 @@ export const webrtcAndEdgeTopic: Topic = {
                 ]}
               />
               <AdaptiveJitterBufferSvg />
+              <div className="lab-banner" style={{ fontSize: '0.78rem' }}>
+                <span>
+                  <strong>RTCP (Real-time Transport Control Protocol):</strong> Companion control packets carrying loss stats,{' '}
+                  <strong>NACK</strong> (Negative Acknowledgment — fast retransmit request), and <strong>TWCC</strong>{' '}
+                  (Transport-Wide Congestion Control) arrival timestamps.
+                </span>
+              </div>
             </div>
           ),
           notes: (
@@ -1448,66 +1459,74 @@ export const webrtcAndEdgeTopic: Topic = {
           takeaway:
             'WebRTC exchanges codecs and fingerprints out-of-band via SDP, punches NATs with ICE, derives peer-to-peer keys via DTLS over UDP, and carries encrypted audio/video in SRTP plus DataChannels in SCTP.',
           visual: (
-            <SequenceDiagram
-              title="WebRTC Session Setup: Out-of-Band Signaling → Direct Encrypted UDP Media"
-              actors={[
-                { id: 'a', label: 'Browser A', sublabel: 'Behind Home NAT' },
-                { id: 'sig', label: 'Signaling Svc', sublabel: 'HTTPS / WS' },
-                { id: 'stun', label: 'STUN / TURN', sublabel: 'Public Relay' },
-                { id: 'b', label: 'Peer B / SFU', sublabel: 'Media Peer' },
-              ]}
-              steps={[
-                {
-                  from: 'a',
-                  to: 'sig',
-                  label: '1. SDP Offer (Codecs + ICE ufrag/pwd + DTLS SHA-256 fingerprint)',
-                  detail:
-                    'SDP (Session Description Protocol) is a plain-text manifest listing supported codecs (Opus, VP9, AV1), ICE session credentials (ufrag = username fragment, pwd = password), and Browser A’s self-signed DTLS certificate fingerprint.',
-                  cost: '~30 ms',
-                },
-                {
-                  from: 'sig',
-                  to: 'b',
-                  label: '2. Forward Offer → Return SDP Answer',
-                  detail:
-                    'WebRTC deliberately does NOT standardize signaling—apps carry SDP over HTTPS, WebSockets, or gRPC. Peer B replies with its chosen codecs and DTLS fingerprint.',
-                  cost: '~30 ms',
-                  kind: 'return',
-                },
-                {
-                  from: 'a',
-                  to: 'stun',
-                  label: '3. ICE Candidate Gathering (Host, STUN srflx, TURN relay)',
-                  detail:
-                    'Building on Ch 3: ICE (RFC 8445) discovers local LAN IPs (obfuscated via mDNS .local), asks STUN for public Server-Reflexive (srflx) NAT IP:port, and reserves a TURN fallback relay for Symmetric NATs.',
-                  cost: '1 RTT',
-                },
-                {
-                  from: 'a',
-                  to: 'b',
-                  label: '4. ICE Connectivity Checks (UDP Hole Punching)',
-                  detail:
-                    'Both peers exchange authenticated STUN Binding probes (UDP request/response liveness packets signed with ufrag/pwd) across candidate pairs to punch stateful NAT pinholes and pick the lowest-RTT path.',
-                  cost: '1–2 RTT',
-                },
-                {
-                  from: 'a',
-                  to: 'b',
-                  label: '5. DTLS Handshake over UDP (Key Exchange + Fingerprint Check)',
-                  detail:
-                    'DTLS (Datagram TLS) performs an ephemeral ECDHE handshake over the winning UDP 5-tuple, verifying each peer’s cert matches the SDP fingerprint (preventing MITM) and exporting SRTP encryption keys.',
-                  cost: '1–2 RTT',
-                },
-                {
-                  from: 'a',
-                  to: 'b',
-                  label: '6. SRTP Encrypted Media + SCTP-over-DTLS DataChannels',
-                  detail:
-                    'Audio/video flows as AES-GCM encrypted SRTP (RFC 3711). Arbitrary app data (AI transcripts, game state) flows over SCTP (Stream Control Transmission Protocol) tunneled over DTLS/UDP—giving multi-stream partial reliability while passing NATs that block native IP-proto-132 SCTP.',
-                  cost: 'Continuous',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <SequenceDiagram
+                title="WebRTC Session Setup: Out-of-Band Signaling → Direct Encrypted UDP Media"
+                actors={[
+                  { id: 'a', label: 'Browser A', sublabel: 'Behind Home NAT' },
+                  { id: 'sig', label: 'Signaling Svc', sublabel: 'HTTPS / WS' },
+                  { id: 'stun', label: 'STUN / TURN', sublabel: 'Public Relay' },
+                  { id: 'b', label: 'Peer B / SFU', sublabel: 'Media Peer' },
+                ]}
+                steps={[
+                  {
+                    from: 'a',
+                    to: 'sig',
+                    label: '1. SDP Offer (Codecs + ICE ufrag/pwd + DTLS SHA-256 fingerprint)',
+                    detail:
+                      'SDP (Session Description Protocol) is a plain-text manifest listing supported codecs (Opus, VP9, AV1), ICE (Interactive Connectivity Establishment) session credentials (ufrag = username fragment, pwd = password), and Browser A’s self-signed DTLS certificate fingerprint.',
+                    cost: '~30 ms',
+                  },
+                  {
+                    from: 'sig',
+                    to: 'b',
+                    label: '2. Forward Offer → Return SDP Answer',
+                    detail:
+                      'WebRTC deliberately does NOT standardize signaling—apps carry SDP over HTTPS, WebSockets, or gRPC. Peer B (or an SFU — Selective Forwarding Unit, a media router forwarding encrypted streams without transcoding) replies with its chosen codecs and DTLS fingerprint.',
+                    cost: '~30 ms',
+                    kind: 'return',
+                  },
+                  {
+                    from: 'a',
+                    to: 'stun',
+                    label: '3. ICE Candidate Gathering (Host, STUN srflx, TURN relay)',
+                    detail:
+                      'ICE (RFC 8445) gathers local LAN IPs (obfuscated via mDNS .local), queries STUN (Session Traversal Utilities for NAT — echoes back your public IP:port so peers can attempt direct UDP hole-punching), and reserves a TURN (Traversal Using Relays around NAT) public relay fallback for Symmetric NATs (which assign a different external port per destination IP:port, breaking direct hole-punching).',
+                    cost: '1 RTT',
+                  },
+                  {
+                    from: 'a',
+                    to: 'b',
+                    label: '4. ICE Connectivity Checks (UDP Hole Punching)',
+                    detail:
+                      'Both peers exchange authenticated STUN Binding probes (UDP request/response liveness packets signed with ufrag/pwd) across candidate pairs to punch stateful NAT pinholes and pick the lowest-RTT path.',
+                    cost: '1–2 RTT',
+                  },
+                  {
+                    from: 'a',
+                    to: 'b',
+                    label: '5. DTLS Handshake over UDP (Key Exchange + Fingerprint Check)',
+                    detail:
+                      'DTLS (Datagram TLS) performs an ephemeral ECDHE (Elliptic-Curve Diffie-Hellman Ephemeral — forward-secret key exchange) handshake over the winning UDP 5-tuple, verifying each peer’s cert matches the SDP fingerprint (preventing MITM) and exporting SRTP encryption keys.',
+                    cost: '1–2 RTT',
+                  },
+                  {
+                    from: 'a',
+                    to: 'b',
+                    label: '6. SRTP Encrypted Media + SCTP-over-DTLS DataChannels',
+                    detail:
+                      'Audio/video flows as AES-GCM encrypted SRTP (RFC 3711). Arbitrary app data (AI transcripts, game state) flows over SCTP (Stream Control Transmission Protocol) tunneled over DTLS/UDP—giving multi-stream partial reliability while passing NATs that block native IP-proto-132 SCTP.',
+                    cost: 'Continuous',
+                  },
+                ]}
+              />
+              <div className="lab-banner" style={{ fontSize: '0.78rem' }}>
+                <span>
+                  <strong>How ICE Traverses NATs (STUN vs. Symmetric NAT vs. TURN):</strong>{' '}
+                  <strong>STUN</strong> (Session Traversal Utilities for NAT) echoes back your router’s public IP:port so peers can punch direct UDP pinholes; a strict <strong>Symmetric NAT</strong> breaks direct punching by assigning a brand-new external port per destination IP:port, so <strong>TURN</strong> (Traversal Using Relays around NAT) relays packets through a public server. An <strong>SFU</strong> (Selective Forwarding Unit) acts as a cloud media router when 3+ peers join.
+                </span>
+              </div>
+            </div>
           ),
           notes: (
             <>
@@ -1616,6 +1635,11 @@ export const webrtcAndEdgeTopic: Topic = {
                   },
                 ]}
               />
+              <div className="lab-banner" style={{ fontSize: '0.78rem' }}>
+                <span>
+                  <strong>Loss Recovery Signals:</strong> On small random loss (&lt;100 ms RTT), <strong>RTCP NACK</strong> triggers fast <strong>RTX</strong> (Retransmission — dedicated RTP resend packet); if a video reference frame is lost, <strong>RTCP PLI</strong> (Picture Loss Indication) requests a fresh keyframe.
+                </span>
+              </div>
             </div>
           ),
           notes: (
@@ -1664,10 +1688,10 @@ export const webrtcAndEdgeTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Simulcast vs. SVC (VP9 / AV1 Layered Streams)
+                      SFU + Simulcast vs. SVC (VP9 / AV1 Layered Streams)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>Simulcast</strong> uploads 3 independent bitstreams (180p / 360p / 720p); the SFU forwards only the highest tier each subscriber’s GCC budget fits. <strong>SVC (Scalable Video Coding)</strong> encodes one layered bitstream (Base + Spatial/Temporal enhancement layers), saving ~20–30% publisher uplink!
+                      Unlike an <strong>MCU</strong> (Multipoint Control Unit — decodes, mixes, and re-encodes on server GPUs), an <strong>SFU</strong> (Selective Forwarding Unit) routes packets untouched. With <strong>Simulcast</strong>, publishers upload 3 tiers (180p/360p/720p); <strong>SVC</strong> (Scalable Video Coding) packs Base + enhancement layers into one stream (~20–30% uplink savings).
                     </p>
                   </div>
                 </Fragment>
@@ -1677,7 +1701,7 @@ export const webrtcAndEdgeTopic: Topic = {
                       True E2EE Through an SFU: SFrame (RFC 9605)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Because an SFU terminates DTLS-SRTP to read RTP headers and switch layers, platforms like Google Meet, Zoom E2EE, and Discord DAVE add an inner <strong>SFrame</strong> encryption layer over raw media frames—leaving RTP routing metadata visible while the SFU sees only ciphertext!
+                      Because an SFU terminates DTLS-SRTP to read RTP headers and switch layers, platforms like Google Meet, Zoom, and Discord add inner <strong>SFrame</strong> <strong>E2EE</strong> (End-to-End Encryption) over raw media frames—leaving RTP routing metadata visible while the SFU sees only ciphertext!
                     </p>
                   </div>
                 </Fragment>
@@ -1796,10 +1820,10 @@ export const webrtcAndEdgeTopic: Topic = {
                   </thead>
                   <tbody style={{ color: 'var(--text-secondary)' }}>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td className="mono" style={{ padding: '0.3rem 0.4rem', fontWeight: 700, color: 'var(--ok)' }}>SSE (EventSource)</td>
+                      <td className="mono" style={{ padding: '0.3rem 0.4rem', fontWeight: 700, color: 'var(--ok)' }}>SSE (Server-Sent Events)</td>
                       <td className="mono" style={{ padding: '0.3rem 0.4rem' }}>HTTP/2 or HTTP/3</td>
                       <td style={{ padding: '0.3rem 0.4rem' }}>Server → Client · Auto-reconnect</td>
-                      <td style={{ padding: '0.3rem 0.4rem' }}><strong>LLM token streaming</strong> (ChatGPT/Claude), live feeds, zero WS proxy pain</td>
+                      <td style={{ padding: '0.3rem 0.4rem' }}><strong>LLM (Large Language Model) token streaming</strong> (ChatGPT/Claude), live feeds, zero WS proxy pain</td>
                     </tr>
                     <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       <td className="mono" style={{ padding: '0.3rem 0.4rem', fontWeight: 700, color: 'var(--warn)' }}>WebSockets (RFC 6455)</td>
@@ -1824,17 +1848,17 @@ export const webrtcAndEdgeTopic: Topic = {
                       WHIP (RFC 9725) &amp; WHEP: Standardizing WebRTC Ingest/Egress
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      WebRTC never standardized signaling—blocking OBS/hardware encoders from streaming into CDNs. <strong>WHIP</strong> (WebRTC-HTTP Ingestion Protocol) and <strong>WHEP</strong> (Egress) replace bespoke WebSocket signaling with one stateless HTTP <span className="mono">POST</span> exchanging SDP Offers/Answers, turning WebRTC into plug-and-play sub-second ingest/playback!
+                      WebRTC never standardized signaling—blocking <strong>OBS</strong> (Open Broadcaster Software) and hardware encoders from streaming into a <strong>CDN</strong> (Content Delivery Network). <strong>WHIP</strong> (WebRTC-HTTP Ingestion Protocol) and <strong>WHEP</strong> (WebRTC-HTTP Egress Protocol) replace bespoke WebSocket signaling with one stateless HTTP <span className="mono">POST</span> exchanging SDP Offers/Answers!
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.58rem 0.78rem', borderColor: 'var(--purple-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)', textTransform: 'none' }}>
                       Media over QUIC (draft-ietf-moq-transport): WebRTC Speed × CDN Scale
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      WebRTC SFUs struggle to scale to 1M viewers (stateful per-peer meshes), while HLS/DASH CDNs add 3–15 s latency. <strong>MoQ</strong> publishes media tracks (1 QUIC stream per Group-of-Pictures or datagram) through stateless, cacheable <strong>MoQ CDN Relays</strong>—unifying sub-500 ms live interactivity with million-viewer fan-out!
+                      WebRTC SFUs struggle to scale to 1M viewers, while segmented <strong>HLS</strong> (HTTP Live Streaming) / <strong>DASH</strong> (Dynamic Adaptive Streaming over HTTP) CDNs add 3–15 s latency. <strong>MoQ</strong> publishes media tracks (1 QUIC stream per Group-of-Pictures or datagram) through cacheable <strong>MoQ CDN Relays</strong>—sub-500 ms at million-viewer scale!
                     </p>
                   </div>
                 </Fragment>
@@ -1924,9 +1948,14 @@ export const webrtcAndEdgeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how all three WebRTC mechanisms interlock here: <strong>TWCC + GCC</strong> detects the 4G congestion early, <strong>Simulcast / SVC</strong> gives the SFU a low-bitrate layer already waiting in RAM, and <strong>PLI</strong> ensures the 4G decoder gets a clean keyframe on the layer switch so the picture never turns into green artifacts.
-            </p>
+            <>
+              <p>
+                <strong>Answer: D.</strong> Notice how three WebRTC mechanisms interlock cleanly to isolate the single congested 4G viewer: (1) each subscriber maintains an independent <strong>RTCP TWCC</strong> feedback loop so <strong>GCC</strong> lowers only the 4G train leg’s downlink estimate to ~220 kbps; (2) with <strong>Simulcast / SVC</strong>, the SFU already holds the publisher’s pre-encoded 180p, 360p, and 720p tiers in RAM and switches only that 4G viewer down to 180p with zero server-side video transcoding; and (3) the SFU sends <strong>RTCP PLI</strong> upstream so the 4G decoder receives a clean keyframe on the tier switch without green corruption.
+              </p>
+              <p>
+                <strong>Why the other options fail:</strong> Option A describes naive single-stream rooms where one slow participant drags all 24 fiber users down to 180p. Option B describes a heavyweight <strong>MCU (Multipoint Control Unit)</strong>, which burns server GPU cycles decoding/re-encoding, adds 30–60 ms latency, and breaks SFrame E2EE. Option C switches media onto TCP, introducing Head-of-Line retransmission stalls that blow past the 150 ms interactive budget.
+              </p>
+            </>
           ),
         },
       ],
@@ -1972,7 +2001,7 @@ export const webrtcAndEdgeTopic: Topic = {
                       GeoDNS &amp; EDNS0 Client Subnet (ECS, RFC 7871)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Authoritative DNS sees the <em>recursive resolver’s</em> IP, not the user’s! <strong>EDNS0 Client Subnet (ECS)</strong> forwards a truncated client prefix (<span className="mono">/24</span> IPv4 or <span className="mono">/56</span> IPv6 to protect user privacy)—improving PoP accuracy at the cost of lower resolver cache hit ratios (one cache entry per subnet).
+                      A <strong>CDN</strong> (Content Delivery Network) steers users to a nearby <strong>PoP</strong> (Point of Presence — regional edge datacenter). Authoritative DNS sees the <em>recursive resolver’s</em> IP, so <strong>ECS</strong> forwards a truncated client prefix (<span className="mono">/24</span> IPv4 or <span className="mono">/56</span> IPv6) to pick the right PoP—at the cost of one DNS cache entry per subnet.
                     </p>
                   </div>
                 </Fragment>
@@ -1982,7 +2011,7 @@ export const webrtcAndEdgeTopic: Topic = {
                       Anycast Stability &amp; The QUIC Connection ID Nuance
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      &gt;99.9% of short HTTP flows finish on one PoP. If a PoP <em>dies</em>, another PoP lacks its TLS/QUIC keys—so BGP withdrawal still triggers a fast 0/1-RTT reconnect! <strong>QUIC CIDs</strong> survive intra-PoP ECMP server shifts (QUIC-LB), client IP roaming, or transient BGP flaps when the new PoP tunnels unknown CIDs back to the still-live owning PoP.
+                      &gt;99.9% of short HTTP flows finish on one PoP. If a PoP <em>dies</em>, BGP failover triggers a 0/1-RTT reconnect. Inside or across live PoPs, <strong>QUIC CIDs</strong> (Connection IDs) paired with <strong>QUIC-LB</strong> (QUIC Load Balancer encoding server IDs in the CID) survive <strong>ECMP</strong> (Equal-Cost Multi-Path) shifts, client IP roaming, or transient BGP flaps.
                     </p>
                   </div>
                 </Fragment>
@@ -2018,10 +2047,10 @@ export const webrtcAndEdgeTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--accent-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      RFC 9111 HTTP Caching Controls
+                      RFC 9111 HTTP Caching &amp; TTFB Savings
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      <strong><span className="mono">Cache-Control</span></strong> governs freshness (<span className="mono">s-maxage</span> for shared CDN caches, <span className="mono">stale-while-revalidate</span> for async refresh). <strong><span className="mono">ETag</span></strong> enables cheap <span className="mono">304 Not Modified</span> checks via <span className="mono">If-None-Match</span>. Guard <strong><span className="mono">Vary</span></strong> strictly: <span className="mono">Vary: Accept-Encoding</span> is safe; <span className="mono">Vary: User-Agent</span> shatters hit rates!
+                      <strong><span className="mono">Cache-Control</span></strong> governs freshness (<span className="mono">s-maxage</span>, <span className="mono">stale-while-revalidate</span>), <strong><span className="mono">ETag</span></strong> enables <span className="mono">304</span> checks, and terminating TLS at an 8 ms PoP slashes <strong>TTFB</strong> (Time To First Byte) even on uncacheable APIs! Guard <strong><span className="mono">Vary</span></strong> strictly: <span className="mono">Vary: User-Agent</span> shatters cache hit rates.
                     </p>
                   </div>
                 </Fragment>
@@ -2031,7 +2060,7 @@ export const webrtcAndEdgeTopic: Topic = {
                       Production Outage: Fastly June 8, 2021 (85% Global PoP Outage)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      One customer’s valid <strong>VCL</strong> config change triggered a latent software bug synced across Fastly’s global edge—returning <span className="mono">503</span> errors from <strong>85% of PoPs for ~49 minutes</strong> (taking down GitHub, Reddit, Twitch, NYT, GOV.UK). Lesson: global edge networks require staged canary rings and multi-CDN failover for tier-0 sites!
+                      One customer’s valid <strong>VCL</strong> (Varnish Configuration Language — Fastly’s edge routing DSL) change triggered a latent bug across Fastly’s fleet—returning <span className="mono">503</span> errors from <strong>85% of PoPs for ~49 minutes</strong> (GitHub, Reddit, Twitch, NYT). Global edge networks require staged canary rings and multi-CDN failover!
                     </p>
                   </div>
                 </Fragment>
@@ -2124,8 +2153,8 @@ export const webrtcAndEdgeTopic: Topic = {
                 defaultScale="log"
                 items={[
                   { label: 'Traditional Full VM', sublabel: 'Own guest OS kernel · ~512+ MB RAM', value: 10000, displayValue: '~10,000 ms', tone: 'danger' },
-                  { label: 'OCI Container (Docker/K8s)', sublabel: 'Linux namespaces/cgroups · ~30–100 MB RAM', value: 400, displayValue: '~400 ms', tone: 'warn' },
-                  { label: 'Firecracker MicroVM (KVM)', sublabel: 'Hardware-virtualized minimal kernel (Lambda)', value: 125, displayValue: '~125 ms', tone: 'accent' },
+                  { label: 'OCI Container (Docker/K8s)', sublabel: 'OCI (Open Container Initiative) · Linux cgroups', value: 400, displayValue: '~400 ms', tone: 'warn' },
+                  { label: 'Firecracker MicroVM (KVM)', sublabel: 'KVM (Kernel-based Virtual Machine) · Lambda', value: 125, displayValue: '~125 ms', tone: 'accent' },
                   { label: 'V8 Isolate / Wasm Sandbox', sublabel: 'Language/linear-mem SFI · ~2–3 MB RAM', value: 1, displayValue: '<1–5 ms', tone: 'ok' },
                 ]}
                 footnote="Log₁₀ scale highlights the 100×–10,000× cold-start reduction enabling per-request instantiation at edge PoPs."
@@ -2204,9 +2233,14 @@ export const webrtcAndEdgeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how easily option C (adding <span className="mono">Vary: User-Agent</span>) makes incidents catastrophically worse in production—always inspect cache keys and <span className="mono">Vary</span> headers during CDN hit-rate drops!
-            </p>
+            <>
+              <p>
+                <strong>Answer: B.</strong> A 99% cache hit ratio can still hide a synchronized 10-second <strong>thundering herd</strong>: when <span className="mono">/api/drop-status</span> expires across all 300 PoPs every 10 seconds, hundreds of PoPs simultaneously miss and stampede the origin Postgres database. Combining <strong>Request Collapsing</strong> (merging concurrent misses inside each L1 PoP into 1 upstream fetch), an <strong>L2 Origin Shield</strong> (funneling all 300 edge PoPs through 1–2 regional shields into a single origin query), and <span className="mono">Cache-Control: stale-while-revalidate</span> (serving stale responses in 5 ms while refreshing asynchronously) eliminates the 10-second CPU spike.
+              </p>
+              <p>
+                <strong>Why the other options fail:</strong> Option A changes DNS steering from Anycast to 1s GeoDNS, which does not synchronize or shield cache TTL expirations. Option C (<span className="mono">Vary: User-Agent</span>) fragments the cache key across thousands of browser strings, crushing hit rates and multiplying origin load 100×+. Option D runs the Postgres query inside 300 edge PoPs, still hammering the single origin primary database.
+              </p>
+            </>
           ),
         },
       ],
@@ -2264,10 +2298,10 @@ export const cellularLeoAndSrv6Topic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      Shannon Capacity vs. Friis Free-Space Path Loss
+                      5G NR Shannon Capacity vs. Friis Path Loss
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      By <strong>Shannon–Hartley</strong> (<span className="mono">C = B log₂(1+SNR)</span>), 28 GHz <strong>mmWave</strong> unlocks 400–800 MHz channels (<strong>20× wider</strong> than 20 MHz 4G). Catch: <strong>Friis Free-Space Path Loss</strong> scales as <span className="mono">(d·f)²</span>—so 28 GHz suffers <span className="mono">20 log₁₀(28/2.4) ≈ +21.3 dB</span> (~136× weaker power!) vs. 2.4 GHz and is blocked by glass or a hand!
+                      On <strong>5G NR (5G New Radio)</strong>, <strong>Shannon–Hartley</strong> (<span className="mono">C = B log₂(1 + SNR)</span>, where <strong>SNR</strong> is Signal-to-Noise Ratio) gives 28 GHz <strong>mmWave</strong> (millimeter-wave 24–40 GHz spectrum) 400–800 MHz channels (<strong>20× wider</strong> than 4G). Catch: <strong>Friis Path Loss</strong> scales as <span className="mono">(d·f)²</span>—so 28 GHz suffers <span className="mono">+21.3 dB</span> loss (~136× weaker!) vs. 2.4 GHz and requires outdoor <strong>LoS</strong> (Line of Sight).
                     </p>
                   </div>
                 </Fragment>
@@ -2277,7 +2311,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
                       Massive MIMO (64 Tx / 64 Rx) on the gNodeB Tower
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Instead of spraying power across a wide 120° sector, a 5G <strong>gNodeB</strong> (5G Next-Generation base station tower) uses a <strong>64T64R</strong> (64 Transmit / 64 Receive antenna elements) phased array to steer sharp <strong>pencil beams</strong>—boosting SNR to recover path loss while serving multiple users on the <em>same</em> frequency!
+                      Instead of spraying power across a wide 120° sector, a 5G <strong>gNodeB</strong> (5G base station tower) uses <strong>Massive MIMO</strong> (Multiple-Input Multiple-Output — a <strong>64T64R</strong>, 64 Transmit / 64 Receive phased array) to steer sharp <strong>pencil beams</strong>—boosting SNR to recover path loss while serving multiple users on one frequency!
                     </p>
                   </div>
                 </Fragment>
@@ -2316,7 +2350,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
                       CUPS: Control Plane vs. Metro-Edge User Plane
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      In <strong>5G SA (Standalone)</strong>, your <strong>UE</strong> (User Equipment / handset) talks over the <strong>RAN</strong> (Radio Access Network) to a <strong>gNodeB</strong> tower. <strong>CUPS</strong> splits signaling—<strong>AMF</strong> (Access &amp; Mobility Mgmt) and <strong>SMF</strong> (Session Mgmt)—into the cloud while pushing the <strong>UPF</strong> (User Plane Function, decapsulating <strong>GTP-U</strong> IP tunnels) straight beside <strong>MEC</strong> (Multi-Access Edge Computing) servers!
+                      Early <strong>5G NSA</strong> (Non-Standalone — 5G radios bolted onto a 4G core) hairpinned traffic to a regional 4G <strong>P-GW</strong> (Packet Gateway). In <strong>5G SA (Standalone)</strong>, your <strong>UE</strong> (User Equipment) hits a <strong>gNodeB</strong> tower over the <strong>RAN</strong> (Radio Access Network); <strong>CUPS</strong> puts <strong>AMF</strong>/<strong>SMF</strong> signaling in the cloud and places the <strong>UPF</strong> (decapsulating <strong>GTP-U</strong> [GPRS Tunneling Protocol User Plane] tunnels) beside <strong>MEC</strong> (Multi-Access Edge Computing)!
                     </p>
                   </div>
                 </Fragment>
@@ -2400,11 +2434,11 @@ export const cellularLeoAndSrv6Topic: Topic = {
               <div className="lab-grid-3" style={{ gap: '0.65rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.8rem', borderColor: 'var(--accent-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', textTransform: 'none' }}>
                       Slice 1: eMBB (Broadband)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>Enhanced Mobile Broadband</strong>: 4K video &amp; AR/VR, tuned for peak throughput with best-effort queueing on shared radio blocks.
+                      <strong>Enhanced Mobile Broadband</strong>: 4K video &amp; AR/VR, tuned for peak throughput with best-effort queueing on shared radio <strong>PRBs</strong> (Physical Resource Blocks).
                     </p>
                   </div>
                 </Fragment>
@@ -2414,13 +2448,13 @@ export const cellularLeoAndSrv6Topic: Topic = {
                       Slice 2: URLLC (Mission-Critical)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>Ultra-Reliable Low-Latency</strong>: factory robotics &amp; tele-operation; <strong>NSSF</strong> pins isolated RAN slots + metro UPF/MEC.
+                      <strong>Ultra-Reliable Low-Latency</strong>: robotics &amp; tele-operation; <strong>NSSF</strong> (Network Slice Selection Function) maps each device’s <strong>S-NSSAI</strong> (slice ID) to isolated PRBs + metro UPF/MEC.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.8rem', borderColor: 'var(--warn-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)', textTransform: 'none' }}>
                       Slice 3: mMTC (Massive IoT)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
@@ -2432,9 +2466,14 @@ export const cellularLeoAndSrv6Topic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <strong>Network Slicing</strong> lets a carrier sell strict SLA isolation on top of the exact same physical rooftop towers and fiber backhaul: the <strong>NSSF (Network Slice Selection Function)</strong> assigns each SIM/device a slice ID (<span className="mono">S-NSSAI</span>) that isolates radio PRB (Physical Resource Block) scheduling, dedicated UPF queues, and edge routing so a stadium crowd streaming 4K video on <span className="mono">eMBB</span> can never starve an autonomous warehouse robot on <span className="mono">URLLC</span>.
-            </p>
+            <>
+              <p>
+                Walk step-by-step through the slicing pipeline in the diagram above on a single shared rooftop tower and fiber backhaul: (1) Every device attaches with an <span className="mono">S-NSSAI</span> (Single Network Slice Selection Assistance Information) tag; (2) the <strong>NSSF (Network Slice Selection Function)</strong> binds that tag to a virtualized slice; and (3) the <strong>gNodeB</strong> partitions time-frequency <strong>PRBs (Physical Resource Blocks)</strong> while the core assigns dedicated <strong>UPF</strong> packet queues and breakout paths.
+              </p>
+              <p>
+                Each of the three canonical slices enforces a completely different SLA profile: <strong>Slice 1 (<span className="mono">eMBB</span>)</strong> feeds consumer 4K video and AR through a high-throughput regional UPF (300–1,000+ Mbps, best-effort queuing); <strong>Slice 2 (<span className="mono">URLLC</span>)</strong> pins reserved radio PRBs and a co-located metro UPF/MEC breakout (~9 ms RTT, 99.999% SLA) for factory robots; and <strong>Slice 3 (<span className="mono">mMTC</span>)</strong> schedules narrowband ultra-low-power bursts for up to 10⁶ IoT sensors/km² on 10-year batteries—guaranteeing that a crowded stadium streaming <span className="mono">eMBB</span> video can never starve a <span className="mono">URLLC</span> robot!
+              </p>
+            </>
           ),
           terms: ['Network Slicing', 'NSSF', 'S-NSSAI', 'eMBB / URLLC / mMTC'],
         },
@@ -2460,7 +2499,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
                   {
                     label: 'Slant Range & Timing Advance / HARQ Window',
                     tex: 'd_{\\text{slant}} \\in [550, 1{,}200]\\text{ km} \\implies t_{\\text{prop}} \\approx 2\\text{–}4\\text{ ms one-way} \\;\\;(\\text{vs. terrestrial } <100\\text{ km})',
-                    note: 'Shatters terrestrial 5G Timing Advance limits and stop-and-wait HARQ timers—forcing GNSS timing offsets and extended/disabled HARQ loops.',
+                    note: 'Shatters terrestrial 5G Timing Advance limits and stop-and-wait HARQ (Hybrid Automatic Repeat Request) timers—forcing GNSS (Global Navigation Satellite System, e.g., GPS) timing offsets and extended/disabled HARQ loops.',
                   },
                 ]}
               />
@@ -2468,10 +2507,10 @@ export const cellularLeoAndSrv6Topic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.62rem 0.82rem', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      1. Unmodified Smartphone Compatibility
+                      1. Unmodified Smartphone Compatibility (5G NTN)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      <strong>Starlink Direct-to-Cell</strong> &amp; <strong>AST SpaceMobile</strong> put giant phased-array <strong>gNodeB</strong> antennas in LEO so off-the-shelf phones connect with zero satellite dish.
+                      <strong>5G NTN</strong> (Non-Terrestrial Networks) platforms like <strong>Starlink Direct-to-Cell</strong> &amp; <strong>AST SpaceMobile</strong> fly giant phased-array <strong>gNodeB</strong> antennas in LEO so ordinary phones connect with zero satellite dish.
                     </p>
                   </div>
                 </Fragment>
@@ -2481,7 +2520,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
                       2. Ephemeris Pre-Compensation &amp; HARQ
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Satellites pre-warp RF carrier frequencies per ground beam cell via orbital ephemeris and disable/extend synchronous <strong>HARQ</strong> timers.
+                      Satellites pre-warp RF carrier frequencies per ground beam cell via orbital ephemeris and disable/extend synchronous <strong>HARQ</strong> (Hybrid Automatic Repeat Request — fast link-layer ACK/resend) timers.
                     </p>
                   </div>
                 </Fragment>
@@ -2489,9 +2528,15 @@ export const cellularLeoAndSrv6Topic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="research" title="3GPP Release 17/18 5G NTN (Non-Terrestrial Networks)">
+            <Callout kind="research" title="Step-by-Step 3GPP Rel-17/18 5G NTN Physics Walkthrough">
               <p>
-                Why couldn’t ordinary 4G/5G phones connect to satellites before 3GPP Rel-17/18? First, terrestrial base stations assume maximum cell radii of ~100 km (&lt;0.67 ms propagation); a LEO satellite at 550 km altitude has a 550–1,200 km slant range (~4–10 ms RTT), breaking standard slot synchronization and <strong>HARQ (Hybrid Automatic Repeat Request)</strong> ACK timers. Second, at 7.5 km/s orbital speed, the Doppler shift (<span className="mono">Δf = f · v/c</span>) shifts carrier frequencies by tens of kHz within seconds—forcing the flying satellite to pre-warp its transmit/receive frequencies per ground beam cell!
+                Walk through the two physical barriers in the derivation above that previously prevented ordinary smartphones from talking directly to satellites:
+              </p>
+              <p>
+                1. <strong>Doppler Shift (<span className="mono">Δf ≈ ±50 kHz</span>):</strong> A 550 km LEO satellite travels at <span className="mono">v ≈ 7.5 km/s</span> (<span className="mono">7.5 × 10³ m/s</span>). Dividing by the speed of light (<span className="mono">c = 3 × 10⁸ m/s</span>) gives <span className="mono">v/c = 2.5 × 10⁻⁵</span>; multiplying by a <span className="mono">2 GHz</span> (<span className="mono">2 × 10⁹ Hz</span>) S-band carrier yields <span className="mono">Δf = ±50 kHz</span> (~250× larger than a highway car!). Because consumer phone oscillators cannot lock across a ±48–50 kHz sweep, the satellite uses its known orbital ephemeris to pre-warp transmit/receive frequencies per ground beam cell.
+              </p>
+              <p>
+                2. <strong>Slant Range (<span className="mono">2–4 ms</span> one-way propagation):</strong> Even overhead at 550 km (and 1,200 km at low elevation), <span className="mono">t_prop = d / c</span> takes <span className="mono">2–4 ms</span> each way (~4–8+ ms RTT vs. <span className="mono">&lt;0.67 ms</span> for terrestrial <span className="mono">&lt;100 km</span> cells). That breaks terrestrial 5G slot Timing Advance limits and stop-and-wait <strong>HARQ (Hybrid Automatic Repeat Request)</strong> ACK timers—solved in 3GPP Rel-17/18 via <strong>GNSS (GPS)</strong> timing offsets and extended or disabled HARQ loops.
               </p>
             </Callout>
           ),
@@ -2588,7 +2633,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
                       Why BBRv3 + QUIC Thrive in Orbit
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>BBRv3</strong> paces packets at the estimated bottleneck bandwidth (<span className="mono">BtlBw</span>) rather than halving on every single drop burst, and adapts smoothly when <span className="mono">RTprop</span> shifts across satellites. Pairing BBR with <strong>QUIC</strong> adds clean packet-number reordering tolerance and <strong>Connection ID Migration</strong> if ground-station CGNAT mappings change!
+                      <strong>BBRv3</strong> paces packets at the estimated bottleneck bandwidth (<span className="mono">BtlBw</span>) rather than halving on every single drop burst, and adapts smoothly when <span className="mono">RTprop</span> shifts across satellites. Pairing BBR with <strong>QUIC</strong> adds clean packet-number reordering tolerance and <strong>Connection ID Migration</strong> if ground-station <strong>CGNAT</strong> (Carrier-Grade NAT — shared ISP-level IPv4 translation) mappings change!
                     </p>
                   </div>
                 </Fragment>
@@ -2653,9 +2698,14 @@ export const cellularLeoAndSrv6Topic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Real-world production tip: if you run bulk backups or telemetry uploads from remote sites on Starlink/LEO links, enabling <span className="mono">net.ipv4.tcp_congestion_control = bbr</span> (or migrating to HTTP/3 / QUIC) is one of the highest-leverage single-line sysctl wins in modern WAN engineering.
-            </p>
+            <>
+              <p>
+                <strong>Answer: C.</strong> That exact <span className="mono">:12, :27, :42, :57</span> sawtooth is the empirical signature of Starlink’s globally synchronized <strong>15-second beam/satellite reconfiguration cadence</strong> (documented by Mohan et al., WWW 2024). Because 550 km LEO satellites fly overhead at ~7.5 km/s, switching beams introduces a 15–30 ms RTT step jump plus brief packet loss/reordering that has nothing to do with router bufferbloat. Loss-based <strong>TCP CUBIC</strong> misinterprets each handover as buffer overflow and slashes <span className="mono">cwnd</span> by 30% every 15 seconds, while pacing-based <strong>BBR</strong> (<span className="mono">net.ipv4.tcp_congestion_control = bbr</span>) and <strong>QUIC</strong> ride smoothly across handovers and survive CGNAT changes via Connection ID migration.
+              </p>
+              <p>
+                <strong>Why the other options fail:</strong> Option A confuses LEO (~550 km, ~35 ms RTT) with GEO (~35,786 km, ~600 ms RTT), and 9,000 B jumbo frames fail across standard 1,500 B Internet MTUs. Option B misattributes an orbital radio handover to a 5G UPF tunnel or Nagle’s algorithm. Option D gets both physics and congestion math backwards: vacuum light is ~47% <em>faster</em> than glass fiber, and TCP Reno cuts <span className="mono">cwnd</span> by 50% (even worse than CUBIC’s 30%).
+              </p>
+            </>
           ),
         },
       ],
@@ -2697,20 +2747,20 @@ export const cellularLeoAndSrv6Topic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Why You Can’t Just Tweak OSPF Weights
+                      Why You Can’t Just Tweak OSPF / IS-IS Weights
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      In standard IP routing, every router picks the single minimum-cost path toward destination <span className="mono">D</span>. Raising the weight on <span className="mono">A→B</span> flips <em>all</em> traffic (including unrelated cities!) onto <span className="mono">A→C</span>, moving the congestion instead of splitting it.
+                      In standard <strong>OSPF / IS-IS</strong> (shortest-path Interior Gateway Protocols), every router picks the single minimum-cost path toward destination <span className="mono">D</span>. Raising the weight on <span className="mono">A→B</span> flips <em>all</em> traffic (including unrelated cities!) onto <span className="mono">A→C</span>, moving the congestion instead of splitting it.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.68rem 0.85rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      What Traffic Engineering (TE) Unlocks
+                      What Traffic Engineering (TE) &amp; SRv6 Unlock
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      <strong>Traffic Engineering</strong> steers specific traffic classes explicitly: keep latency-critical gRPC &amp; WebRTC on the lowest-RTT shortest path (<span className="mono">A→B→D</span>) while steering bandwidth-heavy backup/replication traffic along <span className="mono">A→C→D</span>—driving WAN utilization from ~35% to &gt;90%!
+                      <strong>SRv6</strong> (Segment Routing over IPv6) stamps explicit waypoint <strong>SIDs</strong> (Segment Identifiers) at ingress: keep latency-critical gRPC &amp; WebRTC on <span className="mono">A→B→D</span> (<span className="mono">[SID_D]</span>) while steering bulk replication along <span className="mono">A→C→D</span> (<span className="mono">[SID_C, SID_D]</span>)—driving WAN utilization from ~35% to &gt;90%!
                     </p>
                   </div>
                 </Fragment>
@@ -2720,7 +2770,10 @@ export const cellularLeoAndSrv6Topic: Topic = {
           notes: (
             <>
               <p>
-                Transoceanic fiber links cost tens of millions of dollars. Running a global WAN on pure OSPF/IS-IS shortest-path routing forces operators to leave 50–65% of capacity idle just to absorb traffic bursts and single-link failures. That economic pressure drove carriers and hyperscalers first to <strong>MPLS Traffic Engineering</strong> in the 2000s, and today to <strong>Segment Routing (SR-MPLS / SRv6)</strong>.
+                Walk step-by-step through the “fish problem” diagram above. In the <strong>left panel</strong> (plain shortest-path OSPF/IS-IS), the upper path <span className="mono">A→B→D</span> has metric <span className="mono">10 + 10 = 20</span>, while the lower path <span className="mono">A→C→D</span> has metric <span className="mono">25</span>. Because standard IP routing forwards every packet toward <span className="mono">D</span> along the single lowest-cost tree, <strong>100% of traffic</strong> floods <span className="mono">A→B→D</span> until it drops packets—leaving <span className="mono">A→C→D</span> at <strong>0% utilization</strong>. Simply raising <span className="mono">A→B</span>’s OSPF weight flips <em>all</em> flows onto <span className="mono">A→C→D</span> at once, recreating the bottleneck on the lower path.
+              </p>
+              <p>
+                In the <strong>right panel</strong> (Source-Routed <strong>SRv6 Traffic Engineering</strong>), ingress router <span className="mono">A</span> splits traffic classes explicitly by SLA: ~45% of load (low-latency RPC/voice) gets <span className="mono">[SID_D]</span> to ride the fast <span className="mono">A→B→D</span> path, while ~55% (bulk database replication) gets <span className="mono">[SID_C, SID_D]</span> to detour cleanly through <span className="mono">C</span>. Because transoceanic fiber costs tens of millions of dollars, reclaiming that idle 50–65% capacity drove carriers from legacy MPLS Traffic Engineering to <strong>SRv6</strong>.
               </p>
             </>
           ),
@@ -2821,7 +2874,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
                       Legacy MPLS + RSVP-TE (Stateful Core)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      <strong>MPLS</strong> inserts 32-bit labels between L2 and L3. But <strong>RSVP-TE</strong> (Resource Reservation Protocol – TE) forced every transit router to store <strong>soft-state reservations</strong> (periodic keepalive refresh timers in RAM) for thousands of tunnels—causing massive control-plane churn!
+                      <strong>MPLS</strong> (Multiprotocol Label Switching) inserts 32-bit labels between L2 and L3. But <strong>RSVP-TE</strong> (Resource Reservation Protocol – TE) forced every transit router to store <strong>soft-state reservations</strong> (periodic keepalive refresh timers in RAM) for thousands of tunnels—causing massive control-plane churn!
                     </p>
                   </div>
                 </Fragment>
@@ -2831,7 +2884,7 @@ export const cellularLeoAndSrv6Topic: Topic = {
                       SRv6 Source Routing (Stateless Core + Edge Filter Rule)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Only the ingress edge stamps the SID list; transit core routers keep <strong>zero per-flow state</strong> and unify TE + <strong>L3VPNs</strong> (isolated customer routing tables) + <strong>service chaining</strong> (firewall/DPI hops). <strong>Security rule (RFC 8754 §5):</strong> drop external SRH packets at domain borders!
+                      Only the ingress edge stamps the SID list; transit core routers keep <strong>zero per-flow state</strong> and unify TE + <strong>L3VPNs</strong> (isolated customer routing tables) + <strong>service chaining</strong> (firewall / <strong>DPI</strong> [Deep Packet Inspection] hops). <strong>Security rule (RFC 8754 §5):</strong> drop external SRH packets at domain borders!
                     </p>
                   </div>
                 </Fragment>
@@ -2947,16 +3000,30 @@ export const cellularLeoAndSrv6Topic: Topic = {
               <Fragment index={1} focusMode="highlight">
                 <div className="lab-banner lab-banner--ok" style={{ fontSize: '0.79rem', padding: '0.48rem 0.78rem' }}>
                   <span>
-                    <strong>Stateless Core Invariant:</strong> Core transit router X runs plain IPv6 LPM with zero MPLS/RSVP-TE signaling — only waypoints whose local SID matches Outer DA parse SRH and decrement <span className="mono">Segments Left</span>!
+                    <strong>Stateless Core Invariant:</strong> Core transit router X runs plain IPv6 <strong>LPM</strong> (Longest Prefix Match) with zero MPLS/RSVP-TE signaling — only waypoints whose local SID matches Outer DA parse SRH and decrement <span className="mono">Segments Left</span>!
                   </span>
                 </div>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Step through hops 1 to 4 slowly and notice the magic at Hop 2 (Transit Core Router X): you can deploy SRv6 incrementally across an existing IPv6 backbone because non-waypoint transit routers never touch the SRH—they just route packets at 400 Gbps using plain IPv6 Longest Prefix Match!
-            </p>
+            <>
+              <p>
+                Walk through the 4-hop <span className="mono">StateTrace</span> step by step to see how a stateless core works:
+              </p>
+              <p>
+                <strong>Hop 1 (Ingress PE <span className="mono">A</span>):</strong> Classifies bulk DB replication, prepends an IPv6 Segment Routing Header (<span className="mono">SRH</span>) with <span className="mono">Segment List = [2001:db8:D::1, 2001:db8:C::1]</span> (note RFC 8754 stores the final hop at index 0!), sets <span className="mono">Last Entry = 1</span>, <span className="mono">Segments Left = 1</span>, and writes <span className="mono">Segment List[1]</span> (<span className="mono">2001:db8:C::1</span>) into the <strong>Outer IPv6 DA</strong>.
+              </p>
+              <p>
+                <strong>Hop 2 (Transit Core <span className="mono">X</span>):</strong> Completely SRv6-unaware—ignores the SRH header, leaves <span className="mono">Segments Left = 1</span> and <span className="mono">Outer IPv6 DA</span> unchanged, and forwards via plain IPv6 Longest Prefix Match (<span className="mono">LPM</span>) with <strong>0 bytes</strong> of per-flow state.
+              </p>
+              <p>
+                <strong>Hop 3 (Waypoint <span className="mono">C</span>, SRv6 <span className="mono">End</span> SID):</strong> Matches its local SID <span className="mono">2001:db8:C::1</span>, <strong>decrements <span className="mono">Segments Left</span> from <span className="mono">1 → 0</span></strong>, and rewrites <strong>Outer IPv6 DA</strong> to <span className="mono">Segment List[0]</span> (<span className="mono">2001:db8:D::1</span>).
+              </p>
+              <p>
+                <strong>Hop 4 (Egress PE <span className="mono">D</span>):</strong> Matches <span className="mono">2001:db8:D::1</span> with <span className="mono">Segments Left = 0</span>, decapsulates the outer IPv6 + SRH header, and delivers the inner TCP packet to the target DB host.
+              </p>
+            </>
           ),
           terms: ['Ingress PE / Egress PE', 'SRv6 End SID', 'Segments Left'],
         },
@@ -3007,9 +3074,9 @@ export const cellularLeoAndSrv6Topic: Topic = {
                   {
                     from: 'rep',
                     to: 'eg',
-                    label: '4. Deliver to LON While IGP Converges (~300 ms Later)',
+                    label: '4. Deliver to LON While IGP (OSPF/IS-IS) Converges (~300 ms Later)',
                     detail:
-                      'R3 forwards along the exact post-convergence shortest path to LON; WebRTC calls & gRPC streams stay alive with zero timeout!',
+                      'R3 forwards along the exact post-convergence shortest path to LON while the IGP (Interior Gateway Protocol, e.g., OSPF / IS-IS) finishes flooding LSAs; WebRTC calls & gRPC streams stay alive with zero timeout!',
                     cost: '0 call drops',
                     kind: 'return',
                   },
@@ -3076,6 +3143,12 @@ export const cellularLeoAndSrv6Topic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Answer: A.</strong> Migrating to <strong>SRv6 (RFC 8986)</strong> moves path state out of the 400 core routers’ RAM and into the packet’s IPv6 Segment Routing Header at the ingress edge, wiping out the 40,000 per-tunnel RSVP-TE soft-state entries and control-plane churn. Simultaneously, <strong>TI-LFA (RFC 9855)</strong> equips each Point of Local Repair (PLR) router with a pre-computed 1–2 SID backup path in its forwarding ASIC so fiber cuts reroute around the break in <strong>&lt;50 ms</strong> with zero transient micro-loops—keeping live Voice AI WebRTC calls and gRPC deadlines intact while the IGP converges.
+              </p>
+              <p>
+                <strong>Why the other options fail:</strong> Option B is wrong because SRv6 uses native 128-bit IPv6 addresses (no MPLS labels) and core routers never run TCP retransmissions. Option C is wrong because TI-LFA achieves &lt;50 ms recovery via local pre-computed repair SIDs, not by making global LSA flooding + Dijkstra run in 2 ms. Option D is backwards: SRv6 Traffic Engineering separates real-time and bulk flows onto disjoint paths rather than pinning everything to one link.
+              </p>
               <p>
                 Step back and appreciate the complete L1-to-L7 arc you’ve mastered across Chapters 1 through 10: from a single bit modulated on copper/fiber/radio (Ch 1–2), through IP/BGP/TCP/BBR/QUIC (Ch 3–6), into hyperscale Clos fabrics, SDN & programmable P4 data planes, eBPF DDoS defenses, and zero-copy RPCs, WebRTC media engines, global edge isolates, 5G/LEO physics, and stateless SRv6 backbones (Ch 7–10). Every layer solves a concrete physical or scaling invariant left open by the layer below it.
               </p>

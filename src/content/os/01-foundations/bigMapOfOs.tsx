@@ -220,12 +220,43 @@ export const bigMapOfOsTopic: Topic = {
                 is the standard memory page and disk block unit.
               </p>
               <p>
-                Notice also how <strong>Step 5 and Step 6</strong> obey Topic 1.2’s hardware invariant: the SSD never
-                talks directly to User Mode. Its completion interrupt enters <strong>Kernel Mode</strong> first, and
-                only the kernel copies the bytes and transitions back to User Mode.
+                <strong>Tracing Steps 1–6 sequentially on the SequenceDiagram above:</strong>
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Process → Kernel: Process &amp; VM):</strong> Your Process traps into Kernel Mode
+                  via <code>read(fd, buf, 4096)</code>, where the kernel verifies that <code>fd</code> is open and{' '}
+                  <code>buf</code> points to writable User Mode RAM owned by this Process.
+                </li>
+                <li>
+                  <strong>Step 2 (Kernel → File System):</strong> The kernel delegates to the File System, which checks
+                  file permissions, checks whether those 4,096 bytes are already cached in RAM, and otherwise maps the
+                  file offset to physical SSD block numbers.
+                </li>
+                <li>
+                  <strong>Step 3 (File System → Driver &amp; SSD):</strong> The File System instructs the SSD Device
+                  Driver to send a hardware read command—because storage is thousands of times slower than the CPU, the
+                  Process should not sit spinning.
+                </li>
+                <li>
+                  <strong>Step 4 (Kernel Scheduler):</strong> While the SSD works in the background, the OS Scheduler
+                  puts your Process to sleep and switches the CPU to another ready Process.
+                </li>
+                <li>
+                  <strong>Step 5 (Driver &amp; SSD → Kernel):</strong> When the SSD finishes, it raises an asynchronous
+                  Hardware Interrupt into Kernel Mode (via the Trap Table); the kernel copies the 4,096 bytes into{' '}
+                  <code>buf</code> and marks your Process ready.
+                </li>
+                <li>
+                  <strong>Step 6 (Kernel → Process):</strong> The Scheduler selects your Process, restores its saved
+                  CPU registers, and runs <code>sysret</code>/<code>eret</code> back to User Mode so{' '}
+                  <code>read()</code> returns with your 4 KiB of data.
+                </li>
+              </ol>
               <p>
-                Notice why this handbook follows a strict order across <strong>Chapters 2–9</strong>:
+                Notice how <strong>Steps 5 and 6</strong> obey Topic 1.2’s hardware invariant: the SSD never touches
+                User Mode directly—its completion interrupt enters <strong>Kernel Mode</strong> first. This single
+                flow also explains why the handbook follows a strict order across <strong>Chapters 2–11</strong>:
               </p>
               <ol>
                 <li>
@@ -266,20 +297,55 @@ export const bigMapOfOsTopic: Topic = {
           tag: 'Systems Intuition',
           takeaway: 'Because an SSD is ~500× slower than DRAM (and cloud storage p99 is ~20,000× slower), OSes cache hot files in RAM, overlap I/O waits, and batch syscall crossings.',
           visual: (
-            <MetricChart
-              title="Approximate Latency of Everyday Operations (in Nanoseconds)"
-              defaultScale="log"
-              items={[
-                { label: 'CPU Cache (L1 SRAM)', sublabel: 'Tiny ultra-fast memory built into the CPU die', value: 1, displayValue: '~1 ns', tone: 'ok' },
-                { label: 'vDSO clock_gettime()', sublabel: 'User-space read-only kernel page (zero trap!)', value: 15, displayValue: '~15 ns', tone: 'ok' },
-                { label: 'Main RAM (DRAM)', sublabel: 'Dynamic RAM chips outside the CPU core', value: 100, displayValue: '~100 ns', tone: 'teal' },
-                { label: 'System Call Boundary', sublabel: 'User → Kernel → User trap (with KPTI)', value: 200, displayValue: '~200 ns', tone: 'accent' },
-                { label: 'Local NVMe SSD (4 KiB)', sublabel: 'One 4,096-byte (4 KiB) block read', value: 50000, displayValue: '~50,000 ns (50 µs)', tone: 'purple' },
-                { label: 'Datacenter Network RTT', sublabel: 'Packet round-trip to another server', value: 200000, displayValue: '~200,000 ns (0.2 ms)', tone: 'warn' },
-                { label: 'Cloud Network SSD (p99)', sublabel: 'Tail latency on network-attached block storage (e.g., EBS)', value: 2000000, displayValue: '~2,000,000 ns (2 ms)', tone: 'danger' },
-              ]}
-              footnote="Ballpark server figures. 1 KiB = 1,024 binary bytes (4 KiB = 4,096 bytes). 1 µs = 1,000 ns; 1 ms = 1,000,000 ns."
-            />
+            <div>
+              <MetricChart
+                title="Approximate Latency of Everyday Operations (in Nanoseconds)"
+                defaultScale="log"
+                items={[
+                  { label: 'CPU Cache (L1 SRAM)', sublabel: 'Tiny ultra-fast static RAM built onto the CPU die', value: 1, displayValue: '~1 ns', tone: 'ok' },
+                  { label: 'vDSO clock_gettime()', sublabel: 'Virtual Dynamic Shared Object kernel page in User Mode (zero trap!)', value: 15, displayValue: '~15 ns', tone: 'ok' },
+                  { label: 'Main RAM (DRAM)', sublabel: 'Dynamic RAM chips outside the CPU core', value: 100, displayValue: '~100 ns', tone: 'teal' },
+                  { label: 'System Call Boundary', sublabel: 'User → Kernel → User trap (with KPTI)', value: 200, displayValue: '~200 ns', tone: 'accent' },
+                  { label: 'Local NVMe SSD (4 KiB)', sublabel: 'Fast PCIe flash storage read of one 4,096-byte block', value: 50000, displayValue: '~50,000 ns (50 µs)', tone: 'purple' },
+                  { label: 'Datacenter Network RTT', sublabel: 'Round-Trip Time for a packet to another server and back', value: 200000, displayValue: '~200,000 ns (0.2 ms)', tone: 'warn' },
+                  { label: 'Cloud Network SSD (p99)', sublabel: '99th-percentile tail latency on cloud block storage (e.g., AWS EBS)', value: 2000000, displayValue: '~2,000,000 ns (2 ms)', tone: 'danger' },
+                ]}
+                footnote="Ballpark server figures. 1 KiB = 1,024 binary bytes (4 KiB = 4,096 bytes). 1 µs = 1,000 ns; 1 ms = 1,000,000 ns."
+              />
+              <div
+                style={{
+                  marginTop: '0.55rem',
+                  padding: '0.5rem 0.75rem',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.77rem',
+                  color: 'var(--text-secondary)',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '0.3rem 0.85rem',
+                }}
+              >
+                <div>
+                  <strong>L1 SRAM:</strong> Level-1 static RAM inside the CPU core (no refresh needed).
+                </div>
+                <div>
+                  <strong>vDSO:</strong> Virtual Dynamic Shared Object — read-only kernel page mapped into User Mode.
+                </div>
+                <div>
+                  <strong>NVMe:</strong> Non-Volatile Memory Express — fast flash SSD connected over PCIe lanes.
+                </div>
+                <div>
+                  <strong>RTT:</strong> Round-Trip Time — packet travel time to a peer server and back.
+                </div>
+                <div>
+                  <strong>p99:</strong> 99th-percentile tail latency (slowest 1% of requests take this long or more).
+                </div>
+                <div>
+                  <strong>EBS:</strong> Elastic Block Store — cloud network-attached virtual disk volume.
+                </div>
+              </div>
+            </div>
           ),
           terms: ['CPU cache', 'DRAM', '4 KiB', 'vDSO', 'SSD latency', 'syscall cost', 'tail latency'],
           notes: (
@@ -399,12 +465,26 @@ export const bigMapOfOsTopic: Topic = {
           notes: (
             <>
               <p>
-                Keep this architectural trade-off — <strong>fast direct in-kernel calls vs. smaller crash blast
-                radius</strong> — in mind as you study Chapters 2 through 7. Notice also the real-world nuance:
-                Linux is a classic <strong>Monolithic Kernel</strong>, while macOS (XNU) and Windows (NT) are{' '}
-                <strong>Hybrid Kernels</strong> (combining microkernel-style message/object abstractions with
-                in-kernel drivers and file systems so they achieve monolithic-class performance).
+                Keep the core architectural trade-off — <strong>fast direct in-kernel calls vs. smaller crash blast
+                radius</strong> — in mind as you study Chapters 2 through 7:
               </p>
+              <ul>
+                <li>
+                  <strong>Left Panel — Monolithic (Linux) &amp; Hybrid (macOS XNU, Windows NT):</strong> The CPU
+                  Scheduler, Virtual Memory, File System, and Device Drivers all live together inside one privileged
+                  Kernel Mode address space. Subsystems call one another directly with minimal overhead, though one
+                  buggy kernel driver can panic the entire host. (macOS XNU and Windows NT are structurally{' '}
+                  <strong>Hybrid Kernels</strong> combining microkernel-style object/message layers with in-kernel
+                  drivers and file systems for monolithic-class speed.)
+                </li>
+                <li>
+                  <strong>Right Panel — Microkernel (seL4, QNX, Fuchsia):</strong> Shrinks Kernel Mode to the bare
+                  minimum — a minimal scheduler, basic memory mapping, and inter-process message passing — while
+                  running the File System Server, Network Stack, and Device Drivers as isolated User Mode processes.
+                  A crashing driver restarts cleanly without bringing down the kernel, and the tiny trusted core is
+                  small enough for formal verification (as in seL4), at the cost of extra User ↔ Kernel message hops.
+                </li>
+              </ul>
               <Callout kind="production" title="Containers Share One Kernel — Why That Matters in Production">
                 Because Docker and Kubernetes containers share the host’s single monolithic Linux kernel, they start
                 in milliseconds and have near-zero virtualization overhead. The trade-off is security blast radius:

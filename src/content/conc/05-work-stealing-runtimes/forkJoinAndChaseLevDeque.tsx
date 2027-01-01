@@ -817,10 +817,17 @@ export const forkJoinAndChaseLevDequeTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the distinction between <strong>Lower Bound</strong> (<code>max(T₁/P, T_∞) = 8 ms</code>) and{' '}
-                <strong>Brent’s Greedy Upper Bound</strong> (<code>T₁/P + T_∞ = 4 + 8 = 12 ms</code>). Because{' '}
-                <code>P = 16</code> exceeds the average parallelism <code>P̄ = 64 / 8 = 8</code>, half the cores will
-                inevitably spend cycles idle along the critical path!
+                <strong>Applying the Work &amp; Span Laws Step by Step:</strong> Plug the given numbers into both
+                fundamental lower bounds: the Work Law gives <code>T₁ / P = 64 / 16 = 4 ms</code>, while the Span Law
+                gives <code>T_∞ = 8 ms</code>. Because the scheduler cannot finish faster than the longest dependency
+                chain, the tightest lower bound is <code>max(4 ms, 8 ms) = 8 ms</code> (Option B). Notice why Option C
+                is a classic trap: <code>T₁ / P + T_∞ = 12 ms</code> is <em>Brent’s greedy upper bound</em>, not a lower
+                bound!
+              </p>
+              <p>
+                Because <code>P = 16</code> exceeds average parallelism <code>P̄ = 64 / 8 = 8</code>, half the cores
+                inevitably idle along the critical path—which makes stealing the largest unstarted subtree from{' '}
+                <code>TOP</code> (FIFO) essential to amortize cross-core steal latency.
               </p>
             </>
           ),
@@ -1293,10 +1300,18 @@ Task* steal() {
           notes: (
             <>
               <p>
-                Even on strongly-ordered x86-64 (TSO), the <em>only</em> reordering hardware performs is{' '}
-                <strong>Store → Load</strong> across different memory addresses (<code>bottom</code> vs. <code>top</code>
-                ). Replacing <code>memory_order_seq_cst</code> with <code>memory_order_release</code> emits zero
-                hardware barrier instructions on x86-64—reintroducing the exact Store-Buffer race!
+                <strong>Tracing the Store-Buffer Bug in Chase–Lev pop():</strong> Even on strongly ordered x86-64
+                (TSO), the <em>only</em> hardware reordering allowed is <strong>Store → Load</strong> across different
+                memory addresses (<code>bottom</code> vs. <code>top</code>). Replacing{' '}
+                <code>memory_order_seq_cst</code> with <code>memory_order_release</code> emits zero hardware barrier
+                instructions on x86-64!
+              </p>
+              <p>
+                As a result, the owner’s store <code>bottom = b</code> stays buffered while its load of <code>top</code>{' '}
+                reads a stale value <code>&lt; b</code>, letting the owner skip the last-item <code>CAS(&amp;top)</code>{' '}
+                and pop the same task a thief just claimed via <code>CAS(&amp;top)</code> (Option D). Options A, B, and C
+                are false: array copies use <code>release/acquire</code>, 64-bit indices don’t wrap, and{' '}
+                <code>LOCK CMPXCHG</code> serializes thieves.
               </p>
             </>
           ),

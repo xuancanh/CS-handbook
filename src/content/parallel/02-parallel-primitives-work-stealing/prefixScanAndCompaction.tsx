@@ -361,12 +361,20 @@ export const prefixScanAndCompactionTopic: Topic = {
           notes: (
             <>
               <p>
-                A sequential prefix sum loop <code>acc += in[i]; out[i] = acc;</code> looks irreducibly serial because
-                iteration <code>i</code> reads the output of iteration <code>i - 1</code> (a{' '}
-                <em>loop-carried data dependence</em>). Yet in data-parallel programming, prefix scan is the single most
-                versatile building block alongside map and reduce.
+                Compare the two 8-element trees in <code>HillisSteeleVsBlellochSvg</code> above:
               </p>
               <ul>
+                <li>
+                  <strong>Panel A (Hillis–Steele):</strong> At level 1 (stride +1), 7 elements add; at level 2 (stride +2),
+                  6 elements add; at level 3 (stride +4), 4 elements add. Every element stays active at almost every level,
+                  costing <MathFormula tex="\Theta(n \log n)" /> additions even though span is only{' '}
+                  <MathFormula tex="\log_2 n = 3" />!
+                </li>
+                <li>
+                  <strong>Panel B (Blelloch):</strong> Notice how active nodes <em>halve</em> at each level (
+                  <code>4 → 2 → 1</code> = <MathFormula tex="n - 1 = 7" /> additions in Up-Sweep, plus 7 in Down-Sweep),
+                  keeping total work strictly linear at <MathFormula tex="2(n - 1) = \Theta(n)" />!
+                </li>
                 <li>
                   <strong>Inclusive vs. Exclusive Scan:</strong> Inclusive scan produces{' '}
                   <code>out[i] = x₀ ⊕ ... ⊕ xᵢ</code>; exclusive scan produces{' '}
@@ -376,10 +384,10 @@ export const prefixScanAndCompactionTopic: Topic = {
                 </li>
                 <li>
                   <strong>When Hillis–Steele Still Wins:</strong> Inside a single 32-lane Graphics Processing Unit (GPU)
-                  warp where all 32 Single Instruction, Multiple Threads (SIMT) lanes execute in lockstep via register
-                  shuffle (<code>__shfl_up_sync</code>) anyway, <MathFormula tex="\log_2 32 = 5" /> steps complete in
-                  registers with zero shared-memory bank conflicts. Across large arrays (<MathFormula tex="n \gg P" />
-                  ), Blelloch wins overwhelmingly.
+                  warp where all 32 threads execute in lockstep anyway and exchange values directly between registers via
+                  warp shuffle instructions (<code>__shfl_up_sync</code>, covered in Chapter 8),{' '}
+                  <MathFormula tex="\log_2 32 = 5" /> steps complete in registers with zero extra hardware cost. Across
+                  large arrays (<MathFormula tex="n \gg P" />), Blelloch wins overwhelmingly.
                 </li>
               </ul>
               <Callout kind="pitfall" title="Floating-Point Non-Associativity">
@@ -737,10 +745,22 @@ void blelloch_exclusive_scan(int *a, int n) {
           notes: (
             <>
               <p>
-                This is the quintessential lesson of work-efficiency: never evaluate a parallel algorithm by Span{' '}
-                <MathFormula tex="T_\infty" /> alone. Always check <MathFormula tex="T_1 / P" /> against sequential{' '}
-                <MathFormula tex="T_{\text{seq}}" />!
+                Plug the numbers into Brent’s Work Law (<MathFormula tex="T_P \ge T_1 / P" />) to see why Team A loses:
               </p>
+              <ol>
+                <li>
+                  <strong>Sequential baseline:</strong> <MathFormula tex="T_{\text{seq}} = n" /> additions on 1 core.
+                </li>
+                <li>
+                  <strong>Team A (Hillis–Steele on 16 cores):</strong> Does <MathFormula tex="n \log_2(2^{24}) = 24n" />{' '}
+                  additions; dividing by 16 cores leaves <MathFormula tex="24n / 16 = 1.5n" /> work per core—already{' '}
+                  <MathFormula tex="1.5\times" /> slower than 1 core!
+                </li>
+                <li>
+                  <strong>Team B (Blelloch on 16 cores):</strong> Does <MathFormula tex="2n" /> additions total; dividing
+                  by 16 cores gives <MathFormula tex="0.125n" /> work per core in just 48 tree levels!
+                </li>
+              </ol>
             </>
           ),
         },
@@ -812,25 +832,26 @@ void blelloch_exclusive_scan(int *a, int n) {
           notes: (
             <>
               <p>
-                Beginners often implement parallel <code>filter()</code> by giving every thread a shared atomic index{' '}
-                <code>idx = FAA(&amp;out_count, 1)</code>. Two catastrophic things happen:
+                Trace every row of <code>StreamCompactionPipelineSvg</code> on the concrete 8-element input{' '}
+                <code>[17, 4, 22, 9, 31, 6, 14, 2]</code>:
               </p>
               <ol>
                 <li>
-                  <strong>Cache-line ping-pong / atomic serialization:</strong> Across 64 CPU cores or 10,000 GPU
-                  threads, <code>FAA(&amp;out_count, 1)</code> serializes into a single hardware bottleneck—often
-                  running slower than a single-threaded filter!
+                  <strong>Row 1 (Predicate <code>x &gt; 10</code>):</strong> Every element checks independently whether it
+                  survives, producing bit flags <code>[1, 0, 1, 0, 1, 0, 1, 0]</code>.
                 </li>
                 <li>
-                  <strong>Order nondeterminism:</strong> Elements land in arbitrary thread-arrival order instead of
-                  preserving original relative sequence order.
+                  <strong>Row 2 (Exclusive Scan):</strong> Running Blelloch exclusive scan on those 0/1 flags yields{' '}
+                  <code>[0, 1, 1, 2, 2, 3, 3, 4]</code>. Look at the kept elements (<code>17, 22, 31, 14</code>): their
+                  scanned values are <code>0, 1, 2, 3</code>—exact 0-based destination indices!
+                </li>
+                <li>
+                  <strong>Row 3 (Disjoint Scatter):</strong> Following the green arrows, every element with{' '}
+                  <code>flag == 1</code> writes directly to <code>out[addr[i]]</code> with zero collisions and zero
+                  atomic Fetch-and-Add contention—unlike naive shared atomic counters that serialize across 64 CPU cores
+                  or thousands of GPU threads!
                 </li>
               </ol>
-              <p>
-                <strong>Map → Exclusive Scan → Scatter</strong> solves both: it is completely deterministic, lock-free,
-                order-preserving, and achieves <MathFormula tex="W(n) = O(n)" /> work and{' '}
-                <MathFormula tex="D(n) = O(\log n)" /> span.
-              </p>
             </>
           ),
           terms: ['Stream Compaction'],

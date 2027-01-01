@@ -6,120 +6,120 @@ import { ShannonModulationLab } from './labs/ShannonModulationLab';
 function PhysicalChannelPipelineSvg() {
   return (
     <svg
-      viewBox="0 0 780 185"
-      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
+      viewBox="0 0 800 185"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 800, margin: '0 auto' }}
       role="img"
       aria-label="Layer 1 Physical Layer pipeline turning discrete bits into physical signals across a noisy channel and recovering bits at the receiver"
     >
       {/* Transmitter Bits */}
-      <rect x="12" y="34" width="128" height="96" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="76" y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+      <rect x="10" y="34" width="124" height="96" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="72" y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         Outgoing Bits
       </text>
-      <text x="76" y="76" textAnchor="middle" fontSize="10" className="mono" fill="var(--accent)">
+      <text x="72" y="76" textAnchor="middle" fontSize="9.8" className="mono" fill="var(--accent)">
         1 0 1 1 0 0 1 0
       </text>
-      <text x="76" y="96" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+      <text x="72" y="96" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Discrete binary stream
       </text>
-      <text x="76" y="111" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+      <text x="72" y="111" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         (from network card)
       </text>
 
       {/* Arrow */}
-      <line x1="140" y1="82" x2="168" y2="82" stroke="var(--accent)" strokeWidth="2" />
-      <polygon points="171,82 163,77 163,87" fill="var(--accent)" />
+      <line x1="134" y1="82" x2="156" y2="82" stroke="var(--accent)" strokeWidth="2" />
+      <polygon points="159,82 151,77 151,87" fill="var(--accent)" />
 
       {/* TX PHY */}
-      <rect x="172" y="24" width="146" height="116" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="245" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
-        TX PHY Silicon
+      <rect x="160" y="24" width="154" height="116" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
+      <text x="237" y="44" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        Sender PHY Chip
       </text>
-      <text x="245" y="64" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        1. Line Coding (add edges)
+      <text x="237" y="64" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        1. Add timing edges
       </text>
-      <text x="245" y="81" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        2. Modulate (NRZ / PAM4 / QAM)
+      <text x="237" y="81" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        2. Map bits to signal
       </text>
-      <text x="245" y="98" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        3. Drive Wire / Laser / Radio
+      <text x="237" y="98" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        3. Drive wire / fiber / air
       </text>
       <path
-        d="M 192 126 L 208 126 L 208 112 L 228 112 L 228 126 L 246 126 L 246 112 L 266 112 L 266 126 L 296 126"
+        d="M 184 126 L 200 126 L 200 112 L 220 112 L 220 126 L 238 126 L 238 112 L 258 112 L 258 126 L 288 126"
         fill="none"
         stroke="var(--accent)"
         strokeWidth="2"
       />
 
       {/* Arrow */}
-      <line x1="318" y1="82" x2="342" y2="82" stroke="var(--border-strong)" strokeWidth="2" />
-      <polygon points="345,82 337,77 337,87" fill="var(--border-strong)" />
+      <line x1="314" y1="82" x2="336" y2="82" stroke="var(--border-strong)" strokeWidth="2" />
+      <polygon points="339,82 331,77 331,87" fill="var(--border-strong)" />
 
       {/* Physical Channel */}
-      <rect x="346" y="24" width="128" height="116" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" strokeDasharray="4 3" />
-      <text x="410" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--danger)">
+      <rect x="340" y="24" width="132" height="116" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" strokeDasharray="4 3" />
+      <text x="406" y="44" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--danger)">
         Noisy Channel
       </text>
-      <text x="410" y="63" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="406" y="63" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         Attenuation (loss)
       </text>
-      <text x="410" y="79" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="406" y="79" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         Random Thermal Noise
       </text>
-      <text x="410" y="95" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="406" y="95" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         Crosstalk &amp; Dispersion
       </text>
       <path
-        d="M 360 120 Q 375 106 390 122 T 420 116 T 456 124"
+        d="M 356 120 Q 371 106 386 122 T 416 116 T 454 124"
         fill="none"
         stroke="var(--danger)"
         strokeWidth="2"
       />
 
       {/* Arrow */}
-      <line x1="474" y1="82" x2="498" y2="82" stroke="var(--ok)" strokeWidth="2" />
-      <polygon points="501,82 493,77 493,87" fill="var(--ok)" />
+      <line x1="472" y1="82" x2="494" y2="82" stroke="var(--ok)" strokeWidth="2" />
+      <polygon points="497,82 489,77 489,87" fill="var(--ok)" />
 
       {/* RX PHY */}
-      <rect x="502" y="24" width="148" height="116" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="576" y="44" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
-        RX PHY Silicon
+      <rect x="498" y="24" width="160" height="116" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="578" y="44" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        Receiver PHY Chip
       </text>
-      <text x="576" y="64" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        1. Clock Recovery (sync)
+      <text x="578" y="64" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        1. Recover timing clock
       </text>
-      <text x="576" y="81" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        2. Sample &amp; Slice Symbols
+      <text x="578" y="81" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        2. Sample signal levels
       </text>
-      <text x="576" y="98" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        3. Repair Bit Flips (FEC)
+      <text x="578" y="98" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+        3. Repair bit flips
       </text>
-      <text x="576" y="122" textAnchor="middle" fontSize="8.6" fontWeight="700" className="mono" fill="var(--ok)">
-        B Hz · SNR → Max C bps
+      <text x="578" y="122" textAnchor="middle" fontSize="8.3" fontWeight="700" className="mono" fill="var(--ok)">
+        Width B &amp; noise → Max C bps
       </text>
 
       {/* Arrow */}
-      <line x1="650" y1="82" x2="674" y2="82" stroke="var(--ok)" strokeWidth="2" />
-      <polygon points="677,82 669,77 669,87" fill="var(--ok)" />
+      <line x1="658" y1="82" x2="680" y2="82" stroke="var(--ok)" strokeWidth="2" />
+      <polygon points="683,82 675,77 675,87" fill="var(--ok)" />
 
       {/* Output Bits */}
-      <rect x="678" y="34" width="90" height="96" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="723" y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+      <rect x="684" y="34" width="106" height="96" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="737" y="54" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
         Recovered Bits
       </text>
-      <text x="723" y="76" textAnchor="middle" fontSize="9.5" className="mono" fill="var(--ok)">
+      <text x="737" y="76" textAnchor="middle" fontSize="9.5" className="mono" fill="var(--ok)">
         10110010
       </text>
-      <text x="723" y="96" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+      <text x="737" y="96" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         Clean recovered
       </text>
-      <text x="723" y="110" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
+      <text x="737" y="110" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
         bit stream
       </text>
 
       {/* Bottom caption */}
-      <rect x="64" y="152" width="652" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="390" y="168" textAnchor="middle" fontSize="9.3" fontWeight="650" fill="var(--text-secondary)">
+      <rect x="30" y="152" width="740" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="400" y="168" textAnchor="middle" fontSize="9.3" fontWeight="650" fill="var(--text-secondary)">
         Layer 1 moves raw symbols across analog physics — Layer 2 (Section 2.1) assumes Layer 1 already hands it discrete bits.
       </text>
     </svg>
@@ -345,30 +345,30 @@ function Pam4EqualizationSvg() {
       </text>
 
       {/* Panel 3: Equalization Chain */}
-      <rect x="464" y="16" width="296" height="144" rx="7" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-      <text x="612" y="33" textAnchor="middle" fontSize="9.6" fontWeight="750" fill="var(--warn)">
+      <rect x="462" y="16" width="300" height="144" rx="7" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
+      <text x="612" y="33" textAnchor="middle" fontSize="9.3" fontWeight="750" fill="var(--warn)">
         106 GBaud Equalization Chain (Reopens Closed Eye)
       </text>
-      <rect x="476" y="48" width="74" height="40" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="513" y="65" textAnchor="middle" fontSize="8.2" fontWeight="750" fill="var(--accent)">TX FFE</text>
-      <text x="513" y="79" textAnchor="middle" fontSize="7.1" fill="var(--text-secondary)">Pre-emphasis</text>
+      <rect x="472" y="48" width="76" height="40" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="510" y="65" textAnchor="middle" fontSize="8.2" fontWeight="750" fill="var(--accent)">TX FFE</text>
+      <text x="510" y="79" textAnchor="middle" fontSize="7.1" fill="var(--text-secondary)">Pre-emphasis</text>
 
-      <line x1="550" y1="68" x2="572" y2="68" stroke="var(--text-muted)" strokeWidth="1.5" />
-      <rect x="572" y="48" width="76" height="40" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <line x1="548" y1="68" x2="570" y2="68" stroke="var(--text-muted)" strokeWidth="1.5" />
+      <rect x="570" y="48" width="80" height="40" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" />
       <text x="610" y="65" textAnchor="middle" fontSize="8" fontWeight="750" fill="var(--danger)">Lossy Trace</text>
       <text x="610" y="79" textAnchor="middle" fontSize="7" fill="var(--text-secondary)">−20 dB+ @53 GHz</text>
 
-      <line x1="648" y1="68" x2="670" y2="68" stroke="var(--text-muted)" strokeWidth="1.5" />
-      <rect x="670" y="48" width="78" height="40" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="709" y="65" textAnchor="middle" fontSize="8" fontWeight="750" fill="var(--ok)">RX CTLE+DFE</text>
-      <text x="709" y="79" textAnchor="middle" fontSize="7" fill="var(--text-secondary)">Open 3-Eye + FEC</text>
+      <line x1="650" y1="68" x2="672" y2="68" stroke="var(--text-muted)" strokeWidth="1.5" />
+      <rect x="672" y="48" width="80" height="40" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="712" y="65" textAnchor="middle" fontSize="8" fontWeight="750" fill="var(--ok)">RX CTLE+DFE</text>
+      <text x="712" y="79" textAnchor="middle" fontSize="7" fill="var(--text-secondary)">Open 3-Eye + FEC</text>
 
-      <rect x="476" y="100" width="272" height="46" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="612" y="116" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
-        Without equalization, high-frequency skin loss smears bits together (ISI).
+      <rect x="472" y="100" width="280" height="46" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="612" y="116" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
+        Skin loss smears pulses: ISI (Inter-Symbol Interference).
       </text>
-      <text x="612" y="131" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--warn)">
-        TX FFE boosts edges · CTLE lifts HF gain · DFE subtracts post-cursor echoes
+      <text x="612" y="131" textAnchor="middle" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--warn)">
+        TX FFE boosts edges · CTLE lifts HF · DFE cancels echoes
       </text>
     </svg>
   );
@@ -422,11 +422,11 @@ function QamOfdmMimoSvg() {
         CP Guard
       </text>
       <rect x="314" y="122" width="192" height="16" rx="3" fill="var(--teal-soft)" stroke="var(--teal)" />
-      <text x="410" y="133" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--teal)">
-        Slow Symbol (absorbs multipath echo delay)
+      <text x="410" y="133" textAnchor="middle" fontSize="7.1" fontFamily="var(--font-mono)" fill="var(--teal)">
+        Slow Symbol (absorbs multipath echoes)
       </text>
-      <text x="382" y="151" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">
-        One frequency notch hits 1 tone; orthogonal tones avoid inter-carrier crosstalk
+      <text x="382" y="151" textAnchor="middle" fontSize="7.5" fill="var(--text-muted)">
+        Each tone is narrow; orthogonal spacing prevents crosstalk
       </text>
 
       {/* Panel 3: MIMO Spatial Multiplier */}
@@ -657,8 +657,8 @@ function Layer1FecPipelineSvg() {
       </text>
 
       <rect x="52" y="150" width="676" height="25" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="390" y="166" textAnchor="middle" fontSize="9.1" fontWeight="650" fill="var(--text-secondary)">
-        L1 FEC repairs errors proactively inside the PHY; L2 CRC-32 only detects residual failures and drops the frame.
+      <text x="390" y="166" textAnchor="middle" fontSize="8.8" fontWeight="650" fill="var(--text-secondary)">
+        L1 FEC repairs errors proactively inside the PHY; L2 CRC-32 (Cyclic Redundancy Check) detects residual failures.
       </text>
     </svg>
   );
@@ -714,7 +714,7 @@ export const physicalLayerFoundationsTopic: Topic = {
           takeaway:
             'Layer 1 (PHY silicon) converts discrete bits into analog symbols, recovers the sender’s clock, and fights noise up to a hard physical capacity limit.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.72rem' }}>
               <PhysicalChannelPipelineSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
@@ -756,16 +756,48 @@ export const physicalLayerFoundationsTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <div className="lab-grid-2" style={{ gap: '0.68rem' }}>
+                <div className="panel-box" style={{ padding: '0.6rem 0.78rem' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.25rem' }}>
+                    Vocabulary Primer (Zero-Lookup Key)
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                    <strong>NIC</strong> = Network Interface Card (adapter inside a host) ·{' '}
+                    <strong>PHY</strong> = Physical-layer transceiver chip ·{' '}
+                    <strong>NRZ</strong> = Non-Return-to-Zero (2 levels) ·{' '}
+                    <strong>PAM4</strong> = 4-Level Pulse Amplitude Modulation ·{' '}
+                    <strong>SNR</strong> = Signal-to-Noise Ratio ·{' '}
+                    <strong>BER</strong> = Bit Error Rate (fraction of flipped bits) ·{' '}
+                    <strong>FEC</strong> = Forward Error Correction (parity that repairs bit flips).
+                  </div>
+                </div>
+                <div className="panel-box" style={{ padding: '0.6rem 0.78rem', borderColor: 'var(--ok-border)', background: 'var(--ok-soft)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.25rem' }}>
+                    Worked Example: 1,000 Symbols/s (NRZ vs. PAM4)
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                    • <strong>NRZ (2 voltage levels, −V / +V):</strong>{' '}
+                    <code>log₂(2) = 1 bit/sym</code> → <code>1,000 × 1 = 1,000 bps</code>.<br />
+                    • <strong>PAM4 (4 levels, −3V / −1V / +1V / +3V):</strong>{' '}
+                    <code>log₂(4) = 2 bits/sym</code> → <code>1,000 × 2 = 2,000 bps</code> (2× bit
+                    rate at the exact same symbol clock!).
+                  </div>
+                </div>
+              </div>
             </div>
           ),
           notes: (
             <>
               <p>
                 In Chapter 1, we treated a network link as an abstract pipe with bit rate{' '}
-                <em>R</em> bits/sec. Inside real hardware, a NIC does not drop digital integers
-                onto a copper trace or glass strand. The <strong>Physical Layer (Layer 1)</strong>{' '}
-                —implemented in dedicated analog/mixed-signal <strong>PHY</strong> silicon and
-                optical transceivers (SFP28/QSFP-DD/OSFP)—bridges discrete digital logic and analog
+                <em>R</em> bits/sec. Inside real hardware, a{' '}
+                <strong>NIC (Network Interface Card</strong>—the hardware network adapter inside a
+                server or laptop) does not drop digital integers onto a copper trace or glass
+                strand. The <strong>Physical Layer (Layer 1)</strong>—implemented in dedicated
+                analog/mixed-signal <strong>PHY (Physical-layer transceiver)</strong> silicon and
+                plug-in optical transceiver modules (standardized front-panel cages such as{' '}
+                <code>SFP28</code>, <code>QSFP-DD</code>, and <code>OSFP</code> that convert
+                electrical signals into laser light)—bridges discrete digital logic and analog
                 electromagnetics.
               </p>
               <p>
@@ -840,7 +872,7 @@ export const physicalLayerFoundationsTopic: Topic = {
                         <td className="mono">80%</td>
                         <td>Max 5 same bits; DC-balanced</td>
                         <td>None</td>
-                        <td>1000BASE-X, PCIe 1/2, SATA</td>
+                        <td>1000BASE-X, PCIe (PCI Express) 1/2, SATA</td>
                       </tr>
                       <tr>
                         <td className="mono" style={{ fontWeight: 700, color: 'var(--ok)' }}>64B/66B</td>
@@ -870,8 +902,11 @@ export const physicalLayerFoundationsTopic: Topic = {
               <Fragment index={2} focusMode="highlight">
                 <div className="lab-banner lab-banner--ok" style={{ fontSize: '0.78rem', padding: '0.44rem 0.78rem' }}>
                   <div>
-                    <strong>Why 256B/257B Exists:</strong> Compressing four 66-bit blocks into one 257-bit block frees
-                    3.03% bit budget so <code>RS(528,514)</code> KR4-FEC fits inside the exact{' '}
+                    <strong>Why PLL &amp; 256B/257B Matter:</strong> The receiver’s{' '}
+                    <strong>PLL (Phase-Locked Loop)</strong> locks its bit clock onto signal edges
+                    without drifting on long <code>0000</code> runs. Compressing four 66-bit blocks into
+                    one 257-bit block frees 3.03% bit budget so Reed–Solomon{' '}
+                    <code>RS(528,514)</code> KR4-FEC fits inside the exact{' '}
                     <code>103.125 Gbps</code> wire clock (<code>KP4 RS(544,514)</code> nudges to{' '}
                     <code>106.25 Gbps</code>).
                   </div>
@@ -943,7 +978,7 @@ export const physicalLayerFoundationsTopic: Topic = {
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       Stacking 3 eyes inside the same peak voltage swing gives each eye{' '}
                       <strong>1/3 height</strong> (<code>20·log₁₀(1/3) = −9.54 dB</code>, driving raw{' '}
-                      <strong>BER</strong> to <code>~10⁻⁴</code>). Mapping levels as{' '}
+                      <strong>BER (Bit Error Rate)</strong> to <code>~10⁻⁴</code>). Mapping levels as{' '}
                       <strong>10, 11, 01, 00</strong> (Gray coding) guarantees any adjacent-level noise
                       slip flips only <strong>1 bit</strong>!
                     </div>
@@ -1012,10 +1047,12 @@ export const physicalLayerFoundationsTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       An RF channel of width <em>B</em> Hz carries two orthogonal waves (<strong>I</strong>
-                      {' '}in-phase cosine + <strong>Q</strong> 90°-shifted sine) at <strong>B baud</strong>{' '}
-                      (<code>R = B · log₂ M</code>). <strong>OFDM</strong> slices wide bands into slow
-                      subcarriers separated by a <strong>Cyclic Prefix</strong> guard interval so wall
-                      echoes arrive inside the guard instead of smearing adjacent symbols!
+                      {' '}in-phase cosine + <strong>Q</strong> 90°-shifted sine) using{' '}
+                      <strong>QAM (Quadrature Amplitude Modulation)</strong> at <strong>B baud</strong>{' '}
+                      (<code>R = B · log₂ M</code>).{' '}
+                      <strong>OFDM (Orthogonal Frequency-Division Multiplexing)</strong> slices wide
+                      bands into slow subcarriers separated by a <strong>Cyclic Prefix</strong> guard
+                      interval so wall echoes arrive inside the guard instead of smearing adjacent symbols!
                     </div>
                   </div>
                 </Fragment>
@@ -1028,8 +1065,9 @@ export const physicalLayerFoundationsTopic: Topic = {
                       Rich indoor multipath actually helps! Separate transmit/receive antennas steer{' '}
                       <code>N_ss = min(N_tx, N_rx)</code> independent streams on the exact same
                       frequency (4×4 MIMO = 4× capacity). See <strong>Section 2.2</strong> for how Wi-Fi
-                      6/7 extends this with <strong>OFDMA Resource Units</strong> and{' '}
-                      <strong>Multi-Link Operation (MLO)</strong>.
+                      6/7 extends this with{' '}
+                      <strong>OFDMA (Orthogonal Frequency-Division Multiple Access)</strong>{' '}
+                      Resource Units and <strong>Multi-Link Operation (MLO)</strong>.
                     </div>
                   </div>
                 </Fragment>
@@ -1080,7 +1118,7 @@ export const physicalLayerFoundationsTopic: Topic = {
                   <div>
                     <strong>Fourier Pulse-Smearing Intuition:</strong> Truncating a square pulse to finite bandwidth{' '}
                     <em>B</em> spreads it into a <code>sinc(2Bt)</code> ring; spacing symbols closer than{' '}
-                    <code>1/(2B)</code> causes neighboring pulses to overlap (<strong>ISI</strong>).
+                    <code>1/(2B)</code> causes neighboring pulses to overlap (<strong>ISI, Inter-Symbol Interference</strong>).
                   </div>
                 </div>
               </div>
@@ -1097,12 +1135,12 @@ export const physicalLayerFoundationsTopic: Topic = {
                   {
                     label: 'Shannon–Hartley AWGN Capacity (1948) + Infinite-Blocklength Assumption',
                     tex: 'C = B \\log_2\\!\\left(1 + \\frac{S}{N}\\right) \\quad \\text{(AWGN, } n \\to \\infty \\text{)}; \\qquad n \\text{ finite (5G URLLC)} \\implies R(n,\\varepsilon) \\approx C - \\sqrt{\\frac{V}{n}} Q^{-1}(\\varepsilon)',
-                    note: 'Assumes Additive White Gaussian Noise (AWGN) and infinitely long codewords (n → ∞). Practical short control frames (e.g., 5G URLLC 32-byte packets) pay a finite-blocklength SNR dispersion penalty!',
+                    note: 'Assumes Additive White Gaussian Noise (AWGN) and infinitely long codewords (n → ∞). Practical short control frames (e.g., 5G URLLC — Ultra-Reliable Low-Latency Communications — 32-byte packets) pay a finite-blocklength SNR dispersion penalty!',
                   },
                   {
                     label: 'Concrete FEC Code-Rate Bridge: 20 MHz Wi-Fi @ 20 dB SNR (S/N = 100)',
                     tex: 'C = 20\\text{ MHz}\\!\\cdot\\!\\log_2(101) = 133.16\\text{ Mbps } (\\mathbf{6.66\\text{ b/s/Hz}}) \\quad\\text{vs.}\\quad \\underbrace{\\text{64-QAM }(6\\text{ b/sym}) \\times \\tfrac{5}{6}\\text{ LDPC}}_{\\mathbf{5.0\\text{ b/s/Hz } =\\; 100\\text{ Mbps}}}',
-                    note: 'Uncoded 64-QAM carries 6 b/s/Hz; applying a 5/6-rate LDPC FEC code trims net spectral efficiency to 5.0 b/s/Hz (100 Mbps), buying clean headroom safely below the 6.66 b/s/Hz Shannon ceiling!',
+                    note: 'Uncoded 64-QAM carries 6 b/s/Hz; applying a 5/6-rate LDPC (Low-Density Parity-Check) FEC code trims net spectral efficiency to 5.0 b/s/Hz (100 Mbps), buying clean headroom safely below the 6.66 b/s/Hz Shannon ceiling!',
                   },
                 ]}
               />
@@ -1194,12 +1232,34 @@ export const physicalLayerFoundationsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact physical trade-off explains why 100G/400G/800G Ethernet standards look
-              radically different under the hood than 10GbE. Keeping the symbol rate around 53
-              Gbaud preserves signal integrity across PCB traces and optical modulators, while PAM4
-              doubles bit rate at the cost of a 9.54 dB SNR hit that only Layer 1 FEC can repair.
-            </p>
+            <>
+              <p>
+                Walk through each option carefully using the physics from Slides 1–5:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A is wrong:</strong> Switching from 50G NRZ to 100G PAM4 keeps the
+                  symbol rate fixed at <strong>53.125 Gbaud</strong>—specifically so pulses do not
+                  exceed the channel’s Nyquist bandwidth cutoff.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> <code>64B/66B</code> adds only{' '}
+                  <code>2 / 66 ≈ 3.03%</code> overhead (not 50%), and it handles clock recovery, not
+                  amplitude noise margin.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> The refractive index of glass determines photon
+                  speed (~204,000 km/s), not modulation order or voltage spacing.
+                </li>
+                <li>
+                  <strong>Why C is right:</strong> Cramming 4 voltage levels into the same laser
+                  power swing creates 3 stacked eyes, each <strong>1/3 as tall</strong> as NRZ’s
+                  single eye (<code>20·log₁₀(1/3) = −9.54 dB</code> SNR penalty). With noise
+                  unchanged, symbols cross thresholds ~10⁻⁴ of the time—making Layer 1 FEC
+                  mandatory on every 100G/400G/800G PAM4 link.
+                </li>
+              </ul>
+            </>
           ),
           terms: ['PAM4', 'Eye Diagram', 'Signal-to-Noise Ratio (SNR)'],
         },
@@ -1371,10 +1431,10 @@ export const physicalLayerFoundationsTopic: Topic = {
                       <td className="mono">≤ 1–3 m</td>
                       <td className="mono">~0 W</td>
                       <td>Zero retimer DSP; ~0 ns extra latency</td>
-                      <td>In-rack ToR → NIC / NVLink copper spines</td>
+                      <td>In-rack ToR (Top-of-Rack) switch → NIC / NVLink spines</td>
                     </tr>
                     <tr>
-                      <td className="mono" style={{ fontWeight: 700, color: 'var(--teal)' }}>AEC (Active Elec. Cable)</td>
+                      <td className="mono" style={{ fontWeight: 700, color: 'var(--teal)' }}>AEC (Active Electrical Cable)</td>
                       <td className="mono">3–7 m</td>
                       <td className="mono">~3–5 W</td>
                       <td>Tiny retimer inside cable ends recovers 100G PAM4 eyes</td>
@@ -1384,8 +1444,8 @@ export const physicalLayerFoundationsTopic: Topic = {
                       <td className="mono" style={{ fontWeight: 700, color: 'var(--accent)' }}>DSP Pluggables (SR/DR/FR/LR)</td>
                       <td className="mono">50 m – 10 km</td>
                       <td className="mono">~14–18 W</td>
-                      <td>MMF (SR) or SMF (DR/FR/LR) with full PAM4 DSP retimer</td>
-                      <td>Leaf-Spine Clos &amp; RoCEv2 / UEC fabrics (Ch 7)</td>
+                      <td>MMF (SR) or SMF (DR/FR/LR) with full PAM4 DSP (Digital Signal Processor) retimer</td>
+                      <td>Leaf-Spine Clos &amp; RoCEv2 (RDMA over Converged Ethernet v2; RDMA = Remote Direct Memory Access) / UEC (Ultra Ethernet Consortium) fabrics (Ch 7)</td>
                     </tr>
                     <tr>
                       <td className="mono" style={{ fontWeight: 700, color: 'var(--purple)' }}>LPO &amp; CPO (800G/1.6T)</td>
@@ -1414,9 +1474,9 @@ export const physicalLayerFoundationsTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       At 1.6 Tbps/port, DSP pluggables burn ~20–30 W per module (~1 kW per 1U switch
                       just in optics!). <strong>LPO (Linear Pluggable Optics)</strong> relies strictly on
-                      the switch SerDes equalizer (~50% power drop, ~0 DSP latency), while{' '}
-                      <strong>CPO (Co-Packaged Optics)</strong> brings lasers directly onto the switch
-                      substrate to kill copper PCB trace loss.
+                      the switch <strong>SerDes (Serializer/Deserializer)</strong> equalizer (~50% power drop,
+                      ~0 DSP latency), while <strong>CPO (Co-Packaged Optics)</strong> brings lasers directly
+                      onto the switch substrate to kill copper PCB trace loss.
                     </p>
                   </div>
                 </Fragment>
@@ -1426,11 +1486,12 @@ export const physicalLayerFoundationsTopic: Topic = {
                       Live DOM Checks: <code>ethtool -m eth0</code>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Inspect SFP/QSFP/OSFP EEPROM telemetry live with{' '}
-                      <code>ethtool -m eth0</code>: verify <strong>Rx/Tx optical power</strong> (e.g.,{' '}
-                      <code>-2.1 dBm</code> ok vs. <code>-14 dBm</code> dirty fiber), laser bias
-                      current, and module temp before blaming higher-layer TCP/RoCEv2 (Ch 7; Wi-Fi 7
-                      OFDMA/MLO in Sec 2.2).
+                      Inspect pluggable transceiver <strong>EEPROM</strong> (Electrically Erasable
+                      Programmable Read-Only Memory) <strong>DOM (Digital Optical Monitoring)</strong>{' '}
+                      telemetry live with <code>ethtool -m eth0</code>: verify{' '}
+                      <strong>Rx/Tx optical power</strong> (e.g., <code>-2.1 dBm</code> ok vs.{' '}
+                      <code>-14 dBm</code> dirty fiber), laser bias current, and module temp before
+                      blaming higher-layer TCP/RoCEv2 (Ch 7; Wi-Fi 7 OFDMA/MLO in Sec 2.2).
                     </p>
                   </div>
                 </Fragment>
@@ -1440,18 +1501,46 @@ export const physicalLayerFoundationsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how optical nomenclature encodes both reach and fiber type:{' '}
-                <strong>SR</strong> (Short Reach, 50–100 m over parallel MMF),{' '}
-                <strong>DR</strong> (Data Center Reach, 500 m over parallel SMF, e.g. 4×100G DR4
-                split via breakout cables), <strong>FR</strong> (2 km duplex SMF via CWDM wavelengths),
-                and <strong>LR</strong> (10 km duplex SMF).
+                Walk down the 5-tier table from shortest/cheapest to longest-reach interconnects—every
+                tier trades off <strong>reach vs. power/wattage vs. DSP complexity</strong>:
               </p>
+              <ol>
+                <li>
+                  <strong>Passive Copper DAC (≤ 1–3 m, ~0 W):</strong> Plain Twinax copper with no
+                  active chips. Used inside a single rack between servers and the Top-of-Rack (ToR)
+                  switch—zero extra DSP watts and zero retimer latency.
+                </li>
+                <li>
+                  <strong>AEC (3–7 m, ~3–5 W):</strong> Adds tiny equalizer/retimer chips inside the
+                  cable connectors so copper reaches adjacent racks without switching to optics.
+                </li>
+                <li>
+                  <strong>DSP Pluggables (~14–18 W @ 800G):</strong> Standard optical transceivers
+                  where the nomenclature encodes reach and fiber:{' '}
+                  <strong>SR</strong> (Short Reach, 50–100 m parallel MMF),{' '}
+                  <strong>DR</strong> (Data Center Reach, 500 m parallel SMF, e.g. 4×100G DR4
+                  breakout), <strong>FR</strong> (2 km duplex SMF), and <strong>LR</strong> (10 km
+                  duplex SMF).
+                </li>
+                <li>
+                  <strong>LPO &amp; CPO (~4–8 W):</strong> As ports jump to 800G/1.6T, full-DSP
+                  pluggables consume ~1 kW per 1U switch in optics alone. LPO strips the retimer DSP
+                  from the module (letting the switch SerDes equalize the short optical channel), while
+                  CPO places optical engines right beside the switch ASIC to eliminate lossy PCB
+                  copper traces.
+                </li>
+                <li>
+                  <strong>Coherent 400ZR / 800ZR (80–120+ km, ~18–25 W):</strong> Uses dual-polarization
+                  16-QAM and heavy coherent DSP to cancel chromatic dispersion across metro DWDM links
+                  connecting separate datacenters (DCI).
+                </li>
+              </ol>
               <Callout kind="production" title="Production Hardware Verification: ethtool -m Optical DOM">
                 Silent packet drops on 100G/400G links often trace to a dusty LC/MPO ferrule or
                 bent fiber jumper. Run <code>ethtool -m &lt;iface&gt;</code> on Linux (or{' '}
                 <code>show interfaces transceiver details</code> on leaf switches) to read live{' '}
-                <strong>DOM (Digital Optical Monitoring)</strong> thresholds: if{' '}
-                <code>Receiver signal average optical power</code> drops near the{' '}
+                <strong>DOM (Digital Optical Monitoring)</strong> thresholds from the module’s
+                EEPROM: if <code>Receiver signal average optical power</code> drops near the{' '}
                 <code>low alarm</code> dBm floor, pair that reading with{' '}
                 <code>ethtool -S</code> pre-FEC symbol errors before replacing cables or optics!
               </Callout>
@@ -1619,12 +1708,35 @@ export const physicalLayerFoundationsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how Layers 1 and 2 collaborate cleanly: Layer 1 (FEC) heals noisy high-density
-              links down to <span className="mono">&lt; 10⁻¹⁵</span> BER inside PHY silicon, and
-              Layer 2 (CRC-32, covered next in Section 2.1) acts as an ultra-cheap end-of-frame
-              sanity check so corrupted bits never enter kernel memory.
-            </p>
+            <>
+              <p>
+                Evaluate each option against Layer 1 signal physics and Layer 2 error detection:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A is wrong:</strong> 25GbE uses <code>64B/66B</code> + NRZ (not
+                  Manchester), and line coding adds clock transitions—not 15-bit error correction.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> Single-Mode Fiber (SMF, 9 µm core) supports only
+                  one straight light mode and therefore has <em>zero</em> modal dispersion (unlike
+                  MMF).
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> DWDM multiplexes independent optical wavelengths;
+                  it does not turn on/off parity wavelengths per FEC header.
+                </li>
+                <li>
+                  <strong>Why D is right:</strong> Over a 2 m NRZ link, the single wide eye maintains
+                  raw BER around <code>10⁻¹²</code>, so skipping RS-FEC saves ~100 ns cleanly. On a
+                  100G/lane PAM4 link, the −9.54 dB eye-height hit pushes raw BER to{' '}
+                  <code>~10⁻⁴</code>—corrupting{' '}
+                  <code>1 − (1 − 10⁻⁴)¹²⁰⁰⁰ ≈ 70%</code> of 1,500-byte frames unless{' '}
+                  <code>RS(544,514)</code> repairs them inside Layer 1 PHY silicon before Layer 2
+                  CRC-32 (Cyclic Redundancy Check, covered next in Section 2.1) inspects the frame!
+                </li>
+              </ul>
+            </>
           ),
           terms: ['Forward Error Correction (FEC)', 'Reed–Solomon (RS-FEC)', 'PAM4', 'Single-Mode Fiber (SMF)'],
         },

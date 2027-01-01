@@ -23,9 +23,9 @@ function ReactorProactorRingAnatomyVisual() {
             Proactor / Completion Model (<code>io_uring</code>)
           </div>
           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            App writes operation descriptors (<strong>SQEs</strong>) into shared RAM → kernel executes I/O &amp; DMA
-            asynchronously and posts results (<strong>CQEs</strong>) → app reaps completions with{' '}
-            <strong>0 syscalls</strong>!
+            App writes operation descriptors (<strong>SQEs</strong> — Submission Queue Entries) into shared RAM →
+            kernel executes I/O &amp; DMA asynchronously and posts results (<strong>CQEs</strong> — Completion Queue
+            Entries) → app reaps completions with <strong>0 syscalls</strong>!
           </div>
         </div>
       </div>
@@ -105,7 +105,7 @@ function ReactorProactorRingAnatomyVisual() {
           <line x1="706" y1="80" x2="838" y2="80" stroke="var(--border)" strokeDasharray="3 3" />
           <text x="772" y="99" textAnchor="middle" fill="var(--text)" fontSize="8.4" fontFamily="monospace">3. Write CQE[tail]</text>
           <text x="772" y="113" textAnchor="middle" fill="var(--ok)" fontSize="8" fontWeight="700" fontFamily="monospace">store_release(cq-&gt;tail)</text>
-          <text x="772" y="128" textAnchor="middle" fill="var(--text-muted)" fontSize="7.8" fontFamily="monospace">1 io_uring_enter (or 0 SQPOLL)</text>
+          <text x="772" y="128" textAnchor="middle" fill="var(--text-muted)" fontSize="7.4" fontFamily="monospace">1 io_uring_enter (or 0 SQPOLL poll)</text>
 
           {/* Flow Arrows */}
           <path d="M 168 56 L 230 56" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#ur-arr-acc)" />
@@ -131,7 +131,7 @@ function AsyncIoComparisonVisual() {
     {
       api: 'Linux libaio',
       model: 'Completion-based',
-      files: 'Async ONLY for aligned O_DIRECT block I/O; silently blocks on metadata/page cache',
+      files: 'Async ONLY for aligned O_DIRECT (unbuffered page-cache bypass) block I/O; blocks on metadata',
       syscalls: '2 syscalls (io_submit + io_getevents)',
       verdict: 'Legacy DB storage only; cannot handle sockets, pipes, or buffered I/O',
       tone: 'var(--danger)',
@@ -140,7 +140,7 @@ function AsyncIoComparisonVisual() {
       api: 'io_uring (Linux 5.1+)',
       model: 'Shared-memory SPSC SQ/CQ Rings',
       files: 'Unified async for files, sockets, timers, openat, accept, sendzc',
-      syscalls: '0–1 syscall per batch (0 with SQPOLL + ring reap)',
+      syscalls: '0–1 syscall per batch (0 with SQPOLL kernel polling thread + ring reap)',
       verdict: 'Production SOTA: batching + DEFER_TASKRUN + multishot CQE_F_MORE',
       tone: 'var(--ok)',
     },
@@ -245,7 +245,7 @@ function ZeroCopyMatrixVisual() {
           <rect x="266" y="39" width="96" height="22" rx="3" fill="color-mix(in srgb, var(--ok) 14%, var(--bg-subtle))" stroke="var(--ok)" />
           <text x="314" y="53" textAnchor="middle" fill="var(--text)" fontSize="7.8" fontFamily="monospace">Page Cache</text>
           <line x1="364" y1="50" x2="716" y2="50" stroke="var(--ok)" strokeWidth="1.8" strokeDasharray="5 3" />
-          <text x="540" y="46" textAnchor="middle" fill="var(--ok)" fontSize="7.6" fontWeight="700" fontFamily="monospace">Scatter-Gather DMA ptrs (0 CPU copies! + kTLS)</text>
+          <text x="540" y="46" textAnchor="middle" fill="var(--ok)" fontSize="7.4" fontWeight="700" fontFamily="monospace">Scatter-Gather DMA ptrs (0 CPU copies! + kTLS kernel TLS)</text>
           <rect x="720" y="39" width="134" height="22" rx="3" fill="color-mix(in srgb, var(--ok) 14%, var(--bg-subtle))" stroke="var(--ok)" />
           <text x="787" y="53" textAnchor="middle" fill="var(--ok)" fontSize="7.6" fontWeight="700" fontFamily="monospace">NIC TX (0 user copies)</text>
 
@@ -267,7 +267,7 @@ function ZeroCopyMatrixVisual() {
           <text x="378" y="117" textAnchor="middle" fill="var(--text)" fontSize="7.6" fontFamily="monospace">Host Kernel TCP Stack</text>
           <text x="504" y="117" textAnchor="middle" fill="var(--purple)" fontSize="7.5" fontWeight="700" fontFamily="monospace">4K Payload DMA →</text>
           <rect x="562" y="103" width="292" height="22" rx="3" fill="color-mix(in srgb, var(--purple) 14%, var(--bg-subtle))" stroke="var(--purple)" />
-          <text x="708" y="117" textAnchor="middle" fill="var(--purple)" fontSize="7.6" fontWeight="700" fontFamily="monospace">User Ring (io_uring ZC Rx) / GPU HBM (DevMem TCP)</text>
+          <text x="708" y="117" textAnchor="middle" fill="var(--purple)" fontSize="7.4" fontWeight="700" fontFamily="monospace">User Ring (io_uring ZC Rx) / GPU HBM (High-Bandwidth Mem)</text>
         </svg>
       </div>
 
@@ -278,7 +278,8 @@ function ZeroCopyMatrixVisual() {
             <div className="kv-list" style={{ fontSize: '0.76rem' }}>
               <div>
                 <strong><code>sendfile()</code> / <code>splice()</code>:</strong> Page cache → NIC scatter-gather DMA (0
-                user copies). Pair with <code>kTLS</code> (in-kernel TLS) for encrypted CDN/video serving.
+                user copies). Pair with <code>kTLS</code> (in-kernel TLS encryption offload) for encrypted CDN/video
+                serving.
               </div>
               <div>
                 <strong><code>MSG_ZEROCOPY</code> / <code>io_uring SEND_ZC</code>:</strong> Pins user pages via{' '}
@@ -294,13 +295,15 @@ function ZeroCopyMatrixVisual() {
             <div className="panel-box-title">Zero-Copy Receive (RX) — Needs NIC Header-Data Split</div>
             <div className="kv-list" style={{ fontSize: '0.76rem' }}>
               <div>
-                <strong><code>io_uring</code> ZC Rx vs. <code>TCP_ZEROCOPY_RECEIVE</code>:</strong> Persistent NIC RX
-                pools avoid per-batch <code>mmap</code> TLB shootdowns. <strong><code>AF_XDP</code></strong> redirects
-                raw frames into a userspace <code>UMEM</code> ring at DPDK speeds.
+                <strong><code>io_uring</code> ZC Rx vs. <code>TCP_ZEROCOPY_RECEIVE</code>:</strong> Uses NIC{' '}
+                <strong>RSS</strong> (Receive Side Scaling flow steering) + <strong>HDS</strong> (Header-Data Split)
+                with persistent buffer pools to avoid per-batch <code>mmap</code> TLB shootdowns.{' '}
+                <strong><code>AF_XDP</code></strong> redirects raw frames into a userspace <code>UMEM</code> (Userspace
+                Memory DMA ring) at DPDK speeds.
               </div>
               <div>
                 <strong>DevMem TCP (Linux 6.12+):</strong> NIC HDS keeps TCP headers in host RAM while DMAing payloads
-                directly into <strong>GPU / TPU HBM</strong> over PCIe Peer-to-Peer (P2P)!
+                directly into <strong>GPU / TPU HBM</strong> (High-Bandwidth Memory) over PCIe Peer-to-Peer (P2P)!
               </div>
             </div>
           </div>
@@ -495,12 +498,12 @@ export const asyncIoAndZeroCopyTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="An engineer writes a custom Rust/C io_uring wrapper for an ARM64 server with `IORING_SETUP_SQPOLL` enabled. To submit a READ operation, the wrapper writes the fields into `sqes[tail & mask]` and then updates `*sq->tail = tail + 1` using a plain non-atomic C store (NO `smp_store_release` barrier)."
+              scenario="An engineer writes a custom Rust/C io_uring wrapper for an ARM64 server with IORING_SETUP_SQPOLL enabled. To submit a READ operation, the wrapper writes the fields into sqes[tail & mask] and then updates *sq->tail = tail + 1 using a plain non-atomic C store (NO smp_store_release barrier)."
               prompt="What intermittent failure can happen under SQPOLL on ARM64, and why?"
               options={[
                 {
                   id: 'a',
-                  label: 'The compiler or weakly-ordered ARM64 CPU can make the incremented `sq->tail` visible to the kernel SQPOLL thread BEFORE the SQE fields reach shared memory, causing the kernel to execute a half-written/stale SQE!',
+                  label: 'The compiler or weakly-ordered ARM64 CPU can make the incremented sq->tail visible to the kernel SQPOLL thread BEFORE the SQE fields reach shared memory, causing the kernel to execute a half-written/stale SQE!',
                   detail: 'Just like dma_wmb() for NICs, SPSC ring publication requires smp_store_release(&sq->tail) paired with kernel smp_load_acquire(&sq->tail)',
                 },
                 {
@@ -515,23 +518,33 @@ export const asyncIoAndZeroCopyTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'Nothing breaks because `mmap()` shared pages are always uncached strongly-ordered device memory',
+                  label: 'Nothing breaks because mmap() shared pages are always uncached strongly-ordered device memory',
                   detail: 'io_uring rings live in normal write-back cacheable DRAM, fully subject to ARM64 store-store reordering',
                 },
               ]}
               correctId="a"
-              explanation="With `IORING_SETUP_SQPOLL`, the kernel `io_sq_thread` runs concurrently on another core polling `sq->tail` with `smp_load_acquire` — with NO syscall in between! On weakly ordered CPUs like ARM64 (and under aggressive C/Rust compiler reordering on x86), a plain `*sq->tail = tail + 1` can be reordered ahead of the stores populating `sqes[tail & mask]`. The kernel sees the new tail and immediately dispatches garbage or a stale previous SQE! Always publish ring tails/heads via `liburing` helpers (`smp_store_release` / `smp_load_acquire`)."
+              explanation="With IORING_SETUP_SQPOLL, the kernel io_sq_thread runs concurrently on another core polling sq->tail with smp_load_acquire — with NO syscall in between! On weakly ordered CPUs like ARM64 (and under aggressive C/Rust compiler reordering on x86), a plain *sq->tail = tail + 1 can be reordered ahead of the stores populating sqes[tail & mask]. The kernel sees the new tail and immediately dispatches garbage or a stale previous SQE! Always publish ring tails/heads via liburing helpers (smp_store_release / smp_load_acquire)."
             />
           ),
           terms: ['io_uring', 'SQPOLL', 'smp_store_release', 'smp_load_acquire', 'ARM64', 'seccomp-bpf'],
           notes: (
-            <p>
-              <strong>Security companion check:</strong> Remember also why Docker/Kubernetes sandboxes restrict{' '}
-              <code>io_uring_setup</code> by default — because SQEs live in shared memory rather than syscall
-              registers, a classic <code>seccomp-bpf</code> filter inspecting only syscall numbers cannot see whether an{' '}
-              <code>io_uring_enter()</code> batch contains benign <code>READ</code>s or forbidden{' '}
-              <code>OPENAT</code>/<code>CONNECT</code>/<code>UNLINKAT</code> opcodes!
-            </p>
+            <>
+              <p>
+                Because <code>io_uring</code> rings live in normal write-back cacheable DRAM (not uncached device memory),
+                an active <code>SQPOLL</code> kernel thread running on another core behaves exactly like a PCIe NIC
+                polling a DMA ring: without a release barrier (<code>smp_store_release(&amp;sq-&gt;tail, ...)</code>)
+                paired with the kernel’s <code>smp_load_acquire(&amp;sq-&gt;tail)</code>, ARM64 store-store reordering
+                can publish the new tail index before the 64-byte SQE payload lands in shared RAM.
+              </p>
+              <p>
+                <strong>Security companion check:</strong> Remember also why Docker/Kubernetes sandboxes restrict{' '}
+                <code>io_uring_setup</code> by default — because SQEs live in shared memory rather than syscall
+                registers, a classic <code>seccomp-bpf</code> filter inspecting only syscall numbers cannot see whether
+                an <code>io_uring_enter()</code> batch contains benign <code>READ</code>s or forbidden{' '}
+                <code>OPENAT</code>/<code>CONNECT</code>/<code>UNLINKAT</code> opcodes unless{' '}
+                <code>IORING_REGISTER_RESTRICTIONS</code> is enforced!
+              </p>
+            </>
           ),
         },
       ],
@@ -719,13 +732,27 @@ export const asyncIoAndZeroCopyTopic: Topic = {
           ),
           terms: ['MSG_ZEROCOPY', 'get_user_pages', 'MSG_ERRQUEUE', 'crossover point'],
           notes: (
-            <p>
-              Always benchmark the <strong>crossover point</strong> of zero-copy mechanisms! On the receive side, the
-              analogous pitfall is enabling <code>TCP_ZEROCOPY_RECEIVE</code> for small reads: remapping pages into user
-              VMAs triggers expensive cross-core <strong>TLB shootdowns</strong> (Chapter 4), which is precisely why
-              modern Linux moved toward persistent memory-pool designs like <code>io_uring</code> Zero-Copy Rx and{' '}
-              <code>AF_XDP</code> UMEM.
-            </p>
+            <>
+              <p>
+                Always benchmark the <strong>crossover point</strong> of zero-copy mechanisms on both transmit and
+                receive:
+              </p>
+              <ul>
+                <li>
+                  <strong>TX crossover (~10 KiB):</strong> For small messages (512 B), an AVX/<code>rep movsb</code>{' '}
+                  <code>memcpy</code> inside hot L1/L2 cache takes ~15–25 ns, far cheaper than{' '}
+                  <code>MSG_ZEROCOPY</code>’s page-table pinning (<code>get_user_pages()</code>), cross-core page
+                  refcount atomics, and async <code>MSG_ERRQUEUE</code> completion tracking.
+                </li>
+                <li>
+                  <strong>RX crossover (TLB shootdowns vs. persistent pools):</strong> Enabling legacy{' '}
+                  <code>TCP_ZEROCOPY_RECEIVE</code> for small reads remaps pages into user VMAs and triggers expensive
+                  cross-core <strong>TLB shootdowns</strong> (Chapter 4), which is why modern Linux moved to NIC
+                  Header-Data Split (HDS) backed by persistent memory-pool rings like <code>io_uring</code> Zero-Copy Rx,{' '}
+                  <code>AF_XDP</code> UMEM, and DevMem TCP into GPU HBM.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

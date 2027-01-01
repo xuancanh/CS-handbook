@@ -230,8 +230,8 @@ function BlkMqArchitectureSvg() {
 
       {/* Tier 1: Per-CPU Lockless Software Staging Queues */}
       <rect x="14" y="10" width="812" height="96" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.2" />
-      <text x="26" y="28" fontSize="10.5" fontWeight="700" fill="var(--text)">
-        LEVEL 1 · Per-CPU Lockless Software Staging Queues (blk_mq_ctx) + Per-Task blk_plug Coalescing
+      <text x="26" y="28" fontSize="10.2" fontWeight="700" fill="var(--text)">
+        LEVEL 1 · blk-mq (Block Multi-Queue) Per-CPU Queues (blk_mq_ctx) + blk_plug Coalescing
       </text>
       <text x="814" y="28" textAnchor="end" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
         submit ↓ · MSI-X completion ↑
@@ -406,7 +406,7 @@ export const blockLayerAndIoSchedulersTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <MetricChart
-                title="4 KiB Random Read Scaling on Multi-Core NVMe (Legacy Single Queue vs. blk-mq)"
+                title="4 KiB Random Read Scaling on Multi-Core NVMe (Legacy Single Queue vs. blk-mq Block Multi-Queue)"
                 defaultScale="linear"
                 items={[
                   {
@@ -424,7 +424,7 @@ export const blockLayerAndIoSchedulersTopic: Topic = {
                     tone: 'danger',
                   },
                   {
-                    label: 'blk-mq (64 cores, 1 NVMe SSD)',
+                    label: 'blk-mq (Block Multi-Queue, 64 cores, 1 NVMe SSD)',
                     sublabel: 'Per-CPU blk_mq_ctx + 1:1 NVMe SQ/CQ + MSI-X local IRQ',
                     value: 2400000,
                     displayValue: '~2.4M+ IOPS (linear)',
@@ -460,7 +460,7 @@ export const blockLayerAndIoSchedulersTopic: Topic = {
                   <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     Legacy SATA/<strong>AHCI</strong> (Advanced Host Controller Interface) exposed 1 queue (depth 32) and
                     1 IRQ. An I/O submitted on Core 47 often completed on Core 0, triggering cross-socket cache misses
-                    and IPI wakeups.
+                    and <strong>IPI</strong> (Inter-Processor Interrupt) wakeups.
                   </p>
                 </div>
 
@@ -469,8 +469,9 @@ export const blockLayerAndIoSchedulersTopic: Topic = {
                     3. Cross-NUMA Metadata Traffic
                   </div>
                   <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Shared elevator red-black trees and request pools lived on a single NUMA node, forcing remote cores
-                    to traverse cross-socket CPU interconnects (<strong>QPI/UPI</strong>) on every 4 KiB read.
+                    Shared elevator red-black trees and request pools lived on a single{' '}
+                    <strong>NUMA</strong> (Non-Uniform Memory Access) node, forcing remote cores to traverse cross-socket
+                    CPU interconnects (<strong>QPI / UPI</strong> — Ultra Path Interconnect) on every 4 KiB read.
                   </p>
                 </div>
               </div>
@@ -518,7 +519,18 @@ export const blockLayerAndIoSchedulersTopic: Topic = {
           subtitle: 'Decoupling per-CPU lockless software staging from hardware dispatch queues — and keeping submission and completion pinned to the same core.',
           tag: 'Kernel Internals',
           takeaway: 'blk-mq pairs per-CPU blk_mq_ctx staging + blk_plug merging with 1:1 NVMe blk_mq_hw_ctx queues and local MSI-X IRQs — zero cross-core lock contention.',
-          visual: <BlkMqArchitectureSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <BlkMqArchitectureSvg />
+              <div className="panel-box" style={{ padding: '0.5rem 0.85rem', fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                <strong style={{ color: 'var(--text)' }}>Architecture Glossary:</strong>{' '}
+                <strong>blk-mq</strong> = Block Multi-Queue (Linux’s two-level per-CPU + per-HW-queue block layer) ·{' '}
+                <strong>NUMA</strong> = Non-Uniform Memory Access (keeping queues in socket-local DRAM avoids cross-socket UPI hops) ·{' '}
+                <strong>MSI-X</strong> = Message Signaled Interrupts-Extended (routes each NVMe CQ IRQ straight to the submitting CPU core) ·{' '}
+                <strong>sbitmap</strong> = cache-line-padded scalable tag bitmap.
+              </div>
+            </div>
+          ),
           terms: [
             'blk_mq_ctx',
             'blk_mq_hw_ctx',
@@ -943,6 +955,34 @@ export const blockLayerAndIoSchedulersTopic: Topic = {
           terms: ['df -i', 'iostat -xz', '%util fallacy', 'biolatency', 'nvme smart-log', 'EBS burst credits', 'NFS ESTALE', 'SPDK'],
           notes: (
             <>
+              <p>
+                Comparing the four throughput tiers in the chart reveals where per-I/O CPU overhead actually goes:
+                ordinary buffered <code>read()</code> (~140K IOPS/core) pays VFS lookup, page-cache allocation, syscall
+                entry, and interrupt overhead per I/O; <code>O_DIRECT</code> with batched <code>io_uring</code>{' '}
+                (~520K IOPS/core) eliminates page-cache copies and amortizes syscalls across 32-I/O batches;{' '}
+                <code>IORING_SETUP_IOPOLL</code> (~950K IOPS/core) drops MSI-X interrupt overhead completely; and Intel{' '}
+                <strong>SPDK</strong> (Storage Performance Development Kit, 3M+ IOPS/core) moves the NVMe driver into
+                user space (Ring 3), trading dedicated polling CPU cores for zero syscalls and zero kernel locks.
+              </p>
+              <p>
+                In live production triage, diagnose storage incidents top-down across three observability tiers:
+              </p>
+              <ol>
+                <li>
+                  <strong>Filesystem &amp; VFS capacity:</strong> Check <code>df -h</code> (bytes),{' '}
+                  <code>df -i</code> (free inodes), and <code>lsof +L1</code> (unlinked-but-open files pinning blocks).
+                </li>
+                <li>
+                  <strong>Block-layer queuing &amp; latency:</strong> Watch <code>iostat -xz 1</code> for{' '}
+                  <code>r_await</code>, <code>w_await</code>, and <code>aqu-sz</code> (ignoring <code>%util</code> on
+                  NVMe), and capture eBPF <code>biolatency</code> histograms to separate kernel queuing from device time.
+                </li>
+                <li>
+                  <strong>Hardware health &amp; cloud limits:</strong> Inspect <code>nvme smart-log</code> for media/wear
+                  errors or thermal throttling, and check cloud EBS/Hyperdisk burst-credit exhaustion or NFS{' '}
+                  <code>ESTALE</code> handles.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Why iostat %util Lies on Modern Multi-Queue NVMe SSDs">
                 <code>iostat -xz</code> calculates <code>%util</code> as the fraction of wall-clock time during which{' '}
                 <em>at least one</em> I/O request was in flight. That metric made sense on a single-head spinning HDD,

@@ -69,7 +69,7 @@ const SCENARIOS: Record<ScenarioId, ScenarioConfig> = {
     title: 'TTY Line Discipline (n_tty), PTY Master/Slave & Foreground PGID',
     subtitle: 'docker exec -it / SSH → /dev/ptmx ↔ /dev/pts/N → n_tty termios → Signals',
     predictQuestion:
-      'Predict: You press Ctrl-C (byte 0x03) inside `docker exec -it` running a foreground pipeline. What turns 0x03 into SIGINT?',
+      'Predict: You press Ctrl-C (byte 0x03) inside docker exec -it running a foreground pipeline. What turns 0x03 into SIGINT?',
     options: [
       { id: 'bash-reads', label: 'The foreground process reads 0x03 from stdin and calls kill(0, SIGINT)' },
       { id: 'n-tty', label: 'The kernel n_tty line discipline intercepts VINTR (0x03) when ISIG=1 and signals the foreground PGID' },
@@ -83,7 +83,7 @@ const SCENARIOS: Record<ScenarioId, ScenarioConfig> = {
       '4. PGID Signal & SIGWINCH',
     ],
     stepNotes: [
-      'Interactive shells, SSH, and `docker exec -it` cannot connect a process directly to a physical UART. Instead, the container runtime opens /dev/ptmx (PTY master) and attaches the container stdio to /dev/pts/N (PTY slave).',
+      'Interactive shells, SSH, and docker exec -it cannot connect a process directly to a physical UART. Instead, the container runtime opens /dev/ptmx (PTY master) and attaches the container stdio to /dev/pts/N (PTY slave).',
       'Every byte written to the PTY master fd flows into the kernel PTY driver and up through the slave’s TTY line discipline (n_tty) before the shell or app ever sees it on fd 0.',
       'In Canonical mode (ICANON | ECHO | ISIG), n_tty buffers line edits (Backspace, Ctrl-U) in-kernel and only wakes read() on newline (\\n). In Raw mode (ssh client, vim, htop), ~ICANON & ~ISIG delivers every raw keystroke immediately.',
       'When ISIG is enabled and 0x03 (Ctrl-C) arrives, n_tty does NOT pass 0x03 to read() — it sends SIGINT to the terminal’s foreground process group (tcgetpgrp / pgrp). Terminal resizes call ioctl(master, TIOCSWINSZ) → kernel sends SIGWINCH.',

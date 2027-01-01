@@ -843,22 +843,22 @@ function StatelessVsStatefulSvg() {
       <text x="216" y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--danger)">
         1. Stateless ACL (Inspects Each Packet Alone)
       </text>
-      <rect x="24" y="46" width="384" height="46" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="216" y="65" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="18" y="46" width="396" height="46" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="216" y="65" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Out: 10.0.1.5:51422 → 93.184.216.34:443 (ALLOW)
       </text>
-      <text x="216" y="83" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="216" y="83" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--danger)">
         Return: 93.184.216.34:443 → 10.0.1.5:51422 (???)
       </text>
 
       <path d="M 216 92 L 216 112" fill="none" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#sfDanger)" />
 
-      <rect x="24" y="116" width="384" height="48" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <rect x="18" y="116" width="396" height="48" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="216" y="136" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
         Ephemeral Port Dilemma (32768–60999)
       </text>
-      <text x="216" y="154" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
-        Must either allow ALL inbound ephemeral ports (unsafe) or break replies!
+      <text x="216" y="154" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
+        Allow ALL ephemeral ports (unsafe) or break valid replies!
       </text>
 
       {/* Right: Stateful Firewall (nf_conntrack) */}
@@ -866,22 +866,22 @@ function StatelessVsStatefulSvg() {
       <text x="644" y="32" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
         2. Stateful Firewall (Linux nf_conntrack Table)
       </text>
-      <rect x="452" y="46" width="384" height="46" rx="6" fill="var(--bg-code)" stroke="var(--ok-border)" />
-      <text x="644" y="65" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="446" y="46" width="396" height="46" rx="6" fill="var(--bg-code)" stroke="var(--ok-border)" />
+      <text x="644" y="65" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">
         Track 5-tuple: (10.0.1.5:51422 ↔ 93.184.216.34:443)
       </text>
-      <text x="644" y="83" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="644" y="83" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         State: ESTABLISHED · TTL: 30s UDP / 5d TCP · ~320 B RAM
       </text>
 
       <path d="M 644 92 L 644 112" fill="none" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#sfOk)" />
 
-      <rect x="452" y="116" width="384" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <rect x="446" y="116" width="396" height="48" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
       <text x="644" y="136" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         Auto-Permits Matching Replies + Consistent NAT
       </text>
-      <text x="644" y="154" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
-        Trade-off: Fixed table cap → Little&apos;s Law churn can fill &amp; drop flows!
+      <text x="644" y="154" textAnchor="middle" fontSize="9.4" fill="var(--text-secondary)">
+        Trade-off: Fixed cap → Little&apos;s Law churn fills &amp; drops!
       </text>
     </svg>
   );
@@ -922,6 +922,120 @@ export const networkSecurityAndDdosTopic: Topic = {
         'XDP_DROP',
       ],
       slides: [
+        {
+          id: 'threat-model-primer',
+          title: 'Zero-Jargon Primer: Threat Models, Vocabulary & Packet-Rate Math',
+          subtitle: 'Plain-English definitions and a 10 Gbps line-rate timing trace before diving into the Linux kernel RX path',
+          tag: 'Chapter 9 On-Ramp',
+          fragments: 2,
+          takeaway:
+            'At 10 Gbps line rate (14.88 Mpps = 67.2 ns per packet), allocating an OS packet struct + running Netfilter (~1,000 ns) falls 15× behind wire speed—so survival demands dropping floods earlier via BCP 38/uRPF, stateless SYN Cookies/QUIC RETRY, or eBPF/XDP.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
+              <div className="lab-grid-2" style={{ gap: '0.6rem' }}>
+                <div className="panel-box" style={{ padding: '0.52rem 0.72rem', minWidth: 0 }}>
+                  <div className="panel-box-title" style={{ color: 'var(--warn)', marginBottom: '0.28rem' }}>
+                    Everyday Adversary Models (Who Can Touch the Wire?)
+                  </div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
+                    <div>
+                      <strong>• Off-Path Spoofing:</strong> Attacker elsewhere on the Internet forges source IPs without seeing replies.
+                    </div>
+                    <div>
+                      <strong>• On-Path Eavesdropper:</strong> Passively taps fiber, Wi-Fi, or an <strong>IXP</strong> (<em>Internet Exchange Point</em>, where networks interconnect); stopped by <strong>AEAD</strong> (<em>Authenticated Encryption with Associated Data</em>, encrypting + verifying integrity).
+                    </div>
+                    <div>
+                      <strong>• In-Path MITM (Man-in-the-Middle):</strong> Intercepts/alters live packets or BGP routes; stopped by <strong>RPKI ROV</strong> (<em>Resource Public Key Infrastructure Route Origin Validation</em>) &amp; mutual TLS.
+                    </div>
+                    <div>
+                      <strong>• Volumetric DDoS (Distributed Denial-of-Service):</strong> Botnets saturate links in Gbps or <strong>Mpps</strong> (<em>Million Packets Per Second</em>).
+                    </div>
+                  </div>
+                </div>
+
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.52rem 0.72rem', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.28rem' }}>
+                      Zero-Lookup Linux &amp; Defense Vocabulary
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
+                      <div>
+                        <strong>• NIC Ring &amp; DMA:</strong> Network card writes frames directly into RAM via <em>Direct Memory Access</em> without waking the CPU.
+                      </div>
+                      <div>
+                        <strong>• SoftIRQ (<code>ksoftirqd</code>):</strong> Deferred Linux software interrupt loop draining NIC rings.
+                      </div>
+                      <div>
+                        <strong>• eBPF &amp; XDP:</strong> <em>Extended Berkeley Packet Filter</em> (sandboxed kernel bytecode) running at <em>eXpress Data Path</em> (earliest NIC-driver hook before OS allocation).
+                      </div>
+                      <div>
+                        <strong>• <code>sk_buff</code> &amp; Netfilter / <code>nf_conntrack</code>:</strong> Kernel packet metadata struct + stateful firewall connection-tracking table.
+                      </div>
+                      <div>
+                        <strong>• BCP 38 / uRPF, SYN Cookies &amp; QUIC RETRY:</strong> ISP source-IP anti-spoofing filters, and stateless tokens proving return-routability before allocating RAM.
+                      </div>
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+
+              <Fragment index={2} focusMode="highlight">
+                <div className="panel-box" style={{ padding: '0.52rem 0.75rem' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.25rem' }}>
+                    Worked Line-Rate Example: Why 10 Gbps Small-Packet Floods Break OS Kernels
+                  </div>
+                  <div
+                    className="mono"
+                    style={{
+                      fontSize: '0.75rem',
+                      background: 'var(--bg-code)',
+                      border: '1px solid var(--border)',
+                      borderRadius: 'var(--radius-xs)',
+                      padding: '0.44rem 0.65rem',
+                      lineHeight: 1.55,
+                      color: 'var(--text)',
+                    }}
+                  >
+                    <div>
+                      <span style={{ color: 'var(--accent)', fontWeight: 700 }}>1. Wire Budget (10 Gbps, 64 B frames):</span>{' '}
+                      64 B + 20 B Ethernet gap = 84 B (672 bits) → 10×10⁹ ÷ 672 = <strong>14.88 Mpps</strong> →{' '}
+                      <strong style={{ color: 'var(--warn)' }}>67.2 ns / packet</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--danger)', fontWeight: 700 }}>2. OS Stack Cost (sk_buff + Netfilter):</span>{' '}
+                      ~<strong>1,000 ns / packet</strong> (~1 Mpps/core) → <strong>15× slower than wire!</strong> (ksoftirqd hits 100% CPU)
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--ok)', fontWeight: 700 }}>3. XDP Early Drop (NIC DMA ring):</span>{' '}
+                      ~<strong>30–50 ns / packet</strong> (~20–33 Mpps/core) → <strong>Beats the 67.2 ns wire budget!</strong>
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before inspecting every attack layer and Linux kernel hook, establish the physical clock math that drives all
+                network security engineering. A 10 Gbps fiber link carrying tiny 64-byte attack packets (plus 20 bytes of
+                Ethernet preamble and inter-frame gap = 84 bytes = 672 bits per frame) delivers{' '}
+                <strong>14.88 million packets per second (Mpps)</strong>—giving a server just <strong>67.2 nanoseconds</strong>{' '}
+                between consecutive packet arrivals.
+              </p>
+              <p>
+                If Linux lets every forged packet reach the standard kernel network stack, allocating a{' '}
+                <code>struct sk_buff</code> metadata object, hashing into <code>nf_conntrack</code>, and evaluating{' '}
+                <code>iptables</code> costs roughly <strong>1,000 ns</strong> (~2,000–3,000 CPU cycles)—about 15× too slow
+                per core, immediately pinning the kernel&apos;s <code>ksoftirqd</code> SoftIRQ threads at 100% CPU.
+                Every defense in Section 9.1 aims to push verification earlier: stop spoofed sources upstream (<strong>BCP 38 / uRPF</strong>),
+                verify return-routability with zero state (<strong>SYN Cookies</strong>, <strong>QUIC RETRY</strong>), or
+                drop bad frames inside the NIC driver via <strong>eBPF / XDP</strong> before <code>sk_buff</code> is ever allocated.
+              </p>
+            </>
+          ),
+          terms: ['Off-Path / On-Path / MITM', 'DDoS', 'Mpps', 'DMA / SoftIRQ', 'eBPF / XDP', 'AEAD', 'IXP', 'RPKI ROV'],
+        },
         {
           id: 'network-threat-models-packet-pipeline',
           title: 'Network Threat Models & The Linux Packet-Drop Pipeline',
@@ -1017,8 +1131,8 @@ export const networkSecurityAndDdosTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Saturates transit links (Gbps) or NIC packet-per-second budgets (Mpps) using raw UDP / IP-tunnel
-                      (GRE) floods or <strong>reflection/amplification</strong>. Once the pipe fills, host firewalls cannot
-                      help.
+                      (<strong>GRE — Generic Routing Encapsulation</strong>) floods or{' '}
+                      <strong>reflection/amplification</strong>. Once the pipe fills, host firewalls cannot help.
                     </div>
                   </div>
                 </Fragment>
@@ -1028,9 +1142,9 @@ export const networkSecurityAndDdosTopic: Topic = {
                       2. Protocol State Exhaustion (L4)
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Exploits stateful tables inside firewalls, load balancers, or TCP stacks: <strong>SYN floods</strong>,{' '}
-                      ACK/RST storms, and <code>nf_conntrack</code> (connection-tracking table) exhaustion at modest
-                      bandwidth.
+                      Exploits stateful tables inside firewalls, load balancers, or TCP stacks: <strong>SYN floods</strong>{' '}
+                      (filling the half-open <strong>SYN Queue</strong>), ACK/RST storms, and <code>nf_conntrack</code>{' '}
+                      (connection-tracking table) exhaustion at modest bandwidth.
                     </div>
                   </div>
                 </Fragment>
@@ -1106,14 +1220,14 @@ export const networkSecurityAndDdosTopic: Topic = {
                       tone: 'warn',
                     },
                     {
-                      label: 'NTP (monlist cmd)',
+                      label: 'NTP (Network Time Protocol — monlist cmd)',
                       sublabel: 'Legacy ntpd returns last 600 peers',
                       value: 556,
                       displayValue: '~556×',
                       tone: 'danger',
                     },
                     {
-                      label: 'Memcached (UDP/11211)',
+                      label: 'Memcached (in-memory cache, UDP/11211)',
                       sublabel: '15 B "stats" → ~750 KB (Feb 2018 GitHub 1.35 Tbps!)',
                       value: 51000,
                       displayValue: '10,000× – 51,000×',
@@ -1129,14 +1243,16 @@ export const networkSecurityAndDdosTopic: Topic = {
                     <div>
                       <strong>Origin Hygiene — BCP 38 (RFC 2827) &amp; uRPF:</strong> Access ISPs drop outbound packets
                       whose <code>src_ip</code> falls outside the customer&apos;s CIDR prefix via hardware{' '}
-                      <strong>Unicast Reverse Path Forwarding (uRPF)</strong>.
+                      <strong>Unicast Reverse Path Forwarding (uRPF)</strong> (stopping spoofed UDP that lacks a TCP{' '}
+                      <strong>3WHS — 3-Way Handshake</strong>).
                     </div>
                   </div>
                   <div className="lab-banner" style={{ fontSize: '0.78rem', padding: '0.45rem 0.65rem' }}>
                     <div>
                       <strong>Upstream Transit Defense — RTBH &amp; BGP FlowSpec (RFC 8955):</strong> Signal upstream ISPs
-                      via BGP to blackhole an attacked <code>/32</code> (<strong>RTBH</strong>) or install surgical L3/L4
-                      filters (e.g., drop <code>udp/11211</code>) via <strong>FlowSpec</strong> before your link fills!
+                      via BGP to route an attacked <code>/32</code> to Null0 via{' '}
+                      <strong>RTBH (Remotely Triggered Black Hole)</strong> or install surgical L3/L4 filters (e.g., drop{' '}
+                      <code>udp/11211</code>) via <strong>FlowSpec</strong> before your link fills!
                     </div>
                   </div>
                 </div>
@@ -1240,8 +1356,9 @@ export const networkSecurityAndDdosTopic: Topic = {
                       Each forged 60 B <code>SYN</code> forces Linux to allocate a <strong><code>request_sock</code></strong>{' '}
                       (~256 B half-open entry—a lightweight precursor to a full TCP Control Block, or <strong>TCB</strong>)
                       and retransmit <code>SYN-ACK</code>s for seconds. Enabling <strong>TCP SYN Cookies</strong> (Ch. 4)
-                      stores MSS &amp; timestamp cryptographically inside the 32-bit <code>ISN</code>—allocating{' '}
-                      <strong>0 bytes</strong> until a genuine client returns the final <code>ACK</code>.
+                      stores <strong>MSS (Maximum Segment Size)</strong> &amp; timestamp cryptographically inside the 32-bit{' '}
+                      <code>ISN</code> (<strong>Initial Sequence Number</strong>)—allocating <strong>0 bytes</strong> until a
+                      genuine client returns the final <code>ACK</code>.
                     </div>
                   </div>
                 </Fragment>
@@ -1335,7 +1452,7 @@ export const networkSecurityAndDdosTopic: Topic = {
                     to: 'app',
                     label: '3. Proxy Decodes HPACK & Dispatches Backend Work',
                     detail:
-                      'Before cancellation finishes, the proxy has decrypted TLS, decoded HPACK, allocated spans, and often already forwarded work downstream—hitting 398M RPS from just ~20k bots!',
+                      'Before cancellation finishes, the proxy has decrypted TLS, decoded HPACK (HTTP/2 header compression), allocated spans, and often already forwarded work downstream—hitting 398M RPS from just ~20k bots!',
                     cost: '20k bots × ~20k RPS ≈ 398M RPS',
                     kind: 'fault',
                   },
@@ -1344,7 +1461,7 @@ export const networkSecurityAndDdosTopic: Topic = {
                     to: 'edge',
                     label: '4. Sibling Bug — CONTINUATION Flood (CVE-2024-27316)',
                     detail:
-                      'Client opens 1 stream with HEADERS (END_HEADERS=0) followed by an endless stream of CONTINUATION frames—never finishing the header block! Unpatched servers buffer GBs of headers or spin 100% CPU decoding HPACK while logging 0 completed requests.',
+                      'Client opens 1 stream with HEADERS (END_HEADERS=0) followed by an endless stream of CONTINUATION frames—never finishing the header block! Unpatched servers buffer GBs of headers (OOM — Out-Of-Memory) or spin 100% CPU decoding HPACK while logging 0 completed requests.',
                     cost: '1 TCP conn → OOM / 100% CPU',
                     kind: 'fault',
                   },
@@ -1469,9 +1586,11 @@ export const networkSecurityAndDdosTopic: Topic = {
                       Stateless RETRY Validation (§8.1.2)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Under an Initial-packet flood, the server skips TLS key exchange and emits a compact{' '}
-                      <strong><code>RETRY</code></strong> packet carrying an encrypted token bound to <code>client_IP</code>{' '}
-                      with <strong>0 bytes of server RAM</strong>—dropping spoofed floods just like TCP SYN Cookies!
+                      Under an Initial-packet flood, the server skips expensive <strong>Diffie-Hellman (DH)</strong> key
+                      exchange (<strong>ECDHE</strong> — Elliptic-Curve DH Ephemeral) and emits a compact{' '}
+                      <strong><code>RETRY</code></strong> packet carrying an <strong>AEAD</strong> (Authenticated Encryption
+                      with Associated Data) token bound to <code>client_IP</code> with <strong>0 bytes of server RAM</strong>—dropping
+                      spoofed floods just like TCP SYN Cookies!
                     </p>
                   </div>
                 </Fragment>
@@ -1681,9 +1800,10 @@ export const networkSecurityAndDdosTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <div style={{ marginBottom: '0.32rem' }}>
-                        <strong>1. BGP Anycast + FlowSpec / RTBH:</strong> Hundreds of edge PoPs advertise the same prefix
-                        (absorbing Tbps floods across continents), while upstream BGP FlowSpec drops giant UDP reflection
-                        signatures before transit links fill.
+                        <strong>1. BGP Anycast + FlowSpec / RTBH:</strong> Hundreds of global edge PoPs advertise the same IP
+                        prefix via <strong>Anycast</strong> (routing each attacker to the nearest scrubbing site to absorb
+                        Tbps floods), while upstream BGP FlowSpec drops giant UDP reflection signatures before transit links
+                        fill.
                       </div>
                       <div style={{ marginBottom: '0.32rem' }}>
                         <strong>2. Stateless XDP Scrubbing (Cloudflare L4Drop):</strong> Verified eBPF runs inside the NIC
@@ -1765,13 +1885,22 @@ export const networkSecurityAndDdosTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Even moving an iptables rule to the <code>raw</code> table with <code>-j NOTRACK</code> + <code>DROP</code>{' '}
-              still pays the full <code>sk_buff</code> allocation and NAPI <strong>GRO (Generic Receive Offload</strong>,
-              which attempts to coalesce incoming packets) overhead. When packet rate (Mpps), not link bandwidth (Gbps),
-              is the bottleneck, <code>XDP_DROP</code>—or NIC hardware flow-steering drop rules programmed via{' '}
-              <code>ethtool -N</code> (NIC RX Flow Classification)—is the definitive host-level defense.
-            </p>
+            <>
+              <p>
+                Why did <code>iptables -A INPUT -p udp --dport 9999 -j DROP</code> fail here? Because Netfilter hooks run
+                deep inside the kernel network stack—<em>after</em> the NIC driver and NAPI poll loop have already allocated a{' '}
+                <code>struct sk_buff</code> metadata descriptor (~256 B), run <strong>GRO (Generic Receive Offload</strong>,
+                which tries to coalesce packets), and performed L3 routing lookup. At 25 Mpps across 16 cores (~1.56 Mpps/core),
+                spending ~2,000+ CPU cycles per dropped packet saturates every core&apos;s <code>ksoftirqd</code> thread at 100%.
+              </p>
+              <p>
+                Even moving the rule into the <code>iptables -t raw -j NOTRACK</code> table to bypass{' '}
+                <code>nf_conntrack</code> still pays the full <code>sk_buff</code> allocation and GRO tax (~4–6 Mpps max).
+                Moving the filter to <code>XDP_DROP</code> executes directly on the raw NIC DMA page inside NAPI (~100 cycles
+                per packet, 20–40 Mpps/core) with zero slab allocations—or, where supported, <code>ethtool -N</code> (NIC
+                hardware flow-steering classification) drops matching tuples in NIC silicon before DMA even fires!
+              </p>
+            </>
           ),
         },
       ],
@@ -1830,7 +1959,8 @@ export const networkSecurityAndDdosTopic: Topic = {
                 <Fragment index={2}>
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      Worked Little&apos;s Law Sizing (Ch. 1 → K8s Outage!)
+                      Worked Little&apos;s Law Sizing{' '}
+                      <span style={{ textTransform: 'none' }}>(N = λ · W → K8s Outage!)</span>
                     </div>
                     <div
                       className="mono"
@@ -1846,13 +1976,13 @@ export const networkSecurityAndDdosTopic: Topic = {
                     >
                       <div>
                         <span style={{ color: 'var(--accent)', fontWeight: 700 }}>Little&apos;s Law:</span>{' '}
-                        L = λ × W (Entries = Arrival Rate × Timeout)
+                        N = λ × W (Mean entries = Arrival Rate × Residence Timeout)
                       </div>
                       <div>
                         λ = <strong>40,000 UDP DNS/s</strong> · W = <strong>30 s</strong> (<code>udp_timeout</code>)
                       </div>
                       <div style={{ color: 'var(--danger)', fontWeight: 700 }}>
-                        L = 40,000 × 30 = 1,200,000 slots ≫ 131,072 default!
+                        N = 40,000 × 30 = 1,200,000 slots ≫ 131,072 default!
                       </div>
                       <div style={{ color: 'var(--text-muted)' }}>
                         RAM: 131,072 × ~320 B ≈ 42 MB non-swappable kernel slab
@@ -1866,13 +1996,32 @@ export const networkSecurityAndDdosTopic: Topic = {
           notes: (
             <>
               <p>
-                Connecting Chapter 1&apos;s <strong>Little&apos;s Law</strong> (<code>L = λ · W</code>) directly to Linux
-                Netfilter explains one of the most common Kubernetes worker-node outages in production: even a 1-millisecond
-                UDP DNS lookup occupies its <code>nf_conntrack</code> entry for the full <code>nf_conntrack_udp_timeout</code>{' '}
-                (default <strong>30 seconds</strong> for unreplied, or 120–180 s for replied UDP streams!). At 40,000 short-lived
-                DNS queries/sec, the steady-state table demand (<strong>1.2M entries</strong>) exceeds the default 131,072 cap by nearly{' '}
-                <strong>10×</strong>—causing instant table exhaustion!
+                Walk through the two panels in the diagram above from left to right to see why modern Linux hosts rely on
+                stateful connection tracking—and where it breaks:
               </p>
+              <ol>
+                <li>
+                  <strong>Left Panel — The Ephemeral Port Dilemma (Stateless ACLs):</strong> When a pod opens an outbound
+                  HTTPS request from random source port <code>51422</code> (chosen from Linux&apos;s ephemeral range{' '}
+                  <code>32768–60999</code>) to <code>93.184.216.34:443</code>, a stateless packet filter inspecting one
+                  packet in isolation has no memory of that outbound SYN. To let the return packet back in, an operator
+                  would have to open all inbound ports <code>32768–60999</code>—exposing every local socket!
+                </li>
+                <li>
+                  <strong>Right Panel — Stateful Firewall (<code>nf_conntrack</code>):</strong> Linux solves this by
+                  recording each flow&apos;s 5-tuple in a bounded hash table (~320 B per entry), automatically permitting
+                  inbound packets whose reverse tuple matches an <strong><code>ESTABLISHED</code></strong> flow (or{' '}
+                  <strong><code>RELATED</code></strong> ICMP control errors) and applying consistent NAT.
+                </li>
+                <li>
+                  <strong>Bottom Sizing — Little&apos;s Law (<code>N = λ · W</code>):</strong> In queueing theory, mean
+                  table occupancy <code>N</code> equals arrival rate <code>λ</code> multiplied by average residence time{' '}
+                  <code>W</code> (also written <code>L = λ · W</code>). Even if a UDP DNS lookup finishes in 1 ms,{' '}
+                  <code>nf_conntrack_udp_timeout</code> holds the slot for <strong>30 seconds</strong> (or 120–180 s for
+                  replied streams). At 40,000 queries/sec, <code>N = 40,000 × 30 = 1.2M</code> slots—overflowing the
+                  131,072 default cap by ~10× and silently dropping packets!
+                </li>
+              </ol>
             </>
           ),
           terms: ['Stateful Firewall', 'Stateless ACL', 'ESTABLISHED,RELATED', "Little's Law"],
@@ -2001,10 +2150,11 @@ export const networkSecurityAndDdosTopic: Topic = {
                       2. SPIFFE ID &amp; SVID
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      <strong>SPIFFE</strong> defines a universal workload URI (
-                      <code className="mono">spiffe://trust-domain/workload</code>) embedded in the certificate&apos;s{' '}
-                      <strong>Subject Alternative Name (SAN)</strong> extension. A <strong>SVID</strong> (SPIFFE Verifiable
-                      Identity Document) is the short-lived X.509 cert or JWT proving that URI.
+                      <strong>SPIFFE</strong> (<em>Secure Production Identity Framework for Everyone</em>) defines a universal
+                      workload URI (<code className="mono">spiffe://trust-domain/workload</code>) embedded in the certificate&apos;s{' '}
+                      <strong>Subject Alternative Name (SAN)</strong> extension. A <strong>SVID</strong> (<em>SPIFFE Verifiable
+                      Identity Document</em>) is the short-lived X.509 cert or <strong>JWT</strong> (<em>JSON Web Token</em>)
+                      proving that URI.
                     </div>
                   </div>
                 </Fragment>
@@ -2014,9 +2164,9 @@ export const networkSecurityAndDdosTopic: Topic = {
                       3. SPIRE Attestation
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      <strong>SPIRE</strong> verifies host hardware <strong>Trusted Platform Module (TPM)</strong> / cloud
-                      metadata + Linux kernel / K8s pod UID (<em>attestation</em>), then mints and auto-rotates 1-hour
-                      SVIDs over a local Unix socket—zero static secrets baked into images!
+                      <strong>SPIRE</strong> (<em>SPIFFE Runtime Environment</em>) verifies host hardware{' '}
+                      <strong>Trusted Platform Module (TPM)</strong> / cloud metadata + Linux kernel / K8s pod UID (<em>attestation</em>),
+                      then mints and auto-rotates 1-hour SVIDs over a local Unix socket—zero static secrets baked into images!
                     </div>
                   </div>
                 </Fragment>
@@ -2159,7 +2309,7 @@ export const networkSecurityAndDdosTopic: Topic = {
                         label: 'WireGuard (Linux kernel)',
                         sublabel: 'Auditable by a single engineer',
                         value: 4000,
-                        displayValue: '~4,000 LOC',
+                        displayValue: '~4,000 LOC (Lines of Code)',
                         tone: 'ok',
                       },
                       {
@@ -2171,7 +2321,7 @@ export const networkSecurityAndDdosTopic: Topic = {
                       },
                       {
                         label: 'IPsec (strongSwan + XFRM)',
-                        sublabel: 'IKE + ASN.1 cert parser + Linux XFRM IPsec',
+                        sublabel: 'IKE (Internet Key Exchange) + ASN.1 parser + XFRM (kernel IPsec)',
                         value: 500000,
                         displayValue: '~500k+ LOC',
                         tone: 'danger',
@@ -2196,7 +2346,7 @@ export const networkSecurityAndDdosTopic: Topic = {
                       </div>
                       <div className="kv-row">
                         <span style={{ color: 'var(--text-muted)' }}>Hash &amp; KDF</span>
-                        <span className="mono" style={{ fontWeight: 600 }}>BLAKE2s (fast hash) + HKDF</span>
+                        <span className="mono" style={{ fontWeight: 600 }}>BLAKE2s + HKDF (HMAC Key Derivation)</span>
                       </div>
                       <div className="kv-row">
                         <span style={{ color: 'var(--text-muted)' }}>Table DoS Guard</span>
@@ -2208,8 +2358,7 @@ export const networkSecurityAndDdosTopic: Topic = {
                       </div>
                     </div>
                     <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-                      No negotiation = zero downgrade attacks (no ASN.1 / X.509 parser bugs). Upgrades bump a protocol
-                      version instead.
+                      No negotiation = zero downgrade attacks (no ASN.1 / Abstract Syntax Notation One binary X.509 parser bugs). Upgrades bump a protocol version instead.
                     </div>
                   </div>
                 </Fragment>
@@ -2277,7 +2426,9 @@ export const networkSecurityAndDdosTopic: Topic = {
                 WireGuard natively mixes an optional 256-bit pre-shared symmetric key (<code>psk</code>) into its handshake
                 keys. Production tools like <strong>Rosenpass</strong> run alongside WireGuard to continuously exchange
                 post-quantum KEM keys (Classic McEliece + ML-KEM/Kyber) and rotate WireGuard&apos;s <code>psk</code> every
-                2 minutes—complementing Chapter 6&apos;s <code>X25519MLKEM768</code> hybrid TLS 1.3 key exchange!
+                2 minutes—complementing hybrid TLS 1.3 key exchange like <code>X25519MLKEM768</code> (which combines
+                classical elliptic-curve X25519 with post-quantum lattice key encapsulation ML-KEM-768 so an attacker must
+                break both)!
               </Callout>
             </>
           ),
@@ -2452,13 +2603,21 @@ export const networkSecurityAndDdosTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how the exact same systems principle recurs across Chapter 4 (TCP SYN Cookies), Chapter 6 (QUIC{' '}
-              <code>Retry</code> tokens), and Chapter 9 (WireGuard Cookie Replies):{' '}
-              <strong>never allocate state or burn asymmetric public-key CPU for an unverified source IP</strong>. Push
-              proof-of-return-routability back to the client using a stateless HMAC token keyed by a rotating server
-              secret.
-            </p>
+            <>
+              <p>
+                Notice how the exact same systems principle recurs across TCP SYN Cookies, QUIC <code>RETRY</code> tokens,
+                and WireGuard Cookie Replies: <strong>never allocate kernel memory or burn asymmetric public-key CPU for an
+                unverified source IP</strong>. Under normal load, WireGuard authenticates <code>MAC1</code> in nanoseconds
+                using a keyed BLAKE2s hash of the responder&apos;s public key, then proceeds to Curve25519 Diffie-Hellman.
+              </p>
+              <p>
+                When a botnet floods valid-<code>MAC1</code> initiations with spoofed IPs, switching to{' '}
+                <strong>Stateless Cookie Reply</strong> mode shifts verification onto a rotating 2-minute MAC bound to{' '}
+                <code>client_IP || port</code> and encrypted via XChaCha20-Poly1305. Spoofed packets never see the reply so
+                they can never produce a valid <code>MAC2</code>—whereas inserting spoofed tuples into{' '}
+                <code>nf_conntrack</code> would hand the attacker a stateful table-exhaustion victory!
+              </p>
+            </>
           ),
         },
       ],

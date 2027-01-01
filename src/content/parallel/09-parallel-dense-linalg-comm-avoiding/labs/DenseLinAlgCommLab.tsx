@@ -84,7 +84,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Baseline 2D SUMMA (c = 1, 8×8 grid): minimum memory per rank (≈ 6 GiB/GPU). Each rank receives row/col panels of total size 2·N²/√P ≈ 32 GiB across the 8×8 grid.',
       '2.5D Processor Grid (p×p×c = 4×4×4): A and B are replicated across c = 4 layers (using c× extra HBM for inputs), shrinking each layer to a 4×4 grid with only 1/4 of the K-depth!',
       'Lower-Bound Convergence: per-rank SUMMA broadcast drops by 1/√c = 0.5× (to 16 GiB/rank, plus a small N²/p² = 8 GiB reduction along the c=4 fiber—total ~24 GiB vs 32 GiB, and at larger P/c approaches √c× speedup!).',
-      'Verdict: 2.5D trades surplus HBM/DRAM capacity (c× memory) for √c× fewer transferred words and c^{3/2}× fewer latency messages—trading space for interconnect speed.',
+      'Verdict: 2.5D trades surplus HBM/DRAM capacity (c× memory) for √c× fewer transferred words and c^(3/2)× fewer latency messages—trading space for interconnect speed.',
     ],
     verdictSummary:
       'Replicating operands c× across a p×p×c grid reduces per-rank SUMMA communication by √c while matching the Ballard–Demmel Ω(N³/(P√M)) lower bound.',
@@ -131,7 +131,7 @@ const PRESETS: Record<PresetId, LabPreset> = {
       'Inspect problem inputs: matrix N × N in FP64 (8 B/elem), cluster size P GPUs, 2.5D depth c, per-GPU HBM GiB, and unidirectional fabric bandwidth (GB/s).',
       'Memory Capacity Check: each rank stores c·(3·N²·8 / P) bytes for replicated A, B, and partial C (plus 15% workspace). If per-GPU memory exceeds HBM capacity, c must be lowered!',
       'Roofline / Communication Balance: compare local DGEMM compute time T_comp = (2N³/P) / Peak_TFLOPS against 2.5D inter-node transfer time T_comm.',
-      'Verdict: Ideal Staff sizing picks the largest feasible power-of-two c ≤ P^{1/3} that fits cleanly inside ≤80% HBM while keeping T_comm ≤ T_comp.',
+      'Verdict: Ideal Staff sizing picks the largest feasible power-of-two c ≤ P^(1/3) that fits cleanly inside ≤80% HBM while keeping T_comm ≤ T_comp.',
     ],
     verdictSummary:
       '2.5D sizing balances HBM footprint (scales linearly with c) against fabric transfer time (drops as 1/√c); never exceed ~80% HBM headroom for LU/QR workspace.',

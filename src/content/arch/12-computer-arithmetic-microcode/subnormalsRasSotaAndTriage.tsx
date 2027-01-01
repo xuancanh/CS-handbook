@@ -57,8 +57,8 @@ function AreaDelayAndSdcSvg() {
           </text>
         </g>
       ))}
-      <text x="206" y="210" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
-        10×+ silicon area buys 15× speedup, but 512b FMA arrays burn huge dark-silicon capacitance!
+      <text x="206" y="210" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)">
+        10×+ area buys 15× speedup, but 512b FMA arrays hit dark-silicon power limits
       </text>
 
       {/* Right: ECC vs Unguarded Combinational Datapath (SDC) */}
@@ -93,11 +93,11 @@ function AreaDelayAndSdcSvg() {
       <text x="611" y="143" textAnchor="middle" fontSize="8.8" fontWeight="750" fill="var(--text)">
         Hardware Mitigations Against Arithmetic SDC
       </text>
-      <text x="611" y="160" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--accent)">
-        1. Mod-3 / Mod-15 Residue Checking: (A×B) mod 3 == (A mod 3 × B mod 3) mod 3
+      <text x="611" y="160" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--accent)">
+        1. Mod-3 Residue Check: (A×B) mod 3 == ((A mod 3)×(B mod 3)) mod 3
       </text>
-      <text x="611" y="176" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--purple)">
-        2. Dual-Core Lockstep (ARM Cortex-R) · 3. Fleet Scrubbing (Intel/Meta/Google)
+      <text x="611" y="176" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--purple)">
+        2. Dual-Core Lockstep (Cortex-R) · 3. Fleet Scrubbing (Meta/Google)
       </text>
       <text x="611" y="192" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">
         ECC covers wires/SRAMs into MCA banks; residue/lockstep catches logic faults!
@@ -236,7 +236,7 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <Fragment index={0}>
                 <BitField
-                  title="x86-64 MXCSR Control & Status Register (32-Bit SSE/AVX Control)"
+                  title="x86-64 MXCSR (Multimedia Extensions Control & Status Register, 32-Bit)"
                   wordWidthLabel="32-bit MXCSR (stmxcsr / ldmxcsr)"
                   defaultSelectedId="ftz"
                   segments={[
@@ -247,14 +247,14 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
                       value: '0',
                       widthWeight: 1.3,
                       tone: 'default',
-                      description: 'Must be zero on ldmxcsr (raises #GP if non-zero reserved bit written).',
+                      description: 'Must be zero on ldmxcsr (raises #GP General Protection fault if non-zero reserved bit written).',
                     },
                     {
                       id: 'ftz',
                       bits: '15',
-                      name: 'FTZ',
-                      value: 'Flush-To-Zero',
-                      widthWeight: 1.2,
+                      name: 'FTZ (Flush-To-Zero)',
+                      value: 'Output → ±0',
+                      widthWeight: 1.3,
                       tone: 'ok',
                       description:
                         'When 1 (and underflow masked), tiny underflow results are flushed directly to signed ±0.0 instead of encoding a subnormal.',
@@ -263,11 +263,11 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
                     {
                       id: 'rc',
                       bits: '14:13',
-                      name: 'RC',
+                      name: 'RC (Round Ctrl)',
                       value: '00 (RNE)',
                       widthWeight: 0.9,
                       tone: 'accent',
-                      description: 'Rounding Control: 00=Nearest-Even, 01=−∞, 10=+∞, 11=Truncate.',
+                      description: 'Rounding Control: 00=RNE (Nearest-Even), 01=−∞, 10=+∞, 11=Truncate.',
                     },
                     {
                       id: 'masks',
@@ -276,17 +276,17 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
                       value: '111111',
                       widthWeight: 1.1,
                       tone: 'purple',
-                      description: 'Masks PM, UM, OM, ZM, DM, IM FP exceptions.',
+                      description: 'Masks PM (Precision), UM (Underflow), OM (Overflow), ZM (Zero-Div), DM (Denormal), IM (Invalid) exceptions.',
                     },
                     {
                       id: 'daz',
                       bits: '6',
-                      name: 'DAZ',
-                      value: 'Denorm=0',
-                      widthWeight: 1.1,
+                      name: 'DAZ (Denorm=0)',
+                      value: 'Input → ±0',
+                      widthWeight: 1.2,
                       tone: 'warn',
                       description:
-                        'When 1, incoming subnormal operands are treated identically to ±0.0 at FPU input.',
+                        'Denormals-Are-Zeros: when 1, incoming subnormal operands are treated identically to ±0.0 at FPU input.',
                       hardwareEffect: 'Eliminates 100+ cycle MSROM assist traps on externally loaded subnormals!',
                     },
                     {
@@ -352,17 +352,27 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                Why did IEEE-754 invent <strong>subnormal numbers</strong> (exponent field <code>E = 0</code>, fraction{' '}
-                <code>M ≠ 0</code>, implicit leading bit <code>0</code> instead of <code>1</code>)? To guarantee{' '}
-                <em>gradual underflow</em>: so <code>x − y == 0</code> if and only if <code>x == y</code>! Without
-                subnormals, two distinct tiny normal numbers could subtract to zero.
+                First understand why IEEE-754 defines <strong>subnormal (denormal) numbers</strong>: when an exponent
+                field equals <code>0</code> with a non-zero fraction <code>M ≠ 0</code>, the implicit leading bit becomes{' '}
+                <code>0</code> instead of <code>1</code>, bridging the gap down to zero evenly (<em>gradual underflow</em>)
+                so that <code>x − y == 0</code> holds if and only if <code>x == y</code>.
               </p>
               <p>
-                However, because a subnormal lacks the implicit leading <code>1</code>, the FPU multiplier/FMA cannot
-                assume a fixed normalization range — forcing older and mainstream x86 FPU pipelines to take a pipeline
-                flush and run a 110–170+ cycle <code>MSROM</code> assist routine. Enabling <code>FTZ</code> (outputs)
-                and <code>DAZ</code> (inputs) avoids the trap whenever gradual underflow near <code>10⁻³⁸</code> is
-                unneeded (real-time audio, graphics, neural inference).
+                Now inspect the 32-bit <strong>MXCSR</strong> (Multimedia Extensions Control and Status Register) in the{' '}
+                <code>BitField</code> above. Bit <code>15</code> is <strong>FTZ</strong> (Flush-To-Zero), which converts
+                tiny underflowing <em>outputs</em> directly to signed <code>±0.0</code>. Bit <code>6</code> is{' '}
+                <strong>DAZ</strong> (Denormals-Are-Zeros), which treats incoming subnormal <em>inputs</em> as{' '}
+                <code>±0.0</code>. Bits <code>14:13</code> select Rounding Control (<code>00 = RNE</code>,
+                Round-to-Nearest-Even), bits <code>12:7</code> mask floating-point exceptions, and bits <code>5:0</code>{' '}
+                record sticky status flags.
+              </p>
+              <p>
+                Look at the <code>MetricChart</code> below it: while normal x86 FMA runs in 4 cycles (and Apple M-series /
+                newer ARM64 cores include dedicated hardware normalizer stages taking ~4–8 cycles), mainstream x86
+                pipelines omit subnormal pre-normalization and instead flush the Reorder Buffer (<code>ROB</code>) to run
+                a ~110–170 cycle <code>MSROM</code> assist! Enabling <code>FTZ=1, DAZ=1</code> restores 4-cycle speed in
+                DSP and ML inference — just beware <code>-ffast-math</code>’s global <code>crtfastmath.o</code> trap
+                explained in the callout.
               </p>
             </>
           ),
@@ -378,33 +388,39 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <AreaDelayAndSdcSvg />
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '0 0.25rem' }} className="mono">
+                Legend: <strong>ECC</strong> = Error-Correcting Code · <strong>SECDED</strong> = Single-Error Correction, Double-Error Detection ·{' '}
+                <strong>MCA</strong> = Machine-Check Architecture · <strong>SDC</strong> = Silent Data Corruption ·{' '}
+                <strong>RAS</strong> = Reliability, Availability &amp; Serviceability · <strong>PRF</strong> = Physical Register File
+              </div>
               <div className="lab-grid-2">
-                <Fragment index={1}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <Fragment index={1} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
                     <div className="panel-box-title">Where Silicon ECC &amp; MCA Work</div>
                     <ul className="compact-list">
                       <li>
-                        <strong>SECDED Hamming on Storage:</strong> L1/L2/LLC tag/data arrays, DRAM, Register Files
-                        (PRF), and <code>MSROM</code> carry parity or 8-bit SECDED ECC per 64 bits.
+                        <strong>SECDED Hamming on Storage:</strong> L1/L2/Last-Level Cache (<code>LLC</code>) tag/data
+                        arrays, DRAM, Physical Register Files (<code>PRF</code>), and <code>MSROM</code> carry parity or
+                        8-bit <code>SECDED ECC</code> per 64 bits.
                       </li>
                       <li>
-                        <strong>Machine Check Architecture (MCA):</strong> Corrected errors increment{' '}
+                        <strong>Machine-Check Architecture (MCA):</strong> Corrected errors increment{' '}
                         <code>IA32_MCi_STATUS</code>; uncorrectable 2-bit errors raise an immediate{' '}
                         <code>#MC</code> Machine Check Exception so corrupt data never commits silently!
                       </li>
                     </ul>
                   </div>
                 </Fragment>
-                <Fragment index={2}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                <Fragment index={2} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)' }}>
                     <div className="panel-box-title">The Combinational Datapath Gap (SDC)</div>
                     <ul className="compact-list">
                       <li>
                         <strong>Empirical Fleet Reality:</strong> Google (<em>HotOS 2021</em>) and Meta (<em>2021</em>)
                         reported ~1 in 1,000 servers exhibiting <strong>mercurial / corrupt cores</strong> where a
-                        marginal transistor or <code>V_min</code> droop flips a single gate inside a 64-bit Booth tree
-                        or AVX FMA — passing ECC completely because the corrupt result gets written cleanly with fresh
-                        valid ECC!
+                        marginal transistor or minimum voltage (<code>V_min</code>) droop flips a gate inside a 64-bit
+                        Booth tree or AVX FMA — bypassing ECC completely because the corrupt result gets written cleanly
+                        with fresh valid ECC!
                       </li>
                       <li>
                         <strong>Defenses:</strong> Residue arithmetic checks (<code>mod 3</code>), dual-modular lockstep
@@ -419,13 +435,30 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Examine both halves of the diagram above. On the <strong>left (Area–Delay Cliff)</strong>, follow the
+                Pareto curve from top-left to bottom-right: an iterative 1-adder shift-and-add multiplier uses{' '}
+                <code>1×</code> silicon area at 64 cycles; an array/Radix-2 multiplier buys 12 cycles at{' '}
+                <code>6×</code> area; and a Radix-4 Booth + Dadda tree achieves 3–4 cycle latency at <code>12×</code>{' '}
+                area. Beyond that knee, duplicating 512-bit AVX <code>FMA</code> banks hits the dark-silicon power and
+                capacitance ceiling.
+              </p>
+              <p>
+                On the <strong>right (ECC/MCA Boundary vs. SDC)</strong>, trace where hardware protection stops. Storage
+                arrays (caches, Physical Register File <code>PRF</code>, <code>MSROM</code>) are guarded by{' '}
+                <strong>SECDED ECC</strong> (Single-Error Correction, Double-Error Detection) wired into{' '}
+                <strong>MCA</strong> (Machine-Check Architecture): 1-bit flips are healed silently and logged, while
+                2-bit flips trap with <code>#MC</code>. However, combinational Booth/FMA logic between latches has{' '}
+                <em>no</em> ECC! If a marginal transistor or <code>V_min</code> voltage droop flips an intermediate gate,
+                the wrong product is freshly stamped with valid ECC on writeback — creating{' '}
+                <strong>Silent Data Corruption (SDC)</strong>.
+              </p>
               <Callout kind="research" title="Google & Meta Fleet SDC Studies (2021)">
-                Both hyperscalers documented real production incidents — from corrupted database indexes to invalid
-                cryptographic signatures and silent ML weight NaNs — traced to single aging/marginal CPU cores whose
-                combinational multipliers or SIMD vector pipes failed intermittently only under specific temperature,
-                voltage, and bit-pattern combinations. Because standard server CPUs do not duplicate every 512-bit FMA
-                pipe in lockstep, continuous fleet-level CPU arithmetic verification suites (such as Meta’s{' '}
-                <em>RIP</em> / Google’s <em>SiliFuzz</em>) became mandatory datacenter RAS infrastructure.
+                Both hyperscalers documented real production incidents — corrupted database indexes, invalid cryptographic
+                signatures, and silent ML NaNs — traced to ~1 in 1,000 aging/marginal CPU cores whose combinational
+                multipliers failed under specific temperature, voltage, and bit-pattern combinations. Mitigations include
+                mod-3 residue checks, dual-core lockstep (ARM Cortex-R), and continuous fleet diagnostic scrubbing (Meta
+                RIP / Google SiliFuzz).
               </Callout>
             </>
           ),
@@ -465,11 +498,22 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Understanding the boundary between <strong>storage RAS (ECC/MCA)</strong> and{' '}
-              <strong>execution RAS (residue checks / lockstep / SiliFuzz scrubbing)</strong> is essential at Staff/Principal
-              scale.
-            </p>
+            <>
+              <p>
+                Verify the exact storage-vs-compute boundary tested here. Option <strong>B</strong> identifies the core
+                blind spot: <strong>SECDED ECC</strong> computes parity checkbits <em>when a value is written</em> into
+                a register file, cache line, or DRAM, and verifies those checkbits when the value is read back. If a
+                timing fault inside the unguarded combinational Booth/CSA/FMA tree produces an incorrect product, the
+                writeback stage generates a mathematically valid ECC syndrome for that <em>wrong</em> number — so every
+                downstream storage check reports 100% healthy!
+              </p>
+              <p>
+                Rule out the distractors: Option <strong>A</strong> misdefines SECDED (it corrects 1-bit and detects
+                2-bit errors); Option <strong>C</strong> invents a link between <code>FTZ/DAZ</code> and ECC; Option{' '}
+                <strong>D</strong> falsely claims multipliers execute in MSROM and bypass cache. Catching compute SDC
+                requires residue checking, lockstep, or fleet arithmetic scrubbing.
+              </p>
+            </>
           ),
         },
       ],
@@ -502,39 +546,48 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <MxfpAndMicrocodePatchSvg />
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '0 0.25rem' }} className="mono">
+                Legend: <strong>OCP</strong> = Open Compute Project · <strong>MXFP</strong> = Microscaling Floating-Point ·{' '}
+                <strong>E8M0/E2M1/E4M3</strong> = Exp/Mantissa bit splits · <strong>MAC</strong> = Multiply-Accumulate ·{' '}
+                <strong>CAM</strong> = Content-Addressable Memory · <strong>MSR</strong> = Model-Specific Register ·{' '}
+                <strong>ACM/PSP</strong> = Authenticated Code Module / Platform Security Processor
+              </div>
               <div className="lab-grid-2">
-                <Fragment index={1}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                <Fragment index={1} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--ok)' }}>
                     <div className="panel-box-title">Why OCP MXFP4 (E2M1 + E8M0) Beat Scalar FP4</div>
                     <ul className="compact-list">
                       <li>
-                        <strong>Outlier Problem in Scalar FP4:</strong> A single 4-bit <code>E2M1</code> value can only
-                        represent 16 discrete magnitudes (<code>0, ±0.5, ±1, ±1.5, ±2, ±3, ±4, ±6</code>) — unusable
-                        across a full LLM weight matrix with outlier channels!
+                        <strong>Outlier Problem in Scalar FP4:</strong> A single 4-bit <code>E2M1</code> (1 sign, 2 exp,
+                        1 mantissa bit) value can only represent 16 discrete magnitudes (<code>0, ±0.5, ±1, ±1.5, ±2, ±3, ±4, ±6</code>)
+                        — unusable across a full LLM weight matrix with outlier channels!
                       </li>
                       <li>
                         <strong>Fine-Grained Hardware Scaling:</strong> Grouping <code>k=32</code> elements per shared{' '}
-                        <code>E8M0</code> byte cuts outlier dynamic-range waste while keeping effective storage at{' '}
-                        <code>4.25 bits/element</code>. Tensor Cores multiply 32 pairs in integer/CSA trees and add{' '}
-                        <code>E_A + E_B</code> once per block!
+                        <code>E8M0</code> (8 exp, 0 mantissa bits) byte cuts outlier dynamic-range waste while keeping
+                        effective storage at <code>4.25 bits/element</code>. Tensor <code>MAC</code> (Multiply-Accumulate)
+                        units multiply 32 pairs in integer/<code>CSA</code> trees and add <code>E_A + E_B</code> once per
+                        block!
                       </li>
                     </ul>
                   </div>
                 </Fragment>
-                <Fragment index={2}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                <Fragment index={2} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)' }}>
                     <div className="panel-box-title">Field-Patchable Security Microcode Internals</div>
                     <ul className="compact-list">
                       <li>
                         <strong>How Silicon Patches Itself:</strong> Base <code>MSROM</code> is immutable mask ROM, so
-                        CPUs include SRAM <strong>Patch RAM</strong> + <strong>Match Registers</strong>. When{' '}
-                        <code>µPC</code> matches a buggy <code>MSROM</code> row, control jumps into Patch RAM!
+                        CPUs include SRAM <strong>Patch RAM</strong> + <strong>CAM</strong> (Content-Addressable Memory)
+                        Match Registers. When <code>µPC</code> matches a buggy <code>MSROM</code> row, control jumps into
+                        Patch RAM!
                       </li>
                       <li>
                         <strong>Cryptographic Verification:</strong> Packages like Linux <code>intel-microcode</code> and{' '}
                         <code>amd-ucode</code> are loaded early in boot (or live via <code>MSR 0x79</code> /{' '}
-                        <code>/sys/devices/system/cpu/microcode/reload</code>) and checked via RSA/SHA signatures by the
-                        on-die ACM/PSP before enabling. (Note: Patch SRAM is volatile and reloads on every boot!)
+                        <code>/sys/devices/system/cpu/microcode/reload</code>) and verified via RSA/SHA signatures by the
+                        on-die <strong>ACM</strong> (Authenticated Code Module) / <strong>PSP</strong> (Platform
+                        Security Processor) before enabling. (Patch SRAM is volatile and reloads on every boot!)
                       </li>
                     </ul>
                   </div>
@@ -545,23 +598,25 @@ export const subnormalsRasSotaAndTriageTopic: Topic = {
           notes: (
             <>
               <p>
-                Two major advances define computer arithmetic and microcoded control in 2024–2026 silicon:
+                Walk through both 2024–2026 silicon architectures side by side. On the <strong>left (OCP Microscaled
+                Block-FP: MXFP8 / MXFP4)</strong>, standardized by the Open Compute Project (AMD, Arm, Intel, Meta,
+                Microsoft, NVIDIA, Qualcomm), 32 narrow 4-bit <code>E2M1</code> (or 8-bit <code>E4M3</code>) elements
+                share a single 8-bit power-of-two scale factor <code>E8M0 = 2^(E−127)</code>. Storing 8 scale bits across
+                32 elements costs only <code>8/32 = 0.25</code> extra bits per element (<code>4.25 bits/element</code>{' '}
+                total), yet prevents outlier weights from crushing small neighbors. Inside tensor <code>MAC</code> units
+                (e.g., NVIDIA Blackwell), all 32 mantissa pairs multiply and sum inside a single <code>3:2 CSA</code>{' '}
+                tree, and the shared block exponents <code>E_A + E_B</code> add once per block — eliminating software
+                dequantization loops!
               </p>
-              <ul>
-                <li>
-                  <strong>Microscaled Block Floating Point (OCP MX v1.0):</strong> Standardized by AMD, Arm, Intel, Meta,
-                  Microsoft, NVIDIA, and Qualcomm, <code>MXFP8</code> (<code>E4M3</code>/<code>E5M2</code> +{' '}
-                  <code>E8M0</code>) and <code>MXFP4</code> (<code>E2M1</code> + <code>E8M0</code>) move block scaling
-                  from slow CUDA/kernel software loops directly into hardware FMA/CSA reduction trees (such as NVIDIA
-                  Blackwell Tensor Cores).
-                </li>
-                <li>
-                  <strong>Security Microcode Patching:</strong> Microcode updates are not merely for exotic CPU errata —
-                  mitigations for Spectre v2 (<code>IBRS</code>/<code>IBPB</code>), MDS (<code>VERW</code> buffer clear),
-                  Downfall (Gather Data Sampling), and Zenbleed (Zen 2 register-file leak) all shipped globally as{' '}
-                  <code>intel-microcode</code> / <code>amd-ucode</code> blobs!
-                </li>
-              </ul>
+              <p>
+                On the <strong>right (Field-Patchable Microcode)</strong>, trace how CPUs fix hardware and security bugs
+                like Spectre (<code>IBPB</code>, Indirect Branch Prediction Barrier), Downfall, and Zenbleed after
+                tape-out. Because mask-programmed <strong>Base MSROM</strong> cannot be rewritten, every fetch compares
+                the current <code>µPC</code> against <strong>Match &amp; Patch CAM</strong> (Content-Addressable Memory)
+                registers; on a hit, control redirects to volatile on-die <strong>Microcode Patch SRAM</strong>. OS/BIOS
+                updates write signed blobs via <code>MSR 0x79</code> (Model-Specific Register), verified via RSA/SHA by
+                the CPU’s <strong>ACM</strong> / <strong>PSP</strong> security engine on every boot.
+              </p>
             </>
           ),
         },
@@ -640,11 +695,28 @@ grep -m1 microcode /proc/cpuinfo && dmesg | grep -i microcode`}
             </div>
           ),
           notes: (
-            <p>
-              In production incident forensics, pairing <code>assists.fp</code> with <code>idq.ms_uops</code> (TMA{' '}
-              <em>Heavy Operations → Microcode Sequencer</em>) separates true combinational compute saturation from
-              microcode-assist stalls in seconds.
-            </p>
+            <>
+              <p>
+                Step through all four stages of this production triage runbook using the interactive{' '}
+                <code>CodeWalkthrough</code> above. In <strong>Step 1</strong>, <code>perf stat</code> pairs{' '}
+                <code>cycles</code> and <code>instructions</code> with <code>assists.fp</code> (floating-point
+                microcode assists) and <code>idq.ms_uops</code> (<strong>IDQ</strong> Instruction Decode Queue micro-ops
+                coming from <code>MSROM</code>, the <strong>TMA</strong> Heavy Operations metric). Seeing{' '}
+                <strong>IPC</strong> (Instructions Per Cycle) collapse to <code>0.15</code> alongside{' '}
+                <code>74.2M assists.fp</code> (~10.4B cycles burned at ~140 cycles/assist) and{' '}
+                <code>11.1B idq.ms_uops</code> is an unmistakable fingerprint of subnormal FPU traps!
+              </p>
+              <p>
+                In <strong>Step 2</strong> and <strong>Step 3</strong>, apply the safe fix: save{' '}
+                <code>_mm_getcsr()</code>, enable <code>MXCSR</code> <code>FTZ</code> + <code>DAZ</code> inside the
+                DSP/inference kernel, and restore <code>MXCSR</code> on exit (or call{' '}
+                <code>torch.set_flush_denormal(True)</code> in PyTorch), avoiding global <code>-ffast-math</code>{' '}
+                pollution. In <strong>Step 4</strong>, inspect <code>/proc/cpuinfo</code> and <code>dmesg</code> to
+                verify microcode Patch SRAM revision. And as the callout notes, if <code>idq.ms_uops</code> spikes while{' '}
+                <code>assists.fp == 0</code>, check split-cache-line locks, <code>rep movsb</code>, or{' '}
+                <code>WRMSR</code>!
+              </p>
+            </>
           ),
         },
         {
@@ -657,10 +729,23 @@ grep -m1 microcode /proc/cpuinfo && dmesg | grep -i microcode`}
             'Comparing fast-path hardwired instructions against SRT dividers, MSROM REP MOVSB, and subnormal traps unifies datapath control with production perf observability.',
           visual: <ArithmeticMicrocodeLab initialTab="control" />,
           notes: (
-            <p>
-              Toggle through all four instruction presets in Tab 3 to compare how control signals, <code>MSROM_PC</code>,
-              and <code>perf</code> signatures respond across the hardware–software boundary.
-            </p>
+            <>
+              <p>
+                Use Tab 3 of the interactive lab to tie together datapath control signals, microcode sequencing, and
+                production <code>perf</code> telemetry. Click through all four presets in order:
+              </p>
+              <p>
+                <strong>1) RISC ADD / FMA</strong> shows <code>MicroSeqEn = 0</code> and <code>MSROM_PC = —</code>: the
+                hardwired PLA drives the ALU/FMA directly with zero assists. <strong>2) SRT Radix-4 FDIV</strong> stays
+                on its own dedicated hardware finite-state machine (14–16 cycles, 0 MSROM assists), reminding us that
+                missing P-D PLA entries caused the 1994 Pentium FDIV recall. <strong>3) x86 REP MOVSB / CPUID</strong>{' '}
+                flips <code>MicroSeqEn = 1</code>, steps <code>MSROM_PC</code> (<code>0x1A40 → 0x1A47</code>), lights
+                up TMA Heavy Operations, and lets you toggle <strong>Patch RAM Active</strong> vs.{' '}
+                <strong>Base MSROM</strong>. <strong>4) Subnormal FP Assist</strong> triggers a pipeline flush into{' '}
+                <code>MSROM_PC 0x3F10</code> (~110–170 cycles) and spikes <code>assists.fp</code> until{' '}
+                <code>MXCSR FTZ/DAZ</code> is enabled!
+              </p>
+            </>
           ),
         },
         {
@@ -670,7 +755,7 @@ grep -m1 microcode /proc/cpuinfo && dmesg | grep -i microcode`}
           fragments: 0,
           visual: (
             <CheckQuestion
-              prompt="An ML team runs CPU inference on a pruned FP32 neural network and sees p99 latency jump from 4 ms to 42 ms, with `perf stat` reporting 18% of pipeline slots in TMA Heavy Operations (idq.ms_uops) and high `assists.fp`. What is the cleanest, safest production fix?"
+              prompt="An ML team runs CPU inference on a pruned FP32 neural network and sees p99 latency jump from 4 ms to 42 ms, with perf stat reporting 18% of pipeline slots in TMA Heavy Operations (idq.ms_uops) and high assists.fp. What is the cleanest, safest production fix?"
               options={[
                 {
                   id: 'a',
@@ -694,14 +779,27 @@ grep -m1 microcode /proc/cpuinfo && dmesg | grep -i microcode`}
                 },
               ]}
               correctId="d"
-              explanation="Pruned neural networks contain tiny near-zero weights/activations that fall into the subnormal range and trigger 100+ cycle MSROM assists (`assists.fp`). Scoped FTZ/DAZ (such as `torch.set_flush_denormal(True)` or saving/restoring `MXCSR`) eliminates the traps cleanly without silently polluting global IEEE-754 behavior across unrelated shared libraries (the `-ffast-math` trap)."
+              explanation="Pruned neural networks contain tiny near-zero weights/activations that fall into the subnormal range and trigger 100+ cycle MSROM assists (assists.fp). Scoped FTZ/DAZ (such as torch.set_flush_denormal(True) or saving/restoring MXCSR) eliminates the traps cleanly without silently polluting global IEEE-754 behavior across unrelated shared libraries (the -ffast-math trap)."
             />
           ),
           notes: (
-            <p>
-              With Chapter 2 complete, you now understand every arithmetic datapath and control unit inside the CPU
-              execution core — setting up **Chapter 3 (Pipelining and Hazards)**!
-            </p>
+            <>
+              <p>
+                Connect the pruned neural-network symptoms to the full stack from this chapter: near-zero weights fall
+                below <code>FLT_MIN</code> into IEEE-754 subnormals, forcing the x86 FPU to flush the pipeline and trap
+                into 100+ cycle <code>MSROM</code> assists (visible in <code>perf stat</code> as high{' '}
+                <code>assists.fp</code> and <code>idq.ms_uops</code>). Enabling scoped <code>FTZ/DAZ</code> (Option{' '}
+                <strong>D</strong>) restores 4-cycle hardware throughput while preserving strict IEEE-754 gradual
+                underflow for any other libraries in the process — unlike global <code>-ffast-math</code> (Option{' '}
+                <strong>A</strong>). Option <strong>B</strong> confuses SRAM ECC with FPU normalization, and Option{' '}
+                <strong>C</strong> forgets that base <code>MSROM</code> is immutable mask ROM (microcode patches live in
+                volatile Patch SRAM reloaded on boot).
+              </p>
+              <p>
+                With Chapter 2 complete, you now understand every arithmetic datapath and control unit inside the CPU
+                execution core — setting up <strong>Chapter 3 (Pipelining and Hazards)</strong>!
+              </p>
+            </>
           ),
         },
       ],

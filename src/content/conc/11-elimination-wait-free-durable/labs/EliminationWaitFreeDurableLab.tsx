@@ -260,7 +260,7 @@ function getDurableState(
           { title: 'Persist Barrier', body: 'NONE (0 clwb, 0 sfence)', footer: 'Write-back reordered!', tone: 'danger' },
         ],
         bannerTone: 'lab-banner--danger',
-        text: 'DANGER: Without clwb+sfence, CPU cache write-back is free to evict the cache line holding `head` to NVRAM/CXL.mem BEFORE the line holding `node42.key = 42` is evicted!',
+        text: 'DANGER: Without clwb+sfence, CPU cache write-back is free to evict the cache line holding head to NVRAM/CXL.mem BEFORE the line holding node42.key = 42 is evicted!',
       };
     }
     if (pmode === 'durable-lin') {
@@ -272,7 +272,7 @@ function getDurableState(
           { title: 'T1 Flushes head', body: 'clwb(&head); sfence;', footer: 'Clears DIRTY bit', tone: 'ok' },
         ],
         bannerTone: 'lab-banner--ok',
-        text: 'Link-and-Persist: T1 flushes and fences `node42` BEFORE publishing its pointer to `head`. No thread can ever observe a pointer to unpersisted payload bytes.',
+        text: 'Link-and-Persist: T1 flushes and fences node42 BEFORE publishing its pointer to head. No thread can ever observe a pointer to unpersisted payload bytes.',
       };
     }
     return {
@@ -296,7 +296,7 @@ function getDurableState(
           { title: 'Critical Bug', body: 'Client saw 42, NVM broken', footer: 'Crash imminent...', tone: 'danger' },
         ],
         bannerTone: 'lab-banner--danger',
-        text: 'T1 returns ACK to the client and T2 reads 42 purely out of coherent CPU L1/L3 caches, even though `node42` itself has NEVER reached NVRAM/CXL.mem!',
+        text: 'T1 returns ACK to the client and T2 reads 42 purely out of coherent CPU L1/L3 caches, even though node42 itself has NEVER reached NVRAM/CXL.mem!',
       };
     }
     if (pmode === 'durable-lin') {
@@ -308,7 +308,7 @@ function getDurableState(
           { title: 'Latency Cost', body: '~150–450 ns sfence', footer: 'eADR / CXL fabric cost', tone: 'warn' },
         ],
         bannerTone: 'lab-banner--ok',
-        text: 'Flush-on-Read invariant: If T2 observes `head` while T1 is paused right after CAS(&head) (before T1’s clwb), T2 helps flush `head` before returning 42—guaranteeing T1’s write cannot vanish if T2’s read already leaked externally!',
+        text: 'Flush-on-Read invariant: If T2 observes head while T1 is paused right after CAS(&head) (before T1’s clwb), T2 helps flush head before returning 42—guaranteeing T1’s write cannot vanish if T2’s read already leaked externally!',
       };
     }
     return {
@@ -332,7 +332,7 @@ function getDurableState(
           { title: 'Crash Class', body: 'Undetectable/Corrupt!', footer: 'Violates Durable Lin.', tone: 'danger' },
         ],
         bannerTone: 'lab-banner--danger',
-        text: 'CRASH! Volatile caches vanish. NVM holds `head = 0x2000`, which was evicted before `node42`’s fields were written back—leaving a torn pointer to uninitialized memory and losing ACKed client data!',
+        text: 'CRASH! Volatile caches vanish. NVM holds head = 0x2000, which was evicted before node42’s fields were written back—leaving a torn pointer to uninitialized memory and losing ACKed client data!',
       };
     }
     if (pmode === 'durable-lin') {
@@ -344,7 +344,7 @@ function getDurableState(
           { title: 'Crash Class', body: 'Exact Linearizable!', footer: 'All ACKed ops survive', tone: 'ok' },
         ],
         bannerTone: 'lab-banner--ok',
-        text: 'CRASH! Because `node42` was persisted before `head`, and `head` was persisted before returning ACK, post-crash recovery reconstructs the exact stack [42, 10] with zero lost acknowledged operations.',
+        text: 'CRASH! Because node42 was persisted before head, and head was persisted before returning ACK, post-crash recovery reconstructs the exact stack [42, 10] with zero lost acknowledged operations.',
       };
     }
     return {

@@ -27,7 +27,7 @@ function CoupledVsSdnPlanesSvg() {
 
       {/* Left: Traditional Coupled Boxes */}
       <rect x="12" y="10" width="396" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--danger-border)" strokeWidth="1.6" />
-      <text x="210" y="32" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">
+      <text x="210" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         Legacy Routing: Control + Data Coupled Per Box
       </text>
       <text x="210" y="48" textAnchor="middle" fontSize="9.6" fill="var(--text-muted)">
@@ -64,8 +64,8 @@ function CoupledVsSdnPlanesSvg() {
       </text>
 
       {/* Right: SDN Disaggregated */}
-      <rect x="424" y="10" width="404" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
-      <text x="626" y="32" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
+      <rect x="422" y="10" width="408" height="208" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.7" />
+      <text x="626" y="32" textAnchor="middle" fontSize="10.0" fontWeight="700" fill="var(--ok)">
         Software-Defined Networking (SDN): Central Control + Fast Data Plane
       </text>
       <text x="626" y="48" textAnchor="middle" fontSize="9.6" fill="var(--text-muted)">
@@ -390,23 +390,23 @@ function SplitBrainAndHeadlessSvg() {
         B. Headless Survivability (All Controllers Unreachable)
       </text>
 
-      <rect x="446" y="48" width="364" height="58" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="628" y="69" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="442" y="48" width="372" height="58" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="628" y="69" textAnchor="middle" fontSize="10.0" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Proactive Flows (hard_timeout = 0) Keep Forwarding!
       </text>
-      <text x="628" y="88" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="628" y="88" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Existing VM/Pod &amp; BGP/L3 traffic continues at 100% line rate
       </text>
 
-      <rect x="446" y="118" width="364" height="68" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <rect x="442" y="118" width="372" height="68" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
       <text x="628" y="139" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         What Fails Without Controller Quorum:
       </text>
-      <text x="628" y="157" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="628" y="157" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
         • Reactive Packet-In new flows stall • New pods get no rules
       </text>
-      <text x="628" y="174" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text)">
-        • fail-standalone reverts to L2 flooding (breaks tenant isolation!)
+      <text x="628" y="174" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        • fail-standalone reverts to L2 flooding (breaks ACL isolation!)
       </text>
     </svg>
   );
@@ -445,7 +445,47 @@ export const sdnArchitectureAndControllersTopic: Topic = {
           takeaway:
             'Traditional routers bundle control and data planes inside closed vendor boxes with only local topology views; SDN extracts the control plane into software with global visibility.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.7rem 0.9rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.35rem' }}>
+                  Zero-Jargon Intuition &amp; On-Canvas Vocabulary Primer
+                </div>
+                <p style={{ margin: '0 0 0.5rem', fontSize: '0.81rem', color: 'var(--text)' }}>
+                  <strong>Everyday Problem:</strong> Imagine managing 10,000 datacenter switches by SSH-ing into
+                  each switch&apos;s Command-Line Interface (CLI) one by one. It is like programming every city traffic
+                  light manually without seeing downtown traffic jams.{' '}
+                  <strong>Software-Defined Networking (SDN)</strong> pulls the routing &ldquo;brain&rdquo; out of
+                  individual boxes into one software controller that sees the whole network graph and pushes simple
+                  rules down to fast switch chips.
+                </p>
+                <div className="lab-grid-2" style={{ fontSize: '0.77rem', gap: '0.35rem 0.9rem', color: 'var(--text-secondary)' }}>
+                  <div>
+                    <strong>Control Plane:</strong> Software brain computing routing paths &amp; security policies.
+                  </div>
+                  <div>
+                    <strong>Data Plane:</strong> Hardware chip forwarding packets at line rate (nanoseconds).
+                  </div>
+                  <div>
+                    <strong>FIB (Forwarding Information Base):</strong> Hardware lookup table mapping destinations to ports.
+                  </div>
+                  <div>
+                    <strong>ECMP (Equal-Cost Multi-Path):</strong> Splitting flows across equal-cost shortest links only.
+                  </div>
+                  <div>
+                    <strong>TE (Traffic Engineering):</strong> Steering flows onto spare links to raise{' '}
+                    <strong>WAN (Wide Area Network)</strong> utilization.
+                  </div>
+                  <div>
+                    <strong>Match–Action:</strong> Checking packet header fields and applying a forward, drop, or edit rule.
+                  </div>
+                  <div>
+                    <strong>Multi-tenant overlays:</strong> Virtual isolated networks for separate cloud customers sharing one physical fabric.
+                  </div>
+                  <div>
+                    <strong>Formal proofs:</strong> Mathematical verification proving routing rules have no loops or leaks before rollout.
+                  </div>
+                </div>
+              </div>
               <CoupledVsSdnPlanesSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -471,7 +511,7 @@ export const sdnArchitectureAndControllersTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       <strong>Software-Defined Networking (SDN)</strong> decouples <em>what</em> forwarding
                       state to compute (software control plane) from <em>how</em> packets move at line rate
-                      (merchant-silicon data plane). Instead of configuring 1,000 box Command-Line Interfaces (CLIs),
+                      (merchant-silicon data plane). Instead of configuring 10,000 box Command-Line Interfaces (CLIs),
                       engineers program one global network graph in software.
                     </p>
                   </div>
@@ -482,27 +522,34 @@ export const sdnArchitectureAndControllersTopic: Topic = {
           notes: (
             <>
               <p>
-                Every network device performs three distinct roles:
+                Walk through the two halves of the diagram side by side. On the <strong>left (Legacy Coupled Boxes)</strong>,
+                Routers R1, R2, and R3 each run local OSPF/BGP daemons with only a local link-state view; they independently
+                compute shortest paths into their own FIB tables, leaving non-shortest fibers underutilized (~35% WAN
+                efficiency) and forcing operators to configure vendor-specific CLIs box by box.
+              </p>
+              <p>
+                On the <strong>right (SDN Disaggregated)</strong>, every network device is split into three clean roles:
               </p>
               <ul>
                 <li>
-                  <strong>Data Plane (Forwarding):</strong> Parses incoming packet headers, matches forwarding
-                  tables in nanoseconds, rewrites TTL/MAC/tunnel headers, and switches packets to output ports.
+                  <strong>Data Plane (Switches S1–S3):</strong> Parses incoming packet headers, matches forwarding
+                  tables in nanoseconds using Match–Action rules, rewrites TTL/MAC/tunnel headers, and switches packets
+                  out ports at line rate.
                 </li>
                 <li>
-                  <strong>Control Plane (Decision):</strong> Learns topology, solves routing or traffic-engineering
-                  graphs, enforces tenant Access Control Lists (ACLs), and installs forwarding entries into the data plane.
+                  <strong>Control Plane (Central SDN Controller):</strong> Learns global topology, solves routing or
+                  traffic-engineering graphs using real traffic matrices, enforces tenant Access Control Lists (ACLs),
+                  and pushes forwarding entries to every switch.
                 </li>
                 <li>
-                  <strong>Management Plane (Operations):</strong> Operator intent, configuration schemas, counters,
-                  and telemetry streaming.
+                  <strong>Management Plane:</strong> Operator intent, configuration schemas, counters, and telemetry.
                 </li>
               </ul>
               <Callout kind="invariant" title="Three Forces That Forced SDN Adoption (2008–2015)">
                 (1) <strong>Multi-tenant cloud overlays:</strong> VM/container mobility broke static VLAN limits.{' '}
                 (2) <strong>Inter-datacenter WAN cost:</strong> Transoceanic fiber is too expensive to run at 35%
-                ECMP utilization. (3) <strong>Velocity:</strong> Compiling policies from software tests instead of
-                manual vendor CLI scripts eliminated human misconfiguration outages.
+                ECMP utilization. (3) <strong>Velocity:</strong> Compiling policies from software tests and formal
+                proofs instead of manual vendor CLI scripts eliminated human misconfiguration outages.
               </Callout>
             </>
           ),
@@ -538,40 +585,57 @@ export const sdnArchitectureAndControllersTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
                     <div className="panel-box-title">
-                      1. Northbound Application Programming Interfaces (APIs)
+                      1. Northbound Application Programming Interfaces (APIs) &amp; Control NIB
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <p style={{ margin: 0, fontSize: '0.80rem', color: 'var(--text-secondary)' }}>
                       Applications sit <em>above</em> the controller and speak{' '}
-                      <strong>Representational State Transfer (REST)</strong> or{' '}
-                      <strong>gRPC Remote Procedure Call (gRPC)</strong> APIs. Examples: Kubernetes CNI
-                      declaring pod security policies, or a WAN optimizer requesting &ldquo;allocate 40 Gbps
-                      between Site A and Site B with latency &lt; 25 ms.&rdquo;
+                      <strong>Representational State Transfer (REST)</strong> using{' '}
+                      <strong>JavaScript Object Notation (JSON)</strong> or{' '}
+                      <strong>gRPC Remote Procedure Call (gRPC)</strong> using{' '}
+                      <strong>Protocol Buffers (Protobuf</strong> — compact binary serialization). For example, a
+                      Kubernetes <strong>Container Network Interface (CNI</strong> — pod networking plugin) declares
+                      tenant security <strong>Access Control Lists (ACLs)</strong> and{' '}
+                      <strong>Virtual Private Cloud (VPC)</strong> overlays, while global WAN traffic-engineering
+                      controllers like Google <strong>B4</strong> and Microsoft <strong>SWAN</strong> (Software-Driven
+                      WAN) request &ldquo;steer 40 Gbps from Site A to Site B.&rdquo; The controller stores the
+                      global topology and flow graph in its{' '}
+                      <strong>Network Information Base (NIB)</strong>.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      2. Four Distinct Southbound Protocols (Know Each Role!)
+                      2. Four Southbound Protocols &amp; Layer 1 Data-Plane Targets
                     </div>
-                    <div className="kv-list" style={{ fontSize: '0.79rem', gap: '0.32rem' }}>
+                    <div className="kv-list" style={{ fontSize: '0.78rem', gap: '0.28rem' }}>
                       <div>
                         <strong>OpenFlow:</strong> Programs Match–Action flow tables, counters, and{' '}
-                        <code>Packet-In</code> traps on switches / Open vSwitch (OVS).
+                        <code>Packet-In</code> traps on switches / <strong>Open vSwitch (OVS)</strong>.
                       </div>
                       <div>
-                        <strong>P4Runtime:</strong> gRPC-based control plane for arbitrary P4-compiled switch
-                        pipelines (schema auto-generated from <code>P4Info</code>).
+                        <strong>P4Runtime:</strong> gRPC runtime for{' '}
+                        <strong>P4 (Programming Protocol-independent Packet Processors)</strong> switch chips—table
+                        schemas come from <code>P4Info</code> (auto-generated from the P4 code).
                       </div>
                       <div>
                         <strong>gNMI / NETCONF:</strong>{' '}
                         <strong>gRPC Network Management Interface (gNMI)</strong> &amp;{' '}
-                        <strong>Network Configuration Protocol (NETCONF)</strong> manage YANG device config,
-                        BGP peers, and streaming telemetry.
+                        <strong>Network Configuration Protocol (NETCONF)</strong> manage{' '}
+                        <strong>YANG (Yet Another Next Generation</strong> — hierarchical config data model)
+                        settings and BGP peers.
                       </div>
                       <div>
-                        <strong>OVSDB:</strong> <strong>Open vSwitch Database (OVSDB)</strong> manages
-                        bridges, ports, queues, and VXLAN tunnels (not per-packet flows).
+                        <strong>OVSDB:</strong> <strong>Open vSwitch Database (OVSDB)</strong> configures virtual
+                        bridges, ports, queues, and <strong>Virtual Extensible LAN (VXLAN</strong> — UDP-encapsulated
+                        virtual network) tunnels.
+                      </div>
+                      <div style={{ color: 'var(--ok)', paddingTop: '0.1rem' }}>
+                        <strong>Data-Plane Hardware:</strong>{' '}
+                        <strong>ASICs (Application-Specific Integrated Circuits)</strong> with{' '}
+                        <strong>TCAM (Ternary Content-Addressable Memory</strong> — 1-cycle{' '}
+                        <code>0</code>/<code>1</code>/<code>*</code> wildcard lookup) plus host{' '}
+                        <strong>SmartNICs / DPUs (Data Processing Units</strong> offloading network/crypto from host CPUs).
                       </div>
                     </div>
                   </div>
@@ -581,6 +645,13 @@ export const sdnArchitectureAndControllersTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk top-to-bottom down the 3-layer stack in the diagram: <strong>Layer 3 (Application Plane)</strong>{' '}
+                declares <em>what</em> the operator wants via Northbound REST/gRPC APIs; <strong>Layer 2 (Control
+                Plane)</strong> maintains the global Network Information Base (NIB) and compiles intent into concrete
+                per-switch state; and <strong>Layer 1 (Data Plane)</strong> executes line-rate forwarding on ASICs,
+                host OVS bridges, or SmartNIC/DPU chips.
+              </p>
               <p>
                 A classic Principal-level distinction: <strong>OpenFlow does not create switch ports or VXLAN tunnels</strong>.
                 That is why Open vSwitch (OVS) pairs two southbound protocols side-by-side:
@@ -598,7 +669,7 @@ export const sdnArchitectureAndControllersTopic: Topic = {
               <Callout kind="production" title="Modern Hybrid SDN: BGP + gNMI + P4Runtime">
                 Hyperscalers rarely run pure OpenFlow on top-of-rack Clos switches anymore. Today&apos;s production
                 switches commonly pair <strong>eBGP</strong> (underlay reachability) with{' '}
-                <strong>gNMI/OpenConfig</strong> (config + 100 ms telemetry streaming) and{' '}
+                <strong>gNMI/OpenConfig</strong> (YANG config + 100 ms telemetry streaming) and{' '}
                 <strong>P4Runtime</strong> (custom fixed/programmable forwarding tables such as Google&apos;s{' '}
                 <strong>PINS</strong> on SONiC).
               </Callout>
@@ -619,6 +690,89 @@ export const sdnArchitectureAndControllersTopic: Topic = {
               year: 2013,
             },
           ],
+        },
+        {
+          id: 'sdn-end-to-end-worked-trace',
+          title: 'Worked Trace: From Northbound Intent to Switch Data-Plane Packet',
+          subtitle:
+            'Tracing one Kubernetes policy through Northbound REST/gRPC, Controller NIB, Southbound OpenFlow FlowMod, and 1-cycle TCAM forwarding',
+          tag: 'Concept · Worked Example',
+          fragments: 0,
+          takeaway:
+            'Control-plane compilation happens once in milliseconds across Layers 3 -> 2 -> 1; once installed, millions of packets per second forward in nanoseconds inside switch silicon with zero controller contact.',
+          visual: (
+            <StateTrace
+              title="End-to-End SDN Trace: Policy Intent -> FlowMod Install -> Line-Rate Data Packet"
+              columns={['Layer / Component', 'State / Action', 'Latency & Plane']}
+              steps={[
+                {
+                  label: '1. Northbound Intent (App -> Controller)',
+                  summary: 'Kubernetes CNI calls controller REST/gRPC API to allow Tenant Blue TCP:443 traffic from 10.10.0.0/16 to 10.20.0.0/16.',
+                  state: {
+                    'Layer / Component': 'Layer 3 (CNI / TE App)',
+                    'State / Action': 'Intent: allow(src=10.10/16, dst=10.20/16, tcp=443)',
+                    'Latency & Plane': '~1 ms (Management/Northbound)',
+                  },
+                },
+                {
+                  label: '2. Controller NIB & Path Solver',
+                  summary: 'Controller queries its Network Information Base (NIB), sees Spine-1 at 92% load vs. Spine-2 at 30%, and chooses Leaf-1 -> Spine-2 -> Leaf-4.',
+                  state: {
+                    'Layer / Component': 'Layer 2 (SDN Controller NIB)',
+                    'State / Action': 'Selected path: Leaf-1 (port 24) -> Spine-2 -> Leaf-4',
+                    'Latency & Plane': '~0.5 ms (Control Plane)',
+                  },
+                },
+                {
+                  label: '3. Southbound Rule Install (FlowMod)',
+                  summary: 'Controller sends an OpenFlow FlowMod (OFPT_FLOW_MOD rule-install message) to Leaf-1 over TLS/TCP.',
+                  status: 'ok',
+                  state: {
+                    'Layer / Component': 'Southbound (OpenFlow TLS)',
+                    'State / Action': 'Match(in=1, dst=10.20/16, tcp=443) -> SetMAC(Spine-2), Out(24)',
+                    'Latency & Plane': '~1 ms once at setup (Control Path)',
+                  },
+                },
+                {
+                  label: '4. Data-Plane Packet Hit (100 Gbps)',
+                  summary: 'Actual HTTPS packet 10.10.1.5 -> 10.20.4.8:443 arrives on Leaf-1 port 1 and hits the TCAM entry in 1 clock cycle.',
+                  status: 'ok',
+                  state: {
+                    'Layer / Component': 'Layer 1 (Leaf-1 ASIC TCAM)',
+                    'State / Action': 'Match hit! Rewrite dst_MAC -> Out(port 24) (0 controller hops)',
+                    'Latency & Plane': '~100 ns per packet (Data Plane)',
+                  },
+                },
+              ]}
+            />
+          ),
+          notes: (
+            <>
+              <p>
+                Use this 4-step trace to anchor the timescale separation at the heart of SDN:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1–3 (Control Path, milliseconds):</strong> Happen <em>proactively</em> when a tenant
+                  policy changes or a link fails. The application expresses intent (Step 1), the controller computes
+                  the path from its global NIB (Step 2), and the Southbound protocol installs wildcard Match–Action
+                  rules into switch hardware (Step 3).
+                </li>
+                <li>
+                  <strong>Step 4 (Data Path, nanoseconds):</strong> Every arriving packet matching{' '}
+                  <code>10.20.0.0/16</code> on TCP port <code>443</code> executes directly inside Leaf-1&apos;s ASIC
+                  TCAM at 100 Gbps—never waking up the controller!
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Proactive Wildcard Setup vs. Reactive Per-Flow Traps">
+                Because Step 3 installs a coarse <code>/16</code> wildcard rule ahead of time, 100,000 concurrent HTTPS
+                connections all hit that single Step 4 hardware entry. Next, Section 8.1.2 opens up how multi-table
+                TCAM pipelines evaluate those rules and what happens when switches instead trap misses back to the
+                controller.
+              </Callout>
+            </>
+          ),
+          terms: ['Northbound API', 'Southbound Protocol', 'Network Information Base (NIB)'],
         },
       ],
     },
@@ -647,8 +801,17 @@ export const sdnArchitectureAndControllersTopic: Topic = {
           takeaway:
             'OpenFlow pipelines match packets across sequential tables in 1-cycle TCAM hardware, passing cross-stage context via Metadata and deferring packet edits to an accumulated Action Set.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <OpenFlowMultiTableSvg />
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)', padding: '0.6rem 0.85rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                <strong>Hardware Key (SRAM vs. TCAM):</strong> Exact MAC (Media Access Control) lookups use fast{' '}
+                <strong>SRAM (Static RAM)</strong> hash tables, while wildcard ACLs and{' '}
+                <strong>LPM (Longest Prefix Match)</strong> routes use{' '}
+                <strong>TCAM (Ternary Content-Addressable Memory)</strong>—storing <code>0</code>/<code>1</code>/
+                <code>*</code> (don&apos;t care) per bit to match every rule in parallel in 1 clock cycle (returning
+                the highest numeric priority). Packets carry <strong>VNI (VXLAN Network Identifier)</strong> tunnel
+                IDs and decrement <strong>TTL (Time To Live)</strong> in the Action Set.
+              </div>
               <StateTrace
                 title="Worked Packet Trace: Multi-Table OpenFlow Pipeline (Tenant VXLAN + L3 Route)"
                 columns={['Pipeline Register', 'Value After Stage', 'Hardware Effect']}
@@ -702,12 +865,33 @@ export const sdnArchitectureAndControllersTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk step-by-step through the pipeline diagram and packet trace above:
+              </p>
+              <ol>
+                <li>
+                  <strong>Table 0 (Ingress ACL):</strong> Matches source IP and destination port in TCAM at Priority
+                  200, stamps Tenant Blue (<code>0x0042</code>) into the switch&apos;s internal{' '}
+                  <code>Metadata</code> register, and jumps via <code>Goto Table 1</code>.
+                </li>
+                <li>
+                  <strong>Table 1 (L2 / VXLAN):</strong> Matches <code>Metadata=0x0042</code> and gateway MAC, then
+                  queues <code>Push-VXLAN(VNI=5001)</code> into the deferred <code>Action Set</code> before jumping to
+                  Table 2.
+                </li>
+                <li>
+                  <strong>Table 2 (L3 LPM Route) &amp; Execute:</strong> Matches <code>10.20.4.0/24</code> via
+                  Longest Prefix Match (LPM), selects nexthop Leaf-9, and executes the accumulated Action Set at
+                  egress (rewrite MAC, decrement TTL, push VXLAN header, output port 24).
+                </li>
+              </ol>
+              <p>
                 Why does hardware rely on <strong>Ternary Content-Addressable Memory (TCAM)</strong> for wildcard rules?
                 Standard Static RAM (SRAM) hashes exact keys (e.g., an exact MAC address) in O(1), but cannot match
                 arbitrary bitmasks like <code>10.20.0.0/16</code> alongside <code>tcp_dst=443</code> in one lookup.
                 TCAM stores three states per bit cell—<code>0</code>, <code>1</code>, and <code>*</code> (don&apos;t care)—and
                 compares the packet key against <em>every</em> rule in parallel in a single clock cycle, returning the{' '}
-                <strong>highest-priority</strong> match.
+                <strong>highest-priority</strong> match. Splitting ACLs and routes across tables yields{' '}
+                <code>1,000 + 1,000 = 2,000</code> entries instead of a <code>1,000,000</code>-entry cross-product!
               </p>
               <Callout kind="pitfall" title="TCAM Silicon Tradeoff & Priority Overlap Bugs">
                 TCAM requires ~10–16 transistors per bit cell (vs. 6 for SRAM), making it ~10x more expensive, smaller
@@ -735,7 +919,7 @@ export const sdnArchitectureAndControllersTopic: Topic = {
           tag: 'Mechanism · Cost Bounds',
           fragments: 0,
           takeaway:
-            'Reactive Packet-In traps turn the controller into a per-flow bottleneck vulnerable to DoS; production SDN installs proactive wildcard rules across decomposed multi-table pipelines.',
+            'Reactive Packet-In traps turn the controller into a per-flow bottleneck vulnerable to Denial-of-Service (DoS); production SDN installs proactive wildcard rules across decomposed multi-table pipelines.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <SequenceDiagram
@@ -765,14 +949,14 @@ export const sdnArchitectureAndControllersTopic: Topic = {
                     from: 'ctrl',
                     to: 'ctrl',
                     label: '3. Policy + Shortest Path Compute',
-                    detail: 'Controller validates ACLs, resolves destination MAC/VTEP, and builds FlowMod entries.',
+                    detail: 'Controller validates ACLs, resolves destination MAC / VTEP (VXLAN Tunnel Endpoint), and builds FlowMod (OpenFlow rule-install) entries.',
                     cost: '0.2–2 ms',
                   },
                   {
                     from: 'ctrl',
                     to: 'sw',
                     label: '4. OFPT_FLOW_MOD + PACKET_OUT',
-                    detail: 'Installs rule in switch TCAM and releases the buffered SYN packet; subsequent packets hit TCAM.',
+                    detail: 'FlowMod installs the rule in switch TCAM and releases the buffered SYN packet; subsequent packets hit TCAM.',
                     cost: '1–10 ms total',
                     kind: 'return',
                   },
@@ -783,9 +967,9 @@ export const sdnArchitectureAndControllersTopic: Topic = {
                 revealAllByDefault={false}
                 steps={[
                   {
-                    label: 'Reactive Packet-In control-plane bottleneck',
+                    label: 'Reactive Packet-In control-plane bottleneck (Denial-of-Service [DoS] exposure)',
                     tex: 'R_{\\text{max}} = \\min\\!\\left(\\frac{C_{\\text{ctrl}}}{B_{\\text{pktIn}}},\\; \\mu_{\\text{FlowMod}}\\right) \\ll R_{\\text{line}}',
-                    note: 'A 100 Gbps port at 64-byte packets arrives at 148.8 Mpps. A controller handling 200k FlowMods/s saturates at just 0.13% of line rate if every new flow traps!',
+                    note: 'A 100 Gbps port at 64-byte packets arrives at 148.8 Mpps. A controller handling 200k FlowMods/s saturates at just 0.13% of line rate—making reactive traps an easy Denial-of-Service (DoS) target!',
                   },
                   {
                     label: 'Single-table cross-product rule explosion',
@@ -859,8 +1043,8 @@ export const sdnArchitectureAndControllersTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'BGP RPKI invalidated 10.0.0.0/8, forcing switches into headless fail-standalone mode',
-                  detail: 'RPKI validates internet BGP announcements, not local OpenFlow TCAM priorities.',
+                  label: 'BGP Resource Public Key Infrastructure (RPKI) invalidated 10.0.0.0/8, forcing switches into headless fail-standalone mode',
+                  detail: 'RPKI (Resource Public Key Infrastructure) cryptographically validates internet BGP route origins, not local OpenFlow TCAM priorities.',
                 },
               ]}
               correctId="a"
@@ -868,11 +1052,30 @@ export const sdnArchitectureAndControllersTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Remember this invariant for every interview and production ACL audit: in OpenFlow and{' '}
-              <code>TC flower</code>, <strong>numeric priority beats prefix length</strong>. Only dedicated{' '}
-              <code>LPM</code> table types in P4 or hardware routing tables sort automatically by mask length!
-            </p>
+            <>
+              <p>
+                Walk through the two failure mechanisms step by step:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why SSH from 10.9.9.9 was allowed:</strong> Because <code>10.9.9.9</code> falls inside{' '}
+                  <code>10.0.0.0/8</code>, both rules match the SSH packet in parallel inside TCAM. Unlike a routing
+                  LPM table where <code>/32</code> beats <code>/8</code> automatically, OpenFlow TCAM returns the rule
+                  with the highest <em>numeric priority</em>—so <code>Priority 100</code> shadows the specific{' '}
+                  <code>Priority 50</code> drop rule!
+                </li>
+                <li>
+                  <strong>Why legitimate new flows stalled:</strong> The 80,000 random UDP packets/s miss both rules
+                  and trigger <code>OFPT_PACKET_IN</code> traps up to the single controller, saturating its{' '}
+                  <code>FlowMod</code> budget so new legitimate connections time out.
+                </li>
+                <li>
+                  <strong>Why the other options fail:</strong> Option B confuses LPM routing with TCAM priority;
+                  Option C confuses OVSDB (port/bridge management) with TCAM rule evaluation; Option D misattributes
+                  local switch ACLs to internet BGP RPKI route validation.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -914,8 +1117,9 @@ export const sdnArchitectureAndControllersTopic: Topic = {
                       In <strong>Open Network Operating System (ONOS)</strong> and{' '}
                       <strong>OpenDaylight (ODL)</strong>, switches connect to multiple controller nodes
                       for redundancy, but <strong>exactly one Master</strong> controls each switch at a
-                      time (determined via Raft leader election per partition/shard). If Node 1 crashes,
-                      Node 2 promotes from <code>EQUAL/SLAVE</code> to <code>MASTER</code> in &lt;100 ms.
+                      time (determined via <strong>Raft</strong> — a distributed consensus protocol ensuring a
+                      majority quorum of nodes agree on one authoritative leader and state log). If Node 1
+                      crashes, Node 2 promotes from <code>EQUAL/SLAVE</code> to <code>MASTER</code> in &lt;100 ms.
                     </p>
                   </div>
                 </Fragment>
@@ -987,14 +1191,16 @@ export const sdnArchitectureAndControllersTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
                     <div className="panel-box-title">
-                      1. Strong vs. Eventual NIB Consistency &amp; Fencing
+                      1. Strong vs. Eventual NIB Consistency (CAP Tradeoffs) &amp; Fencing
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
-                      <strong>Strong (Raft):</strong> Mastership, tenant ACLs, and IP allocations require
-                      quorum agreement so two controllers never issue contradictory routes. OpenFlow
-                      enforces a monotonic <code>generation_id</code> in <code>OFPT_ROLE_REQUEST</code>:
-                      switches reject stale zombies immediately! <strong>Eventual (Gossip):</strong> Port
-                      byte counters and link telemetry tolerate stale reads to stay available under partitions.
+                      Under the <strong>CAP (Consistency, Availability, Partition tolerance)</strong> theorem, a
+                      partitioned control cluster must choose between strict agreement and accepting writes on both
+                      sides. <strong>Strong (Raft):</strong> Mastership, tenant ACLs, and IP allocations require
+                      quorum agreement so two controllers never issue contradictory routes. OpenFlow enforces a
+                      monotonic <code>generation_id</code> in <code>OFPT_ROLE_REQUEST</code>: switches reject stale
+                      zombies immediately! <strong>Eventual (Gossip):</strong> Port byte counters and link telemetry
+                      tolerate stale reads to stay available under partitions.
                     </p>
                   </div>
                 </Fragment>
@@ -1081,11 +1287,32 @@ export const sdnArchitectureAndControllersTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact property—<em>control-plane outage degrades agility (new mutations), not availability (existing
-              dataplane forwarding)</em>—is the #1 operational invariant distinguishing production cloud SDN from fragile
-              reactive prototypes.
-            </p>
+            <>
+              <p>
+                Walk through the two halves of the partition scenario cleanly:
+              </p>
+              <ol>
+                <li>
+                  <strong>Existing 40 pods (Data Plane):</strong> Node 7 already holds proactive OpenFlow rules with{' '}
+                  <code>hard_timeout=0</code> (they do not expire on a timer) and runs in{' '}
+                  <code>fail-mode=secure</code>. Even when all controllers vanish, OVS leaves existing rules intact so
+                  all 40 pods keep forwarding uninterrupted at line rate (&ldquo;headless survivability&rdquo;).
+                  Option A only happens under the dangerous <code>fail-mode=standalone</code> misconfiguration, and
+                  Option C is false because OVS bridges do not autonomously run OSPF.
+                </li>
+                <li>
+                  <strong>New Pod #41 (Control Plane):</strong> A 3-node Raft cluster requires a majority quorum of{' '}
+                  <code>⌊3/2⌋ + 1 = 2</code> nodes to elect a leader and commit writes. With 2 nodes down, the single
+                  surviving node is a 1-of-3 minority (ruling out Option B), so Pod #41&apos;s new port binding and
+                  logical flow writes block until at least one peer rejoins.
+                </li>
+              </ol>
+              <Callout kind="invariant" title="Graceful Degradation Under Control Blackout">
+                This exact property—<em>control-plane outage degrades agility (new mutations), not availability
+                (existing dataplane forwarding)</em>—is the #1 operational invariant distinguishing production cloud SDN
+                from fragile reactive prototypes.
+              </Callout>
+            </>
           ),
         },
       ],

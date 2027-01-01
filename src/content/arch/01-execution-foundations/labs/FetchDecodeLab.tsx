@@ -602,8 +602,8 @@ export function FetchDecodeLab() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.4rem' }}>
-                <div data-changed={isChanged('r1')} style={cellStyle('r1', 'var(--ok)')}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.4rem' }}>
+                <div data-changed={isChanged('r1')} style={{ ...cellStyle('r1', 'var(--ok)'), minWidth: 0 }}>
                   <div style={{ fontSize: '0.7rem', fontWeight: 650, color: 'var(--text-muted)' }}>
                     R1 (Loaded Input)
                   </div>

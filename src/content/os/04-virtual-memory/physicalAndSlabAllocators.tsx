@@ -224,13 +224,13 @@ function SlabConceptSvg() {
         Two Big Costs of Raw Page Allocation:
       </text>
       <text x="40" y="172" fontSize="9" fill="var(--text-secondary)">
-        1. Massive RAM waste on small structs (dentry, inode, sk_buff).
+        1. Wastes RAM on small structs (dentry, inode, sk_buff).
       </text>
       <text x="40" y="190" fontSize="9" fill="var(--text-secondary)">
-        2. Repeatedly zeroing &amp; initializing mutexes/lists on every
+        2. Re-zeroing &amp; initing locks/lists on every alloc/free
       </text>
       <text x="50" y="205" fontSize="9" fill="var(--text-secondary)">
-        alloc/free burns CPU &amp; thrashes CPU caches.
+        burns CPU &amp; thrashes CPU caches.
       </text>
 
       {/* Arrow */}
@@ -289,16 +289,16 @@ function SlabConceptSvg() {
       {/* Key properties */}
       <rect x="402" y="144" width="390" height="82" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="416" y="164" fontSize="9.1" fill="var(--text-secondary)">
-        • <tspan fontWeight="700" fill="var(--text)">O(1) alloc/free:</tspan> Pop/push the head of the slab’s embedded freelist (~15 ns!).
+        • <tspan fontWeight="700" fill="var(--text)">O(1) alloc/free:</tspan> Pop/push slab’s embedded freelist (~15 ns!).
       </text>
       <text x="416" y="182" fontSize="9.1" fill="var(--text-secondary)">
-        • <tspan fontWeight="700" fill="var(--text)">Zero external fragmentation:</tspan> Every slot is identical; dead slot stores next-ptr!
+        • <tspan fontWeight="700" fill="var(--text)">Zero external frag:</tspan> Identical slots; dead slot holds next-ptr!
       </text>
       <text x="416" y="200" fontSize="9.1" fill="var(--text-secondary)">
-        • <tspan fontWeight="700" fill="var(--text)">Hot CPU cache reuse:</tspan> LIFO recycling hands back a slot still warm in L1/L2!
+        • <tspan fontWeight="700" fill="var(--text)">Hot cache reuse:</tspan> LIFO recycling returns slots warm in L1/L2!
       </text>
-      <text x="416" y="216" fontSize="8.7" fontWeight="700" fill="var(--ok)">
-        Next slide: How Linux’s modern SLUB allocator scales this locklessly across cores.
+      <text x="416" y="216" fontSize="8.6" fontWeight="700" fill="var(--ok)">
+        Next slide: Linux SLUB (Unqueued Slab) scales this locklessly across cores.
       </text>
     </svg>
   );
@@ -546,10 +546,14 @@ export const physicalAndSlabAllocatorsTopic: Topic = {
                     </li>
                     <li>
                       <strong>External fragmentation:</strong> Free bytes exist in total, but are scattered into
-                      non-contiguous holes too small for a multi-page contiguous block (called{' '}
-                      <strong>order-<span className="mono">k</span></strong> = <span className="mono">2<sup>k</sup></span>{' '}
-                      contiguous frames in §4.3.2 — e.g., 50 GiB free in 4 KiB chunks, yet 0 contiguous 2 MiB
-                      order-9 blocks!).
+                      non-contiguous holes too small for a multi-page block (<strong>order-<span className="mono">k</span></strong>{' '}
+                      = <span className="mono">2<sup>k</sup></span> contiguous 4 KiB frames in §4.3.2):
+                      <div className="mono" style={{ marginTop: '0.35rem', padding: '0.3rem 0.5rem', background: 'var(--bg-subtle)', borderRadius: '4px', fontSize: '0.73rem', color: 'var(--text)' }}>
+                        [Used][Free][Used][Free][Used][Free][Used][Free]
+                        <div style={{ color: 'var(--warn)', marginTop: '2px' }}>
+                          4 free frames total, max contiguous = 1 → order-2 (4-frame) alloc fails!
+                        </div>
+                      </div>
                     </li>
                   </ul>
                 </div>
@@ -572,8 +576,8 @@ export const physicalAndSlabAllocatorsTopic: Topic = {
                     </li>
                     <li>
                       <strong>Kernel structures:</strong> <code>kmalloc()</code> slabs, ring buffers, and
-                      multi-page kernel stacks (<code>THREAD_SIZE</code> = 16 KiB, 4 contiguous frames) require
-                      contiguous physical RAM.
+                      kernel thread stacks (<code>THREAD_SIZE</code> = 16 KiB kernel stack size, 4 contiguous frames)
+                      require contiguous physical RAM.
                     </li>
                   </ul>
                 </div>
@@ -640,14 +644,14 @@ export const physicalAndSlabAllocatorsTopic: Topic = {
                     },
                     {
                       label: 'Remote DRAM (1 hop)',
-                      sublabel: 'Crosses Intel UPI / AMD xGMI',
+                      sublabel: 'Crosses Intel UPI (Ultra Path Interconnect) / AMD xGMI (Infinity Fabric)',
                       value: 145,
                       displayValue: '~145 ns (1.8×)',
                       tone: 'warn',
                     },
                     {
                       label: 'CXL 2.0/3.0 Pool',
-                      sublabel: 'PCIe-attached expanded DRAM',
+                      sublabel: 'Compute Express Link — PCIe-attached DRAM',
                       value: 300,
                       displayValue: '~250–350 ns',
                       tone: 'purple',
@@ -850,7 +854,7 @@ export const physicalAndSlabAllocatorsTopic: Topic = {
           subtitle: 'How Linux 6.8+ allocates sub-page kernel objects locklessly at ~15 ns — and when to choose contiguous kmalloc vs. virtually mapped vmalloc.',
           tag: 'Kernel Allocators',
           fragments: 1,
-          takeaway: 'SLUB eliminates per-object metadata and uses lockless cmpxchg_double per-CPU freelists; use kmalloc for fast small/DMA buffers and vmalloc for large multi-megabyte buffers.',
+          takeaway: 'SLUB (Unqueued Slab Allocator) eliminates per-object metadata and uses lockless cmpxchg_double per-CPU freelists; use kmalloc for fast small/DMA buffers and vmalloc for large multi-megabyte buffers.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Fragment index={0} focusMode="highlight">

@@ -536,7 +536,25 @@ export const pageCacheAndWritebackTopic: Topic = {
           subtitle: 'Trace how a file folio transitions across Not-in-RAM → CLEAN → DIRTY → WRITEBACK — and why mmap() I/O failures crash your process with SIGBUS.',
           tag: 'Lifecycle Mechanics',
           takeaway: 'Buffered write() dirties a DRAM folio and returns in microseconds; mmap() turns file I/O into plain CPU loads/stores, so disk errors have no errno channel and raise SIGBUS.',
-          visual: <PageCacheLifecycleSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <PageCacheLifecycleSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.8rem',
+                  borderLeft: '3px solid var(--accent)',
+                  fontSize: '0.77rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Reclaim Reminder:</strong>{' '}
+                <strong>MGLRU</strong> (Multi-Generational Least Recently Used page reclaim, Ch. 4) can evict{' '}
+                <code>CLEAN</code> folios immediately under RAM pressure, whereas <code>DIRTY</code> folios must be
+                written back to storage first.
+              </div>
+            </div>
+          ),
           terms: ['clean folio', 'dirty folio', 'writeback', 'major page fault', 'msync', 'SIGBUS', 'EIO'],
           notes: (
             <>
@@ -594,7 +612,7 @@ export const pageCacheAndWritebackTopic: Topic = {
                     <strong>Used by:</strong> PostgreSQL, Apache Kafka, general POSIX apps.
                   </p>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                    <li>Free kernel read-ahead, write coalescing &amp; MGLRU eviction.</li>
+                    <li>Free kernel read-ahead, write coalescing &amp; <strong>MGLRU</strong> (Multi-Generational Least Recently Used reclaim, Ch. 4) eviction.</li>
                     <li><strong>Double-buffering cost:</strong> PostgreSQL keeps ~25% RAM in <code>shared_buffers</code> + ~75% in OS page cache (same page can sit in both + extra <code>memcpy</code>).</li>
                     <li>Unpredictable writeback bursts unless tuned.</li>
                   </ul>
@@ -801,15 +819,18 @@ export const pageCacheAndWritebackTopic: Topic = {
               <div
                 className="panel-box"
                 style={{
-                  padding: '0.42rem 0.75rem',
+                  padding: '0.45rem 0.78rem',
                   borderLeft: '3px solid var(--accent)',
-                  fontSize: '0.77rem',
+                  fontSize: '0.76rem',
                   color: 'var(--text-secondary)',
+                  lineHeight: 1.45,
                 }}
               >
                 <strong style={{ color: 'var(--text)' }}>Durability Bridge (§6.4.1 previews disk barriers):</strong> Buffered{' '}
                 <code>write()</code> stops in DRAM; <code>fsync(fd)</code> flushes dirty folios to disk (full NVMe
-                FUA/volatile-cache contracts follow in §6.4.1) and returns <code>0</code> or <code>-1 (EIO)</code>.
+                FUA/volatile-cache contracts follow in §6.4.1) and returns <code>0</code> or <code>-1 (EIO)</code>.{' '}
+                <strong style={{ color: 'var(--text)' }}>WAL Reminder:</strong> A <strong>WAL</strong> (Write-Ahead Log,
+                §6.3.2) is an append-only transaction log flushed before data pages so crashes replay cleanly.
               </div>
               <StateTrace
                 title="PostgreSQL 2018 fsyncgate & Linux errseq_t Semantics"

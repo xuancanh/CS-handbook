@@ -92,8 +92,8 @@ function LcrqFaaVsCasSvg() {
       ))}
 
       <rect x="430" y="176" width="384" height="28" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="622" y="194" textAnchor="middle" fontSize="9.6" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Disjoint slots write in parallel; stalled T2 slot marked TAKEN &amp; bypassed
+      <text x="622" y="194" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Disjoint slots write in parallel; stalled T2 slot marked TAKEN
       </text>
     </svg>
   );
@@ -352,7 +352,7 @@ void retire(Node* node) {
           notes: (
             <>
               <p>
-                <strong>Why the Asymmetric-Barrier Optimization Exists (`sys_membarrier`):</strong> On read-heavy
+                <strong>Why the Asymmetric-Barrier Optimization Exists (<code>sys_membarrier</code>):</strong> On read-heavy
                 workloads, paying a hardware <code>MFENCE</code> / <code>DMB ISH</code> on every traversal dominates CPU
                 cycles. Linux’s <code>membarrier(MEMBARRIER_CMD_PRIVATE_EXPEDITED)</code> (and Meta’s{' '}
                 <code>folly::hazptr</code>) lets readers replace <code>seq_cst</code> with a plain compiler barrier (
@@ -434,7 +434,7 @@ void retire(Node* node) {
                 <code>crossbeam-epoch</code> uses the 3-epoch ring (plus a pinned bit in each thread’s local epoch
                 word). Each <code>pin()</code> increments a thread-local reentrant guard counter; only the outermost{' '}
                 <code>pin()</code> executes the <code>SeqCst</code> store-load fence (on x86-64/ARM64), so nested calls
-                inside one operation cost ~1 ns. Reclaimers scan participant epochs every 64 pins (`COLLECT_STEPS`) and
+                inside one operation cost ~1 ns. Reclaimers scan participant epochs every 64 pins (<code>COLLECT_STEPS</code>) and
                 advance the global epoch when all active threads match.
               </Callout>
             </>
@@ -605,9 +605,18 @@ void retire(Node* node) {
           notes: (
             <>
               <p>
-                Every classic Dekker/SB-pattern algorithm requires a Store-Load barrier (<code>MFENCE</code> /{' '}
-                <code>LOCK</code> prefix on x86-64, <code>DMB ISH</code> on ARM64, or asymmetric{' '}
-                <code>sys_membarrier()</code> on the reclaimer side) to prevent mutual blind spots!
+                <strong>Tracing the Mutual Blind Spot:</strong> Map this directly onto Chapter 2’s Store Buffering (SB)
+                litmus trace: Thread 1 executes <code>hp[tid] = p</code> (a store) followed by <code>check = head</code>{' '}
+                (a load to a different variable). On x86-TSO, a plain compiler barrier leaves the hardware free to
+                buffer <code>hp[tid] = p</code> in T1’s store buffer while <code>head.load()</code> reads the old cache
+                value ahead of it.
+              </p>
+              <p>
+                Simultaneously, Thread 2 unlinks <code>p</code> from <code>head</code> (sitting in T2’s store buffer)
+                and scans <code>hp[]</code> before T1’s store drains—concluding nobody protects <code>p</code> and
+                freeing it right underneath T1! Every Dekker-style protocol (Hazard Pointers included) requires a true
+                store-load barrier (<code>MFENCE</code>/<code>LOCK</code> on x86-64, <code>DMB ISH</code> on ARM64, or
+                OS-wide <code>sys_membarrier()</code> on the reclaimer path).
               </p>
             </>
           ),
@@ -924,9 +933,17 @@ jeprof --show_bytes --pdf ./my_service jeprof.*.heap > smr_retention.pdf`}
           notes: (
             <>
               <p>
-                Notice how cleanly the diagnostic symptoms distinguish this from a CPU contention issue: CPU is low
-                (&lt; 15%) and logical item count is flat (50k), yet RSS grows linearly during downstream I/O stalls.
-                Inspecting <code>jeprof</code> confirms deferred garbage bags pinned by a stalled epoch!
+                <strong>Diagnostic Walkthrough of the 3 AM Symptoms:</strong> Notice why the telemetry rules out
+                Options A, B, and D: CPU usage is low (&lt; 15%) and logical items stay flat at 50k, so there is no CAS
+                contention storm (A), Hazard Pointers are not even in use (B), and marked LSB bits would crash
+                immediately on dereference rather than leaking RSS smoothly (D).
+              </p>
+              <p>
+                Only Option C explains rising RSS at near-idle CPU: holding an EBR <code>Guard</code> across slow
+                downstream Kafka I/O pins <code>local_epoch[tid]</code>, freezing <code>global_epoch</code> advancement
+                while active writers keep adding retired nodes to deferred garbage bags. Inspecting heap profiles via{' '}
+                <code>jeprof</code> confirms deferred EBR bags dominating resident memory; dropping the <code>Guard</code>{' '}
+                before any I/O or using Hazard Pointers / IBR bounds memory strictly.
               </p>
             </>
           ),

@@ -213,9 +213,12 @@ export const durableLinearizabilityAndSotaTopic: Topic = {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
-                    <div className="panel-box-title">x86-64 &amp; ARM64 Persist Instructions</div>
+                      <div className="panel-box" style={{ padding: '0.55rem 0.75rem' }}>
+                    <div className="panel-box-title">x86-64 &amp; ARM64 Persist Instructions (ADR / WPQ)</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                      Under <strong>ADR</strong> (Asynchronous DRAM Refresh), only the memory controller’s{' '}
+                      <strong>Write-Pending Queue (WPQ)</strong> and non-volatile media survive power loss (CPU L1/L2/L3
+                      vanish; <strong>eADR</strong> battery-flushes caches too, though registers still vanish).{' '}
                       <code>clwb</code> (Cache Line Write Back) flushes a 64 B line toward the persistence domain while
                       keeping it clean in L1/L2 (unlike <code>clflushopt</code>, which invalidates it);{' '}
                       <code>sfence</code> stalls until all prior <code>clwb</code>s reach the persistence domain (ADR
@@ -471,9 +474,17 @@ export const durableLinearizabilityAndSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the 4-step DISC 2016 causal closure axiom resolves this: <code>push</code> and{' '}
-                <code>peek</code> are both ordered in the execution history, and if <code>peek</code> returned the value
-                written by <code>push</code> before crashing, <code>push</code> MUST survive recovery too.
+                <strong>Tracing the Orphan-Read Window:</strong> Notice how cleanly the DISC 2016 causal-closure axiom
+                explains Option A: <code>T1</code> has already flushed <code>new_node</code>, yet between{' '}
+                <code>CAS(&amp;head)</code> (making the new pointer visible in volatile L1/L3 caches) and{' '}
+                <code>clwb(&amp;head) + sfence</code>, <code>head</code> still sits volatile in cache. If{' '}
+                <code>T2</code> calls <code>peek()</code> in that window and returns the new key externally before a
+                power failure, <code>push</code> vanishes on reboot while <code>peek</code> already returned its value!
+              </p>
+              <p>
+                Options B, C, and D are false: <code>new_node</code> was already flushed before linking, x86-TSO never
+                reorders load-after-load, and <code>CAS</code> has Consensus Number <code>∞</code>. Link-and-Persist’s
+                DIRTY bit (<code>LSB = 1</code>) + Flush-on-Read closes this exact window.
               </p>
             </>
           ),
@@ -772,6 +783,15 @@ export const durableLinearizabilityAndSotaTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Connecting Both Symptoms to Their Fixes:</strong> Symptom 1 (4× collapse under balanced 50/50
+                alloc/free traffic with high Remote HITM on <code>head</code>) comes from single-cache-line CAS
+                serialization; adding a 64-byte padded Elimination Backoff array lets matching alloc/free pairs cancel
+                in parallel off-path without touching <code>head</code>. Symptom 2 (torn pointer <code>0x0000DEAD</code>{' '}
+                after power loss) comes from flushing <code>head</code> <em>after</em> CAS without flushing{' '}
+                <code>node</code> <em>before</em> CAS; Link-and-Persist + Flush-on-Read (verified by Witcher/PMTest)
+                enforces payload persistence before publication.
+              </p>
               <p>
                 With Elimination, Multi-Word CAS (<code>MCAS</code>), Fast-Path/Slow-Path wait-freedom, and Durable
                 Linearizability across NVRAM/<code>CXL.mem</code> under your belt, <strong>Chapter 7</strong> scales up

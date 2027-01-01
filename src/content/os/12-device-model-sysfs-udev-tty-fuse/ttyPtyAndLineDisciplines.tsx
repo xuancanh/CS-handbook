@@ -163,7 +163,18 @@ export const ttyPtyAndLineDisciplinesTopic: Topic = {
           takeaway:
             'Every TTY sits behind a 3-layer split: a char VFS frontend, a swappable Line Discipline (default n_tty) implementing termios editing/signals, and a hardware or PTY backend driver.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <div
+                className="panel-box"
+                style={{ borderLeft: '3px solid var(--accent)', background: 'var(--bg-subtle)', padding: '0.55rem 0.75rem' }}
+              >
+                <span style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
+                  <strong style={{ color: 'var(--accent)' }}>Bridge from 8.1.1:</strong> Why did <code>cat</code> get{' '}
+                  <code>Backspace</code> line editing for free while <code>vim</code> received every raw keypress? Both
+                  sit atop the same 3-layer <strong>Teletypewriter (TTY)</strong> stack—connected here through a
+                  software <strong>Pseudoterminal (PTY)</strong> master/slave pair instead of a physical serial cable.
+                </span>
+              </div>
               <PtyLineDisciplineSvg />
               <div className="lab-grid-3">
                 <Fragment index={1} focusMode="highlight">
@@ -197,9 +208,10 @@ export const ttyPtyAndLineDisciplinesTopic: Topic = {
                       3. Swappable Line Disciplines
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Because line discipline is modular (<code>ioctl(fd, TIOCSETD, ...)</code>), Linux can replace{' '}
-                      <code>n_tty</code> with <code>N_PPP</code>, <code>N_SLIP</code>, or Bluetooth{' '}
-                      <code>N_HCI</code> on the exact same serial UART driver without rewriting hardware code!
+                      Because the line discipline is modular (<code>ioctl(fd, TIOCSETD, ...)</code>), Linux can swap{' '}
+                      <code>n_tty</code> for <code>N_PPP</code> (Point-to-Point Protocol), <code>N_SLIP</code>{' '}
+                      (Serial Line IP), or Bluetooth <code>N_HCI</code> (Host Controller Interface) over the same UART
+                      driver without rewriting hardware code!
                     </p>
                   </div>
                 </Fragment>
@@ -209,12 +221,54 @@ export const ttyPtyAndLineDisciplinesTopic: Topic = {
           notes: (
             <>
               <p>
-                Two classic terminal bugs trace directly to <code>termios</code> flags: (1) if a program crashes while
-                the TTY is in Raw mode (<code>~ICANON ~ECHO</code>), your shell looks frozen because keystrokes aren&rsquo;t
-                echoed and <code>Enter</code> sends <code>\r</code> instead of <code>\n</code>—typing{' '}
-                <code>stty sane</code> (or <code>reset</code>) restores canonical flags; (2) disabling{' '}
-                <code>OPOST</code> causes staircase output because <code>\n</code> moves down without returning to
-                column 0 (<code>\r</code>).
+                Trace <code>PtyLineDisciplineSvg</code> from left to right and right to left to see how the input and
+                output pipelines behave independently inside <code>n_tty</code>:
+              </p>
+              <ul>
+                <li>
+                  <strong>Input Path (Left → Center → Right, blue arrows):</strong> Your terminal emulator,{' '}
+                  <code>sshd</code>, or <code>docker exec -it</code> writes raw keystrokes (such as <code>&quot;ls\n&quot;</code>{' '}
+                  or <code>0x03</code>) into the <strong>PTY Master</strong> fd (opened via <code>/dev/ptmx</code>). Those
+                  bytes enter the Ring-0 TTY core and hit the <code>n_tty</code> Input Line Discipline controlled by{' '}
+                  <code>struct termios</code>:
+                  <ul>
+                    <li>
+                      In <strong>Canonical mode</strong> (<code>ICANON</code>, Fragment 1), <code>n_tty</code> buffers up
+                      to 4 KiB in Ring 0, edits <code>Backspace</code> (<code>VERASE</code>) and <code>Ctrl-U</code> (
+                      <code>VKILL</code>), and only wakes the <strong>PTY Slave</strong>&rsquo;s <code>read(0)</code>{' '}
+                      once <code>\n</code> or <code>Ctrl-D</code> (<code>VEOF</code>) arrives.
+                    </li>
+                    <li>
+                      In <strong>Raw mode</strong> (<code>~ICANON &amp; ~ISIG</code>, Fragment 2),{' '}
+                      <code>cfmakeraw()</code> sets <code>VMIN=1, VTIME=0</code> so every single byte passes straight to{' '}
+                      <code>read(0)</code> with zero buffering or signal interception.
+                    </li>
+                    <li>
+                      When <code>ISIG=1</code>, control byte <code>0x03</code> (<code>Ctrl-C</code>) is intercepted
+                      before reaching <code>read(0)</code> and turned into <code>kill(-tty-&gt;pgrp, SIGINT)</code> (red
+                      bottom arrow).
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <strong>Output Path (Right → Center → Left, green arrows):</strong> When the shell or app on{' '}
+                  <code>/dev/pts/3</code> calls <code>write(1, ...)</code> (or when <code>ECHO=1</code> mirrors typed
+                  characters back), bytes flow through the <code>OPOST</code> output post-processor, which expands Unix{' '}
+                  <code>\n</code> into <code>\r\n</code> so the cursor returns to column 0 before advancing a line, then
+                  arrives on the PTY Master&rsquo;s <code>read()</code> fd.
+                </li>
+                <li>
+                  <strong>Why Modular Line Disciplines Matter (Fragment 3):</strong> Decoupling transport (UART or PTY
+                  pair) from byte framing lets Linux attach <code>N_PPP</code>, <code>N_SLIP</code>, or Bluetooth{' '}
+                  <code>N_HCI</code> on top of any serial driver with a single <code>TIOCSETD</code> <code>ioctl</code>.
+                </li>
+              </ul>
+              <p>
+                Two classic terminal bugs trace directly to <code>termios</code> flags: (1) if a TUI program crashes
+                while Raw mode (<code>~ICANON ~ECHO</code>) is active, your shell looks frozen because keystrokes
+                aren&rsquo;t echoed and <code>Enter</code> sends <code>\r</code> instead of <code>\n</code>—running{' '}
+                <code>stty sane</code> (or <code>reset</code>) restores canonical flags; (2) disabling <code>OPOST</code>{' '}
+                causes staircase output because <code>\n</code> moves down without returning to column 0 (<code>\r</code>).
               </p>
             </>
           ),
@@ -229,61 +283,114 @@ export const ttyPtyAndLineDisciplinesTopic: Topic = {
           takeaway:
             'Opening /dev/ptmx returns a PTY master fd and allocates a paired /dev/pts/N slave inside devpts; docker exec -i vs -it differs by whether a PTY pair is allocated and proxied.',
           visual: (
-            <SequenceDiagram
-              title="Inside `docker exec -it web bash`: Allocating and Wiring a Unix98 PTY"
-              actors={[
-                { id: 'cli', label: 'docker CLI', sublabel: 'Host Terminal (Raw)' },
-                { id: 'shim', label: 'containerd-shim', sublabel: 'PTY Master Owner' },
-                { id: 'kernel', label: 'Linux Kernel', sublabel: 'ptmx + devpts + n_tty' },
-                { id: 'bash', label: 'Container bash', sublabel: 'PTY Slave /dev/pts/0' },
-              ]}
-              steps={[
-                {
-                  from: 'cli',
-                  to: 'cli',
-                  label: 'Put host terminal in Raw mode',
-                  detail:
-                    'Your local `docker` CLI saves local termios and calls cfmakeraw() so local Ctrl-C (0x03) and Tab are NOT intercepted on the host—they are sent verbatim to the container.',
-                  cost: 'ioctl(TCSETS)',
-                },
-                {
-                  from: 'shim',
-                  to: 'kernel',
-                  label: 'open("/dev/ptmx") + unlockpt()',
-                  detail:
-                    'containerd-shim opens the PTY multiplexer /dev/ptmx (master fd), calls ioctl(TIOCGPTN) to get slave index N=0, and ioctl(TIOCSPTLCK) to unlock /dev/pts/0 inside the container’s devpts mount.',
-                  cost: 'devpts #0',
-                },
-                {
-                  from: 'bash',
-                  to: 'kernel',
-                  label: 'setsid() + open("/dev/pts/0") + TIOCSCTTY',
-                  detail:
-                    'The container child starts a new session (setsid), opens /dev/pts/0 as fd 0/1/2, sets it as its Controlling Terminal (TIOCSCTTY), and becomes foreground PGID (tcsetpgrp).',
-                  cost: 'isatty()==1',
-                },
-                {
-                  from: 'cli',
-                  to: 'shim',
-                  label: 'User presses Ctrl-C (0x03) or resizes window',
-                  detail:
-                    'The 0x03 byte travels over the containerd socket to shim, which write()s 0x03 to the PTY master fd. Window resizes send an out-of-band RPC calling ioctl(master, TIOCSWINSZ, &ws).',
-                },
-                {
-                  from: 'kernel',
-                  to: 'bash',
-                  label: 'n_tty converts 0x03 → SIGINT (or TIOCSWINSZ → SIGWINCH)',
-                  detail:
-                    'Because the container’s n_tty has ISIG=1, 0x03 triggers kill(-tty->pgrp, SIGINT) on the foreground pipeline inside the container—never killing containerd-shim itself!',
-                  kind: 'fault',
-                  cost: 'fg PGID',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <SequenceDiagram
+                title="Inside docker exec -it web bash: Allocating and Wiring a Unix98 PTY"
+                actors={[
+                  { id: 'cli', label: 'docker CLI', sublabel: 'Host Terminal (Raw)' },
+                  { id: 'shim', label: 'containerd-shim', sublabel: 'PTY Master Owner' },
+                  { id: 'kernel', label: 'Linux Kernel', sublabel: 'ptmx + devpts (/dev/pts) + n_tty' },
+                  { id: 'bash', label: 'Container bash', sublabel: 'PTY Slave /dev/pts/0' },
+                ]}
+                steps={[
+                  {
+                    from: 'cli',
+                    to: 'cli',
+                    label: 'Put host terminal in Raw mode',
+                    detail:
+                      'Your local docker CLI saves local termios and calls cfmakeraw() so local Ctrl-C (0x03) and Tab are NOT intercepted on the host—they are sent verbatim to the container.',
+                    cost: 'ioctl(TCSETS)',
+                  },
+                  {
+                    from: 'shim',
+                    to: 'kernel',
+                    label: 'open("/dev/ptmx") + unlockpt()',
+                    detail:
+                      'containerd-shim opens the PTY multiplexer /dev/ptmx (master fd), calls ioctl(TIOCGPTN) to get slave index N=0, and ioctl(TIOCSPTLCK) to unlock /dev/pts/0 inside the container’s devpts (/dev/pts pseudo-terminal slave filesystem) mount.',
+                    cost: 'devpts #0',
+                  },
+                  {
+                    from: 'bash',
+                    to: 'kernel',
+                    label: 'setsid() + open("/dev/pts/0") + TIOCSCTTY',
+                    detail:
+                      'The container child starts a new session (setsid), opens /dev/pts/0 as fd 0/1/2, sets it as its Controlling Terminal (TIOCSCTTY), and becomes foreground PGID (tcsetpgrp).',
+                    cost: 'isatty()==1',
+                  },
+                  {
+                    from: 'cli',
+                    to: 'shim',
+                    label: 'User presses Ctrl-C (0x03) or resizes window',
+                    detail:
+                      'The 0x03 byte travels over the containerd socket to shim, which write()s 0x03 to the PTY master fd. Window resizes send an out-of-band RPC calling ioctl(master, TIOCSWINSZ, &ws).',
+                  },
+                  {
+                    from: 'kernel',
+                    to: 'bash',
+                    label: 'n_tty converts 0x03 → SIGINT (or TIOCSWINSZ → SIGWINCH)',
+                    detail:
+                      'Because the container’s n_tty has ISIG=1, 0x03 triggers kill(-tty->pgrp, SIGINT) on the foreground pipeline inside the container—never killing containerd-shim itself!',
+                    kind: 'fault',
+                    cost: 'fg PGID',
+                  },
+                ]}
+              />
+              <div
+                className="panel-box"
+                style={{ borderLeft: '3px solid var(--ok)', background: 'var(--bg-subtle)', padding: '0.5rem 0.75rem' }}
+              >
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <strong style={{ color: 'var(--ok)' }}>What is <code>devpts</code>?</strong> Mounted at{' '}
+                  <code>/dev/pts</code> (one isolated instance per container mount namespace), <code>devpts</code> is
+                  the virtual <strong>pseudo-terminal slave filesystem</strong> that dynamically materializes slave
+                  character nodes (<code>/dev/pts/0</code>, <code>1</code>, …) whenever a master opens{' '}
+                  <code>/dev/ptmx</code>.
+                </span>
+              </div>
+            </div>
           ),
           notes: (
             <>
-              <Callout kind="production" title="Why `-i` vs. `-it` Matters in Docker & Kubernetes">
+              <p>
+                Walk the 5-step <code>SequenceDiagram</code> from top to bottom to see how <code>docker exec -it</code>{' '}
+                (and <code>sshd</code>) bridge two separate kernels or namespaces cleanly:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 — Host CLI Switches to Raw Mode:</strong> Your local <code>docker</code> CLI saves the
+                  laptop&rsquo;s <code>termios</code> and calls <code>cfmakeraw()</code> so your local kernel stops
+                  interpreting <code>Ctrl-C</code> (<code>0x03</code>) or <code>Tab</code>. Otherwise pressing{' '}
+                  <code>Ctrl-C</code> would kill your local <code>docker</code> client instead of forwarding{' '}
+                  <code>0x03</code> into the container!
+                </li>
+                <li>
+                  <strong>Step 2 — Allocating the PTY Pair in <code>devpts</code>:</strong> Inside the container host,{' '}
+                  <code>containerd-shim</code> opens the multiplexer <code>/dev/ptmx</code> (Major 5, Minor 2) to get a
+                  PTY master fd, queries the new slave index <code>N=0</code> via <code>ioctl(TIOCGPTN)</code>, and
+                  unlocks <code>/dev/pts/0</code> via <code>unlockpt()</code> (<code>TIOCSPTLCK</code>) inside the
+                  container&rsquo;s private <code>devpts</code> mount.
+                </li>
+                <li>
+                  <strong>Step 3 — Container Shell Binds Its Controlling TTY:</strong> The spawned <code>bash</code>{' '}
+                  calls <code>setsid()</code> to create a fresh session, opens <code>/dev/pts/0</code> as fds{' '}
+                  <code>0/1/2</code>, claims it as its controlling terminal with <code>ioctl(TIOCSCTTY)</code>, and
+                  registers its process group via <code>tcsetpgrp()</code>—making <code>isatty(1) == 1</code>.
+                </li>
+                <li>
+                  <strong>Step 4 — In-Band Keystrokes vs. Out-of-Band Window Resizes:</strong> Keystrokes like{' '}
+                  <code>0x03</code> stream in-band to <code>containerd-shim</code>, which writes them to the PTY master
+                  fd; terminal window resizes cannot fit in the byte stream, so the CLI sends an out-of-band RPC that
+                  triggers <code>ioctl(master, TIOCSWINSZ, &amp;ws)</code>.
+                </li>
+                <li>
+                  <strong>Step 5 — Inner <code>n_tty</code> Fires Signals Safely:</strong> Because the container&rsquo;s{' '}
+                  <code>n_tty</code> has <code>ISIG=1</code>, byte <code>0x03</code> causes the kernel to send{' '}
+                  <code>SIGINT</code> only to the container&rsquo;s foreground process group (<code>tty-&gt;pgrp</code>),
+                  never harming <code>containerd-shim</code>; likewise <code>TIOCSWINSZ</code> raises{' '}
+                  <code>SIGWINCH</code> inside the container.
+                </li>
+              </ul>
+              <Callout kind="production" title="Why -i vs. -it Matters in Docker & Kubernetes">
                 Running <code>docker exec -i</code> (without <code>-t</code>) connects container <code>stdin/stdout</code>{' '}
                 via plain <strong>anonymous pipes</strong>, not a PTY! Consequences: (1) <code>isatty(1)</code> returns{' '}
                 <code>0</code>, so glibc switches <code>stdout</code> from line-buffered to 4 KiB block-buffered (logs
@@ -316,14 +423,17 @@ export const ttyPtyAndLineDisciplinesTopic: Topic = {
                     <div className="kv-list" style={{ fontSize: '0.78rem' }}>
                       <div>
                         <strong>1. Foreground vs. Background:</strong> Shell puts <code>cmd1 | cmd2</code> in a new{' '}
-                        <code>PGID</code> and calls <code>tcsetpgrp(0, pgid)</code>. Only that <code>PGID</code> gets{' '}
-                        <code>SIGINT</code> (<code>Ctrl-C</code>), <code>SIGTSTP</code> (<code>Ctrl-Z</code>), and{' '}
-                        <code>SIGWINCH</code>.
+                        <code>PGID</code> (Process Group ID) and calls <code>tcsetpgrp(0, pgid)</code>. Only that{' '}
+                        <code>PGID</code> gets <code>SIGINT</code> (<code>Ctrl-C</code>), <code>SIGTSTP</code> (
+                        <code>Ctrl-Z</code>), and <code>SIGWINCH</code> (<strong>Signal Window Change</strong>, sent
+                        on terminal resize).
                       </div>
                       <div>
                         <strong>2. Background Guards:</strong> If a background job tries <code>read()</code> from the
-                        TTY, the kernel suspends it with <code>SIGTTIN</code>; if <code>TOSTOP</code> is set, background{' '}
-                        <code>write()</code> triggers <code>SIGTTOU</code> (which silently hangs background jobs!).
+                        TTY, the kernel suspends it with <code>SIGTTIN</code> (<strong>background TTY read stop</strong>
+                        ); if <code>TOSTOP</code> is set, background <code>write()</code> triggers{' '}
+                        <code>SIGTTOU</code> (<strong>background TTY write stop</strong>, which silently hangs
+                        background jobs!).
                       </div>
                     </div>
                   </div>
@@ -346,8 +456,8 @@ export const ttyPtyAndLineDisciplinesTopic: Topic = {
                       </div>
                       <div>
                         <strong>C. Dropped SSH / Master Close:</strong> Closing PTY master triggers{' '}
-                        <code>SIGHUP</code> to the foreground/session processes; use <code>nohup</code> or{' '}
-                        <code>setsid</code> to detach daemons cleanly.
+                        <code>SIGHUP</code> (<strong>Signal Hangup</strong>) to the foreground/session processes; use{' '}
+                        <code>nohup</code> or <code>setsid</code> to detach daemons cleanly.
                       </div>
                     </div>
                   </div>
@@ -394,7 +504,45 @@ stty sane                              # Or: printf '\\033c' ; tput reset`}
           ),
           notes: (
             <>
-              <Callout kind="invariant" title="Why `SIGTTOU` Surprises Daemon Authors">
+              <p>
+                Walk through how the kernel tracks foreground ownership and why each of the three production failure
+                modes in Fragment 2 happens:
+              </p>
+              <ul>
+                <li>
+                  <strong>PGID vs. TPGID (Fragment 1):</strong> A controlling TTY stores one foreground{' '}
+                  <code>tty-&gt;pgrp</code> (reported by <code>ps</code> as <code>TPGID</code>). Every process in the
+                  foreground pipeline shares <code>PGID == TPGID</code> (marked <code>+</code> in <code>ps</code>{' '}
+                  <code>STAT</code>) and receives keyboard signals (<code>SIGINT</code>, <code>SIGTSTP</code>) plus{' '}
+                  <code>SIGWINCH</code>. Background jobs have <code>PGID != TPGID</code>: attempting <code>read()</code>{' '}
+                  stops them with <code>SIGTTIN</code>, and writing with <code>TOSTOP</code> enabled stops them with{' '}
+                  <code>SIGTTOU</code> (showing <code>T</code> in <code>ps STAT</code>).
+                </li>
+                <li>
+                  <strong>Failure Mode A — Stale Window Geometry:</strong> If an SSH/container resize RPC drops or you
+                  attach over a serial line, the kernel&rsquo;s <code>TIOCGWINSZ</code> rows/columns disagree with your
+                  actual window, causing shells and TUIs to wrap lines mid-screen until <code>SIGWINCH</code> updates
+                  them.
+                </li>
+                <li>
+                  <strong>Failure Mode B — Un-Drained PTY Master Deadlock:</strong> A PTY acts like a fixed-capacity
+                  kernel buffer between master and slave. If a wrapper script opens a PTY via <code>script</code> or{' '}
+                  <code>pty.openpty()</code> and stops draining the master fd, the child fills the 4 KiB{' '}
+                  <code>n_tty</code> output buffer and freezes indefinitely inside <code>write(1)</code>!
+                </li>
+                <li>
+                  <strong>Failure Mode C — Master Close Triggers <code>SIGHUP</code>:</strong> When the PTY master fd
+                  closes (e.g., SSH network drop), the kernel delivers <code>SIGHUP</code> to the foreground/session
+                  processes, terminating interactive jobs unless detached into a new session without a controlling TTY (
+                  <code>setsid</code> / <code>nohup</code>).
+                </li>
+                <li>
+                  <strong>Using <code>tty-debug.sh</code>:</strong> Run <code>stty -a</code> to spot raw-mode leftovers (
+                  <code>-icanon -echo</code>) or <code>tostop</code>, inspect <code>ps</code> for <code>PGID</code> vs{' '}
+                  <code>TPGID</code>, and run <code>stty sane</code> to restore canonical line discipline.
+                </li>
+              </ul>
+              <Callout kind="invariant" title="Why SIGTTOU Surprises Daemon Authors">
                 By default on Linux, background jobs can <code>write()</code> to a TTY unless <code>stty tostop</code>{' '}
                 is set—<strong>except</strong> calling <code>tcsetattr()</code> or <code>tcsetpgrp()</code> from a
                 background process <em>always</em> sends <code>SIGTTOU</code> unless the process masks/ignores{' '}
@@ -414,12 +562,12 @@ stty sane                              # Or: printf '\\033c' ; tput reset`}
             'In interactive PTY sessions, raw mode on the outer client forwards Ctrl-C (0x03) unmodified to the PTY master so the inner n_tty line discipline raises SIGINT against the inner foreground PGID.',
           visual: (
             <CheckQuestion
-              scenario="An engineer runs `ssh prod-host` and inside that remote session runs `vim /etc/hosts`. While in `vim`, they press `Ctrl-C`. Instead of killing `ssh` on their laptop or killing `vim` via SIGINT, `vim` displays `Type :qa! to exit`."
-              prompt="Which exact combination of TTY/PTY state makes `Ctrl-C` reach `vim` as a raw byte rather than killing `ssh`?"
+              scenario="An engineer runs ssh prod-host and inside that remote session runs vim /etc/hosts. While in vim, they press Ctrl-C. Instead of killing ssh on their laptop or killing vim via SIGINT, vim displays Type :qa! to exit."
+              prompt="Which exact combination of TTY/PTY state makes Ctrl-C reach vim as a raw byte rather than killing ssh?"
               options={[
                 {
                   id: 'a',
-                  label: 'Local `ssh` puts the laptop TTY into Raw mode (~ISIG) so 0x03 travels over TCP; on `prod-host`, `vim` ALSO puts the remote PTY slave into Raw mode (~ISIG) so remote `n_tty` passes 0x03 straight to `vim`',
+                  label: 'Local ssh puts the laptop TTY into Raw mode (~ISIG) so 0x03 travels over TCP; on prod-host, vim ALSO puts the remote PTY slave into Raw mode (~ISIG) so remote n_tty passes 0x03 straight to vim',
                   detail: 'Only when ISIG=0 on BOTH the outer client TTY and inner PTY slave does 0x03 reach the TUI as data.',
                 },
                 {
@@ -439,16 +587,31 @@ stty sane                              # Or: printf '\\033c' ; tput reset`}
                 },
               ]}
               correctId="a"
-              explanation="Both hops must clear ISIG: the local `ssh` client puts the user's laptop TTY into Raw mode so Ctrl-C is sent as byte 0x03 over SSH instead of killing `ssh`. On the remote host, `vim` puts its `/dev/pts/N` PTY slave into Raw mode so the remote kernel `n_tty` delivers 0x03 to `vim`'s read() rather than raising SIGINT."
+              explanation="Both hops must clear ISIG: the local ssh client puts the user's laptop TTY into Raw mode so Ctrl-C is sent as byte 0x03 over SSH instead of killing ssh. On the remote host, vim puts its /dev/pts/N PTY slave into Raw mode so the remote kernel n_tty delivers 0x03 to vim's read() rather than raising SIGINT."
             />
           ),
           notes: (
-            <p>
-              Compare that to running <code>sleep 60</code> over <code>ssh</code>: <code>sleep</code> leaves the remote{' '}
-              <code>/dev/pts/N</code> in Canonical mode (<code>ISIG=1</code>), so when <code>sshd</code> writes{' '}
-              <code>0x03</code> to the remote PTY master, remote <code>n_tty</code> immediately sends{' '}
-              <code>SIGINT</code> to <code>sleep</code>!
-            </p>
+            <>
+              <p>
+                Trace both hops of the <code>Ctrl-C</code> byte (<code>0x03</code>):
+              </p>
+              <ul>
+                <li>
+                  <strong>Hop 1 (Laptop → SSH TCP stream):</strong> Local <code>ssh</code> sets the laptop TTY to Raw mode
+                  (<code>~ISIG</code>), so pressing <code>Ctrl-C</code> writes literal byte <code>0x03</code> into{' '}
+                  <code>ssh</code> rather than signaling <code>ssh</code> with <code>SIGINT</code>.
+                </li>
+                <li>
+                  <strong>Hop 2 (Remote <code>sshd</code> PTY Master → <code>vim</code> on PTY Slave):</strong>{' '}
+                  <code>sshd</code> writes <code>0x03</code> to the remote PTY master, sending it through remote{' '}
+                  <code>n_tty</code>. Because <code>vim</code> also put <code>/dev/pts/N</code> into Raw mode (
+                  <code>~ISIG</code>), remote <code>n_tty</code> delivers <code>0x03</code> to <code>vim</code>&rsquo;s{' '}
+                  <code>read()</code>. Contrast that with running <code>sleep 60</code> over <code>ssh</code>:
+                  <code>sleep</code> leaves <code>ISIG=1</code>, so remote <code>n_tty</code> turns <code>0x03</code>{' '}
+                  into <code>SIGINT</code> on the remote foreground PGID!
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

@@ -9,7 +9,7 @@
 | Wave | Scope | Books (`Subject ID`) | Chapters | Status | Verification Commit / Deploy |
 |---|---|---|---:|---|---|
 | **R1** | Tier-2 Systems & Eng (`5` books) | `sysprog` (`9`), `storage` (`10`), `dataeng` (`9`), `devtools` (`9`), `swe` (`9`) | 46 | **DONE** | Milestone R1 Verified & Deployed |
-| **R2** | Core Systems & Networks (`6` books) | `os` (`12`), `arch` (`13`), `conc` (`10`), `parallel` (`10`), `net` (`10`), `dist` (`10`) | 65 | **In Progress** | Target: Milestone R2 (`os/04` < `495 kB`) |
+| **R2** | Core Systems & Networks (`6` books) | `os` (`12`), `arch` (`13`), `conc` (`10`), `parallel` (`10`), `net` (`10`), `dist` (`10`) | 65 | **DONE** | Milestone R2 (`os/04` < `500 kB`) |
 | **R3** | Data, Arch & Software Quality (`7` books) | `db` (`12`), `ir` (`9`), `sysdesign` (`10`), `cloud` (`10`), `testing` (`7`), `perf` (`7`), `webdev` (`8`) | 63 | **Queued (Cycle 2)** | Pending |
 | **R4** | Security, PL, AI & Quantum (`7` books) | `crypto` (`12`), `sec` (`12`), `compilers` (`11`), `plsem` (`8`), `ml` (`14`), `deeplearning` (`16`), `quantum` (`10`) | 83 | **Queued (Cycle 2)** | Pending |
 | **R5** | Math & Algo Theory (`8` books) | `discrete` (`9`), `linalg` (`8`), `probstat` (`9`), `optim` (`9`), `infotheory` (`8`), `ds` (`12`), `algo` (`15`), `formal` (`8`) | 78 | **Queued (Cycle 2)** | Pending |

@@ -136,11 +136,11 @@ function FutexArchitectureSvg() {
         USER SPACE (Ring 3) — Fast Path: ~5–10 ns, ZERO Syscalls!
       </text>
 
-      <rect x="28" y="39" width="236" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="146" y="55" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">atomic_int futex_word (4B)</text>
-      <text x="146" y="70" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">addr = 0x7f10_0040 · val ∈ &#123;0, 1, 2&#125;</text>
+      <rect x="24" y="39" width="246" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="147" y="55" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">atomic_int futex_word (4B)</text>
+      <text x="147" y="70" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">addr = 0x7f10_0040 · val ∈ &#123;0,1,2&#125;</text>
 
-      <line x1="264" y1="58" x2="314" y2="58" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#fxOk)" />
+      <line x1="270" y1="58" x2="314" y2="58" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#fxOk)" />
 
       <rect x="316" y="39" width="242" height="38" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="437" y="55" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--ok)">Uncontended Lock / Unlock</text>
@@ -347,16 +347,31 @@ export const sleepingLocksAndFutexesTopic: Topic = {
           takeaway: 'Spinning for exactly 2·T_switch before blocking is deterministically 2-competitive against an omniscient oracle.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              <div
-                className="panel-box"
-                style={{ borderLeft: '4px solid var(--accent)', background: 'var(--accent-soft)', padding: '0.55rem 0.8rem' }}
-              >
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                  <strong style={{ color: 'var(--accent)' }}>Intuition (The Ski-Rental Problem &amp; Competitive Analysis):</strong>{' '}
-                  Imagine skiing without knowing how many days you’ll stay: renting costs <strong>$1/day</strong>, while
-                  buying costs <strong>$B</strong>. An online policy is <strong>2-competitive</strong> if its worst-case
-                  cost never exceeds 2× an omniscient oracle’s — renting for <em>B</em> days then buying guarantees ≤ 2×
-                  optimal cost, and spinning for <code>2·T_switch</code> before sleeping obeys the exact same rule!
+              <div className="lab-grid-2">
+                <div
+                  className="panel-box"
+                  style={{ borderLeft: '4px solid var(--purple)', background: 'var(--purple-soft)', padding: '0.55rem 0.8rem' }}
+                >
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    <strong style={{ color: 'var(--purple)' }}>How a Sleeping Lock Parks &amp; Wakes a Thread:</strong>{' '}
+                    Unlike a spinlock (which burns 100% CPU in a loop), a sleeping lock moves a blocked thread off the
+                    CPU’s runnable queue onto a kernel <strong>wait queue</strong> (0% CPU) and switches to other work.
+                    When the holder unlocks, it wakes the parked thread back onto a CPU (sending a cross-core{' '}
+                    <strong>IPI [Inter-Processor Interrupt]</strong> if needed) — costing two context switches (
+                    <code>2·T_switch</code>).
+                  </div>
+                </div>
+                <div
+                  className="panel-box"
+                  style={{ borderLeft: '4px solid var(--accent)', background: 'var(--accent-soft)', padding: '0.55rem 0.8rem' }}
+                >
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    <strong style={{ color: 'var(--accent)' }}>Intuition (The Ski-Rental Breakeven Rule):</strong>{' '}
+                    Imagine skiing without knowing how many days you’ll stay: renting costs <strong>$1/day</strong>, while
+                    buying costs <strong>$B</strong>. An online policy is <strong>2-competitive</strong> if its worst-case
+                    cost never exceeds 2× an omniscient oracle’s — renting for <em>B</em> days then buying guarantees ≤ 2×
+                    optimal cost, and spinning for <code>2·T_switch</code> before sleeping obeys the exact same rule!
+                  </div>
                 </div>
               </div>
               <Derivation
@@ -365,7 +380,7 @@ export const sleepingLocksAndFutexesTopic: Topic = {
                   {
                     label: 'Compare total CPU cost of blocking immediately vs. spinning for wait duration T_wait',
                     tex: 'C_{\\text{block}} = 2 \\cdot T_{\\text{switch}}, \\qquad C_{\\text{spin}}(T_{\\text{wait}}) = T_{\\text{wait}}',
-                    note: 'Blocking incurs context switch out + kernel wait-queue enqueue + wakeup IPI + context switch back + cold L1/L2 cache & TLB penalty (typically 2·T_switch ≈ 3–10 µs on Linux).',
+                    note: 'Blocking incurs context switch out + kernel wait-queue enqueue + wakeup IPI (Inter-Processor Interrupt) + context switch back + cold L1/L2 cache & TLB penalty (typically 2·T_switch ≈ 3–10 µs on Linux).',
                   },
                   {
                     label: 'Compute the omniscient (offline) breakeven threshold',
@@ -467,7 +482,7 @@ export const sleepingLocksAndFutexesTopic: Topic = {
                     from: 'mutex',
                     to: 'consA',
                     label: 'cond_wait() returns with m locked — RE-CHECK!',
-                    detail: 'Consumer A re-acquires m and resumes. With `if (count == 0)`, it would pop an EMPTY buffer! With `while (count == 0)`, it safely sees count==0 (or a spurious wakeup) and goes back to sleep.',
+                    detail: 'Consumer A re-acquires m and resumes. With if (count == 0), it would pop an EMPTY buffer! With while (count == 0), it safely sees count==0 (or a spurious wakeup) and goes back to sleep.',
                     cost: 'while() saves!',
                     kind: 'return',
                   },
@@ -817,7 +832,7 @@ export const sleepingLocksAndFutexesTopic: Topic = {
             <>
               <p>
                 Notice the two architectural breakthroughs of Linux <code>futex(2)</code> (Franke, Russell, &amp;
-                Kirkwood, OLS 2002):
+                Kirkwood, OLS 2002) shown in the Ring 3 / Ring 0 split diagram above:
               </p>
               <ol>
                 <li>
@@ -827,11 +842,23 @@ export const sleepingLocksAndFutexesTopic: Topic = {
                   while a thread is <em>actively sleeping</em> on that address!
                 </li>
                 <li>
+                  <strong>Why 2 states fail on unlock:</strong> With only <code>0</code> (free) and <code>1</code>{' '}
+                  (locked), an uncontended <code>lock()</code> stays in user space (<code>CAS 0 → 1</code>), yet{' '}
+                  <code>unlock()</code> cannot tell whether a second thread is asleep in a kernel{' '}
+                  <code>futex_hash_bucket</code> — forcing an expensive <code>FUTEX_WAKE</code> syscall on every
+                  single unlock.
+                </li>
+                <li>
+                  <strong>How state 2 restores zero-syscall unlocks:</strong> Contended waiters transition the word to{' '}
+                  <code>2</code> (“locked, waiters may sleep”). An uncontended holder sees <code>1 → 0</code> and
+                  returns in ~5 ns in Ring 3; only unlocking from <code>2</code> crosses into Ring 0 to wake a waiter.
+                </li>
+                <li>
                   <strong>Atomic check-and-sleep eliminates lost wakeups:</strong> Inside{' '}
-                  <code>futex(addr, FUTEX_WAIT, expected)</code>, the kernel hashes <code>addr</code> to its bucket,
-                  locks the bucket spinlock, and re-reads <code>*addr</code>. If the lock holder already unlocked before
-                  the waiter entered the kernel (<code>*addr != expected</code>), the syscall immediately returns{' '}
-                  <code>-EAGAIN</code> instead of sleeping forever!
+                  <code>futex(addr, FUTEX_WAIT, expected)</code>, the kernel hashes <code>(mm_struct, user_va)</code>{' '}
+                  to its bucket, locks the bucket spinlock, and re-reads <code>*addr</code>. If the holder already
+                  unlocked before the waiter entered Ring 0 (<code>*addr != expected</code>), the syscall immediately
+                  returns <code>-EAGAIN</code> instead of sleeping forever!
                 </li>
               </ol>
             </>
@@ -1116,11 +1143,11 @@ export const sleepingLocksAndFutexesTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       If Process A holds a <code>PTHREAD_PROCESS_SHARED</code> mutex in shared memory (<code>shm</code>)
-                      and dies from <code>SIGKILL</code>, Process B would hang forever. Each thread registers a TLS{' '}
-                      <code>robust_list_head</code> + <code>list_op_pending</code> slot (0 syscalls on lock/unlock!). On{' '}
-                      <code>do_exit()</code>, Linux walks the list, marks <code>FUTEX_OWNER_DIED</code>, and wakes
-                      Process B with <code>EOWNERDEAD</code> to repair shared state and call{' '}
-                      <code>pthread_mutex_consistent()</code>.
+                      and dies from <code>SIGKILL</code>, Process B would hang forever. Each thread registers a{' '}
+                      <strong>Thread-Local Storage (TLS)</strong> <code>robust_list_head</code> +{' '}
+                      <code>list_op_pending</code> slot (0 syscalls on lock/unlock!). On <code>do_exit()</code>, Linux
+                      walks the list, marks <code>FUTEX_OWNER_DIED</code>, and wakes Process B with{' '}
+                      <code>EOWNERDEAD</code> to repair shared state and call <code>pthread_mutex_consistent()</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -1146,13 +1173,35 @@ export const sleepingLocksAndFutexesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <strong>robust futexes</strong> preserve the zero-syscall fast path: adding/removing
-                a lock from the thread’s own user-space <code>robust_list_head</code> is just two local pointer writes
-                in TLS (no kernel syscall!). The kernel only touches the list during the rare crash path inside{' '}
-                <code>exit_robust_list()</code> — carefully inspecting the single-slot <code>list_op_pending</code>{' '}
-                pointer so even a <code>SIGKILL</code> arriving <em>between</em> acquiring the futex word and linking it
-                into the list cannot leak a locked mutex!
+                Walk left-to-right through <code>RobustFutexListSvg</code> to see how Linux recovers a{' '}
+                <code>PTHREAD_PROCESS_SHARED</code> mutex with zero syscalls on the normal lock/unlock fast path:
               </p>
+              <ol>
+                <li>
+                  <strong>Process A TLS registration (<code>set_robust_list</code>):</strong> Once at thread startup,{' '}
+                  <code>glibc</code> gives the kernel the address of this thread’s Thread-Local Storage (TLS){' '}
+                  <code>robust_list_head</code>. Whenever Process A acquires or releases a shared-memory (<code>shm</code>)
+                  mutex, it links/unlinks the node in user space with two plain TLS pointer writes (zero syscalls!).
+                </li>
+                <li>
+                  <strong>Closing the mid-acquire crash window (<code>list_op_pending</code>):</strong> Suppose Process A
+                  is killed by <code>SIGKILL</code> in the tiny 2-instruction gap <em>after</em> its atomic CAS writes
+                  its TID into Mutex #2 in <code>shm</code>, but <em>before</em> it links Mutex #2 onto{' '}
+                  <code>robust_list_head.list</code>. Setting <code>list_op_pending = &amp;mutex2</code> right before
+                  the CAS ensures the kernel always sees that pending lock too!
+                </li>
+                <li>
+                  <strong>Kernel <code>do_exit() → exit_robust_list()</code> recovery:</strong> On process death, the
+                  kernel walks both <code>robust_list_head.list</code> (Mutex #1) and <code>list_op_pending</code>{' '}
+                  (Mutex #2), sets the <code>FUTEX_OWNER_DIED</code> bit in any futex still owned by the dead TID, and
+                  wakes sleeping Process B.
+                </li>
+                <li>
+                  <strong>Process B repairs shared state:</strong> Process B receives <code>EOWNERDEAD</code> from{' '}
+                  <code>pthread_mutex_lock()</code>, repairs any half-written shared-memory invariant, and calls{' '}
+                  <code>pthread_mutex_consistent()</code> before unlocking so future threads can use the mutex normally.
+                </li>
+              </ol>
             </>
           ),
           references: [

@@ -17,68 +17,68 @@ function ProcessVsThreadSvg() {
       </text>
 
       {/* Shared Resources Column */}
-      <rect x="30" y="50" width="248" height="170" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="154" y="72" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ok)">
+      <rect x="28" y="50" width="256" height="170" rx="8" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="156" y="72" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--ok)">
         Shared Across All Threads
       </text>
-      <rect x="44" y="84" width="220" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="154" y="102" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="42" y="84" width="228" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="156" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Code (.text) &amp; Globals (.data/.bss)
       </text>
-      <rect x="44" y="118" width="220" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="154" y="136" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="42" y="118" width="228" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="156" y="136" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Heap &amp; mmap() Regions (mm_struct)
       </text>
-      <rect x="44" y="152" width="220" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="154" y="170" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="42" y="152" width="228" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="156" y="170" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         Open FD Table (files_struct)
       </text>
-      <rect x="44" y="186" width="220" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="154" y="202" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <rect x="42" y="186" width="228" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="156" y="202" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Signal Handlers · UID/GID · CWD
       </text>
 
       {/* Thread 1 */}
-      <rect x="300" y="50" width="234" height="170" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.5" />
-      <text x="417" y="72" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent)">
+      <rect x="300" y="50" width="238" height="170" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" strokeWidth="1.5" />
+      <text x="419" y="72" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent)">
         Thread 1 (TID = 4200)
       </text>
-      <rect x="314" y="84" width="206" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="417" y="102" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="314" y="84" width="210" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="419" y="102" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Private Regs (RIP, RSP, GPRs)
       </text>
-      <rect x="314" y="118" width="206" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="417" y="136" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="314" y="118" width="210" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="419" y="136" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Private User &amp; Kernel Stack
       </text>
-      <rect x="314" y="152" width="206" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="417" y="170" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        Private Thread-Local Vars (errno)
+      <rect x="314" y="152" width="210" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="419" y="170" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        Private TLS Vars (errno)
       </text>
-      <rect x="314" y="186" width="206" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="417" y="202" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <rect x="314" y="186" width="210" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="419" y="202" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Own task_struct · Signal Mask
       </text>
 
       {/* Thread 2 */}
-      <rect x="556" y="50" width="234" height="170" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.5" />
+      <rect x="554" y="50" width="238" height="170" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.5" />
       <text x="673" y="72" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--purple)">
         Thread 2 (TID = 4201)
       </text>
-      <rect x="570" y="84" width="206" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="673" y="102" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="568" y="84" width="210" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="673" y="102" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Private Regs (RIP, RSP, GPRs)
       </text>
-      <rect x="570" y="118" width="206" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="673" y="136" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="568" y="118" width="210" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="673" y="136" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         Private User &amp; Kernel Stack
       </text>
-      <rect x="570" y="152" width="206" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="673" y="170" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        Private Thread-Local Vars (errno)
+      <rect x="568" y="152" width="210" height="28" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="673" y="170" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        Private TLS Vars (errno)
       </text>
-      <rect x="570" y="186" width="206" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="673" y="202" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <rect x="568" y="186" width="210" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="673" y="202" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Own task_struct · Signal Mask
       </text>
     </svg>
@@ -255,54 +255,54 @@ function StoreBufferSvg() {
       aria-label="Two CPU cores with private FIFO store buffers sitting between execution pipelines and coherent MESI L1/L2/L3 caches"
     >
       {/* Core 0 */}
-      <rect x="24" y="14" width="320" height="122" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="184" y="35" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent)">
+      <rect x="16" y="14" width="348" height="122" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="190" y="35" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--accent)">
         Core 0 (Out-of-Order Execution Engine)
       </text>
-      <rect x="42" y="46" width="132" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="108" y="65" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
+      <rect x="32" y="46" width="144" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="104" y="65" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
         FIFO Store Buffer
       </text>
-      <text x="108" y="81" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="104" y="81" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         [ x ← 1 ] (unflushed)
       </text>
-      <rect x="190" y="46" width="136" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="258" y="65" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+      <rect x="192" y="46" width="156" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="270" y="65" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
         Load Unit
       </text>
-      <text x="258" y="81" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="270" y="81" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         r1 = load(y) → 0!
       </text>
-      <text x="184" y="122" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
-        Private L1d Cache (MESI) · Load bypasses Store Buffer for y ≠ x
+      <text x="190" y="122" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
+        Private L1d (MESI) · Load of y ≠ x bypasses Store Buffer
       </text>
 
       {/* Core 1 */}
-      <rect x="476" y="14" width="320" height="122" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="636" y="35" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--teal)">
+      <rect x="456" y="14" width="348" height="122" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="630" y="35" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--teal)">
         Core 1 (Out-of-Order Execution Engine)
       </text>
-      <rect x="494" y="46" width="132" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="560" y="65" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
+      <rect x="472" y="46" width="144" height="44" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="544" y="65" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
         FIFO Store Buffer
       </text>
-      <text x="560" y="81" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="544" y="81" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         [ y ← 1 ] (unflushed)
       </text>
-      <rect x="642" y="46" width="136" height="44" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <rect x="632" y="46" width="156" height="44" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
       <text x="710" y="65" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--teal)">
         Load Unit
       </text>
       <text x="710" y="81" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         r2 = load(x) → 0!
       </text>
-      <text x="636" y="122" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
-        Private L1d Cache (MESI) · Load bypasses Store Buffer for x ≠ y
+      <text x="630" y="122" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
+        Private L1d (MESI) · Load of x ≠ y bypasses Store Buffer
       </text>
 
       {/* Interconnect arrows */}
-      <line x1="184" y1="136" x2="184" y2="164" stroke="var(--border-strong)" strokeWidth="2" />
-      <line x1="636" y1="136" x2="636" y2="164" stroke="var(--border-strong)" strokeWidth="2" />
+      <line x1="190" y1="136" x2="190" y2="164" stroke="var(--border-strong)" strokeWidth="2" />
+      <line x1="630" y1="136" x2="630" y2="164" stroke="var(--border-strong)" strokeWidth="2" />
 
       {/* Coherent L3 / Memory */}
       <rect x="90" y="164" width="640" height="48" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
@@ -327,10 +327,10 @@ export const threadsAndMemoryOrderingTopic: Topic = {
     {
       id: 'threads-models-and-tls',
       number: '5.1.1',
-      title: 'Process vs. Thread, 1:1 vs. M:N Models, Critical Sections & TLS/Per-CPU',
+      title: 'Process vs. Thread, Critical Sections, 1:1 vs. M:N Models & TLS/Per-CPU',
       depth: 'concept',
       summary:
-        'Why threads share an address space while keeping private execution contexts, how Linux NPTL compares to Go’s M:N scheduler, the foundational theory of critical sections, race conditions, and mutual exclusion, and how hardware segment registers give O(1) lockless TLS/per-CPU state.',
+        'Why threads share an address space while keeping private execution contexts, the foundational theory of critical sections, race conditions, and mutual exclusion, how Linux NPTL compares to Go’s M:N scheduler, and how hardware segment registers give O(1) lockless TLS/per-CPU state.',
       prerequisites: ['Chapter 2 (Processes & Execution)', 'Chapter 3 (CPU Scheduling)', 'Chapter 4 (Virtual Memory)'],
       terms: ['thread', 'clone()', 'NPTL', '1:1 threading', 'M:N threading', 'G-M-P', 'critical section', 'race condition', 'atomicity', 'mutual exclusion', 'progress', 'bounded waiting', 'TLS', '%fs', '%gs', 'SWAPGS', 'per-CPU data'],
       slides: [
@@ -340,8 +340,41 @@ export const threadsAndMemoryOrderingTopic: Topic = {
           subtitle: 'A process is a resource container (Chapter 4 VM + FDs); a thread is a schedulable unit of CPU execution inside that container.',
           tag: 'Mental Model',
           takeaway: 'Switching between sibling threads skips CR3/TLB reload — sharing RAM makes communication fast, and makes data races possible.',
-          visual: <ProcessVsThreadSvg />,
-          terms: ['mm_struct', 'task_struct', 'TGID', 'TID', 'clone()', 'CLONE_VM', 'multithreaded fork'],
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <ProcessVsThreadSvg />
+              <div className="lab-grid-3">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', padding: '0.55rem 0.75rem' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
+                    PID (Process ID) &amp; TID (Thread ID)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                    Every thread has a unique execution ID (<strong>TID</strong> via <code>gettid()</code>), while user
+                    space calls the whole process’s shared ID its <strong>PID</strong> (<code>getpid()</code>).
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', padding: '0.55rem 0.75rem' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)', marginBottom: '0.2rem' }}>
+                    TGID (Thread Group ID)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                    The Linux kernel’s shared group ID tying all sibling threads to one process. In fact,{' '}
+                    <code>getpid()</code> returns the kernel <strong>TGID</strong> (4200 above)!
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.55rem 0.75rem' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.2rem' }}>
+                    CR3 (x86-64 Page-Table Root Register)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                    The CPU control register holding the physical address of the active page table (Ch 4). Sibling
+                    threads share one <strong>CR3</strong>, so thread switches keep the TLB warm!
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['mm_struct', 'task_struct', 'PID', 'TGID', 'TID', 'CR3', 'clone()', 'CLONE_VM', 'multithreaded fork'],
           notes: (
             <>
               <p>
@@ -386,6 +419,193 @@ export const threadsAndMemoryOrderingTopic: Topic = {
               </Callout>
             </>
           ),
+        },
+        {
+          id: 'critical-sections-race-conditions-atomicity',
+          title: 'Critical Sections, Race Conditions & Atomicity',
+          subtitle: 'One line of high-level code (balance = balance + 1) is NOT indivisible — it splits into LOAD → ADD → STORE that two threads can interleave.',
+          tag: 'Concurrency Foundations',
+          takeaway: 'A race condition occurs when correctness depends on scheduler interleaving; protecting every critical section restores all-or-nothing atomicity.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <CriticalSectionRaceSvg />
+              <div className="lab-grid-3">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Critical Section</div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    A code region accessing shared mutable state (like <code>balance</code> or a linked list) that{' '}
+                    <strong>at most one thread</strong> may execute at a time to preserve invariants.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Race Condition</div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    Program outcome depends on the unpredictable relative timing of threads (preemption or multi-core
+                    parallelism). Above, both threads read stale <code>100</code> and lose one increment!
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Atomicity</div>
+                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                    “All-or-nothing” indivisibility: an operation appears to happen instantaneously — no other thread
+                    can observe or interleave with its intermediate <code>LOAD/ADD/STORE</code> steps.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['critical section', 'race condition', 'data race', 'lost update', 'atomicity', 'interleaving'],
+          notes: (
+            <>
+              <p>
+                Notice that this lost-update bug does <strong>not</strong> even require two CPU cores! On a single-core
+                CPU, a timer interrupt can preempt Thread A right between <code>LOAD rA ← [balance]</code> and{' '}
+                <code>STORE [balance] ← 101</code>, switch to Thread B (which runs the entire update to{' '}
+                <code>101</code>), and then resume Thread A — which blindly overwrites <code>balance</code> with its
+                stale register value <code>101</code>.
+              </p>
+              <Callout kind="invariant" title="Data Race vs. Race Condition (Subtle Distinction)">
+                <ul>
+                  <li>
+                    <strong>Data Race (low-level memory bug):</strong> Two threads concurrently access the{' '}
+                    <em>same memory location</em>, at least one access is a write, and there is no synchronization
+                    ordering them. (In C/C++/Rust, a data race is <strong>Undefined Behavior</strong>!)
+                  </li>
+                  <li>
+                    <strong>Race Condition (higher-level logic bug):</strong> A timing-dependent correctness bug that
+                    can exist <em>even with zero data races</em> — for example, locking a bank account to check{' '}
+                    <code>if (balance &gt;= 50)</code>, releasing the lock, and re-acquiring it to subtract{' '}
+                    <code>50</code> (a classic check-then-act / TOCTOU race!).
+                  </li>
+                </ul>
+              </Callout>
+            </>
+          ),
+        },
+        {
+          id: 'three-requirements-of-mutual-exclusion',
+          title: 'The Three Formal Requirements of Mutual Exclusion',
+          subtitle: 'Dijkstra’s 1965 Critical-Section Problem defines three properties every valid lock must satisfy — and shows why a plain boolean flag fails.',
+          tag: 'Formal Theory',
+          fragments: 2,
+          takeaway: 'Any correct lock guarantees Mutual Exclusion, Progress (no deadlock), and Bounded Waiting (no starvation) — a naive flag fails Mutual Exclusion!',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="lab-grid-3">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      1. Mutual Exclusion (Safety)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      If Thread A is executing inside its critical section, <strong>no other thread</strong> may enter
+                      the same critical section simultaneously. (“Nothing bad ever happens.”)
+                    </p>
+                  </div>
+                </Fragment>
+
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      2. Progress (Deadlock Freedom)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      If the critical section is free and one or more threads want to enter, one of them{' '}
+                      <strong>must</strong> be chosen in finite time — threads outside the CS cannot block entry.
+                    </p>
+                  </div>
+                </Fragment>
+
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Bounded Waiting (No Starvation)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Once Thread A requests entry, there is a finite bound on how many times other threads can enter
+                      before Thread A gets its turn — preventing indefinite starvation (e.g., FIFO queues).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+
+              <StateTrace
+                title="Why a Naive Boolean Flag (while (flag == 1); flag = 1;) Fails Mutual Exclusion"
+                columns={['Step', 'Thread / Action', 'State Transition']}
+                steps={[
+                  {
+                    label: 't0 · Initial',
+                    summary: 'Lock is free (flag = 0). Both Thread A and Thread B are about to call lock().',
+                    status: 'normal',
+                    state: { flag: '0 (free)', 'Thread A': 'before while (flag == 1)', 'Thread B': 'before while (flag == 1)', 'In CS': 'None' },
+                  },
+                  {
+                    label: 't1 · A checks',
+                    summary: 'Thread A reads flag == 0 and exits the while loop — then gets preempted BEFORE setting flag = 1!',
+                    status: 'normal',
+                    state: { flag: '0 (stale!)', 'Thread A': 'passed while, ready to set flag=1', 'Thread B': 'before while (flag == 1)', 'In CS': 'None' },
+                  },
+                  {
+                    label: 't2 · B checks',
+                    summary: 'Thread B ALSO reads flag == 0, exits its while loop, and writes flag = 1 to enter the Critical Section.',
+                    status: 'normal',
+                    state: { flag: '1 (held by B)', 'Thread A': 'still about to execute flag = 1', 'Thread B': 'entered Critical Section!', 'In CS': 'B' },
+                  },
+                  {
+                    label: 't3 · BOTH inside!',
+                    summary: 'Thread A resumes, blindly executes flag = 1, and enters the Critical Section alongside B — Mutual Exclusion violated!',
+                    status: 'fault',
+                    state: { flag: '1 (overwritten)', 'Thread A': 'entered Critical Section!', 'Thread B': 'still inside Critical Section!', 'In CS': 'A & B (CORRUPTION!)' },
+                  },
+                ]}
+              />
+            </div>
+          ),
+          terms: ['mutual exclusion', 'progress', 'bounded waiting', 'starvation', 'safety vs liveness', 'Peterson algorithm', 'check-then-set'],
+          notes: (
+            <>
+              <p>
+                Notice the classic distributed-systems &amp; OS taxonomy behind these three axioms:
+              </p>
+              <ul>
+                <li>
+                  <strong>Mutual Exclusion</strong> is a <em>safety property</em> (corrupted state can never be undone).
+                </li>
+                <li>
+                  <strong>Progress</strong> and <strong>Bounded Waiting</strong> are <em>liveness properties</em>
+                  (“something good eventually happens” — the system makes forward progress and no thread waits forever).
+                </li>
+                <li>
+                  <strong>What about strict alternation (<code>while (turn != me) ;</code>)?</strong> Strict
+                  alternation satisfies Mutual Exclusion, but violates <strong>Progress</strong>: if Thread 0 finishes
+                  and never wants the lock again, Thread 1 can enter once, set <code>turn = 0</code>, and then wait
+                  forever even though nobody is in the critical section!
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="Why Software-Only Solutions (Dekker 1965 / Peterson 1981) Fail on Modern CPUs">
+                Peterson’s algorithm famously satisfies all three requirements using only plain loads and stores —{' '}
+                <em>under Sequential Consistency</em>. On real x86-TSO, ARM64, and RISC-V CPUs, private store buffers
+                reorder the store to <code>flag[i] = true</code> past the load of <code>flag[j]</code>, letting BOTH
+                threads enter the critical section simultaneously unless you insert full hardware memory barriers! That
+                is why Section 5.1.2 introduces <strong>MESI cache coherence, hardware atomic RMWs, and memory
+                models</strong>.
+              </Callout>
+            </>
+          ),
+          references: [
+            {
+              label: 'Solution of a Problem in Concurrent Programming Control',
+              authors: 'Edsger W. Dijkstra',
+              venue: 'Communications of the ACM',
+              year: 1965,
+            },
+            {
+              label: 'Myths About the Mutual Exclusion Problem',
+              authors: 'Gary L. Peterson',
+              venue: 'Information Processing Letters',
+              year: 1981,
+            },
+          ],
         },
         {
           id: 'threading-models-1-1-vs-mn',
@@ -591,193 +811,6 @@ export const threadsAndMemoryOrderingTopic: Topic = {
               authors: 'Rob von Behren, Jeremy Condit, Feng Zhou, George C. Necula, & Eric Brewer',
               venue: 'ACM SOSP',
               year: 2003,
-            },
-          ],
-        },
-        {
-          id: 'critical-sections-race-conditions-atomicity',
-          title: 'Critical Sections, Race Conditions & Atomicity',
-          subtitle: 'One line of high-level code (balance = balance + 1) is NOT indivisible — it splits into LOAD → ADD → STORE that two threads can interleave.',
-          tag: 'Concurrency Foundations',
-          takeaway: 'A race condition occurs when correctness depends on scheduler interleaving; protecting every critical section restores all-or-nothing atomicity.',
-          visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <CriticalSectionRaceSvg />
-              <div className="lab-grid-3">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Critical Section</div>
-                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                    A code region accessing shared mutable state (like <code>balance</code> or a linked list) that{' '}
-                    <strong>at most one thread</strong> may execute at a time to preserve invariants.
-                  </p>
-                </div>
-                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Race Condition</div>
-                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                    Program outcome depends on the unpredictable relative timing of threads (preemption or multi-core
-                    parallelism). Above, both threads read stale <code>100</code> and lose one increment!
-                  </p>
-                </div>
-                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Atomicity</div>
-                  <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                    “All-or-nothing” indivisibility: an operation appears to happen instantaneously — no other thread
-                    can observe or interleave with its intermediate <code>LOAD/ADD/STORE</code> steps.
-                  </p>
-                </div>
-              </div>
-            </div>
-          ),
-          terms: ['critical section', 'race condition', 'data race', 'lost update', 'atomicity', 'interleaving'],
-          notes: (
-            <>
-              <p>
-                Notice that this lost-update bug does <strong>not</strong> even require two CPU cores! On a single-core
-                CPU, a timer interrupt can preempt Thread A right between <code>LOAD rA ← [balance]</code> and{' '}
-                <code>STORE [balance] ← 101</code>, switch to Thread B (which runs the entire update to{' '}
-                <code>101</code>), and then resume Thread A — which blindly overwrites <code>balance</code> with its
-                stale register value <code>101</code>.
-              </p>
-              <Callout kind="invariant" title="Data Race vs. Race Condition (Subtle Distinction)">
-                <ul>
-                  <li>
-                    <strong>Data Race (low-level memory bug):</strong> Two threads concurrently access the{' '}
-                    <em>same memory location</em>, at least one access is a write, and there is no synchronization
-                    ordering them. (In C/C++/Rust, a data race is <strong>Undefined Behavior</strong>!)
-                  </li>
-                  <li>
-                    <strong>Race Condition (higher-level logic bug):</strong> A timing-dependent correctness bug that
-                    can exist <em>even with zero data races</em> — for example, locking a bank account to check{' '}
-                    <code>if (balance &gt;= 50)</code>, releasing the lock, and re-acquiring it to subtract{' '}
-                    <code>50</code> (a classic check-then-act / TOCTOU race!).
-                  </li>
-                </ul>
-              </Callout>
-            </>
-          ),
-        },
-        {
-          id: 'three-requirements-of-mutual-exclusion',
-          title: 'The Three Formal Requirements of Mutual Exclusion',
-          subtitle: 'Dijkstra’s 1965 Critical-Section Problem defines three properties every valid lock must satisfy — and shows why a plain boolean flag fails.',
-          tag: 'Formal Theory',
-          fragments: 2,
-          takeaway: 'Any correct lock guarantees Mutual Exclusion, Progress (no deadlock), and Bounded Waiting (no starvation) — a naive flag fails Mutual Exclusion!',
-          visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-              <div className="lab-grid-3">
-                <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                      1. Mutual Exclusion (Safety)
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      If Thread A is executing inside its critical section, <strong>no other thread</strong> may enter
-                      the same critical section simultaneously. (“Nothing bad ever happens.”)
-                    </p>
-                  </div>
-                </Fragment>
-
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      2. Progress (Deadlock Freedom)
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      If the critical section is free and one or more threads want to enter, one of them{' '}
-                      <strong>must</strong> be chosen in finite time — threads outside the CS cannot block entry.
-                    </p>
-                  </div>
-                </Fragment>
-
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      3. Bounded Waiting (No Starvation)
-                    </div>
-                    <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Once Thread A requests entry, there is a finite bound on how many times other threads can enter
-                      before Thread A gets its turn — preventing indefinite starvation (e.g., FIFO queues).
-                    </p>
-                  </div>
-                </Fragment>
-              </div>
-
-              <StateTrace
-                title="Why a Naive Boolean Flag (while (flag == 1); flag = 1;) Fails Mutual Exclusion"
-                columns={['Step', 'Thread / Action', 'State Transition']}
-                steps={[
-                  {
-                    label: 't0 · Initial',
-                    summary: 'Lock is free (flag = 0). Both Thread A and Thread B are about to call lock().',
-                    status: 'normal',
-                    state: { flag: '0 (free)', 'Thread A': 'before while (flag == 1)', 'Thread B': 'before while (flag == 1)', 'In CS': 'None' },
-                  },
-                  {
-                    label: 't1 · A checks',
-                    summary: 'Thread A reads flag == 0 and exits the while loop — then gets preempted BEFORE setting flag = 1!',
-                    status: 'normal',
-                    state: { flag: '0 (stale!)', 'Thread A': 'passed while, ready to set flag=1', 'Thread B': 'before while (flag == 1)', 'In CS': 'None' },
-                  },
-                  {
-                    label: 't2 · B checks',
-                    summary: 'Thread B ALSO reads flag == 0, exits its while loop, and writes flag = 1 to enter the Critical Section.',
-                    status: 'normal',
-                    state: { flag: '1 (held by B)', 'Thread A': 'still about to execute flag = 1', 'Thread B': 'entered Critical Section!', 'In CS': 'B' },
-                  },
-                  {
-                    label: 't3 · BOTH inside!',
-                    summary: 'Thread A resumes, blindly executes flag = 1, and enters the Critical Section alongside B — Mutual Exclusion violated!',
-                    status: 'fault',
-                    state: { flag: '1 (overwritten)', 'Thread A': 'entered Critical Section!', 'Thread B': 'still inside Critical Section!', 'In CS': 'A & B (CORRUPTION!)' },
-                  },
-                ]}
-              />
-            </div>
-          ),
-          terms: ['mutual exclusion', 'progress', 'bounded waiting', 'starvation', 'safety vs liveness', 'Peterson algorithm', 'check-then-set'],
-          notes: (
-            <>
-              <p>
-                Notice the classic distributed-systems &amp; OS taxonomy behind these three axioms:
-              </p>
-              <ul>
-                <li>
-                  <strong>Mutual Exclusion</strong> is a <em>safety property</em> (corrupted state can never be undone).
-                </li>
-                <li>
-                  <strong>Progress</strong> and <strong>Bounded Waiting</strong> are <em>liveness properties</em>
-                  (“something good eventually happens” — the system makes forward progress and no thread waits forever).
-                </li>
-                <li>
-                  <strong>What about strict alternation (<code>while (turn != me) ;</code>)?</strong> Strict
-                  alternation satisfies Mutual Exclusion, but violates <strong>Progress</strong>: if Thread 0 finishes
-                  and never wants the lock again, Thread 1 can enter once, set <code>turn = 0</code>, and then wait
-                  forever even though nobody is in the critical section!
-                </li>
-              </ul>
-              <Callout kind="pitfall" title="Why Software-Only Solutions (Dekker 1965 / Peterson 1981) Fail on Modern CPUs">
-                Peterson’s algorithm famously satisfies all three requirements using only plain loads and stores —{' '}
-                <em>under Sequential Consistency</em>. On real x86-TSO, ARM64, and RISC-V CPUs, private store buffers
-                reorder the store to <code>flag[i] = true</code> past the load of <code>flag[j]</code>, letting BOTH
-                threads enter the critical section simultaneously unless you insert full hardware memory barriers! That
-                is why Section 5.1.2 next introduces <strong>MESI cache coherence, hardware atomic RMWs, and memory
-                models</strong>.
-              </Callout>
-            </>
-          ),
-          references: [
-            {
-              label: 'Solution of a Problem in Concurrent Programming Control',
-              authors: 'Edsger W. Dijkstra',
-              venue: 'Communications of the ACM',
-              year: 1965,
-            },
-            {
-              label: 'Myths About the Mutual Exclusion Problem',
-              authors: 'Gary L. Peterson',
-              venue: 'Information Processing Letters',
-              year: 1981,
             },
           ],
         },
@@ -1093,6 +1126,15 @@ export const threadsAndMemoryOrderingTopic: Topic = {
                   </tbody>
                 </table>
               </div>
+              <div className="panel-box" style={{ borderLeft: '4px solid var(--accent)', background: 'var(--accent-soft)', padding: '0.55rem 0.8rem' }}>
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong style={{ color: 'var(--accent)' }}>What does TSO (Total Store Order) mean?</strong>{' '}
+                  On x86-64, every core’s stores drain out of its private FIFO store buffer in program order and become
+                  globally visible in a single total order — so <strong>Load→Load, Load→Store, and Store→Store stay ordered</strong>.
+                  Only <strong>Store→Load</strong> to a different address can appear reordered (when a newer load reads L1d
+                  before an older buffered store drains to coherent cache).
+                </div>
+              </div>
             </div>
           ),
           terms: ['Sequential Consistency', 'store buffer', 'x86-TSO', 'Store-Load reordering', 'ARM64 weak ordering', 'RVWMO', 'MFENCE', 'DMB ISH', 'LDAR', 'STLR', 'store-buffer forwarding'],
@@ -1257,6 +1299,15 @@ export const threadsAndMemoryOrderingTopic: Topic = {
                     </tr>
                   </tbody>
                 </table>
+              </div>
+              <div className="panel-box" style={{ borderLeft: '4px solid var(--accent)', background: 'var(--accent-soft)', padding: '0.55rem 0.8rem' }}>
+                <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong style={{ color: 'var(--accent)' }}>What does TSO (Total Store Order) mean?</strong>{' '}
+                  On x86-64, every core’s stores drain out of its private FIFO store buffer in program order and become
+                  globally visible in a single total order — so <strong>Load→Load, Load→Store, and Store→Store stay ordered</strong>.
+                  Only <strong>Store→Load</strong> to a different address can appear reordered (when a newer load reads L1d
+                  before an older buffered store drains to coherent cache).
+                </div>
               </div>
             </div>
           ),

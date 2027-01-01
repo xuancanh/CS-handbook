@@ -180,8 +180,8 @@ function MultiCycleRobMotivationSvg() {
       <text x="615" y="173" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         In-Order Architectural Commit (Retire from ROB HEAD only)
       </text>
-      <text x="615" y="188" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        I1 finishes early into ROB, never RF! When HEAD I0 traps, flush ROB → R3 untouched!
+      <text x="615" y="188" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+        I1 stays in ROB! When I0 traps, flush ROB → R3 untouched!
       </text>
     </svg>
   );

@@ -66,8 +66,8 @@ function SrtPdPlotAndFmaSvg() {
         q=−1 / −2 (Pentium 1994 bug zone!)
       </text>
 
-      <text x="190" y="214" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
-        Overlap lets PLA inspect only top ~7 bits of P and ~4 bits of d!
+      <text x="190" y="214" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
+        Overlap lets PLA (Lookup Array) inspect ~7 MSBs of P &amp; ~4 MSBs of d!
       </text>
 
       {/* Right: Hardware FMA Datapath */}
@@ -150,7 +150,7 @@ function HardwiredVsMicrocodeSvg() {
       {/* Top Path: Hardwired Fast Path */}
       <line x1="142" y1="86" x2="196" y2="56" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#ucArrow)" />
       <rect x="200" y="14" width="380" height="84" rx="10" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="390" y="34" textAnchor="middle" fontSize="10.4" fontWeight="750" fill="var(--ok)">
+      <text x="390" y="34" textAnchor="middle" fontSize="9.6" fontWeight="750" fill="var(--ok)">
         Fast Path: Hardwired Combinational Decoders (1–4 µops)
       </text>
       <text x="390" y="52" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
@@ -166,11 +166,11 @@ function HardwiredVsMicrocodeSvg() {
       {/* Bottom Path: MSROM Microcode Sequencer */}
       <line x1="142" y1="132" x2="196" y2="162" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#ucArrow)" />
       <rect x="200" y="114" width="380" height="92" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="390" y="134" textAnchor="middle" fontSize="10.4" fontWeight="750" fill="var(--purple)">
+      <text x="390" y="134" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--purple)">
         Slow Path: Microcode Sequencer &amp; MSROM (&gt;4 µops / Assists)
       </text>
-      <text x="390" y="151" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
-        Entry address → µPC loop steps through MSROM + Patch SRAM (4 µops/cycle)
+      <text x="390" y="151" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
+        Entry address → µPC (Micro-PC) steps MSROM + Patch SRAM (4 µops/cyc)
       </text>
       <text x="390" y="169" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--purple)">
         REP MOVSB, CPUID, WRMSR, FXSAVE, Subnormal FP Assist Traps
@@ -184,14 +184,14 @@ function HardwiredVsMicrocodeSvg() {
       <line x1="580" y1="160" x2="634" y2="122" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#ucArrow)" />
 
       <rect x="638" y="64" width="168" height="90" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="722" y="92" textAnchor="middle" fontSize="9.8" fontWeight="750" fill="var(--accent)">
-        IDQ / µop Queue
+      <text x="722" y="92" textAnchor="middle" fontSize="9.4" fontWeight="750" fill="var(--accent)">
+        IDQ (Instr Decode Queue)
       </text>
-      <text x="722" y="110" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="722" y="110" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
         Feeds Rename / ROB
       </text>
-      <text x="722" y="128" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
-        Uniform internal µops
+      <text x="722" y="128" textAnchor="middle" fontSize="7.7" fill="var(--text-muted)">
+        Reorder Buffer µop stream
       </text>
     </svg>
   );
@@ -239,12 +239,12 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
                   {
                     label: 'The Alignment Problem',
                     tex: '2^{e_A} \\cdot (1.f_A) + 2^{e_B} \\cdot (1.f_B) \\quad \\text{with } \\Delta e = e_A - e_B = 100',
-                    note: 'Shifting operand B right by 100 bits would push its mantissa far past a 53-bit FP64 adder if we tracked every bit.',
+                    note: 'Shifting operand B right by 100 bits would push its mantissa far past a 53-bit FP64 (64-bit IEEE double) adder if we tracked every bit.',
                   },
                   {
                     label: 'Guard (G) & Round (R) Bits',
                     tex: '\\text{Mantissa}_{52..0} \\; | \\; \\underbrace{G}_{2^{-53}} \\; \\underbrace{R}_{2^{-54}} \\; | \\; \\underbrace{S = \\bigvee_{k \\ge 55} b_k}_{\\text{Sticky OR bit}}',
-                    note: 'G sits immediately right of the LSB (midpoint 0.5 ULP); R handles the 1-bit left shift during subtraction normalization; S collapses all bits below R via a single OR gate.',
+                    note: 'G sits right of LSB (Least Significant Bit) at 0.5 ULP (Unit in the Last Place); R handles a 1-bit left shift on subtraction; S collapses all bits below R via a single OR gate.',
                   },
                   {
                     label: 'Round-to-Nearest-Ties-to-Even (RNE) Decision Table',
@@ -255,7 +255,7 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
               />
               <Fragment index={1}>
                 <BitField
-                  title="IEEE-754 Extended Datapath Mantissa + GRS Bits (e.g., Subtraction Normalization + Rounding)"
+                  title="IEEE-754 Extended FPU (Floating-Point Unit) Mantissa + GRS (Guard, Round, Sticky) Bits"
                   wordWidthLabel="Internal FPU Mantissa Datapath"
                   defaultSelectedId="sticky"
                   segments={[
@@ -314,14 +314,29 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
           notes: (
             <>
               <p>
-                Every floating-point hardware unit must deliver <strong>correctly rounded</strong> results: identical to
-                computing the exact infinite-precision mathematical sum/product and rounding once at the end!
+                Walk through the 3-step <code>Derivation</code> above to see why IEEE-754 hardware never builds a
+                2000-bit adder to align two floating-point numbers with wildly different exponents. In Step 1, suppose
+                operand <code>B</code> has an exponent <code>100</code> smaller than operand <code>A</code>: shifting{' '}
+                <code>B</code> right by 100 places pushes almost all of its bits past bit 0 (the target{' '}
+                <strong>LSB</strong>, Least Significant Bit) of a 53-bit <code>FP64</code> (double-precision) mantissa.
               </p>
               <p>
-                The <strong>Sticky bit (S)</strong> is why IEEE-754 avoids catastrophic tie-breaking bias: even if a small
-                addend was shifted 200 bits to the right, as long as at least one <code>1</code> bit fell into the Sticky
-                OR tree, the rounder knows the exact value is strictly greater than <code>0.5 ULP</code> and rounds
-                decisively without invoking the tie-to-even rule.
+                Step 2 reveals why just three extra bits — <strong>GRS</strong> (<strong>Guard</strong>,{' '}
+                <strong>Round</strong>, and <strong>Sticky</strong>) — preserve infinite-precision rounding accuracy. Click
+                each segment in the interactive <code>BitField</code>: <strong>G</strong> sits immediately right of the
+                target LSB (weight <code>0.5 ULP</code>, Unit in the Last Place); <strong>R</strong> sits one bit further
+                right (<code>0.25 ULP</code>, ready to step into <code>G</code> if subtraction cancels one leading bit
+                and shifts left by 1); and <strong>S</strong> is the logical OR of every bit shifted beyond{' '}
+                <code>R</code>.
+              </p>
+              <p>
+                Step 3 encodes <strong>RNE</strong> (Round-to-Nearest-Ties-to-Even) in one gate:{' '}
+                <code>RoundUp = G ∧ (R ∨ S ∨ LSB)</code>. If <code>G=0</code>, the tail is strictly under half an ULP
+                (truncate). If <code>G=1</code> and either <code>R=1</code> or <code>S=1</code> (even a single{' '}
+                <code>1</code> bit 200 places to the right!), the tail exceeds <code>0.5 ULP</code> and rounds up. Only
+                when <code>G=1, R=0, S=0</code> (an exact midpoint tie) does hardware inspect <code>LSB</code>, rounding
+                up when <code>LSB=1</code> so half of all ties round up and half round down — eliminating statistical
+                drift across millions of sums!
               </p>
             </>
           ),
@@ -337,9 +352,14 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <SrtPdPlotAndFmaSvg />
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '0 0.25rem' }} className="mono">
+                Legend: <strong>SRT</strong> = Sweeney–Robertson–Tocher · <strong>P-D</strong> = Partial Remainder (P) vs. Divisor (D) ·{' '}
+                <strong>PLA</strong> = Programmable Logic Array · <strong>FMA</strong> = Fused Multiply-Add ·{' '}
+                <strong>LZA</strong> = Leading Zero Anticipator
+              </div>
               <div className="lab-grid-2">
-                <Fragment index={1}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
+                <Fragment index={1} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--warn)' }}>
                     <div className="panel-box-title">Non-Restoring vs. SRT Radix-4 Division</div>
                     <ul className="compact-list">
                       <li>
@@ -350,20 +370,23 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
                       <li>
                         <strong>SRT Radix-4 (2 bits/cyc):</strong> Sweeney–Robertson–Tocher uses{' '}
                         <code>{'{−2, −1, 0, +1, +2}'}</code>. Overlapping regions in the <strong>P-D plot</strong>{' '}
-                        mean a tiny lookup PLA inspecting ~7 remainder bits + ~4 divisor bits picks a valid digit without
-                        waiting for full 53-bit carry propagation! (Converted on-the-fly to normal binary.)
+                        mean a tiny lookup <code>PLA</code> (Programmable Logic Array) inspecting ~7 remainder bits + ~4
+                        divisor bits picks a valid digit without waiting for full 53-bit carry propagation! (Converted
+                        on-the-fly to normal binary.)
                       </li>
                     </ul>
                   </div>
                 </Fragment>
-                <Fragment index={2}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <Fragment index={2} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
                     <div className="panel-box-title">Why Hardware FMA Beats Unfused MUL + ADD</div>
                     <ul className="compact-list">
                       <li>
                         <strong>Parallel Alignment + LZA:</strong> Shifting <code>c</code> across 161 bits overlaps with
-                        the 53×53 Booth tree; the <strong>Leading Zero Anticipator (LZA)</strong> scans <code>(a×b, c)</code>{' '}
-                        in parallel with the CPA to compute normalization shift <code>±1</code> bit immediately.
+                        the 53×53 Booth + Carry-Save Adder (<code>CSA</code>) tree; the{' '}
+                        <strong>Leading Zero Anticipator (LZA)</strong> scans <code>(a×b, c)</code> in parallel with the
+                        final Carry-Propagate Adder (<code>CPA</code>) to predict normalization shift <code>±1</code> bit
+                        immediately.
                       </li>
                       <li>
                         <strong>Single Rounding:</strong> Preserves exact dot products, prevents catastrophic cancellation
@@ -378,19 +401,33 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through both halves of the diagram above. On the <strong>left (SRT Radix-4 Divider P-D Plot)</strong>,
+                the horizontal axis is the normalized divisor <code>d ∈ [0.5, 1.0)</code> and the vertical axis is the
+                shifted partial remainder <code>P ∈ [−8/3 d, +8/3 d]</code>. Because the Sweeney–Robertson–Tocher (
+                <strong>SRT</strong>) algorithm allows redundant quotient digits{' '}
+                <code>q_j ∈ {'{−2, −1, 0, +1, +2}'}</code> (emitting 2 bits per cycle), adjacent bands overlap! For
+                example, inside the green band, choosing either <code>+2</code> or <code>+1</code> keeps the next
+                remainder safely bounded. That overlap lets a tiny Programmable Logic Array (<strong>PLA</strong>)
+                inspect only the top ~7 bits of <code>P</code> and ~4 bits of <code>d</code> — completely avoiding a
+                53-bit subtraction before selecting <code>q_j</code>.
+              </p>
               <Callout kind="pitfall" title="Historical Verification Lesson: The 1994 Intel Pentium FDIV Bug">
-                In 1994, Intel’s P5 Pentium used a <strong>SRT Radix-4</strong> divider whose P-D lookup PLA relied on a
-                script to download entries into silicon. Five entries near the boundary of the <code>q = −2</code> /{' '}
-                <code>q = −1</code> overlap region were accidentally omitted (returning <code>0</code> instead of{' '}
-                <code>+2</code>/<code>−2</code>), causing rare divisions like <code>4195835 / 3145727</code> to lose
-                precision after 4–5 digits and costing Intel a <strong>$475M recall</strong> — birthing modern formal
-                equivalence verification (model checking &amp; theorem proving) on all arithmetic datapaths!
+                In 1994, Intel’s P5 Pentium used an <strong>SRT Radix-4</strong> divider whose P-D lookup PLA relied on a
+                script to download entries into silicon. Five entries near the boundary of the <code>q = −1 / −2</code>{' '}
+                overlap region (the red zone in the diagram) were accidentally omitted (returning <code>0</code>), causing
+                divisions like <code>4195835 / 3145727</code> to lose precision after 4–5 digits and triggering a{' '}
+                <strong>$475M recall</strong> — birthing modern formal equivalence verification on arithmetic datapaths!
               </Callout>
               <p>
-                Notice also how <strong>Hardware FMA</strong> changes software semantics: C/C++ compilers with{' '}
-                <code>-ffp-contract=fast</code> (default in GCC!) fuse <code>a * b + c</code> into hardware{' '}
-                <code>vfmadd</code>, which is <em>more</em> accurate than unfused IEEE-754 — unless an algorithm
-                specifically relies on symmetric cancellation of <code>a*b - a*b</code> when operands aren’t fused identically!
+                On the <strong>right (Hardware FMA Datapath)</strong>, trace <code>fma(a, b, c)</code> top to bottom:
+                while the <code>53×53</code> Booth + <code>CSA</code> tree multiplies <code>a × b</code> into redundant
+                vectors <code>(S_m, C_m)</code>, a <code>161-bit Alignment Shifter</code> aligns <code>c</code>{' '}
+                <em>in parallel</em>. A <code>3:2 CSA</code> merges all three vectors and feeds one 161-bit{' '}
+                <code>CPA</code>, while the <strong>LZA</strong> (Leading Zero Anticipator) predicts the post-cancellation
+                left shift concurrently so the single <strong>GRS</strong> rounder runs immediately. Note that compilers
+                with <code>-ffp-contract=fast</code> (GCC default) fuse <code>a * b + c</code> into hardware{' '}
+                <code>vfmadd</code> automatically — improving accuracy unless code expects identical unfused rounding.
               </p>
             </>
           ),
@@ -430,10 +467,23 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Both Radix-4 SRT division and Carry-Save multiplication exploit <strong>redundant number systems</strong>{' '}
-              to eliminate full-width carry propagation from the inner loop!
-            </p>
+            <>
+              <p>
+                Test your understanding before checking the answer. Option <strong>C</strong> gets to the mathematical
+                heart of <strong>SRT Radix-4</strong> division: by allowing redundant digits{' '}
+                <code>{'{−2, −1, 0, +1, +2}'}</code>, two adjacent quotient bands overlap on the P-D plot. Even if
+                truncating the remainder to its top ~7 most significant bits (<code>MSBs</code>) and the divisor to its
+                top ~4 bits leaves small uncertainty in the lower 46 bits, the lookup <code>PLA</code> still lands
+                inside a valid overlap zone, and any slight over- or under-estimate is automatically absorbed in the next
+                cycle.
+              </p>
+              <p>
+                Eliminate the distractors: Option <strong>A</strong> is false because SRT produces an exact IEEE-754
+                correctly rounded quotient, not an approximation. Option <strong>B</strong> describes multiplicative
+                Newton-Raphson/Goldschmidt division rather than SRT. Option <strong>D</strong> is impossible because
+                each step’s remainder still depends sequentially on the prior step.
+              </p>
+            </>
           ),
         },
       ],
@@ -465,8 +515,14 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <HardwiredVsMicrocodeSvg />
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '0 0.25rem' }} className="mono">
+                Legend: <strong>µop</strong> = micro-operation · <strong>MSROM</strong> = Microcode Sequencer ROM ·{' '}
+                <strong>µPC</strong> = Micro-Program Counter · <strong>SRAM</strong> = Static RAM ·{' '}
+                <strong>IDQ</strong> = Instruction Decode Queue · <strong>ROB</strong> = Reorder Buffer ·{' '}
+                <strong>AGU</strong> = Address Generation Unit
+              </div>
               <div className="lab-grid-2">
-                <Fragment index={1}>
+                <Fragment index={1} style={{ minWidth: 0 }}>
                   <BitField
                     title="Classic Horizontal Microinstruction Format (Wide Control Word, e.g., 64–128 bits)"
                     wordWidthLabel="Direct control lines — minimal decode"
@@ -497,7 +553,7 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
                         value: 'Load/Store',
                         widthWeight: 1.1,
                         tone: 'warn',
-                        description: 'Simultaneous AGU + Load/Store + Shifter control in the same micro-cycle!',
+                        description: 'Simultaneous AGU (Address Generation Unit) + Load/Store + Shifter control in one micro-cycle!',
                       },
                       {
                         id: 'cond-sel',
@@ -520,8 +576,8 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
                     ]}
                   />
                 </Fragment>
-                <Fragment index={2}>
-                  <div className="panel-box" style={{ borderLeft: '3px solid var(--purple)' }}>
+                <Fragment index={2} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderLeft: '3px solid var(--purple)' }}>
                     <div className="panel-box-title">Horizontal vs. Vertical Microcode</div>
                     <ul className="compact-list">
                       <li>
@@ -530,8 +586,8 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
                       </li>
                       <li>
                         <strong>Vertical (Compact, 16–32 bits):</strong> Encoded like a tiny internal RISC ISA (which
-                        modern x86 <code>MSROM</code> emits as standard internal <strong>µops</strong> into the shared OOO
-                        ROB!).
+                        modern x86 <code>MSROM</code> emits as standard internal <strong>µops</strong> into the shared
+                        out-of-order <code>ROB</code>!).
                       </li>
                     </ul>
                   </div>
@@ -542,16 +598,27 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
           notes: (
             <>
               <p>
-                Maurice Wilkes invented <strong>microprogramming</strong> in 1951 to tame complex instruction sets:
-                instead of wiring a massive irregular state machine for 200+ opcodes, store sequences of primitive
-                control words in a fast on-chip ROM (<code>MSROM</code>).
+                Follow the hybrid decode frontend in the diagram from left to right. Pre-decoded instructions enter from
+                the <strong>Instruction Queue</strong> (1–15 bytes on x86, fixed 4 bytes on RISC-V/ARM64). Over 95% of
+                dynamic instructions take the <strong>top green Fast Path</strong>: 4–6 parallel hardwired combinational
+                decoders translate simple ops (<code>ADD</code>, <code>MOV</code>, <code>CMP</code>, <code>Jcc</code>,{' '}
+                <code>FMA</code>) into 1–4 internal <strong>µops</strong> (micro-operations) in a single clock cycle with
+                zero ROM lookup delay.
               </p>
               <p>
-                In modern x86-64 CPUs (Intel Golden/Lion Cove, AMD Zen 4/5), the decode stage is a <strong>hybrid</strong>:
-                4 to 6 hardwired parallel decoders handle all 1-to-4-µop instructions directly in 1 cycle, while complex
-                legacy instructions (<code>REP MOVSB</code>, <code>CPUID</code>, <code>WRMSR</code>, <code>RDSEED</code>,
-                <code>PUSHA</code>) and hardware exception/assist handlers trigger a jump into the <code>MSROM</code>{' '}
-                sequencer, streaming 4 internal µops per cycle into the Instruction Decode Queue (IDQ).
+                Complex legacy CISC instructions (<code>REP MOVSB</code>, <code>CPUID</code>, <code>WRMSR</code>,{' '}
+                <code>FXSAVE</code>) or runtime exception assists divert onto the <strong>bottom purple Slow Path</strong>:
+                the opcode maps to an entry address in the <strong>MSROM</strong> (Microcode Sequencer Read-Only Memory),
+                where a <strong>µPC</strong> (Micro-Program Counter) loops through MSROM (and field-loaded Patch{' '}
+                <strong>SRAM</strong>) emitting 4 µops per cycle into the shared <strong>IDQ</strong> (Instruction Decode
+                Queue) feeding Register Rename and the <strong>ROB</strong> (Reorder Buffer).
+              </p>
+              <p>
+                Click the segments of the <code>BitField</code> below to inspect a classic{' '}
+                <strong>Horizontal Microinstruction</strong> (64–200+ bits wide): separate bit-fields drive{' '}
+                <code>ALUOp</code>, register enables, <code>AGU</code>/memory bus controls, and the next-<code>µPC</code>{' '}
+                sequencer simultaneously in one micro-cycle, whereas <strong>Vertical Microcode</strong> packs compact
+                RISC-like µops into smaller ROM rows.
               </p>
             </>
           ),
@@ -570,7 +637,7 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
                 title="Execution Sequence: Hardwired Fast Path vs. MSROM Assist Trap"
                 actors={[
                   { id: 'dec', label: 'Hardwired Decode', sublabel: '4–6 wide PLA' },
-                  { id: 'idq', label: 'IDQ / ROB', sublabel: 'µop Stream' },
+                  { id: 'idq', label: 'IDQ / ROB', sublabel: 'Decode Q / Reorder Buf' },
                   { id: 'fma', label: 'FMA / Exe Unit', sublabel: '4-cyc Pipeline' },
                   { id: 'msrom', label: 'MSROM Sequencer', sublabel: 'ROM + Patch RAM' },
                 ]}
@@ -579,21 +646,21 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
                     from: 'dec',
                     to: 'idq',
                     label: '1. Fast-Path Decode (vfmadd213ps)',
-                    detail: 'Hardwired decoder maps opcode to 1 µop in 1 cycle — MSROM stays completely idle.',
+                    detail: 'Hardwired PLA (Programmable Logic Array) maps opcode to 1 µop in 1 cycle — MSROM stays idle.',
                     cost: '1 cyc',
                   },
                   {
                     from: 'idq',
                     to: 'fma',
                     label: '2. Dispatch to FMA Pipe',
-                    detail: 'FMA inspects exponents: if normal, completes Booth-CSA-LZA-GRS in 4 cycles.',
+                    detail: 'FMA (Fused Multiply-Add) checks exponents: if normal, Booth-CSA-LZA-GRS finishes in 4 cycles.',
                     cost: '4 cyc',
                   },
                   {
                     from: 'fma',
                     to: 'idq',
                     label: '3. Subnormal / Flag Edge Detected!',
-                    detail: 'Wait: input exponent == 0x00 (subnormal) and MXCSR.DAZ==0! Fast-path FMA cannot normalize it — raises Assist Flag at retire.',
+                    detail: 'Input exponent == 0x00 (subnormal) and MXCSR.DAZ == 0 (Denormals-Are-Zeros off)! Fast-path FMA cannot normalize it — raises Assist Flag at retire.',
                     cost: 'Trap',
                     kind: 'fault',
                   },
@@ -601,7 +668,7 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
                     from: 'idq',
                     to: 'msrom',
                     label: '4. Pipeline Flush + Invoke MSROM',
-                    detail: 'ROB squashes younger speculative µops (~15–20 cyc) and redirects frontend to MSROM entry 0x3F10.',
+                    detail: 'ROB (Reorder Buffer) squashes younger speculative µops (~15–20 cyc) and redirects frontend to MSROM entry 0x3F10.',
                     cost: '~100+ cyc',
                     kind: 'fault',
                   },
@@ -617,21 +684,35 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
               />
               <Fragment index={1}>
                 <Callout kind="production" title="Microcode Sequencer Bandwidth Bottleneck in TMA">
-                  In Intel Top-Down Microarchitecture Analysis (Ch. 10), whenever instructions come from{' '}
-                  <code>MSROM</code> rather than the hardwired decoders or µop cache (DSB), performance counters attribute
-                  slots to <strong>Retiring → Heavy Operations → Microcode Sequencer</strong> — immediately signaling
-                  complex CISC ops (<code>memcpy</code> via unaligned legacy paths, atomics/locks, or FP assists).
+                  In Intel <strong>TMA</strong> (Top-Down Microarchitecture Analysis, Ch. 10), whenever instructions come
+                  from <code>MSROM</code> rather than hardwired decoders or the µop cache (<code>DSB</code>, Decoded
+                  Stream Buffer), performance counters attribute slots to{' '}
+                  <strong>Retiring → Heavy Operations → Microcode Sequencer</strong> — immediately flagging complex CISC
+                  ops (legacy unaligned <code>memcpy</code>, split-lock atomics, or FP assists).
                 </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Notice why RISC architectures (ARM64, RISC-V) avoid almost all <code>MSROM</code> complexity: by keeping
-              every instruction fixed-width and simple, hardwired decoders handle 99.9%+ of instructions without a
-              microcode sequencer — saving frontend die area and power. Even x86 keeps <code>MSROM</code> exclusively
-              for rare system instructions, legacy string/BCD ops, and hardware assist corner cases!
-            </p>
+            <>
+              <p>
+                Step through all 5 phases of the <code>SequenceDiagram</code> above to see how a single rare operand
+                turns a 4-cycle hardware multiply-add into a 100+ cycle pipeline storm. In Steps 1 and 2, the
+                instruction (<code>vfmadd213ps</code>) sails through the 4–6 wide hardwired <code>PLA</code> decoder into
+                the <strong>IDQ / ROB</strong> in 1 cycle and enters the 4-cycle <code>FMA</code> pipe.
+              </p>
+              <p>
+                In Step 3, the FMA unit detects an input with exponent <code>0x00</code> (a subnormal float lacking the
+                implicit leading <code>1</code>) while <code>MXCSR.DAZ</code> (Denormals-Are-Zeros) is disabled. Because
+                the fast-path shifter omits extra subnormal pre-normalization hardware to keep normal ops at 4 cycles, it
+                flags a microcode assist at retirement. In Step 4, the <code>ROB</code> squashes all younger speculative
+                instructions (~15–20 cycles lost) and redirects the frontend to <code>MSROM</code> entry{' '}
+                <code>0x3F10</code>. In Step 5, <code>MSROM</code> streams integer/shift <code>µops</code> at 4{' '}
+                <code>µops/cycle</code> to normalize the mantissa and compute exact <code>GRS</code> rounding. That is
+                why RISC architectures (ARM64, RISC-V) avoid almost all <code>MSROM</code> machinery, and why x86
+                performance engineers monitor <strong>TMA Heavy Operations</strong> closely!
+              </p>
+            </>
           ),
         },
         {
@@ -644,10 +725,24 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
             'Hardware FMA eliminates catastrophic cancellation via single rounding, while enabling FTZ/DAZ bypasses 100+ cycle MSROM assist traps.',
           visual: <ArithmeticMicrocodeLab initialTab="fma" />,
           notes: (
-            <p>
-              Switch to <em>Catastrophic Cancellation</em> and compare Unfused vs. FMA, then adjust the subnormal rate
-              slider to see how even 5% subnormals cuts throughput by over 2× without <code>FTZ/DAZ</code>!
-            </p>
+            <>
+              <p>
+                Walk through both halves of Tab 2 in this interactive lab. At the top, start with{' '}
+                <strong>Catastrophic Cancellation (a×b − c)</strong>: an unfused <code>FP32</code> multiply rounds{' '}
+                <code>a × b</code> down to 24 significand bits and discards the <code>2⁻⁴⁶</code> tail before{' '}
+                <code>−c</code> runs, collapsing the answer to <code>0.0</code>! Compare the right-hand green box:
+                hardware <code>FMA</code> keeps the full 48-bit product, applies an <code>LZA</code> shift of 46 bits,
+                and retains the exact non-zero tail before single rounding. Also click{' '}
+                <strong>Double-Rounding Tie-Break</strong> and <strong>Exact Tie-to-Even</strong> to inspect the{' '}
+                <code>G, R, S, LSB</code> bits.
+              </p>
+              <p>
+                Below that, drag the <strong>Subnormal Rate</strong> slider from <code>0%</code> to <code>5%</code> with{' '}
+                <code>MXCSR FTZ/DAZ</code> off: even 5% subnormals triggers enough 140-cycle <code>MSROM</code> assists
+                to drag average latency from 4.0 to 10.8 cycles/op (~2.7× slower). Click the toggle button to enable{' '}
+                <code>FTZ=1, DAZ=1</code> and watch latency snap back to 4.0 cycles/op!
+              </p>
+            </>
           ),
         },
         {
@@ -685,11 +780,23 @@ export const dividersFmaAndMicrocodeTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This classic “denormal spike” is why every DAW, game audio engine, and ML inference runtime either adds a
-              tiny <code>1e-20</code> anti-denormal DC offset or sets <code>FTZ/DAZ</code> in <code>MXCSR</code> /{' '}
-              <code>FPCR</code>!
-            </p>
+            <>
+              <p>
+                Connect the symptoms in the prompt directly to the pipeline sequence you studied on Slide 2. Why does an
+                Infinite Impulse Response (<code>IIR</code>) audio filter suddenly slow down by <code>8×</code> only when
+                decaying toward silence, while retired microcode-sequencer <code>µops</code> surge? As feedback decays
+                exponentially below <code>FLT_MIN</code> (<code>1.175 × 10⁻³⁸</code>), normal floats cross into{' '}
+                <strong>IEEE-754 subnormals</strong>, forcing the x86 FPU to flush younger instructions and trap into
+                100+ cycle <code>MSROM</code> assist routines (Option <strong>D</strong>).
+              </p>
+              <p>
+                Rule out the distractors: Option <strong>A</strong> describes multi-threaded cache-line ping-ponging, not
+                single-threaded decaying math; Option <strong>B</strong> confuses FMA with SRT division; Option{' '}
+                <strong>C</strong> misstates what the LZA does. In production Digital Audio Workstations (<code>DAW</code>s)
+                and ML runtimes, engineers fix this by enabling <code>FTZ/DAZ</code> in <code>MXCSR</code> (x86) or{' '}
+                <code>FPCR</code> (ARM64) or injecting tiny anti-denormal dither.
+              </p>
+            </>
           ),
         },
       ],

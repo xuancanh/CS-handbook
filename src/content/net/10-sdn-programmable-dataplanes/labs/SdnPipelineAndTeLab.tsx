@@ -488,12 +488,15 @@ export function SdnPipelineAndTeLab() {
               </text>
 
               {/* Kernel Output Action Pill */}
-              <rect x="262" y="158" width="250" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-              <text x="387" y="179" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+              <rect x="262" y="152" width="250" height="62" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+              <text x="387" y="172" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
                 Action: output:veth2 (Pod / VM)
               </text>
-              <text x="387" y="197" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-                {ovsMetrics.pps} · {ovsMetrics.cpu} · {ovsMetrics.upcalls}
+              <text x="387" y="189" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                {ovsMetrics.pps} · {ovsMetrics.cpu}
+              </text>
+              <text x="387" y="204" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+                {ovsMetrics.upcalls}
               </text>
 
               {/* Userspace Classifier Box */}

@@ -658,14 +658,14 @@ function LinuxWatermarksAndCgroupSvg() {
       <rect x="26" y="144" width="102" height="44" rx="5" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
       <text x="77" y="170" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--danger)">&lt; WMARK_MIN</text>
       <text x="140" y="162" fontSize="9.8" fontWeight="700" fill="var(--danger)">DIRECT RECLAIM (Sync App Stall!)</text>
-      <text x="140" y="178" fontSize="8.8" fill="var(--text-secondary)">Allocating thread freezes inside try_to_free_pages(); fails → OOM!</text>
+      <text x="140" y="178" fontSize="8.8" fill="var(--text-secondary)">Thread stalls in try_to_free_pages(); none freed → OOM!</text>
 
       <rect x="26" y="196" width="410" height="42" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="231" y="213" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--text)">
         Below WMARK_MIN: Emergency Reserve (PF_MEMALLOC)
       </text>
       <text x="231" y="229" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
-        Reserved for kernel reclaim/writeback threads (flag PF_MEMALLOC) so freeing RAM never deadlocks!
+        Reserved for reclaim/writeback (PF_MEMALLOC) so freeing RAM never deadlocks!
       </text>
 
       {/* Right: cgroup v2 Container Limits */}
@@ -874,8 +874,8 @@ function MglruForwardWalkSvg() {
       </text>
 
       {/* 4 Generation Boxes */}
-      <text x="422" y="99" fontSize="8.8" fontWeight="700" fill="var(--text)">
-        2. 4-Generation Aging (PID feedback controller tunes tiers &amp; aging):
+      <text x="422" y="99" fontSize="8.6" fontWeight="700" fill="var(--text)">
+        2. 4-Gen Aging (Proportional-Integral-Derivative PID controller):
       </text>
       {[
         { x: 422, label: 'Gen 3 (max_seq)', sub: 'Youngest / Hot', bg: 'var(--ok-soft)', border: 'var(--ok)', text: 'var(--ok)' },
@@ -947,7 +947,7 @@ function S3FifoQueuesSvg() {
         Tail → [S3 f=0] [H1 f=2] [S1 f=0] → Head
       </text>
       <text x="303" y="112" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
-        Filters out one-hit sequential scans before touching Main!
+        Filters one-hit scans before touching Main!
       </text>
 
       {/* Small Eviction Branch A: freq >= 1 -> Promote to Main */}
@@ -1497,6 +1497,16 @@ export const pageReplacementAndReclaimTopic: Topic = {
           terms: ['swap PTE', 'do_swap_page', 'vm.swappiness', 'zram', 'zswap', 'zsmalloc', 'shrinker', 'zstd'],
           notes: (
             <>
+              <p>
+                Walk through the diagram above: clean file-backed pages (<code>D=0</code>) are dropped for free with
+                zero write I/O because disk already holds a copy, whereas evicted anonymous pages must be saved and
+                their leaf PTE overwritten with <code>P=0</code>, encoding the swap offset and swap type inside bits{' '}
+                <code>[63:8]</code> so the next access traps <code>#PF</code> and <code>do_swap_page()</code> locates
+                the data. On the right, <strong><code>zram</code></strong> compresses 4 KiB pages via{' '}
+                <code>zstd</code>/<code>lz4</code> (~1.4 KiB) in a RAM-backed block device in ~2–6 µs with zero disk
+                wear, whereas <strong><code>zswap</code></strong> acts as a compressed <code>zsmalloc</code> write-back
+                front cache in RAM that spills only cold pages to NVMe swap.
+              </p>
               <p>
                 <strong>Myth Buster — “Always set <code>swapoff</code> on production servers!”:</strong> Historically
                 true when spinning HDDs turned a single swap-in into a 15 ms stall. On modern Linux with{' '}

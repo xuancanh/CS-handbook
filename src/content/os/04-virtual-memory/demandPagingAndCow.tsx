@@ -138,16 +138,16 @@ function DemandPagingRestartSvg() {
         How User Programs Request Virtual Memory
       </text>
       <text x="28" y="193" fontSize="9.3" fill="var(--text-secondary)">
-        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">brk() / sbrk()</tspan>: Moves the single linear top-of-heap boundary upward.
+        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">brk() / sbrk()</tspan>: Moves single top-of-heap boundary upward.
       </text>
       <text x="28" y="211" fontSize="9.3" fill="var(--text-secondary)">
-        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">mmap()</tspan>: Creates an independent VMA anywhere in user space — either
+        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">mmap()</tspan>: Creates a VMA (Virtual Memory Area) anywhere —
       </text>
       <text x="38" y="226" fontSize="9.1" fill="var(--text-muted)">
-        anonymous (zero-filled RAM) or file-backed (binaries, shared libs, DB files).
+        anonymous (zeroed RAM) or file-backed (binaries, libs, DB files).
       </text>
       <text x="28" y="248" fontSize="9.1" fontWeight="700" fill="var(--ok)">
-        Both only create/grow VMAs — physical frames arrive lazily via Steps 1–5!
+        Both reserve VMAs only — physical frames arrive lazily (Steps 1–5)!
       </text>
 
       <rect x="416" y="152" width="390" height="114" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
@@ -155,13 +155,13 @@ function DemandPagingRestartSvg() {
         Linux Memory Overcommit (vm.overcommit_memory)
       </text>
       <text x="430" y="193" fontSize="9.2" fill="var(--text-secondary)">
-        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">0 (default heuristic)</tspan>: Allows reasonable overcommit; rejects obvious giant allocs.
+        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">0 (heuristic)</tspan>: Allows reasonable overcommit; rejects giant allocs.
       </text>
       <text x="430" y="212" fontSize="9.2" fill="var(--text-secondary)">
-        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">1 (always)</tspan>: Always succeed mmap() (helps Redis fork() on tight RAM).
+        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">1 (always)</tspan>: Always allow mmap() (helps Redis fork() on tight RAM).
       </text>
       <text x="430" y="231" fontSize="9.2" fill="var(--text-secondary)">
-        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">2 (strict)</tspan>: Never commit past Swap + ratio×RAM (no surprise OOM, returns ENOMEM).
+        • <tspan fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">2 (strict)</tspan>: Cap at Swap + ratio×RAM (returns ENOMEM, no OOM).
       </text>
       <text x="430" y="252" fontSize="8.8" fill="var(--text-muted)">
         Overcommit works because most reserved virtual pages are never written!
@@ -551,7 +551,7 @@ export const demandPagingAndCowTopic: Topic = {
           title: 'What Is Demand Paging? Instruction Fault, OS Fixup & Transparent Restart',
           subtitle: 'When a program touches an unbacked virtual page, the CPU pauses the exact faulting instruction, lets the OS wire up RAM, and replays it seamlessly.',
           tag: 'First Principles',
-          takeaway: 'Demand paging relies on precise hardware exceptions: the CPU saves the faulting RIP, traps #PF to the OS, and IRETQ replays that exact instruction once the PTE is present.',
+          takeaway: 'Demand paging relies on precise hardware exceptions: the CPU saves the faulting RIP, traps #PF to the OS, and IRETQ (Interrupt Return) replays that exact instruction once the PTE is present.',
           visual: <DemandPagingRestartSvg />,
           terms: ['demand paging', 'precise exception', 'RIP', 'CR2', 'IRETQ', 'brk', 'mmap', 'vm.overcommit_memory'],
           notes: (
@@ -645,7 +645,7 @@ export const demandPagingAndCowTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={0} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
-                    <div className="panel-box-title">1. Minor (Soft) Fault · ~1–5 µs (No Disk I/O)</div>
+                    <div className="panel-box-title">1. Minor (Soft) Fault · ~1–5 <span style={{ textTransform: 'none' }}>µs</span> (No Disk I/O)</div>
                     <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       <li><strong>Anonymous zero-fill:</strong> First touch on <code>mmap</code> / heap / stack allocates a zeroed RAM frame.</li>
                       <li><strong>Page-cache hit:</strong> File page is already resident in the kernel’s in-RAM <strong>page cache</strong> (Ch 6); kernel only wires up the PTE.</li>
@@ -655,7 +655,7 @@ export const demandPagingAndCowTopic: Topic = {
                 </Fragment>
                 <Fragment index={0} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--warn)', height: '100%' }}>
-                    <div className="panel-box-title">2. Major (Hard) Fault · ~50 µs – 10 ms (Blocking I/O)</div>
+                    <div className="panel-box-title">2. Major (Hard) Fault · ~50 <span style={{ textTransform: 'none' }}>µs</span> – 10 <span style={{ textTransform: 'none' }}>ms</span> (Blocking I/O)</div>
                     <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       <li><strong>Cold file mmap:</strong> Executable <code>.text</code> or data file not yet in the page cache → blocks on NVMe/SSD read.</li>
                       <li><strong>Swap-in:</strong> Anonymous page was previously evicted to disk swap (encoded in a <code>P=0</code> <strong>swap PTE</strong>, §4.4.2) → thread sleeps waiting on I/O.</li>
@@ -762,7 +762,7 @@ export const demandPagingAndCowTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A database worker maps a 100 MiB WAL file with mmap(PROT_READ | PROT_WRITE, MAP_SHARED). While the worker is running, an external cleanup script runs ftruncate(fd, 4096), shrinking the file to 4 KiB. One millisecond later, the worker reads byte offset 65,536 inside its valid 100 MiB VMA."
+              scenario="A database worker maps a 100 MiB WAL (Write-Ahead Log) file with mmap(PROT_READ | PROT_WRITE, MAP_SHARED). While the worker is running, an external cleanup script runs ftruncate(fd, 4096), shrinking the file to 4 KiB. One millisecond later, the worker reads byte offset 65,536 inside its valid 100 MiB VMA."
               prompt="Which exact fault outcome does Linux deliver to the worker, and why is it NOT SIGSEGV?"
               options={[
                 {
@@ -841,7 +841,7 @@ export const demandPagingAndCowTopic: Topic = {
                   to: 'mm',
                   label: 'lock_vma_under_rcu(mm, CR2) → VMA valid & VM_WRITE ok',
                   detail:
-                    'Walks Maple Tree locklessly under RCU and acquires per-VMA lock (avoiding global mmap_lock!). If no VMA exists or permissions fail → deliver SIGSEGV immediately.',
+                    'Walks Maple Tree locklessly under RCU (Read-Copy-Update) and acquires per-VMA lock (avoiding global mmap_lock!). If no VMA exists or permissions fail → deliver SIGSEGV immediately.',
                   cost: '~50–120 ns',
                 },
                 {
@@ -1132,6 +1132,16 @@ export const demandPagingAndCowTopic: Topic = {
           terms: ['fork() scaling cliff', 'posix_spawn', 'vfork', 'Redis BGSAVE', 'PTE duplication'],
           notes: (
             <>
+              <p>
+                Walk through the timeline above for a 100 GiB heap (~26.2M leaf PTEs, ~200 MiB of page tables): on
+                the top lane, steady <code>0.3 ms</code> QPS hits a <strong>100–400 ms freeze</strong> while{' '}
+                <code>fork()</code> clones those 200 MiB of PTEs, marks them read-only, and shoots down sibling TLBs.
+                Once <code>fork()</code> returns, every parent write triggers a <strong>post-fork COW storm</strong>{' '}
+                (classic Redis <code>BGSAVE</code>), burning ~1–3 µs per <code>#PF(0x07)</code> 4 KiB copy and spiking
+                tail latency and RSS. On the bottom lane, <code>posix_spawn()</code> (
+                <code>clone(CLONE_VM | CLONE_VFORK)</code>) borrows the parent’s <code>mm_struct</code> and finishes
+                in <strong>~50 µs</strong> with zero PTE duplication or COW storm.
+              </p>
               <p>
                 In <em>“A fork() in the road”</em> (Baumann et al., HotOS 2019), Microsoft Research and ETH Zürich
                 engineers demonstrated why <code>fork()</code> is fundamentally hostile to modern large-memory,

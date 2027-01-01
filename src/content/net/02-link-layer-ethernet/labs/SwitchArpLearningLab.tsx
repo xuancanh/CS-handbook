@@ -918,9 +918,9 @@ export function SwitchArpLearningLab() {
                   {isBlocked && (
                     <g transform={`translate(${(h.wireX + h.swX) / 2}, ${(h.wireY + h.swY) / 2})`}>
                       <rect
-                        x="-36"
+                        x="-44"
                         y="-10"
-                        width="72"
+                        width="88"
                         height="20"
                         rx="4"
                         fill="var(--danger-soft)"
@@ -1047,9 +1047,9 @@ export function SwitchArpLearningLab() {
                   className="arp-flight-token"
                 >
                   <rect
-                    x="-54"
+                    x="-64"
                     y="-12"
-                    width="108"
+                    width="128"
                     height="24"
                     rx="12"
                     fill={colors.fill}

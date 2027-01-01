@@ -347,12 +347,12 @@ function LockHolderPreemptionSvg() {
       <text x="242" y="105" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">
         Normal work
       </text>
-      <rect x="316" y="88" width="174" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="403" y="105" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
-        Burns 100% CPU in PAUSE loop
+      <rect x="316" y="88" width="154" height="26" rx="5" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="393" y="105" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">
+        Burns 100% CPU (PAUSE)
       </text>
-      <rect x="496" y="88" width="110" height="26" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="551" y="105" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <rect x="476" y="88" width="130" height="26" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="541" y="105" textAnchor="middle" fontSize="8.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
         PLE VM-Exit → Yield!
       </text>
       <rect x="612" y="88" width="196" height="26" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -367,7 +367,7 @@ function LockHolderPreemptionSvg() {
   );
 }
 
-const KVM_RUN_CODE = `int vcpu_loop(int vm_fd, void *guest_mem) {
+const KVM_RUN_CODE = `int vcpu_loop(int kvm_fd, int vm_fd) {
   int vcpu_fd = ioctl(vm_fd, KVM_CREATE_VCPU, 0);
   size_t mmap_sz = ioctl(kvm_fd, KVM_GET_VCPU_MMAP_SIZE, 0);
   struct kvm_run *run = mmap(NULL, mmap_sz, PROT_READ | PROT_WRITE,
@@ -433,25 +433,29 @@ export const virtualizationTheoryCpuTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Three Resources a VMM Virtualizes</div>
+                    <div className="panel-box-title">1. Three Resources &amp; Hardware Boundary Terms</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Every Virtual Machine (<strong>VM</strong>) needs three hardware illusions: a{' '}
                       <strong>Virtual Central Processing Unit (vCPU)</strong> executing normal instructions natively,
                       isolated <strong>Guest Physical Memory</strong>, and virtualized{' '}
-                      <strong>Input/Output (I/O)</strong> devices (network cards, disks, timers).
+                      <strong>Input/Output (I/O)</strong> devices. The VMM enforces isolation via three hardware pillars:
+                      <strong> VMX Non-Root</strong> (hardware-restricted guest CPU mode),{' '}
+                      <strong>EPT</strong> (Extended Page Tables, a 2nd-level guest-to-host page table), and{' '}
+                      <strong>IOMMU</strong> (hardware DMA address translator isolating device writes).
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Why Multi-Tenant Clouds Require VMs
+                      2. Why Multi-Tenant Clouds Require VMs + Trap Trace
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Containers isolate processes via Linux namespaces and Application Binary Interface (ABI) filters,
                       but one Ring-0 kernel bug compromises all containers on that host. A{' '}
                       <strong>Virtual Machine Monitor (VMM)</strong> runs untrusted tenant kernels inside hardware
-                      isolation—allowing Linux, Windows, and custom unikernels side by side.
+                      isolation—for example: Guest OS runs <code>OUTB 0x3F8</code> → CPU hardware traps into the VMM →
+                      VMM emulates the virtual serial byte → resumes guest at <code>RIP + 2</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -461,15 +465,41 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>hypervisor</strong> (historically called a <strong>Virtual Machine Monitor, VMM</strong>)
-                creates an exact, isolated software duplicate of a physical computer hardware interface so an unmodified
-                guest Operating System (OS) believes it owns dedicated silicon.
+                Walk through the two halves of the diagram from top to bottom to see why <strong>containers</strong> and{' '}
+                <strong>virtual machines</strong> solve fundamentally different trust problems:
               </p>
+              <ol>
+                <li>
+                  <strong>Left panel (OS Containers):</strong> Container A and Container B run user-space binaries in{' '}
+                  <code>Ring 3</code> isolated by Linux namespaces, <code>cgroup v2</code> resource limits, and{' '}
+                  <code>seccomp</code> syscall filters. However, every process still crosses the dashed red line—roughly
+                  350+ Linux system calls—into <em>one shared Ring-0 host kernel</em>. One kernel privilege-escalation bug
+                  or panic takes down every tenant on the machine.
+                </li>
+                <li>
+                  <strong>Right panel (Hardware VMs):</strong> Each VM receives its own private Guest OS kernel (Linux,
+                  Windows, or a custom unikernel) running in <strong>VMX Non-Root Ring 0</strong>—a hardware-restricted
+                  CPU mode where the guest kernel thinks it owns the machine, yet cannot touch real host hardware.
+                </li>
+                <li>
+                  <strong>Three hardware enforcement pillars:</strong> Below the guests sits the hypervisor/VMM behind a
+                  narrow hardware boundary: CPU execution interception (VT-x/AMD-V), <strong>EPT</strong> (2nd-level
+                  guest-to-host page tables constraining which RAM frames a VM can reach), and the{' '}
+                  <strong>IOMMU</strong> (a hardware DMA address translator blocking devices from writing outside a
+                  VM&apos;s assigned memory).
+                </li>
+                <li>
+                  <strong>Concrete trap-and-emulate trace:</strong> When Guest OS 1 executes an unvirtualized device
+                  instruction such as <code>OUTB 0x3F8, AL</code> (serial port write), silicon intercepts the instruction
+                  and transfers control to the VMM. The VMM logs or forwards the serial byte on a virtual UART, advances
+                  the guest instruction pointer past <code>OUTB</code>, and resumes Guest OS 1—without Guest OS 1 ever
+                  touching physical I/O pins.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Attack Surface & Blast Radius">
-                OS containers expose roughly 350+ Linux system calls (plus <code>ioctl</code>, <code>io_uring</code>,
-                and filesystem parsers) on a single shared kernel. By contrast, a hardware-enforced hypervisor exposes
-                only a narrow CPU/memory/virtio interface—which is why multi-tenant public clouds (AWS EC2/Lambda,
-                GCP, Azure) wrap container workloads inside VMs or microVMs.
+                Public clouds (AWS EC2/Lambda, GCP, Azure) routinely run Kubernetes/container pods <em>inside</em> VMs or
+                microVMs: containers provide packaging and fast deployment, while the VMM provides the hard multi-tenant
+                security boundary.
               </Callout>
             </>
           ),
@@ -535,17 +565,36 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                Historically, textbook diagrams drew a rigid line between Type 1 (bare-metal) and Type 2 (hosted).
-                Linux <strong>KVM</strong> (merged in Linux 2.6.20, 2007) proved that building a new scheduler, page
-                allocator, and thousands of NIC/NVMe drivers inside a bespoke bare-metal hypervisor is unnecessary
-                duplication.
+                Compare the three columns in the architecture diagram from left to right to see how Linux{' '}
+                <strong>KVM</strong> unified two historically separate worlds:
               </p>
+              <ol>
+                <li>
+                  <strong>Type 1 (Bare-Metal VMM — left):</strong> Hypervisors like Xen, VMware ESXi, and Microsoft
+                  Hyper-V boot directly on silicon with no general-purpose host OS underneath. Because a minimal
+                  hypervisor kernel lacks thousands of storage/NIC drivers, Type 1 designs either embed drivers into a
+                  monolithic hypervisor (ESXi) or delegate I/O to a privileged control VM such as Xen{' '}
+                  <code>Dom0</code> or the Hyper-V root partition.
+                </li>
+                <li>
+                  <strong>Type 2 (Hosted VMM — center):</strong> Programs like QEMU-TCG or desktop VirtualBox launch
+                  as ordinary user-space applications on top of macOS, Windows, or Linux. Without kernel virtualization
+                  hooks, every guest privilege transition or memory access must pass through user-space translation and
+                  host OS abstractions.
+                </li>
+                <li>
+                  <strong>Hybrid (Linux KVM — right):</strong> Merged into Linux 2.6.20 (2007),{' '}
+                  <code>kvm.ko</code> turns the existing Linux kernel into a bare-metal Type 1 hypervisor. Each guest{' '}
+                  <code>vCPU</code> is scheduled as a normal Linux thread by <strong>CFS/EEVDF</strong> alongside
+                  ordinary processes, reusing Linux&apos;s battle-tested <strong>NUMA</strong> allocator and hardware
+                  drivers while delegating device emulation to a lean user-space VMM (QEMU, Cloud Hypervisor, or
+                  Firecracker).
+                </li>
+              </ol>
               <Callout kind="production" title="Why Cloud Providers Converged on KVM + Custom User-Space VMMs">
-                In production Linux clouds, <code>kvm.ko</code> handles CPU and memory virtualization directly on
-                hardware, while a minimal user-space VMM (such as <strong>QEMU</strong>, <strong>Cloud Hypervisor</strong>,
-                or AWS <strong>Firecracker</strong>) supplies only the device model and control plane. Because each VM
-                is simply a Linux process with <code>vCPU</code> threads, operators manage VMs using standard{' '}
-                <code>cgroup v2</code>, <code>taskset</code>, and <code>perf</code> tooling.
+                Because each VM is simply a Linux process with <code>vCPU</code> threads, cloud operators control VMs
+                using standard <code>cgroup v2</code>, <code>taskset</code>, and <code>perf</code> tooling—avoiding the
+                maintenance burden of a parallel driver ecosystem.
               </Callout>
             </>
           ),
@@ -563,7 +612,7 @@ export const virtualizationTheoryCpuTopic: Topic = {
           id: 'check-hypervisor-isolation',
           title: 'Retrieval Check: Isolation Boundaries & KVM Architecture',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 9.1.1',
+          tag: 'Retrieval Check · Section 10.1.1',
           fragments: 0,
           takeaway:
             'KVM executes guest vCPUs directly on bare-metal hardware via kvm.ko while scheduling each vCPU as a standard Linux thread.',
@@ -598,11 +647,21 @@ export const virtualizationTheoryCpuTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This dual nature—<strong>bare-metal hardware execution</strong> for guest code paired with{' '}
-              <strong>standard Linux thread scheduling</strong> for vCPUs—explains why KVM powers both heavy enterprise
-              VMs and sub-second serverless microVMs.
-            </p>
+            <>
+              <p>
+                <strong>Debrief:</strong> Option B captures the defining insight of Linux KVM&apos;s hybrid model.
+                Because each guest <code>vCPU</code> runs inside a standard host OS thread calling{' '}
+                <code>ioctl(KVM_RUN)</code>, Linux&apos;s <code>cgroup v2</code> CPU quotas and EEVDF/CFS scheduler
+                throttle that thread identically to any other process. Yet inside that thread, hardware VT-x/AMD-V
+                gives the guest its own private Ring-0 kernel—so tenant <code>SYSCALL</code>s and kernel bugs never
+                touch the host Linux kernel.
+              </p>
+              <p>
+                Why the other options fail: Option A describes software emulation/binary translation rather than KVM
+                hardware execution; Option C describes Xen rather than KVM; Option D confuses OS containers (which
+                share the host kernel) with hardware VMs.
+              </p>
+            </>
           ),
         },
       ],
@@ -687,22 +746,38 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                Why does <strong>Trap-and-Emulate</strong> require <MathFormula tex="\mathcal{S} \subseteq \mathcal{P}" />?
-                Imagine running a Guest OS in a de-privileged hardware ring (e.g., Ring 1 instead of Ring 0) while the
-                VMM occupies Ring 0:
+                Walk through the Venn diagram on the left versus the right to see why{' '}
+                <strong>Popek &amp; Goldberg (1974)</strong> drew the exact condition{' '}
+                <MathFormula tex="\mathcal{S}_{\text{sensitive}} \subseteq \mathcal{P}_{\text{privileged}}" />:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  Every <strong>innocuous</strong> instruction (<code>ADD</code>, <code>MOV</code>, <code>JMP</code>)
-                  executes directly on silicon at full native speed (<strong>Efficiency</strong>).
+                  <strong>Goal of Trap-and-Emulate:</strong> Place the Guest OS in a de-privileged mode (such as{' '}
+                  <code>Ring 1</code>) while the VMM owns the real highest privilege mode (<code>Ring 0</code>).
                 </li>
                 <li>
-                  Every <strong>sensitive</strong> instruction (anything that reads or mutates real machine privilege,
-                  page tables, or interrupt state) must be <strong>privileged</strong> so that executing it in Ring 1
-                  automatically raises a hardware trap into the Ring-0 VMM, which emulates its effect on virtual
-                  state (<strong>Equivalence</strong> &amp; <strong>Resource Control</strong>).
+                  <strong>Innocuous instructions (outer ring):</strong> Arithmetic, branches, and register moves (
+                  <code>ADD</code>, <code>MOV</code>, <code>JMP</code>) run directly on silicon at native speed—this
+                  satisfies <strong>Efficiency</strong>.
                 </li>
-              </ul>
+                <li>
+                  <strong>Control- and Behavior-Sensitive instructions (inner green oval):</strong> Any instruction
+                  that alters machine configuration (page tables, interrupt mask) or whose outcome changes based on real
+                  privilege level must lie <em>completely inside</em> the blue <strong>Privileged</strong> oval so that
+                  executing it outside Ring 0 triggers a hardware trap into the VMM.
+                </li>
+                <li>
+                  <strong>VMM emulation preserves Equivalence &amp; Resource Control:</strong> On each trap, the Ring-0
+                  VMM inspects the faulting guest instruction, updates the VM&apos;s <em>virtual</em> registers/tables,
+                  and resumes the guest—making the guest behave identically to bare metal while never touching real
+                  host resources.
+                </li>
+              </ol>
+              <Callout kind="invariant" title="Why the Right Venn Diagram Breaks">
+                Whenever any instruction sits in <code>Sensitive \ Privileged</code> (the protruding red crescent on
+                the right), a de-privileged guest can execute it <em>without trapping</em>—either silently failing or
+                reading real host machine state.
+              </Callout>
             </>
           ),
           terms: ['Popek–Goldberg Theorem', 'Trap-and-Emulate'],
@@ -781,10 +856,11 @@ export const virtualizationTheoryCpuTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       Suppose a Guest OS executes <code>CLI</code> (which traps via General Protection Fault [<code>#GP</code>]),
-                      or pops a saved <code>EFLAGS</code> image via <code>POPF</code> to disable interrupts before
-                      modifying a kernel runqueue. Because <code>POPF</code> silently ignores <code>IF</code> changes
-                      when <code>CPL &gt; IOPL</code> without raising <code>#GP</code>, interrupts remain enabled and
-                      the guest corrupts its own kernel!
+                      or pops a saved <code>EFLAGS</code> (x86 processor status/flags register) image via{' '}
+                      <code>POPF</code> to disable interrupts before modifying a kernel runqueue. Because{' '}
+                      <code>POPF</code> silently ignores <code>IF</code> changes when{' '}
+                      <code>CPL &gt; IOPL</code> (I/O Privilege Level, bits 12–13 of <code>EFLAGS</code>) without raising{' '}
+                      <code>#GP</code>, interrupts remain enabled and the guest corrupts its own kernel!
                     </p>
                   </div>
                 </Fragment>
@@ -804,15 +880,35 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                Every student should memorize at least three of the classic x86 virtualization holes:{' '}
-                <code>SGDT</code>/<code>SIDT</code>/<code>SLDT</code>, <code>SMSW</code>, and <code>POPF</code>{' '}
-                (plus <code>PUSHF</code>, <code>LAR</code>, <code>LSL</code>, <code>VERR</code>, <code>VERW</code>,{' '}
-                <code>PUSH CS/SS/DS/ES</code>, <code>CALL FAR</code>/<code>RET FAR</code>/<code>INT n</code> semantics).
+                Step through the four rows of the table to see how classic 32-bit x86 failed both halves of{' '}
+                <strong>Popek–Goldberg</strong> when a Guest OS was placed in <code>Ring 1</code>:
               </p>
+              <ol>
+                <li>
+                  <strong>Silent Control-Sensitive Drop (<code>POPF</code>):</strong> When the guest kernel runs in{' '}
+                  <code>Ring 1</code> (<code>CPL = 1 &gt; IOPL = 0</code>), executing <code>POPF</code> to clear the
+                  Interrupt Flag (<code>IF = 0</code>) does <em>not</em> raise <code>#GP</code>; silicon simply ignores
+                  the <code>IF</code> bit! The guest kernel proceeds into a critical section believing interrupts are
+                  masked while hardware interrupts can still fire mid-mutation.
+                </li>
+                <li>
+                  <strong>Silent Descriptor Leaks (<code>SGDT / SIDT / SLDT</code>):</strong> These instructions read the
+                  CPU&apos;s Global/Interrupt/Local Descriptor Table base registers—and on classic x86 they were
+                  unprivileged! A Ring-1 guest reading <code>SIDT</code> learns the <em>real host</em> IDT address
+                  instead of trapping to receive its virtualized table.
+                </li>
+                <li>
+                  <strong>Control-Register &amp; Privilege Leaks (<code>SMSW</code>, <code>MOV AX, CS</code>,{' '}
+                  <code>PUSHF</code>):</strong> <code>SMSW</code> leaks the lower 16 bits of real <code>CR0</code>,
+                  while <code>MOV AX, CS</code> reveals <code>CPL == 1</code> instead of <code>0</code>, breaking OS
+                  boot checks that assert Ring-0 ownership.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Silent Drops Are Worse Than Slow Traps">
                 If an instruction traps too often, performance drops. If a sensitive instruction fails to trap at all,
-                <strong>correctness and isolation fail silently</strong>: the guest observes host descriptor locations or
-                believes interrupts are masked when they are not.
+                <strong>correctness and isolation fail silently</strong>—making pure Trap-and-Emulate mathematically
+                impossible on classic IA-32/x86 (17 sensitive-unprivileged instructions cataloged by Robin &amp; Irvine,
+                2000).
               </Callout>
             </>
           ),
@@ -905,14 +1001,36 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                Surprise insight from Adams &amp; Agesen (ASPLOS 2006): First-generation hardware VT-x (without EPT/VPID)
-                was actually <em>slower</em> than VMware&apos;s software Binary Translation on trap-heavy workloads
-                because early VM-Exits cost ~2,400 cycles whereas software BT could patch <code>CLI</code>/<code>STI</code>{' '}
-                into fast inline memory writes without exiting to the VMM! Once hardware added <strong>EPT/NPT</strong>{' '}
-                and <strong>VPID</strong> (and cut VM-Exit latency), hardware virtualization won decisively—while{' '}
-                <strong>paravirtualized I/O (<code>virtio</code>) and PV clocks/spinlocks</strong> survived as hybrid
-                software optimizations on top of VT-x/AMD-V.
+                Walk across the three historical eras to see how each solved x86&apos;s 17 virtualization holes without
+                violating Popek–Goldberg isolation:
               </p>
+              <ol>
+                <li>
+                  <strong>Dynamic Binary Translation (BT — VMware 1999):</strong> Kept unmodified Guest OS kernels in{' '}
+                  <code>Ring 1</code>, scanned kernel basic blocks just-in-time before execution, and rewrote the
+                  unsafe non-trapping instructions (<code>POPF</code>, <code>SGDT</code>, <code>CLI</code>) into safe
+                  inline sequences targeting virtualized vCPU state (shown in the rewrite bar at the bottom). Safe
+                  user-mode <code>Ring 3</code> instructions still executed natively at full speed.
+                </li>
+                <li>
+                  <strong>Paravirtualization (PV — Xen 2003):</strong> Avoided binary rewriting by patching Guest OS
+                  source code directly so sensitive operations (like <code>POPF</code> or page-table updates) became
+                  explicit <strong>hypercalls</strong> (<code>INT 0x82</code>) into the hypervisor, allowing batched
+                  updates at the cost of requiring modified guest kernels (and struggling with closed-source Windows).
+                </li>
+                <li>
+                  <strong>Hardware Extensions (Intel VT-x 2005 / AMD-V 2006 / ARMv8 EL2):</strong> Fixed the ISA
+                  itself by introducing an orthogonal guest execution mode so unmodified kernels run natively in real
+                  guest <code>Ring 0</code> while configurable hardware bitmaps trap hypervisor-sensitive events.
+                </li>
+              </ol>
+              <Callout kind="production" title="Surprise Lesson From Adams &amp; Agesen (ASPLOS 2006)">
+                First-generation hardware VT-x (before EPT and VPID) was actually <em>slower</em> than VMware&apos;s
+                software Binary Translation on trap-heavy workloads: early VM-Exits cost ~2,400 cycles, whereas BT
+                patched <code>CLI</code>/<code>STI</code> into fast inline memory writes with zero exits! Once silicon
+                added <strong>EPT/NPT</strong> and <strong>VPID</strong>, hardware VT-x won decisively—while PV I/O (
+                <code>virtio</code>), PV clocks, and PV spinlocks survived as hybrid software speedups atop VT-x.
+              </Callout>
             </>
           ),
           terms: ['Dynamic Binary Translation (BT)', 'Paravirtualization (PV)', 'Hypercall'],
@@ -935,7 +1053,7 @@ export const virtualizationTheoryCpuTopic: Topic = {
           id: 'check-popek-goldberg-popf',
           title: 'Retrieval Check: Popek–Goldberg & x86 Virtualization Holes',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 9.1.2',
+          tag: 'Retrieval Check · Section 10.1.2',
           fragments: 0,
           takeaway:
             'Classic x86 violated Popek–Goldberg because sensitive instructions like POPF and SGDT did not trap in Ring 1, requiring Binary Translation, Paravirtualization, or Intel VT-x/AMD-V.',
@@ -970,11 +1088,21 @@ export const virtualizationTheoryCpuTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how clean the distinction is: <strong>Privileged</strong> means &ldquo;traps when CPL &gt; 0,&rdquo;
-              while <strong>Sensitive</strong> means &ldquo;reads or alters machine state/privilege.&rdquo; Classic x86
-              had 17 instructions in <code>Sensitive \ Privileged</code>.
-            </p>
+            <>
+              <p>
+                <strong>Debrief:</strong> Option D pinpoints the classic x86 bug: <strong>Privileged</strong> means
+                &ldquo;traps via <code>#GP</code> when executed outside Ring 0,&rdquo; while <strong>Sensitive</strong>{' '}
+                means &ldquo;reads or mutates real machine privilege/interrupt/table state.&rdquo; Because{' '}
+                <code>POPF</code> in Ring 1 silently drops writes to the Interrupt Flag (<code>IF</code>) when{' '}
+                <code>CPL &gt; IOPL</code> instead of trapping, it sits in <code>Sensitive \ Privileged</code> and
+                breaks Trap-and-Emulate.
+              </p>
+              <p>
+                Why the other options fail: Option A wrongly assumes x86 traps all sensitive instructions; Option B
+                confuses <code>POPF</code> (flags) with <code>CR3</code> (page tables); Option C describes Intel VT-x
+                VMX Non-Root mode, which did not exist on classic IA-32 hardware.
+              </p>
+            </>
           ),
         },
       ],
@@ -1010,7 +1138,7 @@ export const virtualizationTheoryCpuTopic: Topic = {
               <VmxRootNonRootSvg />
               <BitField
                 title="Logical Regions of the 4 KiB Virtual Machine Control Structure (VMCS)"
-                wordWidthLabel="6 architectural VMCS regions (accessed via VMREAD / VMWRITE)"
+                wordWidthLabel="5 rendered VMCS region groups (6 architectural regions via VMREAD / VMWRITE)"
                 defaultSelectedId="guest-state"
                 segments={[
                   {
@@ -1054,7 +1182,7 @@ export const virtualizationTheoryCpuTopic: Topic = {
                     widthWeight: 1.6,
                     tone: 'teal',
                     description:
-                      'Governs transition side-effects such as saving/loading Model-Specific Registers (MSRs), switching IA32_EFER (64-bit mode), and injecting pending virtual interrupts on entry.',
+                      'Combines two architectural control regions (VM-Exit Controls and VM-Entry Controls) governing transition side-effects: saving/loading Model-Specific Registers (MSRs), switching IA32_EFER (64-bit mode), and injecting pending virtual interrupts on entry.',
                     hardwareEffect: 'Injects virtual IRQ/NMI directly upon VMRESUME without extra guest traps.',
                   },
                   {
@@ -1077,7 +1205,8 @@ export const virtualizationTheoryCpuTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Host enables VMX via <code>VMXON</code>, activates a vCPU&apos;s VMCS via <code>VMPTRLD</code>,
                       enters the guest the first time with <code>VMLAUNCH</code>, and re-enters on subsequent slices with{' '}
-                      <code>VMRESUME</code>. (AMD-V uses the analogous <code>VMRUN</code> + <code>VMCB</code> control block.)
+                      <code>VMRESUME</code>. (AMD-V uses the analogous <code>VMRUN</code> +{' '}
+                      <strong>Virtual Machine Control Block (VMCB)</strong>, AMD&apos;s 4 KiB control structure.)
                     </p>
                   </div>
                 </Fragment>
@@ -1098,14 +1227,47 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly VMX solves the classic x86 dilemma: instead of cramping both Hypervisor and Guest OS
-                into the 4 rings of one hierarchy, Intel added a perpendicular boolean dimension—<strong>VMX Root</strong>{' '}
-                vs. <strong>VMX Non-Root</strong>. Both sides keep Rings 0–3 intact!
+                Trace the diagram and the interactive <strong>VMCS BitField</strong> together to see how Intel VT-x
+                eliminates Ring-1 deprivileging completely:
               </p>
+              <ol>
+                <li>
+                  <strong>Two orthogonal modes (Left vs. Right):</strong> Instead of squeezing Host VMM and Guest OS into
+                  one set of Rings 0–3, VMX adds an orthogonal CPU mode bit: <strong>VMX Root</strong> (for host
+                  Linux/KVM and QEMU/Firecracker) and <strong>VMX Non-Root</strong> (for the guest). Inside VMX
+                  Non-Root, the guest OS runs in real <code>Ring 0</code>, so guest <code>SYSCALL</code> transitions
+                  stay inside the VM and instructions like <code>SGDT</code>/<code>POPF</code> operate cleanly on
+                  virtualized guest state.
+                </li>
+                <li>
+                  <strong>The 4 KiB VMCS mediates every transition (Center):</strong> Before running a vCPU, KVM
+                  executes <code>VMPTRLD</code> to bind that vCPU&apos;s 4 KiB VMCS, then populates its architectural
+                  regions via <code>VMWRITE</code>:
+                  <ul>
+                    <li>
+                      <em>Region 1 (Guest-State):</em> Loaded into CPU registers on <code>VMLAUNCH</code>/
+                      <code>VMRESUME</code> and saved automatically on <code>VM-Exit</code>.
+                    </li>
+                    <li>
+                      <em>Region 2 (Host-State):</em> Loaded atomically on every <code>VM-Exit</code> so KVM begins
+                      executing cleanly in VMX Root Ring 0.
+                    </li>
+                    <li>
+                      <em>Region 3 &amp; 4 (Exec / Exit / Entry Controls):</em> Pin- and processor-based bitmasks
+                      deciding which instructions (e.g., <code>CPUID</code>, <code>HLT</code>, I/O ports, MSRs, or PLE
+                      loops) trigger exits, plus MSR save/restore and virtual interrupt injection.
+                    </li>
+                    <li>
+                      <em>Region 5 (VM-Exit Information):</em> Read-only hardware diagnostics (<code>EXIT_REASON</code>,
+                      qualification, faulting GPA) read by KVM via <code>VMREAD</code> to dispatch the right handler.
+                    </li>
+                  </ul>
+                </li>
+              </ol>
               <Callout kind="invariant" title="VMCS Must Never Be Accessed by Normal MOV Stores">
-                The CPU caches active VMCS fields inside internal silicon buffers. Host KVM must read and configure fields
-                exclusively via <code>VMREAD</code> and <code>VMWRITE</code> after <code>VMPTRLD</code>—writing raw
-                memory bytes into the 4 KiB VMCS backing page produces undefined hardware state.
+                The CPU caches active VMCS fields inside internal silicon buffers. Host KVM must read and configure
+                fields exclusively via <code>VMREAD</code> and <code>VMWRITE</code> after <code>VMPTRLD</code>—writing
+                raw memory bytes into the 4 KiB VMCS backing page produces undefined hardware state.
               </Callout>
             </>
           ),
@@ -1182,12 +1344,12 @@ export const virtualizationTheoryCpuTopic: Topic = {
                 title="Control-Boundary Crossing Cost Comparison (Approximate Cycles / Latency)"
                 defaultScale="log"
                 items={[
-                  { label: 'vDSO read (clock_gettime)', sublabel: 'User-space mapped page, zero mode switch', value: 45, displayValue: '~45 cyc (~15 ns)', tone: 'ok' },
-                  { label: 'Linux SYSCALL (getpid)', sublabel: 'Ring 3 → Ring 0 + KPTI / Meltdown check', value: 300, displayValue: '~300 cyc (~100 ns)', tone: 'accent' },
+                  { label: 'vDSO read (clock_gettime)', sublabel: 'Virtual Dynamic Shared Object (user-mapped page, 0 mode switch)', value: 45, displayValue: '~45 cyc (~15 ns)', tone: 'ok' },
+                  { label: 'Linux SYSCALL (getpid)', sublabel: 'Ring 3 → Ring 0 + Kernel Page-Table Isolation (KPTI / Meltdown)', value: 300, displayValue: '~300 cyc (~100 ns)', tone: 'accent' },
                   { label: 'In-Kernel VM-Exit + VMRESUME', sublabel: 'CPUID / EPT handler in kvm.ko (no Ring 3)', value: 1200, displayValue: '~800–1,500 cyc', tone: 'warn' },
                   { label: 'Userspace VM-Exit (KVM_EXIT_IO)', sublabel: 'VMX Non-Root → KVM → QEMU → VMRESUME', value: 2500, displayValue: '~2,000–4,000 cyc', tone: 'danger' },
                 ]}
-                footnote="Log scale highlights why crossing into Ring 3 VMM costs ~50x a vDSO call and ~8x a Linux syscall—plus Spectre/MDS mitigation flushes (IBPB / VERW) on cross-tenant exits."
+                footnote="Log scale highlights why crossing into Ring 3 VMM costs ~50x a vDSO call and ~8x a Linux syscall—plus Spectre / Microarchitectural Data Sampling (MDS) flushes (IBPB / VERW buffer scrub) on cross-tenant exits."
               />
 
               <div className="lab-grid-2">
@@ -1196,9 +1358,10 @@ export const virtualizationTheoryCpuTopic: Topic = {
                     <div className="panel-box-title">1. Direct vs. Microarchitectural Cost</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Saving/restoring dozens of control registers in microcode accounts for ~800–2,000 cycles directly.
-                      Indirectly, Spectre/MDS mitigations often flush the{' '}
-                      <strong>Branch Prediction Unit (BPU)</strong> via Indirect Branch Prediction Barrier (<code>IBPB</code>)
-                      or clear CPU buffers (<code>VERW</code>) and evict <strong>Level-1 Data Cache (L1d)</strong> lines!
+                      Indirectly, Spectre / Microarchitectural Data Sampling (<strong>MDS</strong>) mitigations often
+                      flush the <strong>Branch Prediction Unit (BPU)</strong> via Indirect Branch Prediction Barrier (
+                      <code>IBPB</code>) or scrub CPU staging buffers with <strong><code>VERW</code></strong> and evict{' '}
+                      <strong>Level-1 Data Cache (L1d)</strong> lines!
                     </p>
                   </div>
                 </Fragment>
@@ -1208,10 +1371,12 @@ export const virtualizationTheoryCpuTopic: Topic = {
                       2. Design Rule: Keep Fast Paths In-Guest or In-Kernel
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Modern KVM avoids VM-Exits aggressively: <strong><code>vDSO</code></strong> + paravirtual{' '}
-                      <code>kvmclock</code> lets guests read time with 0 exits; <strong><code>x2APIC</code> / posted
-                      interrupts</strong> deliver virtual IRQs without exiting; and <code>ioeventfd</code> avoids
-                      bouncing to Ring 3 on every I/O doorbell.
+                      Modern KVM avoids VM-Exits aggressively: <strong><code>vDSO</code></strong> (kernel-mapped
+                      user page) + paravirtual <strong><code>kvmclock</code></strong> (shared-memory guest clock) lets
+                      guests read time with 0 exits; <strong><code>x2APIC</code></strong> (MSR-based interrupt
+                      controller with hardware posted interrupts) delivers virtual IRQs without exiting; and{' '}
+                      <strong><code>ioeventfd</code></strong> (Linux eventfd kernel-bypass doorbell) avoids bouncing to
+                      Ring 3 on every I/O kick.
                     </p>
                   </div>
                 </Fragment>
@@ -1221,12 +1386,41 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the huge cost difference between an <strong>in-kernel VM-Exit</strong> (handled entirely inside{' '}
-                <code>kvm.ko</code>, e.g., virtual APIC timer or EPT fault resolution) and a{' '}
-                <strong>userspace VM-Exit</strong> (returning out of <code>ioctl(KVM_RUN)</code> to QEMU or Firecracker).
-                Fast virtual devices put their data plane in kernel or dedicated threads so the vCPU thread does not stall
-                on Ring-3 round-trips.
+                Walk through the <strong>5-step SequenceDiagram</strong> alongside the <strong>log-scale MetricChart</strong>{' '}
+                to see where every cycle goes during a VM-Exit round-trip:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Trigger):</strong> The guest vCPU executes an intercepted instruction (e.g.,{' '}
+                  <code>CPUID</code>, which exits unconditionally, or <code>OUTB</code> hitting a 1 bit in the VMCS I/O
+                  Bitmap).
+                </li>
+                <li>
+                  <strong>Step 2 (Hardware VM-Exit state swap, ~450–1,000 cycles):</strong> CPU microcode freezes the
+                  guest, writes guest registers into the VMCS Guest-State Area, records <code>EXIT_REASON</code>, loads
+                  the VMCS Host-State Area, and jumps into <code>kvm.ko</code> in VMX Root Ring 0.
+                </li>
+                <li>
+                  <strong>Step 3 &amp; 4 (In-Kernel vs. Userspace VMM, +150–400 + 200+ cycles):</strong> If{' '}
+                  <code>kvm.ko</code> can handle the exit directly (e.g., virtual APIC timer, EPT page fault, or
+                  standard <code>CPUID</code>), it skips Steps 3–4 completely (~800–1,500 cycles total in the chart). If
+                  it must emulate a legacy userspace device (e.g., serial port <code>KVM_EXIT_IO</code>),{' '}
+                  <code>ioctl(KVM_RUN)</code> returns to QEMU/Firecracker in Ring 3, pushing the round-trip to
+                  ~2,000–4,000 cycles.
+                </li>
+                <li>
+                  <strong>Step 5 (VMRESUME + indirect microarchitectural tax, ~400–900 cycles):</strong> Hardware
+                  restores guest state and resumes the vCPU, but Spectre/MDS security barriers (<code>IBPB</code> and{' '}
+                  <code>VERW</code>) and L1d/BPU pollution slow down the next hundreds of guest instructions.
+                </li>
+              </ol>
+              <Callout kind="production" title="Reading the MetricChart Log Scale">
+                A userspace VM-Exit (~2,500 cycles) is roughly <strong>8×</strong> slower than a Linux{' '}
+                <code>SYSCALL</code> (~300 cycles with KPTI) and <strong>55×</strong> slower than a{' '}
+                <code>vDSO</code> clock read (~45 cycles)—which is why production VMMs keep timekeeping (
+                <code>kvmclock</code>), interrupts (posted <code>x2APIC</code>), and I/O doorbells (
+                <code>ioeventfd</code>) off the Ring-3 exit path.
+              </Callout>
             </>
           ),
           terms: ['VM-Exit', 'KVM_RUN'],
@@ -1280,12 +1474,38 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                Before calling <code>vcpu_loop()</code>, the VMM also calls <code>ioctl(kvm_fd, KVM_CREATE_VM, 0)</code>{' '}
-                and <code>ioctl(vm_fd, KVM_SET_USER_MEMORY_REGION, ...)</code> to register an anonymous{' '}
-                <code>mmap()</code> region as the VM&apos;s Guest Physical Memory (<code>GPA</code> 0..RAM). That entire
-                architecture—less than ~100 lines of C for a toy VMM—is the exact foundation beneath QEMU, Cloud
-                Hypervisor, crosvm, and Firecracker!
+                Walk line-by-line through <code>vcpu_loop(int kvm_fd, int vm_fd)</code> to see how every KVM hypervisor
+                (QEMU, Cloud Hypervisor, crosvm, and Firecracker) actually runs a virtual CPU from user space:
               </p>
+              <ol>
+                <li>
+                  <strong>Prerequisite before this loop:</strong> The VMM opened <code>/dev/kvm</code> (getting{' '}
+                  <code>kvm_fd</code>), created a VM (<code>vm_fd = ioctl(kvm_fd, KVM_CREATE_VM, 0)</code>), and
+                  registered anonymous <code>mmap()</code> guest RAM via{' '}
+                  <code>ioctl(vm_fd, KVM_SET_USER_MEMORY_REGION, ...)</code>.
+                </li>
+                <li>
+                  <strong>Lines 2–5 (vCPU &amp; shared <code>kvm_run</code> page):</strong>{' '}
+                  <code>KVM_CREATE_VCPU</code> allocates a kernel vCPU object and its 4 KiB VMCS. Next,{' '}
+                  <code>KVM_GET_VCPU_MMAP_SIZE</code> queries the exact kernel struct size, and{' '}
+                  <code>mmap(..., MAP_SHARED, vcpu_fd, 0)</code> maps <code>struct kvm_run *run</code> into both kernel
+                  and user virtual memory so exit payloads never require extra <code>read()</code>/<code>copy_to_user</code>{' '}
+                  syscalls.
+                </li>
+                <li>
+                  <strong>Lines 6–10 (Entering the guest with <code>KVM_RUN</code>):</strong> Calling{' '}
+                  <code>ioctl(vcpu_fd, KVM_RUN, 0)</code> transitions the host thread into <code>kvm.ko</code>, runs{' '}
+                  <code>VMLAUNCH</code>/<code>VMRESUME</code>, and stays in VMX Non-Root until an unhandled exit or
+                  host POSIX signal (<code>EINTR</code>, which simply loops and re-enters).
+                </li>
+                <li>
+                  <strong>Lines 11–24 (Dispatching <code>run-&gt;exit_reason</code>):</strong> When{' '}
+                  <code>KVM_RUN</code> returns, the VMM switches on <code>run-&gt;exit_reason</code>: handling Port
+                  I/O (<code>KVM_EXIT_IO</code>, reading payload bytes at <code>(uint8_t *)run + run-&gt;io.data_offset</code>),
+                  unbacked <code>KVM_EXIT_MMIO</code> device registers, idle <code>KVM_EXIT_HLT</code>, or invalid VMCS
+                  state (<code>KVM_EXIT_FAIL_ENTRY</code>) before looping back into <code>KVM_RUN</code>.
+                </li>
+              </ol>
             </>
           ),
           terms: ['KVM_RUN'],
@@ -1331,9 +1551,10 @@ export const virtualizationTheoryCpuTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>Pause-Loop Exiting (PLE)</strong> configures the VMCS to VM-Exit if a guest executes
                       repeated <code>PAUSE</code> instructions within <code>PLE_Gap</code>/<code>PLE_Window</code>{' '}
-                      cycles, letting KVM yield to the lock holder. Better yet, <strong>PV <code>qspinlock</code></strong>{' '}
-                      sleeps via <code>HLT</code>/hypercall and wakes via <code>KVM_HC_KICK_CPU</code> Inter-Processor
-                      Interrupt (IPI).
+                      cycles, letting KVM yield to the lock holder. Better yet, paravirtualized queued spinlock (
+                      <strong>PV <code>qspinlock</code></strong>, Linux&apos;s scalable FIFO kernel lock) sleeps via{' '}
+                      <code>HLT</code>/hypercall and wakes via <code>KVM_HC_KICK_CPU</code> Inter-Processor Interrupt
+                      (IPI).
                     </p>
                   </div>
                 </Fragment>
@@ -1343,23 +1564,40 @@ export const virtualizationTheoryCpuTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Staff/Principal Production Triage Checklist:</strong>
+                Walk left-to-right across the two vCPU timelines in <code>LockHolderPreemptionSvg</code> to diagnose
+                double scheduling:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  Inside the guest, run <code>mpstat -P ALL 1</code> or <code>top</code>: persistent{' '}
-                  <code>%st &gt; 5%</code> indicates host vCPU overcommit or noisy-neighbor throttling.
+                  <strong>Green start (<code>vCPU 0</code>):</strong> <code>vCPU 0</code> acquires a guest kernel
+                  spinlock (<code>spin_lock(&amp;rq)</code>). Normally a spinlock is held for tens of nanoseconds.
                 </li>
                 <li>
-                  On the hypervisor host, run <code>kvm_stat</code> (or <code>perf kvm stat report</code>) to break
-                  down exit rates by reason: spikes in <code>PAUSE_INSTRUCTION</code> prove active Lock-Holder
-                  Preemption; spikes in <code>HLT</code> or <code>EXTERNAL_INTERRUPT</code> reveal timer/IRQ storms.
+                  <strong>Red dashed bar (Host preemption → <code>%st</code>):</strong> Because the host scheduler
+                  (CFS/EEVDF) has no visibility into guest kernel locks, on an overcommitted host it preempts{' '}
+                  <code>vCPU 0</code>&apos;s thread for milliseconds to run another tenant. The guest sees this lost CPU
+                  quantum as <strong>Steal Time (<code>%st</code>)</strong>.
                 </li>
                 <li>
-                  Latency-critical databases and HFT guests disable CPU overcommit entirely by 1:1 pinning vCPUs to
-                  dedicated physical cores (<code>virsh vcpupin</code> / <code>isolcpus</code>) and disabling PLE exits.
+                  <strong>Amber bar (<code>vCPU 1</code> spinning blind):</strong> Meanwhile, <code>vCPU 1</code>{' '}
+                  tries to acquire the same lock and burns 100% CPU executing <code>PAUSE</code> in a tight loop waiting
+                  for a lock holder that isn&apos;t even scheduled!
                 </li>
-              </ul>
+                <li>
+                  <strong>Purple bar (Hardware PLE rescue):</strong> With <strong>Pause-Loop Exiting (PLE)</strong>{' '}
+                  enabled in the VMCS, repeated <code>PAUSE</code> instructions exceeding <code>PLE_Window</code>{' '}
+                  trigger a <code>PAUSE_INSTRUCTION</code> VM-Exit so KVM yields <code>vCPU 1</code>&apos;s core to
+                  let <code>vCPU 0</code> finish and unlock. Better still, <strong>PV <code>qspinlock</code></strong>{' '}
+                  halts immediately and wakes via a hypercall kick.
+                </li>
+              </ol>
+              <Callout kind="production" title="Staff/Principal Production Triage Checklist">
+                Inside the guest, run <code>mpstat -P ALL 1</code>: persistent <code>%st &gt; 5%</code> signals host
+                vCPU overcommit. On the host, run <code>kvm_stat</code> or <code>perf kvm stat report</code>: spikes in{' '}
+                <code>PAUSE_INSTRUCTION</code> exits prove active Lock-Holder Preemption. Latency-critical databases
+                eliminate LHP entirely by pinning 1 vCPU : 1 physical core (<code>virsh vcpupin</code> /{' '}
+                <code>isolcpus</code>).
+              </Callout>
             </>
           ),
           terms: ['Lock-Holder Preemption (LHP)', 'Pause-Loop Exiting (PLE)', 'CPU Steal Time (%st)'],
@@ -1368,7 +1606,7 @@ export const virtualizationTheoryCpuTopic: Topic = {
           id: 'check-vcpu-lhp-ple',
           title: 'Retrieval Check: VM-Exits, LHP & Pause-Loop Exiting',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Retrieval Check · Section 9.1.3',
+          tag: 'Retrieval Check · Section 10.1.3',
           fragments: 0,
           takeaway:
             'High %st steal time paired with kvm_stat PAUSE_INSTRUCTION exits points directly to Lock-Holder Preemption under host CPU overcommit.',
@@ -1403,11 +1641,21 @@ export const virtualizationTheoryCpuTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Real-world remediation: move latency-sensitive multi-vCPU databases off overcommitted host pools (pin 1
-              vCPU : 1 physical core), or ensure paravirtualized spinlocks (<code>CONFIG_PARAVIRT_SPINLOCKS</code>) are
-              active so waiters sleep rather than burn cycles spinning.
-            </p>
+            <>
+              <p>
+                <strong>Debrief:</strong> Option A connects the two orthogonal observability signals from guest and
+                host: inside the guest, <code>%st = 18%</code> proves host EEVDF/CFS is preempting runnable vCPU
+                threads; on the host, <code>450,000 PAUSE_INSTRUCTION</code> VM-Exits/sec in <code>kvm_stat</code>{' '}
+                proves peer vCPUs are hitting the VMCS <code>PLE_Window</code> threshold while spinning on preempted
+                lock holders.
+              </p>
+              <p>
+                Why the other options fail: Option B mixes up classic Ring-1 <code>POPF</code> holes with PLE; Option C
+                confuses EPT page walks (<code>EPT_VIOLATION</code>, not <code>PAUSE_INSTRUCTION</code>); Option D
+                blames KSM memory merging for CPU steal time. Remediation: pin 1 vCPU : 1 physical core or ensure{' '}
+                <code>CONFIG_PARAVIRT_SPINLOCKS</code> is enabled.
+              </p>
+            </>
           ),
         },
       ],

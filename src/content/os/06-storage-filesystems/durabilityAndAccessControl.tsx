@@ -66,8 +66,8 @@ function VfsAuthPipelineSvg() {
 
       {/* Stage 3: LSM Hooks */}
       <rect x="446" y="44" width="212" height="106" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="552" y="63" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">
-        3. Restrictive LSM Hooks
+      <text x="552" y="63" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--purple)">
+        3. LSM (Linux Security Module) Hooks
       </text>
       <text x="552" y="80" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text)">
         security_inode_permission()
@@ -119,7 +119,7 @@ function VfsAuthPipelineSvg() {
 
       <rect x="430" y="176" width="396" height="60" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" />
       <text x="444" y="196" fontSize="9.6" fontWeight="700" fill="var(--purple)">
-        Mandatory Access Control (MAC via LSMs)
+        Mandatory Access Control (MAC via Linux Security Modules)
       </text>
       <text x="444" y="213" fontSize="8.4" fill="var(--text-secondary)">
         Kernel-enforced policy constrains EVEN the file owner or <tspan fontFamily="var(--font-mono)">uid=0</tspan>!
@@ -221,7 +221,7 @@ export const durabilityAndAccessControlTopic: Topic = {
                   to: 'blk',
                   label: 'fsync() / fdatasync() → Flush Dirty Folios + Metadata',
                   detail:
-                    'fdatasync() flushes data + size/extent metadata needed to retrieve it (skipping mtime/atime); fsync() flushes data + ALL inode metadata (forcing a JBD2 journal commit on ext4).',
+                    'fdatasync() flushes data + size/extent metadata needed to retrieve it (skipping mtime/atime); fsync() flushes data + ALL inode metadata (forcing a JBD2 journal commit on ext4, the Fourth Extended Filesystem).',
                   cost: '50–500 µs',
                 },
                 {
@@ -364,6 +364,14 @@ export const durabilityAndAccessControlTopic: Topic = {
           terms: ['atomic rename', 'renameat', 'dir-fsync', 'O_DIRECTORY', 'Raft/etcd', 'RocksDB MANIFEST'],
           notes: (
             <>
+              <p>
+                Overwriting a critical config or database manifest in place (<code>open(..., O_TRUNC)</code> followed by{' '}
+                <code>write()</code>) leaves a crash window where concurrent readers or a power failure observe an empty
+                or half-written file. This 5-step protocol prevents both torn reads and post-crash disappearances: write
+                the complete payload to a temp file in the <em>same</em> directory, flush its blocks and metadata via{' '}
+                <code>fsync(fd)</code>, atomically swap the directory pointer with <code>renameat()</code>, and finish
+                with <code>fsync(dir_fd)</code> so the updated parent directory entry itself reaches NAND flash.
+              </p>
               <Callout kind="production" title="Real-World Distributed Systems Contracts: Raft/etcd & RocksDB">
                 <ul>
                   <li>
@@ -403,8 +411,9 @@ export const durabilityAndAccessControlTopic: Topic = {
                     Git, HDFS, ZooKeeper, Mercurial, Redis, etc.).
                   </p>
                   <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                    They modeled the legal crash states of ext3, ext4, XFS, and Btrfs — revealing{' '}
-                    <strong>60 distinct crash vulnerabilities</strong>, many causing silent corruption or permanent data loss!
+                    They modeled the legal crash states of ext3, <strong>ext4</strong> (Fourth Extended Filesystem), XFS,
+                    and Btrfs — revealing <strong>60 distinct crash vulnerabilities</strong>, many causing silent
+                    corruption or permanent data loss!
                   </p>
                 </div>
               </Fragment>
@@ -429,7 +438,7 @@ export const durabilityAndAccessControlTopic: Topic = {
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     <li><strong>Never assume implicit FS ordering:</strong> Insert explicit <code>fsync</code>/<code>fdatasync</code> barriers between dependent writes.</li>
-                    <li><strong>Checksum every WAL record &amp; page:</strong> Detect torn writes on crash recovery and truncate/replay cleanly.</li>
+                    <li><strong>Checksum every WAL (Write-Ahead Log) record &amp; page:</strong> Detect torn writes on crash recovery and truncate/replay cleanly.</li>
                     <li><strong>Test with crash injection:</strong> Use Linux Device Mapper test targets <code>dm-flakey</code> (drops/corrupts writes on command) &amp; <code>dm-log-writes</code> (records every block I/O for deterministic crash replay) in CI!</li>
                   </ul>
                 </div>
@@ -845,7 +854,7 @@ export const durabilityAndAccessControlTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      3. Landlock LSM (Linux 5.13+ Unprivileged Self-Sandbox)
+                      3. Landlock LSM — Linux Security Module (5.13+ Unprivileged Self-Sandbox)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <li>Lets <strong>any unprivileged process</strong> irreversibly restrict its own future filesystem &amp; TCP access without root or global SELinux policy!</li>

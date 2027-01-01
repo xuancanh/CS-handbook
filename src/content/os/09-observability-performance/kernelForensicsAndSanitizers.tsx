@@ -107,7 +107,7 @@ function KdumpPipelineSvg() {
 function KernelSanitizersSvg() {
   return (
     <svg
-      viewBox="0 0 820 198"
+      viewBox="0 0 820 212"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Visual diagrams of Lockdep lock-class cycle detection, KASAN 8-to-1 shadow memory and ARM64 MTE pointer tag matching, and KCSAN software watchpoint race detection"
@@ -125,7 +125,7 @@ function KernelSanitizersSvg() {
       </defs>
 
       {/* Panel 1: Lockdep DAG */}
-      <rect x="8" y="8" width="256" height="182" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.4" />
+      <rect x="8" y="8" width="256" height="196" rx="8" fill="var(--bg-subtle)" stroke="var(--accent)" strokeWidth="1.4" />
       <text x="136" y="28" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
         1. Lockdep Lock-Class DAG
       </text>
@@ -146,30 +146,30 @@ function KernelSanitizersSvg() {
       <text x="136" y="96" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--danger)">CPU 3 (10:05) → CYCLE!</text>
 
       {/* IRQ inversion box */}
-      <rect x="22" y="108" width="228" height="70" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="136" y="124" textAnchor="middle" fontSize="9.3" fontWeight="650" fill="var(--text)">
+      <rect x="22" y="108" width="228" height="82" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="136" y="126" textAnchor="middle" fontSize="9.3" fontWeight="650" fill="var(--text)">
         Class (type) ≠ single instance
       </text>
-      <text x="136" y="140" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
+      <text x="136" y="143" textAnchor="middle" fontSize="8.9" fill="var(--text-secondary)">
         Also flags IRQ-safety inversions:
       </text>
-      <text x="136" y="155" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--danger)">
-        task holds L (IRQs ON) + hardirq takes L
+      <text x="136" y="160" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--danger)">
+        hold L (IRQs ON) + hardirq takes L
       </text>
-      <text x="136" y="170" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+      <text x="136" y="177" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
         Proves deadlock with ZERO contention!
       </text>
 
       {/* Panel 2: KASAN Shadow vs ARM64 MTE */}
-      <rect x="276" y="8" width="276" height="182" rx="8" fill="var(--bg-subtle)" stroke="var(--danger)" strokeWidth="1.4" />
+      <rect x="276" y="8" width="276" height="196" rx="8" fill="var(--bg-subtle)" stroke="var(--danger)" strokeWidth="1.4" />
       <text x="414" y="28" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--danger)">
         2. KASAN (8:1 Shadow) vs. ARM64 MTE
       </text>
 
       {/* Generic KASAN Shadow */}
       <rect x="290" y="38" width="248" height="62" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="414" y="53" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
-        Generic KASAN: shadow = (addr &gt;&gt; 3) + off
+      <text x="414" y="53" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--text)">
+        KASAN: shadow = (addr &gt;&gt; 3) + offset
       </text>
       <rect x="302" y="61" width="54" height="20" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="329" y="75" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--ok)">0x00 OK</text>
@@ -179,13 +179,13 @@ function KernelSanitizersSvg() {
       <text x="448" y="75" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--danger)">0xFB UAF</text>
       <rect x="480" y="61" width="48" height="20" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" />
       <text x="504" y="75" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--warn)">Quar.</text>
-      <text x="414" y="94" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
-        1 shadow byte per 8 RAM bytes (1/8 RAM + ~2–3× CPU)
+      <text x="414" y="94" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
+        1 shadow B / 8 RAM B (1/8 RAM, ~2–3× CPU)
       </text>
 
       {/* ARM64 MTE */}
-      <rect x="290" y="108" width="248" height="70" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="414" y="123" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
+      <rect x="290" y="108" width="248" height="82" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="414" y="123" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--ok)">
         ARMv8.5 MTE (Silicon Tag Check — Prod!)
       </text>
       <rect x="302" y="131" width="44" height="20" rx="3" fill="var(--warn-soft)" stroke="var(--warn)" />
@@ -195,39 +195,42 @@ function KernelSanitizersSvg() {
       <text x="444" y="145" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--danger)">≠</text>
       <rect x="456" y="131" width="72" height="20" rx="3" fill="var(--danger-soft)" stroke="var(--danger)" />
       <text x="492" y="145" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--danger)">16B Tag:C</text>
-      <text x="414" y="168" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
-        Top-Byte Ignore (TBI) ptr tag ≠ granule tag → instant fault!
+      <text x="414" y="167" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        Top-Byte Ignore (TBI): 4-bit ptr tag
+      </text>
+      <text x="414" y="180" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+        ≠ 16 B granule tag → instant fault!
       </text>
 
       {/* Panel 3: KCSAN Watchpoints */}
-      <rect x="564" y="8" width="248" height="182" rx="8" fill="var(--bg-subtle)" stroke="var(--purple)" strokeWidth="1.4" />
+      <rect x="564" y="8" width="248" height="196" rx="8" fill="var(--bg-subtle)" stroke="var(--purple)" strokeWidth="1.4" />
       <text x="688" y="28" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--purple)">
         3. KCSAN Watchpoint Stall
       </text>
 
-      <rect x="578" y="42" width="220" height="36" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="688" y="57" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">
+      <rect x="578" y="42" width="220" height="38" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="688" y="58" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">
         CPU 0: Plain Read/Write to addr X
       </text>
-      <text x="688" y="71" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+      <text x="688" y="72" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         Sets SW watchpoint[X] + stalls ~80 µs
       </text>
 
-      <line x1="688" y1="78" x2="688" y2="100" stroke="var(--purple)" strokeWidth="1.6" markerEnd="url(#sanArrowPurple)" />
+      <line x1="688" y1="80" x2="688" y2="104" stroke="var(--purple)" strokeWidth="1.6" markerEnd="url(#sanArrowPurple)" />
 
-      <rect x="578" y="102" width="220" height="36" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="688" y="117" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--danger)">
+      <rect x="578" y="106" width="220" height="38" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="688" y="122" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--danger)">
         CPU 1: Concurrent Write to X!
       </text>
-      <text x="688" y="131" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+      <text x="688" y="136" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         Hits watchpoint (or changes value at X)
       </text>
 
-      <rect x="578" y="146" width="220" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="688" y="160" textAnchor="middle" fontSize="8.8" fontWeight="650" fill="var(--text)">
+      <rect x="578" y="152" width="220" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="688" y="168" textAnchor="middle" fontSize="8.8" fontWeight="650" fill="var(--text)">
         Software table (no HW DR0–DR3 limit)
       </text>
-      <text x="688" y="172" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
+      <text x="688" y="181" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Catches missing locks / READ_ONCE / WRITE_ONCE
       </text>
     </svg>
@@ -499,7 +502,7 @@ Call Trace: blk_mq_dispatch_rq_list+0x1b2/0x7c0`}
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
                       <li><strong><code>address: 0x38</code> (CR2):</strong> Fault VA = <code>NULL + 0x38</code> (56 B struct offset).</li>
                       <li><strong><code>error_code(0x0000)</code>:</strong> <code>P=0</code> (unmapped), <code>W/R=0</code> (read), <code>U/S=0</code> (kernel).</li>
-                      <li><strong><code>Oops: 0000 [#1]</code>:</strong> 1st Oops since boot; kernel config flags follow.</li>
+                      <li><strong><code>Oops: 0000 [#1]</code>:</strong> 1st Oops since boot; <code>PREEMPT</code> (preemptible kernel), <code>SMP</code> (Symmetric Multiprocessing), <code>NOPTI</code> (No Page-Table Isolation).</li>
                       <li><strong><code>Tainted: G O E</code>:</strong> <code>G</code>=GPL-clean, <code>O</code>=out-of-tree, <code>E</code>=unsigned, <code>D</code>=prior Oops.</li>
                       <li><strong><code>RIP: 0010:fn+0x44/0x1a0</code>:</strong> Kernel CS <code>0010</code>, offset <code>+0x44</code>, size <code>0x1a0</code>.</li>
                       <li><strong><code>Code: ... &lt;48&gt; 8b 40 38</code>:</strong> Exact faulting byte; AT&amp;T <code>mov 0x38(%rax),%rax</code>.</li>
@@ -532,7 +535,7 @@ Call Trace: blk_mq_dispatch_rq_list+0x1b2/0x7c0`}
         {
           id: 'oops-forensic-trace',
           title: 'Forensic Walkthrough: Decoding a Real x86-64 Linux Kernel Oops',
-          subtitle: 'Now apply the anatomy decoder step-by-step to trace that raw dmesg Oops straight to `req->mq_hctx == NULL`.',
+          subtitle: 'Now apply the anatomy decoder step-by-step to trace that raw dmesg Oops straight to req->mq_hctx == NULL.',
           tag: 'Forensic State Trace',
           takeaway: 'CR2 gives the exact struct offset (0x38 from NULL), #PF error_code tells you read/write/kernel, Tainted flags warn of out-of-tree modules, and <bytes> in Code: identify the exact faulting instruction.',
           visual: (
@@ -572,7 +575,7 @@ Call Trace: blk_mq_dispatch_rq_list+0x1b2/0x7c0`}
                   label: 'RIP, Registers & Code:',
                   status: 'fault',
                   summary:
-                    'RIP points to nvme_queue_rq+0x44/0x1a0. The bracketed bytes <48> 8b 40 38 disassemble to `mov 0x38(%rax), %rax` — and register dump shows RAX = 0x0000000000000000!',
+                    'RIP points to nvme_queue_rq+0x44/0x1a0. The bracketed bytes <48> 8b 40 38 disassemble to mov 0x38(%rax), %rax — and register dump shows RAX = 0x0000000000000000!',
                   state: {
                     'Oops Header': 'BUG: kernel NULL pointer dereference, address: 0000000000000038',
                     'CR2 (Fault VA)': '0x0000000000000038  (matches RAX + 0x38!)',
@@ -586,14 +589,14 @@ Call Trace: blk_mq_dispatch_rq_list+0x1b2/0x7c0`}
                   label: 'Call Trace & Post-Mortem',
                   status: 'ok',
                   summary:
-                    'Call Trace (`blk_mq_dispatch_rq_list → nvme_queue_rq`) reveals the caller; dereferencing `req->mq_hctx` (blk-mq hardware queue pointer on struct request) faulted when NULL. If in_interrupt(), escalates to Panic + kdump.',
+                    'Call Trace (blk_mq_dispatch_rq_list → nvme_queue_rq) reveals the caller; dereferencing req->mq_hctx (blk-mq hardware queue pointer on struct request) faulted when NULL. If in_interrupt(), escalates to Panic + kdump.',
                   state: {
                     'Oops Header': 'Oops: 0000 [#1] PREEMPT SMP NOPTI  (First Oops since boot)',
                     'CR2 (Fault VA)': '0x0000000000000038',
                     '#PF Error Code': '0x0000 (supervisor read)',
                     'Tainted Flags': 'Tainted: G  D O    E  (D = kernel has now Died/Oopsed!)',
                     'RIP & Code:': 'nvme_queue_rq+0x44/0x1a0 → req->mq_hctx (blk-mq queue ptr) was NULL',
-                    'Root-Cause Clues': 'Confirm via `crash vmlinux vmcore`: `bt`, `struct request <addr>`, `log`',
+                    'Root-Cause Clues': 'Confirm via crash vmlinux vmcore: bt, struct request <addr>, log',
                   },
                 },
               ]}
@@ -602,6 +605,31 @@ Call Trace: blk_mq_dispatch_rq_list+0x1b2/0x7c0`}
           terms: ['CR2', 'RIP', 'Code disassembly', 'decodecode', 'faddr2line', 'Tainted flags', 'Oops vs Panic'],
           notes: (
             <>
+              <p>
+                Walk all four stages of the <code>StateTrace</code> above to see how an engineer reads a crash dump from
+                top to bottom:
+              </p>
+              <ol>
+                <li>
+                  <strong>Stage 1 (Fault Header &amp; CR2):</strong> <code>CR2 = 0x38</code> is not a literal zero; it is
+                  a 56-byte offset (<code>+0x38</code>) added to a <code>NULL</code> struct base pointer.
+                </li>
+                <li>
+                  <strong>Stage 2 (#PF Error Code &amp; Taint):</strong> <code>error_code(0x0000)</code> decodes to
+                  non-present (<code>P=0</code>), read (<code>W/R=0</code>), supervisor (<code>U/S=0</code>), while{' '}
+                  <code>Tainted: G O E</code> immediately flags an out-of-tree (<code>O</code>), unsigned (<code>E</code>)
+                  module.
+                </li>
+                <li>
+                  <strong>Stage 3 (RIP, Registers &amp; Code):</strong> The angle-bracketed byte{' '}
+                  <code>&lt;48&gt; 8b 40 38</code> disassembles to <code>mov 0x38(%rax), %rax</code>, matching{' '}
+                  <code>RAX = 0</code> in the register dump.
+                </li>
+                <li>
+                  <strong>Stage 4 (Call Trace &amp; Post-Mortem):</strong> <code>blk_mq_dispatch_rq_list → nvme_queue_rq</code>{' '}
+                  pinpoints <code>req-&gt;mq_hctx == NULL</code> (verified offline via <code>crash vmlinux vmcore</code>).
+                </li>
+              </ol>
               <Callout kind="production" title="Always Set kernel.panic_on_oops=1 on Stateless Fleet Nodes">
                 A post-Oops kernel (Taint <code>D</code>) frequently holds orphaned spinlocks or corrupted SLUB
                 freelists, causing zombie hosts that half-fail health checks for hours. Setting{' '}
@@ -642,6 +670,7 @@ Call Trace: blk_mq_dispatch_rq_list+0x1b2/0x7c0`}
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                       <li><strong><code>-d 31</code> (= 1+2+4+8+16):</strong> strips <strong>zero</strong> (1), <strong>non-private cache</strong> (2), <strong>private cache</strong> (4), <strong>user data</strong> (8), and <strong>free</strong> (16) pages — keeping only kernel slabs/stacks/tables!</li>
+                      <li><strong><code>kexec</code> &amp; <code>BIOS POST</code>:</strong> <code>kexec</code> warm-boots the capture kernel directly without running <strong>BIOS POST</strong> (Power-On Self-Test), preserving RAM intact.</li>
                       <li><strong><code>vmlinux</code> vs. <code>vmlinuz</code>:</strong> <code>vmlinuz</code> (in <code>/boot</code>) is compressed &amp; stripped; <code>crash</code> / <code>faddr2line</code> require uncompressed <strong><code>vmlinux</code></strong> with DWARF debuginfo!</li>
                     </ul>
                   </div>
@@ -652,7 +681,7 @@ Call Trace: blk_mq_dispatch_rq_list+0x1b2/0x7c0`}
                       crash Utility Commands &amp; Live Hung-Task (D-State) Triage
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                      <li><strong>In <code>crash vmlinux vmcore</code>:</strong> <code>bt -a</code> (all CPU stacks), <code>log</code> (unflushed dmesg), <code>kmem -s</code> (SLUB), <code>ps -m</code> (longest <code>UN</code>/D-state waits).</li>
+                      <li><strong>In <code>crash vmlinux vmcore</code>:</strong> <code>bt -a</code> (all CPU stacks), <code>log</code> (unflushed dmesg), <code>kmem -s</code> (<strong>SLUB</strong>, the default kernel slab allocator), <code>ps -m</code> (longest <code>UN</code>/D-state waits).</li>
                       <li><strong>Live D-state hangs (far more common than panics!):</strong> check <code>/proc/&lt;pid&gt;/stack</code>, <code>hung_task_timeout_secs</code> (default 120 s), or trigger <code>echo w &gt; /proc/sysrq-trigger</code> (<code>sysrq-w</code>) to dump all blocked D-state stacks to <code>dmesg</code>!</li>
                     </ul>
                   </div>
@@ -806,14 +835,25 @@ cat trace_pipe`}
           ),
           terms: ['ftrace', 'function_graph', '/sys/kernel/tracing', 'trace-cmd', 'perf', 'eBPF'],
           notes: (
-            <p>
-              Think of <strong><code>ftrace</code></strong> as your emergency Swiss Army knife when SSH’d into a
-              stripped-down production box with no <code>bpftrace</code>, no <code>perf</code>, and no debug
-              packages installed: everything is controlled via plain text writes to{' '}
-              <code>/sys/kernel/tracing</code> (or wrapped ergonomically via <code>trace-cmd</code>). Always
-              filter with <code>set_graph_function</code> or <code>set_ftrace_pid</code> so you do not trace every
-              function on every CPU!
-            </p>
+            <>
+              <p>
+                Walk through the indented <code>ext4_sync_file()</code> trace above: CPU 4 entered{' '}
+                <code>ext4_sync_file()</code> and flushed dirty page-cache data via{' '}
+                <code>file_write_and_wait_range()</code> in just <strong>1.842 µs</strong>, then entered{' '}
+                <code>jbd2_complete_transaction()</code> and stalled inside <code>jbd2_log_wait_commit()</code> for{' '}
+                <strong>4,812.4 µs</strong> (~4.8 ms, flagged by <code>!</code> because duration exceeded 100 µs).
+                That single journal-commit wait accounts for 99.8% of the total <strong>4,819.3 µs</strong>{' '}
+                <code>fsync()</code> latency!
+              </p>
+              <p>
+                Think of <strong><code>ftrace</code></strong> as your emergency Swiss Army knife when SSH’d into a
+                stripped-down production box with no <code>bpftrace</code>, no <code>perf</code>, and no debug
+                packages installed: everything is controlled via plain text writes to{' '}
+                <code>/sys/kernel/tracing</code> (or wrapped ergonomically via <code>trace-cmd</code>). Always
+                filter with <code>set_graph_function</code> or <code>set_ftrace_pid</code> so you do not trace every
+                function on every CPU!
+              </p>
+            </>
           ),
           references: [
             {
@@ -830,7 +870,7 @@ cat trace_pipe`}
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A host panics and prints via pstore: `BUG: kernel NULL pointer dereference, address: 0000000000000020` · `#PF: error_code(0x0002) - not-present page` · `Tainted: G    O    E`."
+              scenario="A host panics and prints via pstore: BUG: kernel NULL pointer dereference, address: 0000000000000020 · #PF: error_code(0x0002) - not-present page · Tainted: G    O    E."
               prompt="What exact memory operation faulted — and what do the Tainted flags tell you?"
               options={[
                 {
@@ -860,12 +900,28 @@ cat trace_pipe`}
           ),
           terms: ['CR2', '#PF error_code', 'Tainted flags', 'NULL pointer dereference'],
           notes: (
-            <p>
-              Memorizing the lowest three bits of x86-64 <code>#PF error_code</code> — <code>0x0</code> (kernel
-              not-present read), <code>0x2</code> (kernel not-present write), <code>0x1</code>/<code>0x3</code>{' '}
-              (present-page protection fault) — lets you triage crash dumps in seconds before <code>vmcore</code>{' '}
-              even finishes downloading.
-            </p>
+            <>
+              <p>
+                Memorizing the lowest three bits of x86-64 <code>#PF error_code</code> — <code>0x0</code> (kernel
+                not-present read), <code>0x2</code> (kernel not-present write), <code>0x1</code>/<code>0x3</code>{' '}
+                (present-page protection fault) — lets you triage crash dumps in seconds before <code>vmcore</code>{' '}
+                even finishes downloading:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (a) is right:</strong> <code>0x0002</code> has bit 1 (<code>W/R=1</code>) set and bits
+                  0 (<code>P=0</code>) and 2 (<code>U/S=0</code>) clear — a Ring 0 kernel write to an unmapped page at{' '}
+                  <code>CR2 = NULL + 0x20</code>, while <code>G O E</code> marks GPL-clean plus an out-of-tree (
+                  <code>O</code>), unsigned (<code>E</code>) kernel module.
+                </li>
+                <li>
+                  <strong>Why (b), (c), and (d) fail:</strong> <code>G</code> means GPL-clean (<code>P</code> marks
+                  proprietary); <code>0x0002</code> has <code>P=0</code> (not present, not protection fault) and{' '}
+                  <code>W/R=1</code> (write, not read); and <code>CR2</code> holds a virtual address, not a physical
+                  ECC DRAM address.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -910,9 +966,11 @@ cat trace_pipe`}
                       2. KASAN + MTE + KFENCE (Prod!)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      Catches OOB/UAF bugs. <strong>Generic KASAN</strong> (CI): 8:1 shadow + quarantine.{' '}
-                      <strong>Prod fleets:</strong> <strong>ARMv8.5 MTE</strong> (4-bit HW tags, ~5–10%) &amp;{' '}
-                      <strong>KFENCE</strong> (~0–1% sampling guard-page slab on x86-64/ARM64!).
+                      Catches <strong>OOB</strong> (Out-of-Bounds) &amp; <strong>UAF</strong> (Use-After-Free) bugs.{' '}
+                      <strong>KASAN</strong> (Kernel Address Sanitizer, CI): 8:1 shadow + quarantine.{' '}
+                      <strong>Prod fleets:</strong> <strong>ARMv8.5 MTE</strong> (Memory Tagging Extension, 4-bit HW
+                      tags, ~5–10%) &amp; <strong>KFENCE</strong> (Kernel Electric-Fence, ~0–1% sampling guard-page
+                      slab!).
                     </p>
                   </div>
                 </Fragment>
@@ -923,9 +981,9 @@ cat trace_pipe`}
                       3. KCSAN (Data Races, 5.8+)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      Probabilistically sets a <strong>software watchpoint</strong> on plain memory accesses and
-                      stalls ~80 µs. If another CPU concurrently writes without locks/<code>WRITE_ONCE</code> →
-                      instant race report!
+                      <strong>KCSAN</strong> (Kernel Concurrency Sanitizer) probabilistically sets a{' '}
+                      <strong>software watchpoint</strong> on plain memory accesses and stalls ~80 µs. If another CPU
+                      concurrently writes without locks/<code>WRITE_ONCE</code> → instant race report!
                     </p>
                   </div>
                 </Fragment>
@@ -987,11 +1045,11 @@ cat trace_pipe`}
         },
         {
           id: 'lockups-and-rcu-stalls',
-          title: 'Dual-Watchdog Lockups (Soft vs. Hard) & RCU CPU Stalls',
+          title: 'Dual-Watchdog Lockups (Soft vs. Hard) & RCU (Read-Copy-Update) CPU Stalls',
           subtitle: 'How Linux’s 3-layer heartbeat detects wedged CPUs even when hardware interrupts are disabled — and how RCU stalls trigger secondary OOMs.',
           tag: 'Failure Mechanics',
           fragments: 1,
-          takeaway: 'Soft Lockup = IRQs ON (hrtimer sees watchdog/N starved >20s); Hard Lockup = IRQs OFF (PMU NMI bypasses CLI/local_irq_disable() and sees 0 hrtimer ticks >10s).',
+          takeaway: 'Soft Lockup = IRQs ON (hrtimer sees watchdog/N starved >20s); Hard Lockup = IRQs OFF (PMU NMI bypasses CLI Clear-Interrupt-Flag / local_irq_disable() and sees 0 hrtimer ticks >10s).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <DualWatchdogSvg />
@@ -999,7 +1057,7 @@ cat trace_pipe`}
                 <Fragment index={0} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', padding: '0.55rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', marginBottom: '0.2rem' }}>
-                      RCU CPU Stalls (Quiescent State Blocked)
+                      RCU (Read-Copy-Update) CPU Stalls
                     </div>
                     <div className="mono" style={{ fontSize: '0.7rem', color: 'var(--purple)', marginBottom: '0.25rem' }}>
                       rcu: INFO: rcu_preempt self-detected stall on CPU 7 (t=21000 jiffies)
@@ -1008,7 +1066,7 @@ cat trace_pipe`}
                       At <code>HZ=1000</code>, <code>21000 jiffies</code> = 21 seconds of kernel timer ticks without
                       CPU 7 passing a <strong>quiescent state</strong> (e.g., stuck inside <code>rcu_read_lock()</code>,
                       infinite kernel loop, or 100% <code>SCHED_FIFO</code> starvation). Frozen grace periods back up
-                      millions of deferred <code>call_rcu()</code> frees → <strong>cascading OOM!</strong>
+                      millions of deferred <code>call_rcu()</code> frees → <strong>cascading OOM (Out-of-Memory)!</strong>
                     </p>
                   </div>
                 </Fragment>
@@ -1020,7 +1078,7 @@ cat trace_pipe`}
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                       <li><strong>Soft Lockup (&gt;20s):</strong> CPU spins in kernel with <em>IRQs ON</em> (<code>preempt_disable</code> / <code>spin_lock</code>).</li>
-                      <li><strong>Hard Lockup (&gt;10s):</strong> CPU spins with <em>IRQs OFF</em> (<code>CLI</code> / <code>spin_lock_irqsave()</code> deadlock) — only PMU <strong>NMI</strong> breaks in!</li>
+                      <li><strong>Hard Lockup (&gt;10s):</strong> CPU spins with <em>IRQs OFF</em> (x86 <code>CLI</code> Clear Interrupt Flag / <code>spin_lock_irqsave()</code> deadlock) — only PMU <strong>NMI</strong> breaks in!</li>
                       <li><strong>Hung Task (&gt;120s):</strong> Task sleeps in <strong>D-state</strong> (storage/NFS hang, CPU idle) — triage via <code>/proc/&lt;pid&gt;/stack</code> &amp; <code>sysrq-w</code>!</li>
                     </ul>
                   </div>
@@ -1052,6 +1110,14 @@ cat trace_pipe`}
                   <strong>Hard Lockup</strong> (optionally triggering <code>kdump</code> via{' '}
                   <code>kernel.hardlockup_panic=1</code>).
                 </li>
+                <li>
+                  <strong>Why an RCU CPU Stall Cascades into OOM:</strong> <code>RCU</code> (Read-Copy-Update)
+                  defers freeing old kernel objects (<code>dentry</code>, <code>inode</code>, <code>sk_buff</code>)
+                  via <code>call_rcu()</code> until every CPU passes a <strong>quiescent state</strong> (ending an
+                  RCU read-side critical section / context switch). When one CPU stalls for{' '}
+                  <code>t=21000 jiffies</code> (21 s at <code>HZ=1000</code>), grace periods freeze globally across
+                  the entire host, queuing millions of unfreed structs until memory exhausts and triggers an OOM kill.
+                </li>
               </ul>
             </>
           ),
@@ -1070,7 +1136,7 @@ cat trace_pipe`}
         },
         {
           id: 'production-failure-playbook',
-          title: 'OOM Killer, NUMA Swap Insanity & Staff Failure Signature Playbook',
+          title: 'OOM (Out-of-Memory) Killer, NUMA (Non-Uniform Memory Access) Swap Insanity & Failure Playbook',
           subtitle: 'Visualize first-touch NUMA Node-0 exhaustion and master the complete 4-mode production triage cheat-sheet.',
           tag: 'Staff Playbook',
           fragments: 1,
@@ -1174,7 +1240,7 @@ cat trace_pipe`}
           tag: 'Capstone Check',
           visual: (
             <CheckQuestion
-              scenario="A production database host freezes and kdump captures the following dmesg line right before panic: `NMI watchdog: Watchdog detected hard LOCKUP on cpu 14` (triggered after 10 seconds)."
+              scenario="A production database host freezes and kdump captures the following dmesg line right before panic: NMI watchdog: Watchdog detected hard LOCKUP on cpu 14 (triggered after 10 seconds)."
               prompt="What exact condition on CPU 14 caused the NMI watchdog to fire — and why could the normal soft-lockup detector NOT catch it?"
               options={[
                 {
@@ -1204,12 +1270,27 @@ cat trace_pipe`}
           ),
           terms: ['hard lockup', 'soft lockup', 'NMI watchdog', 'hrtimer', 'spin_lock_irqsave'],
           notes: (
-            <p>
-              Congratulations on completing Chapter 11 — the Staff/Principal Systems Engineering capstone! You
-              now connect every layer of the OS stack from hardware PMU counters, page-table walks, and NMI
-              watchdogs all the way up to cgroup v2 PSI, eBPF CO-RE/Verifier internals, and production incident
-              forensics.
-            </p>
+            <>
+              <p>
+                Congratulations on completing Chapter 11 — the Staff/Principal Systems Engineering capstone! Let’s review
+                why each option resolves cleanly:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (a) is right:</strong> Soft lockups require <code>hrtimer</code> interrupts to keep
+                  firing while kernel preemption is disabled. When a bug holds IRQs disabled (<code>CLI</code> /{' '}
+                  <code>spin_lock_irqsave()</code>), timer interrupts never run on CPU 14 — only the hardware{' '}
+                  <strong>PMU NMI</strong> breaks in, observes 0 <code>hrtimer</code> ticks over 10 s, and triggers the
+                  Hard Lockup.
+                </li>
+                <li>
+                  <strong>Why (b), (c), and (d) fail:</strong> A userspace <code>SCHED_OTHER</code> loop runs with
+                  IRQs enabled and preemptible, so timer interrupts and <code>watchdog/14</code> still run normally;
+                  cgroup <code>memory.max</code> OOM kills and <code>cpu.max</code> bandwidth throttling never mask
+                  hardware interrupts or trigger the NMI watchdog.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

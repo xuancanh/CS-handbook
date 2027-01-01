@@ -378,9 +378,18 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           notes: (
             <>
               <p>
-                Linux replaced its ticket spinlock with <code>qspinlock</code> precisely because on 4-socket and 8-socket servers,
-                each ticket unlock triggered an <code>O(N)</code> cache-line invalidation storm across cross-socket links—causing
-                severe retrograde scaling even in kernel subsystems like VFS dcache and virtual memory locks.
+                <strong>Walking Through the NUMA Topology Diagram:</strong> Look at the latency jump between Socket 0
+                and Socket 1 above. Within a single socket, cores communicate through the shared L3 slice in ~18–40 ns.
+                Once a cache line must cross the inter-socket link (Intel UPI or AMD Infinity Fabric), every coherence
+                hop climbs to ~90–140 ns.
+              </p>
+              <p>
+                A Ticket Lock solves unfairness by handing each thread a unique number, yet every waiting core still
+                spins reading the <em>exact same</em> <code>now_serving</code> cache line. When the holder unlocks and
+                writes <code>now_serving++</code>, hardware invalidates all 63 waiting caches—forcing an{' '}
+                <code>O(N)</code> wave of cross-socket cache misses on every single unlock. Linux replaced ticket locks
+                with <code>qspinlock</code> precisely to stop these 4-socket and 8-socket coherence storms in kernel
+                paths like VFS dcache and virtual-memory locks.
               </p>
             </>
           ),
@@ -504,13 +513,21 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Chapter 2’s <code>release</code>/<code>acquire</code> memory orders make MCS correct on weakly ordered
-                ARM64 and RISC-V CPUs without extra <code>seq_cst</code> barriers:
+                <strong>Walking Through the Acquire/Release Handoff:</strong> Step through the four stages of the code
+                walkthrough above: in <code>mcs_lock</code>, a thread swaps its local <code>me</code> node into{' '}
+                <code>tail</code> (line 9) and receives <code>prev</code>. Between line 9 and line 11 (
+                <code>prev-&gt;next = me</code>), <code>tail</code> already points to the newcomer, yet{' '}
+                <code>prev-&gt;next</code> is still <code>NULL</code>. That is why <code>mcs_unlock</code> cannot
+                simply return when <code>me-&gt;next == NULL</code>—it must first try <code>CAS(tail, me, NULL)</code>{' '}
+                and, if that fails, spin until the newcomer stores <code>me-&gt;next</code>.
               </p>
-              <ul>
-                <li><code>prev-&gt;next = me</code> uses <code>release</code>, paired with unlock’s <code>acquire</code> load of <code>me-&gt;next</code>.</li>
-                <li><code>succ-&gt;locked = false</code> uses <code>release</code>, paired with the waiter’s <code>acquire</code> spin load—establishing full <em>Happens-Before</em> across critical sections!</li>
-              </ul>
+              <p>
+                Notice how Chapter 2’s <code>release</code>/<code>acquire</code> memory orders make MCS correct on weakly
+                ordered ARM64 and RISC-V CPUs without extra <code>seq_cst</code> barriers: <code>prev-&gt;next = me</code>{' '}
+                uses <code>release</code> paired with unlock’s <code>acquire</code> load of <code>me-&gt;next</code>,
+                and <code>succ-&gt;locked = false</code> uses <code>release</code> paired with the waiter’s{' '}
+                <code>acquire</code> spin load—establishing full <em>Happens-Before</em> across critical sections.
+              </p>
             </>
           ),
         },
@@ -693,12 +710,20 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Toggle between <strong>Log₁₀</strong> and <strong>Linear</strong> scale to appreciate two crucial engineering facts:
-              (1) NUMA-local handoff (CNA) is ~4x faster than cross-socket MCS and ~27x faster than a Ticket Lock broadcast at 64 cores;
-              (2) once contention forces an OS <code>futex</code> sleep/wake, latency jumps into the multi-microsecond range—making
-              short adaptive spinning worthwhile only when cores are not oversubscribed.
-            </p>
+            <>
+              <p>
+                <strong>How to Read the Log₁₀ vs. Linear Chart:</strong> Toggle between <strong>Log₁₀</strong> and{' '}
+                <strong>Linear</strong> scale to see three clear regimes across orders of magnitude: (1) an uncontended
+                atomic CAS (~8 ns) or NUMA-local CNA handoff (~35 ns) stays inside local socket L1/L3 caches; (2) a
+                cross-socket MCS handoff pays ~140 ns for one interconnect hop, whereas Ticket (~950 ns) and naive TAS
+                (~2,800 ns) implode because all 64 cores broadcast RFOs simultaneously; and (3) a kernel{' '}
+                <code>futex</code> sleep/wake round-trip jumps to ~3.5 µs due to syscall entry and OS scheduler wakeup.
+              </p>
+              <p>
+                That 400× gap between an uncontended CAS and a futex sleep explains why adaptive spinning (a few hundred
+                nanoseconds) pays off only when cores are <em>not</em> oversubscribed.
+              </p>
+            </>
           ),
         },
         {
@@ -739,10 +764,23 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This tiny two-instruction gap is one of the most famous subtle interleavings in lock design—and is an ideal test case for
-              systematic concurrency model checkers like Rust <code>loom</code> (Chapter 10).
-            </p>
+            <>
+              <p>
+                <strong>Diagnosing the Two-Instruction Window:</strong> In MCS, acquiring the lock is split across two
+                distinct memory writes: (1) <code>prev = atomic_exchange(&amp;tail, me)</code> and (2){' '}
+                <code>prev-&gt;next = me</code>. When the current holder enters <code>mcs_unlock()</code> between step
+                (1) and step (2), <code>me-&gt;next</code> is still <code>NULL</code>, yet{' '}
+                <code>CAS(&amp;tail, me, NULL)</code> fails because <code>tail</code> already points to the newcomer.
+                The broken snippet skips spinning on <code>while (me-&gt;next == NULL)</code> and immediately dereferences{' '}
+                <code>NULL</code>.
+              </p>
+              <p>
+                Options B, C, and D invent false behaviors: a failed CAS never overwrites memory, waiting threads hold
+                their <code>qnode</code> until after unlocking, and <code>acquire</code> loads always observe coherent
+                cross-socket writes once published with <code>release</code>. This exact two-instruction race is a classic
+                unit test for systematic concurrency model checkers like Rust <code>loom</code> (Chapter 10).
+              </p>
+            </>
           ),
         },
       ],
@@ -1170,6 +1208,15 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Synthesizing the Four Production Cliffs:</strong> Every card above illustrates a case where a
+                locally sensible choice fails under real cluster conditions: (1) swapping a mutex for{' '}
+                <code>pthread_rwlock_t</code> hurts 95% read scaling because reader counters are shared writes; (2)
+                user-space spinlocks collapse under Kubernetes CFS CPU quotas because throttled holders freeze spinners;
+                (3) Rust <code>Mutex</code> poisoning converts one worker panic into cascading panics if callers blindly{' '}
+                <code>.unwrap()</code>; and (4) adjacent array-packed shard locks trigger false sharing and hardware
+                adjacent-line prefetchers unless padded to 64–128 bytes.
+              </p>
               <Callout kind="pitfall" title="Diagnostic Checklist Before Choosing Lock-Free (Chapter 5)">
                 Before rewriting a contended component into lock-free CAS queues or Hazard Pointers (Chapter 5), run{' '}
                 <code>perf c2c</code> and <code>perf lock contention</code>: 80%+ of production lock bottlenecks dissolve via{' '}
@@ -1216,12 +1263,23 @@ export const numaLocksCombiningAndWaitFreeReadsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              With this chapter complete, we know the physical limits of lock-based design—and when even padded sharding, MCS/CNA,
-              or Flat Combining is not enough (e.g., non-blocking progress under thread stalls or preemption). Chapter 4 introduces{' '}
-              <strong>Transactional Memory (STM, HTM) &amp; Opacity</strong> for composable multi-key updates, and Chapter 5 steps into{' '}
-              <strong>Lock-Free Data Structures &amp; Safe Memory Reclamation (SMR)</strong>.
-            </p>
+            <>
+              <p>
+                <strong>Reading the perf c2c Evidence:</strong> Notice the exact offsets in the scenario:{' '}
+                <code>+0x00 (__readers)</code> and <code>+0x04 (__writers)</code> are inside the lock struct itself,
+                proving <strong>true sharing</strong> on the RWLock’s internal reader counter (which eliminates Option B,
+                since padding routing entries leaves <code>__readers</code> untouched). Ticket locks (Option A) serialize
+                all readers and still bounce <code>now_serving</code>, while TTAS spinlocks (Option C) still serialize
+                readers behind writers and fail under preemption. Only Option D (Left–Right) gives readers disjoint
+                padded slots and wait-free progress.
+              </p>
+              <p>
+                With this chapter complete, we know the physical limits of lock-based design—and when even padded
+                sharding, MCS/CNA, or Flat Combining is not enough. Chapter 4 introduces{' '}
+                <strong>Transactional Memory (STM, HTM) &amp; Opacity</strong> for composable multi-key updates, and
+                Chapter 5 steps into <strong>Lock-Free Data Structures &amp; Safe Memory Reclamation (SMR)</strong>.
+              </p>
+            </>
           ),
         },
       ],

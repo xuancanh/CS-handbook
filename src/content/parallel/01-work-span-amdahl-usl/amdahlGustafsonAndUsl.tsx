@@ -6,6 +6,7 @@ import {
   Fragment,
   MathFormula,
   MetricChart,
+  StateTrace,
 } from '@/primitives';
 import { WorkSpanUslLab } from './labs/WorkSpanUslLab';
 
@@ -82,6 +83,98 @@ function AmdahlFixedWorkSvg() {
           </g>
         );
       })}
+    </svg>
+  );
+}
+
+function AmdahlVsGustafsonSvg() {
+  return (
+    <svg
+      viewBox="0 0 820 198"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
+      role="img"
+      aria-label="Visual comparison on 4 cores between Amdahl fixed work shrinking runtime to 0.40 and Gustafson fixed time expanding parallel work to 3.40"
+    >
+      {/* Left: Amdahl */}
+      <rect x="12" y="10" width="388" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="28" y="32" fontSize="11.2" fontWeight="700" fill="var(--purple)">
+        A. Amdahl (Fix 1-Core Work = 1.0, s = 0.20)
+      </text>
+      <text x="28" y="48" fontSize="9.2" fill="var(--text-muted)">
+        Same job on P = 4 cores: parallel 0.80 divides by 4 → 0.20
+      </text>
+      <text x="28" y="76" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        P=1:
+      </text>
+      <rect x="74" y="61" width="60" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="104" y="76" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        s=0.20
+      </text>
+      <rect x="137" y="61" width="240" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="257" y="76" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        parallel = 0.80 (T₁ = 1.00)
+      </text>
+
+      <text x="28" y="114" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        P=4:
+      </text>
+      <rect x="74" y="99" width="60" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="104" y="114" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        0.20
+      </text>
+      <rect x="137" y="99" width="60" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="167" y="114" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+        0.20
+      </text>
+      <text x="210" y="114" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        T₄ = 0.40 → S = 2.50×
+      </text>
+
+      <rect x="28" y="138" width="356" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="206" y="160" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Fixed dataset shrinks latency; serial s caps max at 5.00×
+      </text>
+
+      {/* Right: Gustafson */}
+      <rect x="420" y="10" width="388" height="178" rx="10" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="436" y="32" fontSize="11.2" fontWeight="700" fill="var(--teal)">
+        B. Gustafson (Fix 4-Core Time = 1.0, s′ = 0.20)
+      </text>
+      <text x="436" y="48" fontSize="9.2" fill="var(--text-muted)">
+        In the same 1.0 wall time, 4 cores execute 4 × 0.80 = 3.20 parallel work!
+      </text>
+
+      <text x="436" y="76" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        P=4:
+      </text>
+      <rect x="482" y="61" width="44" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="504" y="76" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        s′=0.2
+      </text>
+      <rect x="529" y="61" width="176" height="22" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="617" y="76" textAnchor="middle" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        4 cores × 0.80 = 3.20 work
+      </text>
+      <text x="716" y="76" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        T₄ = 1.00
+      </text>
+
+      <text x="436" y="114" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+        P=1:
+      </text>
+      <rect x="482" y="99" width="44" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="504" y="114" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+        0.20
+      </text>
+      <rect x="529" y="99" width="218" height="22" rx="4" fill="var(--teal-soft)" stroke="var(--teal)" />
+      <text x="638" y="114" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        3.20 serial → T₁ = 3.40 (S = 3.40×!)
+      </text>
+
+      <rect x="436" y="138" width="356" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="614" y="160" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--teal)">
+        Scaled work = 0.20 + 4(0.80) = 3.40× (grows linearly with P!)
+      </text>
     </svg>
   );
 }
@@ -241,10 +334,29 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           notes: (
             <>
               <p>
-                Gene Amdahl (1967) framed his argument at the AFIPS conference to warn hardware architects against chasing
-                hundreds of slow parallel processors without accelerating sequential bottlenecks: even if{' '}
-                <MathFormula tex="95\%" /> of a program parallelizes perfectly, <MathFormula tex="S(\infty) = 1 / 0.05 = 20\times" />.
+                Walk through the four rows of <code>AmdahlFixedWorkSvg</code> above from top to bottom with concrete
+                numbers (<MathFormula tex="s = 0.20" /> serial, <MathFormula tex="1 - s = 0.80" /> parallel):
               </p>
+              <ol>
+                <li>
+                  <strong>P = 1 core:</strong> Red serial bar (<MathFormula tex="0.20" />) + green parallel bar (
+                  <MathFormula tex="0.80" />) = <MathFormula tex="T_1 = 1.00" /> (<MathFormula tex="1.00\times" />).
+                </li>
+                <li>
+                  <strong>P = 4 cores:</strong> The red <MathFormula tex="0.20" /> bar stays completely untouched! Only
+                  the green bar divides by 4 (<MathFormula tex="0.80 / 4 = 0.20" />), giving{' '}
+                  <MathFormula tex="T_4 = 0.20 + 0.20 = 0.40" />, or <MathFormula tex="1 / 0.40 = 2.50\times" /> speedup.
+                </li>
+                <li>
+                  <strong>P = 16 cores:</strong> The green bar shrinks to <MathFormula tex="0.80 / 16 = 0.05" />, so{' '}
+                  <MathFormula tex="T_{16} = 0.25" /> (<MathFormula tex="4.00\times" /> speedup)—even though we bought
+                  16 cores!
+                </li>
+                <li>
+                  <strong>P = ∞ cores:</strong> The green bar vanishes to zero, leaving the hard wall{' '}
+                  <MathFormula tex="T_\infty = 0.20" /> (<MathFormula tex="5.00\times" /> max).
+                </li>
+              </ol>
               <p>
                 Notice what <strong>Strong Scaling</strong> means operationally: you hold the <em>problem size</em>{' '}
                 <MathFormula tex="W" /> fixed (for example, sorting the exact same 10 million records or answering one
@@ -284,7 +396,8 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           takeaway:
             'Gustafson’s Law holds parallel execution time fixed instead of problem size: a serial time fraction s′ on P cores implies scaled speedup S_scaled(P) = s′ + P(1 − s′).',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <AmdahlVsGustafsonSvg />
               <Derivation
                 title="Reconciling Amdahl (Fixed Work) vs. Gustafson (Fixed Time)"
                 revealAllByDefault={false}
@@ -329,14 +442,22 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           notes: (
             <>
               <p>
-                John Gustafson (1988) at Sandia National Laboratories famously demonstrated 1,000× speedups on a
-                1,024-processor hypercube—seemingly violating Amdahl’s Law until he pointed out that scientific
-                simulations don’t keep problem size fixed as supercomputers grow.
+                Compare the two panels of <code>AmdahlVsGustafsonSvg</code> on <MathFormula tex="P = 4" /> cores before
+                walking through the 4-step <code>Derivation</code>:
               </p>
-              <p>
-                When engineers buy a 64× larger cluster, they refine the 3D fluid mesh resolution 64×, train on 64× more
-                tokens per batch, or serve 64× more independent user requests within the same SLA latency target.
-              </p>
+              <ul>
+                <li>
+                  <strong>Left (Amdahl):</strong> You keep the total dataset fixed (<MathFormula tex="T_1 = 1.00" />). On 4
+                  cores, runtime shrinks to <MathFormula tex="0.20 + 0.80/4 = 0.40" />, yielding{' '}
+                  <MathFormula tex="2.50\times" /> speedup.
+                </li>
+                <li>
+                  <strong>Right (Gustafson):</strong> You keep the <em>wall-clock budget</em> fixed (<MathFormula tex="T_4 = 1.00" />).
+                  During the <MathFormula tex="0.80" /> parallel window, 4 cores execute <MathFormula tex="4 \times 0.80 = 3.20" />{' '}
+                  units of parallel work—which would take <MathFormula tex="0.20 + 3.20 = 3.40" /> units on 1 core,
+                  yielding <MathFormula tex="3.40\times" /> scaled speedup!
+                </li>
+              </ul>
               <Callout kind="invariant" title="Don’t Confuse s (1-Core Serial Fraction) with s′ (P-Core Serial Time)">
                 Plugging a 1-core serial fraction <MathFormula tex="s = 0.10" /> directly into Gustafson’s formula without
                 scaling the problem size is invalid. On <MathFormula tex="P = 16" /> cores for a <em>fixed</em> job, the
@@ -463,6 +584,7 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           title: 'Diagnostic Check: Amdahl Strong Scaling vs. Gustafson Weak Scaling',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 2.2.1',
+          fragments: 0,
           takeaway:
             'Amdahl bounds fixed-workload speedup at 1/(s + (1−s)/P), whereas Gustafson measures scaled speedup s′ + P(1−s′) when parallel work expands with P.',
           visual: (
@@ -496,11 +618,26 @@ export const amdahlGustafsonAndUslTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always verify the units before applying either formula: <MathFormula tex="s" /> is a fraction of{' '}
-              <strong>1-core time</strong> (<MathFormula tex="T_1" />), while <MathFormula tex="s'" /> is a fraction of{' '}
-              <strong>P-core wall time</strong> (<MathFormula tex="T_P" />).
-            </p>
+            <>
+              <p>
+                Walk through the two formulas using the exact 10% fraction on <MathFormula tex="P = 16" /> cores:
+              </p>
+              <ol>
+                <li>
+                  <strong>Amdahl (Fixed Dataset, <MathFormula tex="s = 0.10" /> of <MathFormula tex="T_1" />):</strong>{' '}
+                  <MathFormula tex="T_{16} = 0.10 + 0.90 / 16 = 0.15625 \implies S = 1 / 0.15625 = 6.40\times" />.
+                </li>
+                <li>
+                  <strong>Gustafson (Scaled Dataset, <MathFormula tex="s' = 0.10" /> of <MathFormula tex="T_{16}" />):</strong>{' '}
+                  <MathFormula tex="S_{\text{scaled}} = 0.10 + 16 \times 0.90 = 14.50\times" />.
+                </li>
+              </ol>
+              <p>
+                Always verify which baseline the percentage came from: <MathFormula tex="s" /> is a fraction of{' '}
+                <strong>1-core time</strong> (<MathFormula tex="T_1" />), while <MathFormula tex="s'" /> is a fraction of{' '}
+                <strong>P-core wall time</strong> (<MathFormula tex="T_P" />).
+              </p>
+            </>
           ),
         },
       ],
@@ -617,6 +754,116 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           ],
         },
         {
+          id: 'usl-worked-trace-4-to-64-cores',
+          title: 'Worked Numerical Trace: Watching Coherence Overtake Core Count (N = 1 to 64)',
+          subtitle: 'Plugging α = 0.04 and β = 0.0006 into Gunther’s USL to watch the denominator outgrow N past N* = 40',
+          tag: 'SOTA · Concrete Trace',
+          fragments: 2,
+          takeaway:
+            'Because β·N(N − 1) grows quadratically with core count N, coherence crosstalk is tiny at N = 4 cores (0.7%) but dominates total delay by N = 64 cores (2.42 vs. 2.52 serialization)—causing C(64) < C(40).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="Tracing C(N) = N / (1 + α(N−1) + βN(N−1)) with α = 0.04 (4% Serial), β = 0.0006 (Coherence)"
+                columns={['Core Count N', 'Denominator Breakdown', 'Effective Capacity C(N)']}
+                steps={[
+                  {
+                    label: 'N = 1 core',
+                    summary: 'Baseline single-core capacity.',
+                    state: {
+                      '1 + α(N−1) + βN(N−1)': '1 + 0 + 0 = 1.000',
+                      'Capacity C(N)': '1.00× (baseline)',
+                    },
+                  },
+                  {
+                    label: 'N = 4 cores',
+                    summary: 'Coherence term is tiny (0.0072); scaling tracks Amdahl closely.',
+                    status: 'ok',
+                    state: {
+                      '1 + α(N−1) + βN(N−1)': '1 + 0.120 + 0.007 = 1.127',
+                      'Capacity C(N)': '4 / 1.127 = 3.55×',
+                    },
+                  },
+                  {
+                    label: 'N = 16 cores',
+                    summary: 'Serialization (0.60) and coherence (0.144) both nibble at efficiency.',
+                    state: {
+                      '1 + α(N−1) + βN(N−1)': '1 + 0.600 + 0.144 = 1.744',
+                      'Capacity C(N)': '16 / 1.744 = 9.17×',
+                    },
+                  },
+                  {
+                    label: 'N = 40 cores (Peak N*)',
+                    summary: 'At N* = ⌊√(0.96/0.0006)⌋ = 40, capacity reaches its maximum possible value!',
+                    status: 'ok',
+                    state: {
+                      '1 + α(N−1) + βN(N−1)': '1 + 1.560 + 0.936 = 3.496',
+                      'Capacity C(N)': '40 / 3.496 = 11.44× (PEAK!)',
+                    },
+                  },
+                  {
+                    label: 'N = 64 cores (Retrograde)',
+                    summary: 'Adding 24 more cores makes coherence jump to 2.419, DROPPING throughput below 40 cores!',
+                    status: 'fault',
+                    state: {
+                      '1 + α(N−1) + βN(N−1)': '1 + 2.520 + 2.419 = 5.939',
+                      'Capacity C(N)': '64 / 5.939 = 10.78× (SLOWER!)',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Why Quadratic Growth Wins the Tug-of-War</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Look at the coherence term from <MathFormula tex="N = 4" /> to <MathFormula tex="N = 64" />: core
+                      count grew <MathFormula tex="16\times" />, yet <MathFormula tex="\beta N(N-1)" /> jumped{' '}
+                      <MathFormula tex="336\times" /> (from <code>0.007</code> to <code>2.419</code>)!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Immediate Production Action
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Running two isolated 32-core shards (<MathFormula tex="2 \times 11.18\times \approx 22.4\times" />)
+                      delivers <strong>more than double</strong> the throughput of one coherent 64-core instance (
+                      <MathFormula tex="10.78\times" />)!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Step through the 5 rows of the <code>StateTrace</code> above to watch the numerator (<MathFormula tex="N" />)
+                race against the denominator (<MathFormula tex="1 + \alpha(N-1) + \beta N(N-1)" />):
+              </p>
+              <ol>
+                <li>
+                  <strong>At N = 4 cores:</strong> <MathFormula tex="\beta N(N-1) = 0.0006 \times 12 = 0.0072" /> is
+                  practically invisible—you get <MathFormula tex="3.55\times" /> speedup and think everything scales fine.
+                </li>
+                <li>
+                  <strong>At N = 40 cores:</strong> Coherence (<MathFormula tex="0.936" />) now equals almost two-thirds of
+                  serialization (<MathFormula tex="1.560" />), hitting the exact peak <MathFormula tex="11.44\times" />.
+                </li>
+                <li>
+                  <strong>At N = 64 cores:</strong> Numerator rises <MathFormula tex="60\%" /> (40 → 64), while the
+                  denominator jumps <MathFormula tex="70\%" /> (3.496 → 5.939)—so capacity <em>drops</em> to{' '}
+                  <MathFormula tex="10.78\times" />!
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Universal Scalability Law (USL)', 'Retrograde Scalability Cliff (N*)'],
+        },
+        {
           id: 'retrograde-cliff-and-hardware-diagnostics',
           title: 'The Retrograde Cliff: Cache-Line Ping-Pong & Production Profiling',
           subtitle: 'Connecting β > 0 to MESI cache invalidations, Non-Uniform Memory Access (NUMA) traffic, and Linux perf diagnostics',
@@ -659,24 +906,29 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           notes: (
             <>
               <p>
-                How do performance engineers actually measure <MathFormula tex="\alpha" /> and{' '}
-                <MathFormula tex="\beta" /> on a real service?
+                Read the three curves in <code>UslRegimesSvg</code> above from left to right (<MathFormula tex="\alpha = 0.025, \beta = 0.0007" />):
               </p>
               <ol>
                 <li>
-                  Measure throughput <MathFormula tex="X(N)" /> across core or worker counts{' '}
-                  <MathFormula tex="N \in \{1, 2, 4, 8, 16, 32, 64\}" /> while holding per-request cost constant.
+                  <strong>Dotted diagonal (<MathFormula tex="C(N) = N" />):</strong> Ideal linear scaling with zero
+                  contention.
                 </li>
                 <li>
-                  Compute relative capacity <MathFormula tex="C(N) = X(N) / X(1)" /> and fit{' '}
-                  <MathFormula tex="N / C(N) - 1 = \alpha(N - 1) + \beta N(N - 1)" /> using quadratic regression.
+                  <strong>Dashed purple curve (Amdahl, <MathFormula tex="\beta = 0" />):</strong> Curves smoothly upward
+                  and plateaus asymptotically at <MathFormula tex="1/\alpha = 1/0.025 = 40\times" />—never going downward.
                 </li>
                 <li>
-                  Even before hitting <MathFormula tex="N^*" /> on your staging box (say 32 cores), a fitted{' '}
-                  <MathFormula tex="\beta = 0.0005" /> predicts your 64-core production instance will saturate at{' '}
-                  <MathFormula tex="N^* \approx 44" /> cores and waste money—and drop throughput—past 44!
+                  <strong>Solid red USL curve (<MathFormula tex="\beta = 0.0007" />):</strong> Rises until the orange
+                  marker at <MathFormula tex="N^* = 37" /> (<MathFormula tex="13.0\times" />), then bends downward into
+                  the red <strong>Retrograde Zone</strong> where 80 cores run slower than 16 cores!
                 </li>
               </ol>
+              <p>
+                How do performance engineers measure <MathFormula tex="\alpha" /> and <MathFormula tex="\beta" /> on a
+                real service? Measure throughput <MathFormula tex="X(N)" /> across{' '}
+                <MathFormula tex="N \in \{1, 2, 4, 8, 16, 32, 64\}" />, compute <MathFormula tex="C(N) = X(N) / X(1)" />,
+                and fit <MathFormula tex="N / C(N) - 1 = \alpha(N - 1) + \beta N(N - 1)" /> via regression.
+              </p>
               <Callout kind="production" title="Real-World Fixes That Crush α and β">
                 <ul>
                   <li>
@@ -759,6 +1011,7 @@ export const amdahlGustafsonAndUslTopic: Topic = {
           title: 'Diagnostic Check: Gunther’s USL Peak & Retrograde Scaling',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 2.2.2',
+          fragments: 0,
           takeaway:
             'Under Gunther’s USL, throughput peaks at N* = ⌊√((1 − α)/β)⌋; scaling hardware beyond N* causes quadratic coherence βN(N − 1) to reduce aggregate capacity.',
           visual: (

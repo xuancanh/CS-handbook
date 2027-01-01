@@ -123,18 +123,18 @@ export function AsyncStateMachineLab() {
       return 'Step 0 (POE Predict): Iteration 1 enters tokio::select!, racing Branch A (read_line) against Branch B (sleep 50ms). If 9 bytes (`{"id":99,`) arrive before the 50ms timer expires, predict what happens to those 9 bytes when Branch B wins. Click Next to observe.';
     }
     if (step === 1) {
-      return '9 bytes arrive on the TCP stream (`{"id":99,`) with no trailing newline `\\n`. Branch A buffers those 9 B and returns Poll::Pending waiting for the rest of the line.';
+      return '9 bytes arrive on the TCP stream ({"id":99,) with no trailing newline \\n. Branch A buffers those 9 B and returns Poll::Pending waiting for the rest of the line.';
     }
     if (step === 2) {
       if (cancelSafe) {
         return '50ms timer wins! select! drops Branch A’s read_line future—but because persistent_buf lives OUTSIDE the dropped future (or future is tokio::pin! reused), the 9 B stay intact.';
       }
-      return '50ms timer wins! select! drops Branch A’s future immediately. Because local_buf lived INSIDE the dropped future, those 9 buffered bytes (`{"id":99,`) vanish permanently!';
+      return '50ms timer wins! select! drops Branch A’s future immediately. Because local_buf lived INSIDE the dropped future, those 9 buffered bytes ({"id":99,) vanish permanently!';
     }
     if (cancelSafe) {
-      return 'Iteration 2 reads `"ok":true}\\n` and appends to persistent_buf, assembling complete valid JSON `{"id":99,"ok":true}`.';
+      return 'Iteration 2 reads "ok":true}\\n and appends to persistent_buf, assembling complete valid JSON {"id":99,"ok":true}.';
     }
-    return 'Corrupted Stream! Iteration 2 recreates a fresh read_line future and receives only `"ok":true}\\n`—missing the opening brace and `"id":99,`!';
+    return 'Corrupted Stream! Iteration 2 recreates a fresh read_line future and receives only "ok":true}\\n—missing the opening brace and "id":99,!';
   })();
 
   // SVG rendering per scenario

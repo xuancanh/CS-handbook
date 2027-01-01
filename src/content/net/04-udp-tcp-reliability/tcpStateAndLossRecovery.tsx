@@ -39,8 +39,8 @@ function TcpFsmSvg() {
       </text>
 
       <rect x="478" y="10" width="374" height="162" rx="10" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="665" y="27" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--warn)">
-        ACTIVE CLOSE (INITIATES FIN · INCL. SIMULTANEOUS CLOSING)
+      <text x="665" y="26" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--warn)">
+        ACTIVE CLOSE (INITIATES FIN · INCL. CLOSING)
       </text>
 
       <rect x="478" y="182" width="374" height="126" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" />
@@ -81,29 +81,29 @@ function TcpFsmSvg() {
       </text>
 
       {/* Active Close States (incl. 11th state CLOSING) */}
-      <rect x="492" y="52" width="92" height="40" rx="7" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="538" y="76" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+      <rect x="492" y="58" width="92" height="38" rx="7" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="538" y="81" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
         FIN_WAIT_1
       </text>
 
-      <rect x="614" y="52" width="92" height="40" rx="7" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="660" y="76" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+      <rect x="614" y="58" width="92" height="38" rx="7" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="660" y="81" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
         FIN_WAIT_2
       </text>
 
-      <rect x="614" y="120" width="92" height="36" rx="7" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
-      <text x="660" y="137" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--purple)">
+      <rect x="614" y="122" width="92" height="36" rx="7" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="660" y="139" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--purple)">
         CLOSING
       </text>
-      <text x="660" y="150" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)">
+      <text x="660" y="152" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)">
         Simultaneous FIN
       </text>
 
-      <rect x="736" y="52" width="106" height="50" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="2" />
-      <text x="789" y="73" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--warn)">
+      <rect x="736" y="58" width="106" height="48" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="2" />
+      <text x="789" y="78" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--warn)">
         TIME_WAIT
       </text>
-      <text x="789" y="89" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="789" y="94" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         2 × MSL (60 s)
       </text>
 
@@ -156,46 +156,46 @@ function TcpFsmSvg() {
       </text>
 
       {/* Active Close Arrows */}
-      <path d="M 442 130 L 442 72 L 486 72" fill="none" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#fsmAmber)" />
-      <text x="456" y="62" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <path d="M 442 130 L 442 77 L 486 77" fill="none" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#fsmAmber)" />
+      <text x="442" y="64" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--warn)">
         close() / FIN
       </text>
 
-      <path d="M 584 72 L 608 72" fill="none" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#fsmAmber)" />
-      <text x="596" y="106" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <path d="M 584 77 L 608 77" fill="none" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#fsmAmber)" />
+      <text x="596" y="109" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         recv ACK
       </text>
 
-      <path d="M 706 72 L 730 72" fill="none" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#fsmAmber)" />
-      <text x="719" y="106" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <path d="M 706 77 L 730 77" fill="none" stroke="var(--warn)" strokeWidth="1.7" markerEnd="url(#fsmAmber)" />
+      <text x="719" y="109" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         FIN / ACK
       </text>
 
       {/* 3-Way Teardown Shortcut: FIN_WAIT_1 -> TIME_WAIT */}
-      <path d="M 538 52 C 580 30, 720 30, 764 49" fill="none" stroke="var(--warn)" strokeWidth="1.35" strokeDasharray="4 3" markerEnd="url(#fsmAmber)" />
-      <text x="660" y="42" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--warn)">
+      <path d="M 538 58 C 580 34, 720 34, 764 55" fill="none" stroke="var(--warn)" strokeWidth="1.35" strokeDasharray="4 3" markerEnd="url(#fsmAmber)" />
+      <text x="660" y="51" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--warn)">
         3-way shortcut: recv FIN+ACK / ACK
       </text>
 
       {/* Simultaneous Close Branch: FIN_WAIT_1 -> CLOSING -> TIME_WAIT */}
-      <path d="M 538 92 L 538 138 L 608 138" fill="none" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#fsmAmber)" />
-      <text x="556" y="152" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <path d="M 538 96 L 538 140 L 608 140" fill="none" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#fsmAmber)" />
+      <text x="556" y="155" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--purple)">
         recv FIN / ACK
       </text>
-      <path d="M 706 138 L 764 138 L 764 108" fill="none" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#fsmAmber)" />
-      <text x="735" y="152" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <path d="M 706 140 L 764 140 L 764 112" fill="none" stroke="var(--purple)" strokeWidth="1.5" markerEnd="url(#fsmAmber)" />
+      <text x="735" y="155" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--purple)">
         recv ACK
       </text>
 
       {/* TIME_WAIT -> CLOSED */}
-      <path d="M 808 102 L 808 214" fill="none" stroke="var(--warn)" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#fsmAmber)" />
-      <text x="802" y="166" textAnchor="end" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <path d="M 808 106 L 808 214" fill="none" stroke="var(--warn)" strokeWidth="1.5" strokeDasharray="4 3" markerEnd="url(#fsmAmber)" />
+      <text x="802" y="148" textAnchor="end" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         2 MSL expires
       </text>
 
       {/* Passive Close Arrows */}
       <path d="M 442 182 L 442 241 L 488 241" fill="none" stroke="var(--danger)" strokeWidth="1.7" markerEnd="url(#fsmRed)" />
-      <text x="458" y="286" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="434" y="266" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--danger)">
         recv FIN / ACK
       </text>
 
@@ -230,73 +230,73 @@ function FlowControlBufferSvg() {
       </defs>
 
       {/* Sender */}
-      <rect x="14" y="42" width="150" height="86" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="89" y="68" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <rect x="12" y="42" width="136" height="86" rx="9" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="80" y="68" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--text)">
         TCP Sender
       </text>
-      <text x="89" y="88" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="80" y="88" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--accent)">
         LastByteSent −
       </text>
-      <text x="89" y="102" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="80" y="102" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--accent)">
         LastByteAcked ≤ rwnd
       </text>
 
       {/* Arrows between Sender and Receiver */}
-      <path d="M 164 68 L 284 68" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#fcArrow)" />
-      <text x="224" y="58" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--accent)">
+      <path d="M 148 68 L 244 68" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#fcArrow)" />
+      <text x="196" y="58" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--accent)">
         DATA segments
       </text>
 
-      <path d="M 284 106 L 164 106" fill="none" stroke="var(--ok)" strokeWidth="2" strokeDasharray="5 3" markerEnd="url(#fcOk)" />
-      <text x="224" y="122" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <path d="M 244 106 L 148 106" fill="none" stroke="var(--ok)" strokeWidth="2" strokeDasharray="5 3" markerEnd="url(#fcOk)" />
+      <text x="196" y="122" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         ACK (win = free &gt;&gt; S)
       </text>
-      <text x="224" y="135" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="196" y="135" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         rwnd = win × 2ˢ = free
       </text>
 
       {/* Receiver Kernel Socket Buffer */}
-      <rect x="290" y="20" width="356" height="134" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="468" y="40" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+      <rect x="250" y="18" width="420" height="138" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="460" y="38" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         Receiver Kernel Buffer (SO_RCVBUF = RcvBuffer)
       </text>
 
       {/* Occupied portion */}
-      <rect x="308" y="54" width="186" height="62" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
-      <text x="401" y="79" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
+      <rect x="266" y="52" width="222" height="62" rx="6" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.6" />
+      <text x="377" y="77" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
         Buffered, Unread Bytes
       </text>
-      <text x="401" y="98" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="377" y="96" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         LastByteRcvd − LastByteRead
       </text>
 
       {/* Free portion = rwnd */}
-      <rect x="498" y="54" width="130" height="62" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="563" y="79" textAnchor="middle" fontSize="11" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--ok)">
+      <rect x="494" y="52" width="160" height="62" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="574" y="77" textAnchor="middle" fontSize="11" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--ok)">
         rwnd (Free)
       </text>
-      <text x="563" y="98" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="574" y="96" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Advertised in ACK
       </text>
 
-      <text x="468" y="138" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="460" y="138" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Invariant: rwnd = RcvBuffer − (LastByteRcvd − LastByteRead) ≥ 0
       </text>
 
       {/* Receiver Application */}
-      <path d="M 646 85 L 704 85" fill="none" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#fcOk)" />
-      <text x="675" y="74" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--ok)">
+      <path d="M 670 85 L 714 85" fill="none" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#fcOk)" />
+      <text x="692" y="74" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--ok)">
         read()
       </text>
 
-      <rect x="710" y="42" width="136" height="86" rx="9" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
-      <text x="778" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+      <rect x="720" y="42" width="128" height="86" rx="9" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <text x="784" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         User Process
       </text>
-      <text x="778" y="92" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
+      <text x="784" y="92" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
         Slow read() →
       </text>
-      <text x="778" y="108" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <text x="784" y="108" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         rwnd shrinks to 0!
       </text>
     </svg>
@@ -693,7 +693,7 @@ function TcpByteStreamTraceSvg() {
 function SynAcceptQueuesSvg() {
   return (
     <svg
-      viewBox="0 0 860 190"
+      viewBox="0 0 860 206"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Linux kernel two-queue TCP listener architecture showing SYN queue and Accept queue with ListenDrops overflow"
@@ -766,10 +766,13 @@ function SynAcceptQueuesSvg() {
       <text x="802" y="83" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">NGINX / Go</text>
 
       {/* Overflow Alert Bar */}
-      <path d="M 585 128 L 585 144" fill="none" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#qDanger)" />
-      <rect x="172" y="148" width="678" height="32" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="511" y="168" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">
-        Accept Queue FULL (app stalled / small somaxconn): Linux silently drops 3rd-leg ACK (ListenDrops++ in nstat)! Client thinks ESTABLISHED, stalls!
+      <path d="M 585 128 L 585 142" fill="none" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#qDanger)" />
+      <rect x="10" y="146" width="840" height="48" rx="7" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="430" y="165" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--danger)">
+        Accept Queue FULL (app stalled / small somaxconn): Linux silently drops 3rd-leg ACK (ListenDrops++ in nstat)!
+      </text>
+      <text x="430" y="182" textAnchor="middle" fontSize="8.8" fontWeight="650" fill="var(--danger)">
+        Client already entered ESTABLISHED and writes into a black hole until SYN-ACK retries!
       </text>
     </svg>
   );
@@ -806,11 +809,11 @@ function RackTlpTimelineSvg() {
 
       {/* Failure 2: ECMP Reordering */}
       <rect x="20" y="112" width="392" height="68" rx="7" fill="var(--bg-elevated)" stroke="var(--warn-border)" />
-      <text x="30" y="128" fontSize="8.8" fontWeight="750" fill="var(--warn)">2. Multi-Path ECMP 3-Packet Reordering:</text>
-      <text x="30" y="146" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="30" y="128" fontSize="8.4" fontWeight="750" fill="var(--warn)">2. Multi-Path ECMP (Equal-Cost Multi-Path) Reordering:</text>
+      <text x="30" y="146" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Arrives: [Pkt 2, Pkt 3, Pkt 4] (1 ms early) → then Pkt 1 arrives!
       </text>
-      <text x="30" y="164" fontSize="8.2" fontWeight="700" fill="var(--danger)">
+      <text x="30" y="164" fontSize="8.1" fontWeight="700" fill="var(--danger)">
         3 Dup ACKs fired anyway → Spurious retransmit + cwnd halved!
       </text>
 
@@ -823,26 +826,128 @@ function RackTlpTimelineSvg() {
       {/* Fix 1: TLP */}
       <rect x="448" y="38" width="392" height="66" rx="7" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
       <text x="458" y="54" fontSize="8.8" fontWeight="750" fill="var(--ok)">1. Tail Loss Probe (TLP) Kills 200 ms Tail RTOs:</text>
-      <rect x="458" y="62" width="52" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="484" y="76" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">Pkt 1 ✓</text>
-      <rect x="516" y="62" width="56" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
-      <text x="544" y="76" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">Pkt 2 ✕</text>
-      <rect x="578" y="62" width="118" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="637" y="76" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--accent)">PTO (~2·SRTT)</text>
-      <rect x="702" y="62" width="128" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="766" y="76" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--ok)">Probe Pkt 2 ✓</text>
+      <rect x="458" y="62" width="50" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="483" y="76" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">Pkt 1 ✓</text>
+      <rect x="514" y="62" width="54" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" />
+      <text x="541" y="76" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">Pkt 2 ✕</text>
+      <rect x="574" y="62" width="136" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="642" y="76" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--accent)">Probe Timeout (PTO)</text>
+      <rect x="716" y="62" width="114" height="22" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="773" y="76" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--ok)">Probe Pkt 2 ✓</text>
       <text x="644" y="98" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">
-        Recovers tail drops in ~2 RTT (adds WCDelAckT if FlightSize==1 per §7.3).
+        PTO (~2·SRTT) recovers tail drops in ~2 RTT (adds WCDelAckT if FlightSize==1).
       </text>
 
       {/* Fix 2: RACK Time Window */}
       <rect x="448" y="112" width="392" height="68" rx="7" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
       <text x="458" y="128" fontSize="8.8" fontWeight="750" fill="var(--ok)">2. RACK (Recent ACK) Uses Elapsed Time, Not Count:</text>
-      <text x="458" y="146" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="458" y="146" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text)">
         Mark older A lost iff: now − A.xmit_ts ≥ RACK.rtt + W_reorder
       </text>
-      <text x="458" y="164" fontSize="8.1" fontWeight="650" fill="var(--ok)">
+      <text x="458" y="164" fontSize="7.7" fontWeight="650" fill="var(--ok)">
         Adapts W_reorder (¼·RTT_min) to absorb ECMP reordering &amp; recovers retx drops!
+      </text>
+    </svg>
+  );
+}
+
+function TcpMentalModelPrimerSvg() {
+  return (
+    <svg
+      viewBox="0 0 860 214"
+      style={{ width: '100%', height: 'auto', display: 'block' }}
+      role="img"
+      aria-label="TCP mental model primer showing a two-way numbered byte-stream pipe alongside a concrete 2-message byte-offset example starting at 1000"
+    >
+      <defs>
+        <marker id="primerBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+        </marker>
+        <marker id="primerOk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)" />
+        </marker>
+      </defs>
+
+      {/* Left Panel: Byte-Stream Pipe */}
+      <rect x="8" y="8" width="402" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="209" y="28" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--text)">
+        TCP Mental Model: A Reliable Two-Way Pipe of Numbered Bytes
+      </text>
+
+      <rect x="22" y="42" width="76" height="54" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="60" y="65" textAnchor="middle" fontSize="10" fontWeight="750" fill="var(--accent)">App A</text>
+      <text x="60" y="82" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">write(bytes)</text>
+
+      <rect x="112" y="44" width="194" height="50" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="209" y="61" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--text-muted)">
+        Byte Stream (no message walls!)
+      </text>
+      {[
+        { b: '1000', x: 120 },
+        { b: '1001', x: 155 },
+        { b: '1002', x: 190 },
+        { b: '...', x: 225 },
+        { b: '1149', x: 260 },
+      ].map((cell) => (
+        <g key={cell.b}>
+          <rect x={cell.x} y="68" width="33" height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+          <text x={cell.x + 16.5} y="81" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+            {cell.b}
+          </text>
+        </g>
+      ))}
+
+      <rect x="320" y="42" width="76" height="54" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="358" y="65" textAnchor="middle" fontSize="10" fontWeight="750" fill="var(--ok)">App B</text>
+      <text x="358" y="82" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">read(bytes)</text>
+
+      <rect x="22" y="110" width="374" height="84" rx="7" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="209" y="128" textAnchor="middle" fontSize="9.3" fontWeight="750" fill="var(--text)">
+        Why Connections Exist (4 Lifecycle Signals)
+      </text>
+      <text x="34" y="147" fontSize="8.4" fill="var(--text-secondary)">
+        <tspan fontWeight="750" fill="var(--accent)" fontFamily="var(--font-mono)">SYN</tspan> = Open pipe &amp; agree on starting byte (ISN)
+      </text>
+      <text x="34" y="164" fontSize="8.4" fill="var(--text-secondary)">
+        <tspan fontWeight="750" fill="var(--ok)" fontFamily="var(--font-mono)">ACK</tspan> = Confirm bytes received &amp; report free room (rwnd)
+      </text>
+      <text x="34" y="181" fontSize="8.4" fill="var(--text-secondary)">
+        <tspan fontWeight="750" fill="var(--warn)" fontFamily="var(--font-mono)">FIN</tspan> = Graceful done   ·   <tspan fontWeight="750" fill="var(--danger)" fontFamily="var(--font-mono)">RST</tspan> = Immediate abort
+      </text>
+
+      {/* Right Panel: Tiny Concrete 2-Message Example */}
+      <rect x="424" y="8" width="428" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="638" y="28" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--text)">
+        Tiny Concrete Example: 2 Messages (Stream Starts at 1000)
+      </text>
+
+      <line x1="484" y1="50" x2="484" y2="188" stroke="var(--accent)" strokeWidth="2" />
+      <line x1="792" y1="50" x2="792" y2="188" stroke="var(--ok)" strokeWidth="2" />
+      <text x="484" y="45" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--accent)">Sender</text>
+      <text x="792" y="45" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--ok)">Receiver</text>
+
+      <path d="M 486 64 L 785 74" fill="none" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#primerBlue)" />
+      <text x="638" y="61" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+        Msg 1: 100 bytes (Seq = 1000 .. 1099)
+      </text>
+
+      <path d="M 790 92 L 491 102" fill="none" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#primerOk)" />
+      <text x="638" y="89" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        Ack = 1100  (“Got through 1099; send 1100 next!”)
+      </text>
+
+      <path d="M 486 126 L 785 136" fill="none" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#primerBlue)" />
+      <text x="638" y="123" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+        Msg 2: 50 bytes (Seq = 1100 .. 1149)
+      </text>
+
+      <path d="M 790 154 L 491 164" fill="none" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#primerOk)" />
+      <text x="638" y="151" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        Ack = 1150  (rwnd tells Sender how much buffer is free)
+      </text>
+
+      <text x="638" y="191" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
+        Note: On the wire, SYN &amp; FIN each take 1 phantom byte (so ISN=999 + SYN → data 1000).
       </text>
     </svg>
   );
@@ -881,6 +986,87 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
         'SO_KEEPALIVE',
       ],
       slides: [
+        {
+          id: 'tcp-mental-model-primer',
+          title: 'TCP Mental Model: From Numbered Packets to a Two-Way Byte Stream',
+          subtitle:
+            'Before inspecting TCP’s 20-byte header, master its core abstraction, four lifecycle flags, and byte-offset Ack arithmetic.',
+          tag: 'Mental Model',
+          fragments: 3,
+          takeaway:
+            'TCP turns unreliable IP datagrams into a continuous, bidirectional stream of numbered bytes—using SYN/ACK/FIN/RST for lifecycle, ISN for safety, MSS for chunk size, and rwnd for receiver pacing.',
+          terms: ['TCP Header', 'MSS'],
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <TcpMentalModelPrimerSvg />
+              <div className="lab-grid-3">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.65rem 0.78rem' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Why Connections Exist
+                    </div>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      Unlike stateless UDP, both endpoints must agree on starting byte numbers (<span className="mono">SYN</span>) and buffer space before exchanging data, confirm receipts (<span className="mono">ACK</span>), and cleanly close (<span className="mono">FIN</span>) or abort (<span className="mono">RST</span>).
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.65rem 0.78rem' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Three Essential Terms
+                    </div>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      <strong>ISN</strong> (Initial Sequence Number): random starting byte ID.{' '}
+                      <strong>MSS</strong> (Maximum Segment Size): max payload bytes per packet (~1460 B).{' '}
+                      <strong>rwnd</strong> (Receive Window): free bytes left in the receiver’s buffer.
+                    </div>
+                  </div>
+                </Fragment>
+                <Fragment index={3} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.65rem 0.78rem' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      3. Byte-Offset Arithmetic
+                    </div>
+                    <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                      If your stream starts at byte <span className="mono">1000</span> and you send{' '}
+                      <span className="mono">100 B</span> (<span className="mono">1000..1099</span>), the peer replies{' '}
+                      <span className="mono">Ack = 1100</span>. Send <span className="mono">50 B</span> next →{' '}
+                      <span className="mono">Ack = 1150</span>!
+                    </div>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                In Section 4.1, our sliding window numbered whole <em>packets</em> (<span className="mono">#1, #2, #3</span>).
+                Real <strong>TCP</strong> makes one decisive upgrade shown in the left panel above: it numbers{' '}
+                <strong>every individual byte</strong> in a continuous, two-way pipe. There are no built-in message
+                walls—if your application calls <span className="mono">write()</span> twice, TCP simply appends those
+                bytes onto the same numbered stream.
+              </p>
+              <p>
+                Trace the concrete 2-message example in the right panel: suppose the stream’s first data byte begins at{' '}
+                <span className="mono">1000</span> (after the handshake’s random <strong>ISN — Initial Sequence Number</strong>{' '}
+                sets the starting cursor). Sending <strong>100 bytes</strong> occupies offsets{' '}
+                <span className="mono">1000..1099</span>, so the receiver replies <span className="mono">Ack = 1100</span>—meaning{' '}
+                “I have every byte cleanly up to 1099; send byte 1100 next.” Sending another <strong>50 bytes</strong>{' '}
+                (<span className="mono">1100..1149</span>) advances <span className="mono">Ack</span> to{' '}
+                <span className="mono">1150</span>.
+              </p>
+              <p>
+                Across this conversation, three knobs keep the pipe healthy: <strong>MSS (Maximum Segment Size)</strong>{' '}
+                caps how many bytes fit in one packet so IP doesn’t fragment it; <strong>rwnd (Receive Window)</strong>{' '}
+                lets the receiver tell the sender how much free buffer space remains; and the four flags{' '}
+                <span className="mono">SYN, ACK, FIN, RST</span> open, confirm, gracefully close, or abort the pipe.
+                With this mental model in place, the 20-byte wire header on the next slide will read like a clean
+                checklist.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'tcp-header-bitfield',
           title: 'TCP Header Anatomy (20 Bytes Base + Up to 40 Bytes Options)',
@@ -1020,10 +1206,19 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
                       Option: Timestamps (Kind 8)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Carries Timestamp Value (<span className="mono">TSval</span>) &amp; Echo Reply (<span className="mono">TSecr</span>, RFC 7323) for exact RTT sampling &amp; <strong>PAWS</strong> (Protection Against Wrapped Sequence numbers).
+                      Carries Timestamp Value (<span className="mono">TSval</span>) &amp; Echo Reply (<span className="mono">TSecr</span>, RFC 7323) for exact RTT sampling &amp; <strong>PAWS</strong> (Protect Against Wrapped Sequence numbers).
                     </div>
                   </div>
                 </Fragment>
+              </div>
+              <div className="lab-banner" style={{ fontSize: '0.76rem', padding: '0.46rem 0.78rem' }}>
+                <div>
+                  <strong>Key Offload &amp; Kernel Terms Ahead:</strong>{' '}
+                  <strong>TSO</strong> (TCP Segmentation Offload) / <strong>GRO</strong> (Generic Receive Offload) let NIC hardware split/coalesce 64 KiB super-frames;{' '}
+                  <strong>TCB</strong> (Transmission Control Block) is the kernel’s per-socket state record;{' '}
+                  <strong>NLB</strong> (Network Load Balancer) is a cloud Layer-4 balancer;{' '}
+                  <strong>PTO</strong> (Probe Timeout) is a fast tail-loss probe timer (Sec 4.2.3).
+                </div>
               </div>
             </div>
           ),
@@ -1102,26 +1297,30 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
           notes: (
             <>
               <p>
-                Transitioning from Topic 4.1’s packet-numbered sliding window to TCP’s <strong>byte-numbered stream</strong>{' '}
-                is effortless once you trace concrete numbers:
+                Walk through both panels of the diagram above to lock down TCP’s wire numbering and framing rules:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  Client picks <span className="mono">ISN_c = 1000</span> and sends <span className="mono">SYN(seq=1000)</span>.
-                  Because <span className="mono">SYN</span> consumes 1 phantom byte, the server replies{' '}
-                  <span className="mono">ack = 1001</span>.
+                  <strong>Left Panel — Concrete Byte-Offset Trace:</strong> Client picks{' '}
+                  <span className="mono">ISN_c = 1000</span> and sends <span className="mono">SYN(seq=1000)</span>.
+                  Because <span className="mono">SYN</span> consumes 1 phantom sequence byte, the server’s{' '}
+                  <span className="mono">SYN-ACK</span> sets <span className="mono">ack = 1001</span> (and picks{' '}
+                  <span className="mono">ISN_s = 5000</span>). Client then writes 500 bytes occupying offsets{' '}
+                  <span className="mono">1001..1500</span>; Server replies with 200 bytes (<span className="mono">5001..5200</span>)
+                  and cumulative <span className="mono">ack = 1501</span> (“I have every byte through 1500; send 1501 next”).
+                  Finally, Client’s <span className="mono">FIN(seq=1501)</span> consumes 1 phantom byte so Server’s{' '}
+                  <span className="mono">ack = 1502</span> proves the close signal itself arrived!
                 </li>
                 <li>
-                  Client sends 500 bytes occupying offsets <span className="mono">1001..1500</span>; the server’s
-                  cumulative <span className="mono">ack = 1501</span> announces “I have every byte through 1500; send
-                  byte 1501 next.”
+                  <strong>Right Panel — Framing (UDP vs. TCP):</strong> In UDP, two <span className="mono">sendto(100B)</span>{' '}
+                  calls arrive as two separate <span className="mono">recvfrom(100B)</span> datagrams—message walls are
+                  preserved. In TCP, two <span className="mono">write(100B)</span> calls merge into one flat byte stream
+                  that the receiver’s kernel may split or coalesce arbitrarily—for example returning{' '}
+                  <span className="mono">read(70B)</span> followed by <span className="mono">read(130B)</span>! Application
+                  protocols must therefore add explicit <strong>length prefixes</strong> (like gRPC/Protobuf) or{' '}
+                  <strong>delimiters</strong> (like HTTP <span className="mono">\r\n</span>) to reconstruct messages.
                 </li>
-                <li>
-                  When Client calls <span className="mono">close()</span>, its <span className="mono">FIN(seq=1501)</span>{' '}
-                  consumes 1 phantom byte so the server’s <span className="mono">ack = 1502</span> unambiguously proves
-                  the <span className="mono">FIN</span> itself arrived reliably!
-                </li>
-              </ul>
+              </ol>
             </>
           ),
         },
@@ -1180,14 +1379,35 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
             },
           ],
           notes: (
-            <p>
-              Keep this formal distinction sharp: <strong>Two-Generals</strong> proves TCP cannot guarantee both
-              peers enter <code>ESTABLISHED</code> at the exact same instant (if the 3rd-leg ACK drops, the client
-              thinks it is connected while the server stays in <code>SYN_RCVD</code> until the client’s first data
-              retransmission or <code>SYN-ACK</code> retry heals it). Meanwhile, <strong>Tomlinson / Sunshine–Dalal</strong>{' '}
-              proves that 3WHS + monotonic clock-based ISNs + <code>2·MSL</code> quiet-time prevents delayed duplicate
-              segments from ever corrupting a new session.
-            </p>
+            <>
+              <p>
+                Walk step-by-step through the three-part <strong>Derivation</strong> above, because interviews frequently
+                blur impossibility results with connection-safety proofs:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 — Two-Generals / Coordinated Attack Impossibility (Gray, 1978):</strong> Over a channel
+                  that can drop packets, no finite <span className="mono">k</span>-message handshake can create
+                  simultaneous <em>common knowledge</em>: whoever sends the final ACK never knows whether that ACK
+                  survived. In TCP, if the client’s 3rd-leg <span className="mono">ACK</span> drops, the client enters{' '}
+                  <code>ESTABLISHED</code> immediately while the server remains in <code>SYN_RCVD</code> until the
+                  client’s first data packet or a <span className="mono">SYN-ACK</span> retry heals the asymmetry.
+                </li>
+                <li>
+                  <strong>Step 2 — Why a 2-Way Handshake Fails:</strong> On an asynchronous IP network where packets can be
+                  delayed minutes in routing loops, a stray duplicate <span className="mono">SYN(x_old)</span> from an
+                  earlier session would trick a 2-way server into opening a phantom connection and leaking memory forever.
+                </li>
+                <li>
+                  <strong>Step 3 — Tomlinson (1975) &amp; Sunshine–Dalal (1978) 3WHS + Quiet-Time Theorem:</strong> Requiring
+                  a 3rd-leg <span className="mono">ACK</span> echoing the server’s fresh random ISN <span className="mono">y</span>{' '}
+                  lets the active client reject any stale <span className="mono">SYN-ACK(ack = x_old + 1)</span> with an{' '}
+                  <span className="mono">RST</span>. Pairing 3WHS with monotonic ISNs and a{' '}
+                  <code>2·MSL</code> (2 × Maximum Segment Lifetime) <code>TIME_WAIT</code> pause guarantees old
+                  incarnation packets die before the 5-tuple is reused.
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -1476,7 +1696,7 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
                       RST vs. FIN &amp; Linux Dual-Queue Note
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      <strong>RFC 9293</strong> defines TCB states (<code>LISTEN→SYN_RCVD→ESTABLISHED</code>);{' '}
+                      <strong>RFC 9293</strong> defines <strong>TCB</strong> (Transmission Control Block — per-connection state) transitions (<code>LISTEN→SYN_RCVD→ESTABLISHED</code>);{' '}
                       <strong>Linux</strong> specifically splits <code>listen()</code> into SYN + Accept queues
                       (classic BSD used one queue). <strong><span className="mono">RST</span></strong> aborts without{' '}
                       <span className="mono">TIME_WAIT</span> on closed ports, crash/unread data, or LB eviction.
@@ -1489,8 +1709,8 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
                       Dead Peers: SO_KEEPALIVE vs. TCP_USER_TIMEOUT
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      <strong><span className="mono">SO_KEEPALIVE</span></strong> probes <em>idle</em> sockets (behind
-                      350 s NLB/NAT), but <strong>stays silent when Send-Q &gt; 0!</strong> With unACKed data, Linux’s{' '}
+                      <strong><span className="mono">SO_KEEPALIVE</span></strong> probes <em>idle</em> sockets (behind a
+                      350 s <strong>NLB</strong> [Network Load Balancer] / NAT), but <strong>stays silent when Send-Q &gt; 0!</strong> With unACKed data, Linux’s{' '}
                       <span className="mono">tcp_retries2 = 15</span> backs off for <strong>~13–30 min</strong> before
                       failing—always set <strong><span className="mono">TCP_USER_TIMEOUT</span></strong> (RFC 5482)!
                     </div>
@@ -1579,11 +1799,28 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Memorize this one-line Staff diagnostic rule: <strong><span className="mono">CLOSE_WAIT</span> is always a
-              local application bug</strong>; <strong><span className="mono">TIME_WAIT</span> is normal active-close
-              churn</strong>.
-            </p>
+            <>
+              <p>
+                Walk through the live <span className="mono">ss -s</span> telemetry step by step: out of ~44,410 sockets,{' '}
+                <span className="mono">ESTAB</span> is modest (1,400) and <span className="mono">TIME-WAIT</span> is tiny
+                (210), immediately ruling out option (a). Meanwhile, <strong>42,800 sockets are stuck in <span className="mono">CLOSE_WAIT</span></strong>{' '}
+                pointing to <span className="mono">auth-svc:8443</span>.
+              </p>
+              <p>
+                Recall from the TCP FSM diagram that <code>CLOSE_WAIT</code> happens <em>strictly on the passive closer</em>:
+                the remote <span className="mono">auth-svc</span> sent a clean <code>FIN</code> (e.g., an idle keep-alive
+                timeout), the API gateway’s kernel automatically sent <code>ACK</code>, and now the kernel waits{' '}
+                <em>indefinitely</em> for the gateway process to call <code>close()</code>. Options (c) and (d) are
+                impossible too: SYN floods create <code>SYN_RCVD</code> on the listening server, and 5-tuple demultiplexing
+                allows far more than 65,535 connections.
+              </p>
+              <p>
+                Memorize this one-line Staff diagnostic rule: <strong><span className="mono">CLOSE_WAIT</span> is always a
+                local application FD leak</strong> (e.g., missing <span className="mono">defer resp.Body.Close()</span> on
+                error paths—find the owning PID with <span className="mono">ss -tp</span> or <span className="mono">lsof</span>);{' '}
+                <strong><span className="mono">TIME_WAIT</span> is normal active-close churn</strong>.
+              </p>
+            </>
           ),
         },
       ],
@@ -1768,13 +2005,38 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
           notes: (
             <>
               <p>
-                Original RFC 793 estimated timeout simply as <span className="mono">RTO = 2 × SRTT</span>, completely
-                ignoring RTT <em>variance</em>. As Van Jacobson and Michael Karels proved in their landmark{' '}
-                <strong>SIGCOMM 1988</strong> paper, queueing theory predicts that once a bottleneck link approaches
-                70–80% load, RTT variance explodes far faster than mean RTT. A fixed <span className="mono">2 × SRTT</span>{' '}
-                timer fired prematurely on jitter spikes, flooding the congested router with spurious duplicate packets
-                and fueling the 1986 Internet Congestion Collapse (Chapter 5).
+                Walk through the 4-step <strong>Jacobson &amp; Karels (1988) / RFC 6298</strong> derivation above—and notice
+                why original RFC 793 (<span className="mono">RTO = 2 × SRTT</span>) triggered the 1986 Internet Congestion
+                Collapse (Chapter 5): once a router queue nears 70–80% load, RTT <em>variance</em> spikes far faster than
+                mean RTT, causing fixed <span className="mono">2 × SRTT</span> timers to fire prematurely and flood the
+                network with duplicates.
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Initialize):</strong> The very first clean RTT sample <MathFormula tex="R" /> (usually from
+                  the <span className="mono">SYN / SYN-ACK</span> handshake) seeds <MathFormula tex="\text{SRTT} \leftarrow R" />{' '}
+                  and sets a wide initial jitter estimate <MathFormula tex="\text{RTTVAR} \leftarrow R/2" />.
+                </li>
+                <li>
+                  <strong>Step 2 (Update Jitter First):</strong> <span className="mono">RTTVAR</span> blends 75% of its
+                  prior estimate with 25% (<MathFormula tex="\beta = 1/4" />) of the current prediction error{' '}
+                  <MathFormula tex="|\text{SRTT} - R|" /> using an EWMA (Exponentially Weighted Moving Average)—updating{' '}
+                  <span className="mono">RTTVAR</span> <em>before</em> <span className="mono">SRTT</span> shifts so the
+                  error term reflects the surprise accurately.
+                </li>
+                <li>
+                  <strong>Step 3 (Update Mean):</strong> <span className="mono">SRTT</span> blends 87.5% prior mean with
+                  12.5% (<MathFormula tex="\alpha = 1/8" />) of the new sample <MathFormula tex="R" />.
+                </li>
+                <li>
+                  <strong>Step 4 (Compute RTO &amp; Backoff):</strong> <span className="mono">RTO</span> adds{' '}
+                  <span className="mono">4 × RTTVAR</span> of safety headroom on top of <span className="mono">SRTT</span>{' '}
+                  (clamped at <span className="mono">RTO_min = 200 ms</span> on Linux) and doubles on consecutive timeouts.
+                  Under <strong>Karn’s Algorithm</strong>, ambiguous ACKs from retransmitted segments never update{' '}
+                  <span className="mono">SRTT</span> unless RFC 7323 <span className="mono">TSval/TSecr</span> timestamps
+                  tag which transmission was ACKed.
+                </li>
+              </ol>
               <Callout kind="research" title="Kernel-Friendly Fixed-Point Math">
                 Jacobson specifically chose <MathFormula tex="\alpha = \frac{1}{8}" />,{' '}
                 <MathFormula tex="\beta = \frac{1}{4}" />, and mean absolute deviation{' '}
@@ -1819,7 +2081,8 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div className="panel-box" style={{ padding: '0.75rem 0.9rem' }}>
                 <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.5rem' }}>
-                  Step-by-Step Numeric Trace (α = 1/8, β = 1/4, Linux RTO_min = 200 ms)
+                  Step-by-Step Numeric Trace{' '}
+                  <span style={{ textTransform: 'none' }}>(α = 1/8, β = 1/4, Linux RTO_min = 200 ms)</span>
                 </div>
                 <table
                   style={{
@@ -1894,25 +2157,35 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the <strong>asymmetric gain</strong> between <span className="mono">SRTT</span> and{' '}
-                <span className="mono">RTTVAR</span> during a sudden congestion spike:
+                Walk row-by-row through the numeric trace table above to watch how variance protects against a sudden
+                queueing spike:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <span className="mono">SRTT</span> moved by only <span className="mono">+15 ms</span> (because{' '}
-                  <MathFormula tex="\alpha = 1/8" /> deliberately smooths the mean).
+                  <strong>Row 1 (<span className="mono">R₁ = 100 ms</span>, init):</strong> Both algorithms start with{' '}
+                  <span className="mono">SRTT = 100.0 ms</span>. RFC 6298 initializes{' '}
+                  <span className="mono">RTTVAR = 100 / 2 = 50.0 ms</span>, setting a generous{' '}
+                  <span className="mono">RTO = 100 + 4(50) = 300 ms</span>, whereas legacy{' '}
+                  <span className="mono">2·SRTT</span> sits tightly at <span className="mono">200 ms</span>.
                 </li>
                 <li>
-                  Meanwhile, <span className="mono">RTTVAR</span> jumped from <span className="mono">37.5 ms</span> to{' '}
-                  <span className="mono">58.125 ms</span> (<span className="mono">+20.625 ms</span>), and multiplying by
-                  4 contributed <span className="mono">+82.5 ms</span> of immediate headroom!
+                  <strong>Row 2 (<span className="mono">R₂ = 100 ms</span>, steady):</strong> The prediction error{' '}
+                  <span className="mono">|SRTT − R| = 0</span> keeps <span className="mono">SRTT = 100.0 ms</span> and
+                  decays <span className="mono">RTTVAR</span> by ¾ to <span className="mono">37.5 ms</span>, giving{' '}
+                  <span className="mono">RTO₂ = 250 ms</span> (vs. legacy <span className="mono">200 ms</span>).
                 </li>
-              </ul>
-              <p>
-                Together (<span className="mono">+15 + 82.5 = +97.5 ms</span>), <span className="mono">SRTT + 4·RTTVAR</span>{' '}
-                reacts fast enough to stop congestion-collapse retransmission storms while decaying smoothly once the
-                queue drains.
-              </p>
+                <li>
+                  <strong>Row 3 (<span className="mono">R₃ = 220 ms</span>, SPIKE!):</strong> While the packet is in flight
+                  for 220 ms, legacy <span className="mono">2·SRTT</span> already expired at <span className="mono">200 ms</span>{' '}
+                  and injected a spurious duplicate! By contrast, <span className="mono">RTO₂ = 250 ms</span> safely
+                  absorbs the 220 ms arrival. Then the <span className="mono">120 ms</span> error bumps{' '}
+                  <span className="mono">SRTT</span> by only <span className="mono">+15 ms</span> (to{' '}
+                  <span className="mono">115.0</span>), while <span className="mono">RTTVAR</span> jumps from{' '}
+                  <span className="mono">37.5</span> to <span className="mono">58.1 ms</span>—contributing{' '}
+                  <span className="mono">4 × 20.6 = +82.5 ms</span> of immediate headroom and pushing{' '}
+                  <span className="mono">RTO₃</span> safely to <strong>347.5 ms</strong>!
+                </li>
+              </ol>
             </>
           ),
         },
@@ -2121,7 +2394,7 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
           title: 'POSIX Socket Bridge: Kernel Queues & Low-Latency TCP Options',
           subtitle:
             'How user-space syscalls (socket, listen, setsockopt) directly steer Linux’s TCP state machine and packet scheduling.',
-          tag: 'OS Ch 7.4 Bridge',
+          tag: 'Kernel API',
           fragments: 2,
           takeaway:
             'Know the exact split: listen(backlog)/somaxconn govern Accept-queue capacity, TCP_NODELAY disables sender Nagle, TCP_QUICKACK disables receiver Delayed ACK, TCP_CORK batches frames, and TCP_DEFER_ACCEPT filters empty connections.',
@@ -2138,8 +2411,9 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
                       <span className="mono">listen()</span> transitions the socket to <span className="mono">LISTEN</span>{' '}
                       and allocates the <strong>SYN Queue</strong> (<span className="mono">tcp_max_syn_backlog</span>) +{' '}
                       <strong>Accept Queue</strong> capped at <span className="mono">min(backlog, net.core.somaxconn)</span>.
-                      Pair with <span className="mono">epoll</span> non-blocking <span className="mono">accept4()</span>{' '}
-                      drain loops (see <strong>OS Ch 7.4</strong>).
+                      Pair with Linux’s <span className="mono">epoll</span> event loop and non-blocking{' '}
+                      <span className="mono">accept4()</span> (which pops completed sockets without blocking the worker
+                      and sets non-blocking flags atomically in one syscall).
                     </div>
                   </div>
                 </Fragment>
@@ -2165,7 +2439,8 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Holds partial segments (up to 200 ms safety timeout) until full MSS or explicitly uncorked—ideal
                       for NGINX combining an HTTP response header with a zero-copy <span className="mono">sendfile()</span>{' '}
-                      body into full 1460 B wire frames without Nagle stalls!
+                      body (which streams file page-cache bytes straight to the NIC buffer inside the kernel without
+                      copying to user space) into full 1460 B frames!
                     </div>
                   </div>
                 </Fragment>
@@ -2184,10 +2459,12 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
               </div>
               <div className="lab-banner" style={{ fontSize: '0.8rem', padding: '0.52rem 0.85rem' }}>
                 <div>
-                  <strong>Cross-Subject Link → OS Ch 7.4 (Socket I/O, epoll &amp; Kernel Buffers):</strong> Every option
-                  above mutates fields inside Linux’s <span className="mono">struct tcp_sock</span> while{' '}
-                  <span className="mono">epoll_wait()</span> wakes user space whenever <span className="mono">sk_receive_queue</span>{' '}
-                  or the Accept Queue transitions non-empty.
+                  <strong>Inside the Linux Kernel:</strong> Every <span className="mono">setsockopt()</span> above mutates
+                  fields in <span className="mono">struct tcp_sock</span> (the kernel’s per-connection state struct holding{' '}
+                  <span className="mono">rwnd</span>, <span className="mono">SRTT</span>, and pacing flags), while{' '}
+                  <span className="mono">epoll_wait()</span> sleeps a server thread until{' '}
+                  <span className="mono">sk_receive_queue</span> (incoming arrived segments waiting for{' '}
+                  <span className="mono">read()</span>) or the Accept Queue becomes non-empty.
                 </div>
               </div>
             </div>
@@ -2195,12 +2472,26 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the POSIX socket API bridges user-space servers (OS Ch 7.4) to the TCP wire mechanics
-                in this chapter: <span className="mono">TCP_NODELAY</span> and <span className="mono">TCP_CORK</span> are
-                mutually exclusive styles of sender pacing, whereas <span className="mono">TCP_QUICKACK</span> acts on
-                the receiver side. Always remember that on Linux, <span className="mono">TCP_QUICKACK</span> is a
-                one-shot hint that the kernel resets during subsequent ACK processing.
+                Walk through the four cards and kernel summary above to see how user-space POSIX syscalls directly steer
+                the kernel TCP engine:
               </p>
+              <ul>
+                <li>
+                  <strong>Connection Ingestion (Card 1 &amp; Card 4):</strong> <span className="mono">listen()</span> sizes
+                  the SYN and Accept queues, while <span className="mono">epoll_wait()</span> + non-blocking{' '}
+                  <span className="mono">accept4()</span> drain ready sockets out of the kernel without thread-per-connection
+                  overhead. Adding <span className="mono">TCP_DEFER_ACCEPT</span> prevents empty half-idle sockets from
+                  waking workers until real request bytes arrive in <span className="mono">sk_receive_queue</span>.
+                </li>
+                <li>
+                  <strong>Wire Pacing Controls (Card 2 &amp; Card 3):</strong> <span className="mono">TCP_NODELAY</span> and{' '}
+                  <span className="mono">TCP_CORK</span> are mutually exclusive sender-side styles stored in{' '}
+                  <span className="mono">struct tcp_sock</span> (flush immediately vs. pack headers + zero-copy{' '}
+                  <span className="mono">sendfile()</span> into full MSS frames), whereas{' '}
+                  <span className="mono">TCP_QUICKACK</span> acts on the receiver side as a one-shot hint that Linux
+                  resets during subsequent ACK processing.
+                </li>
+              </ul>
               <Callout kind="production" title="Database Connection Poolers & Silent Cloud NLB/NAT Idle Timeouts">
                 In production cloud architectures (AWS NLB 350 s idle timeout, NAT Gateway 350 s, GCP Cloud NAT),
                 intermediate L4 load balancers silently evict idle flow entries <strong>without sending RST or FIN</strong>.
@@ -2252,11 +2543,26 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Whenever you see a sharp latency plateau at <strong>40 ms</strong> (Linux), <strong>100 ms</strong>{' '}
-              (macOS/BSD), or <strong>200 ms</strong> (Windows) on an otherwise idle network, check{' '}
-              <span className="mono">TCP_NODELAY</span> and syscall framing before investigating anything else!
-            </p>
+            <>
+              <p>
+                Trace the two back-to-back syscalls step by step: (1) <span className="mono">write(fd, &amp;hdr, 16)</span>{' '}
+                sends immediately because nothing is unACKed yet. (2) Microseconds later,{' '}
+                <span className="mono">write(fd, payload, 164)</span> arrives in the kernel send buffer, but{' '}
+                <strong>Nagle’s Algorithm</strong> refuses to send it because the 16-byte header is still unACKed and{' '}
+                <span className="mono">164 B &lt; MSS (1460 B)</span>. (3) Meanwhile, the Linux server cannot reply until
+                the 164-byte payload arrives, so its TCP stack holds the bare ACK until Linux’s{' '}
+                <span className="mono">TCP_DELACK_MIN = 40 ms</span> timer expires!
+              </p>
+              <p>
+                Each RPC therefore takes <span className="mono">40 ms + 0.2 ms LAN RTT = 40.2 ms</span>, locking
+                throughput at <span className="mono">1,000 / 40.2 ≈ 24.8 RPCs/s</span>. Notice why the distractors fail:
+                Linux <span className="mono">TCP_RTO_MIN</span> is 200 ms (and loss is 0%), unscaled 64 KiB allows{' '}
+                <span className="mono">&gt;2.5 Gbps</span> over 0.2 ms, and 180-byte RPCs cannot fill{' '}
+                <span className="mono">SO_RCVBUF</span>. Whenever you see a sharp latency floor at <strong>40 ms</strong>{' '}
+                (Linux), <strong>100 ms</strong> (macOS/BSD), or <strong>200 ms</strong> (Windows), enable{' '}
+                <span className="mono">TCP_NODELAY</span> or coalesce writes via <span className="mono">writev()</span>!
+              </p>
+            </>
           ),
         },
       ],
@@ -2395,14 +2701,15 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderColor: 'var(--accent-border)', padding: '0.62rem 0.8rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.25rem' }}>
-                      TLP Probe Timer &amp; FlightSize == 1 Nuance
+                      TLP Probe Timeout (PTO) &amp; FlightSize == 1 Nuance
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      When <span className="mono">FlightSize &gt; 1</span>, TLP arms{' '}
+                      When <span className="mono">FlightSize &gt; 1</span>, TLP arms a <strong>Probe Timeout</strong>{' '}
                       <span className="mono">PTO = max(2·SRTT, 10 ms)</span> and retransmits the last unACKed segment.
                       When <span className="mono">FlightSize == 1</span> (a lone tail segment), RFC 8985 §7.3 sets{' '}
-                      <span className="mono">PTO = max(2·SRTT, 1.5·SRTT + WCDelAckT)</span> so a receiver’s Delayed ACK
-                      doesn’t trigger a spurious probe!
+                      <span className="mono">PTO = max(2·SRTT, 1.5·SRTT + WCDelAckT)</span> (adding worst-case Delayed
+                      ACK time <span className="mono">WCDelAckT</span>) so a receiver’s Delayed ACK doesn’t trigger a
+                      spurious probe!
                     </div>
                   </div>
                 </Fragment>
@@ -2568,14 +2875,26 @@ export const tcpStateAndLossRecoveryTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Tail drops are disproportionately painful in microservice architectures where most RPC responses fit in
-              1–4 packets. Note the exact RFC 8985 §7.3 nuance: when <span className="mono">FlightSize &gt; 1</span>,{' '}
-              <span className="mono">PTO = max(2 × SRTT, 10 ms)</span> (~20 ms here); when{' '}
-              <span className="mono">FlightSize == 1</span> (only one lone packet remains unACKed), TCP adds worst-case
-              Delayed ACK time (<span className="mono">WCDelAckT</span>, ~40 ms on Linux) so a Delayed ACK isn’t mistaken
-              for a drop—still far faster than a 200 ms–1 s RTO!
-            </p>
+            <>
+              <p>
+                Walk through why tail drops hit short microservice RPCs so harshly: here, <span className="mono">Pkt 1</span>{' '}
+                arrived and was ACKed, leaving <span className="mono">FlightSize = 2</span> (<span className="mono">Pkt 2</span>{' '}
+                and <span className="mono">Pkt 3</span> in flight), and <span className="mono">Pkt 3</span> (the final
+                segment) dropped. Because no later packets (<span className="mono">#4, #5, #6</span>) exist behind{' '}
+                <span className="mono">Pkt 3</span>, no out-of-order arrivals can generate 3 Duplicate ACKs—ruling out
+                option (a). Options (b) and (c) confuse handshake DoS protection and receive-window scaling with loss
+                timers.
+              </p>
+              <p>
+                Classic TCP must therefore stall for its full <span className="mono">RTO_MIN = 200 ms</span> on Linux—a
+                20× cliff over a 10 ms RTT path! Under <strong>RACK-TLP (RFC 8985 §7.3)</strong>, because{' '}
+                <span className="mono">FlightSize = 2 &gt; 1</span>, the sender arms{' '}
+                <span className="mono">PTO = max(2 × SRTT, 10 ms) = 20 ms</span> and probes <span className="mono">Pkt 3</span>{' '}
+                in ~2 RTTs. (If only 1 lone packet remained in flight, TLP instead sets{' '}
+                <span className="mono">PTO = max(2 × SRTT, 1.5 × SRTT + WCDelAckT)</span>, adding Linux’s ~40 ms
+                worst-case Delayed ACK time so a normal Delayed ACK isn’t mistaken for loss.)
+              </p>
+            </>
           ),
         },
       ],

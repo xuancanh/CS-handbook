@@ -10,7 +10,7 @@ function PrivilegeRingsDiagram() {
         { name: 'Ring 3', role: 'Unprivileged User Processes', tone: 'var(--ok)' },
         { name: 'Ring 1 / 2', role: 'Unused by modern OSes', tone: 'var(--text-faint)' },
         { name: 'Ring 0', role: 'OS Kernel (Full ISA + MMU control)', tone: 'var(--accent)' },
-        { name: 'VMX Root / SMM', role: 'Hypervisor (VT-x) & Board Firmware', tone: 'var(--purple)' },
+        { name: 'VMX Root / SMM', role: 'VT-x Hypervisor Root & Board Firmware', tone: 'var(--purple)' },
       ],
       trapInsn: 'syscall / sysret',
     },
@@ -37,36 +37,101 @@ function PrivilegeRingsDiagram() {
   ];
 
   return (
-    <div className="lab-grid-3">
-      {archs.map((a) => (
-        <div key={a.isa} className="panel-box">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-            <strong style={{ fontSize: '0.94rem' }}>{a.isa}</strong>
-            <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--accent)' }}>
-              {a.trapInsn}
-            </span>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+      {/* Concrete Motivating Failure / Worked Example */}
+      <div className="panel-box" style={{ borderLeft: '3.5px solid var(--danger)', padding: '0.52rem 0.72rem' }}>
+        <div className="panel-box-title" style={{ marginBottom: '0.32rem' }}>
+          Motivating Worked Example: What Happens When Unprivileged User Code Violates the Boundary?
+        </div>
+        <div className="lab-grid-2" style={{ fontSize: '0.76rem' }}>
+          <div
+            style={{
+              padding: '0.4rem 0.55rem',
+              borderRadius: 'var(--radius-xs)',
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border)',
+            }}
+          >
+            <strong style={{ color: 'var(--danger)' }}>1. User executes privileged instruction (e.g., <code>hlt</code>):</strong>{' '}
+            CPU checks current privilege bit (<code className="mono">CPL = 3 != 0</code>), refuses to halt the machine,
+            and raises a synchronous <strong>General Protection Fault (<code>#GP</code>)</strong> into Ring 0. The kernel
+            delivers <code>SIGSEGV</code> and kills only that process.
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            {a.levels.map((lvl) => (
-              <div
-                key={lvl.name}
-                style={{
-                  padding: '0.42rem 0.6rem',
-                  borderRadius: 'var(--radius-xs)',
-                  border: '1px solid var(--border)',
-                  borderLeft: `3px solid ${lvl.tone}`,
-                  background: 'var(--bg-subtle)',
-                }}
-              >
-                <div className="mono" style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text)' }}>
-                  {lvl.name}
-                </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{lvl.role}</div>
-              </div>
-            ))}
+          <div
+            style={{
+              padding: '0.4rem 0.55rem',
+              borderRadius: 'var(--radius-xs)',
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border)',
+            }}
+          >
+            <strong style={{ color: 'var(--warn)' }}>2. User writes kernel address (<code>0xffffffff81000000</code>):</strong>{' '}
+            The <strong>MMU</strong> (Memory Management Unit) sees supervisor-only page permission (<code>PTE.U/S = 0</code>)
+            while in Ring 3, blocks the write, and raises a <strong>Page Fault (<code>#PF</code>)</strong>. Kernel kills
+            the process with <code>SIGSEGV</code> — system RAM stays intact.
           </div>
         </div>
-      ))}
+      </div>
+
+      {/* 3-ISA Privilege Rings */}
+      <div className="lab-grid-3">
+        {archs.map((a) => (
+          <div key={a.isa} className="panel-box">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
+              <strong style={{ fontSize: '0.94rem' }}>{a.isa}</strong>
+              <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--accent)' }}>
+                {a.trapInsn}
+              </span>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+              {a.levels.map((lvl) => (
+                <div
+                  key={lvl.name}
+                  style={{
+                    padding: '0.42rem 0.6rem',
+                    borderRadius: 'var(--radius-xs)',
+                    border: '1px solid var(--border)',
+                    borderLeft: `3px solid ${lvl.tone}`,
+                    background: 'var(--bg-subtle)',
+                  }}
+                >
+                  <div className="mono" style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text)' }}>
+                    {lvl.name}
+                  </div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{lvl.role}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Plain-English Hardware Control Term Key */}
+      <div
+        className="panel-box"
+        style={{
+          padding: '0.42rem 0.68rem',
+          background: 'var(--bg-subtle)',
+          fontSize: '0.73rem',
+          color: 'var(--text-secondary)',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: '0.25rem 0.9rem',
+        }}
+      >
+        <div>
+          <strong>MMU:</strong> Hardware unit translating virtual addresses &amp; enforcing per-page permissions.
+        </div>
+        <div>
+          <strong>VMX Root / SMM:</strong> Intel <strong>VT-x</strong> hypervisor root mode &amp; hidden System Management Mode board firmware.
+        </div>
+        <div>
+          <strong>TTBR &amp; VBAR (ARM64):</strong> <code>TTBR</code> = Translation Table Base Register (page-table root); <code>VBAR</code> = Vector Base Address Register (trap table).
+        </div>
+        <div>
+          <strong>satp, stvec &amp; OpenSBI (RISC-V):</strong> <code>satp</code> = page-table root CSR; <code>stvec</code> = trap vector CSR; <code>OpenSBI</code> = standard M-mode boot/platform firmware.
+        </div>
+      </div>
     </div>
   );
 }
@@ -88,16 +153,16 @@ function KernelEntryTaxonomy() {
       context: 'Process (may sleep) or IRQ (Panic!)',
       cause: 'Instruction violates MMU permission, divides by 0, or hits unmapped page',
       returnPc: 'Faulting instruction (retried if resolved) or signal',
-      examples: '#PF (page fault), #GP (general protection), #UD',
+      examples: '#PF (Page Fault), #GP (General Protection), #UD (Undefined Opcode)',
       tone: 'var(--warn)',
     },
     {
       kind: 'Hardware Interrupt (IRQ)',
       sync: 'Asynchronous · External',
       context: 'Interrupt Context (CANNOT sleep)',
-      cause: 'Electrical / MSI-X signal from timer, NIC, NVMe, or another CPU (IPI)',
+      cause: 'MSI-X (PCIe message-write IRQ) from device or cross-core IPI (Inter-Processor Interrupt)',
       returnPc: 'Interrupted instruction (transparent to user thread)',
-      examples: 'LAPIC timer tick, NVMe completion, TLB shootdown IPI',
+      examples: 'LAPIC (Local APIC) timer tick, NVMe completion, TLB shootdown IPI',
       tone: 'var(--purple)',
     },
   ];
@@ -138,15 +203,15 @@ function KernelEntryTaxonomy() {
         <Fragment index={1} focusMode="highlight">
           <div className="panel-box" style={{ padding: '0.45rem 0.68rem', borderLeft: '3px solid var(--accent)' }}>
             <strong>Process Context (Syscalls &amp; User Faults):</strong> Executes on behalf of a real{' '}
-            <code>task_struct</code> (<code>current</code>). Handler <strong>may sleep</strong> (block on mutexes, page
-            I/O, or <code>schedule()</code>) and resume later.
+            <code>task_struct</code> (Linux per-thread kernel descriptor, <code>current</code>). Handler{' '}
+            <strong>may sleep</strong> (block on mutexes, page I/O, or <code>schedule()</code>) and resume later.
           </div>
         </Fragment>
         <Fragment index={1} focusMode="highlight">
           <div className="panel-box" style={{ padding: '0.45rem 0.68rem', borderLeft: '3px solid var(--purple)' }}>
-            <strong>Interrupt Context (Hard IRQs &amp; Softirqs):</strong> Borrows an arbitrary core with{' '}
-            <em>no owning thread</em> to wake up. <strong>MUST NEVER sleep</strong> — sleeping in IRQ context triggers an
-            immediate kernel <code>BUG: scheduling while atomic</code> panic!
+            <strong>Interrupt Context (Hard IRQs &amp; Softirqs — deferred kernel bottom-halves):</strong> Borrows an
+            arbitrary core with <em>no owning thread</em> to wake up. <strong>MUST NEVER sleep</strong> — sleeping in IRQ
+            context triggers an immediate kernel <code>BUG: scheduling while atomic</code> panic!
           </div>
         </Fragment>
       </div>
@@ -159,8 +224,8 @@ function SyscallInterpositionVisual() {
     {
       mechanism: 'seccomp-bpf',
       where: 'Inline inside do_syscall_64()',
-      cost: '~15–40 ns / syscall (JIT eBPF/cBPF)',
-      capability: 'Allow / EPERM / SIGSYS / trap on syscall nr & scalar args (no pointer deref)',
+      cost: '~15–40 ns / syscall (JIT eBPF / cBPF — classic BPF)',
+      capability: 'Allow / EPERM (permission denied) / SIGSYS (bad-syscall kill signal) on syscall nr & scalar args (no pointer deref)',
       prodUse: 'Docker, Kubernetes, systemd, Chrome sandbox (production default)',
       tone: 'var(--ok)',
     },
@@ -169,14 +234,14 @@ function SyscallInterpositionVisual() {
       where: '2 stops per syscall (enter + exit) → tracer process',
       cost: '~10–50 µs / syscall (20×–100× slowdown!)',
       capability: 'Full register/memory read-write & argument rewriting via external debugger',
-      prodUse: 'Dev debugging only — NEVER attach strace to high-QPS prod services!',
+      prodUse: 'Dev debugging only — NEVER attach strace to high-QPS (Queries Per Second) prod services!',
       tone: 'var(--danger)',
     },
     {
       mechanism: 'eBPF Tracepoints / LSM',
-      where: 'raw_syscalls:sys_enter + kernel LSM hooks',
+      where: 'raw_syscalls:sys_enter + LSM (Linux Security Module) hooks',
       cost: '~20–80 ns (zero context switch)',
-      capability: 'Fleet-wide observability & policy enforcement on resolved kernel objects',
+      capability: 'Fleet-wide observability & policy enforcement on already-copied kernel objects',
       prodUse: 'Falco, Tetragon, bpftrace, Datadog/Cloudflare prod tracing',
       tone: 'var(--accent)',
     },
@@ -230,10 +295,10 @@ function SyscallInterpositionVisual() {
             <div className="panel-box-title">The Production strace (ptrace) Latency Cliff</div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
               Running <code>strace -p &lt;pid&gt;</code> stops the tracee <strong>twice per syscall</strong> (entry +
-              exit), context-switching to the <code>strace</code> process and back each time. On a 100k QPS proxy or
-              database, attaching <code>strace</code> can spike tail latency 50× and trigger cascading health-check
-              outages — always prefer <strong>eBPF tracepoints</strong> (<code>bpftrace</code> / <code>perf trace</code>)
-              in production!
+              exit), context-switching to the <code>strace</code> process and back each time. On a 100k QPS (Queries Per
+              Second) proxy or database, attaching <code>strace</code> can spike tail latency 50× and trigger cascading
+              health-check outages — always prefer <strong>eBPF tracepoints</strong> (<code>bpftrace</code> /{' '}
+              <code>perf trace</code>) in production!
             </div>
           </div>
         </Fragment>
@@ -680,10 +745,24 @@ export const syscallBoundarySecurityTopic: Topic = {
           ),
           terms: ['TOCTOU', 'double-fetch', 'SMP', 'copy_from_user'],
           notes: (
-            <p>
-              This exact bug pattern recurs anywhere a privileged layer reads shared memory owned by an untrusted
-              peer: OS syscalls, hypervisor virtio rings, and TEE/enclave (SGX/TDX) host-to-enclave buffers.
-            </p>
+            <>
+              <p>
+                <strong>Single-fetch fix vs. double-fetch race:</strong> Because all threads in a process share the same
+                writable user address space simultaneously across CPU cores, reading <code>u_req-&gt;len</code> directly
+                during validation and reading it a second time during copy creates a race window where a sibling thread
+                can swap <code>64</code> for <code>0x10000000</code>. Calling{' '}
+                <code>copy_from_user(&amp;k_req, u_req, sizeof(k_req))</code> once snaps the entire struct onto the
+                private kernel stack (which Ring 3 threads can never access or mutate), guaranteeing that the validated
+                field equals the used field.
+              </p>
+              <p>
+                <strong>Compiler reload pitfall:</strong> Never assume storing <code>u_req-&gt;len</code> in a plain C
+                local variable without <code>copy_from_user()</code> or <code>READ_ONCE()</code> prevents a double-fetch
+                — under register pressure, an optimizing compiler is permitted to drop the register copy and reload{' '}
+                <code>u_req-&gt;len</code> from user memory after the check! This exact bug class recurs across OS
+                syscalls, hypervisor virtio rings, and TEE/enclave (SGX/TDX) host-to-enclave boundaries.
+              </p>
+            </>
           ),
         },
         {
@@ -726,12 +805,14 @@ export const syscallBoundarySecurityTopic: Topic = {
                       <code>sendmmsg</code>, <code>recvmmsg</code> amortize one trap across many buffers.
                     </div>
                     <div>
-                      <strong>3. vDSO (zero-trap read-only data):</strong> Kernel maps a read-only page for{' '}
-                      <code>clock_gettime()</code> and <code>getcpu()</code> (~15–25 ns, zero Ring 0 transition).
+                      <strong>3. vDSO (Virtual Dynamic Shared Object — zero-trap read-only page):</strong> Kernel maps
+                      a read-only page for <code>clock_gettime()</code> and <code>getcpu()</code> (~15–25 ns, zero Ring 0
+                      transition).
                     </div>
                     <div>
                       <strong>4. Shared memory rings:</strong> <code>io_uring</code> submits and reaps hundreds of
-                      I/O ops through lock-free SQ/CQ rings with 0–1 syscalls per batch.
+                      I/O ops through lock-free <strong>SQ/CQ</strong> (Submission Queue / Completion Queue) rings with
+                      0–1 syscalls per batch.
                     </div>
                   </div>
                 </div>

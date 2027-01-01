@@ -74,14 +74,14 @@ function CongestionCollapseSvg() {
       </text>
 
       <circle cx="348" cy="206" r="5" fill="var(--danger)" />
-      <rect x="256" y="132" width="166" height="58" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="339" y="149" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--danger)">
+      <rect x="242" y="132" width="196" height="58" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="340" y="149" textAnchor="middle" fontSize="9.5" fontWeight="750" fill="var(--danger)">
         Congestion Collapse!
       </text>
-      <text x="339" y="164" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+      <text x="340" y="164" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
         Premature RTOs flood link
       </text>
-      <text x="339" y="177" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
+      <text x="340" y="177" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
         with duplicate copies → ~0% useful
       </text>
 
@@ -136,7 +136,7 @@ function CongestionCollapseSvg() {
 function ChiuJainPhasePlotSvg() {
   return (
     <svg
-      viewBox="0 0 820 278"
+      viewBox="0 0 820 288"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Chiu and Jain 1989 2-Flow Phase Plot comparing AIAD, MIMD, and AIMD trajectories relative to the Efficiency Line x1 + x2 = C and Fairness Line x1 = x2"
@@ -155,101 +155,100 @@ function ChiuJainPhasePlotSvg() {
 
       {/* PANEL 1: AIAD (Fails Fairness) */}
       <g transform="translate(8, 8)">
-        <rect x="0" y="0" width="256" height="260" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
-        <text x="128" y="22" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--danger)">
+        <rect x="0" y="0" width="256" height="270" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
+        <text x="128" y="21" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--danger)">
           1. AIAD (+a, −b) — Fails Fairness
         </text>
+        <text x="128" y="34" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">
+          Additive Increase / Additive Decrease
+        </text>
         {/* Axes */}
-        <line x1="36" y1="224" x2="236" y2="224" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <line x1="36" y1="224" x2="36" y2="38" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="228" y="240" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₁</text>
-        <text x="26" y="48" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₂</text>
-        {/* Efficiency line: x1+x2 = C (36,64) to (196,224) */}
-        <line x1="36" y1="64" x2="196" y2="224" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 3" />
-        {/* Fairness line: x1 = x2 (36,224) to (196,64) */}
-        <line x1="36" y1="224" x2="196" y2="64" stroke="var(--ok)" strokeWidth="1.4" strokeDasharray="4 3" />
-        <circle cx="116" cy="144" r="4" fill="var(--ok)" />
-        {/* AIAD Trajectory: starts at (126, 206) -> moves (+45° parallel to fairness) to (160, 172), then (-45° back!) */}
-        <circle cx="122" cy="204" r="3.5" fill="var(--text)" />
-        <line x1="122" y1="204" x2="162" y2="164" stroke="var(--danger)" strokeWidth="2.2" markerEnd="url(#cjArrowRed)" />
-        <line x1="162" y1="164" x2="132" y2="194" stroke="var(--danger)" strokeWidth="2" strokeDasharray="3 2" markerEnd="url(#cjArrowRed)" />
-        <text x="128" y="251" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        <line x1="36" y1="232" x2="236" y2="232" stroke="var(--border-strong)" strokeWidth="1.5" />
+        <line x1="36" y1="232" x2="36" y2="46" stroke="var(--border-strong)" strokeWidth="1.5" />
+        <text x="228" y="247" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₁</text>
+        <text x="26" y="56" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₂</text>
+        {/* Efficiency line: x1+x2 = C (36,72) to (196,232) */}
+        <line x1="36" y1="72" x2="196" y2="232" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 3" />
+        {/* Fairness line: x1 = x2 (36,232) to (196,72) */}
+        <line x1="36" y1="232" x2="196" y2="72" stroke="var(--ok)" strokeWidth="1.4" strokeDasharray="4 3" />
+        <circle cx="116" cy="152" r="4" fill="var(--ok)" />
+        {/* AIAD Trajectory: starts at (122, 212) -> moves (+45° parallel to fairness) to (162, 172), then (-45° back!) */}
+        <circle cx="122" cy="212" r="3.5" fill="var(--text)" />
+        <line x1="122" y1="212" x2="162" y2="172" stroke="var(--danger)" strokeWidth="2.2" markerEnd="url(#cjArrowRed)" />
+        <line x1="162" y1="172" x2="132" y2="202" stroke="var(--danger)" strokeWidth="2" strokeDasharray="3 2" markerEnd="url(#cjArrowRed)" />
+        <text x="128" y="260" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
           Slides back &amp; forth parallel to x₁ = x₂ forever
         </text>
       </g>
 
       {/* PANEL 2: MIMD (Fails Fairness) */}
       <g transform="translate(282, 8)">
-        <rect x="0" y="0" width="256" height="260" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
-        <text x="128" y="22" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--warn)">
+        <rect x="0" y="0" width="256" height="270" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
+        <text x="128" y="21" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--warn)">
           2. MIMD (×a, ×b) — Fails Fairness
         </text>
+        <text x="128" y="34" textAnchor="middle" fontSize="7.5" fill="var(--text-muted)">
+          Multiplicative Increase / Multiplicative Decrease
+        </text>
         {/* Axes */}
-        <line x1="36" y1="224" x2="236" y2="224" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <line x1="36" y1="224" x2="36" y2="38" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="228" y="240" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₁</text>
-        <text x="26" y="48" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₂</text>
+        <line x1="36" y1="232" x2="236" y2="232" stroke="var(--border-strong)" strokeWidth="1.5" />
+        <line x1="36" y1="232" x2="36" y2="46" stroke="var(--border-strong)" strokeWidth="1.5" />
+        <text x="228" y="247" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₁</text>
+        <text x="26" y="56" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₂</text>
         {/* Efficiency & Fairness */}
-        <line x1="36" y1="64" x2="196" y2="224" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 3" />
-        <line x1="36" y1="224" x2="196" y2="64" stroke="var(--ok)" strokeWidth="1.4" strokeDasharray="4 3" />
-        <circle cx="116" cy="144" r="4" fill="var(--ok)" />
-        {/* Ray from origin (36, 224) through (126, 200) -> (186, 184) */}
-        <line x1="36" y1="224" x2="206" y2="179" stroke="var(--warn)" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
-        <circle cx="122" cy="201" r="3.5" fill="var(--text)" />
-        <line x1="122" y1="201" x2="180" y2="186" stroke="var(--warn)" strokeWidth="2.2" markerEnd="url(#cjArrowRed)" />
-        <line x1="180" y1="186" x2="108" y2="205" stroke="var(--warn)" strokeWidth="2" strokeDasharray="3 2" markerEnd="url(#cjArrowRed)" />
-        <text x="128" y="251" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+        <line x1="36" y1="72" x2="196" y2="232" stroke="var(--accent)" strokeWidth="1.5" strokeDasharray="4 3" />
+        <line x1="36" y1="232" x2="196" y2="72" stroke="var(--ok)" strokeWidth="1.4" strokeDasharray="4 3" />
+        <circle cx="116" cy="152" r="4" fill="var(--ok)" />
+        {/* Ray from origin (36, 232) through (122, 209) -> (180, 194) */}
+        <line x1="36" y1="232" x2="206" y2="187" stroke="var(--warn)" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
+        <circle cx="122" cy="209" r="3.5" fill="var(--text)" />
+        <line x1="122" y1="209" x2="180" y2="194" stroke="var(--warn)" strokeWidth="2.2" markerEnd="url(#cjArrowRed)" />
+        <line x1="180" y1="194" x2="108" y2="213" stroke="var(--warn)" strokeWidth="2" strokeDasharray="3 2" markerEnd="url(#cjArrowRed)" />
+        <text x="128" y="260" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
           Locked on radial ray: ratio x₁/x₂ never changes!
         </text>
       </g>
 
       {/* PANEL 3: AIMD (Converges to Exact Optimum!) */}
       <g transform="translate(556, 8)">
-        <rect x="0" y="0" width="256" height="260" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.8" />
-        <text x="128" y="22" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--ok)">
+        <rect x="0" y="0" width="256" height="270" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.8" />
+        <text x="128" y="21" textAnchor="middle" fontSize="10.8" fontWeight="800" fill="var(--ok)">
           3. AIMD (+1, ×0.5) — Converges!
         </text>
+        <text x="128" y="34" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">
+          Additive Increase / Multiplicative Decrease
+        </text>
         {/* Axes */}
-        <line x1="36" y1="224" x2="236" y2="224" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <line x1="36" y1="224" x2="36" y2="38" stroke="var(--border-strong)" strokeWidth="1.5" />
-        <text x="228" y="240" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₁</text>
-        <text x="26" y="48" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₂</text>
+        <line x1="36" y1="232" x2="236" y2="232" stroke="var(--border-strong)" strokeWidth="1.5" />
+        <line x1="36" y1="232" x2="36" y2="46" stroke="var(--border-strong)" strokeWidth="1.5" />
+        <text x="228" y="247" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₁</text>
+        <text x="26" y="56" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">x₂</text>
         {/* Efficiency & Fairness */}
-        <line x1="36" y1="64" x2="196" y2="224" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="4 3" />
-        <text x="180" y="218" textAnchor="end" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--accent)">x₁+x₂=C</text>
-        <line x1="36" y1="224" x2="196" y2="64" stroke="var(--ok)" strokeWidth="1.6" strokeDasharray="4 3" />
-        <text x="192" y="59" textAnchor="end" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">x₁=x₂</text>
+        <line x1="36" y1="72" x2="196" y2="232" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray="4 3" />
+        <text x="180" y="226" textAnchor="end" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--accent)">x₁+x₂=C</text>
+        <line x1="36" y1="232" x2="196" y2="72" stroke="var(--ok)" strokeWidth="1.6" strokeDasharray="4 3" />
+        <text x="192" y="67" textAnchor="end" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--ok)">x₁=x₂</text>
 
-        {/* AIMD Zig-Zag!
-            Origin=(36,224).
-            Start P0 = (136, 214) -> x1=100, x2=10 (x1+x2=110 < C=160)
-            AI (+25,+25) -> P1 = (161, 189) (x1=125, x2=35 -> sum=160, hits efficiency!)
-            MD (x0.5 toward origin) -> P2 = (98.5, 206.5) (x1=62.5, x2=17.5)
-            AI (+40,+40) -> P3 = (138.5, 166.5) (x1=102.5, x2=57.5 -> sum=160)
-            MD (x0.5) -> P4 = (87.25, 195.25) (x1=51.25, x2=28.75)
-            AI (+40,+40) -> P5 = (127.25, 155.25) (x1=91.25, x2=68.75 -> sum=160)
-            MD (x0.5) -> P6 = (81.6, 189.6)
-            AI -> P7 = (121.6, 149.6) approaching (116, 144)! */}
-        <circle cx="136" cy="214" r="3.5" fill="var(--text)" />
+        <circle cx="136" cy="222" r="3.5" fill="var(--text)" />
         {/* Step 1 AI */}
-        <line x1="136" y1="214" x2="161" y2="189" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#cjArrowOk)" />
+        <line x1="136" y1="222" x2="161" y2="197" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#cjArrowOk)" />
         {/* Step 2 MD */}
-        <line x1="161" y1="189" x2="98.5" y2="206.5" stroke="var(--accent)" strokeWidth="1.9" markerEnd="url(#cjArrowBlue)" />
+        <line x1="161" y1="197" x2="98.5" y2="214.5" stroke="var(--accent)" strokeWidth="1.9" markerEnd="url(#cjArrowBlue)" />
         {/* Step 3 AI */}
-        <line x1="98.5" y1="206.5" x2="138.5" y2="166.5" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#cjArrowOk)" />
+        <line x1="98.5" y1="214.5" x2="138.5" y2="174.5" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#cjArrowOk)" />
         {/* Step 4 MD */}
-        <line x1="138.5" y1="166.5" x2="87.3" y2="195.3" stroke="var(--accent)" strokeWidth="1.9" markerEnd="url(#cjArrowBlue)" />
+        <line x1="138.5" y1="174.5" x2="87.3" y2="203.3" stroke="var(--accent)" strokeWidth="1.9" markerEnd="url(#cjArrowBlue)" />
         {/* Step 5 AI */}
-        <line x1="87.3" y1="195.3" x2="127.3" y2="155.3" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#cjArrowOk)" />
+        <line x1="87.3" y1="203.3" x2="127.3" y2="163.3" stroke="var(--ok)" strokeWidth="2.1" markerEnd="url(#cjArrowOk)" />
 
         {/* Optimal intersection target */}
-        <circle cx="116" cy="144" r="5" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
-        <text x="116" y="133" textAnchor="middle" fontSize="8.3" fontWeight="750" fill="var(--ok)">
+        <circle cx="116" cy="152" r="5" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
+        <text x="116" y="141" textAnchor="middle" fontSize="8.3" fontWeight="750" fill="var(--ok)">
           (C/2, C/2)
         </text>
 
-        <text x="128" y="251" textAnchor="middle" fontSize="8.5" fontWeight="650" fill="var(--ok)">
-          +1 moves 45°; ×0.5 shrinks gap in half each cycle!
+        <text x="128" y="260" textAnchor="middle" fontSize="8.1" fontWeight="650" fill="var(--ok)">
+          +1 moves 45°; ×0.5 halves gap each cycle!
         </text>
       </g>
     </svg>
@@ -268,12 +267,12 @@ function SlowStartHandoffSvg() {
       <rect x="8" y="8" width="764" height="236" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
 
       {/* Axes */}
-      <line x1="68" y1="204" x2="736" y2="204" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <line x1="68" y1="204" x2="748" y2="204" stroke="var(--border-strong)" strokeWidth="1.6" />
       <line x1="68" y1="204" x2="68" y2="30" stroke="var(--border-strong)" strokeWidth="1.6" />
 
       {/* Phase Shading */}
       <rect x="68" y="30" width="268" height="174" fill="var(--purple)" opacity="0.06" />
-      <rect x="336" y="30" width="400" height="174" fill="var(--accent)" opacity="0.06" />
+      <rect x="336" y="30" width="412" height="174" fill="var(--accent)" opacity="0.06" />
       <line x1="336" y1="30" x2="336" y2="204" stroke="var(--warn)" strokeWidth="1.4" strokeDasharray="4 3" />
 
       {/* Phase Titles */}
@@ -284,16 +283,16 @@ function SlowStartHandoffSvg() {
         +1 MSS per ACK  ⇒  2× per RTT
       </text>
 
-      <text x="536" y="48" textAnchor="middle" fontSize="10.5" fontWeight="750" fill="var(--accent)">
-        Phase 2: Congestion Avoidance (Additive Increase)
+      <text x="542" y="48" textAnchor="middle" fontSize="10.5" fontWeight="750" fill="var(--accent)">
+        Phase 2: Congestion Avoidance (CA — Additive Increase)
       </text>
-      <text x="536" y="63" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="542" y="63" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         (cwnd / MSS) ACKs/RTT × (MSS² / cwnd) = +1 MSS / RTT
       </text>
 
       {/* ssthresh horizontal line (at cwnd = 16 MSS -> y = 104) */}
-      <line x1="68" y1="104" x2="736" y2="104" stroke="var(--warn)" strokeWidth="1.5" strokeDasharray="5 3" />
-      <text x="730" y="98" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+      <line x1="68" y1="104" x2="748" y2="104" stroke="var(--warn)" strokeWidth="1.5" strokeDasharray="5 3" />
+      <text x="734" y="120" textAnchor="end" fontSize="8.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
         ssthresh = 16 MSS (post-loss / cached; fresh start = ∞)
       </text>
 
@@ -371,12 +370,12 @@ function SlowStartHandoffSvg() {
       ))}
 
       {/* Modern IW10 Annotation */}
-      <rect x="82" y="106" width="160" height="36" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="162" y="121" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--purple)">
-        Modern Linux (RFC 6928)
+      <rect x="76" y="108" width="200" height="38" rx="5" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="176" y="123" textAnchor="middle" fontSize="8.1" fontWeight="700" fill="var(--purple)">
+        Modern Initial Window (IW10, RFC 6928)
       </text>
-      <text x="162" y="134" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Starts at IW10 = 10 MSS (~14.6 KB)
+      <text x="176" y="137" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Starts at 10 MSS (~14.6 KB)
       </text>
     </svg>
   );
@@ -424,7 +423,7 @@ function TahoeVsRenoSvg() {
         strokeWidth="2.4"
         points="60,200 95,188 128,158 156,104 260,58"
       />
-      <text x="72" y="138" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="148" y="158" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Slow Start → Cong. Avoidance (CA)
       </text>
 
@@ -498,63 +497,63 @@ const RWND_VS_CWND_SVG = (
     <rect x="8" y="6" width="764" height="116" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
 
     {/* Sender */}
-    <rect x="20" y="18" width="166" height="92" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
-    <text x="103" y="37" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--accent)">TCP Sender</text>
-    <rect x="32" y="47" width="142" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-    <text x="103" y="62" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--accent)">
+    <rect x="16" y="18" width="182" height="92" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+    <text x="107" y="37" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--accent)">TCP Sender</text>
+    <rect x="26" y="47" width="162" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+    <text x="107" y="62" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--accent)">
       Flight ≤ min(cwnd, rwnd)
     </text>
-    <text x="103" y="88" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
+    <text x="107" y="88" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
       cwnd = local kernel estimate
     </text>
-    <text x="103" y="100" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)">
+    <text x="107" y="100" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)">
       (never sent on the wire)
     </text>
 
     {/* Data Arrow */}
-    <line x1="186" y1="54" x2="254" y2="54" stroke="var(--accent)" strokeWidth="2.2" />
-    <polygon points="252,49 262,54 252,59" fill="var(--accent)" />
+    <line x1="198" y1="54" x2="242" y2="54" stroke="var(--accent)" strokeWidth="2.2" />
+    <polygon points="240,49 250,54 240,59" fill="var(--accent)" />
     <text x="223" y="46" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--accent)">DATA</text>
 
     {/* Bottleneck Router (cwnd) */}
-    <rect x="264" y="18" width="234" height="92" rx="8" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
-    <text x="381" y="37" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--warn)">
+    <rect x="252" y="18" width="252" height="92" rx="8" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.5" />
+    <text x="378" y="37" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--warn)">
       Bottleneck Router Queue (cwnd)
     </text>
-    <rect x="280" y="47" width="202" height="24" rx="4" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-    <text x="381" y="62" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+    <rect x="264" y="47" width="228" height="24" rx="4" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+    <text x="378" y="62" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
       Protects shared switch/router queues
     </text>
-    <text x="381" y="88" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
+    <text x="378" y="88" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
       Inferred from drops, Dup ACKs, RTT or ECN
     </text>
-    <text x="381" y="100" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">
+    <text x="378" y="100" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">
       Shared among competing Internet flows
     </text>
 
     {/* Data Arrow 2 */}
-    <line x1="498" y1="54" x2="566" y2="54" stroke="var(--accent)" strokeWidth="2.2" />
-    <polygon points="564,49 574,54 564,59" fill="var(--accent)" />
+    <line x1="504" y1="54" x2="548" y2="54" stroke="var(--accent)" strokeWidth="2.2" />
+    <polygon points="546,49 556,54 546,59" fill="var(--accent)" />
 
     {/* Receiver (rwnd) */}
-    <rect x="576" y="18" width="184" height="92" rx="8" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
-    <text x="668" y="37" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--teal)">
+    <rect x="558" y="18" width="204" height="92" rx="8" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+    <text x="660" y="37" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--teal)">
       TCP Receiver (rwnd)
     </text>
-    <rect x="588" y="47" width="160" height="24" rx="4" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-    <text x="668" y="62" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--teal)">
+    <rect x="570" y="47" width="180" height="24" rx="4" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+    <text x="660" y="62" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--teal)">
       Protects host socket RAM
     </text>
-    <text x="668" y="88" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
+    <text x="660" y="88" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
       Explicit 16-bit Window header
     </text>
-    <text x="668" y="100" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">
+    <text x="660" y="100" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">
       Advertised on returning ACKs
     </text>
 
     {/* Return ACK carrying rwnd */}
-    <path d="M 576 96 L 194 96" fill="none" stroke="var(--teal)" strokeWidth="1.6" strokeDasharray="4 3" />
-    <polygon points="196,91 186,96 196,101" fill="var(--teal)" />
+    <path d="M 558 96 L 206 96" fill="none" stroke="var(--teal)" strokeWidth="1.6" strokeDasharray="4 3" />
+    <polygon points="208,91 198,96 208,101" fill="var(--teal)" />
   </svg>
 );
 
@@ -601,30 +600,52 @@ export const aimdAndClassicTcpTopic: Topic = {
             'A TCP sender’s effective flight limit is always min(cwnd, rwnd): rwnd protects one known receiver’s buffer, while cwnd protects every shared router queue along the path.',
           terms: ['Congestion Window (cwnd)', 'Flow Control vs. Congestion Control', 'Effective Window'],
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.48rem 0.75rem',
+                  borderLeft: '3px solid var(--teal)',
+                  background: 'var(--bg-elevated)',
+                  fontSize: '0.75rem',
+                  lineHeight: 1.45,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--text)' }}>Zero-Jargon Intuition &amp; Chapter 5 Vocabulary Primer:</strong>{' '}
+                Imagine two drivers sharing one highway on-ramp without talking—<code>rwnd</code> (<strong>Receive Window</strong>)
+                is the destination warehouse’s empty shelf space, while <code>cwnd</code> (<strong>Congestion Window</strong>)
+                is the sender’s estimate of how many cars fit on the highway before traffic jams.{' '}
+                <strong>MSS</strong> (<em>Maximum Segment Size</em>, ~1,460 B) = max payload per TCP packet;{' '}
+                <strong>RTT</strong> (<em>Round-Trip Time</em>) = packet-to-ACK travel time;{' '}
+                <strong>BDP</strong> (<em>Bandwidth-Delay Product</em>) = link rate × RTT (bytes filling the pipe);{' '}
+                <strong>Dup ACKs</strong> (<em>Duplicate Acknowledgments</em>) = repeated ACKs signaling a missing packet;{' '}
+                <strong>RTO</strong> (<em>Retransmission Timeout</em>) = safety timer when no ACK returns;{' '}
+                <strong>ECN</strong> (<em>Explicit Congestion Notification</em>) = router marking IP header bits instead of dropping.
+              </div>
               {RWND_VS_CWND_SVG}
               <div className="lab-grid-2">
                 <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--teal)', height: '100%', padding: '0.6rem 0.8rem' }}>
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--teal)', height: '100%', padding: '0.55rem 0.75rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
-                      Flow Control — Receiver Window (rwnd)
+                      Flow Control — Receiver Window (<span style={{ textTransform: 'none' }}>rwnd</span>)
                     </div>
-                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.46, color: 'var(--text-secondary)' }}>
                       <li><strong>Who it protects:</strong> The single destination host’s socket receive buffer in RAM.</li>
-                      <li><strong>How the sender knows:</strong> Explicit 16-bit <code>Window</code> field (scaled via Ch. 4 Window Scaling) inside every TCP ACK header.</li>
+                      <li><strong>How the sender knows:</strong> Explicit 16-bit <code>Window</code> field inside every TCP ACK header—multiplied by a 2<sup>shift</sup> scale factor negotiated at handshake (<strong>TCP Window Scaling</strong>) so buffers can exceed 64 KB up to 1 GB.</li>
                       <li><strong>Nature of problem:</strong> End-to-end, 1-on-1, exact byte count known.</li>
                     </ul>
                   </div>
                 </Fragment>
 
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%', padding: '0.6rem 0.8rem' }}>
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%', padding: '0.55rem 0.75rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Congestion Control — Congestion Window (cwnd)
+                      Congestion Control — Congestion Window (<span style={{ textTransform: 'none' }}>cwnd</span>)
                     </div>
-                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.79rem', lineHeight: 1.46, color: 'var(--text-secondary)' }}>
                       <li><strong>Who it protects:</strong> Every shared switch and router queue between sender and receiver (the bottleneck link).</li>
-                      <li><strong>How the sender knows:</strong> Nobody tells you! Routers are stateless IP forwarders — TCP must <em>infer</em> congestion from packet drops, duplicate ACKs, RTT growth, or explicit router congestion flags (ECN, Sec. 5.2).</li>
+                      <li><strong>How the sender knows:</strong> Nobody tells you! Routers are stateless IP forwarders — TCP must <em>infer</em> congestion from packet drops, Dup ACKs, RTT growth, or explicit router congestion flags (ECN, Sec. 5.2).</li>
                       <li><strong>Nature of problem:</strong> Distributed, decentralized game among millions of competing flows.</li>
                     </ul>
                   </div>
@@ -792,12 +813,13 @@ export const aimdAndClassicTcpTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem', borderLeft: '3px solid var(--danger)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.2rem' }}>
-                      Linear Control Law xᵢ(t+1) = a + b·xᵢ(t): Why AIAD &amp; MIMD Fail
+                      Linear Control Law <span style={{ textTransform: 'none' }}>xᵢ(t+1) = a + b·xᵢ(t)</span>: Why AIAD &amp; MIMD Fail
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Under synchronous uniform binary feedback, <strong>AIAD</strong> (<code>b_I=b_D=1</code>) moves
-                      along a 45° line parallel to <code>x₁ = x₂</code>—preserving <code>x₁ − x₂</code> forever.{' '}
-                      <strong>MIMD</strong> (<code>a_I=a_D=0</code>) scales along a ray from the origin—preserving the
+                      Under synchronous uniform binary feedback, <strong>AIAD</strong> (<em>Additive Increase / Additive Decrease</em>,{' '}
+                      <code>b_I=b_D=1</code>) moves along a 45° line parallel to <code>x₁ = x₂</code>—preserving{' '}
+                      <code>x₁ − x₂</code> forever. <strong>MIMD</strong> (<em>Multiplicative Increase / Multiplicative Decrease</em>,{' '}
+                      <code>a_I=a_D=0</code>) scales along a ray from the origin—preserving the
                       unfair ratio <code>x₁ / x₂</code> forever!
                     </p>
                   </div>
@@ -805,12 +827,13 @@ export const aimdAndClassicTcpTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem', borderLeft: '3px solid var(--ok)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.2rem' }}>
-                      Chiu–Jain Theorem: b_I = 1, a_I &gt; 0 &amp; a_D = 0, 0 ≤ b_D &lt; 1
+                      Chiu–Jain Theorem: <span style={{ textTransform: 'none' }}>b_I = 1, a_I &gt; 0 &amp; a_D = 0, 0 ≤ b_D &lt; 1</span>
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Fairness + efficiency strictly require <strong>Additive Increase</strong> (<code>b_I=1, a_I&gt;0</code>,
-                      keeping <code>|x₁ − x₂|</code> constant at 45°) and <strong>Multiplicative Decrease</strong> (
-                      <code>a_D=0, 0≤b_D&lt;1</code>, e.g. <code>0.5·xᵢ</code>), cutting the gap every cycle!
+                      Fairness + efficiency strictly require <strong>AIMD</strong>: <strong>Additive Increase</strong> (
+                      <code>b_I=1, a_I&gt;0</code>, keeping <code>|x₁ − x₂|</code> constant at 45°) and{' '}
+                      <strong>Multiplicative Decrease</strong> (<code>a_D=0, 0≤b_D&lt;1</code>, e.g. <code>0.5·xᵢ</code>),
+                      cutting the gap every cycle!
                     </p>
                   </div>
                 </Fragment>
@@ -897,14 +920,15 @@ export const aimdAndClassicTcpTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem', borderLeft: '3px solid var(--warn)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)', marginBottom: '0.2rem' }}>
-                      The ssthresh Boundary &amp; Modern IW10
+                      The <span style={{ textTransform: 'none' }}>ssthresh</span> Boundary &amp; Modern IW10
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      A fresh connection starts with <code>ssthresh = ∞</code> (unlimited until the first loss or delay
-                      trigger sets <code>ssthresh = cwnd/2</code>, like the cached <code>16 MSS</code> above). Above{' '}
-                      <code>ssthresh</code>, <code>(cwnd/MSS)</code> ACKs each add <code>MSS²/cwnd</code> ={' '}
-                      <code>+1 MSS/RTT</code>. Modern Linux/RFC 6928 starts at <code>IW10 = 10 MSS (~14.6 KB)</code> so
-                      small web pages &amp; TLS certs finish in 1 RTT instead of 4!
+                      <code>ssthresh</code> (<strong>Slow Start Threshold</strong>) marks where exponential growth hands off to
+                      linear Congestion Avoidance. A fresh connection starts with <code>ssthresh = ∞</code> (unlimited until the
+                      first loss or delay trigger sets <code>ssthresh = cwnd/2</code>, like the cached <code>16 MSS</code> above).
+                      Above <code>ssthresh</code>, <code>(cwnd/MSS)</code> ACKs each add <code>MSS²/cwnd</code> ={' '}
+                      <code>+1 MSS/RTT</code>. Modern Linux/RFC 6928 starts at <strong>IW10</strong> (<em>Initial Window = 10
+                      segments</em>, ~14.6 KB) so small web pages &amp; TLS certs finish in 1 RTT instead of 4!
                     </p>
                   </div>
                 </Fragment>
@@ -994,19 +1018,26 @@ export const aimdAndClassicTcpTopic: Topic = {
           notes: (
             <>
               <p>
-                This check combines the two core conceptual invariants of Section 5.1.1:
+                This retrieval check tests the two foundational invariants of Section 5.1.1 together:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Sender flight limit:</strong> Always the stricter of flow control (<code>rwnd</code>) and
-                  congestion control (<code>cwnd</code>).
+                  <strong>Sender flight limit (<code>min(cwnd, rwnd)</code>):</strong> Host B’s 512 KB{' '}
+                  <code>rwnd</code> only means the receiver’s socket RAM can absorb 512 KB. Because Host A’s{' '}
+                  <code>cwnd = 64 KB</code> estimates that the shared 100 Mbps WAN routers will congest beyond 64 KB,{' '}
+                  <code>min(64 KB, 512 KB) = 64 KB</code> caps inflight data. Raising <code>rwnd</code> cannot bypass a
+                  network bottleneck!
                 </li>
                 <li>
-                  <strong>Chiu–Jain geometry:</strong> Only the asymmetry between <em>additive</em> increase (moving
-                  at 45°, parallel to <code>x₁ = x₂</code>) and <em>multiplicative</em> decrease (moving radially
-                  toward the origin) shrinks the gap between unequal flows every cycle.
+                  <strong>Why MIMD fails Chiu–Jain fairness:</strong> Suppose Flow 1 starts at <code>x₁ = 80</code> and
+                  Flow 2 starts at <code>x₂ = 20</code> (an unfair <code>4:1</code> ratio). Under MIMD (<code>×1.25</code>{' '}
+                  up, <code>×0.5</code> down), both flows scale by the exact same multiplier: <code>(100, 25)</code>{' '}
+                  then <code>(50, 12.5)</code>—still an exact <code>4:1</code> ratio! In the Chiu–Jain phase plot,
+                  multiplying both coordinates moves strictly along a radial ray from the origin, so{' '}
+                  <code>x₁ / x₂</code> never approaches <code>1</code>. Only AIMD’s 45° additive step plus radial
+                  multiplicative cut shrinks <code>|x₁ − x₂|</code> every cycle.
                 </li>
-              </ul>
+              </ol>
             </>
           ),
         },
@@ -1080,7 +1111,8 @@ export const aimdAndClassicTcpTopic: Topic = {
                       Reno stumbled if <strong>2+ packets</strong> dropped in one window (exiting recovery on the
                       first <em>partial ACK</em> — an ACK covering only the first lost packet, not all pre-loss bytes).{' '}
                       <strong>NewReno</strong> stays in Fast Recovery until all pre-loss bytes are ACKed;{' '}
-                      <strong>SACK</strong> pinpoints every gap in 1 RTT.
+                      <strong>SACK</strong> (<em>Selective Acknowledgment</em> — a TCP header option where the receiver reports
+                      exact non-contiguous received byte blocks instead of one cumulative byte offset) pinpoints every gap in 1 RTT.
                     </p>
                   </div>
                 </Fragment>
@@ -1494,13 +1526,33 @@ export const aimdAndClassicTcpTopic: Topic = {
               <p>
                 This is one of the most common real-world Staff SRE debugging scenarios: an engineer buys a 10 Gbps
                 or 100 Gbps inter-region link, verifies <code>rwnd</code> and TCP socket buffers (<code>rmem_max</code> /{' '}
-                <code>wmem_max</code>) are huge, yet single-stream throughput crawls at tens of Mbps.
+                <code>wmem_max</code>) are huge, yet single-stream throughput crawls at tens of Mbps. Walk through the
+                four steps cleanly:
               </p>
-              <p>
-                With <code>p = 10⁻⁴</code> (just 1 dropped packet in 10,000!) and <code>MSS = 1,460 B</code>,{' '}
-                <code>√p = 10⁻²</code>, so Reno peaks at <code>W_max = √(8 / 3p) ≈ 163 MSS</code> and averages only{' '}
-                <code>W̄ = 1.22 / 0.01 ≈ 122 MSS ≈ 179 KB</code> — barely <strong>0.14%</strong> of the 125 MB BDP!
-              </p>
+              <ol>
+                <li>
+                  <strong>Plug into Mathis’s formula:</strong> Convert <code>MSS = 1,460 B = 11,680 bits</code>,{' '}
+                  <code>RTT = 0.1 s</code>, and <code>p = 10⁻⁴</code> (so <code>√p = 10⁻² = 0.01</code>). Then{' '}
+                  <code>1.22 × 11,680 / (0.1 × 0.01) = 14,250 / 0.001 = 14.25 Mbps</code>—a 700× shortfall!
+                </li>
+                <li>
+                  <strong>Check window size vs. 256 MB <code>rwnd</code>:</strong> At <code>p = 10⁻⁴</code>, Reno peaks
+                  at <code>W_max = √(8 / 3p) ≈ 163 MSS (~238 KB)</code> and averages{' '}
+                  <code>W̄ = ¾ W_max ≈ 122 MSS (~179 KB)</code>—barely <strong>0.14%</strong> of the 125 MB BDP. Because{' '}
+                  <code>min(cwnd, rwnd)</code> always picks the smaller bound, raising <code>rwnd</code> from 256 MB to
+                  512 MB changes nothing.
+                </li>
+                <li>
+                  <strong>Eliminate distractors:</strong> Option (b) is false because Slow Start is not permanent—Reno
+                  enters linear Congestion Avoidance at <code>ssthresh</code>; option (c) is false because 3 Dup ACKs
+                  still halve <code>cwnd</code> every ~26,667 packets.
+                </li>
+                <li>
+                  <strong>Remediation:</strong> Clean/replace the dirty optical transceiver (dropping <code>p</code>{' '}
+                  below <code>10⁻¹⁰</code>) and migrate from Reno to <strong>TCP CUBIC</strong> or <strong>BBR</strong>{' '}
+                  (Section 5.2).
+                </li>
+              </ol>
             </>
           ),
         },

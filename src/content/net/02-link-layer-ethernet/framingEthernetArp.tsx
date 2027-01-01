@@ -17,104 +17,104 @@ function LinkLayerOneHopSvg() {
       aria-label="How the Link Layer wraps a Network Layer packet into a Frame inside the NIC to cross a single physical hop"
     >
       {/* Left Host */}
-      <rect x="14" y="14" width="196" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="112" y="36" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--text)">
+      <rect x="10" y="14" width="212" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="116" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
         Sending Host (Node A)
       </text>
-      <rect x="30" y="48" width="164" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="112" y="64" textAnchor="middle" fontSize="10.5" fontWeight="650" fill="var(--text)">
+      <rect x="22" y="48" width="188" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="116" y="64" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--text)">
         L3 Network (OS Kernel)
       </text>
-      <text x="112" y="78" textAnchor="middle" fontSize="9.5" className="mono" fill="var(--text-muted)">
+      <text x="116" y="78" textAnchor="middle" fontSize="9.2" className="mono" fill="var(--text-muted)">
         Builds IP Packet
       </text>
 
-      <line x1="112" y1="84" x2="112" y2="104" stroke="var(--accent)" strokeWidth="2" />
-      <polygon points="112,106 107,98 117,98" fill="var(--accent)" />
+      <line x1="116" y1="84" x2="116" y2="104" stroke="var(--accent)" strokeWidth="2" />
+      <polygon points="116,106 111,98 121,98" fill="var(--accent)" />
 
-      <rect x="30" y="106" width="164" height="74" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="112" y="125" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+      <rect x="22" y="106" width="188" height="74" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="116" y="125" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
         L2 Link Layer (NIC Silicon)
       </text>
-      <text x="112" y="142" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+      <text x="116" y="142" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         1. Add Frame Header (Local Addrs)
       </text>
-      <text x="112" y="157" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+      <text x="116" y="157" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         2. Append Check-Bits Trailer
       </text>
-      <text x="112" y="172" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+      <text x="116" y="172" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         3. Drive Copper / Fiber / Radio
       </text>
 
       {/* Center Wire / Frame */}
-      <line x1="210" y1="142" x2="566" y2="142" stroke="var(--border-strong)" strokeWidth="3" />
-      <polygon points="570,142 560,136 560,148" fill="var(--accent)" />
+      <line x1="222" y1="142" x2="554" y2="142" stroke="var(--border-strong)" strokeWidth="3" />
+      <polygon points="558,142 548,136 548,148" fill="var(--accent)" />
 
       <text x="390" y="34" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
         Single Physical Link (One Hop)
       </text>
-      <text x="390" y="51" textAnchor="middle" fontSize="10" className="mono" fill="var(--text-muted)">
+      <text x="390" y="51" textAnchor="middle" fontSize="9.8" className="mono" fill="var(--text-muted)">
         Raw Physical Bits: …01010110110010110101…
       </text>
 
       {/* Encapsulated Frame */}
-      <g transform="translate(232, 74)">
-        <rect x="0" y="0" width="84" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="42" y="19" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
+      <g transform="translate(240, 74)">
+        <rect x="0" y="0" width="78" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="39" y="19" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--accent)">
           L2 Header
         </text>
-        <text x="42" y="34" textAnchor="middle" fontSize="8.8" className="mono" fill="var(--text-muted)">
+        <text x="39" y="34" textAnchor="middle" fontSize="8.3" className="mono" fill="var(--text-muted)">
           Local Addrs
         </text>
 
-        <rect x="86" y="0" width="144" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-        <text x="158" y="19" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
+        <rect x="80" y="0" width="140" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+        <text x="150" y="19" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
           L3 IP Packet
         </text>
-        <text x="158" y="34" textAnchor="middle" fontSize="8.8" className="mono" fill="var(--text-muted)">
+        <text x="150" y="34" textAnchor="middle" fontSize="8.4" className="mono" fill="var(--text-muted)">
           Opaque Payload (bytes)
         </text>
 
-        <rect x="232" y="0" width="84" height="44" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
-        <text x="274" y="19" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
+        <rect x="222" y="0" width="78" height="44" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
+        <text x="261" y="19" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--ok)">
           L2 Trailer
         </text>
-        <text x="274" y="34" textAnchor="middle" fontSize="8.8" className="mono" fill="var(--text-muted)">
+        <text x="261" y="34" textAnchor="middle" fontSize="8.3" className="mono" fill="var(--text-muted)">
           Check Bits
         </text>
       </g>
 
-      <text x="390" y="166" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
+      <text x="390" y="166" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
         A Frame lives for ONLY ONE HOP — routers strip it and build a brand-new L2 Frame on the next link
       </text>
 
       {/* Right Node */}
-      <rect x="570" y="14" width="196" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="668" y="36" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--text)">
+      <rect x="558" y="14" width="212" height="182" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="664" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
         Next-Hop Node (B)
       </text>
-      <rect x="586" y="48" width="164" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="668" y="64" textAnchor="middle" fontSize="10.5" fontWeight="650" fill="var(--text)">
+      <rect x="570" y="48" width="188" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--border)" />
+      <text x="664" y="64" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--text)">
         L3 Network (OS Kernel)
       </text>
-      <text x="668" y="78" textAnchor="middle" fontSize="9.5" className="mono" fill="var(--text-muted)">
+      <text x="664" y="78" textAnchor="middle" fontSize="9.2" className="mono" fill="var(--text-muted)">
         Receives Clean IP Packet
       </text>
 
-      <line x1="668" y1="106" x2="668" y2="86" stroke="var(--ok)" strokeWidth="2" />
-      <polygon points="668,84 663,92 673,92" fill="var(--ok)" />
+      <line x1="664" y1="106" x2="664" y2="86" stroke="var(--ok)" strokeWidth="2" />
+      <polygon points="664,84 659,92 669,92" fill="var(--ok)" />
 
-      <rect x="586" y="106" width="164" height="74" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="668" y="125" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+      <rect x="570" y="106" width="188" height="74" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="664" y="125" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
         L2 Link Layer (NIC Silicon)
       </text>
-      <text x="668" y="142" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+      <text x="664" y="142" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         1. Find Frame Start / End
       </text>
-      <text x="668" y="157" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+      <text x="664" y="157" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         2. Verify Check Bits (Drop if bad!)
       </text>
-      <text x="668" y="172" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+      <text x="664" y="172" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
         3. Check Dest Addr → Deliver to OS
       </text>
     </svg>
@@ -183,8 +183,8 @@ function CollisionTimingSvg() {
       </text>
 
       {/* Bottom invariant */}
-      <rect x="20" y="200" width="320" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="180" y="214" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
+      <rect x="12" y="200" width="336" height="22" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="180" y="214" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
         A must STILL be sending at t = 2·d_prop to hear the collision!
       </text>
     </svg>
@@ -327,62 +327,62 @@ function GratuitousArpSvg() {
       </text>
 
       {/* Switch */}
-      <rect x="296" y="74" width="170" height="80" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
-      <text x="381" y="97" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <rect x="292" y="74" width="178" height="80" rx="10" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
+      <text x="381" y="97" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--text)">
         Top-of-Rack (ToR) Switch
       </text>
       <text x="381" y="116" textAnchor="middle" fontSize="9.3" className="mono" fill="var(--ok)">
         Updates 22:BB → P2 (§2.2)
       </text>
-      <text x="381" y="133" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
+      <text x="381" y="133" textAnchor="middle" fontSize="9.2" fill="var(--text-muted)">
         Delivers GARP to all LAN peers
       </text>
 
       {/* Wire LB-1 to Switch (dead) */}
-      <line x1="204" y1="60" x2="296" y2="96" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="4 4" />
+      <line x1="204" y1="60" x2="292" y2="96" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="4 4" />
       <text x="248" y="68" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--danger)">
         ✕ DOWN
       </text>
 
       {/* Wire LB-2 to Switch (GARP) */}
-      <line x1="204" y1="166" x2="296" y2="126" stroke="var(--ok)" strokeWidth="2.5" />
-      <polygon points="296,126 285,125 289,135" fill="var(--ok)" />
+      <line x1="204" y1="166" x2="292" y2="126" stroke="var(--ok)" strokeWidth="2.5" />
+      <polygon points="292,126 281,125 285,135" fill="var(--ok)" />
 
       {/* GARP Packet Callout */}
       <rect x="244" y="170" width="276" height="40" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="382" y="186" textAnchor="middle" fontSize="9.5" fontWeight="700" className="mono" fill="var(--warn)">
+      <text x="382" y="186" textAnchor="middle" fontSize="9.3" fontWeight="700" className="mono" fill="var(--warn)">
         GARP: Dst=FF:FF:FF:FF:FF:FF · Src=22:BB
       </text>
-      <text x="382" y="201" textAnchor="middle" fontSize="9.3" className="mono" fill="var(--text-secondary)">
+      <text x="382" y="201" textAnchor="middle" fontSize="9.1" className="mono" fill="var(--text-secondary)">
         &quot;10.0.1.100 is now at 22:BB&quot; (Unsolicited)
       </text>
 
       {/* Clients / Routers updated */}
-      <line x1="466" y1="96" x2="556" y2="62" stroke="var(--accent)" strokeWidth="2" />
-      <polygon points="558,61 547,60 551,70" fill="var(--accent)" />
+      <line x1="470" y1="96" x2="550" y2="62" stroke="var(--accent)" strokeWidth="2" />
+      <polygon points="552,61 541,60 545,70" fill="var(--accent)" />
 
-      <line x1="466" y1="130" x2="556" y2="152" stroke="var(--accent)" strokeWidth="2" />
-      <polygon points="558,153 550,145 547,155" fill="var(--accent)" />
+      <line x1="470" y1="130" x2="550" y2="152" stroke="var(--accent)" strokeWidth="2" />
+      <polygon points="552,153 544,145 541,155" fill="var(--accent)" />
 
-      <rect x="558" y="24" width="204" height="74" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <rect x="552" y="24" width="216" height="74" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
       <text x="660" y="45" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         Upstream Router / Peers
       </text>
       <text x="660" y="64" textAnchor="middle" fontSize="9.5" className="mono" fill="var(--text-muted)" textDecoration="line-through">
         10.0.1.100 → 11:AA
       </text>
-      <text x="660" y="82" textAnchor="middle" fontSize="9.8" fontWeight="700" className="mono" fill="var(--ok)">
+      <text x="660" y="82" textAnchor="middle" fontSize="9.4" fontWeight="700" className="mono" fill="var(--ok)">
         10.0.1.100 → 22:BB (Updated!)
       </text>
 
-      <rect x="558" y="118" width="204" height="74" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+      <rect x="552" y="118" width="216" height="74" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
       <text x="660" y="139" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         App Servers (Same LAN)
       </text>
       <text x="660" y="158" textAnchor="middle" fontSize="9.5" className="mono" fill="var(--text-muted)" textDecoration="line-through">
         10.0.1.100 → 11:AA
       </text>
-      <text x="660" y="176" textAnchor="middle" fontSize="9.8" fontWeight="700" className="mono" fill="var(--ok)">
+      <text x="660" y="176" textAnchor="middle" fontSize="9.2" fontWeight="700" className="mono" fill="var(--ok)">
         Failover in &lt; 10 ms (No TTL wait)
       </text>
     </svg>
@@ -436,30 +436,30 @@ function ArpSpoofingSvg() {
       </text>
 
       {/* Attacker */}
-      <rect x="278" y="128" width="224" height="78" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" />
-      <text x="390" y="149" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--danger)">
+      <rect x="248" y="128" width="284" height="78" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" />
+      <text x="390" y="149" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">
         Attacker M (MAC: EE:66)
       </text>
-      <text x="390" y="167" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
+      <text x="390" y="167" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
         Sends forged unsolicited ARP Replies
       </text>
-      <text x="390" y="183" textAnchor="middle" fontSize="9.3" className="mono" fill="var(--danger)">
+      <text x="390" y="183" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)">
         Silently intercepts &amp; forwards traffic (MitM)
       </text>
-      <text x="390" y="198" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+      <text x="390" y="198" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">
         Because RFC 826 ARP has zero authentication
       </text>
 
       {/* Forged Arrows */}
-      <path d="M 278 154 Q 180 156 146 116" fill="none" stroke="var(--danger)" strokeWidth="2.2" />
+      <path d="M 248 154 Q 170 156 146 116" fill="none" stroke="var(--danger)" strokeWidth="2.2" />
       <polygon points="144,114 146,125 154,119" fill="var(--danger)" />
-      <text x="150" y="174" textAnchor="middle" fontSize="9" fontWeight="700" className="mono" fill="var(--danger)">
+      <text x="142" y="174" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--danger)">
         &quot;10.0.1.1 is EE:66&quot;
       </text>
 
-      <path d="M 502 154 Q 600 156 634 116" fill="none" stroke="var(--danger)" strokeWidth="2.2" />
+      <path d="M 532 154 Q 610 156 634 116" fill="none" stroke="var(--danger)" strokeWidth="2.2" />
       <polygon points="636,114 626,119 634,125" fill="var(--danger)" />
-      <text x="632" y="174" textAnchor="middle" fontSize="9" fontWeight="700" className="mono" fill="var(--danger)">
+      <text x="638" y="174" textAnchor="middle" fontSize="8.8" fontWeight="700" className="mono" fill="var(--danger)">
         &quot;10.0.1.11 is EE:66&quot;
       </text>
     </svg>
@@ -686,8 +686,8 @@ export const framingEthernetArpTopic: Topic = {
                       3. Ethernet Physical Framing
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      7 bytes of <code>10101010</code> lock the receiver’s <strong>PLL clock</strong>, 1-byte{' '}
-                      <strong>SFD</strong> (<code>10101011</code>) marks Byte 0 of Dst MAC, and 12 bytes of{' '}
+                      7 bytes of <code>10101010</code> lock the receiver’s <strong>PLL (Phase-Locked Loop) clock</strong>, 1-byte{' '}
+                      <strong>SFD (Start Frame Delimiter</strong>, <code>10101011</code>) marks Byte 0 of Dst MAC, and 12 bytes of{' '}
                       <strong>Interframe Gap (IFG)</strong> separate frames (84 B wire total for 64 B min frames).
                     </div>
                   </div>
@@ -765,8 +765,9 @@ export const framingEthernetArpTopic: Topic = {
                       CRC-32 (Ethernet Standard)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      32-bit XOR polynomial remainder (<code>0x04C11DB7</code>). Guarantees Hamming
-                      distance 4: <strong>100% of 1-, 2-, 3-bit errors</strong> and{' '}
+                      32-bit XOR polynomial remainder (<strong>Cyclic Redundancy Check</strong>,{' '}
+                      <code>0x04C11DB7</code>). Guarantees Hamming distance 4:{' '}
+                      <strong>100% of 1-, 2-, 3-bit errors</strong> and{' '}
                       <strong>all ≤ 32-bit burst errors</strong> in single-cycle NIC hardware.
                     </div>
                   </div>
@@ -882,7 +883,7 @@ export const framingEthernetArpTopic: Topic = {
               <Fragment index={0} focusMode="keep">
                 <div className="lab-grid-2" style={{ gap: '0.75rem' }}>
                   <div className="panel-box" style={{ padding: '0.75rem 0.9rem' }}>
-                    <div className="panel-box-title">48-Bit MAC Address Anatomy (6 Bytes)</div>
+                    <div className="panel-box-title">48-Bit MAC (Media Access Control) Address Anatomy</div>
                     <div
                       className="mono"
                       style={{
@@ -919,7 +920,7 @@ export const framingEthernetArpTopic: Topic = {
                       </span>
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      <strong style={{ color: 'var(--accent)' }}>First 24 bits (OUI):</strong>{' '}
+                      <strong style={{ color: 'var(--accent)' }}>First 24 bits (OUI — Organizationally Unique Identifier):</strong>{' '}
                       Vendor prefix assigned by IEEE (e.g., Apple, Intel).{' '}
                       <strong style={{ color: 'var(--purple)' }}>Last 24 bits (NIC):</strong>{' '}
                       Unique serial assigned by that manufacturer.{' '}
@@ -944,7 +945,7 @@ export const framingEthernetArpTopic: Topic = {
               <Fragment index={1} focusMode="highlight">
                 <BitField
                   title="Ethernet II Frame Format (IEEE 802.3)"
-                  wordWidthLabel="64–1518 bytes (excluding 8 B Preamble/SFD)"
+                  wordWidthLabel="64–1518 bytes (MTU = Maximum Transmission Unit ≤ 1500 B; FCS = Frame Check Sequence)"
                   defaultSelectedId="eth-type"
                   segments={[
                     {
@@ -1070,12 +1071,12 @@ export const framingEthernetArpTopic: Topic = {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'minmax(290px, 0.92fr) minmax(360px, 1.35fr)',
+                  gridTemplateColumns: 'minmax(0, 0.92fr) minmax(0, 1.35fr)',
                   gap: '0.85rem',
                   alignItems: 'stretch',
                 }}
               >
-                <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '0.7rem 0.8rem' }}>
+                <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '0.7rem 0.8rem', minWidth: 0 }}>
                   <div>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.35rem' }}>
                       Worst-Case Collision Round Trip (Half-Duplex)
@@ -1090,27 +1091,29 @@ export const framingEthernetArpTopic: Topic = {
                   </div>
                 </div>
 
-                <Derivation
-                  title="Deriving Ethernet’s 64-Byte (512-Bit) Minimum Frame Invariant"
-                  revealAllByDefault
-                  steps={[
-                    {
-                      label: 'Collision-Detection Invariant (from Chapter 1 delays)',
-                      tex: 'd_{\\text{trans}} \\ge 2 \\cdot d_{\\text{prop}} \\iff \\frac{L_{\\min}}{R} \\ge 2 \\cdot \\frac{d}{s}',
-                      note: 'If Host A finishes sending before B’s collision wave returns (2·d_prop), A falsely believes its frame succeeded!',
-                    },
-                    {
-                      label: 'Plug in IEEE 802.3 10 Mbps Ethernet Max Span (51.2 µs RTT)',
-                      tex: 'R = 10\\text{ Mbps},\\quad 2 \\cdot d_{\\text{prop}} = 51.2\\,\\mu\\text{s} \\;(\\approx 2.5\\text{ km + repeaters})',
-                      note: '51.2 µs is classic Ethernet’s "slot time"—the worst-case round-trip propagation time across the network.',
-                    },
-                    {
-                      label: 'Solve for Minimum Frame Length L_min',
-                      tex: 'L_{\\min} = R \\cdot (2 \\cdot d_{\\text{prop}}) = 10^7\\,\\text{bps} \\times 51.2 \\times 10^{-6}\\,\\text{s} = \\color{#047857}{512\\text{ bits} = 64\\text{ bytes}}',
-                      note: '64 B − 14 B header − 4 B FCS = 46 B minimum payload! Today’s full-duplex switches (§2.2) have zero collisions, yet kept 64 B for backward compatibility.',
-                    },
-                  ]}
-                />
+                <div style={{ minWidth: 0 }}>
+                  <Derivation
+                    title="Deriving Ethernet’s 64-Byte (512-Bit) Minimum Frame Invariant"
+                    revealAllByDefault
+                    steps={[
+                      {
+                        label: 'Collision-Detection Invariant (from Chapter 1 delays)',
+                        tex: 'd_{\\text{trans}} \\ge 2 \\cdot d_{\\text{prop}} \\iff \\frac{L_{\\min}}{R} \\ge 2 \\cdot \\frac{d}{s}',
+                        note: 'If Host A finishes sending before B’s collision wave returns (2·d_prop), A falsely believes its frame succeeded!',
+                      },
+                      {
+                        label: 'Plug in IEEE 802.3 10 Mbps Ethernet Max Span (51.2 µs RTT)',
+                        tex: 'R = 10\\text{ Mbps},\\quad 2 \\cdot d_{\\text{prop}} = 51.2\\,\\mu\\text{s} \\;(\\approx 2.5\\text{ km + repeaters})',
+                        note: '51.2 µs is classic Ethernet’s "slot time"—the worst-case round-trip propagation time across the network.',
+                      },
+                      {
+                        label: 'Solve for Minimum Frame Length L_min',
+                        tex: 'L_{\\min} = R \\cdot (2 \\cdot d_{\\text{prop}}) = 10^7\\,\\text{bps} \\times 51.2 \\times 10^{-6}\\,\\text{s} = \\color{#047857}{512\\text{ bits} = 64\\text{ bytes}}',
+                        note: '64 B − 14 B header − 4 B FCS = 46 B minimum payload! Today’s full-duplex switches (§2.2) have zero collisions, yet kept 64 B for backward compatibility.',
+                      },
+                    ]}
+                  />
+                </div>
               </div>
             </div>
           ),
@@ -1174,13 +1177,38 @@ export const framingEthernetArpTopic: Topic = {
           notes: (
             <>
               <p>
-                This is a classic Staff-level production debugging lesson: if a server has a bad
-                SFP optical transceiver or crimped patch cable, <code>tcpdump</code> will show
-                missing packets with <em>no</em> visibly corrupted payloads—because the NIC
-                hardware silently discards bad-FCS frames before the kernel ever sees them! Always
-                check <code>ethtool -S eth0 | grep -iE &quot;crc|err|drop&quot;</code> when hunting
-                mysterious packet loss on a local link.
+                Walk through the 4 options using what you learned about Layer 2 NIC hardware:
               </p>
+              <ul>
+                <li>
+                  <strong>Why B is wrong:</strong> End-host NICs <em>always</em> verify the 4-byte
+                  CRC-32 FCS in hardware before raising an interrupt or DMAing the packet into
+                  kernel memory.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> Ethernet’s CRC-32 is strictly{' '}
+                  <strong>error detection</strong>, never error correction (repairing bits is done
+                  at Layer 1 by FEC on high-speed PAM4/wireless links, not by L2 CRC-32).
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> 1-bit parity only catches odd numbers of flips,
+                  whereas CRC-32 achieves Hamming distance 4 and catches{' '}
+                  <strong>100% of all burst errors ≤ 32 bits</strong>—a 16-bit burst is always
+                  caught!
+                </li>
+                <li>
+                  <strong>Why A is right:</strong> Host B’s NIC computes CRC-32 in silicon, sees
+                  the mismatch, increments <code>rx_crc_errors</code>, and drops the frame before{' '}
+                  <code>tcpdump</code> ever sees it.
+                </li>
+              </ul>
+              <Callout kind="production" title="Debugging Silent Packet Drops in Linux">
+                If a server has a bad optical transceiver or crimped patch cable,{' '}
+                <code>tcpdump</code> will show missing packets with <em>no</em> visibly corrupted
+                payloads. Always check{' '}
+                <code>ethtool -S eth0 | grep -iE &quot;crc|err|drop&quot;</code> when hunting
+                mysterious local packet loss.
+              </Callout>
             </>
           ),
         },
@@ -1482,10 +1510,31 @@ export const framingEthernetArpTopic: Topic = {
           notes: (
             <>
               <p>
-                Without Gratuitous ARP, high-availability failover on a LAN would suffer a painful
-                30-second to 20-minute blackout while upstream routers kept sending frames to the
-                dead primary’s MAC address until their ARP cache timed out.
+                Follow the failover diagram above from left to right to see how Gratuitous ARP
+                eliminates a 30-second to 20-minute ARP-timeout blackout:
               </p>
+              <ol>
+                <li>
+                  <strong>Primary Crash (top-left):</strong> <code>LB-1</code> (MAC{' '}
+                  <code>11:AA</code> on Port 1) loses power and stops sending Keepalived VRRP
+                  heartbeats. Upstream routers and app servers still cache{' '}
+                  <code>10.0.1.100 → 11:AA</code>, so frames sent to the VIP now hit a dead port.
+                </li>
+                <li>
+                  <strong>Standby Promotion &amp; GARP Broadcast (bottom-left):</strong>{' '}
+                  <code>LB-2</code> (MAC <code>22:BB</code> on Port 2) claims VIP{' '}
+                  <code>10.0.1.100</code> and immediately emits an unsolicited broadcast ARP (
+                  <code>Dst = FF:FF:FF:FF:FF:FF</code>, <code>Src = 22:BB</code>) with{' '}
+                  <code>Sender IP == Target IP == 10.0.1.100</code>.
+                </li>
+                <li>
+                  <strong>Switch &amp; Peer Cache Rewrite (center → right):</strong> The ToR switch
+                  learns <code>22:BB → Port 2</code> from the incoming frame’s Source MAC and floods
+                  the broadcast to all LAN peers. Upstream routers and app servers overwrite{' '}
+                  <code>10.0.1.100 → 11:AA</code> with <code>22:BB</code> immediately—completing
+                  failover in &lt; 10 ms without waiting for ARP cache TTL expiration.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Silent Linux Gotcha: arp_accept & Dropped GARP">
                 By default on Linux, if a host already has an entry for <code>10.0.1.100</code>,
                 a Gratuitous ARP updates it; however, some hardened firewalls and switches throttle
@@ -1533,8 +1582,9 @@ export const framingEthernetArpTopic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <strong>1. Dynamic ARP Inspection (DAI):</strong> The switch snoops{' '}
-                      <strong>DHCP leases</strong> (automatic IP assignments, Ch 3) into a trusted{' '}
-                      <code>(Port, IP, MAC)</code> table and drops forged ARP replies.<br />
+                      <strong>DHCP (Dynamic Host Configuration Protocol) leases</strong> (automatic IP
+                      assignments, Ch 3) into a trusted <code>(Port, IP, MAC)</code> table and drops
+                      forged ARP replies.<br />
                       <strong>2. Cloud Virtual Switches:</strong> AWS Nitro &amp; Cilium/eBPF
                       (hypervisor/kernel virtual networks, Ch 7–8) never flood ARP—they synthesize
                       verified replies from the central <strong>control plane</strong> directory.<br />
@@ -1606,11 +1656,36 @@ export const framingEthernetArpTopic: Topic = {
           notes: (
             <>
               <p>
+                Step through each option against the Layer 2 / Layer 3 boundary:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A is wrong:</strong> A pure Layer 2 switch inspects only Ethernet MAC
+                  headers (Dst/Src MAC + VLAN)—it never reads Layer 3 IP headers to detect that{' '}
+                  <code>10.0.1.100</code> moved.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> Hosts do not fall back to Ethernet broadcast (
+                  <code>FF:FF:FF:FF:FF:FF</code>) when a unicast MAC goes silent; Ethernet is
+                  fire-and-forget.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> ARP cache entries have a finite TTL (typically
+                  15–60 s on Linux before <code>STALE → PROBE</code> re-ARPs) and switch CAM tables
+                  age out too—no switch power-cycle is needed.
+                </li>
+                <li>
+                  <strong>Why B is right:</strong> With outbound GARP blocked, peers keep sending
+                  Ethernet frames with <code>Dst MAC = 11:AA</code> (dead LB-1), causing traffic to
+                  blackhole until their ARP caches expire and re-ARP for <code>10.0.1.100</code>.
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="Production Verification Tip">
                 This exact failure mode happens frequently in bare-metal Kubernetes (MetalLB) and
                 Keepalived rollouts when overly strict <code>ebtables</code> / switch security
                 policies drop Gratuitous ARP frames. Always verify failover with{' '}
                 <code>tcpdump -ni any arp</code> while pulling the plug on the primary node.
-              </p>
+              </Callout>
             </>
           ),
         },

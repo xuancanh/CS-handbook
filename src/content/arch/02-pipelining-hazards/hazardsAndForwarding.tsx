@@ -1187,17 +1187,17 @@ sum += (x > thresh) ? x : 0;`}
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A 5-stage pipeline (base CPI = 1.0, EX-stage branch resolution = 2-cycle taken flush, Predict-Not-Taken) runs a workload where 25% of instructions are branches and 60% of branches are taken. On a real server, `perf stat` shows IPC = 0.68 and 8.5% branch-misses."
-              prompt="What is the 5-stage core’s effective CPI, and which mitigation directly addresses the production server’s high `branch-misses`?"
+              scenario="A 5-stage pipeline (base CPI = 1.0, EX-stage branch resolution = 2-cycle taken flush, Predict-Not-Taken) runs a workload where 25% of instructions are branches and 60% of branches are taken. On a real server, perf stat shows IPC = 0.68 and 8.5% branch-misses."
+              prompt="What is the 5-stage core’s effective CPI, and which mitigation directly addresses the production server’s high branch-misses?"
               options={[
                 {
                   id: 'a',
-                  label: 'CPI = 1.30; add C99 `restrict` so the compiler hoists loads across stores',
-                  detail: '`restrict` targets Load-Use data stalls, not unpredictable branch mispredictions',
+                  label: 'CPI = 1.30; add C99 restrict so the compiler hoists loads across stores',
+                  detail: 'restrict targets Load-Use data stalls, not unpredictable branch mispredictions',
                 },
                 {
                   id: 'b',
-                  label: 'CPI = 1.30; profile with `perf record -e branch-misses` and convert hot 50/50 branches to CMOV',
+                  label: 'CPI = 1.30; profile with perf record -e branch-misses and convert hot 50/50 branches to CMOV',
                   detail: 'CPI = 1.0 + (0.25 × 0.60 × 2) = 1.30; unpredictable branches require dynamic prediction or branchless CMOV',
                 },
                 {
@@ -1212,7 +1212,7 @@ sum += (x > thresh) ? x : 0;`}
                 },
               ]}
               correctId="b"
-              explanation="Under Predict-Not-Taken with a 2-cycle taken flush, ΔCPI = 0.25 × 0.60 × 2 = +0.30, giving effective CPI = 1.00 + 0.30 = 1.30. On the production server, 8.5% branch-misses indicates severe control hazards; `perf record -e branch-misses` locates the hot unpredictable branch so you can rewrite it using branchless CMOV or sort the input."
+              explanation="Under Predict-Not-Taken with a 2-cycle taken flush, ΔCPI = 0.25 × 0.60 × 2 = +0.30, giving effective CPI = 1.00 + 0.30 = 1.30. On the production server, 8.5% branch-misses indicates severe control hazards; perf record -e branch-misses locates the hot unpredictable branch so you can rewrite it using branchless CMOV or sort the input."
             />
           ),
           terms: ['control hazard', 'CPI', 'perf stat', 'branch-misses', 'CMOV'],

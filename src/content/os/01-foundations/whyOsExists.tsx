@@ -5,49 +5,67 @@ import { CheckQuestion, Fragment } from '@/primitives';
 function BareMetalSvg() {
   return (
     <svg
-      viewBox="0 0 760 220"
-      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 760, margin: '0 auto' }}
+      viewBox="0 0 780 246"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto 0.65rem' }}
       role="img"
-      aria-label="A single program running directly on CPU, RAM, and Disk with no OS needed"
+      aria-label="A single program running directly on CPU (Program Counter fetch-decode-execute loop), RAM (flat byte array), and Disk (persistent storage across power-off) with no OS needed"
     >
-      <rect x="230" y="16" width="300" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
-      <text x="380" y="42" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text)">
+      <rect x="230" y="12" width="320" height="54" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" />
+      <text x="390" y="36" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text)">
         One Single Program
       </text>
-      <text x="380" y="60" textAnchor="middle" fontSize="11.5" fill="var(--text-muted)">
+      <text x="390" y="54" textAnchor="middle" fontSize="11.5" fill="var(--text-muted)">
         Owns the entire computer exclusively
       </text>
 
       {/* Arrows down */}
-      <line x1="290" y1="74" x2="140" y2="128" stroke="var(--border-strong)" strokeWidth="2" />
-      <line x1="380" y1="74" x2="380" y2="128" stroke="var(--border-strong)" strokeWidth="2" />
-      <line x1="470" y1="74" x2="620" y2="128" stroke="var(--border-strong)" strokeWidth="2" />
+      <line x1="295" y1="66" x2="136" y2="114" stroke="var(--border-strong)" strokeWidth="2" />
+      <line x1="390" y1="66" x2="390" y2="114" stroke="var(--border-strong)" strokeWidth="2" />
+      <line x1="485" y1="66" x2="644" y2="114" stroke="var(--border-strong)" strokeWidth="2" />
 
       {/* CPU */}
-      <rect x="40" y="130" width="200" height="72" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="140" y="158" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
-        CPU
+      <rect x="18" y="116" width="236" height="114" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="136" y="140" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
+        CPU (Processor)
       </text>
-      <text x="140" y="178" textAnchor="middle" fontSize="11" fill="var(--text-muted)">
-        Runs instructions one by one
+      <text x="136" y="161" textAnchor="middle" fontSize="10.8" fontWeight="600" fill="var(--text-secondary)">
+        Instruction loop via Program Counter
+      </text>
+      <text x="136" y="181" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">
+        Fetch → Decode → Execute
+      </text>
+      <text x="136" y="203" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
+        Advances PC to next instruction
       </text>
 
       {/* RAM */}
-      <rect x="280" y="130" width="200" height="72" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="380" y="158" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
+      <rect x="272" y="116" width="236" height="114" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="390" y="140" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
         RAM (Memory)
       </text>
-      <text x="380" y="178" textAnchor="middle" fontSize="11" fill="var(--text-muted)">
-        Stores code &amp; variables (fast, volatile)
+      <text x="390" y="161" textAnchor="middle" fontSize="10.8" fontWeight="600" fill="var(--text-secondary)">
+        Flat byte array: RAM[0x0000..0xFFFF]
+      </text>
+      <text x="390" y="181" textAnchor="middle" fontSize="10.5" fill="var(--text-muted)">
+        Holds active code &amp; variables
+      </text>
+      <text x="390" y="203" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
+        Fast, volatile (wiped on power-off)
       </text>
 
       {/* Disk */}
-      <rect x="520" y="130" width="200" height="72" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="620" y="158" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
+      <rect x="526" y="116" width="236" height="114" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="644" y="140" textAnchor="middle" fontSize="13" fontWeight="700" fill="var(--text)">
         Disk / SSD
       </text>
-      <text x="620" y="178" textAnchor="middle" fontSize="11" fill="var(--text-muted)">
-        Stores data across power-off (slow)
+      <text x="644" y="161" textAnchor="middle" fontSize="10.8" fontWeight="600" fill="var(--text-secondary)">
+        Persistent blocks across power-off
+      </text>
+      <text x="644" y="181" textAnchor="middle" fontSize="10.5" fill="var(--text-muted)">
+        Numbered raw storage blocks
+      </text>
+      <text x="644" y="203" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
+        Slow, non-volatile (survives reboot)
       </text>
     </svg>
   );
@@ -149,15 +167,71 @@ export const whyOsExistsTopic: Topic = {
           subtitle: 'If a computer ever runs only one fixed program, you do not need an Operating System at all.',
           tag: 'Starting Point',
           takeaway: 'With only one program on the machine, there is nobody to conflict with — direct hardware access works fine.',
-          visual: <BareMetalSvg />,
-          terms: ['bare metal', 'CPU', 'RAM', 'Disk'],
+          visual: (
+            <div>
+              <BareMetalSvg />
+              <div className="lab-grid-3">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    1. CPU: The Instruction Loop
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    A CPU has no idea what a “program” is. It endlessly repeats one loop using its{' '}
+                    <strong>Program Counter (PC)</strong>: <strong>fetch</strong> the next instruction from RAM,{' '}
+                    <strong>decode</strong> the operation, <strong>execute</strong> it, and step the PC forward.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ borderTop: '3px solid var(--teal)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--teal)' }}>
+                    2. RAM: A Flat Byte Array
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    RAM is one giant numbered byte array (<code>RAM[0x0000..0xFFFF]...</code> in hexadecimal). Both
+                    your machine instructions and active variables sit here for nanosecond access — but everything in
+                    RAM vanishes when power shuts off.
+                  </p>
+                </div>
+
+                <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    3. Disk / SSD: Persistence
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    Disks and SSDs store data as numbered raw blocks that <strong>persist across power-off</strong>.
+                    Because storage is orders of magnitude slower than RAM, code and data are loaded into RAM before
+                    the CPU executes them.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['bare metal', 'CPU', 'Program Counter', 'RAM', 'Disk'],
           notes: (
             <>
               <p>
-                A simple microcontroller inside a microwave oven or thermostat runs a single program forever.
-                That program owns 100% of the CPU, 100% of RAM, and talks directly to its sensors. There is no
-                other program to interfere with it, so no Operating System is needed.
+                A simple microcontroller inside a microwave oven or thermostat runs a single fixed program forever.
+                Because no other program exists on the chip, direct control over all three hardware boxes works cleanly:
               </p>
+              <ul>
+                <li>
+                  <strong>CPU box:</strong> The processor simply follows its hardware instruction loop — reading the{' '}
+                  <strong>Program Counter (PC)</strong>, fetching the instruction at that address, decoding it,
+                  executing it, and advancing the PC. With only one program, the CPU never needs to be paused or
+                  shared.
+                </li>
+                <li>
+                  <strong>RAM box:</strong> Memory is a flat, byte-addressed array (conceptually{' '}
+                  <code>RAM[0x0000..0xFFFF]...</code>). That single program can place its instructions and variables at
+                  any raw byte addresses it wants because nothing else occupies RAM (though everything in RAM is
+                  volatile and disappears on power-off).
+                </li>
+                <li>
+                  <strong>Disk / SSD box:</strong> Storage keeps data intact across power-off as raw numbered blocks.
+                  A sole program can read or overwrite any block directly without worrying about corrupting another
+                  application’s data.
+                </li>
+              </ul>
               <p>
                 The need for an Operating System appears the exact moment you want one computer to run{' '}
                 <strong>multiple programs safely at the same time</strong> — for example, a web browser, a code
@@ -405,8 +479,11 @@ export const whyOsExistsTopic: Topic = {
           terms: ['library vs OS', 'isolation'],
           notes: (
             <p>
-              Understanding why software rules alone cannot contain untrusted code motivates the very next
-              topic: <strong>User Mode vs. Kernel Mode</strong> in CPU hardware.
+              A shared library like <code>safe_share.lib</code> runs inside the calling program’s own trust boundary,
+              so nothing prevents a buggy pointer or malicious instruction in Program A from bypassing its checks and
+              clobbering RAM, hogging the CPU, or scrambling Disk blocks. Because software conventions alone cannot
+              contain untrusted code, safe multi-program sharing requires a trusted OS referee backed directly by
+              silicon. That motivates the very next topic: <strong>User Mode vs. Kernel Mode</strong> in CPU hardware.
             </p>
           ),
         },

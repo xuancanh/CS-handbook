@@ -638,8 +638,18 @@ export const productionRuntimesGoTokioLoomTopic: Topic = {
           notes: (
             <>
               <p>
-                You can prove this on a live pod in 5 seconds by reading <code>/sys/fs/cgroup/cpu.stat</code> and
-                checking whether <code>nr_throttled</code> and <code>throttled_usec</code> climb linearly every second.
+                <strong>Diagnosing Periodic ~100 ms Latency Spikes:</strong> Look at the telemetry clue in the scenario:
+                CPU is only 45% on average, yet p99 latency spikes to <code>~100 ms</code> on an exact{' '}
+                <code>100 ms</code> cadence—the unmistakable signature of Linux CFS quota throttling (where the default
+                bandwidth period is <code>100 ms</code>). Because pre-Go-1.25 runtimes read the host’s 64 cores instead
+                of the 2-CPU cgroup limit, 64 threads burn the 200 ms quota in ~3.1 ms and freeze for the rest of the
+                period (Option A).
+              </p>
+              <p>
+                Options B, C, and D point to fast local mechanisms (microsecond global queue checks, 10 ms{' '}
+                <code>SIGURG</code> preemption, and 1-slot L1 <code>runnext</code>) that never cause 100 ms pauses. You
+                can prove CFS throttling on a live pod in 5 seconds by reading <code>/sys/fs/cgroup/cpu.stat</code> and
+                checking whether <code>nr_throttled</code> and <code>throttled_usec</code> climb every second.
               </p>
             </>
           ),
@@ -945,7 +955,7 @@ jfr print --events jdk.VirtualThreadPinned,jdk.VirtualThreadSubmitFailed loom.jf
                   lines: [8, 9, 10],
                   tag: 'Rust Tokio',
                   explanation:
-                    'Requires enabling Tokio’s `"tracing"` feature and calling `console_subscriber::init()` at startup (listening on port 6669). `tokio-console` attaches over gRPC to instrument every spawned Future; high "busy" time (> 1 ms) proves a poll() is blocking without spawn_blocking.',
+                    'Requires enabling Tokio’s "tracing" feature and calling console_subscriber::init() at startup (listening on port 6669). tokio-console attaches over gRPC to instrument every spawned Future; high "busy" time (> 1 ms) proves a poll() is blocking without spawn_blocking.',
                 },
                 {
                   title: 'Java Flight Recorder (JFR) carrier-pinning events',
@@ -1023,10 +1033,18 @@ jfr print --events jdk.VirtualThreadPinned,jdk.VirtualThreadSubmitFailed loom.jf
           notes: (
             <>
               <p>
+                <strong>Connecting JFR Evidence to Carrier Starvation:</strong> Notice why Options A, B, and D fail to
+                match the telemetry: <code>jdk.VirtualThreadPinned</code> events are emitted specifically when a virtual
+                thread parks while pinned to its carrier OS thread (here inside <code>synchronized</code> during slow
+                DB socket waits). Once 8 virtual threads simultaneously pin all 8 carrier OS threads of the{' '}
+                <code>ForkJoinPool</code>, even an unrelated <code>/healthz</code> handler cannot get a carrier thread
+                despite 12% CPU!
+              </p>
+              <p>
                 Contrast this with <strong>Rust Tokio</strong>: in Tokio, the exact same symptom (low CPU + stalled{' '}
-                <code>/healthz</code>) happens when an <code>async fn</code> calls a synchronous blocking function
-                (<code>std::fs</code>, synchronous Redis/Postgres driver, or <code>std::sync::Mutex</code> held too
-                long) without offloading to <code>tokio::task::spawn_blocking</code>!
+                <code>/healthz</code>) happens when an <code>async fn</code> calls a synchronous blocking function (
+                <code>std::fs</code>, synchronous Redis/Postgres driver, or <code>std::sync::Mutex</code> held across{' '}
+                <code>.await</code>) without offloading to <code>tokio::task::spawn_blocking</code>.
               </p>
             </>
           ),

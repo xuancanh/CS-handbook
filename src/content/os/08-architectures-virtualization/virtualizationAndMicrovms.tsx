@@ -1,6 +1,105 @@
 import type { Topic } from '@/types/content';
 import { Callout } from '@/components/Callout';
-import { CheckQuestion, Fragment } from '@/primitives';
+import { CheckQuestion, Fragment, StateTrace, type StateTraceStep } from '@/primitives';
+
+const TRAP_AND_EMULATE_STEPS: StateTraceStep[] = [
+  {
+    label: '1. Guest App (Ring 3)',
+    summary: 'An ordinary guest application runs natively on the physical CPU at near-100% speed inside Non-Root Ring 3.',
+    status: 'normal',
+    state: {
+      'CPU Mode': 'VMX Non-Root (Guest)',
+      'Privilege Ring': 'Ring 3 (Guest User)',
+      Instruction: 'ADD RAX, RBX (normal ALU)',
+      'VMM Action': 'None — executes directly on silicon',
+    },
+  },
+  {
+    label: '2. Guest OS Syscall (Non-Root R0)',
+    summary: 'App invokes a syscall; CPU enters Guest OS kernel inside Non-Root Ring 0 without leaving the VM.',
+    status: 'normal',
+    state: {
+      'CPU Mode': 'VMX Non-Root (Guest)',
+      'Privilege Ring': 'Non-Root Ring 0 (Guest Kernel)',
+      Instruction: 'SYSCALL -> Guest kernel scheduler',
+      'VMM Action': 'None — handled inside Guest OS',
+    },
+  },
+  {
+    label: '3. Privileged HLT / CLI',
+    summary: 'Guest OS has no runnable threads and executes HLT (halt CPU) or CLI (disable hardware interrupts) — safe only for itself, never for the host!',
+    status: 'fault',
+    state: {
+      'CPU Mode': 'Hardware Trap -> VM-Exit!',
+      'Privilege Ring': 'Transitioning to VMX Root',
+      Instruction: 'HLT / CLI (sensitive privileged op)',
+      'VMM Action': 'CPU freezes guest & traps to VMM',
+    },
+  },
+  {
+    label: '4. VMM Emulates Safely',
+    summary: 'The Virtual Machine Monitor (VMM) inspects the exit reason in Root Mode and updates ONLY this guest vCPU’s virtual state.',
+    status: 'ok',
+    state: {
+      'CPU Mode': 'VMX Root (Hypervisor)',
+      'Privilege Ring': 'Root Ring 0 (KVM / VMM)',
+      Instruction: 'Emulate virtual HLT / vIF=0',
+      'VMM Action': 'Deschedules guest vCPU; host IRQs stay ON',
+    },
+  },
+  {
+    label: '5. VM-Entry Resumes Guest',
+    summary: 'Once a virtual timer or interrupt arrives for this VM, the VMM restores guest registers and resumes Non-Root execution.',
+    status: 'ok',
+    state: {
+      'CPU Mode': 'VMX Non-Root (Guest)',
+      'Privilege Ring': 'Non-Root Ring 0 (Guest Kernel)',
+      Instruction: 'VMRESUME -> Next guest RIP',
+      'VMM Action': 'Host & sibling VMs never noticed HLT',
+    },
+  },
+];
+
+function TrapAndEmulateIntuitionVisual() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+      <StateTrace
+        title="How Trap-and-Emulate Isolates a Guest OS (Popek–Goldberg Intuition)"
+        columns={['Hardware / VMM Layer', 'Current State', 'Step Transition']}
+        steps={TRAP_AND_EMULATE_STEPS}
+      />
+
+      <CheckQuestion
+        scenario="A guest Linux kernel inside VM 1 runs out of runnable threads and executes the CPU instruction HLT (halt processor) or CLI (disable all hardware interrupts). Physical CPU cores are shared with VM 2 and the host hypervisor."
+        prompt="Why does executing HLT inside the guest OS NOT freeze the physical server or silence VM 2’s interrupts?"
+        options={[
+          {
+            id: 'a',
+            label: 'Guest OSes are compiled with all HLT and CLI instructions stripped out at boot time.',
+            detail: 'Standard unmodified OS kernels cannot run inside VMs.',
+          },
+          {
+            id: 'b',
+            label: 'Hardware virtualization runs the guest OS in Non-Root Ring 0, so privileged instructions like HLT/CLI automatically trap (VM-exit) to the VMM in Root Mode, which emulates only that vCPU’s virtual state.',
+            detail: 'The physical CPU remains under hypervisor control; only that guest vCPU pauses.',
+          },
+          {
+            id: 'c',
+            label: 'The IOMMU intercepts HLT instructions before they reach the CPU execution pipeline.',
+            detail: 'IOMMUs translate PCIe DMA addresses, not CPU instructions.',
+          },
+          {
+            id: 'd',
+            label: 'Linux namespaces hide physical interrupts so HLT only affects processes inside VM 1’s PID namespace.',
+            detail: 'Namespaces isolate OS kernel views, not raw hardware instructions inside separate guest kernels.',
+          },
+        ]}
+        correctId="b"
+        explanation="Under Popek–Goldberg trap-and-emulate virtualization (enforced in modern silicon via Non-Root Mode), normal guest instructions run directly on the CPU, while hardware-sensitive instructions like HLT or CLI trap to the Virtual Machine Monitor (VMM). The VMM emulates the effect on that single guest vCPU (e.g., marking it idle or clearing its virtual interrupt flag) while physical host interrupts and sibling VMs keep running undisturbed."
+      />
+    </div>
+  );
+}
 
 function VirtualizationBoundariesSvg() {
   return (
@@ -34,10 +133,10 @@ function VirtualizationBoundariesSvg() {
 
       <rect x="22" y="132" width="178" height="36" rx="4" fill="var(--accent)" opacity="0.18" stroke="var(--accent)" />
       <text x="111" y="148" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--accent)">
-        Bare-Metal Hypervisor
+        Bare-Metal VMM (Hypervisor)
       </text>
       <text x="111" y="161" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
-        Hardware VT-x + EPT + IOMMU
+        VT-x / AMD-V + EPT + IOMMU
       </text>
 
       <rect x="22" y="176" width="178" height="32" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
@@ -125,8 +224,8 @@ function VirtualizationBoundariesSvg() {
       <text x="795" y="77" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">ns + cgroup</text>
 
       <line x1="658" y1="97" x2="838" y2="97" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="4 3" />
-      <text x="748" y="111" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
-        ~350 Linux syscalls (seccomp)
+      <text x="748" y="111" textAnchor="middle" fontSize="7.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        ~350 syscalls (seccomp-BPF)
       </text>
 
       <rect x="658" y="119" width="180" height="50" rx="4" fill="var(--purple-soft, var(--accent-soft))" stroke="var(--purple)" />
@@ -190,31 +289,53 @@ function ArchitectureComparisonSlideVisual() {
       <VirtualizationBoundariesSvg />
 
       <Fragment index={1} focusMode="highlight">
-        <div className="panel-box" style={{ padding: '0.5rem 0.65rem', overflowX: 'auto' }}>
-          <table className="data-table" style={{ fontSize: '0.76rem', width: '100%' }}>
-            <thead>
-              <tr>
-                <th>Architecture</th>
-                <th>Isolation Boundary</th>
-                <th>Host TCB Surface</th>
-                <th>Start</th>
-                <th>Overhead</th>
-                <th>Best Fit</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.model}>
-                  <td style={{ fontWeight: 700, color: r.color, whiteSpace: 'nowrap' }}>{r.model}</td>
-                  <td>{r.boundary}</td>
-                  <td>{r.tcb}</td>
-                  <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.boot}</td>
-                  <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.overhead}</td>
-                  <td>{r.fit}</td>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          <div className="panel-box" style={{ padding: '0.5rem 0.65rem', overflowX: 'auto' }}>
+            <table className="data-table" style={{ fontSize: '0.76rem', width: '100%' }}>
+              <thead>
+                <tr>
+                  <th>Architecture</th>
+                  <th>Isolation Boundary</th>
+                  <th>Host TCB Surface</th>
+                  <th>Start</th>
+                  <th>Overhead</th>
+                  <th>Best Fit</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.model}>
+                    <td style={{ fontWeight: 700, color: r.color, whiteSpace: 'nowrap' }}>{r.model}</td>
+                    <td>{r.boundary}</td>
+                    <td>{r.tcb}</td>
+                    <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.boot}</td>
+                    <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.overhead}</td>
+                    <td>{r.fit}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div
+            className="panel-box"
+            style={{
+              padding: '0.45rem 0.7rem',
+              fontSize: '0.74rem',
+              color: 'var(--text-secondary)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.45rem 0.9rem',
+            }}
+          >
+            <span><strong>VMM:</strong> Virtual Machine Monitor (hypervisor).</span>
+            <span><strong>VT-x / AMD-V:</strong> Intel / AMD hardware CPU virtualization.</span>
+            <span><strong>Non-Root Ring 0:</strong> Guest-kernel mode that still traps sensitive ops to VMM.</span>
+            <span><strong>EPT:</strong> Extended Page Tables (2D Guest→Host RAM translation).</span>
+            <span><strong>IOMMU:</strong> Hardware DMA isolation per PCIe device.</span>
+            <span><strong>TCB:</strong> Trusted Computing Base (code whose compromise breaks isolation).</span>
+            <span><strong>seccomp-BPF:</strong> Linux kernel syscall filter using classic BPF allowlists.</span>
+          </div>
         </div>
       </Fragment>
     </div>
@@ -224,33 +345,27 @@ function ArchitectureComparisonSlideVisual() {
 function Chapter9BridgeVisual() {
   const pillars = [
     {
-      section: '§10.1.1 – §10.1.2',
-      title: 'Popek–Goldberg & x86 Holes',
-      detail: 'Why Sensitive ⊆ Privileged failed on 17 x86 instructions (POPF, SGDT) and how Binary Translation vs. Paravirtualization bridged it.',
+      section: '§10.1 — CPU Traps',
+      title: 'CPU Virtualization & Trap Mechanics',
+      detail: 'How CPUs split host Root Mode from guest Non-Root Mode, why classic x86 broke trap-and-emulate, and how Linux KVM runs each guest vCPU loop.',
       color: 'var(--accent)',
     },
     {
-      section: '§10.1.3',
-      title: 'Intel VT-x, VMCS & /dev/kvm',
-      detail: 'VMX Root vs. Non-Root, 4 KiB VMCS state transitions, real ioctl(KVM_RUN) loop, VM-exit budgets & Lock-Holder Preemption (%st, PLE).',
-      color: 'var(--purple)',
-    },
-    {
-      section: '§10.2.1',
-      title: '2D EPT / NPT & Overcommit',
-      detail: 'gVA → gPA → hPA translation, deriving the 24-access 2D page-walk penalty, VPID/huge-page fixes, and virtio-balloon / KSM trade-offs.',
+      section: '§10.2.1 — 2D Memory',
+      title: 'Two-Dimensional Paging & Overcommit',
+      detail: 'How hardware translates Guest Virtual → Guest Physical → Host Physical RAM, why 2D page walks amplify cache misses, and how huge pages & ballooning fix it.',
       color: 'var(--warn)',
     },
     {
-      section: '§10.2.2',
-      title: 'virtio, vhost & VFIO/SR-IOV',
-      detail: 'From slow MMIO emulation traps to split/packed virtqueues + ioeventfd, and zero-exit IOMMU hardware passthrough.',
+      section: '§10.2.2 — Device I/O',
+      title: 'Virtual Queues & Hardware Passthrough',
+      detail: 'Replacing slow trap-per-register device emulation with shared-memory ring buffers (virtio) and direct IOMMU-isolated physical NIC/NVMe assignment.',
       color: 'var(--ok)',
     },
     {
-      section: '§10.2.3',
-      title: 'Live Migration, Snapshots & SEV-SNP/TDX',
-      detail: 'Pre-copy dirty convergence, Firecracker CoW snapshots (+ PRNG trap), Nested VMX (Turtles), and Confidential VMs removing the host from TCB.',
+      section: '§10.2.3 — Confidential VMs',
+      title: 'Live Migration, Snapshots & Encrypted RAM',
+      detail: 'Moving running VMs across hosts without downtime, sub-10 ms copy-on-write MicroVM snapshots, and hardware-encrypted VMs that exclude even the host OS from the TCB.',
       color: 'var(--teal)',
     },
   ];
@@ -290,18 +405,18 @@ function Chapter9BridgeVisual() {
         <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.4rem' }}>
           Architectural Bridge → Chapter 10: Hardware Virtualization &amp; Hypervisor Internals
         </div>
-        <div className="lab-grid-3" style={{ fontSize: '0.75rem', gap: '0.45rem' }}>
+        <div className="lab-grid-2" style={{ fontSize: '0.76rem', gap: '0.5rem' }}>
           {pillars.map((p) => (
             <div
               key={p.section}
               className="panel-box"
-              style={{ padding: '0.45rem 0.55rem', borderTop: `2px solid ${p.color}` }}
+              style={{ padding: '0.48rem 0.6rem', borderTop: `2.5px solid ${p.color}` }}
             >
-              <div className="mono" style={{ fontSize: '0.69rem', fontWeight: 700, color: p.color }}>
+              <div className="mono" style={{ fontSize: '0.7rem', fontWeight: 700, color: p.color }}>
                 {p.section}
               </div>
-              <div style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '0.15rem' }}>{p.title}</div>
-              <div style={{ color: 'var(--text-secondary)', lineHeight: 1.38 }}>{p.detail}</div>
+              <div style={{ fontWeight: 700, color: 'var(--text)', marginBottom: '0.18rem' }}>{p.title}</div>
+              <div style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }}>{p.detail}</div>
             </div>
           ))}
         </div>
@@ -337,6 +452,33 @@ export const virtualizationAndMicrovmsTopic: Topic = {
         'Trusted Computing Base',
       ],
       slides: [
+        {
+          id: 'trap-and-emulate-intuition',
+          title: 'Foundational Intuition: How Trap-and-Emulate Runs a Guest OS Safely',
+          subtitle: 'Trace what happens when an unmodified Guest OS executes HLT or CLI in Non-Root Mode — and verify your mental model.',
+          tag: 'Trap & Emulate',
+          takeaway: 'Hardware virtualization lets guest applications and guest kernels run at native CPU speed while forcing hardware-sensitive instructions (HLT, CLI) to trap to the Virtual Machine Monitor (VMM) for safe per-vCPU emulation.',
+          visual: <TrapAndEmulateIntuitionVisual />,
+          terms: ['Popek–Goldberg', 'trap-and-emulate', 'Non-Root Ring 0', 'VM-exit', 'VMM', 'HLT', 'CLI'],
+          notes: (
+            <>
+              <p>
+                An operating system kernel expects full control over the machine: it executes privileged instructions
+                such as <code>HLT</code> (halt CPU until an interrupt arrives) and <code>CLI</code> (clear interrupt
+                flag to disable hardware interrupts). If two guest OSes ran directly in physical Ring 0, either guest
+                could freeze the physical CPU or overwrite the other’s memory!
+              </p>
+              <p>
+                Walk through the 5-step trace above: (1–2) ordinary guest user code (Ring 3) and guest kernel syscalls
+                (<strong>Non-Root Ring 0</strong>) execute directly on the CPU at full speed; (3) the moment the guest
+                kernel executes a sensitive hardware instruction like <code>HLT</code> or <code>CLI</code>, the CPU
+                intercepts it and triggers a hardware trap (<strong>VM-exit</strong>) into the{' '}
+                <strong>Virtual Machine Monitor (VMM)</strong> in Root Mode; (4–5) the VMM safely updates only that
+                guest vCPU’s virtual state and resumes the guest when its next virtual interrupt fires.
+              </p>
+            </>
+          ),
+        },
         {
           id: 'hypervisor-foundations-and-rings',
           title: 'Where Virtualization Fits: Type 1, Type 2, KVM, MicroVMs & Containers',
@@ -400,30 +542,33 @@ export const virtualizationAndMicrovmsTopic: Topic = {
         {
           id: 'virtualization-handoff-bridge',
           title: 'Handoff Diagnostic & Synthesis Bridge to Chapter 10',
-          subtitle: 'Apply Chapter 9’s isolation trade-offs to select the right execution boundary — and preview the five hypervisor subsystems unpacked in Chapter 10.',
+          subtitle: 'Apply Chapter 9’s isolation trade-offs to select the right execution boundary — and preview the four hypervisor themes unpacked in Chapter 10.',
           tag: 'Synthesis & Ch 10 Bridge',
           visual: <Chapter9BridgeVisual />,
-          terms: ['MicroVM', 'Firecracker', 'KVM', 'VT-x', 'EPT', 'virtio', 'VFIO', 'SEV-SNP', 'Intel TDX'],
+          terms: ['MicroVM', 'Firecracker', 'KVM', 'VT-x', 'EPT', 'virtio', 'Confidential VMs'],
           notes: (
             <>
               <p>
-                Notice how Topic 9.2 fits cleanly between <strong>Topic 9.1 (Kernel Architectures)</strong> and{' '}
-                <strong>Topics 9.3–9.4 (Linux Containers, OverlayFS &amp; Cilium)</strong>:
+                Use the two halves of the bridge visual above to consolidate Chapter 9 and preview Chapter 10:
               </p>
               <ul>
                 <li>
-                  <strong>Next in Chapter 9 (§9.3–§9.4):</strong> We inspect the exact Linux kernel mechanisms powering
-                  containers — namespaces, cgroup v2 CPU/memory throttling, seccomp-BPF syscall allowlists, union
-                  filesystems (OverlayFS), and eBPF pod networking (note: Firecracker’s own <code>jailer</code> wraps
-                  each microVM process using these exact §9.3 primitives for defense-in-depth!).
+                  <strong>Top Diagnostic (<code>CheckQuestion</code>):</strong> Standard containers (<code>runc</code>)
+                  meet the &lt;150 ms startup target but fail untrusted isolation because all tenants share one ~300+
+                  syscall host kernel; full QEMU VMs isolate kernels in hardware but miss the boot and memory budget;{' '}
+                  <strong>KVM + Firecracker MicroVMs</strong> hit both by pairing hardware isolation with a minimal ~50k
+                  LoC Rust VMM. Next in Chapter 9 (§9.3–§9.4), we inspect the exact Linux container mechanisms (and
+                  note that Firecracker’s <code>jailer</code> wraps each MicroVM with those same §9.3 primitives!).
                 </li>
                 <li>
-                  <strong>Deep Dive in Chapter 10 (Hardware Virtualization &amp; Hypervisor Internals):</strong> Once
-                  Chapter 9’s architectural landscape is complete, Chapter 10 unpacks every hardware and kernel mechanism
-                  inside modern VMMs: Popek–Goldberg’s formal condition and x86’s 17 holes, Intel VT-x <code>VMCS</code>{' '}
-                  and Linux <code>/dev/kvm</code> <code>KVM_RUN</code> loops, the 24-access 2D <code>EPT</code> page
-                  walk, <code>virtio</code> vs. <code>VFIO</code>/<code>SR-IOV</code>, Live Migration, Nested VMX,
-                  Confidential Computing (AMD SEV-SNP / Intel TDX), and an interactive hypervisor simulator.
+                  <strong>Bottom Preview Cards (4 Themes → Chapter 10):</strong> Each card maps one layer of a modern
+                  hypervisor to its deep dive in <strong>Chapter 10</strong>: (1) <em>CPU Traps</em> (§10.1) covers
+                  Root vs. Non-Root execution, historical x86 trap-and-emulate holes, and Linux <code>/dev/kvm</code>{' '}
+                  run loops; (2) <em>2D Memory</em> (§10.2.1) derives the two-level Guest-to-Host page walk and memory
+                  overcommit tools; (3) <em>Device I/O</em> (§10.2.2) contrasts shared-memory virtual device rings with
+                  IOMMU hardware passthrough; and (4) <em>Confidential VMs &amp; Fleet Ops</em> (§10.2.3) explains live
+                  migration, MicroVM copy-on-write snapshots, and hardware memory encryption that removes even the cloud
+                  host from your TCB.
                 </li>
               </ul>
             </>

@@ -391,8 +391,8 @@ export const concurrencyAndMutualExclusionTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <ConcurrencyVsParallelismSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why Multicore? The Power Wall</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       Dynamic chip power scales as <MathFormula tex="P \propto C \cdot V^2 \cdot f" />. Once voltage{' '}
@@ -401,8 +401,8 @@ export const concurrencyAndMutualExclusionTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Threads Share Heap, Isolate Registers</div>
                     <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
                       Each thread has its own <strong>Program Counter</strong>, call stack, and CPU registers, while all
@@ -761,10 +761,18 @@ export const concurrencyAndMutualExclusionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Option A confuses physical instruction serialization (one instruction per cycle) with{' '}
-                <em>operation atomicity</em> across a 3-instruction <code>LD → ADD → ST</code> sequence. Option C
-                actually describes why compiler register caching makes races <em>worse</em> (dirty reads or infinite
-                loops), not safer.
+                <strong>Walkthrough of the Interleaving Trap:</strong> Look at Option A vs. Option B: on a single CPU
+                core, only one machine instruction runs per cycle, which creates an illusion of safety. However, the C
+                statement <code>counter++</code> is <em>not</em> one machine instruction—as traced in the{' '}
+                <code>StateTrace</code> earlier in this section, it expands to three steps: <code>LD</code> (load into
+                register), <code>ADD</code> (increment register), and <code>ST</code> (store back to RAM).
+              </p>
+              <p>
+                Whenever the OS timer interrupt preempts Thread 1 between <code>LD</code> and <code>ST</code>, Thread 2
+                loads the same stale <code>10</code>, computes <code>11</code>, and writes it—and then Thread 1 resumes
+                with its private register holding <code>10</code> and overwrites <code>11</code> again. Option C is
+                actually backwards: compiler register caching makes races <em>worse</em> (causing dirty reads or infinite
+                wait loops), not safer.
               </p>
             </>
           ),
@@ -922,8 +930,8 @@ void unlock(int i) {
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', textTransform: 'none' }}>
                       2. Burns–Lynch (1993) Space Lower Bound: Ω(N) Registers
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -1003,8 +1011,8 @@ void unlock(int i) {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. O(1) Spinlock Example Using TAS or CAS
                     </div>
@@ -1062,8 +1070,8 @@ void unlock(int i) {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. C/C++ volatile int x++ (BROKEN for Threads!)
                     </div>
@@ -1080,8 +1088,8 @@ mov DWORD PTR [rip+x], eax   ; plain ST -> RACES!`}</code>
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Real Atomics + Live CLI Verification
                     </div>
@@ -1176,9 +1184,18 @@ clang++ -O2 -g -fsanitize=thread app.cpp -o app`}</code>
           notes: (
             <>
               <p>
-                Always verify atomic increments in C/C++ with <code>std::atomic&lt;int&gt;</code> (or{' '}
-                <code>std::atomic_uint64_t</code>) and confirm via <code>-fsanitize=thread</code> (TSan) or{' '}
-                <code>objdump -d</code>.
+                <strong>How to Read Each Distractor:</strong> In C/C++, <code>volatile</code> tells the compiler to
+                re-read and re-write memory on every access instead of hoisting the value into a CPU register (which is
+                designed for Memory-Mapped I/O hardware registers). Crucially, <code>volatile</code> does <em>not</em>{' '}
+                emit a hardware <code>LOCK XADD</code> or <code>CAS</code> instruction, nor does it insert memory
+                barriers.
+              </p>
+              <p>
+                Therefore, <code>ready_count++</code> still compiles to three separate instructions (<code>mov</code>,{' '}
+                <code>add</code>, <code>mov</code>), allowing 8 cores to load the same value and overwrite each other’s
+                updates. Always use <code>std::atomic&lt;int&gt;</code> (or <code>AtomicI32</code> in Rust) and verify
+                the emitted machine instructions with <code>objdump -d</code> and runtime safety with{' '}
+                <code>-fsanitize=thread</code> (ThreadSanitizer).
               </p>
             </>
           ),

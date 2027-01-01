@@ -8,7 +8,7 @@ function KernelArchitectureComparisonSvg() {
     {
       name: 'Monolithic Kernel',
       examples: 'Linux, FreeBSD, XNU* / Windows NT*',
-      ring0: ['Scheduler & VM', 'VFS & File Systems', 'TCP/IP Stack', 'Device Drivers'],
+      ring0: ['Scheduler & VM', 'VFS (Virtual File Sys)', 'TCP/IP Stack', 'Device Drivers'],
       ring3: ['User Applications'],
       crossing: 'Direct function calls inside Ring 0 (~2–5 ns)',
       tradeoff: 'Fast internal calls; huge Trusted Computing Base (TCB) — any driver bug owns Ring 0.',
@@ -19,7 +19,7 @@ function KernelArchitectureComparisonSvg() {
       examples: 'seL4, L4, QNX, Fuchsia/Zircon',
       ring0: ['IPC + Capabilities', 'Thread Dispatch', 'Minimal Addr Space'],
       ring3: ['File System Server', 'Network Server', 'Device Drivers', 'Apps'],
-      crossing: 'IPC across protection domains (~100–1000+ ns)',
+      crossing: 'IPC (Inter-Process Comm) across domains (~100–1000+ ns)',
       tradeoff: 'Tiny TCB & crash-isolated drivers; extra IPC / cache overhead.',
       accent: 'var(--ok)',
     },
@@ -27,7 +27,7 @@ function KernelArchitectureComparisonSvg() {
       name: 'Exokernel / LibOS',
       examples: 'MIT Exokernel, Unikernels',
       ring0: ['Secure Hardware Multiplexer only'],
-      ring3: ['App + Custom LibOS (FS, TCP, VM policy)'],
+      ring3: ['App + Custom LibOS (Library OS: FS, TCP, VM)'],
       crossing: 'Hardware access checks; policies live in app LibOS',
       tradeoff: 'Max specialization; harder cross-process sharing & compat.',
       accent: 'var(--warn)',
@@ -164,8 +164,64 @@ function KernelArchitectureComparisonSvg() {
           protection domain is monolithic.
         </span>
         <span className="mono" style={{ fontSize: '0.69rem' }}>
-          DPDK = Data Plane Dev Kit · SPDK = Storage Perf Dev Kit
+          DPDK = Data Plane Dev Kit · SPDK = Storage Perf Dev Kit · IOMMU = I/O Memory Management Unit
         </span>
+      </div>
+    </div>
+  );
+}
+
+function DriverCrashMotivationVisual() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+      <div className="lab-grid-2">
+        <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
+          <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+            Scenario A: Buggy Audio / FS Driver in Ring 0 (Monolithic)
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <div className="mono" style={{ padding: '0.45rem 0.6rem', borderRadius: 6, background: 'var(--bg-subtle)', fontSize: '0.73rem' }}>
+              1. App calls write() → VFS → Sound/FS Driver (Ring 0){'\n'}
+              2. Driver bug writes 8 bytes past buffer into kernel task_struct
+            </div>
+            <div style={{ padding: '0.45rem 0.6rem', borderRadius: 6, background: 'var(--danger-soft)', border: '1px solid var(--danger-border)' }}>
+              <strong>Blast Radius = Entire Machine:</strong> Because the driver shares Ring 0 page tables, the CPU MMU sees zero boundary violation. Result: immediate kernel panic or full Ring-0 privilege escalation.
+            </div>
+            <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--ok)' }}>
+              Fast path: ~2–5 ns function calls inside Ring 0 (no domain switch).
+            </div>
+          </div>
+        </div>
+
+        <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+          <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+            Scenario B: Same Driver Isolated in Ring 3 (Microkernel)
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+            <div className="mono" style={{ padding: '0.45rem 0.6rem', borderRadius: 6, background: 'var(--bg-subtle)', fontSize: '0.73rem' }}>
+              1. App sends IPC message → Microkernel → Ring-3 Driver Server{'\n'}
+              2. Driver bug overflows local heap → Hardware page fault (SIGSEGV)
+            </div>
+            <div style={{ padding: '0.45rem 0.6rem', borderRadius: 6, background: 'var(--ok-soft)', border: '1px solid var(--ok-border)' }}>
+              <strong>Blast Radius = One User Server:</strong> CPU page tables block writes to kernel/other apps, and the IOMMU blocks rogue DMA. The OS supervisor restarts just that driver while apps keep running!
+            </div>
+            <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--warn)' }}>
+              Trade-off: ~100–1000+ ns IPC round-trips &amp; cache misses per request.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="lab-grid-3" style={{ fontSize: '0.76rem' }}>
+        <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--accent)' }}>
+          <strong>VFS (Virtual File System):</strong> The kernel’s unified file/filesystem abstraction layer (<code>open</code>, <code>read</code>, <code>write</code>) sitting above concrete filesystems like ext4 or XFS.
+        </div>
+        <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--ok)' }}>
+          <strong>IPC (Inter-Process Communication):</strong> Structured messages or shared buffers passed across isolated address spaces (e.g., client app ↔ user-space driver server).
+        </div>
+        <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--purple)' }}>
+          <strong>IOMMU (I/O Memory Management Unit):</strong> Hardware page-table translator between PCIe devices and DRAM so a Ring-3 driver cannot use device DMA to overwrite kernel RAM.
+        </div>
       </div>
     </div>
   );
@@ -211,6 +267,7 @@ function IommuIsolationDiagram() {
 
 function MicrokernelIpcSvg() {
   return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
     <svg
       viewBox="0 0 860 300"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 860, margin: '0 auto' }}
@@ -299,6 +356,25 @@ function MicrokernelIpcSvg() {
         predictor state — and large payloads (&gt;64 B) must choose between memcpy vs. page-table remapping (next slide).
       </text>
     </svg>
+    <div
+      className="panel-box"
+      style={{
+        padding: '0.45rem 0.7rem',
+        fontSize: '0.75rem',
+        color: 'var(--text-secondary)',
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '0.85rem',
+      }}
+    >
+      <span>
+        <strong>CR3:</strong> x86-64 hardware control register holding the physical base address of the active process’s page-table root.
+      </span>
+      <span>
+        <strong>PCID / ASID:</strong> Process-Context ID (x86) / Address-Space ID (ARM) hardware TLB tags so switching <code>CR3</code> does not flush cached translations.
+      </span>
+    </div>
+    </div>
   );
 }
 
@@ -320,7 +396,7 @@ function InKernelSafetySvg() {
       </text>
       <rect x="26" y="64" width="240" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" />
       <text x="146" y="83" textAnchor="middle" fontSize="9.4" fontWeight="650" fill="var(--text)">Borrow Checker + Ownership</text>
-      <text x="146" y="98" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">Blocks UAF, OOB &amp; data races at build</text>
+      <text x="146" y="98" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">Blocks Use-After-Free (UAF) &amp; OOB</text>
 
       <text x="146" y="125" textAnchor="middle" fontSize="12" fill="var(--accent)">↓</text>
 
@@ -338,8 +414,8 @@ function InKernelSafetySvg() {
       <text x="430" y="34" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         2. eBPF Verifier + JIT
       </text>
-      <text x="430" y="50" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        Load-Time Static Sandbox (Ch 11)
+      <text x="430" y="50" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        Load-Time Sandbox (Full Dive: Ch 11)
       </text>
       <rect x="310" y="64" width="240" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--purple)" />
       <text x="430" y="83" textAnchor="middle" fontSize="9.4" fontWeight="650" fill="var(--text)">In-Kernel Static Verifier</text>
@@ -365,8 +441,8 @@ function InKernelSafetySvg() {
         Machine-Checked Proofs (Isabelle/HOL)
       </text>
       <rect x="594" y="64" width="240" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="714" y="83" textAnchor="middle" fontSize="9.4" fontWeight="650" fill="var(--text)">Abstract Spec ≅ 10k LoC C</text>
-      <text x="714" y="98" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">Refinement proved in Isabelle/HOL</text>
+      <text x="714" y="83" textAnchor="middle" fontSize="9.4" fontWeight="650" fill="var(--text)">Spec ≅ 10k Lines of Code (LoC)</text>
+      <text x="714" y="98" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">C refinement proved in Isabelle/HOL</text>
 
       <text x="714" y="125" textAnchor="middle" fontSize="12" fill="var(--ok)">↓</text>
 
@@ -412,11 +488,11 @@ function ControlDataPlaneSplitSvg() {
           Direct NIC / NVMe DMA Rings (0 syscalls · 0 interrupts · sub-10 µs)
         </text>
 
-        <text x="26" y="170" fontSize="8.7" fill="var(--text-secondary)">
-          • <strong>IX / Caladan:</strong> Isolate dataplane (VT-x) &amp; reallocate cores in ~10 µs.
+        <text x="26" y="170" fontSize="8.5" fill="var(--text-secondary)">
+          • <tspan fontWeight="700">IX / Caladan:</tspan> Hardware-isolated dataplane (Intel VT-x) &amp; 10 µs core shift.
         </text>
-        <text x="26" y="187" fontSize="8.7" fill="var(--text-secondary)">
-          • <strong>Demikernel:</strong> Portable zero-copy LibOS API over DPDK, RDMA &amp; SPDK.
+        <text x="26" y="187" fontSize="8.5" fill="var(--text-secondary)">
+          • <tspan fontWeight="700">Demikernel:</tspan> Portable zero-copy LibOS API over DPDK, RDMA &amp; SPDK.
         </text>
 
         {/* Right: Linux Asynchronous Rings */}
@@ -433,8 +509,8 @@ function ControlDataPlaneSplitSvg() {
 
         <rect x="456" y="102" width="376" height="46" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
         <text x="644" y="121" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--ok)">Linux Kernel (Ring 0 Security &amp; Sharing)</text>
-        <text x="644" y="137" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
-          AF_XDP zero-copy UMEM frames · io_uring SQPOLL NVMe/Net
+        <text x="644" y="137" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+          AF_XDP zero-copy UMEM packet pool · io_uring SQPOLL NVMe/Net
         </text>
 
         <text x="456" y="170" fontSize="8.7" fill="var(--text-secondary)">
@@ -447,13 +523,13 @@ function ControlDataPlaneSplitSvg() {
 
       <div className="lab-grid-3" style={{ fontSize: '0.76rem' }}>
         <div className="panel-box" style={{ padding: '0.5rem 0.65rem', borderLeft: '3px solid var(--purple)' }}>
-          <strong>Run-to-completion:</strong> One pinned core processes a packet from NIC RX through TCP &amp; app logic to TX without thread handoffs or locks.
+          <strong>Run-to-completion &amp; VT-x:</strong> One pinned core runs RX→TCP→app→TX lock-free; <strong>VT-x</strong> is Intel’s hardware virtualization creating isolated guest CPU modes.
         </div>
         <div className="panel-box" style={{ padding: '0.5rem 0.65rem', borderLeft: '3px solid var(--warn)' }}>
-          <strong>RDMA (Remote Direct Memory Access):</strong> NIC reads/writes remote server RAM directly across the fabric, bypassing the remote CPU.
+          <strong>RDMA &amp; DPDK/SPDK:</strong> <strong>RDMA</strong> lets NICs access remote RAM directly; <strong>DPDK</strong> (NIC) and <strong>SPDK</strong> (NVMe) poll device rings in Ring 3.
         </div>
         <div className="panel-box" style={{ padding: '0.5rem 0.65rem', borderLeft: '3px solid var(--ok)' }}>
-          <strong>AF_XDP &amp; io_uring:</strong> Persistent shared rings amortize syscalls &amp; eliminate per-I/O copies while staying inside standard Linux.
+          <strong>AF_XDP UMEM &amp; io_uring:</strong> <code>AF_XDP</code> (fast Linux packet socket) maps a zero-copy userspace packet memory pool (<strong>UMEM</strong>); <code>io_uring</code> batches async ops in shared Submission/Completion Queues (SQ/CQ).
         </div>
       </div>
     </div>
@@ -479,6 +555,39 @@ export const kernelArchitecturesTopic: Topic = {
       terms: ['monolithic kernel', 'microkernel', 'exokernel', 'LibOS', 'kernel bypass', 'protection domain'],
       slides: [
         {
+          id: 'driver-crash-motivation',
+          title: 'Why Protection Boundaries Matter: The Buggy Driver Trade-Off',
+          subtitle: 'Before comparing kernel families, trace how one 8-byte driver overflow behaves in Ring 0 versus Ring 3 — and anchor VFS, IPC, and IOMMU.',
+          tag: 'Motivating Scenario',
+          takeaway: 'Running drivers inside Ring 0 gives ~2–5 ns function calls at the cost of whole-machine crash blast radius; moving them to Ring 3 contains crashes via CPU page tables and an IOMMU, at the cost of IPC round-trips.',
+          visual: <DriverCrashMotivationVisual />,
+          terms: ['Ring 0', 'Ring 3', 'VFS', 'IPC', 'IOMMU', 'blast radius'],
+          notes: (
+            <>
+              <p>
+                Every OS architecture answers one core engineering dilemma: <strong>where should a buggy device
+                driver or filesystem run?</strong> Suppose an audio or filesystem driver contains a classic 8-byte
+                out-of-bounds buffer write:
+              </p>
+              <ul>
+                <li>
+                  <strong>In a monolithic kernel (Scenario A):</strong> Calls from the <strong>VFS</strong> (Virtual
+                  File System) into the driver are ordinary ~2–5 ns function calls, but because the driver shares
+                  Ring 0 page tables with the core scheduler and credential structures, that 8-byte corruption panics
+                  or compromises the entire machine.
+                </li>
+                <li>
+                  <strong>In a microkernel (Scenario B):</strong> The driver runs as an unprivileged Ring-3 server
+                  process. Its bug triggers a localized page fault (<code>SIGSEGV</code>) inside its own address space
+                  while an <strong>IOMMU</strong> (I/O Memory Management Unit) prevents its hardware device from using
+                  DMA to touch kernel RAM. You pay <strong>IPC</strong> (Inter-Process Communication) round-trips on
+                  normal requests, in exchange for surviving driver crashes cleanly.
+                </li>
+              </ul>
+            </>
+          ),
+        },
+        {
           id: 'modularity-vs-protection',
           title: 'Software Modularity Is Not Hardware Protection',
           subtitle: 'Two completely orthogonal design axes explain why Linux is modular in source code yet monolithic at runtime.',
@@ -488,7 +597,7 @@ export const kernelArchitecturesTopic: Topic = {
               <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
                 <div className="panel-box-title">Software Modularity (Code Organization)</div>
                 <div className="kv-list" style={{ fontSize: '0.83rem' }}>
-                  <div><strong>Boundary:</strong> Clean C/Rust interfaces (<code>struct file_operations</code>, VFS ops, pluggable schedulers, loadable <code>.ko</code> modules).</div>
+                  <div><strong>Boundary:</strong> Clean C/Rust interfaces (<code>struct file_operations</code>, VFS [Virtual File System] ops, pluggable schedulers, loadable <code>.ko</code> modules).</div>
                   <div><strong>Crossing cost:</strong> Indirect function call (~2–5 ns).</div>
                   <div><strong>Fault containment:</strong> <strong>None!</strong> All modules share one kernel virtual address space and Ring 0 privilege.</div>
                 </div>
@@ -496,7 +605,7 @@ export const kernelArchitecturesTopic: Topic = {
               <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
                 <div className="panel-box-title">Hardware Protection Domain (Runtime Isolation)</div>
                 <div className="kv-list" style={{ fontSize: '0.83rem' }}>
-                  <div><strong>Boundary:</strong> Distinct page tables, CPU privilege rings, capability tables, or IOMMU domains.</div>
+                  <div><strong>Boundary:</strong> Distinct page tables, CPU privilege rings, capability tables, or IOMMU (I/O Memory Management Unit) domains.</div>
                   <div><strong>Crossing cost:</strong> Trap / IPC / address-space switch (~100 ns – several µs + cache warmth).</div>
                   <div><strong>Fault containment:</strong> <strong>Enforced by silicon!</strong> A crashed driver cannot corrupt kernel memory.</div>
                 </div>
@@ -619,12 +728,13 @@ export const kernelArchitecturesTopic: Topic = {
                 overwrite kernel page tables or credentials directly in DRAM.
               </p>
               <Callout kind="invariant" title="IOMMU Completes the Isolation Perimeter">
-                An <strong>IOMMU</strong> (Intel VT-d, AMD-Vi, ARM SMMU) places a hardware page-table walker
-                between PCIe devices and physical RAM. The kernel programs per-device I/O Virtual Address
-                (<strong>IOVA</strong>) mappings so a device can DMA <em>only</em> into explicitly granted memory
-                frames. This is what makes Linux <strong>VFIO</strong> (Virtual Function I/O — Linux’s IOMMU-backed
-                userspace driver &amp; VM passthrough framework, detailed in Ch 10 §10.2.2), DPDK/SPDK userspace drivers, and
-                seL4 driver servers genuinely safe.
+                An <strong>IOMMU</strong> (I/O Memory Management Unit: Intel VT-d, AMD-Vi, ARM SMMU) places a hardware
+                page-table walker between PCIe devices and physical RAM. The kernel programs per-device I/O Virtual
+                Address (<strong>IOVA</strong>) mappings so a device can DMA <em>only</em> into explicitly granted
+                memory frames. This is what makes Linux <strong>VFIO</strong> (Virtual Function I/O — Linux’s
+                IOMMU-backed userspace driver and VM device-passthrough framework; Chapter 10 unpacks full hypervisor
+                passthrough and SR-IOV virtualization internals in §10.2.2), DPDK/SPDK userspace drivers, and seL4
+                driver servers genuinely safe.
               </Callout>
             </>
           ),
@@ -661,9 +771,9 @@ export const kernelArchitecturesTopic: Topic = {
                 </li>
                 <li>
                   <strong>Direct Timeslice Handoff:</strong> Rather than putting the sender to sleep and running the
-                  global scheduler, L4/seL4 switch page tables (<code>CR3</code>, preserving TLB entries via hardware{' '}
-                  <code>PCID</code>/<code>ASID</code> tags) and donate the caller’s remaining timeslice straight to the
-                  waiting server thread.
+                  global scheduler, L4/seL4 switch page tables (<code>CR3</code> — the x86-64 control register holding
+                  the active page-table root — while preserving TLB entries via hardware <code>PCID</code>/<code>ASID</code>{' '}
+                  address-space tags) and donate the caller’s remaining timeslice straight to the waiting server thread.
                 </li>
               </ol>
               <Callout kind="pitfall" title="The Irreducible Microkernel Tax: Cache Footprint">
@@ -759,10 +869,10 @@ export const kernelArchitecturesTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <InKernelSafetySvg />
               <div className="panel-box" style={{ padding: '0.45rem 0.72rem', borderLeft: '3px solid var(--purple)', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                <strong style={{ color: 'var(--purple)' }}>Frontier Intralingual &amp; SFI Kernels:</strong>{' '}
-                <strong>Theseus</strong> (OSDI 2020) enforces OS state &amp; live cell replacement via Rust lifetimes in one SASOS ·{' '}
-                <strong>Asterinas Framekernel</strong> (USENIX ATC 2025) isolates all <code>unsafe</code> hardware code in a tiny <code>ostd</code> core (~14% LoC) while keeping drivers in safe Rust ·{' '}
-                <strong>KFlex</strong> (SOSP 2024) pairs lightweight SFI with safe heaps for arbitrary Ring-0 extensions beyond eBPF&rsquo;s verifier limits.
+                <strong style={{ color: 'var(--purple)' }}>Frontier Intralingual &amp; Software Fault Isolation (SFI) Kernels:</strong>{' '}
+                <strong>Theseus</strong> (OSDI 2020) enforces OS state &amp; live cell replacement via Rust lifetimes in one Single-Address-Space OS (<strong>SASOS</strong>) ·{' '}
+                <strong>Asterinas Framekernel</strong> (USENIX ATC 2025) isolates all <code>unsafe</code> hardware code in a tiny <code>ostd</code> core (~14% Lines of Code [<strong>LoC</strong>]) while keeping drivers in safe Rust ·{' '}
+                <strong>KFlex</strong> (SOSP 2024) pairs lightweight <strong>SFI</strong> (inline bounds/masking checks) with safe heaps for arbitrary Ring-0 extensions beyond eBPF&rsquo;s verifier limits.
               </div>
             </div>
           ),
@@ -777,29 +887,34 @@ export const kernelArchitecturesTopic: Topic = {
               <ol>
                 <li>
                   <strong>Rust-for-Linux (Linux 6.1+):</strong> Uses Rust’s compile-time ownership and borrow checker
-                  to eliminate spatial/temporal memory-safety bugs (use-after-free, out-of-bounds writes, data races)
-                  in new device drivers while still executing natively in Ring 0 with zero IPC overhead.
+                  to eliminate spatial and temporal memory-safety bugs — <strong>UAF</strong> (Use-After-Free),{' '}
+                  <strong>OOB</strong> (Out-of-Bounds writes), and data races — in new device drivers while still
+                  executing natively in Ring 0 with zero IPC overhead.
                 </li>
                 <li>
-                  <strong>eBPF Verifier + JIT (explored deeply in Chapter 11) &amp; KFlex (SOSP 2024):</strong>{' '}
-                  eBPF runs verified observability, networking (<strong>XDP</strong>), and scheduling (
-                  <code>sched_ext</code>) in Ring 0. <strong>KFlex</strong> (Dwivedi et al., SOSP 2024) relaxes
-                  eBPF’s static-loop/verifier straitjacket using lightweight <strong>Software Fault Isolation (SFI)</strong>{' '}
-                  and safe heap abstractions so extensions can maintain rich stateful data structures safely.
+                  <strong>eBPF Verifier + JIT (Chapter 11: eBPF &amp; Observability) &amp; KFlex (SOSP 2024):</strong>{' '}
+                  <strong>eBPF</strong> (extended Berkeley Packet Filter, Linux’s in-kernel verified bytecode sandbox
+                  covered in full in Chapter 11) safely runs dynamic networking (<strong>XDP</strong>), scheduling (
+                  <code>sched_ext</code>), and observability hooks in Ring 0. <strong>KFlex</strong> (Dwivedi et al.,
+                  SOSP 2024) relaxes eBPF’s static-loop/verifier straitjacket using lightweight{' '}
+                  <strong>Software Fault Isolation (SFI)</strong> and safe heap abstractions so extensions can maintain
+                  rich stateful data structures safely.
                 </li>
                 <li>
                   <strong>Formally Verified Microkernels (seL4, SOSP 2009):</strong> Klein et al. proved functional
-                  correctness of seL4’s ~10,000-line C core using <strong>Isabelle/HOL</strong> from an abstract
-                  specification down to C and compiled ARM/RISC-V binary — ruling out null dereferences, buffer
-                  overflows, and confidentiality leaks across capability domains.
+                  correctness of seL4’s ~10,000 Lines of Code (<strong>LoC</strong>) C core using{' '}
+                  <strong>Isabelle/HOL</strong> from an abstract specification down to C and compiled ARM/RISC-V
+                  binary — ruling out null dereferences, buffer overflows, and confidentiality leaks across capability
+                  domains.
                 </li>
                 <li>
                   <strong>Intralingual &amp; Framekernel OSs — Theseus (OSDI 2020) &amp; Asterinas (USENIX ATC 2025):</strong>{' '}
-                  <strong>Theseus</strong> uses Rust’s type/lifetime invariants across loosely coupled <em>cells</em> in a
-                  single address space to achieve fault isolation and live kernel upgrades without hardware rings.{' '}
-                  <strong>Asterinas</strong> formalizes the <strong>Framekernel</strong> architecture: an{' '}
-                  <code>unsafe</code>-quarantined minimal OS Framework (<code>ostd</code>) exposes safe abstractions to
-                  safe-Rust OS Services (drivers, VFS, net) — achieving monolithic Linux ABI speed with microkernel-sized TCB!
+                  <strong>Theseus</strong> uses Rust’s type/lifetime invariants across loosely coupled <em>cells</em> in a{' '}
+                  <strong>Single-Address-Space OS (SASOS)</strong> to achieve fault isolation and live kernel upgrades
+                  without hardware rings. <strong>Asterinas</strong> formalizes the <strong>Framekernel</strong>{' '}
+                  architecture: an <code>unsafe</code>-quarantined minimal OS Framework (<code>ostd</code>) exposes safe
+                  abstractions to safe-Rust OS Services (drivers, VFS, net) — achieving monolithic Linux ABI speed with
+                  microkernel-sized TCB!
                 </li>
               </ol>
             </>
@@ -849,7 +964,8 @@ export const kernelArchitecturesTopic: Topic = {
               <ul>
                 <li>
                   <strong>IX (OSDI 2014) &amp; Caladan (OSDI 2020):</strong> IX uses hardware virtualization (Intel{' '}
-                  <strong>VT-x</strong>, introduced in §9.2 and detailed in Ch 10) to isolate a high-throughput{' '}
+                  <strong>VT-x</strong> — CPU virtualization extensions that carve out isolated guest execution modes,
+                  introduced in §9.2 and unpacked in Chapter 10) to isolate a high-throughput{' '}
                   <strong>run-to-completion</strong> dataplane (processing each packet from NIC RX to app response on
                   one pinned core with zero thread handoffs) from the Linux control plane. Caladan solves DPDK’s
                   wasted-core problem by dynamically reallocating CPU cores between latency-critical and batch
@@ -864,8 +980,9 @@ export const kernelArchitecturesTopic: Topic = {
                 </li>
                 <li>
                   <strong>Linux <code>io_uring</code> + <code>AF_XDP</code>:</strong> Reclaim 70–90% of kernel-bypass
-                  throughput using persistent shared submission/completion memory rings (and zero-copy UMEM packet
-                  frames in <code>AF_XDP</code>) while keeping standard Linux security, cgroups, and observability.
+                  throughput using persistent shared submission/completion memory rings (and a zero-copy userspace packet
+                  memory region, <strong>UMEM</strong>, in <code>AF_XDP</code>) while keeping standard Linux security,
+                  cgroups, and observability.
                 </li>
               </ul>
               <Callout kind="research" title="Key Takeaway for Staff+ Architecture Reviews">

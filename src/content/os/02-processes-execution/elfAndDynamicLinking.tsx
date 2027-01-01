@@ -244,8 +244,8 @@ function Elf64TwoViewsSvg() {
       </text>
 
       <rect x="306" y="197" width="208" height="24" rx="4" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeDasharray="3 2" />
-      <text x="410" y="213" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--purple)">
-        .symtab · .strtab · .debug_* (strippable)
+      <text x="410" y="213" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--purple)">
+        .symtab · .debug_* (strippable)
       </text>
 
       <rect x="306" y="225" width="208" height="25" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" />
@@ -264,11 +264,11 @@ function Elf64TwoViewsSvg() {
 
       {[
         { name: '.text', desc: 'Compiled CPU instructions (RX)', y: 58, tone: 'var(--accent)' },
-        { name: '.rodata', desc: 'String literals & const tables (R)', y: 90, tone: 'var(--text-secondary)' },
-        { name: '.data', desc: 'Initialized globals (int x = 42)', y: 122, tone: 'var(--warn)' },
-        { name: '.bss', desc: 'Zero-init globals (SHT_NOBITS!)', y: 154, tone: 'var(--warn)' },
-        { name: '.plt / .got', desc: 'Dynamic linking stubs & pointers', y: 186, tone: 'var(--teal)' },
-        { name: '.symtab', desc: 'Debug/link symbols (removed by strip)', y: 218, tone: 'var(--purple)' },
+        { name: '.rodata', desc: 'Strings & const tables (R)', y: 90, tone: 'var(--text-secondary)' },
+        { name: '.data', desc: 'Initialized globals (x = 42)', y: 122, tone: 'var(--warn)' },
+        { name: '.bss', desc: 'Zero globals (SHT_NOBITS)', y: 154, tone: 'var(--warn)' },
+        { name: '.plt / .got', desc: 'Dynamic stubs & pointers', y: 186, tone: 'var(--teal)' },
+        { name: '.symtab', desc: 'Debug/link symbols (strip)', y: 218, tone: 'var(--purple)' },
       ].map((sec) => (
         <g key={sec.name}>
           <rect x="577" y={sec.y} width="217" height="27" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
@@ -506,7 +506,28 @@ export const elfAndDynamicLinkingTopic: Topic = {
           subtitle: 'One file, two tables — the kernel only cares about Program Headers, while linkers and debuggers read Section Headers.',
           tag: 'Binary Format',
           takeaway: 'Program Headers (PT_LOAD) tell the kernel which byte ranges to mmap with strict W^X page permissions; Section Headers (.text, .symtab) exist for linkers and debuggers and can be stripped without breaking execution.',
-          visual: <Elf64TwoViewsSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <Elf64TwoViewsSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--accent)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Program Header Decoder:</strong>{' '}
+                <strong><code>PT_LOAD</code></strong> = loadable segment mapped into RAM by <code>execve()</code> with
+                W^X permissions; <strong><code>PT_INTERP</code></strong> = Program Header naming the user-space dynamic
+                linker (e.g. <code>/lib64/ld-linux-x86-64.so.2</code>);{' '}
+                <strong><code>PT_GNU_RELRO</code></strong> = marks relocation tables to lock read-only after startup
+                (Section 2.4.2); <strong><code>PT_GNU_STACK</code></strong> = enforces a non-executable (NX) stack.
+              </div>
+            </div>
+          ),
           terms: ['ELF64', 'Elf64_Ehdr', 'PT_LOAD', 'PT_INTERP', 'PT_DYNAMIC', 'PT_GNU_STACK', '.text', '.rodata', '.data', '.bss', 'SHT_NOBITS'],
           notes: (
             <>
@@ -677,9 +698,14 @@ export const elfAndDynamicLinkingTopic: Topic = {
           terms: ['PT_INTERP', 'PT_LOAD', 'stripped', 'ENOENT', 'FROM scratch', 'ld-linux.so'],
           notes: (
             <p>
-              Next time a container fails with <code>exec ./app: no such file or directory</code> on Alpine or{' '}
-              <code>FROM scratch</code>, run <code>readelf -l ./app | grep interpreter</code> — you will spot the
-              missing <code>PT_INTERP</code> loader in 2 seconds!
+              Stripping debug sections (<code>.symtab</code>, <code>.debug_*</code>) shrinks binaries without affecting
+              execution because <code>execve()</code> reads only Program Headers (<code>PT_LOAD</code>,{' '}
+              <code>PT_INTERP</code>), never Section Headers. When a dynamically linked binary runs inside an empty{' '}
+              <code>FROM scratch</code> container or across a glibc/musl mismatch, Linux fails with{' '}
+              <code>ENOENT</code> (&ldquo;no such file or directory&rdquo;) because the interpreter path in{' '}
+              <code>PT_INTERP</code> is missing from the container rootfs. Running{' '}
+              <code>readelf -l ./app | grep interpreter</code> reveals the missing dynamic linker in seconds and tells
+              you whether to switch to a static build or a matching base image.
             </p>
           ),
         },
@@ -702,72 +728,90 @@ export const elfAndDynamicLinkingTopic: Topic = {
           tag: 'Interactive Sequence',
           takeaway: 'PIC keeps .text immutable and shared in physical RAM across all processes by routing external calls through a tiny .plt stub and a per-process .got.plt pointer patched lazily on first use.',
           visual: (
-            <SequenceDiagram
-              title="Lazy Symbol Resolution: First Call vs. Cached Call to printf() (x86-64 ELF)"
-              actors={[
-                { id: 'app', label: 'App (.text)', sublabel: 'RX · Shared RAM' },
-                { id: 'plt', label: '.plt Stub', sublabel: 'RX · Trampoline' },
-                { id: 'got', label: '.got.plt', sublabel: 'RW · Per-Process' },
-                { id: 'ld', label: 'ld-linux.so', sublabel: '_dl_runtime_resolve' },
-              ]}
-              steps={[
-                {
-                  from: 'app',
-                  to: 'plt',
-                  label: '1st call: call printf@plt',
-                  cost: 'PC-rel',
-                  detail:
-                    'Compiled code never hardcodes libc’s ASLR address. Instead, .text executes a fixed PC-relative call to printf@plt inside the same binary — keeping .text 100% read-only and shareable across 100 processes!',
-                },
-                {
-                  from: 'plt',
-                  to: 'got',
-                  label: 'jmp *printf@got.plt(%rip)',
-                  cost: '1st time',
-                  detail:
-                    'The PLT trampoline performs an indirect jump through the per-process Global Offset Table slot .got.plt[printf], using %rip-relative addressing (a fixed offset from the current instruction pointer so it works at any randomized ASLR base).',
-                },
-                {
-                  from: 'got',
-                  to: 'plt',
-                  label: 'Points back to next .plt instruction!',
-                  kind: 'return',
-                  detail:
-                    'Before resolution, the linker pre-populated .got.plt[printf] with the address of the very next instruction in printf@plt (push reloc_idx; jmp PLT[0]) — a clever self-bootstrapping trampoline!',
-                },
-                {
-                  from: 'plt',
-                  to: 'ld',
-                  label: 'PLT[0]: push link_map; jmp _dl_runtime_resolve',
-                  cost: '~1–5 µs',
-                  detail:
-                    'PLT[0] pushes this binary’s struct link_map pointer (from GOT[1]) alongside printf’s relocation index and jumps into ld-linux.so’s _dl_runtime_resolve (from GOT[2]).',
-                },
-                {
-                  from: 'ld',
-                  to: 'got',
-                  label: 'Resolve "printf" in libc.so & PATCH .got.plt[printf]',
-                  detail:
-                    '_dl_runtime_resolve looks up "printf" in loaded shared libraries’ fast symbol hash tables (DT_GNU_HASH), finds libc.so’s randomized runtime address (e.g. 0x7f9a_1205_4210), and overwrites .got.plt[printf] with that true address!',
-                },
-                {
-                  from: 'ld',
-                  to: 'app',
-                  label: 'Tail-jump to libc printf() → returns to App',
-                  kind: 'return',
-                  detail:
-                    'ld.so restores all argument registers (%rdi, %rsi, ...) and jumps directly into libc’s printf(). When printf finishes, ret returns directly to App as if nothing unusual happened!',
-                },
-                {
-                  from: 'app',
-                  to: 'got',
-                  label: '2nd+ calls: call printf@plt → jmp *(.got.plt) → libc!',
-                  cost: '~2–3 cyc',
-                  detail:
-                    'On every subsequent call forever, .got.plt[printf] ALREADY holds libc’s real address! The CPU takes one predicted indirect branch straight into libc’s printf — _dl_runtime_resolve is NEVER invoked again!',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <SequenceDiagram
+                title="Lazy Symbol Resolution: First Call vs. Cached Call to printf() (x86-64 ELF)"
+                actors={[
+                  { id: 'app', label: 'App (.text)', sublabel: 'RX · Shared RAM' },
+                  { id: 'plt', label: '.plt Stub', sublabel: 'RX · Trampoline' },
+                  { id: 'got', label: '.got.plt', sublabel: 'RW · Per-Process' },
+                  { id: 'ld', label: 'ld-linux.so', sublabel: '_dl_runtime_resolve' },
+                ]}
+                steps={[
+                  {
+                    from: 'app',
+                    to: 'plt',
+                    label: '1st call: call printf@plt',
+                    cost: 'PC-rel',
+                    detail:
+                      'Compiled code never hardcodes libc’s ASLR address. Instead, .text executes a fixed PC-relative call to printf@plt inside the same binary — keeping .text 100% read-only and shareable across 100 processes!',
+                  },
+                  {
+                    from: 'plt',
+                    to: 'got',
+                    label: 'jmp *printf@got.plt(%rip)',
+                    cost: '1st time',
+                    detail:
+                      'The PLT trampoline performs an indirect jump through the per-process Global Offset Table slot .got.plt[printf], using %rip-relative addressing (a fixed offset from the current instruction pointer so it works at any randomized ASLR base).',
+                  },
+                  {
+                    from: 'got',
+                    to: 'plt',
+                    label: 'Points back to next .plt instruction!',
+                    kind: 'return',
+                    detail:
+                      'Before resolution, the linker pre-populated .got.plt[printf] with the address of the very next instruction in printf@plt (push reloc_idx; jmp PLT[0]) — a clever self-bootstrapping trampoline!',
+                  },
+                  {
+                    from: 'plt',
+                    to: 'ld',
+                    label: 'PLT[0]: push link_map; jmp _dl_runtime_resolve',
+                    cost: '~1–5 µs',
+                    detail:
+                      'PLT[0] pushes this binary’s struct link_map pointer (from GOT[1]) alongside printf’s relocation index and jumps into ld-linux.so’s _dl_runtime_resolve (from GOT[2]).',
+                  },
+                  {
+                    from: 'ld',
+                    to: 'got',
+                    label: 'Resolve "printf" in libc.so & PATCH .got.plt[printf]',
+                    detail:
+                      '_dl_runtime_resolve looks up "printf" in loaded shared libraries’ fast symbol hash tables (DT_GNU_HASH), finds libc.so’s randomized runtime address (e.g. 0x7f9a_1205_4210), and overwrites .got.plt[printf] with that true address!',
+                  },
+                  {
+                    from: 'ld',
+                    to: 'app',
+                    label: 'Tail-jump to libc printf() → returns to App',
+                    kind: 'return',
+                    detail:
+                      'ld.so restores all argument registers (%rdi, %rsi, ...) and jumps directly into libc’s printf(). When printf finishes, ret returns directly to App as if nothing unusual happened!',
+                  },
+                  {
+                    from: 'app',
+                    to: 'got',
+                    label: '2nd+ calls: call printf@plt → jmp *(.got.plt) → libc!',
+                    cost: '~2–3 cyc',
+                    detail:
+                      'On every subsequent call forever, .got.plt[printf] ALREADY holds libc’s real address! The CPU takes one predicted indirect branch straight into libc’s printf — _dl_runtime_resolve is NEVER invoked again!',
+                  },
+                ]}
+              />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--purple)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--purple)' }}>Dynamic Linking Acronyms:</strong>{' '}
+                <strong>PIC</strong> = Position-Independent Code (<code>%rip</code>-relative machine code runnable at
+                any ASLR address without editing <code>.text</code>); <strong>PLT</strong> = Procedure Linkage Table
+                (small read-only/exec trampoline stubs like <code>printf@plt</code>); <strong>GOT</strong> = Global
+                Offset Table (per-process pointer table patched with resolved library addresses).
+              </div>
+            </div>
           ),
           terms: ['PIC', 'PLT', 'GOT', '.got.plt', '_dl_runtime_resolve', 'DT_GNU_HASH', 'lazy binding', 'link_map'],
           notes: (
@@ -831,7 +875,7 @@ export const elfAndDynamicLinkingTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      2. Partial vs. Full RELRO (GOT-Overwrite Defense)
+                      2. Partial vs. Full RELRO (Relocation Read-Only)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       <strong>Partial RELRO</strong> must leave <code>.got.plt</code> writable for lazy PLT binding —
@@ -933,6 +977,28 @@ export const elfAndDynamicLinkingTopic: Topic = {
           terms: ['LD_PRELOAD', 'RTLD_NEXT', 'dlsym', 'AT_SECURE', 'ldd', 'LD_DEBUG', 'glibc symbol versioning', 'DT_RPATH', 'DT_RUNPATH'],
           notes: (
             <>
+              <p>
+                Walk through Panel 1 first to see how dynamic-linker symbol resolution becomes both a powerful
+                debugging/profiling hook and a classic privilege-escalation risk:
+              </p>
+              <ol>
+                <li>
+                  <strong>Interposing with <code>LD_PRELOAD</code> &amp; <code>RTLD_NEXT</code>:</strong> Setting{' '}
+                  <code>LD_PRELOAD</code> tells <code>ld.so</code> to search your library <em>before</em>{' '}
+                  <code>libc.so.6</code> when binding symbols. A wrapper can inspect or time calls to{' '}
+                  <code>malloc()</code> or <code>connect()</code> and forward to the original symbol via{' '}
+                  <code>dlsym(RTLD_NEXT, ...)</code> — though purely static binaries (like Go with{' '}
+                  <code>CGO_ENABLED=0</code>) issue raw <code>SYSCALL</code> instructions without <code>ld.so</code> and
+                  bypass <code>LD_PRELOAD</code> entirely.
+                </li>
+                <li>
+                  <strong>Why <code>AT_SECURE=1</code> disables <code>LD_PRELOAD</code>:</strong> If a user could run{' '}
+                  <code>LD_PRELOAD=/tmp/evil.so sudo</code>, the preloaded code would execute as <code>root</code>!
+                  Whenever <code>execve()</code> elevates privileges (SUID/SGID or Linux file capabilities), the kernel
+                  sets <code>AT_SECURE=1</code> in <code>auxv</code> so <code>ld.so</code> enters secure-execution mode
+                  and ignores <code>LD_PRELOAD</code> and <code>LD_LIBRARY_PATH</code>.
+                </li>
+              </ol>
               <Callout kind="production" title="Real-World Docker Linker Pitfalls: glibc Versioning &amp; RPATH vs. RUNPATH">
                 Two recurring CI/Docker production failures explained purely by ELF dynamic linking:
                 <ol style={{ marginTop: '0.35rem', marginBottom: 0 }}>

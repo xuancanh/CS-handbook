@@ -300,7 +300,7 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
       {tab === 'multiplier' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
           <div className="lab-grid-2">
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+            <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <div className="panel-box-title" style={{ marginBottom: 0 }}>
                 8-Bit Signed Operands (Two’s Complement)
               </div>
@@ -359,9 +359,9 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
               </div>
             </div>
 
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
               <div className="panel-box-title" style={{ marginBottom: 0 }}>
-                3:2 CSA Tree &amp; Final 16-Bit Product
+                3:2 Carry-Save Adder (CSA) Tree &amp; Final 16-Bit Product
               </div>
               <div className="kv-list">
                 <div className="kv-row">
@@ -375,7 +375,7 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
                 <div className="kv-row">
                   <span>Wallace/Dadda 3:2 CSA Depth</span>
                   <span className="mono" style={{ color: 'var(--accent)', fontWeight: 700 }}>
-                    2 CSA levels (4 → 3 → 2) + 1 CPA
+                    2 CSA levels (4 → 3 → 2) + 1 final CPA (Carry-Propagate Adder)
                   </span>
                 </div>
                 <div className="kv-row" style={{ borderTop: '1px solid var(--border)', paddingTop: '0.35rem' }}>
@@ -397,6 +397,7 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
                 <div
                   key={p.groupIdx}
                   style={{
+                    minWidth: 0,
                     padding: '0.5rem 0.6rem',
                     borderRadius: 'var(--radius-xs)',
                     border: '1px solid var(--border)',
@@ -436,7 +437,7 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
           </div>
 
           <div className="lab-grid-2">
-            <div className="panel-box" style={{ borderLeft: '3px solid var(--warn)' }}>
+            <div className="panel-box" style={{ minWidth: 0, borderLeft: '3px solid var(--warn)' }}>
               <div className="panel-box-title">Unfused (a × b) + c — Double Rounding</div>
               <div className="mono" style={{ fontSize: '0.82rem', color: 'var(--text)', fontWeight: 700 }}>
                 Result = {unfusedRes.toExponential(7)}
@@ -446,7 +447,7 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
               </p>
             </div>
 
-            <div className="panel-box" style={{ borderLeft: '3px solid var(--ok)' }}>
+            <div className="panel-box" style={{ minWidth: 0, borderLeft: '3px solid var(--ok)' }}>
               <div className="panel-box-title">Hardware FMA fma(a, b, c) — Single Rounding</div>
               <div className="mono" style={{ fontSize: '0.82rem', color: 'var(--ok)', fontWeight: 700 }}>
                 Result = {fmaExact.toExponential(7)}
@@ -492,7 +493,10 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
               />
             </label>
 
-            <div className={`lab-banner ${!ftzDaz && subnormalRatePct > 0 ? 'lab-banner--danger' : 'lab-banner--ok'}`}>
+            <div
+              className={`lab-banner ${!ftzDaz && subnormalRatePct > 0 ? 'lab-banner--danger' : 'lab-banner--ok'}`}
+              style={{ transition: reducedMotion ? 'none' : undefined }}
+            >
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 {!ftzDaz && subnormalRatePct > 0 ? (
                   <ShieldAlert size={16} style={{ color: 'var(--danger)' }} />
@@ -539,7 +543,7 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
           </div>
 
           <div className="lab-grid-2">
-            <div className="panel-box">
+            <div className="panel-box" style={{ minWidth: 0 }}>
               <div className="panel-box-title">Control Signal &amp; Sequencer State</div>
               <div className="mono" style={{ fontSize: '0.78rem', color: 'var(--accent)', fontWeight: 700, marginBottom: '0.45rem' }}>
                 {ctrl.isa}
@@ -562,7 +566,7 @@ export function ArithmeticMicrocodeLab({ initialTab = 'multiplier' }: { initialT
               </div>
             </div>
 
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+            <div className="panel-box" style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
               <div className="panel-box-title" style={{ marginBottom: 0 }}>
                 Silicon Execution Path &amp; Field Patchability
               </div>

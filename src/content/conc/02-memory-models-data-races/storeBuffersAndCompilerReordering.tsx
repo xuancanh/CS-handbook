@@ -538,14 +538,14 @@ export const storeBuffersAndCompilerReorderingTopic: Topic = {
                   lines: [2, 3, 4],
                   tag: 'Register Promotion',
                   explanation:
-                    'Under single-threaded semantics, wait_loop() does not write to ready or call an opaque barrier. At -O2, GCC/Clang hoists `mov eax, [ready]` before the loop and emits `test eax, eax; jz .hang`—spinning forever even if another core writes ready = 1.',
+                    'Under single-threaded semantics, wait_loop() does not write to ready or call an opaque barrier. At -O2, GCC/Clang hoists mov eax, [ready] before the loop and emits test eax, eax; jz .hang—spinning forever even if another core writes ready = 1.',
                 },
                 {
                   title: 'Why volatile Is Not Enough',
                   lines: [4],
                   tag: 'Ch 1 Link',
                   explanation:
-                    'Marking ready `volatile` forces a reload on every iteration, fixing register promotion—but as Chapter 1 showed, volatile emits zero CPU memory barriers and cannot prevent adjacent bitfield tearing or store-buffer reordering.',
+                    'Marking ready volatile forces a reload on every iteration, fixing register promotion—but as Chapter 1 showed, volatile emits zero CPU memory barriers and cannot prevent adjacent bitfield tearing or store-buffer reordering.',
                 },
                 {
                   title: 'Shared 32-Bit Struct Word',
@@ -624,10 +624,21 @@ export const storeBuffersAndCompilerReorderingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In C++11/20 and Rust, adjacent bitfields share one memory location, so unsynchronized writes to{' '}
-              <code>config.a</code> and <code>config.b</code> constitute a formal Data Race (Undefined Behavior).
-            </p>
+            <>
+              <p>
+                <strong>Why Disjoint Fields Still Collide:</strong> Look at the 32-bit word layout in the earlier
+                diagram: fields <code>a</code> (bits <code>[15:0]</code>) and <code>b</code> (bits <code>[31:16]</code>)
+                pack into one 4-byte word. Because x86-64 and ARM64 lack arbitrary bit-slice write instructions,
+                assigning <code>config.a = 7</code> compiles into a 32-bit load, bit-mask, and 32-bit store—so concurrent
+                writes to <code>config.a</code> and <code>config.b</code> overwrite each other’s sibling bits.
+              </p>
+              <p>
+                In C++11/20 and Rust, adjacent bitfields share a single formal <em>memory location</em>, making
+                unsynchronized writes to <code>config.a</code> and <code>config.b</code> a Data Race (Undefined Behavior).
+                Options A, C, and D invent nonexistent hardware behaviors: store buffers operate on bytes, context
+                switches preserve registers cleanly, and bitfields are never padded to 64-byte pages.
+              </p>
+            </>
           ),
         },
       ],
@@ -946,7 +957,7 @@ export const storeBuffersAndCompilerReorderingTopic: Topic = {
             'Message Passing fails on ARM64 without barriers because W→W and R→R are unordered; x86-TSO preserves both in hardware while compiler barriers prevent compiler hoisting.',
           visual: (
             <CheckQuestion
-              scenario="On a dual-core ARM64 server, Thread 0 executes `payload = 99; ready = 1;` and Thread 1 executes `if (ready == 1) assert(payload == 99);` (both start at 0, compiled with a compiler barrier only—no CPU hardware fence)."
+              scenario="On a dual-core ARM64 server, Thread 0 executes payload = 99; ready = 1; and Thread 1 executes if (ready == 1) assert(payload == 99); (both start at 0, compiled with a compiler barrier only—no CPU hardware fence)."
               prompt="Why does this Message Passing pattern behave differently in x86-64 hardware vs. ARM64—and what hardware reordering breaks ARM64?"
               options={[
                 {
@@ -975,12 +986,21 @@ export const storeBuffersAndCompilerReorderingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice the exact distinction between Section 2.1 and Section 2.2: hardware barriers stop CPU store-buffer
-              and invalidation-queue reordering, while a compiler barrier prevents <code>-O2</code> hoisting. Section
-              2.2.1 formalizes how C++20/Rust unify both layers into <code>acquire</code>/<code>release</code> and{' '}
-              <code>Happens-Before</code>.
-            </p>
+            <>
+              <p>
+                <strong>Diagram Walkthrough &amp; Why Hardware Matters:</strong> Compare the two columns of the Message
+                Passing diagram earlier in this section. On <strong>x86-TSO</strong>, FIFO store buffers drain writes in
+                program order (<code>W→W</code> holds) and loads do not overtake older loads (<code>R→R</code> holds),
+                so hardware never lets <code>ready == 1</code> appear with <code>payload == 0</code> once the compiler
+                is prevented from reordering them.
+              </p>
+              <p>
+                On <strong>ARM64</strong>, out-of-order execution and lazy invalidation queues allow both{' '}
+                <code>W→W</code> and <code>R→R</code> reordering across independent addresses, so a compiler barrier alone
+                still fails in silicon. Section 2.2.1 unifies both layers into C++20/Rust <code>release</code> and{' '}
+                <code>acquire</code> operations so one source program works safely on both x86-64 and ARM64.
+              </p>
+            </>
           ),
         },
       ],

@@ -406,12 +406,27 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In the Hockney model, <MathFormula tex="\alpha" /> captures NIC doorbells, wire propagation, and MPI tag-matching
-              overhead (~1–3 µs on InfiniBand/Slingshot; ~10–30 µs on TCP); <MathFormula tex="\beta = 1/B" /> is inverse link
-              bandwidth; and <MathFormula tex="\gamma" /> is the per-byte arithmetic cost for reductions (e.g., FP16/BF16 vector
-              sum).
-            </p>
+            <>
+              <p>
+                Compare the three collective topologies drawn in Panels A, B, and C above:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Binomial Tree):</strong> Doubles active senders each step, reaching <MathFormula tex="P" />{' '}
+                  ranks in just <MathFormula tex="\lceil \log_2 P \rceil" /> hops—great for small messages where startup
+                  latency <MathFormula tex="\alpha" /> dominates.
+                </li>
+                <li>
+                  <strong>Panel B &amp; C (Ring vs. Rabenseifner):</strong> Both split an <MathFormula tex="m" />-byte vector
+                  into <MathFormula tex="P" /> slices (Reduce-Scatter + AllGather) so each rank never sends more than{' '}
+                  <MathFormula tex="2m" /> bytes total; Rabenseifner uses recursive halving/doubling to achieve{' '}
+                  <MathFormula tex="2\log_2 P" /> steps simultaneously. Recall in Hockney’s model:{' '}
+                  <MathFormula tex="\alpha" /> (~1–3 µs InfiniBand, ~10–30 µs TCP) is message startup,{' '}
+                  <MathFormula tex="\beta = 1/B" /> is per-byte serialization delay, and <MathFormula tex="\gamma" /> is
+                  reduction compute per byte.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -479,12 +494,22 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              For very large broadcasts (<code>MPI_Bcast</code> of 100 MiB model weights), MPICH/Open MPI uses{' '}
-              <strong>Scatter + Ring/Bruck Allgather</strong> (van de Geijn algorithm):{' '}
-              <MathFormula tex="(\log_2 P + P - 1)\alpha + 2\frac{P-1}{P}\beta m" />, cutting broadcast traffic from{' '}
-              <MathFormula tex="m \log_2 P" /> down to <MathFormula tex="2m" />!
-            </p>
+            <>
+              <p>
+                Walk through the five bounds in the derivation table above from top to bottom. Linear star bottlenecks Rank
+                0’s NIC linearly with <MathFormula tex="P" />; Binomial Tree slashes broadcast hops to{' '}
+                <MathFormula tex="\log_2 P" /> (10 steps for 1,024 ranks) while repeating the full payload{' '}
+                <MathFormula tex="m" />; Ring slashes per-rank bytes to <MathFormula tex="\le 2m" /> at the cost of{' '}
+                <MathFormula tex="2(P-1)" /> tiny hops; and Rabenseifner gets the best of both worlds (
+                <MathFormula tex="2\log_2 P \cdot \alpha + 2m\beta" />) whenever bisection links are symmetric.
+              </p>
+              <p>
+                For huge broadcasts (<code>MPI_Bcast</code> of 100 MiB model weights), MPICH/Open MPI uses{' '}
+                <strong>Scatter + Ring/Bruck Allgather</strong> (van de Geijn algorithm):{' '}
+                <MathFormula tex="(\log_2 P + P - 1)\alpha + 2\frac{P-1}{P}\beta m" />, cutting total link volume from{' '}
+                <MathFormula tex="m \log_2 P" /> down to <MathFormula tex="2m" />.
+              </p>
+            </>
           ),
           references: [
             {
@@ -581,11 +606,20 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note that in NCCL (NVIDIA Collective Communications Library) on multi-node clusters, <strong>P</strong> for
-              inter-node Ring is the number of <em>nodes</em> or rails (since intra-node NVLink reduces locally first via
-              hierarchical AllReduce), preventing <MathFormula tex="2(P-1)\alpha" /> from exploding with intra-node GPU count!
-            </p>
+            <>
+              <p>
+                Compare the two message-size regimes in the bar chart above. At <strong>4 KiB</strong> across 64 ranks, Ring
+                AllReduce pays <code>126</code> tiny sequential hops (<strong>254 µs</strong>), running 10× slower than
+                Binomial Tree/Rabenseifner (<strong>~25 µs</strong>). Flip to <strong>64 MiB</strong>, and Binomial Tree’s{' '}
+                <MathFormula tex="2 \log_2 64 = 12" /> full-tensor sends explode to <strong>30.7 ms</strong>, whereas
+                bandwidth-optimal Ring and Rabenseifner move ~126 MiB per rank and finish in <strong>~5.0–5.3 ms</strong>!
+              </p>
+              <p>
+                Notice how multi-node NCCL keeps <MathFormula tex="2(P-1)\alpha" /> small: intra-node NVLink reduces locally
+                first, so <MathFormula tex="P" /> for the inter-node Ring is only the number of nodes/rails rather than total
+                GPUs!
+              </p>
+            </>
           ),
         },
         {
@@ -627,10 +661,24 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always remember: <em>bandwidth-optimal</em> means minimal <MathFormula tex="\beta m" /> coefficient, NOT minimal
-              wall-clock time when <MathFormula tex="P \cdot \alpha &gt; \beta m" />!
-            </p>
+            <>
+              <p>
+                Check the concrete numbers for both phases at <MathFormula tex="P = 512, \alpha = 3\,\mu\text{s}" />:
+              </p>
+              <ul>
+                <li>
+                  <strong>Phase A (1 KiB):</strong> Ring executes <MathFormula tex="2(511) = 1{,}022" /> hops →{' '}
+                  <code>3,066 µs</code> spent just waiting on startup latency, whereas Recursive Doubling takes{' '}
+                  <code>18 × 3 = 54 µs</code> (57× faster!).
+                </li>
+                <li>
+                  <strong>Phase B (128 MiB):</strong> Binomial Tree repeats all 128 MiB on every hop (~2.3 GiB/rank, &gt;92 ms),
+                  while Rabenseifner/Ring send <MathFormula tex="\approx 2 \times 128 = 256\text{ MiB}" /> (~10–13 ms). Always
+                  remember: <em>bandwidth-optimal</em> optimizes <MathFormula tex="\beta m" />, NOT wall time when{' '}
+                  <MathFormula tex="P\alpha &gt; \beta m" />!
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -696,11 +744,27 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In Slurm, use <code>#SBATCH --switches=1</code> (when jobs fit on one leaf/rack) or contiguous node-list ordering,
-              and set <code>MPICH_OFI_NIC_POLICY=NUMA</code> / <code>NCCL_NET_GDR_LEVEL=PIX</code> (or <code>PHB</code>) so
-              every rank pairs with its co-located PCIe NIC.
-            </p>
+            <>
+              <p>
+                Read the three cluster diagrams above from left to right:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Clos Fat-Tree):</strong> Keeps 1:1 full bisection inside a leaf pod, but oversubscribed
+                  spine uplinks (e.g., 3:1) throttle inter-pod traffic—meaning scattered Slurm jobs pay a steep fabric tax.
+                </li>
+                <li>
+                  <strong>Panel B (Dragonfly):</strong> Connects local router groups with sparse global optical links, using
+                  adaptive/valiant routing to dodge congestion.
+                </li>
+                <li>
+                  <strong>Panel C (Intra-Node PCIe/NUMA NIC Affinity):</strong> Always pair GPU 0–3 with Socket 0’s NIC (
+                  <code>mlx5_0</code>) rather than crossing Socket 1’s UPI/Infinity Fabric path (<code>SYS</code>). In Slurm,
+                  request <code>#SBATCH --switches=1</code> when feasible and enforce{' '}
+                  <code>MPICH_OFI_NIC_POLICY=NUMA</code> / <code>NCCL_NET_GDR_LEVEL=PIX</code>.
+                </li>
+              </ul>
+            </>
           ),
           references: [
             {
@@ -760,12 +824,21 @@ export const collectivesAlphaBetaAndExascaleTopoTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              At 10,000–100,000 GPUs (2024–2026 frontier AI pre-training), even a 0.01% per-rank slow-step probability means almost
-              every global barrier experiences at least one straggler (<MathFormula tex="1 - 0.9999^{10000} \approx 63\%" />)!
-              This drives modern architectures toward asynchronous pipeline/data-parallel overlap, ZeRO/FSDP gradient bucketing,
-              and hardware telemetry to isolate degraded NICs or throttling GPUs immediately.
-            </p>
+            <>
+              <p>
+                Walk through Panels A and B above together. In <strong>Panel A</strong>, InfiniBand Quantum-2{' '}
+                <strong>SHARP</strong> (and NVSwitch <strong>NVLS</strong>) executes floating-point summation right inside
+                the switch tree ASICs—so endpoints send <MathFormula tex="1 \cdot m" /> up and receive a hardware-multicast{' '}
+                <MathFormula tex="1 \cdot m" /> down, slicing cross-fabric bisection traffic in half.
+              </p>
+              <p>
+                Even with in-switch reduction, <strong>Panel B</strong> shows why frontier 2024–2026 runs at{' '}
+                <MathFormula tex="10{,}000\text{–}100{,}000" /> GPUs still stall: if any single rank has just a 0.01% chance
+                of thermal throttling, OS jitter, or link retry per step, almost every global barrier hits a straggler (
+                <MathFormula tex="1 - 0.9999^{10000} \approx 63\%" />)! That pushes modern AI stacks toward gradient
+                bucketing, async overlap, and instant telemetry health checks.
+              </p>
+            </>
           ),
           references: [
             {
@@ -840,12 +913,22 @@ mpirun -np 128 --map-by ppr:4:numa:PE=8 --bind-to core --report-bindings ./solve
             </div>
           ),
           notes: (
-            <p>
-              In PyTorch / Megatron-LM / NCCL workloads, set <code>NCCL_DEBUG=INFO</code> and{' '}
-              <code>NCCL_DEBUG_SUBSYS=INIT,NET</code> on a 2-node canary job to confirm{' '}
-              <code>NET/IB : Using [0]mlx5_0:1/IB ... [GDRDMA]</code> appears in logs rather than silent fallback to{' '}
-              <code>NET/Socket</code> or host-memory bounce copies.
-            </p>
+            <>
+              <p>
+                Walk through the two-part diagnostic workflow shown above. First, run the 3 commands in{' '}
+                <code>cluster_diag.sh</code> before scaling out: inspect PCIe/NVLink/NIC affinity with{' '}
+                <code>nvidia-smi topo -m</code>, confirm direct InfiniBand counters with <code>ibstat</code> /{' '}
+                <code>rdma link show</code>, and verify MPI host/device binding with <code>mpirun ... nvidia-smi</code>. In
+                PyTorch / Megatron-LM / NCCL, run a 2-node canary with <code>NCCL_DEBUG=INFO NCCL_DEBUG_SUBSYS=INIT,NET</code>{' '}
+                to verify <code>NET/IB ... [GDRDMA]</code> rather than silent <code>NET/Socket</code> fallback.
+              </p>
+              <p>
+                Second, check the back-of-the-envelope capacity math below it: synchronizing a <strong>1.0 GB</strong> tensor
+                over <strong>44 GB/s</strong> effective per-node NIC moves <MathFormula tex="2.0\text{ GB}" /> in Ring
+                AllReduce (<strong>45.5 ms</strong>, or <strong>~23 ms</strong> with SHARP), whereas a 3:1 oversubscribed
+                fabric cutting bisection to <code>15 GB/s</code> blows step comm out to <strong>133 ms</strong>!
+              </p>
+            </>
           ),
         },
         {
@@ -922,11 +1005,20 @@ mpirun -np 128 --map-by ppr:4:numa:PE=8 --bind-to core --report-bindings ./solve
             />
           ),
           notes: (
-            <p>
-              This dual-layer diagnosis (intra-node PCIe/NUMA NIC affinity + inter-node Clos/Dragonfly placement) is the exact
-              checklist Staff HPC and AI Infrastructure engineers run whenever multi-node scaling falls short of single-rack
-              micro-benchmarks.
-            </p>
+            <>
+              <p>
+                Notice why this single check pulls together everything in Section 9.2.2: two independent infrastructure flaws
+                compounded into a <strong>2.4×</strong> wall-time collapse. Inside each server, misbound GPUs crossed the
+                socket interconnect (<code>SYS</code> path), disabling GPU-Direct RDMA and forcing buffers to bounce through
+                CPU DRAM; across the cluster, unpinned Slurm placement scattered 16 nodes across 4 pods through a 3:1
+                oversubscribed spine.
+              </p>
+              <p>
+                This dual check—intra-node PCIe/NUMA NIC affinity (<code>--gpu-bind=closest</code>,{' '}
+                <code>MPICH_OFI_NIC_POLICY=NUMA</code>) paired with contiguous leaf/pod placement—is the standard triage play
+                for multi-node scaling cliffs.
+              </p>
+            </>
           ),
         },
       ],

@@ -253,35 +253,36 @@ export const pramBspLogpModelsTopic: Topic = {
                       1. Synchronous Lockstep (PRAM)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Every step <MathFormula tex="t = 1, 2, \dots" />, all <MathFormula tex="P" /> processors read one
-                      shared cell, run one local ALU op, and write one shared cell in{' '}
-                      <strong>zero-cost implicit lockstep</strong>. There is no cache hierarchy, no network topology,
-                      and no explicit barrier instruction.
+                      In a <strong>Parallel Random-Access Machine (PRAM)</strong>, <MathFormula tex="P" /> processors
+                      share one global memory array <MathFormula tex="M[0\dots]" />. At every clock tick{' '}
+                      <MathFormula tex="t = 1, 2, \dots" />, all <MathFormula tex="P" /> processors read one cell, run
+                      one local operation, and write one cell in <strong>zero-cost implicit lockstep</strong>—ignoring
+                      caches and network hops to isolate pure algorithmic Span <MathFormula tex="T_\infty" />.
                     </p>
                   </div>
                 </Fragment>
                 <Fragment index={2}>
                   <div className="panel-box" style={{ padding: '0.85rem 1rem', borderColor: 'var(--purple)' }}>
                     <div className="mono" style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--purple)', marginBottom: '0.35rem' }}>
-                      2. Coarse-Grained Supersteps (BSP / LogP)
+                      2. Coarse-Grained Asynchronous Supersteps (Next Section)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Processors run asynchronously on private/local memory for thousands of cycles, exchange batched
-                      messages across a fabric with bandwidth gap <MathFormula tex="g" /> and latency{' '}
-                      <MathFormula tex="L" />, and synchronize only at explicit global barriers{' '}
-                      <MathFormula tex="l" /> (or point-to-point events).
+                      Real hardware cannot sync all cores in 1 cycle after every memory write. Practical models
+                      (Bulk Synchronous Parallel <strong>BSP</strong> and <strong>LogP/LogGP</strong>, covered in Section
+                      3.1.2) let cores compute independently for thousands of cycles and explicitly charge for network
+                      latency, bandwidth gaps, and global barriers.
                     </p>
                   </div>
                 </Fragment>
               </div>
               <div className="panel-box" style={{ padding: '0.7rem 0.95rem', background: 'var(--bg-subtle)' }}>
                 <span className="mono" style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text)' }}>
-                  Pedagogical Bridge:{' '}
+                  Two-Stage Design Workflow:{' '}
                 </span>
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  We design fast parallel algorithms first in the clean <strong>PRAM / Work–Span</strong> abstraction
-                  (finding <MathFormula tex="O(\log n)" /> span), then evaluate whether their memory &amp; barrier
-                  footprint survives <strong>BSP / LogGP</strong> physics on real NUMA or RDMA clusters.
+                  First, design an <MathFormula tex="O(\log n)" />-span algorithm in the clean <strong>PRAM</strong>{' '}
+                  abstraction (with a concrete 4-processor example next); second, test whether its barrier frequency and
+                  memory traffic survive real hardware costs under <strong>BSP / LogGP</strong>.
                 </span>
               </div>
             </div>
@@ -291,7 +292,14 @@ export const pramBspLogpModelsTopic: Topic = {
               <p>
                 Just as the Sequential Random-Access Machine (RAM) strips away L1/L2/L3 caches to give clean{' '}
                 <MathFormula tex="O(n \log n)" /> sorting theory, Fortune and Wyllie’s <strong>PRAM</strong> (1978)
-                strips away interconnects and caches so we can ask: <em>“How inherently parallel is this problem?”</em>
+                strips away interconnects and caches so we can ask one focused question:{' '}
+                <em>“How inherently parallel is this problem?”</em>
+              </p>
+              <p>
+                Think of the two boxes above as two zoom levels: Box 1 (<strong>PRAM</strong>) assumes every core
+                reads/writes shared memory in <MathFormula tex="1" /> unit step in perfect lockstep, exposing whether a
+                problem’s dependency structure allows <MathFormula tex="O(\log n)" /> span. Box 2 (<strong>BSP / LogP</strong>)
+                adds back physical hardware delays so we know when to batch tasks and coarsen barriers.
               </p>
               <Callout kind="invariant" title="PRAM Measures Algorithmic Span, Not Hardware Cost">
                 If a problem has no low-span PRAM algorithm even with zero communication cost and infinite bandwidth,
@@ -341,30 +349,37 @@ export const pramBspLogpModelsTopic: Topic = {
           notes: (
             <>
               <p>
-                Why can’t <strong>CREW</strong> (which allows unlimited concurrent <em>reads</em>) match{' '}
-                <strong>CRCW</strong> on <MathFormula tex="n" />-way Boolean OR?
+                Read the three columns of <code>PramHierarchySvg</code> from left to right alongside the 8-bit worked
+                example below it:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Cook–Dwork–Reischuk Theorem (1986):</strong> On a CREW PRAM without concurrent writes, a
-                  memory cell <MathFormula tex="M[j]" /> can be influenced by at most one new write per step. Even if a
-                  processor <em>chooses not to write</em>, that silence conveys at most a small constant factor of
-                  information (Fibonacci fan-in growth <MathFormula tex="F_{2t}" />). Thus computing OR of{' '}
-                  <MathFormula tex="n" /> independent bits requires{' '}
-                  <MathFormula tex="\Omega(\log n)" /> steps on both EREW and CREW!
+                  <strong>Column 1 (EREW &amp; CREW):</strong> Notice <code>P₀..P₃</code> accessing disjoint cells{' '}
+                  <code>M[0..3]</code>. In <strong>EREW</strong> (Exclusive Read, Exclusive Write), no two processors
+                  may even <em>read</em> the same cell simultaneously (broadcasting a scalar requires an{' '}
+                  <MathFormula tex="O(\log P)" /> binary fan-out tree). In <strong>CREW</strong> (Concurrent Read,
+                  Exclusive Write), any number of processors can read <code>M[0]</code> simultaneously, but writes
+                  remain strictly exclusive.
                 </li>
                 <li>
-                  <strong>Strict Hierarchy Within CRCW:</strong>{' '}
-                  <MathFormula tex="\text{EREW} \subsetneq \text{CREW} \subsetneq \text{Common CRCW} \subsetneq \text{Arbitrary CRCW} \subsetneq \text{Priority CRCW}" />.
-                  Yet a <strong>Priority CRCW</strong> machine with <MathFormula tex="P" /> processors can be simulated
-                  on an <strong>EREW</strong> machine with only an <MathFormula tex="O(\log P)" /> slowdown per step by
-                  sorting write requests by destination address and processor ID!
+                  <strong>Column 2 (CRCW Write Conflict Rules):</strong> When <code>P₀</code> writes <code>7</code>,{' '}
+                  <code>P₁</code> writes <code>7</code>, and <code>P₂</code> writes <code>3</code> into{' '}
+                  <code>M[0]</code>: <strong>Common CRCW</strong> rejects this (values must match);{' '}
+                  <strong>Arbitrary CRCW</strong> lets either <code>3</code> or <code>7</code> win;{' '}
+                  <strong>Priority CRCW</strong> guarantees lowest index <code>P₀</code> wins (<code>7</code>).
                 </li>
-              </ul>
+                <li>
+                  <strong>Column 3 &amp; Worked 8-Bit Example:</strong> To compute Boolean OR of{' '}
+                  <code>x = [0, 0, 1, 0, 0, 1, 0, 0]</code>, Common CRCW lets <code>P₂</code> and <code>P₅</code> both
+                  write <code>1</code> to <code>res</code> in <strong>1 step</strong>—whereas Cook–Dwork–Reischuk (1986)
+                  proved EREW and CREW require <MathFormula tex="\Omega(\log n)" /> steps (<MathFormula tex="\log_2 8 = 3" />{' '}
+                  tree rounds) because each memory cell can gather at most constant fan-in information per step!
+                </li>
+              </ol>
               <Callout kind="research" title="Wait-Free Hardware Echoes of CRCW">
-                Notice how modern GPU warp ballot/reduce instructions (<code>__any_sync</code>) and hardware
-                wired-OR lines behave like <strong>Common CRCW</strong> for 32 threads—while general concurrent writes
-                on CPUs serialize through cache-line Read-For-Ownership (RFO) coherence traffic.
+                Notice how modern GPU warp ballot/reduce instructions (<code>__any_sync</code>, covered in Chapter 8)
+                and hardware wired-OR lines behave like <strong>Common CRCW</strong> for 32 threads—while general
+                concurrent writes on CPUs serialize through cache-line Read-For-Ownership (RFO) coherence traffic.
               </Callout>
             </>
           ),
@@ -454,6 +469,7 @@ export const pramBspLogpModelsTopic: Topic = {
           title: 'Diagnostic Check: PRAM Separation & Inherently Sequential Bottlenecks',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 3.1.1',
+          fragments: 0,
           takeaway:
             'Common CRCW solves n-way OR in O(1) while CREW/EREW need Ω(log n); P-complete problems like lexicographic DFS cannot reach polylog span unless NC = P.',
           visual: (
@@ -487,12 +503,24 @@ export const pramBspLogpModelsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always check whether a sequential specification forces an exact serial order (like lexicographic DFS or
-              in-order greedy tie-breaking). Often, relaxing the tie-breaking invariant unlocks an{' '}
-              <MathFormula tex="\text{NC}" /> or <MathFormula tex="\text{RNC}" /> algorithm with <MathFormula tex="100\times" />{' '}
-              more concurrency.
-            </p>
+            <>
+              <p>
+                Walk through why lexicographically-first DFS cannot be sped up simply by switching PRAM models:
+              </p>
+              <ol>
+                <li>
+                  <strong>CRCW vs. EREW only saves <MathFormula tex="O(\log P)" />:</strong> Because sorting write conflicts
+                  simulates Priority CRCW on EREW in <MathFormula tex="O(\log P)" /> time per step, changing the write
+                  conflict rule never turns a polynomial-span problem into <MathFormula tex="O(\log^k n)" /> span.
+                </li>
+                <li>
+                  <strong>P-Completeness Diagnosis:</strong> Lexicographically-first DFS encodes general sequential
+                  Boolean circuits (CVP), so forcing that exact visitation order prevents polylog span unless{' '}
+                  <MathFormula tex="\text{NC} = \text{P}" />. Relaxing tie-breaking to BFS or Euler Tours unlocks{' '}
+                  <MathFormula tex="\text{NC}" />!
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -554,21 +582,24 @@ export const pramBspLogpModelsTopic: Topic = {
           notes: (
             <>
               <p>
-                Two landmark models fixed PRAM’s blind spot in the 1990s:
+                Compare Panels A and B of <code>BspVsLoggpSvg</code> above step by step:
               </p>
               <ul>
                 <li>
-                  <strong>Valiant’s BSP (1990):</strong> Groups computation into discrete <em>supersteps</em> so
-                  programmers do not reason about individual message races. To hide barrier cost <MathFormula tex="l" />{' '}
-                  and gap <MathFormula tex="g" />, BSP requires <em>parallel slackness</em> (<MathFormula tex="v \gg p" />{' '}
-                  virtual tasks per processor) so <MathFormula tex="w_i \gg h_i \cdot g + l" />.
+                  <strong>Panel A (Valiant’s BSP Superstep):</strong> Look at processors <code>P0, P1, P2</code> executing
+                  unequal green local compute blocks (<code>local w</code>). Even though <code>P2</code> finishes early,
+                  all processors exchange batched messages (orange <code>h-rel</code>) and wait at the red global{' '}
+                  <code>Sync (l)</code> wall before starting Superstep <MathFormula tex="i+1" />. Total superstep cost
+                  is <MathFormula tex="\max_k w_k + h \cdot g + l" />. To hide barrier cost <MathFormula tex="l" />,
+                  BSP relies on coarse tasks (<MathFormula tex="w_i \gg h_i \cdot g + l" />).
                 </li>
                 <li>
-                  <strong>LogP &amp; LogGP (1993–1995):</strong> Notice that BSP forces a global barrier every step,
-                  even when only neighbors communicate. LogP lets ranks overlap computation with wire flight time{' '}
-                  <MathFormula tex="L" /> once CPU injection overhead <MathFormula tex="o" /> finishes, and LogGP adds
-                  per-byte gap <MathFormula tex="G" /> (inverse RDMA bandwidth) to predict large collective transfers
-                  accurately!
+                  <strong>Panel B (Culler LogP + Alexandrov LogGP):</strong> Instead of a global barrier, trace a single
+                  message from <code>Sender P₀</code> to <code>Recv P₁</code>: P₀ spends CPU injection overhead{' '}
+                  <code>o</code> (orange), streams payload words spaced by bulk gap <code>(m − 1)·G</code> (blue), and
+                  is immediately free to resume local compute while bytes cross the wire during latency <code>L</code>!
+                  P₁ receives the payload and pays receive overhead <code>o</code>. Notice the clean total time formula{' '}
+                  <MathFormula tex="T(m) = 2o + L + (m - 1)G" />.
                 </li>
               </ul>
             </>
@@ -761,6 +792,7 @@ def predict_allreduce_us(P, m_bytes, L_us=2.0, o_us=1.2, G_us_per_B=0.00004):
           title: 'Diagnostic Check: Predicting a Strong-Scaling Cliff With BSP / LogGP',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 3.1.2',
+          fragments: 0,
           takeaway:
             'When local compute w = W/P drops below global barrier latency l plus h-relation transfer h·g, adding processors increases total runtime.',
           visual: (
@@ -794,10 +826,29 @@ def predict_allreduce_us(P, m_bytes, L_us=2.0, o_us=1.2, G_us_per_B=0.00004):
             />
           ),
           notes: (
-            <p>
-              Notice how cleanly a 10-second LogGP calculation reveals why scaling from 16 to 64 nodes can lose speed on
-              fine-grained steps—telling you to batch work or overlap collectives before touching cluster scheduling.
-            </p>
+            <>
+              <p>
+                Verify the exact LogGP arithmetic for both node counts (<MathFormula tex="L + 2o = 15 + 5 = 20\ \mu\text{s}" />):
+              </p>
+              <ul>
+                <li>
+                  <strong>At <MathFormula tex="P = 16" /> (<MathFormula tex="\log_2 16 = 4" />):</strong> Compute ={' '}
+                  <MathFormula tex="1600 / 16 = 100\ \mu\text{s}" />; barrier ={' '}
+                  <MathFormula tex="2 \times 4 \times 20 = 160\ \mu\text{s}" />; bulk ≈{' '}
+                  <MathFormula tex="19.2\ \mu\text{s}" /> → total = <MathFormula tex="279.2\ \mu\text{s}" />.
+                </li>
+                <li>
+                  <strong>At <MathFormula tex="P = 64" /> (<MathFormula tex="\log_2 64 = 6" />):</strong> Compute drops by{' '}
+                  <MathFormula tex="75\ \mu\text{s}" /> (to <MathFormula tex="25\ \mu\text{s}" />), <em>but</em> barrier
+                  jumps by <MathFormula tex="80\ \mu\text{s}" /> (to <MathFormula tex="2 \times 6 \times 20 = 240\ \mu\text{s}" />),
+                  making total runtime <strong>worse</strong> (<MathFormula tex="285.2\ \mu\text{s}" />)!
+                </li>
+              </ul>
+              <p>
+                A 10-second LogGP calculation immediately tells you to batch supersteps or overlap communication before
+                wasting 4× cluster nodes.
+              </p>
+            </>
           ),
         },
       ],

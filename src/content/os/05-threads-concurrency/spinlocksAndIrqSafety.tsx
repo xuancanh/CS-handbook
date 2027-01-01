@@ -209,32 +209,32 @@ function LockdepCycleSvg() {
       </defs>
 
       {/* Path 1 */}
-      <rect x="20" y="16" width="230" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="135" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--accent)">
+      <rect x="16" y="16" width="254" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="143" y="38" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
         Code Path 1 (Observed at t = 1s)
       </text>
-      <text x="135" y="57" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="143" y="57" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         spin_lock(&amp;inode_lock);  // A
       </text>
-      <text x="135" y="74" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="143" y="74" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         spin_lock(&amp;dcache_lock); // B
       </text>
 
       {/* Path 2 */}
-      <rect x="20" y="114" width="230" height="76" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="135" y="136" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">
+      <rect x="16" y="114" width="254" height="76" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="143" y="136" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--danger)">
         Code Path 2 (Observed at t = 40s)
       </text>
-      <text x="135" y="155" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="143" y="155" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         spin_lock(&amp;dcache_lock); // B
       </text>
-      <text x="135" y="172" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        spin_lock(&amp;inode_lock);  // A → SPLATS!
+      <text x="143" y="172" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+        spin_lock(&amp;inode_lock); // A → SPLAT!
       </text>
 
       {/* Graph Box */}
-      <rect x="290" y="16" width="490" height="174" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="535" y="39" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
+      <rect x="292" y="16" width="492" height="174" rx="10" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="538" y="39" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
         lockdep Directed Lock-Class Dependency Graph (Runtime BFS)
       </text>
 
@@ -493,7 +493,7 @@ function ExecutionContextsSvg() {
       y: 118,
       slot: 'qnodes[1]',
       name: 'Level 1: Softirq / Bottom-Half (BH)',
-      examples: 'Deferred TCP/IP stack (NET_RX), RCU, high-res timers',
+      examples: 'Deferred TCP/IP (NET_RX), RCU (Read-Copy-Update), timers',
       mask: 'local_bh_disable() / spin_lock_bh()',
       sleep: 'NO',
       fill: 'var(--accent-soft)',
@@ -614,12 +614,30 @@ export const spinlocksAndIrqSafetyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <code>xchg(&amp;lock, 1)</code> fixes the broken boolean-flag race from Section
-                5.1.1: because the hardware executes “read old value” and “write 1” as a single indivisible cache-line
-                operation, if two cores execute <code>xchg(&amp;lock, 1)</code> on the exact same clock cycle, the CPU
-                coherence protocol strictly orders one first (seeing <code>0 → 1</code>, acquiring the lock) and the
-                second immediately after (seeing <code>1 → 1</code>, looping).
+                Walk step-by-step through the spinlock cycle shown above starting from an unlocked state (<code>L = 0</code>):
               </p>
+              <ol>
+                <li>
+                  <strong>Enter <code>spin_lock(&amp;L)</code>:</strong> The thread executes a single hardware atomic swap{' '}
+                  <code>old = xchg(&amp;L, 1)</code>, which reads the old value and writes <code>1</code> as one
+                  indivisible cache-line operation.
+                </li>
+                <li>
+                  <strong>Contention check:</strong> If two cores execute <code>xchg(&amp;L, 1)</code> at the exact
+                  same clock cycle, cache coherence strictly orders one first (observing <code>old == 0</code> and
+                  flipping <code>L: 0 → 1</code> to enter the Critical Section) and the second immediately after
+                  (observing <code>old == 1</code>).
+                </li>
+                <li>
+                  <strong>Busy-wait loop (<code>old == 1</code>):</strong> Any losing core loops right on the CPU burning
+                  100% cycles without sleeping until the holder finishes.
+                </li>
+                <li>
+                  <strong>Exit <code>spin_unlock(&amp;L)</code>:</strong> The holder releases the lock via{' '}
+                  <code>store_rel(&amp;L, 0)</code>, making all critical-section writes visible to the next core that
+                  observes <code>old == 0</code>.
+                </li>
+              </ol>
               <p>
                 To satisfy memory ordering on weakly ordered CPUs (ARM64, RISC-V), the acquire swap uses{' '}
                 <strong>Acquire</strong> semantics and <code>spin_unlock()</code> uses a <strong>Release</strong> store
@@ -752,7 +770,7 @@ export const spinlocksAndIrqSafetyTopic: Topic = {
                     <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <li><strong>Break Circular Wait (Primary!):</strong> Define a canonical total order on locks (e.g., by subsystem hierarchy or ascending pointer address <code>&amp;a &lt; &amp;b</code>).</li>
                       <li><strong>Break Hold-and-Wait:</strong> Acquire locks via <code>trylock()</code> — if acquiring <code>B</code> fails, release <code>A</code>, back off, and retry!</li>
-                      <li><strong>Break Mutual Exclusion:</strong> Use lock-free atomics, Seqlocks, or RCU (Topic 5.4).</li>
+                      <li><strong>Break Mutual Exclusion:</strong> Use lock-free atomics, Seqlocks, or RCU (Read-Copy-Update — lock-free reads, taught in Topic 5.4).</li>
                       <li><strong>Verify Automatically:</strong> Linux <code>lockdep</code> (Section 5.2.3) proves acyclicity at runtime!</li>
                     </ul>
                   </div>
@@ -924,7 +942,7 @@ export const spinlocksAndIrqSafetyTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       Every iteration issues an <strong>atomic write</strong> (RFO), stealing MESI <strong>Modified</strong>{' '}
-                      ownership even while locked! Saturates the multi-socket interconnect (Intel UPI / AMD Infinity
+                      ownership even while locked! Saturates the multi-socket interconnect (Intel UPI [Ultra Path Interconnect] / AMD Infinity
                       Fabric) and starves the actual holder trying to unlock.
                     </p>
                   </div>
@@ -942,8 +960,9 @@ export const spinlocksAndIrqSafetyTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       Waiters spin quietly in MESI <strong>Shared</strong> state while locked. <em>Problem:</em> on
                       unlock, all <em>N</em> waiters miss L1 simultaneously and stampede with <em>N</em>{' '}
-                      <code>xchg</code> RFOs (<strong>O(N²) total traffic</strong> + <strong>NUMA starvation</strong>,
-                      where local-socket cores keep beating remote-socket cores!).
+                      <code>xchg</code> RFOs (<strong>O(N²) total traffic</strong> +{' '}
+                      <strong>NUMA (Non-Uniform Memory Access) starvation</strong>, where local-socket cores keep beating
+                      remote-socket cores!).
                     </p>
                   </div>
                 </Fragment>
@@ -1009,7 +1028,7 @@ export const spinlocksAndIrqSafetyTopic: Topic = {
                   { label: 'TAS Spinlock', sublabel: 'Continuous RFO storm during entire hold', value: 4096, displayValue: 'O(N·T) ~4,000+ RFOs', tone: 'danger' },
                   { label: 'TTAS Spinlock', sublabel: 'Thundering herd of N RFOs on unlock', value: 2048, displayValue: 'O(N²) ~2,000 msgs', tone: 'warn' },
                   { label: 'Ticket Spinlock', sublabel: 'FIFO fair, but broadcasts unlock to all N', value: 64, displayValue: 'O(N) = 64 invalidations', tone: 'accent' },
-                  { label: 'MCS / Linux qspinlock', sublabel: 'Each waiter spins on its own private cache line', value: 2, displayValue: 'O(1) = 1–2 cache transfers', tone: 'ok' },
+                  { label: 'MCS / Linux qspinlock (Queued Spinlock)', sublabel: 'Each waiter spins on its own private cache line', value: 2, displayValue: 'O(1) = 1–2 cache transfers', tone: 'ok' },
                 ]}
               />
               <div className="lab-grid-2">
@@ -1243,7 +1262,7 @@ export const spinlocksAndIrqSafetyTopic: Topic = {
         {
           id: 'linux-qspinlock-bitfield',
           title: 'Linux 32-Bit qspinlock: MCS Scalability Inside Four Bytes',
-          subtitle: 'Click any bit range in struct qspinlock (atomic_t val) to inspect how Linux encodes locked state, 1-waiter pending fast path, and a per-CPU MCS tail pointer.',
+          subtitle: 'Click any bit range in struct qspinlock (Queued Spinlock — atomic_t val) to inspect how Linux encodes locked state, 1-waiter pending fast path, and a per-CPU MCS tail pointer.',
           tag: 'Kernel Bitfield',
           takeaway: 'qspinlock packs locked[7:0], pending[8], tail_idx[17:16], and tail_cpu[31:18] into 32 bits — using per-CPU qnodes[4] instead of 64-bit pointers.',
           visual: (
@@ -1461,20 +1480,37 @@ export const spinlocksAndIrqSafetyTopic: Topic = {
           notes: (
             <>
               <p>
-                Walk through the exact <strong>IRQ self-deadlock</strong> mechanism:
+                Walk cleanly down each row of the multi-context matrix by asking: <em>“Which asynchronous handler could
+                interrupt my core while I hold this lock and try to grab the exact same lock?”</em>
               </p>
-              <ol>
-                <li>Process thread on Core 0 calls plain <code>spin_lock(&amp;dev-&gt;lock)</code> — IRQs remain enabled!</li>
-                <li>Mid-critical-section, the NIC raises a hardware IRQ on Core 0.</li>
-                <li>Core 0 saves the thread’s registers on the kernel stack and jumps to the NIC ISR.</li>
-                <li>The NIC ISR calls <code>spin_lock(&amp;dev-&gt;lock)</code> and spins forever waiting for Core 0’s interrupted thread to unlock — which can NEVER resume until the ISR returns!</li>
-              </ol>
-              <p>
-                Note that modern Linux (since 2.6.35) runs hardirq handlers with local interrupts already disabled, so
-                inside a hardirq handler itself a plain <code>spin_lock()</code> is technically sufficient — yet
-                shared driver utility functions invoked from <em>both</em> process and IRQ context should always use{' '}
-                <code>spin_lock_irqsave()</code>.
-              </p>
+              <ul>
+                <li>
+                  <strong>Process + Process only → <code>spin_lock()</code>:</strong> Only another task (on another
+                  core or via preemption on this core) touches the lock. Disabling local preemption prevents same-CPU
+                  preemption deadlock while leaving interrupts fast.
+                </li>
+                <li>
+                  <strong>Process + Softirq (Bottom Half) → <code>spin_lock_bh()</code>:</strong> Process context masks
+                  local softirqs (<code>local_bh_disable()</code>) so a deferred network/timer softirq cannot preempt
+                  the process holder on the same CPU; inside the softirq itself, plain <code>spin_lock()</code> suffices
+                  because softirqs never preempt other softirqs on the same CPU.
+                </li>
+                <li>
+                  <strong>Process / Softirq + Hardirq → <code>spin_lock_irqsave(&amp;lock, flags)</code>:</strong>{' '}
+                  Hardware IRQs preempt both process and softirq contexts! Consider the exact <strong>IRQ
+                  self-deadlock</strong>: (1) Process thread on Core 0 calls plain <code>spin_lock(&amp;dev-&gt;lock)</code>{' '}
+                  (IRQs stay enabled); (2) mid-critical-section, the NIC raises a hardware IRQ on Core 0; (3) Core 0
+                  jumps to the NIC ISR; (4) the ISR calls <code>spin_lock(&amp;dev-&gt;lock)</code> and spins forever
+                  waiting for Core 0’s interrupted thread to unlock — which can NEVER resume until the ISR returns!
+                </li>
+                <li>
+                  <strong>Hardirq + Hardirq (or shared helper functions) → <code>spin_lock_irqsave()</code>:</strong>{' '}
+                  Since Linux 2.6.35, hardirq handlers already execute with local IRQs disabled so plain{' '}
+                  <code>spin_lock()</code> works inside a top-level ISR, yet any shared helper callable from both
+                  process and IRQ context must use <code>spin_lock_irqsave()</code> rather than{' '}
+                  <code>spin_lock_irq()</code> so it restores the caller’s exact prior <code>RFLAGS.IF</code> state.
+                </li>
+              </ul>
             </>
           ),
         },

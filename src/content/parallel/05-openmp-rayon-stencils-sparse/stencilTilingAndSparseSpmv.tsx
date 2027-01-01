@@ -340,7 +340,7 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <StencilEvictionVsTilingSvg />
-              <div className="slide-card-grid">
+              <div className="lab-grid-2">
                 <Fragment index={1}>
                   <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
@@ -362,11 +362,12 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
                     <p style={{ fontSize: '0.82rem', margin: 0, color: 'var(--text-secondary)' }}>
                       Define <strong>Operational Intensity</strong> as Floating-Point Operations per Byte moved across DRAM:{' '}
                       <MathFormula tex="I = \text{FLOPs} / B_{\text{DRAM}}" />. Throughput is bounded by{' '}
-                      <MathFormula tex="\min(\pi_{\text{peak}},\, \beta_{\text{DRAM}} \cdot I)" />. With ideal cache reuse (1
-                      read + 1 write = 16 B/cell), a 5-point stencil achieves only{' '}
-                      <MathFormula tex="I = 4 / 16 = 0.25\text{ FLOP/B}" />—far below a Central Processing Unit (<code>CPU</code>){' '}
-                      compute/bandwidth crossover of ~10 FLOP/B! Spatial tiling removes the 3× spill; <em>temporal</em> tiling raises{' '}
-                      <MathFormula tex="I" /> across timesteps.
+                      <MathFormula tex="\min(\pi_{\text{peak}},\, \beta_{\text{DRAM}} \cdot I)" />, where{' '}
+                      <MathFormula tex="\pi_{\text{peak}}" /> is peak compute FLOP/s and{' '}
+                      <MathFormula tex="\beta_{\text{DRAM}}" /> is DRAM bandwidth (GB/s). With ideal cache reuse (1 read + 1
+                      write = 16 B/cell), a 5-point stencil achieves only <MathFormula tex="I = 4 / 16 = 0.25\text{ FLOP/B}" />—far
+                      below a Central Processing Unit (<code>CPU</code>) compute/bandwidth crossover of ~10 FLOP/B! Spatial
+                      tiling removes the 3× spill; <em>temporal</em> tiling raises <MathFormula tex="I" /> across timesteps.
                     </p>
                   </div>
                 </Fragment>
@@ -376,13 +377,32 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
           notes: (
             <>
               <p>
-                Stencils power weather forecasting, seismic wave imaging, computational fluid dynamics, and 2D image
-                convolutions. Notice the 3D explosion: on a <MathFormula tex="512^3" /> double-precision 7-point 3D stencil
-                (reading planes <MathFormula tex="z-1, z, z+1" />), one 2D <MathFormula tex="x\text{–}y" /> plane is{' '}
-                <MathFormula tex="512 \times 512 \times 8\text{ B} = 2\text{ MiB}" />! Three active planes total{' '}
-                <strong>6 MiB</strong>—exceeding even a core’s 1–2 MiB L2 cache and spilling straight to Last-Level Cache (LLC)
-                or DRAM on every plane!
+                Compare Panels A and B of <code>StencilEvictionVsTilingSvg</code> above to see why row length breaks CPU
+                caches:
               </p>
+              <ol>
+                <li>
+                  <strong>Panel A (Naive Row Sweep):</strong> Computing one output cell in <code>Row i</code> reads{' '}
+                  <code>Row i−1</code>, <code>Row i</code>, and <code>Row i+1</code>. When a single row spans{' '}
+                  <MathFormula tex="8{,}192 \times 8\text{ B} = 64\text{ KiB}" />, 3 rows require{' '}
+                  <strong>192 KiB</strong>—overflowing a 32 KiB L1 cache! By the time the loop finishes{' '}
+                  <code>Row i</code>, <code>Row i−1</code> has been evicted, forcing DRAM/L3 to re-send every cell 3
+                  times.
+                </li>
+                <li>
+                  <strong>Panel B (Spatial Cache Tiling):</strong> Cutting rows into strips of width{' '}
+                  <code>Bx = 512</code> shrinks a 3-row strip to just <MathFormula tex="3 \times 514 \times 8\text{ B} \approx 12.3\text{ KiB}" />,
+                  staying comfortably inside L1! Notice the <strong>Why Wide Bx?</strong> box: keeping <code>Bx</code>{' '}
+                  wide (512 elements = 64 cache lines) keeps the CPU Hardware Prefetcher (HWPF) running at full stream
+                  speed.
+                </li>
+                <li>
+                  <strong>3D Scaling Explosion:</strong> On a <MathFormula tex="512^3" /> 7-point 3D stencil, one{' '}
+                  <MathFormula tex="x\text{–}y" /> plane is <MathFormula tex="2\text{ MiB}" />, so 3 planes take{' '}
+                  <strong>6 MiB</strong>—overflowing even L2 cache unless tiled in both <code>y</code> and{' '}
+                  <code>z</code>!
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -441,11 +461,24 @@ export const stencilTilingAndSparseSpmvTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Unlike explicit programmer-managed scratchpads (explored for GPUs in Chapter 8), CPU L1/L2 caches are
-              hardware-managed via set-associative replacement, so keeping the working set ≤ 50% of L1/L2 leaves room for
-              associativity conflicts, instruction fetches, and prefetch buffers.
-            </p>
+            <>
+              <p>
+                Step through the 4-step <code>Derivation</code> above to size tiles for real hardware:
+              </p>
+              <ol>
+                <li>
+                  <strong>Steps 1–2 (50% Cache Budget):</strong> Unlike explicit programmer-managed scratchpads (explored
+                  for GPUs in Chapter 8), CPU L1/L2 caches are hardware-managed via set-associative replacement. Keeping
+                  the working set ≤ 50% of L1/L2 leaves headroom for associativity conflicts and prefetch buffers.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (Avoid Tiny Square Tiles):</strong> Shrinking <code>Bx</code> down to 4 elements
+                  inflates the halo apron to 125% overhead, wastes partial 64-byte cache lines, and resets the CPU
+                  Hardware Prefetcher every 4 steps. Keep <code>Bx</code> wide (256–1024) and block <code>By</code> and{' '}
+                  <code>Bz</code>!
+                </li>
+              </ol>
+            </>
           ),
           references: [
             {
@@ -512,7 +545,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
                   },
                 ]}
               />
-              <div className="slide-card-grid">
+              <div className="lab-grid-2">
                 <Fragment index={1}>
                   <Callout kind="research" title="Temporal Blocking (Time-Skewing & Diamond Tiling)">
                     Advancing <MathFormula tex="T_t" /> timesteps per cache load boosts Operational Intensity by{' '}
@@ -532,11 +565,25 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
             </div>
           ),
           notes: (
-            <p>
-              Nguyen et al. (2010) popularized <strong>3.5D blocking</strong>: 2.5D spatial blocking in <MathFormula tex="(y, z)" />{' '}
-              combined with 1D temporal blocking across timesteps inside Last-Level Cache (LLC) or GPU Shared Memory, unlocking
-              compute-bound utilization on finite-difference seismic and fluid solvers.
-            </p>
+            <>
+              <p>
+                Walk through the two levels of optimization on this slide:
+              </p>
+              <ol>
+                <li>
+                  <strong>Spatial Tiling (<code>stencil_tiled.c</code>):</strong> Outer loops step by{' '}
+                  <code>BY = 32, BX = 512</code> with <code>collapse(2)</code> so every core processes cache-resident
+                  strips, while the innermost <code>x</code> loop uses <code>#pragma omp simd</code> over 512 contiguous
+                  doubles.
+                </li>
+                <li>
+                  <strong>Temporal Tiling (3.5D Blocking, Nguyen et al. 2010):</strong> Advancing{' '}
+                  <MathFormula tex="T_t" /> timesteps while a tile remains inside L2/LLC multiplies Operational Intensity
+                  by <MathFormula tex="T_t\times" />, pushing memory-bound stencils past the cache/DRAM bottleneck toward
+                  compute-bound utilization!
+                </li>
+              </ol>
+            </>
           ),
           references: [
             {
@@ -586,10 +633,27 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
             />
           ),
           notes: (
-            <p>
-              Always validate stencil tiling changes with hardware counters: <code>perf stat -e L1-dcache-load-misses,l2_rqsts.miss</code>{' '}
-              and verify that SIMD width and stream prefetcher efficiency remain intact.
-            </p>
+            <>
+              <p>
+                Check the three interacting penalties of <code>Bx = 4</code> on row-major <code>A[z][y][x]</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Wasted Cache Lines:</strong> 4 doubles = 32 bytes, using only half of every 64-byte cache line
+                  fetched along <code>x</code>.
+                </li>
+                <li>
+                  <strong>Halo Bloat &amp; Prefetch Reset:</strong> Adding a <MathFormula tex="r=1" /> halo around a{' '}
+                  <code>4×4×4</code> interior turns 64 interior cells into <MathFormula tex="6^3 = 216" /> touched
+                  cells (238% overhead!), and jumping stride-512 every 4 elements defeats the hardware stream prefetcher.
+                </li>
+              </ol>
+              <p>
+                Always validate stencil tiling changes with hardware counters:{' '}
+                <code>perf stat -e L1-dcache-load-misses,l2_rqsts.miss</code> and verify that SIMD width and stream
+                prefetcher efficiency remain intact.
+              </p>
+            </>
           ),
         },
       ],
@@ -625,7 +689,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <SpmvFormatsSvg />
-              <div className="slide-card-grid">
+              <div className="lab-grid-2">
                 <Fragment index={1}>
                   <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
@@ -657,13 +721,33 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
             </div>
           ),
           notes: (
-            <p>
-              Notice why <code>SpMV</code> is harder than dense stencils: <code>x[col_idx[k]]</code> is an{' '}
-              <strong>indirect gather</strong>. On large graphs with irregular vertex numbering, <code>x</code> exceeds LLC,
-              turning every <code>x[col_idx[k]]</code> into an unpredictable cache miss that defeats hardware stream prefetchers.
-              Graph/matrix reordering (e.g., Reverse Cuthill–McKee or Rabbit Order) shrinks bandwidth of <code>col_idx</code> to
-              restore spatial locality in <code>x</code>!
-            </p>
+            <>
+              <p>
+                Trace the concrete <code>4×4</code> sparse matrix (7 non-zeros) across all three panels of{' '}
+                <code>SpmvFormatsSvg</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Left (<code>4×4</code> Matrix):</strong> Notice Row 0 holds 4 non-zeros (<code>a, b, c, d</code>),
+                  while Rows 1–3 hold only 1 non-zero each (<code>e, f, g</code>).
+                </li>
+                <li>
+                  <strong>Middle (CSR — 3 Flat Arrays):</strong> <code>row_ptr = [0, 4, 5, 6, 7]</code> marks where each
+                  row starts and ends inside <code>col_idx = [0, 1, 2, 3, 1, 2, 3]</code> and{' '}
+                  <code>val = [a, b, c, d, e, f, g]</code>—storing zero wasted zeros!
+                </li>
+                <li>
+                  <strong>Right (ELLPACK vs. BCSR):</strong> ELLPACK pads every row out to <code>K_max = 4</code> (9
+                  wasted zeros out of 16 slots—catastrophic if a graph has one 100k-degree hub!). Blocked CSR (BCSR)
+                  packs small dense <MathFormula tex="r \times c" /> tiles with 1 index per block.
+                </li>
+              </ol>
+              <p>
+                Notice why <code>SpMV</code> is harder than dense stencils: <code>x[col_idx[k]]</code> is an{' '}
+                <strong>indirect gather</strong> that causes random cache misses when <code>x</code> exceeds LLC; graph
+                reordering (Reverse Cuthill–McKee or Rabbit Order) improves spatial locality in <code>x</code>.
+              </p>
+            </>
           ),
           references: [
             {
@@ -691,7 +775,7 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <MergeBasedSpmvSvg />
-              <div className="slide-card-grid">
+              <div className="lab-grid-2">
                 <Fragment index={1}>
                   <Callout kind="invariant" title="How 2-Path MergePath Works">
                     Think of CSR’s <code>row_ptr[0..M)</code> (end offsets of rows) and <code>[0..nnz)</code> (non-zero
@@ -714,12 +798,26 @@ void jacobi_2d_tiled(int ny, int nx, const double * restrict A, double * restric
             </div>
           ),
           notes: (
-            <p>
-              Wait—what happens when two threads split the <em>same</em> hub row across their MergePath slice? Each thread
-              accumulates its partial dot product into a small per-thread carry-out buffer <code>(carry_row[t], carry_val[t])</code>{' '}
-              (only <MathFormula tex="P" /> entries total!). After the parallel phase, a fast <MathFormula tex="O(P)" /> fixup
-              adds each thread’s carry-out into <code>y[carry_row[t]]</code>—completely lock-free and atomic-free in the hot loop!
-            </p>
+            <>
+              <p>
+                Compare Panels A and B of <code>MergeBasedSpmvSvg</code> above step by step:
+              </p>
+              <ol>
+                <li>
+                  <strong>Panel A (Row-Partitioned CSR):</strong> Assigning 2 rows per thread looks balanced by row count,
+                  but <code>T1 (R2..3)</code> hits a 19-nnz hub row while <code>T0, T2, T3</code> finish 3 nnz and sit
+                  idle 84% of the time!
+                </li>
+                <li>
+                  <strong>Panel B (Merge-Based SpMV):</strong> Treat both row boundaries (<code>M = 8</code>) and
+                  non-zeros (<code>nnz = 28</code>) as a single sorted path of length <MathFormula tex="8 + 28 = 36" />.
+                  Each of the 4 threads binary-searches its exact 9-step diagonal slice—splitting Row 2 cleanly across{' '}
+                  <code>T0, T1, T2</code>! Each thread stores any mid-row partial dot product into a tiny{' '}
+                  <code>P</code>-element carry-out buffer <code>(carry_row[t], carry_val[t])</code>, fixed up in{' '}
+                  <MathFormula tex="O(P)" /> after the barrier with zero locks or atomics in the hot loop.
+                </li>
+              </ol>
+            </>
           ),
           references: [
             {
@@ -899,11 +997,27 @@ void spmv_merge_csr(int M, int nnz, const int *row_end, const int *col,
             />
           ),
           notes: (
-            <p>
-              This exact scenario explains why modern sparse linear algebra libraries (<code>oneMKL</code>,{' '}
-              <code>CUB DeviceSpmv</code>, <code>Kokkos Kernels</code>) default to Merge-Based or 2D-split CSR whenever
-              row-degree variance exceeds a threshold.
-            </p>
+            <>
+              <p>
+                Check why both naive baselines collapse on <MathFormula tex="M = 10^6, K_{\max} = 400{,}000" />:
+              </p>
+              <ul>
+                <li>
+                  <strong>ELLPACK:</strong> Allocates <MathFormula tex="M \times K_{\max} = 4 \times 10^{11}" /> entries
+                  (&gt; 3 TB of RAM!) for just 12M actual non-zeros—instant OOM!
+                </li>
+                <li>
+                  <strong>Row-level OpenMP (static/dynamic/guided):</strong> Assigns the entire 400k-nnz hub row to 1
+                  single thread, leaving 31 cores idle while that thread finishes!
+                </li>
+                <li>
+                  <strong>Merge-Based SpMV:</strong> Binary-searches <MathFormula tex="M + \text{nnz} = 13\text{M}" />{' '}
+                  steps into 32 equal ~406k-step slices, splitting even the hub row evenly across cores with zero
+                  padding—the default strategy in <code>oneMKL</code>, <code>CUB DeviceSpmv</code>, and{' '}
+                  <code>Kokkos Kernels</code>.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

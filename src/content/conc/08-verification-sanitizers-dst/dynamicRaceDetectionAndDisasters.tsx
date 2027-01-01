@@ -640,8 +640,15 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
           notes: (
             <>
               <p>
-                Review Chapter 2: C/C++ <code>volatile</code> does NOT synchronize threads or emit hardware memory
-                barriers; it only prevents compiler caching for MMIO/signal registers.
+                <strong>Why Both Stress Tests and Naive Fixes Fail:</strong> Even 10,000 unit stress runs explore a
+                tiny fraction of the factorial <code>(nk)! / (k!)ⁿ</code> interleaving tree—and on x86-64, hardware Total
+                Store Order (TSO) preserves Store–Store and Load–Load order so missing <code>release/acquire</code>{' '}
+                barriers stay masked until deployed on ARM64 (Option B).
+              </p>
+              <p>
+                Review Chapter 2 for Option A: C/C++ <code>volatile</code> does <em>not</em> synchronize threads or emit
+                hardware memory barriers; it only prevents compiler register caching for MMIO/signal registers. Options C
+                and D also misstate hardware/test-runner behavior.
               </p>
             </>
           ),
@@ -952,6 +959,15 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>Walking Through Both Halves of the lockdep Diagram:</strong> Panel A shows how{' '}
+                <code>lockdep</code> builds a directed graph over <em>Lock Classes</em> (grouping all{' '}
+                <code>inode-&gt;i_lock</code> instances into one node so it never explodes with object count). As soon
+                as any thread runs <code>C → A</code> after an earlier thread ran <code>A → B → C</code>,{' '}
+                <code>lockdep</code> flags the transitive cycle immediately—without ever needing two threads to deadlock
+                simultaneously! Panel B shows how <code>lockdep</code> also catches IRQ-context inversions (acquiring a
+                lock with IRQs enabled and then re-acquiring it inside a HardIRQ handler on the same CPU).
+              </p>
+              <p>
                 <strong>Kernel Practitioner Habit:</strong> Enable <code>CONFIG_PROVE_LOCKING=y</code> and{' '}
                 <code>CONFIG_LOCKDEP=y</code> in staging/CI kernels (never in latency-critical prod, as{' '}
                 <code>lockdep</code> adds ~2–5× lock overhead and disables itself after the first splat). In userspace
@@ -971,8 +987,8 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
             'Dynamic Happens-Before sanitizers only analyze causal edges present in the observed run; incidental channel or lock ordering can hide real missing-lock bugs.',
           visual: (
             <CheckQuestion
-              scenario="A Go engineer writes cache[k] = v inside mu.Lock(); ... mu.Unlock() in Goroutine A, and forgets to acquire mu in Goroutine B before reading cache[k]. On CI, `go test -race` passes 100% because Goroutine A always sends `ready <- true` right before Goroutine B reads."
-              prompt="Why does `go test -race` fail to report the missing-mutex data race during CI?"
+              scenario="A Go engineer writes cache[k] = v inside mu.Lock(); ... mu.Unlock() in Goroutine A, and forgets to acquire mu in Goroutine B before reading cache[k]. On CI, go test -race passes 100% because Goroutine A always sends ready <- true right before Goroutine B reads."
+              prompt="Why does go test -race fail to report the missing-mutex data race during CI?"
               options={[
                 {
                   id: 'a',
@@ -996,11 +1012,19 @@ export const dynamicRaceDetectionAndDisastersTopic: Topic = {
                 },
               ]}
               correctId="c"
-              explanation="Because Goroutine A executes `ready <- true` and Goroutine B receives `<-ready` in every CI run, the channel Synchronizes-With edge establishes write →hb read in Goroutine B's Vector Clock—masking the missing mutex until a later request reads cache[k] concurrently without waiting on `ready`."
+              explanation="Because Goroutine A executes ready <- true and Goroutine B receives <-ready in every CI run, the channel Synchronizes-With edge establishes write →hb read in Goroutine B's Vector Clock—masking the missing mutex until a later request reads cache[k] concurrently without waiting on ready."
             />
           ),
           notes: (
             <>
+              <p>
+                <strong>Why go test -race Stays Silent Until Production:</strong> Go’s race detector (backed by
+                FastTrack/TSan) builds Vector Clocks purely from the synchronization edges observed in that run. Because
+                Goroutine A’s send on <code>ready</code> happens-before Goroutine B’s receive, TSan sees{' '}
+                <code>write ≺_hb read</code> (Option C) and passes—even though Goroutine B forgot <code>mu.Lock()</code>!
+                Option A is false (FastTrack preserves full precision for writes), Option B is false (TSan instruments
+                all accesses), and Option D is false (Go’s race detector flags unlocked reads whenever no HB edge exists).
+              </p>
               <p>
                 Contrast this with <strong>Eraser Locksets</strong> or systematic model checkers (<code>loom</code> /{' '}
                 <code>shuttle</code>) covered next in Topic 10.2, which explore schedules where Goroutine B runs{' '}

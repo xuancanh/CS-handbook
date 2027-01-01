@@ -29,8 +29,8 @@ function ShiftAddAndDividerSvg() {
       <text x="206" y="30" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--accent)">
         Sequential Shift-and-Add Multiplier (11 × 13 = 143)
       </text>
-      <text x="206" y="45" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
-        4 cycles for 4 bits: inspect Q[0]; if 1, Accumulator += Multiplicand M; right-shift (A,Q)
+      <text x="206" y="45" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
+        4 cycles: if LSB Q[0]=1 then A += M; right-shift (C, A, Q)
       </text>
 
       <rect x="28" y="60" width="144" height="36" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
@@ -69,8 +69,8 @@ function ShiftAddAndDividerSvg() {
       <text x="612" y="30" textAnchor="middle" fontSize="11" fontWeight="750" fill="var(--warn)">
         Restoring Binary Divider (13 ÷ 3 → Q=4, R=1)
       </text>
-      <text x="612" y="45" textAnchor="middle" fontSize="8.3" fill="var(--text-muted)">
-        Left-shift (R,Q); trial subtract R − D; if R &lt; 0, restore R += D and set Q[0] = 0
+      <text x="612" y="45" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
+        Left-shift (R, Q); trial R − D; if &lt; 0, restore R += D, Q[0]=0
       </text>
 
       <rect x="432" y="60" width="160" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--warn)" />
@@ -183,11 +183,11 @@ function SingleCycleControlSvg() {
       <text x="536" y="150" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--text)">
         Single-Cycle vs. Multi-Cycle / Pipelined Trade-Off
       </text>
-      <text x="536" y="167" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Single-Cycle: 1 combinational PLA decodes all control bits, but T_clk ≥ worst instruction (LW)!
+      <text x="536" y="167" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Single-Cycle: 1 PLA (Prog. Logic Array) decodes all control bits; T_clk ≥ worst op (LW)
       </text>
-      <text x="536" y="182" textAnchor="middle" fontSize="8" fill="var(--text-muted)">
-        Complex ops (64-bit DIV, x86 REP MOVSB) either stall the pipeline or hand control to an FSM / MSROM!
+      <text x="536" y="182" textAnchor="middle" fontSize="7.7" fill="var(--text-muted)">
+        Complex ops (64b DIV, REP MOVSB) stall or hand control to an FSM (State Machine) / MSROM!
       </text>
     </svg>
   );
@@ -241,14 +241,14 @@ function BoothWallaceTreeSvg() {
       <text x="408" y="34" textAnchor="middle" fontSize="10.4" fontWeight="750" fill="var(--accent)">
         2. 3:2 Carry-Save Adder (CSA) Reduction Tree
       </text>
-      <text x="408" y="50" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
-        Zero horizontal carry propagation inside the tree! O(1) gate delay per level
+      <text x="408" y="50" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
+        Zero horizontal carry inside tree — O(1) Full Adder (FA) delay/level
       </text>
 
       {[
-        { y: 66, label: 'Level 0: 32 Partial Products → 10 CSAs (3→2)', w: 320, col: 'var(--text)' },
-        { y: 98, label: 'Level 1–4: 22 → 15 → 10 → 7 → 5 → 4 → 3 vectors', w: 280, col: 'var(--accent)' },
-        { y: 130, label: 'Final CSA Level: 3 vectors → 2 (Sum S, Carry C)', w: 230, col: 'var(--ok)' },
+        { y: 66, label: 'Level 0: 32 Partial Products → 10 CSAs (3→2)', w: 324, col: 'var(--text)' },
+        { y: 98, label: 'Level 1–4: 22 → 15 → 10 → 7 → 5 → 4 → 3 vectors', w: 312, col: 'var(--accent)' },
+        { y: 130, label: 'Final CSA Level: 3 vectors → 2 (Sum S, Carry C)', w: 304, col: 'var(--ok)' },
       ].map((lv) => (
         <g key={lv.label}>
           <rect
@@ -280,8 +280,8 @@ function BoothWallaceTreeSvg() {
       <text x="712" y="34" textAnchor="middle" fontSize="10.4" fontWeight="750" fill="var(--ok)">
         3. Final Fast CPA
       </text>
-      <text x="712" y="50" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
-        Kogge-Stone / Carry-Lookahead
+      <text x="712" y="50" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)">
+        Kogge-Stone Carry-Propagate Adder
       </text>
       <rect x="632" y="72" width="160" height="68" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
       <text x="712" y="94" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">
@@ -331,6 +331,128 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
       ],
       slides: [
         {
+          id: 'arithmetic-datapath-vocab-primer',
+          title: 'Motivation & Datapath Vocabulary: Why Multipliers, Dividers & Fixed-Point Exist',
+          subtitle: 'Why a single combinational ripple adder cannot multiply or divide, and the core vocabulary behind hardware arithmetic.',
+          tag: 'Primer',
+          fragments: 2,
+          takeaway:
+            'Hardware arithmetic reuses simple adders and shifters under explicit control signals — across clock cycles or parallel reduction trees — and chooses Q-format fixed-point or IEEE-754 floating-point to trade dynamic range against silicon area.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="panel-box" style={{ borderLeft: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--accent)' }}>
+                  Two Motivating Questions Before Any Datapath Trace
+                </div>
+                <ul className="compact-list">
+                  <li>
+                    <strong>1. Why can’t a single ripple-carry adder compute 11 × 13 or 13 ÷ 3?</strong> A ripple adder
+                    computes one sum <code>A + B</code> in a single wave. Multiplying <code>11 × 13</code> requires
+                    creating and summing <em>multiple shifted copies</em> (one per bit of the multiplier), while dividing{' '}
+                    <code>13 ÷ 3</code> requires <em>sequential trial subtractions</em> where step <code>i</code>{' '}
+                    depends on whether step <code>i − 1</code> went negative!
+                  </li>
+                  <li>
+                    <strong>2. Why do embedded DSPs (Digital Signal Processors) use fixed-point while CPUs use FPUs (Floating-Point Units)?</strong>{' '}
+                    An IEEE-754 <code>FPU</code> needs exponent comparators, alignment barrel shifters, and normalizers.
+                    Embedded <code>DSP</code>s keep the binary point fixed (<code>Qm.n</code>) so ordinary integer
+                    adders/multipliers handle audio and control loops in ~10× less silicon area.
+                  </li>
+                </ul>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.55rem' }}>
+                {[
+                  {
+                    term: 'Multiplicand (M) & Multiplier (Q)',
+                    tone: 'var(--accent)',
+                    desc: 'In M × Q, Multiplicand M is the number being scaled, and Multiplier Q is inspected bit-by-bit from LSB (Least Significant Bit, rightmost) to MSB (Most Significant Bit, leftmost) to decide which shifted copies of M to add.',
+                  },
+                  {
+                    term: 'Partial Product & Accumulator (A)',
+                    tone: 'var(--ok)',
+                    desc: 'A Partial Product is one shifted copy of M (or 0) selected by a bit of Q. The Accumulator A is the register holding the running sum of partial products across cycles.',
+                  },
+                  {
+                    term: 'Dividend, Divisor, Quotient & Remainder',
+                    tone: 'var(--warn)',
+                    desc: 'In 13 ÷ 3 = 4 rem 1: Dividend (13) is split up, Divisor (3) is the chunk size, Quotient (4) counts whole chunks, and Remainder (1) is the leftover < Divisor.',
+                  },
+                  {
+                    term: 'Control Signal & Fixed-Point Qm.n',
+                    tone: 'var(--purple)',
+                    desc: 'Control Signals (ALUSrc, RegWrite, MemWrite) are decoder/FSM (Finite-State Machine) wires steering MUXes (Multiplexers). Qm.n stores numbers as StoredInt × 2⁻ⁿ with m integer and n fractional bits.',
+                  },
+                ].map((card) => (
+                  <div key={card.term} className="panel-box" style={{ minWidth: 0, borderTop: `3px solid ${card.tone}` }}>
+                    <div className="panel-box-title" style={{ textTransform: 'none', color: card.tone }}>
+                      {card.term}
+                    </div>
+                    <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: 0 }}>{card.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <Fragment index={1}>
+                <div className="panel-box" style={{ borderLeft: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--ok)' }}>
+                    Tiny Hand-Traceable 4-Bit Example: 3 × 5 = 0011₂ × 0101₂ = 15 (1111₂)
+                  </div>
+                  <div className="mono" style={{ fontSize: '0.78rem', lineHeight: 1.55, color: 'var(--text)' }}>
+                    <div>Multiplicand M = 0011₂ (3), Multiplier Q = 0101₂ (5 = 1·2⁰ + 0·2¹ + 1·2² + 0·2³)</div>
+                    <div>• q₀ (LSB) = 1 → Partial Product 0 = 0011₂ × 2⁰ = 0000_0011₂ (3)</div>
+                    <div>• q₁       = 0 → Partial Product 1 = 0000₂ × 2¹ = 0000_0000₂ (0)</div>
+                    <div>• q₂       = 1 → Partial Product 2 = 0011₂ × 2² = 0000_1100₂ (12)</div>
+                    <div>• q₃ (MSB) = 0 → Partial Product 3 = 0000₂ × 2³ = 0000_0000₂ (0)</div>
+                    <div style={{ color: 'var(--ok)', fontWeight: 700, marginTop: '0.2rem' }}>
+                      Sum in Accumulator = 0011₂ + 1100₂ = 1111₂ = 15₁₀ (exact!)
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+
+              <Fragment index={2}>
+                <div className="panel-box" style={{ borderLeft: '3px solid var(--purple)' }}>
+                  <div className="panel-box-title" style={{ textTransform: 'none', color: 'var(--purple)' }}>
+                    Road Map Ahead: From Iterative Loops to Parallel Trees &amp; Microcode
+                  </div>
+                  <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: 0 }}>
+                    Next, we turn that paper-and-pencil trace into real 4-bit shift registers (<code>11 × 13</code> and{' '}
+                    <code>13 ÷ 3</code>), see how opcodes drive control signals, and then eliminate multi-cycle loops in
+                    multipliers using Carry-Save Adders (<code>CSA</code>) and Booth trees.
+                  </p>
+                </div>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Welcome to Chapter 2! Before diving into cycle-by-cycle register diagrams, pause on the two central
+                questions in the top box. First: a single ripple-carry adder from Chapter 1 only adds two numbers once.
+                Multiplication requires generating and adding one shifted partial product per bit of the multiplier, and
+                division requires trying a subtraction, checking its sign bit, and only then deciding the next bit — so
+                neither fits in a single plain adder.
+              </p>
+              <p>
+                Walk through the four vocabulary cards in plain English: in <code>M × Q</code>, <strong>M</strong>{' '}
+                (Multiplicand) is the value being scaled, while <strong>Q</strong> (Multiplier) acts as a bit-mask read
+                from <strong>LSB</strong> (Least Significant Bit, bit 0 on the right) to <strong>MSB</strong> (Most
+                Significant Bit, leftmost bit). Each <code>1</code> bit in <code>Q</code> emits a shifted{' '}
+                <strong>Partial Product</strong> added into the running <strong>Accumulator (A)</strong>.
+              </p>
+              <p>
+                Verify the worked <code>3 × 5</code> box line by line: <code>5 = 0101₂</code> has <code>1</code>s only
+                at bit <code>q₀</code> (weight 1) and bit <code>q₂</code> (weight 4). Shifting <code>0011₂</code> left
+                by 2 gives <code>1100₂</code> (12), and <code>3 + 12 = 15</code> (<code>1111₂</code>). Notice also how
+                fixed-point <code>Qm.n</code> simply treats integers as scaled by <code>2⁻ⁿ</code>, letting cheap{' '}
+                <code>DSP</code> integer adders process fractional audio/sensor samples without expensive floating-point
+                alignment shifters.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'binary-mul-div-worked-trace',
           title: 'Binary Multiplication & Restoring Division from First Principles',
           subtitle: 'Hand-traceable 4-bit shift-and-add (11 × 13 = 143) and restoring division (13 ÷ 3 = 4 rem 1).',
@@ -341,6 +463,11 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <ShiftAddAndDividerSvg />
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '0 0.25rem' }} className="mono">
+                Legend: <strong>M</strong> = Multiplicand · <strong>Q[0]</strong> = LSB (Least Significant Bit) ·{' '}
+                <strong>Q_MSB</strong> = MSB (Most Significant Bit) · <strong>A</strong> = Accumulator ·{' '}
+                <strong>R</strong> = Remainder · <strong>D</strong> = Divisor
+              </div>
               <Fragment index={1}>
                 <StateTrace
                   title="Worked 4-Bit Restoring Division Trace: Dividend Q = 1101₂ (13) ÷ Divisor D = 0011₂ (3)"
@@ -384,23 +511,27 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
           notes: (
             <>
               <p>
-                In Chapter 1, we saw how an Adder/Subtractor computes <code>A ± B</code> in one combinational wave.
-                How does silicon multiply or divide two integers?
+                Walk through the two side-by-side datapaths in the diagram above. On the <strong>left (Shift-and-Add
+                Multiplier for 11 × 13 = 143)</strong>, silicon reuses a single 4-bit adder and a combined 9-bit shift
+                register <code>[Carry | Upper A | Lower Q]</code>, initialized with <code>A = 0000</code> and{' '}
+                <code>Q = 1101₂ (13)</code>. In each of the 4 clock cycles, hardware checks the <strong>LSB</strong>{' '}
+                (Least Significant Bit) <code>Q[0]</code>: if <code>Q[0] = 1</code>, it adds Multiplicand{' '}
+                <code>M = 1011₂ (11)</code> into <code>A</code>; then it right-shifts the entire <code>[C | A | Q]</code>{' '}
+                register by 1 bit. Right-shifting <code>A</code> is equivalent to left-shifting the next partial product,
+                so after 4 cycles the 8-bit result <code>[0 | 1000 | 1111] = 143</code> sits neatly in <code>(A, Q)</code>!
               </p>
-              <ul>
-                <li>
-                  <strong>Multiplication (1011₂ × 1101₂ = 11 × 13):</strong> Every bit of multiplier <code>Q</code> simply
-                  selects either <code>0</code> or a shifted copy of multiplicand <code>M</code>:{' '}
-                  <code>11×1 + 11×0 + 11×4 + 11×8 = 11 + 44 + 88 = 143</code> (<code>10001111₂</code>). Notice a crucial
-                  structural property: all partial products are known <em>simultaneously</em> at cycle 0!
-                </li>
-                <li>
-                  <strong>Division (1101₂ ÷ 0011₂ = 13 ÷ 3):</strong> Unlike multiplication, division cannot emit all
-                  partial remainders in parallel: you cannot know quotient bit <code>q₂</code> until you test the sign of{' '}
-                  <code>R − D</code> at step 1! That inherent data dependency is why hardware dividers remain iterative
-                  multi-cycle units even in 5 GHz out-of-order cores.
-                </li>
-              </ul>
+              <p>
+                Now contrast the <strong>right side (Restoring Divider for 13 ÷ 3)</strong> and step through the{' '}
+                <code>StateTrace</code> table below it. Starting with <code>R = 0000</code> and <code>Q = 1101</code>,
+                each cycle left-shifts <code>(R, Q)</code> so the next dividend bit <code>Q_MSB</code> enters{' '}
+                <code>R</code>, then performs a trial subtraction <code>R − D</code> (<code>D = 0011₂</code>). In Cycle
+                1, <code>1 − 3 = −2 &lt; 0</code>, so hardware must <em>restore</em> <code>R</code> back to{' '}
+                <code>0001</code> and write quotient bit <code>Q[0] = 0</code>. In Cycle 2, shifting brings down the
+                next <code>1</code> to form <code>R = 0011 (3)</code>; <code>3 − 3 = 0 ≥ 0</code> succeeds, keeping{' '}
+                <code>R = 0000</code> and setting <code>Q[0] = 1</code>. Cycles 3 and 4 fail and restore, ending at{' '}
+                <code>Q = 0100₂ (4)</code> and <code>R = 0001₂ (1)</code>. Because Cycle 2 cannot start until Cycle 1’s
+                sign bit decides whether to restore <code>R</code>, division is inherently sequential!
+              </p>
             </>
           ),
         },
@@ -415,9 +546,14 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <SingleCycleControlSvg />
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', padding: '0 0.25rem' }} className="mono">
+                Legend: <strong>MUX</strong> = Multiplexer · <strong>ALU</strong> = Arithmetic Logic Unit ·{' '}
+                <strong>PLA</strong> = Programmable Logic Array · <strong>FSM</strong> = Finite-State Machine ·{' '}
+                <strong>MSROM</strong> = Microcode Sequencer Read-Only Memory
+              </div>
               <div className="lab-grid-2">
-                <Fragment index={1}>
-                  <div className="panel-box">
+                <Fragment index={1} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">RISC-V Control Signal Truth Table</div>
                     <table style={{ width: '100%', fontSize: '0.74rem', borderCollapse: 'collapse' }} className="mono">
                       <thead>
@@ -450,8 +586,8 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
                     </table>
                   </div>
                 </Fragment>
-                <Fragment index={2}>
-                  <div className="panel-box" style={{ borderLeft: '3px solid var(--warn)' }}>
+                <Fragment index={2} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderLeft: '3px solid var(--warn)' }}>
                     <div className="panel-box-title">Why Control Evolves Beyond Single-Cycle</div>
                     <ul className="compact-list">
                       <li>
@@ -473,15 +609,29 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
           notes: (
             <>
               <p>
-                Every wire inside a CPU datapath — MUX selectors (<code>ALUSrc</code>, <code>MemtoReg</code>,{' '}
-                <code>PCSrc</code>), write enables (<code>RegWrite</code>, <code>MemWrite</code>), and ALU operation
-                lines (<code>ALUOp</code>) — must be driven deterministically by the instruction’s opcode.
+                Follow the signals from left to right in the diagram above. On the left, the purple{' '}
+                <strong>Combinational Control Unit</strong> (implemented as a small <strong>PLA</strong>, Programmable
+                Logic Array, of AND/OR gates) reads only the 7-bit <code>Instr[6:0]</code> opcode and emits all six
+                control wires simultaneously in one combinational wave: <code>RegWrite</code> (enables writing destination
+                register <code>rd</code>), <code>ALUSrc</code> (selects register vs. immediate on the <strong>ALU</strong>{' '}
+                input <strong>MUX</strong>), <code>MemRead/MemWrite</code> (gates Data Memory), <code>MemtoReg</code>{' '}
+                (drives the Write-Back <code>WB MUX</code>), <code>Branch</code>, and the 2-bit <code>ALUOp</code> bus.
               </p>
-              <Callout kind="invariant" title="Two-Level ALU Decoding Saves PLA Area">
-                Instead of decoding all 17+ bits of <code>opcode + funct3 + funct7</code> inside one huge Main Control
-                block, RISC-V and MIPS use a tiny 2-bit <code>ALUOp</code> bus from Main Control into a local{' '}
-                <strong>ALU Control</strong> decoder (<code>00</code> = add for load/store address, <code>01</code> =
-                subtract for branch compare, <code>10</code> = inspect <code>funct3/funct7</code>).
+              <p>
+                Now trace each row of the <strong>RISC-V Control Signal Truth Table</strong>: for an{' '}
+                <code>R-type</code> instruction (like <code>ADD</code>), <code>ALUSrc=0</code> reads two registers,{' '}
+                <code>Mem2Reg=0</code> routes the ALU output to <code>rd</code>, <code>RegWr=1</code> writes it, and{' '}
+                <code>ALUOp=10</code> tells the local ALU Control decoder to inspect <code>funct3/funct7</code>. For{' '}
+                <code>LD</code> (load), <code>ALUSrc=1</code> adds the immediate offset (<code>ALUOp=00</code> = add),{' '}
+                <code>MemRd=1</code> reads memory, and <code>Mem2Reg=1</code> writes memory data to <code>rd</code>.
+                For <code>SD</code> (store) and <code>BEQ</code> (branch), <code>RegWr=0</code>, so <code>Mem2Reg=X</code>{' '}
+                (“don’t-care”), letting logic synthesis shrink the PLA gates.
+              </p>
+              <Callout kind="invariant" title="Two-Level Decoding & Multi-Cycle Motivation">
+                Splitting Main Control (opcode → 2-bit <code>ALUOp</code>) from ALU Control (<code>ALUOp + funct</code>)
+                keeps the decoder tiny, but single-cycle clocking forces <code>T_clk</code> to match the slowest
+                instruction. Multi-cycle arithmetic like 64-bit division therefore moves control into a stateful{' '}
+                <strong>FSM</strong> or <strong>MSROM</strong>.
               </Callout>
             </>
           ),
@@ -499,7 +649,7 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
               <Fragment index={0}>
                 <BitField
                   title="Signed 16-Bit Fixed-Point Q1.15 vs. 16-Bit IEEE-754 FP16 & BF16"
-                  wordWidthLabel="16-bit formats"
+                  wordWidthLabel="16-bit formats · ULP = Unit in the Last Place"
                   defaultSelectedId="q115"
                   segments={[
                     {
@@ -530,7 +680,7 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
                       value: 'Range ~65,504',
                       widthWeight: 2.2,
                       tone: 'accent',
-                      description: 'Dynamic range 6×10⁻⁸ to 65,504, but ULP grows proportionally with |x|.',
+                      description: 'IEEE-754 Half Precision: dynamic range 6×10⁻⁸ to 65,504, but ULP grows proportionally with |x|.',
                       hardwareEffect: 'Requires barrel alignment shifter + normalizer + GRS rounder per op.',
                     },
                     {
@@ -540,14 +690,14 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
                       value: 'FP32 Range',
                       widthWeight: 2.2,
                       tone: 'purple',
-                      description: 'Same 8-bit exponent as FP32 (~3.4×10³⁸) with 7-bit mantissa (~0.8% relative step).',
+                      description: 'Brain Float 16: same 8-bit exponent as FP32 (~3.4×10³⁸) with 7-bit mantissa (~0.8% relative step).',
                       hardwareEffect: 'Small 8×8 mantissa multiplier fits huge systolic arrays (TPU / Tensor Cores).',
                     },
                   ]}
                 />
               </Fragment>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.65rem' }}>
-                <Fragment index={1}>
+                <Fragment index={1} style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">Fixed-Point Qm.n Contract</div>
                     <MathFormula tex="x = (-1)^0 \text{ or } \text{int}_{2's} \times 2^{-n}, \quad \text{ULP}(x) = 2^{-n}" display />
@@ -558,14 +708,15 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2}>
+                <Fragment index={2} style={{ minWidth: 0 }}>
                   <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">IEEE-754 Floating-Point Contract</div>
                     <MathFormula tex="\text{ULP}(x) = 2^{\lfloor \log_2 |x| \rfloor - (p-1)}" display />
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '0.3rem 0 0' }}>
-                      <strong>Precision vs. Range:</strong> FP32 (<code>p=24</code>) maintains ~7 decimal digits across{' '}
-                      <code>10⁻³⁸</code> to <code>10³⁸</code>, but <code>(1e8 + 1.0) - 1e8 == 0.0</code> because at{' '}
-                      <code>10⁸</code>, <code>ULP = 8.0</code> swallows <code>1.0</code>!
+                      <strong>Precision vs. Range:</strong> FP32 (32-bit float, <code>p=24</code> significand bits) keeps
+                      ~7 decimal digits across <code>10⁻³⁸</code> to <code>10³⁸</code>, but{' '}
+                      <code>(1e8 + 1.0) - 1e8 == 0.0</code> because at <code>10⁸</code>, <code>ULP = 8.0</code> swallows{' '}
+                      <code>1.0</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -575,23 +726,25 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
           notes: (
             <>
               <p>
-                Why do audio DSPs, motor controllers, and quantized neural inference chips still rely on{' '}
-                <strong>Q-format fixed-point</strong> (<code>Qm.n</code>, where <code>m</code> integer bits +{' '}
-                <code>n</code> fractional bits represent <code>Value = StoredInt × 2⁻ⁿ</code>)?
+                Explore the interactive <code>BitField</code> above by clicking each segment to compare how 16 bits are
+                budgeted across three formats. In <strong>Q1.15 fixed-point</strong>, bit 15 is the two’s-complement sign
+                bit (weight <code>−1.0</code>) and bits <code>14:0</code> are 15 fractional bits. Every representable
+                number is separated by the exact same step size — one <strong>ULP</strong> (Unit in the Last Place) of{' '}
+                <code>2⁻¹⁵ ≈ 3.05 × 10⁻⁵</code> — across the entire <code>[−1.0, +1.0)</code> range. In contrast,{' '}
+                <strong>FP16</strong> (1 sign, 5 exponent, 10 mantissa) and <strong>BF16</strong> (1 sign, 8 exponent,
+                7 mantissa) spend bits on an exponent so values can span orders of magnitude, at the cost of a step size
+                that grows with <code>|x|</code>.
               </p>
-              <ul>
-                <li>
-                  <strong>Zero Alignment Hardware:</strong> Every operand shares the same binary point <code>n</code>.
-                  Adding two Q1.15 audio samples uses one integer adder — burning ~10× less silicon area and energy than
-                  an IEEE-754 FP adder (which must compare exponents, shift the smaller mantissa, add, normalize, and round).
-                </li>
-                <li>
-                  <strong>Exact Uniform Error vs. Overflow Trap:</strong> Q1.15 guarantees <code>|error| ≤ 2⁻¹⁶</code>{' '}
-                  everywhere in <code>[−1, +1)</code>, but overflows silently unless saturating arithmetic (<code>QADD</code>)
-                  or scaling guards are used. IEEE-754 gives vast dynamic range at the cost of precision loss whenever two
-                  widely separated magnitudes are added.
-                </li>
-              </ul>
+              <p>
+                Now compare the two formulas at the bottom. Under the <strong>Fixed-Point Qm.n Contract</strong>,{' '}
+                <code>ULP(x) = 2⁻ⁿ</code> is constant: in the worked <code>Q4.4</code> example, integer{' '}
+                <code>0010_1100₂ = 44</code> simply means <code>44 × 2⁻⁴ = 2.75</code>, so adding two <code>Q4.4</code>{' '}
+                values is a plain 8-bit integer <code>ADD</code> burning ~10× less silicon than an IEEE-754 adder. Under
+                the <strong>IEEE-754 Contract</strong>, <code>ULP(x)</code> scales as{' '}
+                <code>2^(⌊log₂|x|⌋ − (p−1))</code>: for <code>FP32</code> (<code>p = 24</code>), near{' '}
+                <code>10⁸ ≈ 2²⁶.⁵</code>, <code>ULP = 2^(26 − 23) = 8.0</code>, so adding <code>1.0</code> rounds back
+                to <code>10⁸</code> and <code>(1e8 + 1.0) − 1e8</code> silently vanishes to <code>0.0</code>!
+              </p>
             </>
           ),
         },
@@ -630,11 +783,23 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always track the binary-point exponent on multiplies (<code>Qm₁.n₁ × Qm₂.n₂ → Q(m₁+m₂).(n₁+n₂)</code>), and
-              remember that division’s sequential remainder recurrence is why integer/FP dividers take 10–20+ cycles while
-              multipliers run fully pipelined at 1 op/cycle throughput.
-            </p>
+            <>
+              <p>
+                Pause to predict your answer before clicking. For the first half of the question, write out the
+                explicit scaling algebra of two <code>Q1.23</code> operands in a Finite Impulse Response (<code>FIR</code>)
+                filter: <code>(A_int × 2⁻²³) × (B_int × 2⁻²³) = (A_int × B_int) × 2⁻⁴⁶</code>. That 48-bit integer
+                product therefore has 46 fractional bits and 2 integer/sign bits (<code>Q2.46</code> — the extra sign
+                bit handles the edge case <code>(−1.0) × (−1.0) = +1.0</code>). To store the sample back into a{' '}
+                <code>Q1.23</code> buffer, hardware shifts right by 23 bits (<code>&gt;&gt; 23</code>) with optional
+                rounding and saturation.
+              </p>
+              <p>
+                For the second half, recall why multiplication and division differ fundamentally in silicon: every
+                partial product of <code>A × B</code> is fixed at cycle 0, whereas quotient bit <code>q_i</code> in
+                division cannot be determined until the sign of <code>R_{'{i−1}'} − D</code> is known — forcing an
+                iterative multi-cycle recurrence rather than a parallel reduction tree.
+              </p>
+            </>
           ),
         },
       ],
@@ -666,18 +831,18 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <Derivation
-                title="Proof: Carry-Save 3:2 Reduction Depth for N Partial Products"
+                title="Proof: Carry-Save Adder (CSA 3:2) Reduction Depth vs. Carry-Propagate Adder (CPA)"
                 revealAllByDefault={false}
                 steps={[
                   {
                     label: 'Naive Array Multiplier Carry Penalty',
                     tex: 'T_{\\text{array}}(N) = \\Theta(N \\cdot t_{\\text{FA}}) + T_{\\text{CPA}}(N) \\approx \\Theta(N)',
-                    note: 'Wait: propagating carries horizontally at every row forces each row to wait for bit 0→N−1 carry ripples (or N separate CLAs).',
+                    note: 'Propagating carries horizontally at every row forces each row to wait for bit 0→N−1 carry ripples (or N separate Carry-Lookahead Adders, CLAs).',
                   },
                   {
                     label: '3:2 Carry-Save Invariant (Zero Horizontal Carry)',
                     tex: 'X + Y + Z = S + 2C, \\quad S_i = X_i \\oplus Y_i \\oplus Z_i, \\quad C_{i+1} = (X_i Y_i) + (Y_i Z_i) + (X_i Z_i)',
-                    note: 'Every bit column i computes S_i and C_{i+1} completely in parallel using ONE Full Adder — constant O(1) delay independent of N!',
+                    note: 'Every bit column i computes Sum S_i and Carry C_{i+1} completely in parallel using ONE Full Adder (FA) — constant O(1) delay independent of N!',
                   },
                   {
                     label: 'Compression Factor per Tree Level',
@@ -693,9 +858,10 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
               />
               <Fragment index={1}>
                 <Callout kind="invariant" title="Carry-Save Representation Is Redundant Binary">
-                  Inside the CSA tree, the running total is kept as <em>two</em> numbers <code>(S, C)</code> rather than
-                  one canonical binary integer. Because addition is associative and carries only step one column left per
-                  level, no long carry chain ever executes until the single final CPA!
+                  Inside the <strong>CSA</strong> (Carry-Save Adder) tree, the running total is kept as <em>two</em>{' '}
+                  numbers <code>(S, C)</code> rather than one canonical binary integer. Because addition is associative
+                  and carries only step one column left per level, no long carry chain ever executes until the single
+                  final <strong>CPA</strong> (Carry-Propagate Adder)!
                 </Callout>
               </Fragment>
             </div>
@@ -703,14 +869,24 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
           notes: (
             <>
               <p>
-                Carry-save addition is one of the highest-leverage tricks in digital logic. Anytime a hardware datapath
-                must add <code>k ≥ 3</code> operands (multipliers, FMA units, dot-product engines, systolic accumulators),
-                converting to a single sum at each step wastes <code>O(log N)</code> carry-lookahead delay per addition.
+                Walk through the 4-step <code>Derivation</code> above to see how hardware eliminates the{' '}
+                <code>O(N)</code> bottleneck of sequential multiplication. In Step 1, a naive array multiplier builds a
+                grid of adders that finishes each row before handing a result to the next row, scaling as{' '}
+                <code>Θ(N)</code> Full Adder (<code>FA</code>) delays.
               </p>
               <p>
-                Instead, keeping the intermediate sum in redundant <strong>(Sum, Carry)</strong> form turns each 3-to-2
-                reduction step into a single Full Adder delay (~2 XOR gates), independent of whether the operands are
-                8-bit or 512-bit!
+                Step 2 introduces the core trick: a <strong>3:2 Carry-Save Adder (CSA)</strong> takes three{' '}
+                <code>N</code>-bit operands <code>(X, Y, Z)</code> and outputs two <code>N</code>-bit vectors — a
+                column-wise sum <code>S</code> and a shifted carry vector <code>2C</code> — using one independent{' '}
+                <code>FA</code> per column with zero horizontal wiring between adjacent bits. Every CSA layer therefore
+                runs in <code>O(1)</code> gate delay regardless of whether the word is 8-bit or 512-bit!
+              </p>
+              <p>
+                Step 3 shows the geometric compression: each layer replaces 3 rows with 2 (<code>k → ⌈2k/3⌉</code>), so 64
+                partial products collapse to just 2 rows <code>(S, C)</code> in 10 levels. Step 4 executes only{' '}
+                <strong>one</strong> fast logarithmic <strong>Carry-Propagate Adder (CPA)</strong> (such as a Kogge-Stone
+                prefix tree) at the very bottom to produce the final canonical binary product in <code>Θ(log N)</code>{' '}
+                total time.
               </p>
             </>
           ),
@@ -727,8 +903,8 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               <BoothWallaceTreeSvg />
               <div className="lab-grid-2">
-                <Fragment index={1}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                <Fragment index={1} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)' }}>
                     <div className="panel-box-title">Why Radix-4 Booth Stops at ±2A (Not Radix-8 ±3A)</div>
                     <ul className="compact-list">
                       <li>
@@ -737,24 +913,24 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
                       </li>
                       <li>
                         <strong>Why Radix-8 Is Rare:</strong> Radix-8 recodes 4 bits (cutting rows to <code>N/3</code>)
-                        but needs <code>±3A = 2A + A</code>, requiring a slow pre-add CPA before partial products even
-                        start!
+                        but needs <code>±3A = 2A + A</code>, requiring a slow pre-add <code>CPA</code> (Carry-Propagate
+                        Adder) before partial products even start!
                       </li>
                     </ul>
                   </div>
                 </Fragment>
-                <Fragment index={2}>
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                <Fragment index={2} style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--accent)' }}>
                     <div className="panel-box-title">Wallace Tree vs. Dadda Tree</div>
                     <ul className="compact-list">
                       <li>
-                        <strong>Wallace (1964):</strong> Greedily packs 3:2 CSAs as early as possible at top levels — fast,
-                        slightly wider final CPA, more irregular wiring.
+                        <strong>Wallace (1964):</strong> Greedily packs 3:2 <code>CSA</code>s as early as possible at top
+                        levels — fast, slightly wider final <code>CPA</code>, more irregular wiring.
                       </li>
                       <li>
-                        <strong>Dadda (1965):</strong> Delays compression using only the exact FAs needed to hit the
-                        target height sequence <code>2, 3, 4, 6, 9, 13, 19, 28, 42</code> — identical CSA depth (8 levels
-                        for 32 rows) with <strong>fewer FAs &amp; lower power</strong>!
+                        <strong>Dadda (1965):</strong> Delays compression using only the exact Full Adders (<code>FA</code>s)
+                        needed to hit the target height sequence <code>2, 3, 4, 6, 9, 13, 19, 28, 42</code> — identical{' '}
+                        <code>CSA</code> depth (8 levels for 32 rows) with <strong>fewer FAs &amp; lower power</strong>!
                       </li>
                     </ul>
                   </div>
@@ -765,19 +941,28 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
           notes: (
             <>
               <p>
-                How does Radix-4 Booth recoding preserve exact arithmetic while halving partial products? Write any
-                overlapping 3-bit window <code>(b<sub>2i+1</sub>, b<sub>2i</sub>, b<sub>2i-1</sub>)</code> with{' '}
-                <code>b<sub>−1</sub> = 0</code> as:
+                Trace the three-stage pipeline in the diagram from left to right. Stage 1 (<strong>Radix-4 Booth
+                Recoder</strong>) inspects overlapping 3-bit triples <code>(b<sub>2i+1</sub>, b<sub>2i</sub>, b<sub>2i−1</sub>)</code>{' '}
+                (starting with implicit <code>b<sub>−1</sub> = 0</code>) in 2-bit strides and maps each triple via the
+                recoding table to <code>{'{−2, −1, 0, +1, +2}'}</code>:
               </p>
               <p className="mono">
-                d<sub>i</sub> = −2·b<sub>2i+1</sub> + b<sub>2i</sub> + b<sub>2i-1</sub> ∈ {'{'}−2, −1, 0, +1, +2{'}'}
+                d<sub>i</sub> = −2·b<sub>2i+1</sub> + b<sub>2i</sub> + b<sub>2i−1</sub> ∈ {'{'}−2, −1, 0, +1, +2{'}'}
               </p>
               <p>
-                Because adjacent windows overlap on <code>b<sub>2i+1</sub></code> (weight <code>−2·2<sup>2i</sup></code> in group{' '}
-                <code>i</code> and <code>+1·2<sup>2(i+1)</sup> = +4·2<sup>2i</sup></code> in group <code>i+1</code>), their telescopic sum
-                equals the exact two’s-complement multiplier <code>B</code>! Handling negative multiples (<code>−A</code>,{' '}
-                <code>−2A</code>) requires only bitwise inversion plus adding a <code>+1</code> hot-bit in the LSB column
-                inside the CSA tree.
+                Because adjacent triples share the boundary bit <code>b<sub>2i+1</sub></code> (counted as{' '}
+                <code>−2·2<sup>2i</sup></code> in group <code>i</code> and <code>+1·2<sup>2(i+1)</sup> = +4·2<sup>2i</sup></code>{' '}
+                in group <code>i+1</code>), their sum telescopes identically to the exact two’s-complement multiplier!
+                That single step cuts a 64-bit multiply from 64 rows down to 32 rows using only shifts and XOR inversion
+                (plus a <code>+1</code> hot-bit in the CSA tree for negative multiples), avoiding Radix-8’s expensive{' '}
+                <code>3A</code> pre-adder.
+              </p>
+              <p>
+                Stage 2 compresses those 32 partial products down to 2 vectors <code>(S, C)</code> across 8{' '}
+                <code>CSA</code> levels (~16 XOR gate delays) using either a greedy <strong>Wallace</strong> layout or a
+                minimal-gate <strong>Dadda</strong> tree. Stage 3 runs one fast <strong>CPA</strong> (Kogge-Stone) to
+                compute <code>S + (C ≪ 1)</code>, enabling pipelined 3–4 cycle <code>IMUL</code> (integer multiply) at 1
+                multiply per cycle throughput.
               </p>
             </>
           ),
@@ -792,11 +977,22 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
             'Inspecting real 8-bit signed operands proves how Radix-4 Booth halves partial products and feeds a 3:2 Carry-Save tree before the final CPA.',
           visual: <ArithmeticMicrocodeLab initialTab="multiplier" />,
           notes: (
-            <p>
-              Experiment with negative multipliers (like <code>-1</code> = <code>11111111₂</code>, where Booth emits just
-              one non-zero <code>−A</code> row instead of eight <code>+A</code> rows!) and observe how Radix-4 Booth cuts
-              partial product rows in half.
-            </p>
+            <>
+              <p>
+                Use this interactive lab (Tab 1) to verify Radix-4 Booth recoding on live 8-bit signed integers. Start by
+                clicking the <code>-1 × -1</code> preset: in unsigned shift-and-add, <code>11111111₂</code> would add
+                eight copies of <code>A</code>, whereas Booth recodes Groups 1, 2, and 3 to <code>0</code> (from{' '}
+                <code>111</code> triples) and leaves only Group 0 as <code>−A × 2⁰ = +1</code>!
+              </p>
+              <p>
+                Next, drag the <strong>Multiplicand A</strong> and <strong>Multiplier B</strong> sliders or try{' '}
+                <code>-13 × 11</code> and <code>63 × 42</code>. Watch how the four bottom cards display each 3-bit window{' '}
+                <code>[b<sub>2i+1</sub>b<sub>2i</sub>b<sub>2i−1</sub>]</code>, its decoded multiple (<code>0, ±A, ±2A</code>),
+                and its shifted value, while the right-hand summary panel tracks how 4 partial products reduce through
+                just 2 <code>CSA</code> levels (<code>4 → 3 → 2</code>) and 1 final <code>CPA</code> into the exact
+                16-bit product.
+              </p>
+            </>
           ),
         },
         {
@@ -834,11 +1030,22 @@ export const integerMultipliersAndFixedPointTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Real-world CPU/GPU integer and FP mantissa multipliers (from ARM Cortex to NVIDIA Tensor Cores) combine
-              Radix-4 Booth recoding with Dadda/4:2-compressor trees and a parallel-prefix (Kogge-Stone / Han-Carlson)
-              final CPA.
-            </p>
+            <>
+              <p>
+                Read each option carefully against the hardware constraints you just traced. Option <strong>B</strong>{' '}
+                captures both mechanisms accurately: Radix-4 Modified Booth groups multiplier bits in 2-bit strides with
+                1-bit overlap, producing 32 partial products using only sign-inversion and 1-bit shifts (<code>±1A, ±2A</code>),
+                while Dadda places the minimum number of Full/Half Adders needed to step down through the sequence{' '}
+                <code>28 → 19 → 13 → 9 → 6 → 4 → 3 → 2</code> in the exact same 8 <code>CSA</code> levels as Wallace.
+              </p>
+              <p>
+                Why are the other options wrong? Option <strong>A</strong> claims Booth drops precision and Dadda uses a
+                ripple-carry adder (false — Booth is bit-exact and Dadda uses 3:2 CSAs). Option <strong>C</strong>{' '}
+                invents a <code>3A</code> pre-adder (that is Radix-8, not Radix-4) and omits the final CPA. Option{' '}
+                <strong>D</strong> invents 16:2 CMOS gates. Modern CPUs and GPUs pair Radix-4 Booth + Dadda/4:2 trees
+                with parallel-prefix Kogge-Stone CPAs.
+              </p>
+            </>
           ),
         },
       ],

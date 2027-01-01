@@ -55,8 +55,8 @@ function TwosComplementSvg() {
       <text x="197" y="29" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
         4-Bit Two’s Complement Weights (MSB = −2³)
       </text>
-      <text x="197" y="45" textAnchor="middle" fontSize="9.4" fill="var(--text-muted)">
-        One 4-bit group = 1 hex digit (e.g. 1011₂ = 0xB; 8-bit 1111 1011₂ = 0xFB)
+      <text x="197" y="45" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        1 nibble (4b) = 1 hex digit: 1011₂ = 0xB · 8-bit 1111 1011₂ = 0xFB
       </text>
 
       {weights.map((w, idx) => {
@@ -100,8 +100,8 @@ function TwosComplementSvg() {
 
       {/* Range asymmetry callout */}
       <rect x="24" y="182" width="346" height="32" rx="7" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="197" y="202" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--warn)">
-        Asymmetric range [−2ᴺ⁻¹, +2ᴺ⁻¹−1]: 4-bit is [−8, +7] → −(−8) overflows!
+      <text x="197" y="202" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--warn)">
+        Asymmetric [−2ᴺ⁻¹, +2ᴺ⁻¹−1]: 4-bit [−8, +7] → −(−8) overflows!
       </text>
 
       {/* Right panel: Flip + 1 & Identical Adder Hardware */}
@@ -115,8 +115,8 @@ function TwosComplementSvg() {
         stroke="var(--ok-border)"
         strokeWidth="1.5"
       />
-      <text x="584" y="29" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ok)">
-        Negate = Flip Bits + 1 → Same Adder for Signed &amp; Unsigned
+      <text x="584" y="29" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        Negate = Flip Bits + 1 → One Adder (Signed &amp; Unsigned)
       </text>
 
       {/* Step A: Negation */}
@@ -321,8 +321,8 @@ function CmosAndGatesSvg() {
         stroke="var(--accent-border)"
         strokeWidth="1.5"
       />
-      <text x="194" y="29" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--accent)">
-        Voltage Switches: CMOS Inverter (NOT) &amp; 2-Input NAND
+      <text x="194" y="29" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--accent)">
+        Voltage Switches: CMOS NOT &amp; 2-Input NAND
       </text>
 
       {/* Sub-box 1: CMOS Inverter (2 transistors) */}
@@ -432,8 +432,8 @@ function CmosAndGatesSvg() {
         stroke="var(--ok-border)"
         strokeWidth="1.5"
       />
-      <text x="581" y="29" textAnchor="middle" fontSize="11.4" fontWeight="700" fill="var(--ok)">
-        Truth Table &amp; NAND Universality (Functional Completeness)
+      <text x="581" y="29" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+        Truth Table &amp; NAND Universality (Complete)
       </text>
 
       {/* Truth Table */}
@@ -828,23 +828,23 @@ function LatchToDffSvg() {
         strokeWidth="1.8"
         markerEnd="url(#seq-arrow)"
       />
-      <text x="166" y="106" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
-        Q = 1 reinforces ¬Q = 0 reinforces Q = 1 (holds bit forever while powered)
+      <text x="166" y="106" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        Q=1 → ¬Q=0 → Q=1 (holds bit while powered)
       </text>
 
       {/* Warning on Level-Sensitive D-Latch */}
       <rect x="26" y="128" width="286" height="82" rx="8" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="38" y="146" fontSize="9.6" fontWeight="700" fill="var(--warn)">
+      <text x="38" y="146" fontSize="9.2" fontWeight="700" fill="var(--warn)">
         Why a Level-Sensitive D-Latch Is Dangerous:
       </text>
-      <text x="38" y="164" fontSize="8.8" fill="var(--text-secondary)">
-        While CLK = 1, a D-Latch is transparent (D flows straight
+      <text x="38" y="164" fontSize="8.1" fill="var(--text-secondary)">
+        While CLK = 1, a D-Latch is transparent (D flows
       </text>
-      <text x="38" y="179" fontSize="8.8" fill="var(--text-secondary)">
-        to Q). If Q feeds an adder back to D, a single clock pulse
+      <text x="38" y="179" fontSize="8.1" fill="var(--text-secondary)">
+        straight to Q). If Q feeds an adder back to D, one
       </text>
-      <text x="38" y="194" fontSize="8.8" fill="var(--text-secondary)">
-        lets signals race around the loop multiple times!
+      <text x="38" y="194" fontSize="8.1" fill="var(--text-secondary)">
+        clock pulse lets signals race around the loop!
       </text>
 
       {/* Right: Rising-Edge D-Flip-Flop + Timing Waveform */}
@@ -1343,9 +1343,9 @@ function DatapathBridgeSvg() {
       </text>
 
       {/* Control Unit badge above Reg File + ALU */}
-      <rect x="292" y="34" width="218" height="22" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="401" y="49" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--purple)">
-        Control Unit (Combinational Decoder → ALUOp, WE, MUX)
+      <rect x="284" y="34" width="248" height="22" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="408" y="49" textAnchor="middle" fontSize="8.1" fontWeight="700" fill="var(--purple)">
+        Control Unit (Decoder → ALUOp, WE, MUX)
       </text>
 
       {/* 4. ALU (Combinational) */}
@@ -1516,13 +1516,25 @@ export const dataRepresentationAndLogicTopic: Topic = {
           notes: (
             <>
               <p>
-                A <strong>bit</strong> is a single binary digit (<code>0</code> or <code>1</code>). Because raw
-                32- or 64-bit binary strings are unreadable to humans, engineers group bits into{' '}
-                <strong>4-bit nibbles</strong> and write each nibble as one <strong>hexadecimal</strong> digit
-                (<code>0–9, A–F</code>): for example, <code>1111 1011₂ = 0xFB</code>. In any bitfield,{' '}
-                <strong>MSB</strong> denotes the <em>Most Significant Bit</em> (highest power-of-two weight) and{' '}
-                <strong>LSB</strong> denotes the <em>Least Significant Bit</em> (units bit, weight{' '}
+                A <strong>bit</strong> is a single binary digit (<code>0</code> or <code>1</code>). In unsigned binary,
+                each bit position <MathFormula tex="i" /> carries place value <MathFormula tex="2^i" />: in a 4-bit
+                group (<code>8-4-2-1</code>), <code>1011₂ = 1×8 + 0×4 + 1×2 + 1×1 = 11</code>. Because raw 32- or
+                64-bit binary strings are unreadable to humans, engineers group bits into <strong>4-bit nibbles</strong>{' '}
+                and write each nibble as one <strong>hexadecimal</strong> digit (<code>0–9, A–F</code>, where{' '}
+                <code>A=10, B=11, ..., F=15</code>): for example, <code>1011₂ = 0xB</code>, and the 8-bit byte{' '}
+                <code>1111 1011₂ = 0xFB</code> (<code>15×16 + 11 = 251</code> unsigned, or <code>−5</code> signed). In
+                any bitfield, <strong>MSB</strong> denotes the <em>Most Significant Bit</em> (leftmost, highest weight)
+                and <strong>LSB</strong> denotes the <em>Least Significant Bit</em> (rightmost units bit, weight{' '}
                 <MathFormula tex="2^0 = 1" />).
+              </p>
+              <p>
+                <strong>Worked 4-bit &amp; 8-bit hand calculations:</strong> Let’s trace <code>5 + (−5)</code> by hand
+                in 4-bit Two’s Complement: start with <code>+5 = 0101₂</code>, flip all bits (<code>1010₂</code>), and
+                add <code>1</code> to get <code>1011₂</code> (<code>−8 + 0 + 2 + 1 = −5</code>). Adding{' '}
+                <code>0101 + 1011</code> column by column from right to left yields <code>10000₂</code>; dropping the
+                5th carry-out bit leaves <code>0000₂ = 0</code>! In 8-bit signed arithmetic (weights{' '}
+                <code>−128, +64, +32, +16, +8, +4, +2, +1</code>), <code>−5</code> is{' '}
+                <code>1111 1011₂ = 0xFB</code> (<code>−128 + 64 + 32 + 16 + 8 + 2 + 1 = −5</code>).
               </p>
               <p>
                 <strong>How Two’s Complement works mathematically:</strong> For an <MathFormula tex="N" />-bit
@@ -2346,12 +2358,12 @@ export const dataRepresentationAndLogicTopic: Topic = {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                   gap: '0.65rem',
                 }}
               >
                 <Fragment index={0} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--danger)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Setup Constraint → Caps Maximum Clock (GHz)
                     </div>
@@ -2365,7 +2377,7 @@ export const dataRepresentationAndLogicTopic: Topic = {
                 </Fragment>
 
                 <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                  <div className="panel-box" style={{ minWidth: 0, borderTop: '3px solid var(--purple)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
                       2. Hold Constraint → Prevents Fast-Path Corruption
                     </div>

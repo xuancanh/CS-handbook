@@ -128,6 +128,7 @@ function DeviceIoAndInterruptSplitVisual() {
 
           <path d="M 410 42 L 474 42" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#mmio-arr-warn)" />
           <text x="442" y="34" textAnchor="middle" fill="var(--warn)" fontSize="8" fontFamily="monospace">PCIe TLP</text>
+          <text x="442" y="54" textAnchor="middle" fill="var(--text-muted)" fontSize="6.8">(Txn Packet)</text>
 
           <rect x="478" y="14" width="185" height="82" rx="6" fill="color-mix(in srgb, var(--warn) 12%, var(--bg-subtle))" stroke="var(--warn)" strokeWidth="1.5" />
           <text x="570" y="35" textAnchor="middle" fill="var(--warn)" fontSize="10" fontWeight="700" fontFamily="monospace">NIC / NVMe Device BAR</text>
@@ -226,7 +227,8 @@ function ReceiveLivelockVisual() {
         </svg>
         <div style={{ fontSize: '0.77rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
           Above saturation, pure IRQs spend 100% of CPU accepting &amp; dropping packets in Ring 0; user apps starve and
-          useful delivered throughput drops to <strong>zero</strong>.
+          useful delivered throughput drops to <strong>zero</strong>. <strong>NAPI</strong> (Linux New API) switches to
+          budgeted polling under load.
         </div>
       </div>
 
@@ -246,9 +248,10 @@ function ReceiveLivelockVisual() {
             a core even when idle (high power &amp; poor multi-tenancy).
           </div>
           <div>
-            <strong>MSI / MSI-X:</strong> Replaces legacy shared physical IRQ pins with in-band PCIe posted memory writes
-            to LAPIC registers — up to <strong>2,048 independent vectors</strong> per device, steering each NIC RSS queue
-            to a dedicated CPU core with zero lock contention.
+            <strong>MSI / MSI-X (Message Signaled Interrupts-Extended):</strong> Replaces shared physical IRQ pins with
+            in-band PCIe posted memory writes to <strong>LAPIC</strong> (Local APIC per-core interrupt controller)
+            registers — up to <strong>2,048 vectors</strong>/device, steering each NIC <strong>RSS</strong> (Receive Side
+            Scaling 4-tuple hash) queue to a dedicated CPU core with zero lock contention.
           </div>
         </div>
       </div>
@@ -288,11 +291,11 @@ function DmaAndCoherenceVisual() {
 
           {/* RAM: Descriptor Ring + Payload Buffers */}
           <rect x="228" y="10" width="256" height="112" rx="6" fill="var(--bg-subtle)" stroke="var(--purple)" strokeWidth="1.5" />
-          <text x="356" y="28" textAnchor="middle" fill="var(--purple)" fontSize="10" fontWeight="700" fontFamily="monospace">Host DRAM / LLC (Intel DDIO)</text>
+          <text x="356" y="28" textAnchor="middle" fill="var(--purple)" fontSize="9.6" fontWeight="700" fontFamily="monospace">Host DRAM / LLC (Last-Level Cache · DDIO)</text>
 
           <rect x="240" y="36" width="232" height="36" rx="4" fill="color-mix(in srgb, var(--accent) 14%, var(--bg-subtle))" stroke="var(--accent)" />
           <text x="356" y="51" textAnchor="middle" fill="var(--text)" fontSize="8.7" fontWeight="700" fontFamily="monospace">Coherent Descriptor Ring</text>
-          <text x="356" y="64" textAnchor="middle" fill="var(--text-secondary)" fontSize="8.2" fontFamily="monospace">[addr=IOVA | len=1500 | flags | own]</text>
+          <text x="356" y="64" textAnchor="middle" fill="var(--text-secondary)" fontSize="8" fontFamily="monospace">[addr=IOVA (I/O Virt Addr) | len | own]</text>
 
           <rect x="240" y="80" width="232" height="34" rx="4" fill="color-mix(in srgb, var(--ok) 14%, var(--bg-subtle))" stroke="var(--ok)" />
           <text x="356" y="95" textAnchor="middle" fill="var(--ok)" fontSize="8.7" fontWeight="700" fontFamily="monospace">Streaming Packet Payload Pages</text>
@@ -347,9 +350,9 @@ function DmaAndCoherenceVisual() {
             <div className="panel-box-title">2. dma_wmb() Before Doorbell</div>
             <div className="kv-list" style={{ fontSize: '0.76rem' }}>
               <div>
-                Without <code>dma_wmb()</code> (<code>dmb oshst</code> on ARM64 / store fence on Write-Combining MMIO),
-                the doorbell can reach the NIC <em>before</em> the descriptor lands in RAM — causing the NIC to DMA
-                stale garbage!
+                On weakly ordered ARM64, <code>dma_wmb()</code> emits <code>dmb oshst</code> so descriptor stores land
+                before the doorbell reaches the NIC; on x86 (already ordered in TSO), <code>dma_wmb()</code> is a
+                compiler <code>barrier()</code>, while <code>wmb()</code> emits <code>sfence</code> for WC/MMIO.
               </div>
             </div>
           </div>
@@ -360,9 +363,9 @@ function DmaAndCoherenceVisual() {
             <div className="panel-box-title">3. x86 Snooping vs. ARM64 Sync</div>
             <div className="kv-list" style={{ fontSize: '0.76rem' }}>
               <div>
-                <strong>x86-64:</strong> PCIe snoops CPU caches (Intel DDIO injects DMA into LLC);{' '}
-                <code>dma_sync_*</code> is a no-op. <strong>Non-coherent ARM64 SoCs:</strong> must explicitly clean (
-                <code>dc cvac</code>) pre-TX and invalidate (<code>dc ivac</code>) post-RX.
+                <strong>x86-64:</strong> PCIe snoops CPU caches (Intel <strong>DDIO</strong> — Data Direct I/O — injects
+                DMA into LLC, Last-Level Cache); <code>dma_sync_*</code> is a no-op. <strong>Non-coherent ARM64 SoCs:</strong>{' '}
+                must clean (<code>dc cvac</code>) pre-TX &amp; invalidate (<code>dc ivac</code>) post-RX.
               </div>
             </div>
           </div>
@@ -394,42 +397,42 @@ function IommuVisual() {
           </defs>
 
           <rect x="8" y="14" width="175" height="88" rx="6" fill="var(--bg-subtle)" stroke="var(--warn)" strokeWidth="1.5" />
-          <text x="95" y="34" textAnchor="middle" fill="var(--warn)" fontSize="9.8" fontWeight="700" fontFamily="monospace">PCIe Device / SR-IOV VF</text>
-          <text x="95" y="53" textAnchor="middle" fill="var(--text)" fontSize="8.5" fontFamily="monospace">Requester BDF: 03:00.1</text>
-          <text x="95" y="69" textAnchor="middle" fill="var(--accent)" fontSize="8.5" fontFamily="monospace">DMA IOVA: 0x0004_2000</text>
+          <text x="95" y="34" textAnchor="middle" fill="var(--warn)" fontSize="9.5" fontWeight="700" fontFamily="monospace">PCIe Device / SR-IOV VF</text>
+          <text x="95" y="53" textAnchor="middle" fill="var(--text)" fontSize="8.3" fontFamily="monospace">BDF (Bus:Dev.Fn): 03:00.1</text>
+          <text x="95" y="69" textAnchor="middle" fill="var(--accent)" fontSize="8.3" fontFamily="monospace">IOVA (I/O VA): 0x0004_2000</text>
           <text x="95" y="88" textAnchor="middle" fill="var(--text-muted)" fontSize="8">(Cannot see raw Host PA)</text>
 
-          <path d="M 183 58 L 234 58" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#iommu-arr-p)" />
+          <path d="M 183 58 L 228 58" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#iommu-arr-p)" />
 
-          <rect x="238" y="8" width="278" height="100" rx="6" fill="color-mix(in srgb, var(--purple) 10%, var(--bg-subtle))" stroke="var(--purple)" strokeWidth="1.6" />
-          <text x="377" y="26" textAnchor="middle" fill="var(--purple)" fontSize="10" fontWeight="700" fontFamily="monospace">IOMMU Hardware Engine</text>
+          <rect x="232" y="8" width="294" height="100" rx="6" fill="color-mix(in srgb, var(--purple) 10%, var(--bg-subtle))" stroke="var(--purple)" strokeWidth="1.6" />
+          <text x="379" y="26" textAnchor="middle" fill="var(--purple)" fontSize="9.8" fontWeight="700" fontFamily="monospace">IOMMU (I/O MMU Hardware Engine)</text>
 
-          <rect x="250" y="34" width="122" height="34" rx="4" fill="var(--bg-subtle)" stroke="var(--ok)" />
-          <text x="311" y="49" textAnchor="middle" fill="var(--ok)" fontSize="8.6" fontWeight="700" fontFamily="monospace">IOTLB Cache</text>
-          <text x="311" y="62" textAnchor="middle" fill="var(--text-muted)" fontSize="7.8" fontFamily="monospace">(BDF, IOVA) → PA</text>
+          <rect x="244" y="34" width="130" height="34" rx="4" fill="var(--bg-subtle)" stroke="var(--ok)" />
+          <text x="309" y="49" textAnchor="middle" fill="var(--ok)" fontSize="8.4" fontWeight="700" fontFamily="monospace">IOTLB (I/O TLB)</text>
+          <text x="309" y="62" textAnchor="middle" fill="var(--text-muted)" fontSize="7.7" fontFamily="monospace">(BDF, IOVA) → PA</text>
 
-          <rect x="382" y="34" width="122" height="34" rx="4" fill="var(--bg-subtle)" stroke="var(--accent)" />
-          <text x="443" y="49" textAnchor="middle" fill="var(--accent)" fontSize="8.6" fontWeight="700" fontFamily="monospace">Per-BDF Page Table</text>
-          <text x="443" y="62" textAnchor="middle" fill="var(--text-muted)" fontSize="7.8" fontFamily="monospace">4-level walk on miss</text>
+          <rect x="384" y="34" width="130" height="34" rx="4" fill="var(--bg-subtle)" stroke="var(--accent)" />
+          <text x="449" y="49" textAnchor="middle" fill="var(--accent)" fontSize="8.4" fontWeight="700" fontFamily="monospace">Per-BDF Page Table</text>
+          <text x="449" y="62" textAnchor="middle" fill="var(--text-muted)" fontSize="7.7" fontFamily="monospace">4-level walk on miss</text>
 
-          <rect x="250" y="75" width="254" height="25" rx="4" fill="color-mix(in srgb, var(--danger) 14%, var(--bg-subtle))" stroke="var(--danger)" />
-          <text x="377" y="91" textAnchor="middle" fill="var(--danger)" fontSize="8.2" fontWeight="700" fontFamily="monospace">Invalidation Queue (strict sync vs. lazy 10ms batch)</text>
+          <rect x="244" y="75" width="270" height="25" rx="4" fill="color-mix(in srgb, var(--danger) 14%, var(--bg-subtle))" stroke="var(--danger)" />
+          <text x="379" y="91" textAnchor="middle" fill="var(--danger)" fontSize="7.8" fontWeight="700" fontFamily="monospace">Invalidation Queue (strict sync vs. 10ms lazy)</text>
 
           {/* Allowed arrow to Guest/Buffer PA */}
-          <path d="M 516 42 L 580 42" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#iommu-arr-ok)" />
-          <text x="548" y="34" textAnchor="middle" fill="var(--ok)" fontSize="8" fontFamily="monospace">Valid</text>
+          <path d="M 526 42 L 586 42" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#iommu-arr-ok)" />
+          <text x="556" y="34" textAnchor="middle" fill="var(--ok)" fontSize="8" fontFamily="monospace">Valid</text>
 
           {/* Blocked arrow to Host Kernel RAM */}
-          <path d="M 516 84 L 580 84" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="3 3" markerEnd="url(#iommu-arr-d)" />
-          <text x="548" y="77" textAnchor="middle" fill="var(--danger)" fontSize="8" fontFamily="monospace">Fault!</text>
+          <path d="M 526 84 L 586 84" stroke="var(--danger)" strokeWidth="1.8" strokeDasharray="3 3" markerEnd="url(#iommu-arr-d)" />
+          <text x="556" y="77" textAnchor="middle" fill="var(--danger)" fontSize="8" fontFamily="monospace">Fault!</text>
 
-          <rect x="584" y="14" width="268" height="42" rx="5" fill="color-mix(in srgb, var(--ok) 14%, var(--bg-subtle))" stroke="var(--ok)" strokeWidth="1.4" />
-          <text x="718" y="32" textAnchor="middle" fill="var(--ok)" fontSize="9.2" fontWeight="700" fontFamily="monospace">Allowed Host PA (DMA Buffer / VM RAM)</text>
-          <text x="718" y="47" textAnchor="middle" fill="var(--text-secondary)" fontSize="8.1">Mapped exclusively to this BDF’s IOMMU domain</text>
+          <rect x="590" y="14" width="262" height="42" rx="5" fill="color-mix(in srgb, var(--ok) 14%, var(--bg-subtle))" stroke="var(--ok)" strokeWidth="1.4" />
+          <text x="721" y="32" textAnchor="middle" fill="var(--ok)" fontSize="9" fontWeight="700" fontFamily="monospace">Allowed Host PA (DMA Buffer / VM RAM)</text>
+          <text x="721" y="47" textAnchor="middle" fill="var(--text-secondary)" fontSize="8">Mapped exclusively to this BDF’s IOMMU domain</text>
 
-          <rect x="584" y="64" width="268" height="38" rx="5" fill="color-mix(in srgb, var(--danger) 12%, var(--bg-subtle))" stroke="var(--danger)" strokeWidth="1.4" />
-          <text x="718" y="81" textAnchor="middle" fill="var(--danger)" fontSize="9.2" fontWeight="700" fontFamily="monospace">Unmapped Host Kernel RAM → BLOCKED</text>
-          <text x="718" y="94" textAnchor="middle" fill="var(--text-muted)" fontSize="8">Stops rogue PCIe/Thunderbolt &amp; VM escape DMA</text>
+          <rect x="590" y="64" width="262" height="38" rx="5" fill="color-mix(in srgb, var(--danger) 12%, var(--bg-subtle))" stroke="var(--danger)" strokeWidth="1.4" />
+          <text x="721" y="81" textAnchor="middle" fill="var(--danger)" fontSize="9" fontWeight="700" fontFamily="monospace">Unmapped Host Kernel RAM → BLOCKED</text>
+          <text x="721" y="94" textAnchor="middle" fill="var(--text-muted)" fontSize="7.9">Stops rogue PCIe/Thunderbolt &amp; VM escape DMA</text>
         </svg>
       </div>
 
@@ -438,8 +441,9 @@ function IommuVisual() {
           <div className="panel-box-title">VFIO Isolation &amp; Interrupt Remapping</div>
           <div className="kv-list" style={{ fontSize: '0.77rem' }}>
             <div>
-              <strong>VFIO Passthrough:</strong> Assigns an SR-IOV Virtual Function (VF) or NVMe controller straight to a
-              cloud VM while hardware guarantees it can DMA <em>only</em> inside that guest’s physical memory.
+              <strong>VFIO (Virtual Function I/O) Passthrough:</strong> Assigns an <strong>SR-IOV</strong> (Single Root
+              I/O Virtualization) Virtual Function (VF) or NVMe controller straight to a cloud VM while hardware
+              guarantees it can DMA <em>only</em> inside that guest’s physical memory.
             </div>
             <div>
               <strong>Interrupt Remapping:</strong> Intercepts MSI-X writes so untrusted devices cannot forge arbitrary
@@ -457,8 +461,9 @@ function IommuVisual() {
               ~10 ms.
             </div>
             <div>
-              <strong>Zero-Invalidation Pools:</strong> <code>page_pool</code> / <code>AF_XDP</code> UMEM (Sec 7.5.2)
-              pin &amp; map buffers once at startup, avoiding per-packet <code>dma_map/unmap</code>!
+              <strong>Zero-Invalidation Pools:</strong> <code>page_pool</code> / <code>AF_XDP UMEM</code> (Userspace
+              Memory DMA ring, Sec 7.5.2) pin &amp; map buffers once at startup, avoiding per-packet{' '}
+              <code>dma_map/unmap</code>!
             </div>
           </div>
         </div>
@@ -475,9 +480,10 @@ function ClocksourcesAndFixedPointVisual() {
         <div className="kv-list" style={{ fontSize: '0.79rem' }}>
           <div>
             <strong>Clocksource (Reads “Now”):</strong> Free-running monotonic hardware counter. Preferred:{' '}
-            <strong>Invariant TSC</strong> (x86 <code>rdtsc</code>, constant rate across frequency/idle changes) or
-            ARM64 <code>CNTVCT_EL0</code>; fallbacks: <code>HPET</code> / <code>ACPI PM</code> (slow uncached LPC/PCIe
-            MMIO read, ~1 µs!).
+            <strong>Invariant TSC</strong> (x86 <code>rdtsc</code>, constant rate across frequency/idle changes, read in
+            Ring 3 via <strong>vDSO</strong> — Virtual Dynamic Shared Object) or ARM64 <code>CNTVCT_EL0</code>; fallbacks:{' '}
+            <code>HPET</code> (High Precision Event Timer) / <code>ACPI PM</code> (slow uncached <strong>LPC</strong> —
+            Low Pin Count legacy bus — or PCIe MMIO read, ~1 µs!).
           </div>
           <div>
             <strong>Clockevent (Fires Future IRQ):</strong> One-shot programmable timer (LAPIC{' '}
@@ -528,7 +534,7 @@ function PosixClocksAndTimersVisual() {
   const clocks = [
     {
       name: 'CLOCK_REALTIME',
-      behavior: 'Wall-clock UTC epoch. CAN JUMP BACKWARD on NTP step or leap second!',
+      behavior: 'Wall-clock UTC epoch. CAN JUMP BACKWARD on NTP (Network Time Protocol) step or leap second!',
       rule: 'Logs/UI timestamps only — NEVER for timeouts!',
       tone: 'var(--danger)',
     },
@@ -630,7 +636,7 @@ function PosixClocksAndTimersVisual() {
             O(1) hash insert + O(1) doubly-linked list unlink on ACK!
           </text>
           <text x="647" y="116" textAnchor="middle" fill="var(--text-muted)" fontSize="8">
-            Ideal for 1M+ coarse TCP retransmit timers (99% cancelled before ever firing)
+            Ideal for 1M+ coarse TCP RTO (Retransmission Timeout) timers (99% cancelled on ACK)
           </text>
         </svg>
       </div>
@@ -668,16 +674,17 @@ function CStateVsPStateVisual() {
         <div className="kv-list" style={{ fontSize: '0.78rem' }}>
           <div>
             <strong>When Active:</strong> While executing instructions inside <strong>C0</strong> — dynamically scales
-            core clock frequency and voltage (<strong>DVFS</strong>).
+            core clock frequency and voltage (<strong>DVFS</strong> — Dynamic Voltage and Frequency Scaling).
           </div>
           <div>
             <strong><code>schedutil</code> vs. <code>performance</code>:</strong> Default <code>schedutil</code> uses
-            scheduler PELT load to ramp clocks (<strong>1–10 ms lag</strong> on sudden bursts);{' '}
-            <code>scaling_governor=performance</code> locks peak P-state.
+            scheduler <strong>PELT</strong> (Per-Entity Load Tracking) load to ramp clocks (<strong>1–10 ms lag</strong>{' '}
+            on bursts); <code>scaling_governor=performance</code> locks peak P-state.
           </div>
           <div>
-            <strong>Intel HWP / AMD CPPC:</strong> Autonomous ~1 ms on-die hardware DVFS controller — set{' '}
-            <code>energy_performance_preference = performance</code> (<code>EPP=0</code>).
+            <strong>Intel HWP (Hardware P-States) / AMD CPPC (Collaborative Processor Perf Control):</strong> Autonomous
+            ~1 ms on-die hardware DVFS controller — set <code>energy_performance_preference = performance</code> (
+            <code>EPP=0</code>, Energy Performance Preference).
           </div>
           <div>
             <strong>Turbo &amp; AVX-512 Trap:</strong> Heavy 512-bit SIMD triggers a hardware voltage-license switch that{' '}
@@ -921,12 +928,12 @@ export const interruptsDmaClocksTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A 32-core Linux reverse proxy starts dropping packets and spiking p99 latency at only 8 Gbps. `mpstat -P ALL 1` shows CPU 0 pinned at 99% `%soft` (with `ksoftirqd/0` consuming 100% of CPU 0) while CPUs 1–31 sit below 10% utilization. `cat /proc/interrupts` shows millions of NIC RX interrupts incrementing ONLY on CPU 0."
+              scenario="A 32-core Linux reverse proxy starts dropping packets and spiking p99 latency at only 8 Gbps. mpstat -P ALL 1 shows CPU 0 pinned at 99% %soft (with ksoftirqd/0 consuming 100% of CPU 0) while CPUs 1–31 sit below 10% utilization. cat /proc/interrupts shows millions of NIC RX interrupts incrementing ONLY on CPU 0."
               prompt="What is the root cause, and what is the production fix?"
               options={[
                 {
                   id: 'a',
-                  label: 'All NIC RX traffic is hashing to a single RSS queue or all MSI-X IRQ affinities are pinned to CPU 0, saturating CPU 0’s NET_RX_SOFTIRQ / ksoftirqd/0 budget while 31 cores sit idle. Fix: enable multi-queue RSS (`ethtool -L`) and spread `/proc/irq/<N>/smp_affinity_list` 1:1 across cores.',
+                  label: 'All NIC RX traffic is hashing to a single RSS queue or all MSI-X IRQ affinities are pinned to CPU 0, saturating CPU 0’s NET_RX_SOFTIRQ / ksoftirqd/0 budget while 31 cores sit idle. Fix: enable multi-queue RSS (ethtool -L) and spread /proc/irq/<N>/smp_affinity_list 1:1 across cores.',
                   detail: 'Matches 99% %soft on CPU 0 + single-core IRQ counter skew in /proc/interrupts',
                 },
                 {
@@ -946,17 +953,25 @@ export const interruptsDmaClocksTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="When `ksoftirqd/0` hits 100% and `/proc/interrupts` increments exclusively on CPU 0, NAPI is working as designed on that core (preventing HardIRQ livelock by deferring to `ksoftirqd/0`), but all incoming packets are funneled onto a single CPU! Common production culprits include single-queue NIC configuration (`ethtool -l`), broken RSS hash (e.g., un-hashed encapsulated GRE/VXLAN tunnels), or `/proc/irq/<N>/smp_affinity_list` pinned to CPU 0. Enabling multiple RSS queues and pinning each MSI-X vector to its own core scales `NET_RX_SOFTIRQ` linearly across all 32 cores."
+              explanation="When ksoftirqd/0 hits 100% and /proc/interrupts increments exclusively on CPU 0, NAPI is working as designed on that core (preventing HardIRQ livelock by deferring to ksoftirqd/0), but all incoming packets are funneled onto a single CPU! Common production culprits include single-queue NIC configuration (ethtool -l), broken RSS hash (e.g., un-hashed encapsulated GRE/VXLAN tunnels), or /proc/irq/<N>/smp_affinity_list pinned to CPU 0. Enabling multiple RSS queues and pinning each MSI-X vector to its own core scales NET_RX_SOFTIRQ linearly across all 32 cores."
             />
           ),
           terms: ['ksoftirqd', 'NET_RX_SOFTIRQ', 'mpstat', 'smp_affinity_list', 'RSS', 'MSI-X'],
           notes: (
-            <p>
-              Another real-world variant of this exact symptom happens when an application uses a single UDP tunnel (like
-              early WireGuard/VXLAN setups without outer-port entropy): even with 32 RSS queues enabled, identical outer
-              4-tuples hash every packet to the exact same RX queue and CPU core unless RPS (Receive Packet Steering) or
-              inner-header hashing is enabled.
-            </p>
+            <>
+              <p>
+                Notice how <code>mpstat</code> separates the two interrupt tiers: <code>%irq</code> measures time in the
+                sub-microsecond HardIRQ top-half, whereas <code>%soft</code> measures SoftIRQ / <code>ksoftirqd</code>{' '}
+                bottom-half polling. Seeing 99% <code>%soft</code> on a single core means NAPI successfully masked the
+                IRQ, but a single core is carrying the entire NIC’s packet rate alone.
+              </p>
+              <p>
+                Another real-world variant of this exact symptom happens when an application uses a single UDP tunnel
+                (like early WireGuard/VXLAN setups without outer-port entropy): even with 32 RSS queues enabled,
+                identical outer 4-tuples hash every packet to the exact same RX queue and CPU core unless RPS (Receive
+                Packet Steering) or inner-header hashing is enabled.
+              </p>
+            </>
           ),
         },
       ],
@@ -1007,14 +1022,15 @@ export const interruptsDmaClocksTopic: Topic = {
               </ul>
               <Callout kind="invariant" title="Why dma_wmb() Is Mandatory Before Ringing the Doorbell">
                 Submitting a TX packet requires two stores: (1) writing the descriptor in DRAM, and (2) writing the new
-                tail index to the NIC’s MMIO doorbell register. Because weakly ordered CPUs (ARM64, RISC-V, POWER) —
-                and x86 cores using <strong>Write-Combining (WC)</strong> MMIO mappings (which buffer stores into bursts
-                even under x86’s normally strong <strong>TSO</strong> Total Store Order model) — can reorder normal RAM
-                writes past MMIO stores, the driver MUST execute <code>dma_wmb()</code> (<code>dmb oshst</code> outer-shareable
-                store barrier on ARM64) between writing the descriptor and writing the doorbell. On x86-64, Intel{' '}
-                <strong>DDIO (Data Direct I/O)</strong> even injects PCIe DMA directly into Last-Level Cache (LLC),
-                whereas non-coherent ARM64 SoCs require explicit cache-clean (<code>dc cvac</code>) and cache-invalidate
-                (<code>dc ivac</code>) instructions.
+                tail index to the NIC’s MMIO doorbell register. On weakly ordered CPUs (ARM64, RISC-V, POWER), normal
+                cacheable RAM writes can become visible after an MMIO write — so Linux <code>dma_wmb()</code> emits{' '}
+                <code>dmb oshst</code> (outer-shareable store barrier) on ARM64 to drain descriptor stores before the
+                doorbell. On x86-64, normal stores are already ordered under <strong>TSO</strong> (Total Store Order),
+                so <code>dma_wmb()</code> compiles to a compiler <code>barrier()</code> (while full <code>wmb()</code>{' '}
+                emits <code>sfence</code> for Write-Combining <code>WC</code>/<code>MMIO</code> buffers, and standard{' '}
+                <code>writel()</code> enforces MMIO ordering). On x86-64, Intel <strong>DDIO (Data Direct I/O)</strong>{' '}
+                also injects PCIe DMA directly into Last-Level Cache (LLC), whereas non-coherent ARM64 SoCs require
+                explicit cache-clean (<code>dc cvac</code>) and cache-invalidate (<code>dc ivac</code>) instructions.
               </Callout>
             </>
           ),
@@ -1127,11 +1143,20 @@ export const interruptsDmaClocksTopic: Topic = {
           ),
           terms: ['dma_wmb', 'writel_relaxed', 'ARM64 memory model', 'DMA descriptor ring'],
           notes: (
-            <p>
-              This exact class of missing-barrier bug often stays invisible during development on x86-64 (whose TSO memory
-              model preserves normal store-store ordering and whose standard <code>writel()</code> is strongly ordered),
-              only to trigger rare data corruption or IOMMU page faults when deployed to ARM64 servers!
-            </p>
+            <>
+              <p>
+                Notice the subtle architectural asymmetry between <code>writel()</code> and <code>writel_relaxed()</code>{' '}
+                combined with x86 vs. ARM64 memory models: on x86-64, TSO preserves normal store-store ordering and{' '}
+                <code>dma_wmb()</code> is a compiler <code>barrier()</code>, so missing <code>dma_wmb()</code> rarely
+                breaks on x86 unless the compiler reorders stores.
+              </p>
+              <p>
+                When that same driver is ported to ARM64 servers (e.g., AWS Graviton or Ampere Altra),{' '}
+                <code>writel_relaxed()</code> intentionally omits the heavy barrier before the MMIO write — so omitting{' '}
+                <code>dma_wmb()</code> (<code>dmb oshst</code>) lets the doorbell reach the NIC before the descriptor
+                clears the CPU store buffer, triggering rare corrupted packets or IOMMU faults under load!
+              </p>
+            </>
           ),
         },
       ],
@@ -1176,9 +1201,30 @@ export const interruptsDmaClocksTopic: Topic = {
                   pending <code>hrtimer</code>. Under <code>CONFIG_NO_HZ_IDLE</code>, idle cores stop receiving periodic
                   100–1000 Hz ticks so they stay in deep power-saving sleep states; under <code>CONFIG_NO_HZ_FULL</code>,
                   even a busy core running a single pinned thread suppresses scheduler ticks to eliminate OS jitter for
-                  HFT / DPDK / HPC workloads.
+                  tickless scheduler ticks to eliminate OS jitter for HFT / DPDK / HPC workloads.
                 </li>
               </ul>
+              <p>
+                <strong>Walking the Worked Example (Fixed-Point TSC → Nanoseconds):</strong> Why doesn’t the kernel
+                just compute <code>cycles / 2.5</code>? Two reasons: (1) kernel context forbids touching FPU/SIMD
+                registers unless explicitly saved/restored, and (2) 64-bit integer division is ~15–30 cycles vs. 1–3
+                cycles for multiply + shift. Instead, at boot the kernel solves{' '}
+                <code>mult / 2^shift ≈ 10^9 / f_TSC</code> once:
+              </p>
+              <ol>
+                <li>
+                  For a <code>2.5 GHz</code> Invariant TSC, each cycle lasts <code>10^9 / 2.5×10^9 = 0.40 ns</code>.
+                </li>
+                <li>
+                  Choosing <code>shift = 22</code> (<code>2^22 = 4,194,304</code>) gives{' '}
+                  <code>mult = round(0.40 × 4,194,304) = 1,677,722</code>.
+                </li>
+                <li>
+                  On every <code>clock_gettime()</code> call, multiplying <code>Δ = 1,000 cycles</code> by{' '}
+                  <code>1,677,722</code> and right-shifting by <code>22</code> yields <code>400 ns</code> in one integer
+                  multiply and one bit shift — zero floating-point math and zero division!
+                </li>
+              </ol>
               <Callout kind="production" title="Real-World Stack: HFT & Ultra-Low-Latency Trading Systems">
                 Electronic trading and market-data engines compose every mechanism in this topic to achieve sub-microsecond
                 tick-to-trade determinism: cores are pinned via <code>isolcpus</code> + <code>nohz_full</code> (eliminating
@@ -1325,41 +1371,52 @@ export const interruptsDmaClocksTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="After a live VM migration, a Go/Java API server that timestamps every RPC with `clock_gettime(CLOCK_MONOTONIC)` sees CPU usage jump by 25%, with `perf top` suddenly showing heavy Ring 0 time inside `sys_clock_gettime` and `read_hpet` instead of userspace vDSO."
-              prompt="What happened inside the Linux timekeeping subsystem, and why did `clock_gettime()` fall out of vDSO into Ring 0?"
+              scenario="After a live VM migration, a Go/Java API server that timestamps every RPC with clock_gettime(CLOCK_MONOTONIC) sees CPU usage jump by 25%, with perf top suddenly showing heavy Ring 0 time inside sys_clock_gettime and read_hpet instead of userspace vDSO."
+              prompt="What happened inside the Linux timekeeping subsystem, and why did clock_gettime() fall out of vDSO into Ring 0?"
               options={[
                 {
                   id: 'a',
-                  label: 'The kernel clocksource watchdog detected TSC skew across vCPUs and automatically switched `current_clocksource` from `tsc` to `hpet` — disabling Ring 3 vDSO `rdtsc` reads and forcing ~1 µs Ring 0 MMIO reads per call.',
-                  detail: 'Check `/sys/devices/system/clocksource/clocksource0/current_clocksource` immediately!',
+                  label: 'The kernel clocksource watchdog detected TSC skew across vCPUs and automatically switched current_clocksource from tsc to hpet — disabling Ring 3 vDSO rdtsc reads and forcing ~1 µs Ring 0 MMIO reads per call.',
+                  detail: 'Check /sys/devices/system/clocksource/clocksource0/current_clocksource immediately!',
                 },
                 {
                   id: 'b',
-                  label: 'Userspace threads deadlocked on the `vvar` spinlock during an NTP adjustment and fell back to syscalls',
-                  detail: 'vDSO never uses a spinlock — `vvar` is mapped strictly read-only to userspace via a lockless seqlock (`seqcount`) retry loop',
+                  label: 'Userspace threads deadlocked on the vvar spinlock during an NTP adjustment and fell back to syscalls',
+                  detail: 'vDSO never uses a spinlock — vvar is mapped strictly read-only to userspace via a lockless seqlock (seqcount) retry loop',
                 },
                 {
                   id: 'c',
-                  label: '`CLOCK_MONOTONIC` is never accelerated by vDSO; only `CLOCK_REALTIME` runs in userspace',
+                  label: 'CLOCK_MONOTONIC is never accelerated by vDSO; only CLOCK_REALTIME runs in userspace',
                   detail: 'Both CLOCK_MONOTONIC and CLOCK_REALTIME execute in vDSO when backed by Invariant TSC',
                 },
                 {
                   id: 'd',
-                  label: 'Enabling `NO_HZ_IDLE` disabled the CPU timestamp counter permanently',
+                  label: 'Enabling NO_HZ_IDLE disabled the CPU timestamp counter permanently',
                   detail: 'Invariant TSC ticks continuously regardless of NO_HZ tickless settings',
                 },
               ]}
               correctId="a"
-              explanation="Linux continuously runs a clocksource watchdog comparing TSC against a reference timer (HPET/ACPI PM). If hypervisor scheduling or live migration induces TSC skew, Linux marks TSC unstable and falls back to `hpet` (`current_clocksource = hpet`). Because HPET lives behind a privileged, uncached MMIO register that Ring 3 cannot safely read via vDSO, every `clock_gettime()` drops into a full Ring 0 syscall + ~1 µs MMIO bus read — a 50× latency blowup! Notice also why vDSO uses an optimistic `seqcount` retry loop instead of a spinlock: untrusted Ring 3 readers map `vvar` read-only and can never block the kernel writer."
+              explanation="Linux continuously runs a clocksource watchdog comparing TSC against a reference timer (HPET/ACPI PM). If hypervisor scheduling or live migration induces TSC skew, Linux marks TSC unstable and falls back to hpet (current_clocksource = hpet). Because HPET lives behind a privileged, uncached MMIO register that Ring 3 cannot safely read via vDSO, every clock_gettime() drops into a full Ring 0 syscall + ~1 µs MMIO bus read — a 50× latency blowup! Notice also why vDSO uses an optimistic seqcount retry loop instead of a spinlock: untrusted Ring 3 readers map vvar read-only and can never block the kernel writer."
             />
           ),
           terms: ['clocksource', 'Invariant TSC', 'HPET', 'vDSO', 'seqcount', 'CLOCK_MONOTONIC'],
           notes: (
-            <p>
-              Verify in 2 seconds on any Linux host: <code>cat /sys/devices/system/clocksource/clocksource0/current_clocksource</code>{' '}
-              (you want <code>tsc</code> on x86-64 or <code>arch_sys_counter</code> on ARM64, or <code>kvm-clock</code>{' '}
-              on KVM guests with vDSO support).
-            </p>
+            <>
+              <p>
+                Seeing <code>sys_clock_gettime</code> and <code>read_hpet</code> appear in <code>perf top</code> is one
+                of the highest-leverage diagnostics in cloud performance engineering: it immediately signals that{' '}
+                <strong>vDSO acceleration broke</strong> because the kernel clocksource watchdog observed TSC drift and
+                demoted the clocksource to <code>hpet</code> (an uncached LPC/MMIO counter that Ring 3 cannot read
+                safely).
+              </p>
+              <p>
+                Verify in 2 seconds on any Linux host via{' '}
+                <code>cat /sys/devices/system/clocksource/clocksource0/current_clocksource</code> (you want{' '}
+                <code>tsc</code> on x86-64, <code>arch_sys_counter</code> on ARM64, or <code>kvm-clock</code> on KVM
+                guests with vDSO support). Remember also why distractor B is impossible: <code>vvar</code> is mapped
+                read-only to userspace so Ring 3 readers can never take a lock that stalls the kernel writer.
+              </p>
+            </>
           ),
         },
       ],
@@ -1592,7 +1649,7 @@ export const interruptsDmaClocksTopic: Topic = {
                   lines: [23, 24, 25, 26, 27, 28],
                   tag: 'RAII Lifetime',
                   explanation:
-                    'The PM QoS constraint stays active ONLY while fd remains open! The moment close(fd) runs — or the process crashes and the kernel closes its fd table — pm_qos_release() automatically restores normal C-state power saving. Never use a one-shot shell redirect like `echo 0 > /dev/cpu_dma_latency`.',
+                    'The PM QoS constraint stays active ONLY while fd remains open! The moment close(fd) runs — or the process crashes and the kernel closes its fd table — pm_qos_release() automatically restores normal C-state power saving. Never use a one-shot shell redirect like echo 0 > /dev/cpu_dma_latency.',
                 },
               ]}
             />

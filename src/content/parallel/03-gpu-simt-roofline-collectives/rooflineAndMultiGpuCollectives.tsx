@@ -365,8 +365,96 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
       ],
       slides: [
         {
+          id: 'arithmetic-intensity-worked-examples',
+          title: 'Primer: What Is Arithmetic Intensity (FLOP/B) & Small Worked Examples',
+          subtitle: 'Counting floating-point operations vs. off-chip memory bytes by hand before plotting the Roofline',
+          tag: 'Concept · Intuition & Worked Trace',
+          fragments: 2,
+          takeaway:
+            'Arithmetic Intensity I = W / Q measures how many math operations (FLOPs) a kernel performs per byte moved across a memory boundary; elementwise loops sit near 0.17 FLOP/B while B×B matrix tiling multiplies reuse linearly to B/2 FLOP/B.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <div className="panel-box" style={{ background: 'var(--bg-subtle)' }}>
+                <div className="panel-box-title">
+                  Plain-English Meaning: Compute Operations Divided by Memory Traffic
+                </div>
+                <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                  When a GPU runs a kernel, two subsystems race: the <strong>compute cores</strong> (measured in{' '}
+                  <code>TFLOPS</code>, trillions of floating-point ops/sec) and the{' '}
+                  <strong>memory bus</strong> (e.g., HBM3 at <code>3.35 TB/s</code> or PCIe Gen5 at{' '}
+                  <code>64 GB/s</code>). <strong>Arithmetic Intensity</strong>{' '}
+                  <MathFormula tex="I = W / Q" /> tells you how much math (<MathFormula tex="W" /> FLOPs) gets squeezed
+                  out of every byte (<MathFormula tex="Q" />) fetched from slow memory:
+                </p>
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      Worked Example A: FP16 Vector Add (c[i] = a[i] + b[i])
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      For each element <MathFormula tex="i" /> in 16-bit floating point (<strong>2 bytes</strong>): read{' '}
+                      <code>a[i]</code> (2 B), read <code>b[i]</code> (2 B), perform <strong>1 addition</strong> (1
+                      FLOP), and write <code>c[i]</code> (2 B).
+                      <br />
+                      <MathFormula tex="W = 1\text{ FLOP}, \quad Q = 2 + 2 + 2 = 6\text{ B} \implies I = \frac{1}{6} \approx 0.17\text{ FLOP/B}" />
+                      <br />
+                      On H100 (3.35 TB/s HBM3), peak speed is capped at{' '}
+                      <MathFormula tex="3.35 \times 0.17 \approx \mathbf{0.56\text{ TFLOPS}}" />—only{' '}
+                      <strong>0.06%</strong> of Tensor Core peak!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      Worked Example B: Tiled Matrix Multiply (4×4 vs. 128×128 FP16)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      Suppose a square <MathFormula tex="B \times B" /> tile of <MathFormula tex="A" /> and{' '}
+                      <MathFormula tex="B" /> stays in fast on-chip SRAM to compute <MathFormula tex="2B^3" /> FLOPs (a
+                      multiply + add at each step):
+                      <br />
+                      • Tiny <MathFormula tex="4 \times 4" /> tile: <MathFormula tex="W = 2(4^3) = 128" /> FLOPs,{' '}
+                      <MathFormula tex="Q = 2(16)(2\text{ B}) = 64\text{ B} \implies I = \mathbf{2.0\text{ FLOP/B}}" />.
+                      <br />
+                      • Deep <MathFormula tex="128 \times 128" /> tile:{' '}
+                      <MathFormula tex="I = \frac{2B^3}{4B^2} = \frac{B}{2} = \mathbf{64\text{ FLOP/B}}" /> per HBM step
+                      (and <MathFormula tex="&gt; 320" /> with register tiling!).
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Before reading any log–log Roofline chart, practice computing <MathFormula tex="I = W / Q" /> on these
+                two contrasting kernels side by side:
+              </p>
+              <ul>
+                <li>
+                  <strong>Example A (Vector Add):</strong> Every element loaded from High Bandwidth Memory (HBM3) participates
+                  in just one addition and is never touched again. Total traffic per output element is 6 bytes, giving{' '}
+                  <code>0.17 FLOP/B</code>. Even with an infinitely fast GPU core, throughput cannot exceed{' '}
+                  <code>3.35 TB/s × 0.17 FLOP/B = 0.56 TFLOPS</code>.
+                </li>
+                <li>
+                  <strong>Example B (Tiled GEMM):</strong> A <MathFormula tex="4 \times 4" /> square tile multiplies{' '}
+                  <code>4×4×4 = 64</code> multiply-adds (<code>128 FLOPs</code>) after loading only 32 FP16 inputs (
+                  <code>64 bytes</code>) into on-chip SRAM, immediately jumping to <code>2.0 FLOP/B</code>. Scaling
+                  tile size <MathFormula tex="B" /> scales reuse linearly as <MathFormula tex="B/2" /> FLOP/B!
+                </li>
+              </ul>
+            </>
+          ),
+          terms: ['Arithmetic Intensity (FLOP/B)'],
+        },
+        {
           id: 'roofline-model-ridge-point',
-          title: 'Arithmetic Intensity (FLOP/B) & The Roofline Ridge Point',
+          title: 'The Roofline Model & Ridge Point (HBM3 vs. PCIe Gen5)',
           subtitle: 'Predicting whether a General Matrix Multiply (GEMM) hits High Bandwidth Memory (HBM3) / Peripheral Component Interconnect Express (PCIe) limits or Floating-Point Operations per Second (TeraFLOPS) peak at its FLOP/Byte ratio',
           tag: 'Mechanism · Performance Bound',
           fragments: 2,
@@ -430,10 +518,24 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that the Roofline Model is <em>relative to a specific memory boundary</em>. A kernel can be
-                compute-bound with respect to Shared Memory (SRAM, &gt;20 TB/s aggregate across SMs), memory-bound with
-                respect to HBM3 (3.35 TB/s), and catastrophically starved with respect to PCIe Gen5 (64 GB/s).
+                Walk through the log–log Roofline plot above from left to right. The horizontal axis plots{' '}
+                <strong>Arithmetic Intensity</strong> (<MathFormula tex="I" /> in FLOP/B) and the vertical axis plots{' '}
+                <strong>Attainable Performance</strong> (in TFLOPS). Two physical ceilings clamp any kernel:
               </p>
+              <ul>
+                <li>
+                  <strong>The 45° Memory Slope (Green HBM3 Line):</strong> Below the intersection point, performance rises
+                  linearly with reuse as <MathFormula tex="3.35\text{ TB/s} \times I" />. Any kernel on this slope is{' '}
+                  <em>memory-bandwidth bound</em>.
+                </li>
+                <li>
+                  <strong>The Orange Ridge Point (<MathFormula tex="I^* = 295.2\text{ FLOP/B}" />):</strong> Where the
+                  HBM3 slope meets the horizontal <strong>989 TFLOPS</strong> Tensor Core ceiling. Notice the contrast
+                  with the dashed red <strong>PCIe Gen5</strong> line (64 GB/s): its ridge shifts all the way to{' '}
+                  <code>15,453 FLOP/B</code>, slashing a 100 FLOP/B GEMM from <code>335 TFLOPS</code> down to{' '}
+                  <code>6.4 TFLOPS</code>!
+                </li>
+              </ul>
             </>
           ),
           terms: [
@@ -532,6 +634,24 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Read the logarithmic bar chart above from top to bottom to watch a kernel climb the Roofline:
+              </p>
+              <ul>
+                <li>
+                  <strong>Vector Add (0.56 TFLOPS):</strong> At 0.17 FLOP/B, H100 uses only 0.06% of its Tensor Cores.
+                </li>
+                <li>
+                  <strong>Unfused Attention (26.8 TFLOPS):</strong> Writing the giant <MathFormula tex="N \times N" />{' '}
+                  attention matrix out to HBM3 between <MathFormula tex="QK^T" /> and Softmax pins intensity near 8
+                  FLOP/B.
+                </li>
+                <li>
+                  <strong>FlashAttention / 128×128 Tiled GEMM (989 TFLOPS):</strong> Operator Fusion keeps scores inside
+                  on-chip SRAM and updates Softmax online, lifting intensity past <strong>295.2 FLOP/B</strong> so the
+                  GPU hits 100% compute peak—a <strong>1,760× span</strong> from top to bottom bar!
+                </li>
+              </ul>
               <Callout kind="production" title="LLM Prefill vs. Decode Through the Roofline Lens">
                 In Large Language Model (LLM) serving, <strong>Prefill</strong> processes hundreds of prompt tokens in
                 parallel as a large GEMM (<MathFormula tex="I \gg 300" /> FLOP/B → <em>compute-bound</em>), whereas{' '}
@@ -562,6 +682,7 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
           title: 'Diagnostic Check: Roofline Ceiling & Optimization Choice',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 8.2.1',
+          fragments: 0,
           takeaway:
             'When Arithmetic Intensity I < I* = π_peak / β_mem, performance is capped at β_mem · I regardless of Tensor Core FLOPS; only raising FLOP/B (tiling/fusion) or memory bandwidth improves speed.',
           visual: (
@@ -595,10 +716,18 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This is the #1 diagnostic rule of GPU kernel engineering: always compute <MathFormula tex="I = W/Q" />{' '}
-              against <MathFormula tex="I^*" /> before tuning instruction scheduling!
-            </p>
+            <>
+              <p>
+                Always run this two-line diagnostic check on any GPU kernel profile before writing optimization code:
+              </p>
+              <p>
+                First, compare <MathFormula tex="I = 100" /> against the Ridge Point{' '}
+                <MathFormula tex="I^* = 989 / 3.35 = 295.2" />. Since <MathFormula tex="100 &lt; 295.2" />, the kernel
+                lives on the slanted HBM3 memory ceiling: <MathFormula tex="3.35 \times 100 = 335\text{ TFLOPS}" />. That
+                immediately rules out compute-only tricks (like Tensor Core sparsity) and points straight to enlarging SRAM
+                tiles or fusing adjacent kernels.
+              </p>
+            </>
           ),
         },
       ],
@@ -686,10 +815,24 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
           notes: (
             <>
               <p>
-                In 2017, Gibiansky (Baidu) and later Uber’s Horovod / NVIDIA Collective Communications Library (NCCL)
-                popularized Ring AllReduce for deep learning, eliminating the single-node Parameter Server bottleneck on
-                multi-GPU clusters.
+                Trace the 4-GPU Ring AllReduce diagram above from top to bottom. Rather than funnelling all gradients into
+                one central Parameter Server, every GPU sends to its right neighbor and receives from its left neighbor in
+                lockstep:
               </p>
+              <ul>
+                <li>
+                  <strong>Phase 1 (Reduce-Scatter, <MathFormula tex="N - 1" /> steps):</strong> The gradient vector{' '}
+                  <MathFormula tex="M" /> is split into <MathFormula tex="N" /> chunks of size{' '}
+                  <MathFormula tex="M/N" />. In step 1, GPU 0 sends chunk 0 to GPU 1, which adds its own chunk 0; after{' '}
+                  <MathFormula tex="N - 1" /> hops, every GPU holds the complete reduced sum for <em>one distinct shard</em>.
+                </li>
+                <li>
+                  <strong>Phase 2 (AllGather, <MathFormula tex="N - 1" /> steps):</strong> GPUs pass those finalized
+                  chunks around the ring one more time so every GPU receives all <MathFormula tex="N" /> chunks. Total
+                  traffic per GPU is <MathFormula tex="2(N-1)/N \cdot M" />—approaching <MathFormula tex="2M" /> no matter
+                  how many GPUs join! (Popularized in deep learning by Baidu / Horovod / NCCL in 2017.)
+                </li>
+              </ul>
             </>
           ),
           terms: [
@@ -749,6 +892,26 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Compare the three modern fabrics drawn above side by side:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Double Binary Tree):</strong> Cuts synchronization hops from <MathFormula tex="2(N-1)" />{' '}
+                  in a ring down to <MathFormula tex="O(\log N)" /> while pairing two complementary trees so leaves of
+                  Tree 1 act as internal aggregators in Tree 2—keeping 100% link utilization.
+                </li>
+                <li>
+                  <strong>Panel B (NVLink SHARP / NVLS):</strong> Instead of bouncing shards twice between GPUs, each
+                  GPU writes <MathFormula tex="1 \cdot M" /> directly to the NVSwitch ASIC, which sums vectors inside the
+                  switch and hardware-multicasts <MathFormula tex="1 \cdot M" /> back—cutting host-link traffic nearly{' '}
+                  <MathFormula tex="2\times" />.
+                </li>
+                <li>
+                  <strong>Panel C (MoE All-to-All):</strong> Sends personalized token batches to remote Expert GPUs and
+                  collects them back after expert feed-forward layers.
+                </li>
+              </ul>
               <Callout kind="research" title="NVIDIA Collective Communications Library (NCCL) Protocol Selection">
                 NCCL dynamically selects between <strong>Simple</strong> (bulk bandwidth), <strong>LL / LL128</strong>{' '}
                 (Low-Latency 8-byte / 128-byte inline flag protocols avoiding extra memory barriers),{' '}
@@ -857,13 +1020,24 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Remember that FSDP’s forward <code>AllGather</code> + backward <code>AllGather</code> + backward{' '}
-              <code>ReduceScatter</code> moves <MathFormula tex="1.5\times" /> the communication volume of DDP’s single{' '}
-              <code>AllReduce</code> (<MathFormula tex="3 \cdot \frac{N-1}{N}M" /> vs.{' '}
-              <MathFormula tex="2 \cdot \frac{N-1}{N}M" />), trading 50% more link bytes to slash per-GPU parameter,
-              gradient, and optimizer memory by <MathFormula tex="N\times" />!
-            </p>
+            <>
+              <p>
+                Follow the execution timeline inside the PyTorch DDP/FSDP snippet above: backprop computes gradients
+                starting from the <em>last</em> transformer layer (<code>L</code>) backwards to layer 0. Instead of
+                waiting for every layer to finish before calling <code>ncclAllReduce</code> once, gradient hooks bucketing
+                25 MB tensors launch non-blocking collectives on a dedicated CUDA communication stream so{' '}
+                <code>comm_stream</code> transmits Layer <MathFormula tex="k+1" />’s gradients while{' '}
+                <code>compute_stream</code> computes Layer <MathFormula tex="k" />!
+              </p>
+              <p>
+                Compare data volume too: <strong>FSDP</strong> (Zero Redundancy Stage 3) runs forward{' '}
+                <code>AllGather</code> + backward <code>AllGather</code> + backward <code>ReduceScatter</code>, moving{' '}
+                <MathFormula tex="1.5\times" /> the bytes of DDP’s single <code>AllReduce</code> (
+                <MathFormula tex="3 \cdot \frac{N-1}{N}M" /> vs. <MathFormula tex="2 \cdot \frac{N-1}{N}M" />)—a clean
+                trade of 50% more link traffic to cut parameter, gradient, and optimizer memory by{' '}
+                <MathFormula tex="N\times" />.
+              </p>
+            </>
           ),
           references: [
             {
@@ -918,6 +1092,7 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
           title: 'Diagnostic Check: Ring AllReduce vs. Parameter Server Scaling',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 8.2.2',
+          fragments: 0,
           takeaway:
             'Ring AllReduce sends 2(N−1)/N · M bytes per GPU—asymptotically independent of N (bounded by 2M/B)—whereas a single Parameter Server root must transfer 2(N−1) · M bytes.',
           visual: (
@@ -951,12 +1126,25 @@ export const rooflineAndMultiGpuCollectivesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Combining Ring AllReduce with NVLS on NVSwitch systems cuts that 280 MB per-GPU link traffic down to{' '}
-              <MathFormula tex="1 \cdot M = 160\text{ MB}" /> inbound to the switch plus{' '}
-              <MathFormula tex="1 \cdot M = 160\text{ MB}" /> multicast outbound—approaching the theoretical{' '}
-              <MathFormula tex="1\times" /> physical floor!
-            </p>
+            <>
+              <p>
+                Verify both formulas with the exact numbers in the scenario (<MathFormula tex="N = 8, M = 160\text{ MB}" />):
+              </p>
+              <ul>
+                <li>
+                  <strong>Ring AllReduce:</strong> Each GPU splits 160 MB into <MathFormula tex="8" /> shards of{' '}
+                  <code>20 MB</code>. Across <code>7</code> Reduce-Scatter hops plus <code>7</code> AllGather hops (14
+                  steps total), every GPU sends <MathFormula tex="14 \times 20 = 280\text{ MB}" />, taking{' '}
+                  <code>0.28 GB / 400 GB/s = 700 µs</code>.
+                </li>
+                <li>
+                  <strong>Parameter Server vs. NVLS:</strong> A single root ingests <code>7 × 160 = 1,120 MB</code>{' '}
+                  sequentially (4× slower!). Conversely, switching to NVLink SHARP (<strong>NVLS</strong>) on NVSwitch
+                  cuts each GPU’s outbound traffic to <MathFormula tex="1 \cdot M = 160\text{ MB}" /> (plus{' '}
+                  <code>160 MB</code> hardware-multicast inbound).
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

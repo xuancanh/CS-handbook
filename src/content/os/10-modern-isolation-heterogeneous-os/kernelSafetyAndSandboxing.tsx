@@ -50,7 +50,7 @@ function CrowdStrikeBlastRadiusSvg() {
       <rect x="24" y="146" width="356" height="56" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="202" y="165" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--text)">OS Kernel (Ring 0) Stays Alive</text>
       <text x="202" y="182" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">
-        Handles #PF, kills 1 PID, logs core dump; SSH/network stays up to roll back config.
+        Handles #PF (Page Fault), kills 1 PID, logs core; SSH stays up to roll back.
       </text>
 
       {/* Right: Ring 0 CrowdStrike incident */}
@@ -81,8 +81,8 @@ function CrowdStrikeBlastRadiusSvg() {
       <text x="632" y="166" textAnchor="middle" fontSize="8.3" fill="var(--text-secondary)">
         2. Driver loads early at boot → crashes BEFORE network stack can pull a fixed config!
       </text>
-      <text x="632" y="185" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
-        Result: ~8.5 million Windows hosts stuck in boot-loop (manual Safe Mode recovery)
+      <text x="632" y="185" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        Result: ~8.5M Windows hosts in boot-loop (manual Safe Mode recovery)
       </text>
     </svg>
   );
@@ -413,7 +413,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
         {
           id: 'slide-crowdstrike-ring0-blast-radius',
           title: 'Ring-0 Blast Radius: The CrowdStrike Falcon Postmortem',
-          subtitle: 'Why running dynamic parsers inside monolithic Ring 0 turns one OOB read into a global outage',
+          subtitle: 'Why running dynamic parsers inside monolithic Ring 0 turns one OOB (out-of-bounds) read into a global outage',
           tag: 'Concept · Fault Isolation',
           fragments: 3,
           takeaway:
@@ -434,7 +434,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.55rem 0.7rem', borderLeft: '3px solid var(--warn)' }}>
                     <div style={{ fontWeight: 700, marginBottom: '0.2rem' }}>2. Zero Intra-Kernel Isolation</div>
                     <div style={{ color: 'var(--text-secondary)' }}>
-                      On July 19, 2024, the IPC Template Type defined 21 input parameter fields, whereas <code>csagent.sys</code> supplied only 20 input values. When Channel File 291 activated non-wildcard matching on field 21, the driver read out-of-bounds past the 20-element array and dereferenced invalid low address <code>0x000000000000009c</code>—forcing an immediate Windows <strong>BSOD (Bugcheck)</strong>.
+                      On July 19, 2024, the <strong>IPC (Inter-Process Communication)</strong> Template Type defined 21 input parameter fields, whereas <code>csagent.sys</code> supplied only 20 input values. When Channel File 291 activated non-wildcard matching on field 21, the driver read <strong>OOB (out-of-bounds)</strong> past the 20-element array and dereferenced invalid low address <code>0x000000000000009c</code>—forcing an immediate Windows <strong>BSOD (Bugcheck)</strong>.
                     </div>
                   </div>
                 </Fragment>
@@ -488,7 +488,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.5rem 0.7rem', borderLeft: '3px solid var(--accent)' }}>
                     <div style={{ fontWeight: 700, marginBottom: '0.2rem' }}>What Is BPF LSM?</div>
                     <div style={{ color: 'var(--text-secondary)' }}>
-                      Added in Linux 5.7 (<code>CONFIG_BPF_LSM</code>), <strong>BPF LSM</strong> exposes every Linux Security Module hook (<code>file_open</code>, <code>bprm_check_security</code>, <code>socket_connect</code>) to eBPF programs that can actively <em>block</em> operations (returning <code>-EPERM</code>), not just observe them.
+                      Added in Linux 5.7 (<code>CONFIG_BPF_LSM</code>), <strong>BPF LSM</strong> exposes every Linux Security Module hook (<code>file_open</code>, <code>bprm_check_security</code>, <code>socket_connect</code>) to <strong>eBPF (Extended Berkeley Packet Filter)</strong> programs—sandboxed kernel bytecode compiled by the kernel&rsquo;s <strong>JIT (Just-In-Time)</strong> compiler—that can actively <em>block</em> operations (returning <code>-EPERM</code>), not just observe them.
                     </div>
                   </div>
                 </Fragment>
@@ -504,7 +504,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.5rem 0.7rem', borderLeft: '3px solid var(--purple)' }}>
                     <div style={{ fontWeight: 700, marginBottom: '0.2rem' }}>Zero-Downtime Fleet Updates</div>
                     <div style={{ color: 'var(--text-secondary)' }}>
-                      Combined with <strong>BTF / CO-RE</strong>, one compiled policy binary runs safely across Linux 5.15–6.12 kernels and updates policy rules atomically via BPF maps—no kernel module recompilation or reboot.
+                      Combined with <strong>BTF (BPF Type Format)</strong> and <strong>CO-RE (Compile Once &ndash; Run Everywhere)</strong>, one compiled policy binary runs safely across Linux 5.15&ndash;6.12 kernels regardless of kernel <strong>ABI (Application Binary Interface)</strong> struct shifts and updates rules atomically via BPF maps—no module recompilation or reboot.
                     </div>
                   </div>
                 </Fragment>
@@ -568,12 +568,12 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                     lines: [24, 25, 26, 27, 28],
                     tag: 'Temporal Safety',
                     explanation:
-                      'Use-after-free (UAF) and double-free bugs dominate Linux CVE counts (~60–70% of memory-safety CVEs). Rust ownership + Drop ensures every allocation and device registration unwinds cleanly on error paths.',
+                      'Use-after-free (UAF) and double-free bugs dominate Linux CVE counts (~60–70% of memory-safety CVEs). RAII (Resource Acquisition Is Initialization—tying resource cleanup to object lifetime) + Drop ensures every allocation and device registration unwinds cleanly on error paths.',
                   },
                 ]}
               />
               <div className="lab-banner lab-banner--ok" style={{ fontSize: '0.78rem', padding: '0.45rem 0.75rem' }}>
-                <strong>Industry &amp; Research Shift (2020–2026):</strong> Linux merged <strong>Rust-for-Linux</strong> in <strong>6.1</strong> (NVMe/GPU/Binder), Microsoft is moving EDR parsers out of Ring 0, and research explores intralingual/SFI kernels: <strong>Theseus</strong> (OSDI 2020), <strong>KFlex</strong> (SOSP 2024), and <strong>Asterinas Framekernel</strong> (ATC 2025).
+                <strong>Industry &amp; Research Shift (2020–2026):</strong> Linux merged <strong>Rust-for-Linux</strong> in <strong>6.1</strong> (wrapping the kernel&rsquo;s C <strong>FFI — Foreign Function Interface</strong>), Microsoft is moving EDR parsers out of Ring 0, and research explores intralingual/<strong>SFI (Software Fault Isolation — in-process memory/control-flow sandboxing)</strong> kernels: <strong>Theseus</strong> (OSDI 2020), <strong>KFlex</strong> (SOSP 2024), and <strong>Asterinas Framekernel</strong> (ATC 2025).
               </div>
             </div>
           ),
@@ -642,7 +642,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                     to: 'kernel',
                     label: 'landlock_add_rule(ruleset_fd, path_fd="/var/data", READ_ONLY)',
                     detail:
-                      'App attaches an explicit allowlist rule tied to an open directory file descriptor (O_PATH)—immune to symlink path-string races.',
+                      'App attaches an explicit allowlist rule tied to an open directory file descriptor (O_PATH — path-only descriptor without opening file contents)—immune to symlink path-string races.',
                   },
                   {
                     from: 'app',
@@ -672,16 +672,16 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
               />
               <div className="lab-grid-2" style={{ fontSize: '0.76rem' }}>
                 <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--ok)' }}>
-                  <strong>Landlock LSM (Linux 5.13+):</strong> Unprivileged, path-aware access control via open <code>O_PATH</code> FDs—used by Chrome, OpenSSH, and systemd without <code>CAP_SYS_ADMIN</code> or mount namespaces.
+                  <strong>Landlock LSM (Linux 5.13+):</strong> Unprivileged, path-aware access control via open <code>O_PATH</code> (path-only) FDs—used by Chrome, OpenSSH, and systemd without <code>CAP_SYS_ADMIN</code> (broad root-equivalent capability) or mount namespaces.
                 </div>
                 <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--warn)' }}>
-                  <strong><code>seccomp-unotify</code> Pointer TOCTOU:</strong> Traps syscalls to a Ring-3 supervisor. Never inspect pointer strings and resume via <code>FLAG_CONTINUE</code> (sibling threads mutate RAM mid-race!); instead emulate and inject FDs via <code>SECCOMP_IOCTL_NOTIF_ADDFD</code>.
+                  <strong><code>seccomp-unotify</code> Pointer TOCTOU (Time-of-Check to Time-of-Use race):</strong> Traps syscalls to a Ring-3 supervisor. Never inspect pointer strings and resume via <code>FLAG_CONTINUE</code> (sibling threads mutate RAM mid-race!); instead emulate and inject FDs via <code>SECCOMP_IOCTL_NOTIF_ADDFD</code>.
                 </div>
               </div>
               <table className="state-trace-table" style={{ fontSize: '0.72rem' }}>
                 <thead>
                   <tr>
-                    <th>Mechanism (11.1.1)</th>
+                    <th>Mechanism (12.1.1)</th>
                     <th>Privilege</th>
                     <th>Inspection Scope</th>
                     <th>When to Choose (Decision Matrix)</th>
@@ -690,7 +690,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                 <tbody>
                   <tr>
                     <td style={{ fontWeight: 700, color: 'var(--accent)' }}>BPF LSM</td>
-                    <td className="mono">CAP_BPF + LSM</td>
+                    <td className="mono">CAP_BPF (eBPF cap) + LSM</td>
                     <td>Kernel objects (dentry/task)</td>
                     <td>Fleet-wide dynamic MAC policy &amp; runtime EDR enforcement (<code>-EPERM</code> / <code>SIGKILL</code>)</td>
                   </tr>
@@ -715,7 +715,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                 </tbody>
               </table>
               <div className="panel-box mono" style={{ padding: '0.38rem 0.65rem', background: 'var(--bg-subtle)', fontSize: '0.71rem', color: 'var(--text-secondary)' }}>
-                <strong style={{ color: 'var(--text)' }}>11.1 CLI Verification:</strong>{' '}
+                <strong style={{ color: 'var(--text)' }}>12.1 CLI Verification:</strong>{' '}
                 <code>cat /sys/kernel/security/lsm</code> · <code>bpftool prog list</code> ·{' '}
                 <code>grep Seccomp /proc/&lt;pid&gt;/status</code> · <code>sysctl kernel.io_uring_disabled</code>
               </div>
@@ -754,7 +754,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
           id: 'slide-check-kernel-extensibility',
           title: 'Retrieval Check: Ring-0 Blast Radius & Safe Extensibility',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check · 11.1.1',
+          tag: 'Check · 12.1.1',
           visual: (
             <CheckQuestion
               scenario="Your security platform team maintains 50,000 production Linux 6.6 hosts and wants to push hourly dynamic policy rules that synchronously block unauthorized binary executions and sensitive file reads without risking a fleet-wide kernel panic."
@@ -833,12 +833,12 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderLeft: '3px solid var(--ok)' }}>
-                    <strong>Firecracker / Kata (MicroVM):</strong> Gives each workload its own minimal guest Linux kernel behind Intel VT-x / AMD-V &amp; EPT hardware walls, backed by a ~50k-LoC Rust VMM exposing only 4 minimal <code>virtio</code> devices (~125 ms cold boot, ~5 MiB overhead).
+                    <strong>Firecracker / Kata (MicroVM):</strong> Gives each workload its own minimal guest Linux kernel behind Intel VT-x / AMD-V &amp; <strong>EPT (Extended Page Tables)</strong> hardware walls, backed by a ~50k-LoC Rust <strong>VMM (Virtual Machine Monitor)</strong> exposing only 4 minimal <code>virtio</code> devices (~125 ms cold boot, ~5 MiB overhead).
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderLeft: '3px solid var(--purple)' }}>
-                    <strong>WebAssembly / WASI 0.2:</strong> Compiles portable bytecode to native CPU instructions bounded by <strong>Software Fault Isolation (SFI)</strong> and explicit capability imports—achieving ~0.5 ms cold start and ~200 KiB memory footprint!
+                    <strong>WebAssembly / WASI 0.2 (WebAssembly System Interface):</strong> Compiles portable bytecode to native CPU instructions bounded by <strong>SFI (Software Fault Isolation)</strong> and explicit capability imports—achieving ~0.5 ms cold start and ~200 KiB memory footprint!
                   </div>
                 </Fragment>
               </div>
@@ -896,12 +896,12 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
               <div className="lab-grid-3" style={{ fontSize: '0.78rem' }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderLeft: '3px solid var(--purple)' }}>
-                    <strong>1. Software Fault Isolation (SFI):</strong> Instead of hardware VM switches, the Ahead-Of-Time (AOT) compiler (e.g., Cranelift in Wasmtime) emits native code that can only jump to valid function tables (Control-Flow Integrity) and only address memory relative to one pinned base register (<code>R15</code>).
+                    <strong>1. Software Fault Isolation (SFI):</strong> Instead of hardware VM switches, the <strong>AOT (Ahead-Of-Time)</strong> compiler (e.g., Cranelift in Wasmtime) emits native code that can only jump to valid function tables (Control-Flow Integrity) and only address memory via one pinned base register (<code>R15</code>) plus a signed <code>disp32</code> (32-bit displacement) offset.
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.5rem 0.68rem', borderLeft: '3px solid var(--ok)' }}>
-                    <strong>2. Virtual Guard Pages = 0 RAM (VA Capped):</strong> Reserving 6 GiB VA (4 GiB slot + 2 GiB guard) consumes <em>0 DRAM frames</em>. Yet 4-level x86-64 user VA is 128 TiB (<code>128 TiB / 6 GiB ≈ 21,845</code> instances/process, or 16,384 at 8 GiB)—so 80k+ sandboxes require multi-process pooling or smaller static caps!
+                    <strong>2. Virtual Guard Pages = 0 RAM (VA Capped):</strong> Reserving 6 GiB <strong>VA (Virtual Address)</strong> space (4 GiB slot + 2 GiB <code>PROT_NONE</code> [no read/write/exec] guard with <code>MAP_NORESERVE</code> [reserve VA without backing RAM/swap]) consumes <em>0 DRAM frames</em>. Yet 4-level x86-64 user VA is 128 TiB (<code>128 TiB / 6 GiB &approx; 21,845</code> instances/process, or 16,384 at 8 GiB)—so 80k+ sandboxes require multi-process pooling or smaller static caps!
                   </div>
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
@@ -1049,14 +1049,14 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.48rem 0.62rem', borderTop: '3px solid var(--purple)' }}>
                     <strong>Wasm / WASI 0.2</strong>
                     <div style={{ color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-                      Edge FaaS, database/proxy user plugins (Envoy, Fastly Compute, Fermyon Spin, Cloudflare Workers).
+                      Edge <strong>FaaS (Function-as-a-Service)</strong>, database/proxy user plugins (Envoy, Fastly Compute, Fermyon Spin, Cloudflare Workers).
                     </div>
                   </div>
                 </div>
               </Fragment>
               <Fragment index={2} focusMode="highlight">
                 <div className="lab-banner lab-banner--ok" style={{ padding: '0.45rem 0.72rem', fontSize: '0.76rem', lineHeight: 1.45 }}>
-                  <strong>UFFD Snapshot Restore &amp; Defense-in-Depth:</strong> Firecracker cuts 125 ms cold boot to ~5 ms via <strong><code>userfaultfd</code> (UFFD)</strong>—mapping a template memory snapshot so guest RAM faults page-in lazily on demand (plus ACPI <code>VMGENID</code> CSPRNG re-seeding!)—and stacks inside a <code>jailer</code> locked by namespaces, cgroups, seccomp, and <code>kernel.io_uring_disabled=1</code>.
+                  <strong>UFFD Snapshot Restore &amp; Defense-in-Depth:</strong> Firecracker cuts 125 ms cold boot to ~5 ms via <strong><code>userfaultfd</code> (UFFD)</strong>—mapping a template memory snapshot so guest RAM faults page-in lazily on demand (plus ACPI <code>VMGENID</code> [Virtual Machine Generation ID] <strong>CSPRNG</strong> [Cryptographically Secure Pseudo-Random Number Generator] re-seeding!)—and stacks inside a <code>jailer</code> locked by namespaces, cgroups, seccomp, and <code>kernel.io_uring_disabled=1</code>.
                 </div>
               </Fragment>
             </div>
@@ -1085,7 +1085,7 @@ export const kernelSafetyAndSandboxingTopic: Topic = {
           id: 'slide-check-isolation-spectrum',
           title: 'Retrieval Check: Architecting an AI Code-Execution Sandbox',
           subtitle: 'Predict → Observe → Explain',
-          tag: 'Check · 11.1.2',
+          tag: 'Check · 12.1.2',
           visual: (
             <CheckQuestion
               scenario="You are architecting a multi-tenant AI coding-agent platform on bare-metal Linux servers. Users run untrusted Python scripts that pip-install arbitrary C-extension wheels (NumPy, FFmpeg, custom ELF binaries) and perform heavy local file I/O during compilation. You must stop host kernel zero-days (e.g., io_uring UAF) while booting sandboxes in <150 ms."

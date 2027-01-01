@@ -4,9 +4,11 @@ import {
   BitField,
   CheckQuestion,
   CodeWalkthrough,
+  Derivation,
   Fragment,
   MathFormula,
   MetricChart,
+  StateTrace,
 } from '@/primitives';
 import { ThreadsSimdFalseSharingLab } from './labs/ThreadsSimdFalseSharingLab';
 
@@ -350,14 +352,134 @@ export const simdVectorizationAndMemoryLayoutTopic: Topic = {
       ],
       slides: [
         {
-          id: 'simd-vector-lanes',
-          title: 'Vector Register Geometry: Streaming SIMD Extensions (SSE), AVX2, AVX-512 & ARM NEON / Scalable Vector Extension (SVE)',
-          subtitle:
-            'Scaling single-core Floating-Point Operations Per Second (FLOP/s) via 128-, 256-, and 512-bit Advanced Vector Extensions 2 (AVX2) Fused Multiply-Add (FMA) lanes',
-          tag: 'Mechanism · Vector Lanes',
+          id: 'simd-lanes-onramp',
+          title: 'Why Vector Lanes Exist: Scalar Loop (8 Instructions) vs. 1 Packed Vector Op',
+          subtitle: 'Building first-principles intuition for Single Instruction, Multiple Data (SIMD) registers and lanes using an 8-element float addition',
+          tag: 'Concept · Vector On-Ramp',
           fragments: 2,
           takeaway:
-            'SIMD packs 4, 8, or 16 IEEE-754 32-bit floats into a single hardware register, multiplying peak single-core FLOP/s by up to 16× with dual FMA ports.',
+            'A hardware vector register packs multiple independent numbers into side-by-side lanes so one fetched instruction adds 4, 8, or 16 array elements in a single clock step.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderColor: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Plain-English Vector Vocabulary Primer
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>Scalar Instruction:</strong> Operates on <strong>one</strong> number at a time (e.g.,{' '}
+                      <code>addss</code> adds one 32-bit float <code>a[i] + b[i]</code>).
+                    </li>
+                    <li>
+                      <strong>Vector Register:</strong> A wide hardware register (128, 256, or 512 bits) holding several
+                      independent numbers packed side by side.
+                    </li>
+                    <li>
+                      <strong>Vector Lane:</strong> One fixed-width slot inside a vector register (e.g., one 32-bit float
+                      slice inside a 256-bit register = 8 lanes).
+                    </li>
+                    <li>
+                      <strong>Packed / Vector Instruction:</strong> One decoded instruction drives all lanes in parallel
+                      (e.g., <code>vaddps</code> computes 8 additions simultaneously!).
+                    </li>
+                  </ul>
+                </div>
+                <StateTrace
+                  title="Concrete Trace: c[i] = a[i] + b[i] on 8 Floats (i = 0..7)"
+                  columns={['Execution Mode', 'Instructions Decoded', 'Result']}
+                  steps={[
+                    {
+                      label: 'Scalar (1 lane)',
+                      summary: 'CPU fetches, decodes, and executes 8 separate loop iterations—1 element per step.',
+                      state: {
+                        'Registers': '32-bit scalar xmm0[31:0]',
+                        'Add Instructions': '8 × addss (plus 8 loop branch checks)',
+                        'Throughput': '1 float / op',
+                      },
+                    },
+                    {
+                      label: 'SSE / NEON (4 lanes)',
+                      summary: '128-bit register holds 4 × 32-bit floats; loop completes in 2 vector steps.',
+                      state: {
+                        'Registers': '128-bit xmm0..2 ([f3 | f2 | f1 | f0])',
+                        'Add Instructions': '2 × addps (lanes 0..3, then 4..7)',
+                        'Throughput': '4 floats / op (4×)',
+                      },
+                    },
+                    {
+                      label: 'AVX2 (8 lanes)',
+                      summary: '256-bit register packs all 8 × 32-bit floats at once—1 instruction finishes the array!',
+                      status: 'ok',
+                      state: {
+                        'Registers': '256-bit ymm0..2 ([f7..f0])',
+                        'Add Instructions': '1 × vaddps ymm0, ymm1, ymm2',
+                        'Throughput': '8 floats / op (8×)',
+                      },
+                    },
+                  ]}
+                />
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Zero Extra Instruction-Decode Energy</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Fetching and decoding an instruction costs far more energy than adding two numbers. SIMD duplicates
+                      only the cheap <strong>Arithmetic Logic Unit (ALU)</strong> datapaths—sharing one fetch/decode unit
+                      across 8 or 16 lanes!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Orthogonal to Multi-Core MIMD
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Vector lanes live <em>inside</em> every individual CPU core. A 16-core CPU running 8-wide AVX2
+                      executes <MathFormula tex="16 \times 8 = 128" /> float operations simultaneously!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 3-step <code>StateTrace</code> on the right using concrete 8-element arrays{' '}
+                <code>a = [1, 2, 3, 4, 5, 6, 7, 8]</code> and <code>b = [10, 20, 30, 40, 50, 60, 70, 80]</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Scalar (Row 1):</strong> A traditional loop computes <code>c[0] = 1 + 10</code>, increments{' '}
+                  <code>i</code>, checks <code>i &lt; 8</code>, branches, and repeats 8 separate times.
+                </li>
+                <li>
+                  <strong>SSE / NEON 128-bit (Row 2):</strong> Four 32-bit floats fit inside 128 bits (
+                  <MathFormula tex="4 \times 32 = 128" />). Step 1 adds <code>[1, 2, 3, 4] + [10, 20, 30, 40]</code> in
+                  parallel; Step 2 adds <code>[5, 6, 7, 8] + [50, 60, 70, 80]</code>—cutting arithmetic instructions 4×!
+                </li>
+                <li>
+                  <strong>AVX2 256-bit (Row 3):</strong> All eight 32-bit floats fit inside one 256-bit{' '}
+                  <code>ymm</code> register (<MathFormula tex="8 \times 32 = 256" />), finishing all 8 additions in a
+                  single <code>vaddps</code> instruction.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['SIMD Lanes (SSE / AVX2 / AVX-512 / NEON)'],
+        },
+        {
+          id: 'simd-vector-lanes',
+          title: 'Hardware Vector Register Geometry: SSE, AVX2, AVX-512 & ARM NEON / SVE',
+          subtitle:
+            'Inspecting how 128-, 256-, and 512-bit vector registers subdivide into IEEE-754 floating-point and integer lanes',
+          tag: 'Mechanism · Register Geometry',
+          fragments: 2,
+          takeaway:
+            'SIMD registers partition 128, 256, or 512 bits into N = (register_bits / element_bits) independent lanes—so narrower data types like FP16 or INT8 double or quadruple lane count.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <SimdWidthComparisonSvg />
@@ -437,11 +559,12 @@ export const simdVectorizationAndMemoryLayoutTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
-                    <div className="panel-box-title">1. Worked Peak FLOP/s Calculation</div>
+                    <div className="panel-box-title">1. Element Bit-Width Multiplies Lanes</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      On a 3.0 GHz core with two 256-bit AVX2 FMA execution ports:{' '}
-                      <MathFormula tex="2\text{ ports} \times 8\text{ lanes} \times 2\text{ ops (mul+add)} \times 3.0\text{ GHz} = 96\text{ GFLOP/s}" />{' '}
-                      per core—versus only <strong>6 GFLOP/s</strong> for scalar FP32!
+                      Because register size is fixed in bits, a 256-bit <code>ymm</code> register packs{' '}
+                      <MathFormula tex="4 \times \text{FP64}" /> (64-bit), <MathFormula tex="8 \times \text{FP32}" />{' '}
+                      (32-bit), <MathFormula tex="16 \times \text{FP16}" /> (16-bit), or{' '}
+                      <MathFormula tex="32 \times \text{INT8}" /> (8-bit)—quadrupling INT8 ops over FP32!
                     </p>
                   </div>
                 </Fragment>
@@ -451,9 +574,10 @@ export const simdVectorizationAndMemoryLayoutTopic: Topic = {
                       2. Cross-Platform Vector ISAs
                     </div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      x86 evolved from 128-bit Streaming SIMD Extensions (SSE) → 256-bit AVX2 → 512-bit AVX-512.
-                      ARM64 provides 128-bit <strong>NEON</strong> everywhere and Vector-Length Agnostic Scalable Vector
-                      Extension (<strong>SVE</strong>, 128–2048b) on Graviton3/4 &amp; HPC chips.
+                      x86 evolved from 128-bit Streaming SIMD Extensions (SSE, <code>xmm</code>) → 256-bit AVX2 (
+                      <code>ymm</code>) → 512-bit AVX-512 (<code>zmm</code>). ARM64 provides 128-bit <strong>NEON</strong>{' '}
+                      everywhere and Vector-Length Agnostic Scalable Vector Extension (<strong>SVE</strong>, 128–2048b) on
+                      Graviton3/4 &amp; HPC chips.
                     </p>
                   </div>
                 </Fragment>
@@ -463,18 +587,28 @@ export const simdVectorizationAndMemoryLayoutTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice that SIMD width depends on <strong>element bit-width</strong>: a 256-bit <code>ymm</code>{' '}
-                register holds <MathFormula tex="32 \times \text{int8}" />, <MathFormula tex="16 \times \text{fp16}" />,{' '}
-                <MathFormula tex="8 \times \text{float}" />, or <MathFormula tex="4 \times \text{double}" />. Quantizing
-                inference weights from FP32 to INT8 quadruples SIMD throughput per cycle!
+                Inspect both visuals together:
               </p>
+              <ol>
+                <li>
+                  <strong>Top Chart (<code>SimdWidthComparisonSvg</code>):</strong> Watch the lane count double at each
+                  hardware generation for 32-bit IEEE-754 floats: 1 lane (Scalar) → 4 lanes (SSE / NEON 128b) → 8 lanes
+                  (AVX2 256b) → 16 lanes (AVX-512 512b).
+                </li>
+                <li>
+                  <strong>Interactive <code>BitField</code> (<code>ymm0</code>):</strong> Click across Lanes 0–7. Notice how
+                  x86 aliases the bottom 128 bits (<code>[127:0]</code>, teal) as legacy <code>xmm0</code>, while bits{' '}
+                  <code>[255:128]</code> (blue) form the upper half of <code>ymm0</code>. Every lane operates independently—there
+                  is no carry propagation from Lane 0 into Lane 1!
+                </li>
+              </ol>
               <Callout kind="invariant" title="Single Instruction Fetch, Zero Extra Control Overhead">
                 Unlike MIMD cores, adding SIMD lanes duplicates only the Arithmetic Logic Unit (ALU) datapaths—not the
                 instruction decoder, branch predictor, or reorder buffer—making SIMD far more energy-efficient per FLOP.
               </Callout>
             </>
           ),
-          terms: ['SIMD Lanes (SSE / AVX2 / AVX-512 / NEON)', 'Fused Multiply-Add (FMA)'],
+          terms: ['SIMD Lanes (SSE / AVX2 / AVX-512 / NEON)'],
           references: [
             {
               label: 'Intel Intrinsics Guide & Architectures Optimization Reference Manual',
@@ -489,6 +623,96 @@ export const simdVectorizationAndMemoryLayoutTopic: Topic = {
               year: 2024,
             },
           ],
+        },
+        {
+          id: 'simd-fma-peak-flops',
+          title: 'Fused Multiply-Add (FMA) & Worked Peak FLOP/s Calculation',
+          subtitle: 'Computing single-core theoretical peak Floating-Point Operations Per Second from ports, lanes, FMA, and clock rate',
+          tag: 'Mechanism · Throughput Math',
+          fragments: 2,
+          takeaway:
+            'Single-core peak FLOP/s equals (FMA ports) × (register_bits / element_bits) × 2 (FMA ops) × frequency—turning a 3.0 GHz core from 6 GFLOP/s scalar into 96 GFLOP/s under dual-port AVX2.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <Derivation
+                title="Worked Derivation: Peak Single-Core FP32 FLOP/s (3.0 GHz Dual-Port AVX2 Core)"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '1. Lanes per Vector Register (L)',
+                    tex: 'L = \\frac{\\text{Register Width (bits)}}{\\text{Element Width (bits)}} = \\frac{256}{32} = 8\\text{ FP32 lanes}',
+                    note: 'Every 256-bit AVX2 ymm register packs 8 single-precision (32-bit) floats simultaneously.',
+                  },
+                  {
+                    label: '2. Fused Multiply-Add Factor (FMA = 2 FLOPs/lane)',
+                    tex: 'y \\leftarrow a \\cdot x + b \\quad \\text{(1 multiply + 1 add in ONE instruction = 2 FLOPs/lane)}',
+                    note: 'FMA (vfmadd213ps) executes both multiplication and addition with a single final rounding step—delivering 8 × 2 = 16 FLOPs per instruction.',
+                  },
+                  {
+                    label: '3. Execution Ports per Core (P_ports = 2)',
+                    tex: '\\text{FLOPs/cycle} = P_{\\text{ports}} \\times L \\times 2 = 2 \\times 8 \\times 2 = 32\\text{ FLOPs/cycle}',
+                    note: 'Modern x86-64 cores contain 2 independent 256-bit FMA pipelines (Ports 0 & 1) that retire 2 vector FMA instructions every clock cycle.',
+                  },
+                  {
+                    label: '4. Multiply by Clock Frequency (f = 3.0 GHz)',
+                    tex: '\\pi_{\\text{core}} = 32\\text{ FLOPs/cycle} \\times 3.0\\times 10^9\\text{ cycles/s} = 96\\text{ GFLOP/s}',
+                    note: 'Compare with Scalar FP32 (L = 1): 2 × 1 × 2 × 3.0 GHz = 12 GFLOP/s (or 6 GFLOP/s on 1 scalar FMA)—an 8×–16× core throughput multiplier!',
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Scaling to a 64-Core Server</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Multiply <MathFormula tex="96\text{ GFLOP/s}" /> by 64 cores ={' '}
+                      <MathFormula tex="6.14\text{ TFLOP/s}" /> (AVX2) or <MathFormula tex="12.29\text{ TFLOP/s}" />{' '}
+                      (dual-port AVX-512). Without SIMD vectorization, 64 scalar cores stall at just{' '}
+                      <MathFormula tex="0.77\text{ TFLOP/s}" />!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Peak FLOPs Requires Compute-Bound Loops
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Two 256-bit loads/cycle supply 64 B/cycle from L1 cache—plenty for L1-resident math, but{' '}
+                      <strong>off-chip DRAM</strong> (~50–200 GB/s) starves FMA units unless data is reused in registers/cache!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 4-step <code>Derivation</code> above—these exact four numbers let you compute the
+                theoretical peak of <em>any</em> CPU on the back of an envelope:
+              </p>
+              <p>
+                <MathFormula
+                  tex="\pi_{\text{core}} = \text{FMA\_ports} \times \frac{\text{reg\_bits}}{\text{elem\_bits}} \times 2_{\text{FMA}} \times f_{\text{GHz}}"
+                  display
+                />
+              </p>
+              <ol>
+                <li>
+                  <strong>Why FMA counts as 2 FLOPs:</strong> Hardware fuses <MathFormula tex="a \times x + b" /> into a
+                  single pipeline instruction with higher numerical accuracy (only one IEEE-754 rounding at the end instead
+                  of two) and doubles arithmetic density.
+                </li>
+                <li>
+                  <strong>Why real loops fall short:</strong> As Panel 2 warns, hitting 96 GFLOP/s on 1 core requires feeding
+                  operands from <strong>registers or L1 cache</strong>. If every FMA streams fresh arrays from DRAM,
+                  memory bandwidth caps you at a fraction of peak—which motivates our SoA layout and cache-blocking chapters!
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Fused Multiply-Add (FMA)'],
         },
         {
           id: 'predication-masking-vs-branching',
@@ -531,10 +755,25 @@ export const simdVectorizationAndMemoryLayoutTopic: Topic = {
           notes: (
             <>
               <p>
-                Predication is <strong>not</strong> free when one branch is nearly never taken (e.g., 99.9% predictable
-                error handling) or performs an expensive/faulting operation like a function call or division by zero.
-                In AVX2 (which lacks fault-suppressing opmask loads for arbitrary conditionals), you must guard
-                denormal/zero divisors with a blend before dividing.
+                Compare the left and right panels of <code>PredicationMaskingSvg</code> above step by step:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel A (Scalar Branching):</strong> When <code>a[i] &gt; 0</code> alternates randomly, the CPU’s
+                  branch predictor guesses wrong ~50% of the time—flushing ~15–20 pipeline cycles and discarding dozens of
+                  in-flight micro-ops per miss, while also blocking the compiler from vectorizing conditional stores.
+                </li>
+                <li>
+                  <strong>Panel B (8-Lane SIMD Masking):</strong> Look at the 8 boxes <code>L0..L7</code> holding mask{' '}
+                  <code>[1, 0, 1, 1, 0, 0, 1, 0]</code>. A single vector compare (<code>vcmpps</code>) builds that
+                  8-bit mask; the ALU computes the math across all 8 lanes in lockstep, and <code>vblendvps</code> (AVX2)
+                  or opmask <code>k1</code> (AVX-512) writes back only lanes with <code>1 (✓)</code>—zero branch
+                  mispredictions!
+                </li>
+              </ul>
+              <p>
+                Predication is <strong>not</strong> free when one branch is 99.9% predictable or contains expensive/faulting
+                operations like division by zero; in AVX2, guard zero divisors with a blend before dividing.
               </p>
               <Callout kind="pitfall" title="Data-Dependent Loop Exits Break Vectorization">
                 A loop with an early <code>break</code> (<code>if (a[i] == target) break;</code>) cannot trivially run
@@ -592,9 +831,23 @@ export const simdVectorizationAndMemoryLayoutTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always compute peak core FLOP/s from four numbers: <code>ports × (register_bits / element_bits) × FMA(2) × frequency</code>.
-            </p>
+            <>
+              <p>
+                Walk through the two checks in this question:
+              </p>
+              <ol>
+                <li>
+                  <strong>Peak FLOP/s:</strong> Plug the four numbers into{' '}
+                  <code>ports × (reg_bits / elem_bits) × FMA(2) × GHz</code>:{' '}
+                  <MathFormula tex="2 \times (256 / 32) \times 2 \times 4.0\text{ GHz} = 128\text{ GFLOP/s}" />.
+                </li>
+                <li>
+                  <strong>Branching vs. Predication:</strong> Because <code>x[i]</code> alternates sign randomly, a scalar
+                  branch mispredicts 50% of elements (~15–20 cycle pipeline flush each), whereas{' '}
+                  <code>vcmpps + vfmadd213ps + vblendvps</code> runs branchless at 8 elements per vector instruction.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -656,15 +909,28 @@ export const simdVectorizationAndMemoryLayoutTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how Data-Oriented Design (used heavily in game engines, DuckDB columnar execution, Apache Arrow,
-                and physics solvers) is fundamentally about matching memory layout to 64-byte cache lines and 32/64-byte
-                SIMD loads.
+                Compare the two memory layouts in <code>AosVsSoaDiagramSvg</code> row by row:
               </p>
-              <Callout kind="production" title="Columnar Databases = SoA at Scale">
-                Why are analytical engines like DuckDB and ClickHouse 10×–50× faster than row-oriented OLTP engines on
-                aggregations? Because row-oriented storage is <strong>AoS</strong> on disk/RAM, whereas columnar storage
-                is <strong>SoA</strong>—enabling tight SIMD vectorized scans over single columns at full memory bandwidth.
-              </Callout>
+              <ul>
+                <li>
+                  <strong>Panel A (AoS — Array-of-Structures):</strong> Each particle row <code>p[0]..p[3]</code> packs{' '}
+                  <code>[x, y, z, vx]</code> side by side (16 bytes per particle). Notice how the blue <code>x0..x3</code>{' '}
+                  fields are separated by 16-byte gaps! To fill one AVX2 register with <code>x0..x7</code>, the CPU must
+                  issue a slow <code>vgatherdps</code> across multiple cache lines and drag unused <code>y, z</code> fields
+                  over DRAM.
+                </li>
+                <li>
+                  <strong>Panel B (SoA — Structure-of-Arrays):</strong> Every <code>x[0..3]</code> sits contiguously in
+                  row 1 and every <code>vx[0..3]</code> sits contiguously in row 4. One fast unit-stride{' '}
+                  <code>vmovaps</code> loads 8 floats at 100% cache-line efficiency—the exact principle behind columnar
+                  analytics engines like DuckDB and ClickHouse!
+                </li>
+                <li>
+                  <strong>Panel 2 (AoSoA Hybrid):</strong> When structs have 20+ fields, pure SoA opens 20 separate memory
+                  streams (hurting TLB locality); tiling into SIMD-width blocks (<code>x[8], y[8], ...</code>) preserves
+                  unit-stride loads <em>and</em> keeps each particle’s fields nearby.
+                </li>
+              </ul>
             </>
           ),
           terms: ['AoS vs. SoA vs. AoSoA'],
@@ -766,10 +1032,27 @@ float sum_vec(const float * restrict x, int n) {
           notes: (
             <>
               <p>
-                In Rust, mutable borrow exclusivity (<code>&amp;mut [f32]</code> vs. <code>&amp;[f32]</code>) encodes{' '}
-                <code>noalias</code> (the LLVM equivalent of C99 <code>restrict</code>) directly in the type system,
-                allowing LLVM to vectorize slice loops aggressively without runtime pointer-overlap checks.
+                Walk through the 3 blockers in <code>vec_blockers.c</code> above:
               </p>
+              <ol>
+                <li>
+                  <strong>Blocker 1 (Aliasing, lines 1–4):</strong> Without <code>restrict</code>, the compiler assumes{' '}
+                  <code>out</code> and <code>in</code> might overlap in memory (e.g., <code>out == in + 1</code>), forcing
+                  a runtime overlap check or scalar loop. In Rust, <code>&amp;mut [f32]</code> vs. <code>&amp;[f32]</code>{' '}
+                  proves <code>noalias</code> at compile time!
+                </li>
+                <li>
+                  <strong>Blocker 2 (True Recurrence, lines 6–9):</strong> Because <code>a[i]</code> reads{' '}
+                  <code>a[i - 1]</code> written on the prior step, lanes <code>0..7</code> depend sequentially on each
+                  other and cannot run in one vector op without algorithmic reformulation (e.g., Chapter 4’s parallel prefix
+                  scan).
+                </li>
+                <li>
+                  <strong>Blocker 3 (FP Reassociation, lines 11–17):</strong> IEEE-754 addition is non-associative, so{' '}
+                  <code>#pragma omp simd reduction(+:s)</code> explicitly authorizes the compiler to accumulate 8 independent
+                  vector lanes and sum them at the end.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Avoid Global -ffast-math in Financial/NaN-Sensitive Code">
                 While <code>-ffast-math</code> enables FP reduction vectorization, it also disables <code>NaN</code>/<code>Inf</code>{' '}
                 checks globally across the compilation unit. Prefer scoped <code>#pragma omp simd reduction</code>,{' '}
@@ -871,6 +1154,22 @@ float sum_vec(const float * restrict x, int n) {
           ),
           notes: (
             <>
+              <p>
+                Read the <code>MetricChart</code> above from top to bottom to see how memory layout and vector width
+                compound:
+              </p>
+              <ul>
+                <li>
+                  <strong>AoS Scalar → AoS Gather (1.0× → 1.8×):</strong> Simply turning on AVX2 without fixing{' '}
+                  <code>AoS</code> memory layout barely helps (<code>1.8×</code>), because strided{' '}
+                  <code>vgatherdps</code> still drags unused bytes across cache lines.
+                </li>
+                <li>
+                  <strong>SoA Unit-Stride AVX2 / AVX-512 (7.4× → 12.6×):</strong> Switching to contiguous{' '}
+                  <code>SoA</code> unlocks 100% cache-line density and full 8-wide/16-wide FMA throughput when the working
+                  set fits in cache.
+                </li>
+              </ul>
               <p>
                 <strong>Staff-Level Production CLI Playbook:</strong>
               </p>
@@ -985,11 +1284,26 @@ float sum_vec(const float * restrict x, int n) {
             />
           ),
           notes: (
-            <p>
-              Notice how thread-level scaling (removing False Sharing across cores) and instruction-level vectorization
-              (removing AoS gather stalls inside each core) multiply together: fixing only one leaves 4×–8× performance
-              on the table.
-            </p>
+            <>
+              <p>
+                Walk through both halves of the answer so you see how Chapter 1’s two major themes (cross-core coherence
+                and intra-core SIMD layout) combine:
+              </p>
+              <ol>
+                <li>
+                  <strong>Cross-Core Fix (False Sharing):</strong> All 4 threads’ 8-byte counters (32 bytes total) sit on
+                  the exact same 64-byte cache line, causing continuous MESI RFO ping-pong. Padding with{' '}
+                  <code>alignas(64)</code> (or keeping thread-local counters) keeps every core’s writes in its own local{' '}
+                  <code>Modified (M)</code> cache line.
+                </li>
+                <li>
+                  <strong>Intra-Core Fix (AoS → SoA):</strong> Reading only 8 bytes out of each 64-byte{' '}
+                  <code>Particle</code> wastes 87.5% of every fetched cache line and forces gather loads. Splitting into
+                  contiguous <code>SoA</code> arrays with <code>restrict</code> unlocks unit-stride 8-wide AVX2 FMA
+                  execution!
+                </li>
+              </ol>
+            </>
           ),
         },
       ],

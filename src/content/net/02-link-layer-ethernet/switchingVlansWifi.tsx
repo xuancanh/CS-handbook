@@ -57,8 +57,8 @@ function HubVsSwitchSvg() {
       <line x1="244" y1="98" x2="288" y2="80" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="4 3" />
       <line x1="244" y1="112" x2="288" y2="136" stroke="var(--danger)" strokeWidth="1.5" strokeDasharray="4 3" />
 
-      <text x="190" y="172" textAnchor="middle" fontSize="9.8" fontWeight="650" fill="var(--danger)">
-        If A &amp; B speak together → Voltage COLLISION! Aggregate = 1× link
+      <text x="190" y="172" textAnchor="middle" fontSize="9.2" fontWeight="650" fill="var(--danger)">
+        If A &amp; B talk together → COLLISION! Shared 1× link
       </text>
 
       {/* Right: L2 Switch */}
@@ -71,11 +71,11 @@ function HubVsSwitchSvg() {
       </text>
 
       {/* Switch Box */}
-      <rect x="512" y="76" width="136" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.8" />
+      <rect x="498" y="76" width="164" height="58" rx="7" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.8" />
       <text x="580" y="99" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         L2 Switch ASIC
       </text>
-      <text x="580" y="116" textAnchor="middle" fontSize="9" className="mono" fill="var(--ok)">
+      <text x="580" y="116" textAnchor="middle" fontSize="8.5" className="mono" fill="var(--ok)">
         A→P1 · B→P2 · C→P3 · D→P4
       </text>
 
@@ -98,14 +98,14 @@ function HubVsSwitchSvg() {
       </text>
 
       {/* Simultaneous parallel unicast flows */}
-      <line x1="472" y1="80" x2="512" y2="94" stroke="var(--accent)" strokeWidth="2.4" />
-      <line x1="648" y1="94" x2="688" y2="80" stroke="var(--accent)" strokeWidth="2.4" />
+      <line x1="472" y1="80" x2="498" y2="94" stroke="var(--accent)" strokeWidth="2.4" />
+      <line x1="662" y1="94" x2="688" y2="80" stroke="var(--accent)" strokeWidth="2.4" />
 
-      <line x1="472" y1="136" x2="512" y2="116" stroke="var(--purple)" strokeWidth="2.4" />
-      <line x1="648" y1="116" x2="688" y2="136" stroke="var(--purple)" strokeWidth="2.4" />
+      <line x1="472" y1="136" x2="498" y2="116" stroke="var(--purple)" strokeWidth="2.4" />
+      <line x1="662" y1="116" x2="688" y2="136" stroke="var(--purple)" strokeWidth="2.4" />
 
-      <text x="580" y="172" textAnchor="middle" fontSize="9.8" fontWeight="650" fill="var(--ok)">
-        A→C AND B→D transmit simultaneously at full 10 Gbps each! Zero collisions.
+      <text x="580" y="172" textAnchor="middle" fontSize="9.1" fontWeight="650" fill="var(--ok)">
+        A→C &amp; B→D run at full 10 Gbps each in parallel! Zero collisions.
       </text>
     </svg>
   );
@@ -128,77 +128,77 @@ function BroadcastStormSvg() {
         1 ARP Broadcast →
       </text>
 
-      <line x1="146" y1="109" x2="218" y2="109" stroke="var(--warn)" strokeWidth="2.5" />
-      <polygon points="220,109 210,104 210,114" fill="var(--warn)" />
+      <line x1="146" y1="109" x2="210" y2="109" stroke="var(--warn)" strokeWidth="2.5" />
+      <polygon points="212,109 202,104 202,114" fill="var(--warn)" />
 
       {/* SW-1 */}
-      <rect x="220" y="78" width="114" height="62" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" />
-      <text x="277" y="102" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
+      <rect x="212" y="78" width="124" height="62" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" />
+      <text x="274" y="102" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
         SW-1
       </text>
-      <text x="277" y="119" textAnchor="middle" fontSize="9" className="mono" fill="var(--danger)">
+      <text x="274" y="119" textAnchor="middle" fontSize="8.6" className="mono" fill="var(--danger)">
         CPU 100% · Flapping!
       </text>
-      <text x="277" y="132" textAnchor="middle" fontSize="8.5" className="mono" fill="var(--text-muted)">
+      <text x="274" y="132" textAnchor="middle" fontSize="8.5" className="mono" fill="var(--text-muted)">
         AA:01 ↔ P2 / P3
       </text>
 
       {/* SW-2 (Top Right) */}
-      <rect x="448" y="18" width="114" height="56" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" />
-      <text x="505" y="42" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
+      <rect x="440" y="18" width="124" height="56" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" />
+      <text x="502" y="42" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
         SW-2
       </text>
-      <text x="505" y="59" textAnchor="middle" fontSize="9" className="mono" fill="var(--danger)">
+      <text x="502" y="59" textAnchor="middle" fontSize="8.8" className="mono" fill="var(--danger)">
         Floods both ways!
       </text>
 
       {/* SW-3 (Bottom Right) */}
-      <rect x="448" y="144" width="114" height="56" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" />
-      <text x="505" y="168" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
+      <rect x="440" y="144" width="124" height="56" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" />
+      <text x="502" y="168" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
         SW-3
       </text>
-      <text x="505" y="185" textAnchor="middle" fontSize="9" className="mono" fill="var(--danger)">
+      <text x="502" y="185" textAnchor="middle" fontSize="8.8" className="mono" fill="var(--danger)">
         Floods both ways!
       </text>
 
       {/* Triangle Loop Links */}
-      <line x1="334" y1="92" x2="448" y2="54" stroke="var(--danger)" strokeWidth="2.5" />
-      <line x1="334" y1="126" x2="448" y2="164" stroke="var(--danger)" strokeWidth="2.5" />
-      <line x1="505" y1="74" x2="505" y2="144" stroke="var(--danger)" strokeWidth="3" strokeDasharray="6 3" />
+      <line x1="336" y1="92" x2="440" y2="54" stroke="var(--danger)" strokeWidth="2.5" />
+      <line x1="336" y1="126" x2="440" y2="164" stroke="var(--danger)" strokeWidth="2.5" />
+      <line x1="502" y1="74" x2="502" y2="144" stroke="var(--danger)" strokeWidth="3" strokeDasharray="6 3" />
 
       {/* Spinning loop badges */}
-      <rect x="378" y="96" width="114" height="26" rx="13" fill="var(--danger)" />
-      <text x="435" y="113" textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffffff">
+      <rect x="372" y="96" width="118" height="26" rx="13" fill="var(--danger)" />
+      <text x="431" y="113" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#ffffff">
         ∞ LOOP · NO TTL!
       </text>
 
       {/* Explanation Card on Right */}
-      <rect x="582" y="16" width="186" height="186" rx="9" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
-      <text x="675" y="37" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+      <rect x="574" y="16" width="196" height="186" rx="9" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
+      <text x="672" y="37" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--danger)">
         Why a Simple Loop Melts Down
       </text>
-      <text x="593" y="59" fontSize="9" className="mono" fill="var(--text-secondary)">
+      <text x="585" y="59" fontSize="8.5" className="mono" fill="var(--text-secondary)">
         1 ARP → 2 immortal copies
       </text>
-      <text x="593" y="75" fontSize="9" className="mono" fill="var(--warn)">
+      <text x="585" y="75" fontSize="8.5" className="mono" fill="var(--warn)">
         (CW + CCW orbiting forever!)
       </text>
-      <text x="593" y="96" fontSize="9" className="mono" fill="var(--danger)">
+      <text x="585" y="96" fontSize="8.5" className="mono" fill="var(--danger)">
         + MAC flapping → unicast floods
       </text>
-      <text x="593" y="113" fontSize="9" className="mono" fill="var(--danger)" fontWeight="700">
+      <text x="585" y="113" fontSize="8.5" className="mono" fill="var(--danger)" fontWeight="700">
         + Every new ARP adds +2 copies
       </text>
-      <text x="593" y="135" fontSize="8.8" fill="var(--text-muted)">
+      <text x="585" y="135" fontSize="8.6" fill="var(--text-muted)">
         Degree ≥ 3 intersecting loops
       </text>
-      <text x="593" y="148" fontSize="8.8" fill="var(--text-muted)">
+      <text x="585" y="148" fontSize="8.6" fill="var(--text-muted)">
         multiply 2ⁿ per hop; even a
       </text>
-      <text x="593" y="161" fontSize="8.8" fill="var(--text-muted)">
+      <text x="585" y="161" fontSize="8.6" fill="var(--text-muted)">
         simple triangle hits 100% link
       </text>
-      <text x="593" y="176" fontSize="8.8" fontWeight="700" fill="var(--danger)">
+      <text x="585" y="176" fontSize="8.6" fontWeight="700" fill="var(--danger)">
         saturation with ZERO TTL!
       </text>
     </svg>
@@ -280,8 +280,8 @@ function StpTriangleSvg() {
       <text x="127" y="159" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="#fff">
         DP
       </text>
-      <rect x="139" y="172" width="32" height="15" rx="3" fill="var(--danger)" />
-      <text x="155" y="183" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="#fff">
+      <rect x="136" y="172" width="38" height="15" rx="3" fill="var(--danger)" />
+      <text x="155" y="183" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="#fff">
         BLK ✕
       </text>
 
@@ -303,79 +303,79 @@ function LacpMlagSvg() {
       aria-label="Dual-homed server using LACP 802.1AX bonded active-active across two Top-of-Rack switches joined by an MLAG Peer-Link plus LLDP neighbor discovery"
     >
       {/* Logical MLAG Outer Frame */}
-      <rect x="126" y="10" width="528" height="92" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" strokeDasharray="6 4" fillOpacity="0.45" />
-      <text x="390" y="27" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
+      <rect x="110" y="10" width="560" height="92" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" strokeDasharray="6 4" fillOpacity="0.45" />
+      <text x="390" y="27" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--accent)">
         MLAG Pair (Multi-Chassis Link Aggregation) — Appears as 1 Logical Switch (No STP Blocking!)
       </text>
 
       {/* Leaf-1 */}
-      <rect x="152" y="38" width="176" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
-      <text x="240" y="59" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <rect x="134" y="38" width="176" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
+      <text x="222" y="59" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
         ToR Switch Leaf-1
       </text>
-      <text x="240" y="77" textAnchor="middle" fontSize="9" className="mono" fill="var(--ok)">
+      <text x="222" y="77" textAnchor="middle" fontSize="8.8" className="mono" fill="var(--ok)">
         Port Eth1/1 · ACTIVE (25G)
       </text>
 
       {/* Leaf-2 */}
-      <rect x="452" y="38" width="176" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
-      <text x="540" y="59" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <rect x="470" y="38" width="176" height="52" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="2" />
+      <text x="558" y="59" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
         ToR Switch Leaf-2
       </text>
-      <text x="540" y="77" textAnchor="middle" fontSize="9" className="mono" fill="var(--ok)">
+      <text x="558" y="77" textAnchor="middle" fontSize="8.8" className="mono" fill="var(--ok)">
         Port Eth1/1 · ACTIVE (25G)
       </text>
 
       {/* MLAG Peer-Link */}
-      <line x1="328" y1="58" x2="452" y2="58" stroke="var(--purple)" strokeWidth="2.8" />
-      <line x1="328" y1="68" x2="452" y2="68" stroke="var(--purple)" strokeWidth="2.8" />
+      <line x1="310" y1="58" x2="470" y2="58" stroke="var(--purple)" strokeWidth="2.8" />
+      <line x1="310" y1="68" x2="470" y2="68" stroke="var(--purple)" strokeWidth="2.8" />
       <text x="390" y="52" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--purple)">
         MLAG Peer-Link
       </text>
-      <text x="390" y="83" textAnchor="middle" fontSize="8.2" className="mono" fill="var(--text-muted)">
+      <text x="390" y="83" textAnchor="middle" fontSize="8.1" className="mono" fill="var(--text-muted)">
         Syncs MAC/ARP + Keepalive
       </text>
 
       {/* Dual-Homed Server */}
-      <rect x="246" y="132" width="288" height="52" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
-      <text x="390" y="153" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <rect x="218" y="132" width="344" height="52" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
+      <text x="390" y="153" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
         Dual-Homed Server (Linux bond0 · LACP 802.1AX)
       </text>
-      <text x="390" y="171" textAnchor="middle" fontSize="9" className="mono" fill="var(--ok)">
+      <text x="390" y="171" textAnchor="middle" fontSize="8.4" className="mono" fill="var(--ok)">
         eth0 (25G) + eth1 (25G) = 50G Active-Active · Zero STP Block
       </text>
 
       {/* LACP Active Links */}
-      <line x1="240" y1="90" x2="318" y2="132" stroke="var(--ok)" strokeWidth="2.8" />
-      <line x1="540" y1="90" x2="462" y2="132" stroke="var(--ok)" strokeWidth="2.8" />
+      <line x1="222" y1="90" x2="318" y2="132" stroke="var(--ok)" strokeWidth="2.8" />
+      <line x1="558" y1="90" x2="462" y2="132" stroke="var(--ok)" strokeWidth="2.8" />
 
       {/* LACP Ring Badge */}
-      <ellipse cx="390" cy="112" rx="108" ry="12" fill="none" stroke="var(--warn)" strokeWidth="1.6" strokeDasharray="5 3" />
-      <rect x="330" y="103" width="120" height="17" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="390" y="114.5" textAnchor="middle" fontSize="8.4" fontWeight="700" className="mono" fill="var(--warn)">
+      <ellipse cx="390" cy="112" rx="112" ry="12" fill="none" stroke="var(--warn)" strokeWidth="1.6" strokeDasharray="5 3" />
+      <rect x="328" y="103" width="124" height="17" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="390" y="114.5" textAnchor="middle" fontSize="8.3" fontWeight="700" className="mono" fill="var(--warn)">
         LACPDU + LLDP TLVs
       </text>
 
       {/* Left/Right LLDP Discovery Badges */}
-      <rect x="14" y="124" width="194" height="56" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="111" y="142" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--accent)">
+      <rect x="12" y="124" width="194" height="56" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="109" y="142" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--accent)">
         LLDP (802.1AB) Auto-Map
       </text>
-      <text x="111" y="157" textAnchor="middle" fontSize="8.5" className="mono" fill="var(--text-secondary)">
+      <text x="109" y="157" textAnchor="middle" fontSize="8.5" className="mono" fill="var(--text-secondary)">
         eth0 ↔ leaf-01:Eth1/1
       </text>
-      <text x="111" y="171" textAnchor="middle" fontSize="8.5" className="mono" fill="var(--text-muted)">
+      <text x="109" y="171" textAnchor="middle" fontSize="8.5" className="mono" fill="var(--text-muted)">
         eth1 ↔ leaf-02:Eth1/1
       </text>
 
-      <rect x="572" y="124" width="194" height="56" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="669" y="142" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--ok)">
+      <rect x="574" y="124" width="194" height="56" rx="7" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="671" y="142" textAnchor="middle" fontSize="9.3" fontWeight="700" fill="var(--ok)">
         Hitless Maintenance
       </text>
-      <text x="669" y="157" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="671" y="157" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         Reboot Leaf-1 for OS upgrade →
       </text>
-      <text x="669" y="171" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--ok)">
+      <text x="671" y="171" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--ok)">
         Leaf-2 carries 100% traffic!
       </text>
     </svg>
@@ -513,10 +513,10 @@ function HiddenTerminalSvg() {
         fillOpacity="0.45"
       />
 
-      <text x="112" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">
+      <text x="156" y="42" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--accent)">
         Station A’s Radio Range
       </text>
-      <text x="668" y="34" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">
+      <text x="624" y="42" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">
         Station C’s Radio Range
       </text>
 
@@ -545,33 +545,33 @@ function HiddenTerminalSvg() {
       </text>
 
       {/* Access Point B (Overlap Zone) */}
-      <rect x="326" y="76" width="128" height="68" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2.2" />
-      <text x="390" y="99" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <rect x="322" y="76" width="136" height="68" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2.2" />
+      <text x="390" y="99" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--text)">
         Access Point (B)
       </text>
-      <text x="390" y="117" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">
+      <text x="390" y="117" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--danger)">
         ⚡ COLLISION!
       </text>
-      <text x="390" y="134" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="390" y="134" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
         A + C signals garble here
       </text>
 
       {/* Simultaneous Transmit Arrows */}
-      <line x1="188" y1="110" x2="320" y2="110" stroke="var(--accent)" strokeWidth="2.6" />
-      <polygon points="324,110 314,105 314,115" fill="var(--accent)" />
-      <text x="254" y="102" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--accent)">
+      <line x1="188" y1="110" x2="316" y2="110" stroke="var(--accent)" strokeWidth="2.6" />
+      <polygon points="320,110 310,105 310,115" fill="var(--accent)" />
+      <text x="252" y="102" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--accent)">
         Frame A →
       </text>
 
-      <line x1="592" y1="110" x2="460" y2="110" stroke="var(--purple)" strokeWidth="2.6" />
-      <polygon points="456,110 466,105 466,115" fill="var(--purple)" />
-      <text x="526" y="102" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">
+      <line x1="592" y1="110" x2="464" y2="110" stroke="var(--purple)" strokeWidth="2.6" />
+      <polygon points="460,110 470,105 470,115" fill="var(--purple)" />
+      <text x="528" y="102" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--purple)">
         ← Frame C
       </text>
 
       {/* Bottom warning */}
-      <rect x="190" y="176" width="400" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="390" y="194" textAnchor="middle" fontSize="9.8" fontWeight="650" fill="var(--warn)">
+      <rect x="150" y="176" width="480" height="28" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="390" y="194" textAnchor="middle" fontSize="9.4" fontWeight="650" fill="var(--warn)">
         Neither A nor C detects the collision — both finish sending wasted frames!
       </text>
     </svg>
@@ -591,15 +591,15 @@ function OfdmVsOfdmaSvg() {
       <text x="194" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--text)">
         Wi-Fi 5 (802.11ac) — OFDM (1 User at a Time)
       </text>
-      <text x="194" y="46" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-        Even a tiny packet takes ALL subcarriers → fixed preamble + backoff dominate airtime
+      <text x="194" y="46" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+        Tiny packets still hog ALL 80 MHz → preamble &amp; backoff waste airtime
       </text>
 
       {/* Axes */}
       <text x="26" y="112" fontSize="9" fill="var(--text-muted)" transform="rotate(-90 26 112)" textAnchor="middle">
         Frequency (80 MHz)
       </text>
-      <text x="200" y="182" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+      <text x="194" y="182" textAnchor="middle" fontSize="8.4" fill="var(--text-muted)">
         Time → (Every device must re-contend + send its own PHY preamble + ACK)
       </text>
 
@@ -648,8 +648,8 @@ function OfdmVsOfdmaSvg() {
       <text x="581" y="31" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--ok)">
         Wi-Fi 6 / 7 (802.11ax / be) — OFDMA (Multi-User RUs)
       </text>
-      <text x="581" y="46" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
-        Subcarriers sliced into Resource Units (RUs) → 4 devices share 1 preamble IN PARALLEL!
+      <text x="581" y="46" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">
+        Subcarriers split into Resource Units (RUs) → 4 devices share 1 preamble!
       </text>
 
       {/* Shared Trigger/Preamble bar */}
@@ -770,7 +770,7 @@ export const switchingVlansWifiTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ height: '100%', padding: '0.68rem 0.82rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      Store-and-Forward (~1–3 µs)
+                      Store-and-Forward <span style={{ textTransform: 'none' }}>(~1–3 µs)</span>
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
                       Standard datacenter switches buffer the <em>entire</em> incoming frame (up to
@@ -860,8 +860,8 @@ export const switchingVlansWifiTopic: Topic = {
                 <div>
                   <strong>Broadcast Domain</strong> = the set of all NICs that receive each other’s{' '}
                   <code>FF:FF:FF:FF:FF:FF</code> L2 broadcasts. Switches isolate{' '}
-                  <em>collision domains</em> per port, yet all connected switches in the same VLAN
-                  share <strong>one Broadcast Domain</strong>.
+                  <em>collision domains</em> per port, yet all connected switches in the same{' '}
+                  <strong>VLAN (Virtual LAN)</strong> share <strong>one Broadcast Domain</strong>.
                 </div>
               </div>
               <div className="lab-grid-3">
@@ -945,70 +945,72 @@ export const switchingVlansWifiTopic: Topic = {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'minmax(250px, 0.78fr) minmax(420px, 1.48fr)',
+                  gridTemplateColumns: 'minmax(0, 0.85fr) minmax(0, 1.35fr)',
                   gap: '0.75rem',
                   alignItems: 'stretch',
                 }}
               >
-                <div className="panel-box" style={{ padding: '0.6rem 0.7rem', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <div className="panel-box" style={{ padding: '0.6rem 0.7rem', display: 'flex', flexDirection: 'column', justifyContent: 'center', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.3rem', textAlign: 'center' }}>
                     Converged Spanning Tree Roles
                   </div>
                   <StpTriangleSvg />
                 </div>
 
-                <StateTrace
-                  title="STP Convergence on 3-Switch Triangle (1 GbE Links = IEEE Cost 4)"
-                  columns={['Switch / Link', 'STP State', 'Transition']}
-                  steps={[
-                    {
-                      label: 'Boot: Everyone Claims Root',
-                      summary:
-                        'On power-up, switches exchange BPDUs (Bridge Protocol Data Units) advertising Bridge ID = (Priority, MAC). Initially each switch thinks it is the Root Bridge.',
-                      state: {
-                        'SW-1 (4096:01)': 'Claims Root · Listening',
-                        'SW-2 (32768:02)': 'Claims Root · Listening',
-                        'SW-3 (32768:03)': 'Claims Root · Listening',
-                        'SW-2 ↔ SW-3': 'Not forwarding yet (preventing boot loop)',
+                <div style={{ minWidth: 0 }}>
+                  <StateTrace
+                    title="STP Convergence on 3-Switch Triangle (1 GbE Links = IEEE Cost 4)"
+                    columns={['Switch / Link', 'STP State', 'Transition']}
+                    steps={[
+                      {
+                        label: 'Boot: Everyone Claims Root',
+                        summary:
+                          'On power-up, switches exchange BPDUs (Bridge Protocol Data Units) advertising Bridge ID = (Priority, MAC). Initially each switch thinks it is the Root Bridge.',
+                        state: {
+                          'SW-1 (4096:01)': 'Claims Root · Listening',
+                          'SW-2 (32768:02)': 'Claims Root · Listening',
+                          'SW-3 (32768:03)': 'Claims Root · Listening',
+                          'SW-2 ↔ SW-3': 'Not forwarding yet (preventing boot loop)',
+                        },
                       },
-                    },
-                    {
-                      label: 'Root Bridge Elected (Lowest ID)',
-                      summary:
-                        'SW-1 has the lowest Bridge ID (Priority 4096) and wins Root Bridge! SW-2 and SW-3 compute shortest path cost to SW-1 (1 GbE link = IEEE Cost 4).',
-                      state: {
-                        'SW-1 (4096:01)': 'ROOT BRIDGE · All ports Designated (DP)',
-                        'SW-2 (32768:02)': 'Port→SW-1 = Root Port (RP, Cost 4)',
-                        'SW-3 (32768:03)': 'Port→SW-1 = Root Port (RP, Cost 4)',
-                        'SW-2 ↔ SW-3': 'Tie-break: SW-2 (MAC 02) beats SW-3 (MAC 03)',
+                      {
+                        label: 'Root Bridge Elected (Lowest ID)',
+                        summary:
+                          'SW-1 has the lowest Bridge ID (Priority 4096) and wins Root Bridge! SW-2 and SW-3 compute shortest path cost to SW-1 (1 GbE link = IEEE Cost 4).',
+                        state: {
+                          'SW-1 (4096:01)': 'ROOT BRIDGE · All ports Designated (DP)',
+                          'SW-2 (32768:02)': 'Port→SW-1 = Root Port (RP, Cost 4)',
+                          'SW-3 (32768:03)': 'Port→SW-1 = Root Port (RP, Cost 4)',
+                          'SW-2 ↔ SW-3': 'Tie-break: SW-2 (MAC 02) beats SW-3 (MAC 03)',
+                        },
                       },
-                    },
-                    {
-                      label: 'Loop Broken! Backup Port Blocked',
-                      summary:
-                        'SW-3 puts its port toward SW-2 into BLOCKING (Discarding) state: it drops all data/broadcast frames (loop broken!) while still listening for BPDUs.',
-                      status: 'ok',
-                      state: {
-                        'SW-1 (4096:01)': 'ROOT BRIDGE · Forwarding P1, P2',
-                        'SW-2 (32768:02)': 'Forwarding toward SW-1 (RP) & SW-3 (DP)',
-                        'SW-3 (32768:03)': 'RP→SW-1 Forwarding · Port→SW-2 BLOCKED',
-                        'SW-2 ↔ SW-3': 'BLOCKED (0% data traffic · Standby failover)',
+                      {
+                        label: 'Loop Broken! Backup Port Blocked',
+                        summary:
+                          'SW-3 puts its port toward SW-2 into BLOCKING (Discarding) state: it drops all data/broadcast frames (loop broken!) while still listening for BPDUs.',
+                        status: 'ok',
+                        state: {
+                          'SW-1 (4096:01)': 'ROOT BRIDGE · Forwarding P1, P2',
+                          'SW-2 (32768:02)': 'Forwarding toward SW-1 (RP) & SW-3 (DP)',
+                          'SW-3 (32768:03)': 'RP→SW-1 Forwarding · Port→SW-2 BLOCKED',
+                          'SW-2 ↔ SW-3': 'BLOCKED (0% data traffic · Standby failover)',
+                        },
                       },
-                    },
-                    {
-                      label: 'Fiber Cut Failover (RSTP 802.1w)',
-                      summary:
-                        'If link SW-1 ↔ SW-3 is cut, SW-3 unblocks its standby port to SW-2. Classic 802.1D took 30–50 s; modern RSTP (802.1w) reconverges in < 1 second!',
-                      status: 'ok',
-                      state: {
-                        'SW-1 (4096:01)': 'ROOT BRIDGE · Forwarding via SW-2',
-                        'SW-2 (32768:02)': 'Forwarding SW-1 ↔ SW-3 transit',
-                        'SW-3 (32768:03)': 'Port→SW-2 promoted to Root Port (Forwarding!)',
-                        'SW-2 ↔ SW-3': 'ACTIVE · Connectivity restored in < 1 s',
+                      {
+                        label: 'Fiber Cut Failover (RSTP 802.1w)',
+                        summary:
+                          'If link SW-1 ↔ SW-3 is cut, SW-3 unblocks its standby port to SW-2. Classic 802.1D took 30–50 s; modern RSTP (802.1w) reconverges in < 1 second!',
+                        status: 'ok',
+                        state: {
+                          'SW-1 (4096:01)': 'ROOT BRIDGE · Forwarding via SW-2',
+                          'SW-2 (32768:02)': 'Forwarding SW-1 ↔ SW-3 transit',
+                          'SW-3 (32768:03)': 'Port→SW-2 promoted to Root Port (Forwarding!)',
+                          'SW-2 ↔ SW-3': 'ACTIVE · Connectivity restored in < 1 s',
+                        },
                       },
-                    },
-                  ]}
-                />
+                    ]}
+                  />
+                </div>
               </div>
 
               <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.8rem', padding: '0.48rem 0.8rem' }}>
@@ -1086,7 +1088,7 @@ export const switchingVlansWifiTopic: Topic = {
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <strong>LACP (Link Aggregation Control Protocol)</strong> negotiates a bonded
                       logical link (<code>bond0</code> / Port-Channel) and drops miswired cables
-                      before they blackhole traffic. <strong>MLAG (Multi-Chassis LAG)</strong> syncs
+                      before they blackhole traffic. <strong>MLAG (Multi-Chassis Link Aggregation)</strong> syncs
                       two physical ToR switches over a Peer-Link so they look like{' '}
                       <em>one logical switch</em>—giving 2× bandwidth, zero STP blocking, and
                       hitless switch upgrades!
@@ -1198,7 +1200,7 @@ export const switchingVlansWifiTopic: Topic = {
                     widthWeight: 0.9,
                     tone: 'teal',
                     description:
-                      'Priority Code Point (IEEE 802.1p): 8 hardware QoS (Quality of Service) priority queues—e.g., voice/control frames or lossless RoCEv2 AI GPU traffic (RDMA over Ethernet, Ch 7) beat bulk backups.',
+                      'Priority Code Point (IEEE 802.1p): 8 hardware QoS (Quality of Service) priority queues—e.g., voice/control frames or lossless RoCEv2 (RDMA over Converged Ethernet v2; RDMA = Remote Direct Memory Access) AI GPU traffic (Ch 7) beat bulk backups.',
                   },
                   {
                     id: 'q-dei',
@@ -1220,7 +1222,7 @@ export const switchingVlansWifiTopic: Topic = {
                     description:
                       '12-bit Virtual LAN identifier (0 and 4095 are reserved → 4,094 usable VLANs). Switches partition their MAC forwarding table and broadcast flooding strictly per VID.',
                     hardwareEffect:
-                      'Why multi-tenant clouds outgrew VLANs: 4,094 isolated customer networks is nowhere near enough for AWS/GCP/Azure—motivating 24-bit VXLAN virtual tunnel overlays (16.7 million networks, Ch 7).',
+                      'Why multi-tenant clouds outgrew VLANs: 4,094 isolated customer networks is nowhere near enough for AWS/GCP/Azure—motivating 24-bit VXLAN (Virtual Extensible LAN) virtual tunnel overlays (16.7 million networks, Ch 7).',
                   },
                   {
                     id: 'q-type',
@@ -1376,12 +1378,39 @@ export const switchingVlansWifiTopic: Topic = {
           notes: (
             <>
               <p>
+                Walk through the 4 options using Ethernet header and 802.1Q VLAN isolation rules:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A is wrong:</strong> Layer 3 IP headers carry a TTL/Hop Limit, but
+                  Layer 2 Ethernet II and ARP frames have <em>zero</em> TTL field—so looping L2
+                  frames never expire.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> Cut-through vs. store-and-forward only changes
+                  per-switch latency, not broadcast replication; any switch floods broadcasts out
+                  all ports in the same VLAN.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> STP was disabled on VLAN 10 ports (causing the
+                  loop); VLAN 20 didn’t see the ARP flood because 802.1Q isolates broadcast domains
+                  by VID, not because STP blocked VLAN 20.
+                </li>
+                <li>
+                  <strong>Why B is right:</strong> With STP disabled on VLAN 10, every L2 broadcast
+                  splits into immortal orbiting copies across the Switch A ↔ Switch B loop while MAC
+                  table flapping floods unicast too—saturating the 10GbE links. Because switches
+                  scope MAC learning and flooding strictly per 802.1Q VLAN ID, VLAN 20 hosts never
+                  receive VLAN 10’s flooded frames.
+                </li>
+              </ul>
+              <Callout kind="pitfall" title="Shared Control-Plane Blast Radius">
                 Notice the subtle systems nuance: VLANs provide clean <em>logical</em> broadcast
                 domain isolation, but if two VLANs share the same physical switch backplane or
                 control-plane CPU, an unchecked storm in VLAN 10 can still starve the switch’s
-                management plane. That is why production switches combine RSTP/BPDU Guard,
-                per-port Storm Control, and L3 Clos designs.
-              </p>
+                management plane. Production switches combine RSTP/BPDU Guard, per-port Storm
+                Control, and L3 Clos designs.
+              </Callout>
             </>
           ),
         },
@@ -1457,18 +1486,45 @@ export const switchingVlansWifiTopic: Topic = {
           notes: (
             <>
               <p>
-                Random-access protocols look deceptively simple—just transmit when you have data and retry after a
-                collision—yet without mathematical bounds, random access collapses catastrophically under load.
+                Walk step-by-step through the four equations in the derivation above to see why Wi-Fi
+                needs both carrier sensing and exponential backoff:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 — Pure ALOHA (18.4% ceiling):</strong> When stations transmit
+                  immediately without slotting or listening, any frame sent at <code>t₀</code> of
+                  length <code>T</code> collides if another node starts anywhere in{' '}
+                  <code>(t₀ − T, t₀ + T)</code>—a <code>2T</code> vulnerable window. Under Poisson
+                  load <code>G</code>, zero collisions occur with probability{' '}
+                  <code>e⁻²ᴳ</code>, giving <code>S = G·e⁻²ᴳ</code> which peaks at{' '}
+                  <code>G = 0.5</code> (<code>1/(2e) ≈ 18.4%</code>).
+                </li>
+                <li>
+                  <strong>Step 2 — Slotted ALOHA (36.8% ceiling):</strong> Synchronizing starts to
+                  discrete slot ticks halves the vulnerable window from <code>2T</code> to{' '}
+                  <code>T</code>, giving <code>S = G·e⁻ᴳ</code> peaking at <code>G = 1</code> (
+                  <code>1/e ≈ 36.8%</code>).
+                </li>
+                <li>
+                  <strong>Step 3 — Kleinrock &amp; Lam Bistability (1975):</strong> Without
+                  adaptive backoff, pushing offered load past <code>G = 1</code> triggers a runaway
+                  backlog: collisions force retransmissions, which raise <code>G</code> further,
+                  driving throughput <code>S → 0</code> (drift collapse).
+                </li>
+                <li>
+                  <strong>Step 4 — Bianchi’s 802.11 DCF Markov Model (2000):</strong> Real Wi-Fi
+                  avoids drift collapse in two ways: Carrier Sensing shrinks collision intervals
+                  from full data frames to short idle/DIFS slots, and Binary Exponential Backoff
+                  doubles the contention window <code>W</code> up to <code>2ᵐW</code> on collision
+                  probability <code>p</code>, automatically lowering per-slot attempt rate{' '}
+                  <code>τ</code> as active stations <code>n</code> grow!
+                </li>
+              </ol>
               <Callout kind="invariant" title="Why Carrier Sensing & Adaptive Backoff Are Essential">
                 Pure and Slotted ALOHA transmit blindly without listening first, capping efficiency at{' '}
-                <strong>18.4%</strong> and <strong>36.8%</strong>—and Kleinrock &amp; Lam (1975) proved that
-                fixed-retry ALOHA exhibits <strong>bistable drift collapse</strong> once backlog crosses the
-                channel’s unstable equilibrium. Sensing the medium first (CSMA) cuts the vulnerable window to
-                one propagation delay, and <strong>Binary Exponential Backoff</strong> (modeled exactly by
-                Giuseppe Bianchi’s 2000 2D Markov chain for IEEE 802.11 DCF) throttles per-slot attempt
-                probability <code>τ</code> as <code>n</code> grows so throughput stays near saturation rather
-                than collapsing to zero.
+                <strong>18.4%</strong> and <strong>36.8%</strong>. Sensing the medium first (CSMA)
+                plus <strong>Binary Exponential Backoff</strong> keeps 802.11 DCF throughput stable
+                under heavy contention instead of collapsing to zero.
               </Callout>
             </>
           ),
@@ -1999,6 +2055,33 @@ export const switchingVlansWifiTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through the 4 options to connect RF physics to 802.11 MAC behavior:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why B is wrong:</strong> STP resolves loops between wired Layer 2
+                  switches, not simultaneous wireless uploads to one Access Point.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> Wi-Fi does <em>not</em> use CSMA/CD—a radio
+                  cannot hear collisions while transmitting due to 10⁸× self-interference, and
+                  radio waves actually travel <em>faster</em> in air (~300,000 km/s) than signals
+                  in copper/glass!
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> Two laptops from the same vendor share an OUI
+                  prefix, not a full 48-bit MAC, and ARP poisoning steals L2 traffic rather than
+                  causing RF collisions.
+                </li>
+                <li>
+                  <strong>Why A is right:</strong> The concrete shaft blocks radio waves between the
+                  two laptops, creating a textbook <strong>Hidden Terminal Problem</strong>: both
+                  sense idle air, send full 1,500-byte frames simultaneously, and collide blindly at
+                  the AP. RTS/CTS (or Wi-Fi 6 Trigger-Frame OFDMA) solves this because the AP
+                  broadcasts CTS/Trigger to <em>both</em> laptops, setting the rival’s NAV timer.
+                </li>
+              </ul>
               <p>
                 This completes Layer 2! Notice the exact open problem Chapter 2 leaves behind:
                 <strong>MAC addresses are flat and L2 broadcasts only scale inside one VLAN/LAN.</strong>{' '}

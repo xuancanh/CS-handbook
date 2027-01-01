@@ -426,8 +426,8 @@ export const correctnessAndConsensusHierarchyTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <HistoryTimelineSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. History H &amp; Program Order</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       We model an asynchronous shared-memory system as a <strong>History H</strong>: a finite sequence of{' '}
@@ -437,8 +437,8 @@ export const correctnessAndConsensusHierarchyTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box">
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">2. Real-Time Partial Order (≺_H)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Operation <MathFormula tex="op_1" /> strictly precedes <MathFormula tex="op_2" /> in real time (
@@ -524,8 +524,8 @@ export const correctnessAndConsensusHierarchyTopic: Topic = {
                 ]}
               />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Sequential Consistency (Lamport 1979)</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       History <MathFormula tex="H" /> is SC iff there exists a valid sequential execution{' '}
@@ -534,8 +534,8 @@ export const correctnessAndConsensusHierarchyTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Linearizability (Herlihy &amp; Wing 1990)
                     </div>
@@ -594,8 +594,8 @@ export const correctnessAndConsensusHierarchyTopic: Topic = {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <LocalityCompositionSvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       1. Why SC Fails Modularity
                     </div>
@@ -606,8 +606,8 @@ export const correctnessAndConsensusHierarchyTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Why Linearizability Composes For Free
                     </div>
@@ -718,8 +718,18 @@ export const correctnessAndConsensusHierarchyTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why Option B is backwards: Sequential Consistency does <em>not</em> enforce cross-thread real-time
-                order, whereas Linearizability does.
+                <strong>Walkthrough of the Timeline:</strong> Draw the three intervals on a clock line: <code>T1</code>’s{' '}
+                <code>W(R, 42)</code> ends at <code>t=5 ms</code>, strictly before <code>T2</code>’s <code>R(R)</code>{' '}
+                begins at <code>t=8 ms</code>. Under <strong>Sequential Consistency</strong>, only per-thread program
+                order matters; since <code>T1</code>, <code>T2</code>, and <code>T3</code> are separate threads, SC can
+                place <code>T2</code> first (<code>0</code>), then <code>T1</code> (<code>42</code>), then{' '}
+                <code>T3</code> (<code>42</code>).
+              </p>
+              <p>
+                Under <strong>Linearizability</strong>, however, <code>T1 ≺_H T2</code> in real time forbids ordering{' '}
+                <code>T2</code> before <code>T1</code>—so returning <code>0</code> is illegal. Notice why Option B is
+                backwards: SC ignores cross-thread real-time order, whereas Linearizability enforces it (which is also
+                why Linearizability satisfies the Locality Theorem and composes across objects).
               </p>
             </>
           ),
@@ -989,8 +999,8 @@ Value decide(int tid, Value my_val) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
               <ConsensusHierarchySvg />
               <div className="lab-grid-2">
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box">
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ minWidth: 0 }}>
                     <div className="panel-box-title">1. Why CAS Gives CN = ∞</div>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       Initialize <code>decision = ⊥</code>. Every thread <MathFormula tex="T_i" /> executes{' '}
@@ -1000,8 +1010,8 @@ Value decide(int tid, Value my_val) {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
                       2. Herlihy’s Universal Construction
                     </div>
@@ -1150,8 +1160,8 @@ Value decide(int tid, Value my_val) {
             'Prove atomicity with objdump, catch races with -fsanitize=thread and loom, pinpoint CAS/lock bouncing via perf c2c / perf lock contention, and watch cgroup throttling cliffs.',
           visual: (
             <div className="lab-grid-2">
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box">
+              <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ minWidth: 0 }}>
                   <div className="panel-box-title">1. Live CLI &amp; Verification Diagnostics</div>
                   <pre style={{ margin: '0 0 0.55rem', padding: '0.55rem', background: 'var(--bg-code)', borderRadius: 6, fontSize: '0.74rem', overflowX: 'auto' }}>
                     <code>{`# Cache-line bouncing (HITM) on contended CAS/locks:
@@ -1178,8 +1188,8 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                   </p>
                 </div>
               </Fragment>
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderColor: 'var(--danger-border)' }}>
+              <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                <div className="panel-box" style={{ borderColor: 'var(--danger-border)', minWidth: 0 }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                     2. Where Model Assumptions Break in Production
                   </div>
@@ -1222,9 +1232,9 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
                 <li>
                   <strong>Cancellation &amp; Reclamation Cliffs:</strong> In Rust async runtimes,{' '}
                   <code>tokio::select!</code> can drop a future mid-<code>.await</code> (Ch 9), and in Epoch-Based
-                  Reclamation (EBR, Ch 5), a single stalled reader pins retired nodes in memory until OOM. On GPUs
-                  (<em>Parallel Computing</em> Ch 7), stride-32 shared-memory accesses trigger bank conflicts fixed by
-                  index padding <code>idx + (idx &gt;&gt; 5)</code>.
+                  Reclamation (EBR, Ch 5), a single stalled reader pins retired nodes in memory until OOM. Similarly, on
+                  GPUs—where 32 threads execute in lockstep (a warp) accessing 32-bank on-chip SRAM—stride-32 memory
+                  accesses serialize all 32 lanes onto a single bank unless padded via <code>idx + (idx &gt;&gt; 5)</code>.
                 </li>
                 <li>
                   <strong><code>loom</code> vs. <code>-fsanitize=thread</code> (TSan):</strong> TSan detects data races
@@ -1368,9 +1378,19 @@ ncu --metrics l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum ./gpu_app
           notes: (
             <>
               <p>
-                Notice why Option A confuses Wait-Free with Lock-Free and confuses hardware memory barriers with
-                Herlihy Consensus Numbers: even with full Sequential Consistency barriers, atomic Read/Write registers
-                still only have <code>CN = 1</code>!
+                <strong>Walkthrough of Progress vs. Consensus Power:</strong> Option A confuses <em>Wait-Free</em>{' '}
+                (every thread finishes in bounded steps, even <code>T1</code> if running) with <em>Lock-Free</em>{' '}
+                (the system as a whole keeps advancing while <code>T1</code> is paused by the OS). It also confuses
+                memory ordering barriers with synchronization power: even on an ideal Sequentially Consistent machine,
+                atomic Read/Write registers still only have Consensus Number <code>CN = 1</code> and cannot solve
+                wait-free 2-thread consensus.
+              </p>
+              <p>
+                Option B wrongly describes a blocking lock, and Option D swaps Consensus Numbers (<code>FAA</code> has{' '}
+                <code>CN = 2</code>, not <code>1</code>). Only Option C gets both halves right: Lock-Freedom keeps{' '}
+                <code>T2</code> and <code>T3</code> advancing while <code>T1</code> stalls, and implementing wait-free
+                queues for <code>N ≥ 3</code> threads requires an object with <code>CN ≥ N</code> such as{' '}
+                <code>CAS</code> or <code>LL/SC</code>.
               </p>
             </>
           ),

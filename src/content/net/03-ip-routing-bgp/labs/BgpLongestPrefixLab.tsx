@@ -635,7 +635,7 @@ export function BgpLongestPrefixLab({ lockedMode }: BgpLongestPrefixLabProps = {
 
           {/* Topology SVG + Live FIB side by side */}
           <div className="lab-grid-2" style={{ alignItems: 'stretch' }}>
-            <div className="panel-box" style={{ padding: '0.65rem 0.75rem' }}>
+            <div className="panel-box" style={{ padding: '0.65rem 0.75rem', minWidth: 0 }}>
               <div className="panel-box-title">Global BGP Topology (Target: 203.0.113.42 ∈ /22 &amp; /24)</div>
               <svg
                 ref={bgpSvgRef}
@@ -928,9 +928,10 @@ export function BgpLongestPrefixLab({ lockedMode }: BgpLongestPrefixLabProps = {
             </div>
 
             {/* Live Tier-1 Router Table */}
-            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
-              <div className="panel-box-title">Tier-1 Router (AS 3356) — BGP Loc-RIB &amp; FIB</div>
-              <table className="state-trace-table" style={{ fontSize: '0.78rem' }}>
+            <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
+              <div className="panel-box-title" style={{ textTransform: 'none' }}>Tier-1 Router (AS 3356) — BGP Loc-RIB &amp; FIB</div>
+              <div style={{ overflowX: 'auto' }}>
+                <table className="state-trace-table" style={{ fontSize: '0.78rem' }}>
                 <thead>
                   <tr>
                     <th>Prefix</th>
@@ -980,6 +981,7 @@ export function BgpLongestPrefixLab({ lockedMode }: BgpLongestPrefixLabProps = {
                   )}
                 </tbody>
               </table>
+              </div>
 
               <div
                 className={`state-step-summary ${

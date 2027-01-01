@@ -468,22 +468,22 @@ export const seqlocksAndRcuTopic: Topic = {
                     tone: 'accent',
                   },
                   {
-                    label: 'Seqlock / RCU Read-Side (64 readers)',
+                    label: 'Seqlock / RCU (Read-Copy-Update, 5.4.2) Read-Side (64 readers)',
                     sublabel: 'ZERO writes to shared memory; cache line stays MESI Shared in every L1!',
                     value: 1150,
                     displayValue: '~1,150M reads/s (64× linear!)',
                     tone: 'ok',
                   },
                 ]}
-                footnote="Illustrative order-of-magnitude scaling on a 2-socket 64-core x86-64/ARM64 server for a ~50 ns lookup (e.g., routing table or VFS dentry lookup)."
+                footnote="Illustrative order-of-magnitude scaling on a 2-socket 64-core x86-64/ARM64 server for a ~50 ns lookup (e.g., routing table or VFS [Virtual File System, Ch 6] dentry lookup)."
               />
               <div className="lab-grid-2">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>What rwlock_t Actually Executes</div>
-                  <div className="mono" style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                    read_lock():   lock xadd [rw-&gt;cnt], +1  // RFO! Invalidates 63 L1s!<br />
+                  <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    read_lock():   lock xadd [rw-&gt;cnt], +1  // RFO over UPI! Invalidates 63 L1s!<br />
                     &lt;50 ns read&gt;<br />
-                    read_unlock(): lock xadd [rw-&gt;cnt], -1  // RFO! Invalidates 63 L1s!
+                    read_unlock(): lock xadd [rw-&gt;cnt], -1  // RFO over UPI! Invalidates 63 L1s!
                   </div>
                 </div>
                 <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
@@ -493,6 +493,15 @@ export const seqlocksAndRcuTopic: Topic = {
                     line</strong>. Shared data must stay in MESI <strong>Shared (S)</strong> state in every core’s
                     private L1 cache simultaneously!
                   </p>
+                </div>
+              </div>
+              <div className="panel-box" style={{ borderLeft: '4px solid var(--accent)', background: 'var(--accent-soft)', padding: '0.5rem 0.8rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  <strong style={{ color: 'var(--accent)' }}>Key Terms:</strong>{' '}
+                  <strong>UPI (Ultra Path Interconnect)</strong> links separate CPU sockets (~150–300 ns per bounced cache
+                  line); <strong>VFS (Virtual File System, Ch 6)</strong> is the kernel’s unified directory/file lookup
+                  layer; <strong>RCU (Read-Copy-Update, taught in 5.4.2)</strong> lets readers traverse snapshots with
+                  zero writes while writers defer freeing old copies.
                 </div>
               </div>
             </div>
@@ -886,6 +895,30 @@ export const seqlocksAndRcuTopic: Topic = {
                 <code>rcu_node-&gt;blkd_tasks</code> list (and optionally apply <strong>RCU Priority Boosting</strong>{' '}
                 if a low-priority preempted reader blocks a grace period for too long!).
               </p>
+              <p>
+                <strong>How SRCU’s 2-slot flip works (diagram above):</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Reader entry (<code>idx = srcu_read_lock(&amp;sp)</code>):</strong> The reader samples the
+                  domain’s current active index (<code>0</code> or <code>1</code>), increments its own CPU’s local
+                  counter <code>per_cpu(sp-&gt;sda-&gt;lock_count[idx])</code> (zero cross-core cache contention!), and
+                  saves <code>idx</code>. Even if the reader later sleeps on disk I/O or migrates to another CPU, it
+                  passes that saved <code>idx</code> to <code>srcu_read_unlock(&amp;sp, idx)</code> so the decrement lands
+                  in the exact same slot parity (the sum across CPUs still balances to zero!).
+                </li>
+                <li>
+                  <strong>Writer flips active index (<code>0 → 1</code>):</strong> When an updater calls{' '}
+                  <code>synchronize_srcu(&amp;sp)</code>, it flips the domain’s active index from Slot 0 to Slot 1 and
+                  waits briefly for all CPUs to observe the new index. All newly arriving readers now enter Slot 1 (
+                  <code>cpu[1]</code>) and are never blocked.
+                </li>
+                <li>
+                  <strong>Writer drains ONLY Slot 0:</strong> The updater polls the sum of Slot 0 across all CPUs. As soon
+                  as <code>Σ(slot 0) == 0</code>, every pre-existing sleeping reader from before the flip has exited —
+                  ending the SRCU grace period without ever stalling global kernel RCU!
+                </li>
+              </ol>
             </>
           ),
         },

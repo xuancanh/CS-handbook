@@ -554,10 +554,20 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice the exact operational trade-off: backpressure stops OOM, <em>but</em> blocking all 64 handlers pushes
-              latency upstream to clients unless paired with timeouts or load shedding (covered in Section 9.2.1).
-            </p>
+            <>
+              <p>
+                <strong>Tracing the Memory vs. Latency Trade-Off:</strong> Look at the flow rates in the scenario:
+                producers push <code>200,000 events/s</code> while the writer drains at <code>50,000 events/s</code>—a
+                net surplus of <code>150,000 events/s</code>. An unbounded actor mailbox absorbs that surplus silently
+                until RAM runs out (refuting Option C and Option D).
+              </p>
+              <p>
+                Switching to an unbuffered (or small bounded) CSP channel makes <code>send()</code> block as soon as the
+                writer falls behind (Option B, not dropping silently like Option A). Notice the exact operational
+                trade-off: backpressure stops OOM, <em>but</em> blocking all 64 handlers pushes latency upstream to
+                clients unless paired with timeouts or load shedding (covered in Section 9.2.1).
+              </p>
+            </>
           ),
         },
       ],
@@ -932,11 +942,20 @@ export const cspActorsAndStacklessFuturesTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note the crucial distinction: <code>Pin</code> guarantees a value will not be <em>moved</em> before{' '}
-              <code>drop()</code> runs—it does <strong>not</strong> stop <code>select!</code> from calling{' '}
-              <code>drop()</code> early!
-            </p>
+            <>
+              <p>
+                <strong>Separating Pinning from Dropping:</strong> Note the crucial distinction between memory location
+                and object lifetime: <code>Pin&lt;&amp;mut F&gt;</code> guarantees a <code>!Unpin</code> future will
+                not be <em>moved</em> in memory before its destructor runs (refuting Option B)—it does <strong>not</strong>{' '}
+                prevent <code>tokio::select!</code> from calling <code>drop()</code> early when another branch wins!
+              </p>
+              <p>
+                Because <code>read_exact</code> holds the 20 already-drained TCP bytes inside <code>fut_a</code>’s local
+                state (the kernel TCP socket buffer never rewinds, refuting Option A, and <code>read_exact</code> yields
+                via <code>Poll::Pending</code>, refuting Option D), dropping <code>fut_a</code> discards those 20 bytes
+                and corrupts framing unless you keep state outside the future or pin it outside the loop.
+              </p>
+            </>
           ),
         },
       ],

@@ -305,12 +305,21 @@ export const taskDataflowAndAdaptiveSfcTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how <strong>Legion / StarPU</strong> directly generalize Chapter 6’s look-ahead LU idea: instead of
-              hand-coding <code>MPI_Ibcast</code> double-buffers and priority queues for panel <MathFormula tex="k+1" />,
-              you declare tasks and their region dependencies; the Mapper marks critical-path panel tasks as high
-              priority, and the runtime overlaps data movement and trailing GEMM automatically!
-            </p>
+            <>
+              <p>
+                Trace the flow diagram above from left to right: instead of hand-writing brittle{' '}
+                <code>MPI_Isend</code> / <code>MPI_Barrier</code> plumbing, the programmer submits logical tasks tagged
+                with data privileges (<code>READ_ONLY</code>, <code>WRITE_DISCARD</code>, <code>REDUCE</code>) over
+                Logical Regions. The pluggable <strong>Mapper</strong> decides CPU vs. GPU placement, while the lower
+                <strong>Realm</strong> runtime builds an asynchronous event DAG and automatically pipelines DMA copies
+                behind compute kernels!
+              </p>
+              <p>
+                Notice how <strong>Legion / StarPU / HPX</strong> generalize Chapter 6’s look-ahead LU idea: marking the
+                critical-path panel task high priority makes the runtime overlap data prefetching and trailing matrix
+                updates without manual priority queues.
+              </p>
+            </>
           ),
           references: [
             {
@@ -329,39 +338,29 @@ export const taskDataflowAndAdaptiveSfcTopic: Topic = {
         },
         {
           id: 'sfc-morton-hilbert-and-sched-overhead',
-          title: 'Space-Filling Curves (Morton / Hilbert) & Task-Scheduling Overhead Bounds',
-          subtitle: 'Balancing Adaptive Mesh Refinement in O(N) while avoiding fine-grained AMT scheduling cliffs',
-          tag: 'Deep Trade-Offs · Section 10.2.1',
+          title: 'Space-Filling Curves: Morton Z-Order vs. Hilbert Curve on Adaptive Grids',
+          subtitle: 'Balancing Adaptive Mesh Refinement in O(N) via bit-interleaved sort keys instead of O(E) graph partitioners',
+          tag: 'Mechanism · Section 10.2.1',
           fragments: 1,
           takeaway:
-            'Space-filling curves map adaptive 2D/3D AMR octrees onto 1D weighted intervals in O(N) (with Hilbert cutting ~15–30% fewer halo boundaries than Morton), while task coarsening keeps T_task ≥ 10 × T_sched.',
+            'Morton Z-order and Hilbert curves map 2D/3D AMR cells onto a 1D sortable key in O(N); Hilbert eliminates Morton’s diagonal quadrant jumps, keeping partitions contiguous and cutting halo boundaries 15–30%.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <MortonVsHilbertSvg />
               <Fragment index={1}>
                 <Derivation
-                  title="AMR SFC Partitioning Cost vs. Task-Graph Scheduling Overhead Bound"
+                  title="AMR Space-Filling Curve (SFC) Partitioning & Surface-to-Volume Cut Bound"
                   revealAllByDefault={false}
                   steps={[
                     {
-                      label: '1D Weighted SFC Partitioning (Morton / Hilbert)',
+                      label: '1D Weighted SFC Partitioning (O(N) via Prefix Sum)',
                       tex: '\\text{Map } (x,y,z) \\xrightarrow{\\text{SFC}} s \\in [0, 2^{3L}), \\quad \\text{cut at } \\sum_{i \\in R_r} w_i \\approx \\frac{1}{P} \\sum_{\\text{all}} w_i',
-                      note: 'Instead of running expensive O(E) graph partitioners (METIS/ParMETIS) every AMR regrid step, compute each leaf cell’s Morton/Hilbert key in O(1), parallel radix-sort keys, and slice via parallel prefix scan!',
+                      note: 'Worked 4×4 trace: interleaving bits of (x, y) turns cell (1,1) = (01₂, 01₂) into Morton index 0011₂ = 3, and (2,0) = (10₂, 00₂) into 0100₂ = 4—a diagonal jump across non-adjacent cells!',
                     },
                     {
                       label: 'Surface-to-Volume Halo Cut Scaling (Hilbert vs. Morton)',
                       tex: 'B_{\\text{cut}} = O\\!\\left( (N_{\\text{local}})^{(d-1)/d} \\right); \\quad B_{\\text{Hilbert}} \\approx 0.70\\text{–}0.85 \\cdot B_{\\text{Morton}}',
-                      note: 'In d=2 or 3 dimensions, contiguous Hilbert intervals form compact blobs because consecutive indices always share a face, eliminating Morton’s diagonal Z-jumps across quadrant boundaries.',
-                    },
-                    {
-                      label: 'Task-Graph Scheduling Overhead Bound',
-                      tex: '\\eta_{\\text{runtime}} = \\frac{T_{\\text{task}}}{T_{\\text{task}} + T_{\\text{sched}}} \\ge 0.90 \\iff T_{\\text{task}} \\ge 9 \\cdot T_{\\text{sched}}',
-                      note: 'Dynamic DAG dependence analysis (checking Logical Region intersections or StarPU handles) costs T_sched ≈ 5–30 μs/task on CPU unless memoized. Launching 5 μs tasks wastes >75% of runtime!',
-                    },
-                    {
-                      label: 'Mitigation: Task Coarsening & Trace Memoization',
-                      tex: 'T_{\\text{sched}}^{\\text{traced}} \\approx 1\\text{–}2\\,\\mu\\text{s} \\implies T_{\\text{task}} \\ge 20\\text{–}200\\,\\mu\\text{s} \\text{ via Index-Space / Trace Replay}',
-                      note: 'Group fine grid cells into coarse patches (100–500 μs work) AND enable Legion Trace Replay so repeating time-step DAGs skip dependence re-analysis!',
+                      note: 'On the 4×4 grid, Hilbert steps from index 3 to 4 across a shared grid edge (Manhattan distance = 1 every step), forming compact subdomain blobs with 15–30% less halo surface area.',
                     },
                   ]}
                 />
@@ -369,12 +368,21 @@ export const taskDataflowAndAdaptiveSfcTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In x86/ARM hardware, <strong>Morton encoding</strong> can be computed in 2–3 cycles using Intel BMI2{' '}
-              <code>_pdep_u64</code> bit-deposit instructions, which is why octree libraries like <code>p4est</code>{' '}
-              use Morton for ultra-fast parallel sort and optionally convert or refine with Hilbert ordering when halo
-              communication dominates.
-            </p>
+            <>
+              <p>
+                Compare the two 4×4 grid traversals in the diagram above. Every step along the <strong>Hilbert curve</strong>{' '}
+                (right) walks cleanly across a shared cell edge (distance 1), so slicing the 1D curve into contiguous
+                ranges always creates compact spatial subdomains. By contrast, <strong>Morton Z-order</strong> (left)
+                suffers diagonal jumps—for instance stepping from index <code>3</code> at <code>(1,1)</code> diagonally to
+                index <code>4</code> at <code>(2,0)</code>, or <code>7 → 8</code> across the full quadrant—splitting one
+                rank’s work into disconnected islands with extra ghost halos.
+              </p>
+              <p>
+                Why is Morton still common in octree libraries like <code>p4est</code>? Because in x86/ARM hardware,
+                Morton bit-interleaving runs in 2–3 cycles via Intel BMI2 <code>_pdep_u64</code>, making parallel radix
+                sorting blazing fast before optionally switching to Hilbert keys when halo bandwidth dominates.
+              </p>
+            </>
           ),
           references: [
             {
@@ -384,6 +392,59 @@ export const taskDataflowAndAdaptiveSfcTopic: Topic = {
               year: 2011,
             },
           ],
+        },
+        {
+          id: 'task-granularity-and-trace-memoization',
+          title: 'Deep Trade-Offs: Task-Scheduling Overhead Bounds & Trace Memoization',
+          subtitle: 'Why 12 μs GPU leaf tasks collapse under unmemoized runtime dependence analysis—and how coarsening fixes it',
+          tag: 'Deep Trade-Offs · Section 10.2.1',
+          fragments: 1,
+          takeaway:
+            'Dynamic region dependence checking costs T_sched ≈ 5–30 μs/task on CPU; keeping scheduling overhead below 10% requires coarsening leaf patches so T_task ≥ 9 · T_sched and enabling Legion Trace Memoization.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <Derivation
+                title="AMT Runtime Efficiency η = T_task / (T_task + T_sched)"
+                revealAllByDefault={false}
+                steps={[
+                  {
+                    label: '90% Runtime Efficiency Requirement',
+                    tex: '\\eta_{\\text{runtime}} = \\frac{T_{\\text{task}}}{T_{\\text{task}} + T_{\\text{sched}}} \\ge 0.90 \\iff T_{\\text{task}} \\ge 9 \\cdot T_{\\text{sched}}',
+                    note: 'Dynamic DAG dependence analysis (checking Logical Region intersections or StarPU handles) costs T_sched ≈ 5–30 μs/task on CPU unless memoized.',
+                  },
+                  {
+                    label: 'Worked Efficiency Comparison: 12 μs vs. 200 μs Patches (T_sched = 22 μs)',
+                    tex: '\\eta_{12\\mu\\text{s}} = \\frac{12}{12 + 22} = 35.3\\% \\quad\\longrightarrow\\quad \\eta_{\\text{coarsened + traced}} = \\frac{200}{200 + 2} = 99.0\\%',
+                    note: 'Grouping single AMR cells into multi-cell patches (200–500 μs work) + Legion Trace Replay (T_sched ≈ 1–2 μs) eliminates the 65% scheduler bottleneck!',
+                  },
+                ]}
+              />
+              <Fragment index={1}>
+                <Callout kind="production" title="Index-Space Launches & Trace Memoization in Production">
+                  Repeating timestep loops (such as CFD or molecular dynamics) execute the exact same Logical Region
+                  dependence graph thousands of times. Recording one pass with <strong>Legion Trace Replay</strong> caches
+                  pre-built Realm events so subsequent iterations launch entire batches of GPU kernels with only{' '}
+                  <code>1–2 μs</code> of CPU overhead per task!
+                </Callout>
+              </Fragment>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Plug real numbers into the efficiency equation above to build intuition before tuning any task-based
+                runtime: if checking region dependencies takes <code>22 μs</code> on a CPU core while each GPU leaf task
+                finishes in <code>12 μs</code>, the CPU spends <code>22 / (12 + 22) ≈ 65%</code> of wall time just deciding
+                what to run next while the GPU sits starved!
+              </p>
+              <p>
+                Two complementary fixes eliminate that cliff together: <strong>patch coarsening</strong> (bundling many
+                AMR cells into <code>200–500 μs</code> GPU kernels) raises the numerator, and{' '}
+                <strong>Trace Memoization</strong> slashes CPU scheduling cost to <code>1–2 μs</code>—pushing efficiency
+                to <strong>99%</strong>.
+              </p>
+            </>
+          ),
         },
         {
           id: 'check-sfc-and-amt-granularity',
@@ -424,10 +485,19 @@ export const taskDataflowAndAdaptiveSfcTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Experiment with Preset 3 and Preset 4 in <code>PgasTaskDataflowLab</code> below to observe both effects
-              quantitatively!
-            </p>
+            <>
+              <p>
+                Connect both symptoms in the prompt directly to the two mechanisms in Section 10.2.1: <code>12 μs</code>{' '}
+                GPU tasks matched against <code>~22 μs</code> unmemoized Legion dependence checking explain why{' '}
+                <code>65%</code> of wall time stalls on the runtime thread, while Morton Z-order’s diagonal quadrant jumps
+                inflate halo boundaries by <code>~25%</code>.
+              </p>
+              <p>
+                Coarsening cells into <code>≥ 200 μs</code> patches, enabling Trace Memoization, and switching to Hilbert
+                SFC solves both bottlenecks—and you can test those exact sliders inside Preset 3 and Preset 4 of{' '}
+                <code>PgasTaskDataflowLab</code> below.
+              </p>
+            </>
           ),
         },
       ],
@@ -520,11 +590,16 @@ export const taskDataflowAndAdaptiveSfcTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Think back to Chapter 3’s LogGP model and Chapter 9’s <code>α-β</code> collectives: bulk collectives shine
-              when all <MathFormula tex="P" /> GPUs exchange uniform dense tensors; PGAS/NVSHMEM + AMT dataflow runtimes
-              shine whenever workloads are irregular, sparse, multi-physics, or latency-sensitive at small batch sizes!
-            </p>
+            <>
+              <p>
+                Step back across the entire arc of the book to see where each programming model fits: Chapter 3’s{' '}
+                <strong>LogGP</strong> model and Chapter 9’s <strong>α–β</strong> collectives win when all{' '}
+                <MathFormula tex="P" /> nodes sync uniform dense tensors on a predictable cadence. Chapter 10’s fused{' '}
+                <strong>NVSHMEM / IBGDA</strong> and <strong>Legion / Realm</strong> control replication conquer the
+                opposite extreme—irregular MoE routing, AMR shockwaves, and multi-physics graphs where global BSP
+                barriers would leave accelerators idle.
+              </p>
+            </>
           ),
           references: [
             {
@@ -605,12 +680,28 @@ legion_prof prof_*.gz --output ./prof_report`}
             </div>
           ),
           notes: (
-            <p>
-              In <code>OpenSHMEM</code> and <code>UPC++</code> (built atop <code>GASNet-EX</code>), check{' '}
-              <code>GASNET_BACKTRACE=1</code> and <code>GASNET_PSHM_NETWORK</code> / InfiniBand conduits similarly to
-              verify that intra-node P2P uses shared memory / NVLink IPC and inter-node traffic uses native Verbs/OFI
-              RDMA rather than UDP/TCP conduits.
-            </p>
+            <>
+              <p>
+                Walk through the three diagnostic commands in <code>debug_rma_ucx_legion.sh</code> from top to bottom as a
+                production runbook:
+              </p>
+              <ul>
+                <li>
+                  <strong>Line 2 (<code>mustrun</code>):</strong> Catches missing <code>Win_flush</code> calls and
+                  overlapping RMA writes before silent corruption hits science outputs.
+                </li>
+                <li>
+                  <strong>Lines 5–7 (<code>UCX_LOG_LEVEL=info</code>):</strong> Verifies InfiniBand <code>rc_mlx5</code>,{' '}
+                  <code>cuda_ipc</code>, and <code>gdr_copy</code> rather than silent <code>tcp</code> fallbacks (for
+                  OpenSHMEM/UPC++ on <code>GASNet-EX</code>, similarly audit <code>GASNET_BACKTRACE=1</code> and{' '}
+                  <code>GASNET_PSHM_NETWORK</code>).
+                </li>
+                <li>
+                  <strong>Lines 10–11 (<code>legion_prof</code>):</strong> Distinguishes mapper/scheduler CPU gaps (fix
+                  with Trace Replay) from skewed GPU task bars (fix with Hilbert SFC weights).
+                </li>
+              </ul>
+            </>
           ),
         },
         {

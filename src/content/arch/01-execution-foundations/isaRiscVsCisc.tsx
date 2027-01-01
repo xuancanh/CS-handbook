@@ -682,7 +682,7 @@ export const isaRiscVsCiscTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                      Front-End Convergence (μops)
+                      Front-End Convergence (<span style={{ textTransform: 'none' }}>μops</span>)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.52 }}>
                       Modern x86-64 CPUs split into a <strong>front-end</strong> (Fetch/Decode) that cracks

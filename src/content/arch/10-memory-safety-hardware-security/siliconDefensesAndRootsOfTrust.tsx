@@ -84,8 +84,8 @@ function IntelCetArchitectureSvg() {
       <text x="237" y="210" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--danger)" fontWeight="700">
         0x7f1a_0420 ≠ 0x0040_12a4 → #CP Fault (Vector 21)!
       </text>
-      <text x="237" y="228" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
-        Hardware kills ROP deterministically — even if Stack Canary was leaked!
+      <text x="237" y="228" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
+        Kills ROP deterministically — even if Stack Canary was leaked!
       </text>
 
       <path d="M 140 154 L 180 172" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#cetArrowDanger)" />

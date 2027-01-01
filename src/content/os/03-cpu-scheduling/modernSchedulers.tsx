@@ -830,6 +830,94 @@ function SchedExtArchSvg() {
   );
 }
 
+function DoubleSchedulingLhpSvg() {
+  return (
+    <svg
+      viewBox="0 0 780 224"
+      style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
+      role="img"
+      aria-label="Two-panel diagram showing Lock-Holder Preemption across physical cores and vCPU Double Scheduling when a host hypervisor pauses a guest virtual CPU holding a spinlock"
+    >
+      {/* Left Panel: Lock-Holder Preemption (LHP) */}
+      <rect x="8" y="8" width="376" height="208" rx="8" fill="var(--bg-subtle)" stroke="var(--danger-border)" strokeWidth="1.4" />
+      <text x="196" y="28" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--danger)">
+        1. Lock-Holder Preemption (LHP) in M:N / DB Threads
+      </text>
+      <text x="196" y="42" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        OS preempts user-space spinlock holder T1 → siblings burn 100% CPU
+      </text>
+
+      {/* Core 0 */}
+      <text x="18" y="75" fontSize="9.5" fontWeight="700" fill="var(--text)">Core 0</text>
+      <rect x="68" y="56" width="90" height="28" rx="4" fill="var(--accent)" />
+      <text x="113" y="74" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="#fff">T1 (Lock A)</text>
+      <rect x="162" y="56" width="210" height="28" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.3" />
+      <text x="267" y="74" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--purple)">
+        OS Preempts T1 → Runs Batch X!
+      </text>
+
+      {/* Core 1 */}
+      <text x="18" y="115" fontSize="9.5" fontWeight="700" fill="var(--text)">Core 1</text>
+      <rect x="68" y="96" width="304" height="28" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.3" strokeDasharray="4 2" />
+      <text x="220" y="114" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--danger)">
+        T2 spins at 100% CPU waiting on Lock A (wasted ms!)
+      </text>
+
+      {/* Core 2 */}
+      <text x="18" y="155" fontSize="9.5" fontWeight="700" fill="var(--text)">Core 2</text>
+      <rect x="68" y="136" width="304" height="28" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.3" strokeDasharray="4 2" />
+      <text x="220" y="154" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--danger)">
+        T3 spins at 100% CPU waiting on Lock A (wasted ms!)
+      </text>
+
+      <rect x="20" y="174" width="352" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="196" y="194" textAnchor="middle" fontSize="8.7" fill="var(--text-secondary)">
+        OS kernel cannot see user-space spinlocks or database B-tree latches!
+      </text>
+
+      {/* Right Panel: vCPU Double Scheduling */}
+      <rect x="396" y="8" width="376" height="208" rx="8" fill="var(--bg-subtle)" stroke="var(--warn-border)" strokeWidth="1.4" />
+      <text x="584" y="28" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--warn)">
+        2. vCPU Double Scheduling (VM Hypervisor Layer)
+      </text>
+      <text x="584" y="42" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
+        3 stacked schedulers: M:N Runtime → Guest OS → Host Hypervisor
+      </text>
+
+      {/* Layer pill */}
+      <rect x="410" y="52" width="348" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="584" y="68" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+        Go/Tokio M:N  →  Guest Linux (EEVDF)  →  Host KVM / Hypervisor
+      </text>
+
+      {/* vCPU 0 */}
+      <text x="408" y="106" fontSize="9.2" fontWeight="700" fill="var(--text)">vCPU 0</text>
+      <rect x="462" y="87" width="82" height="28" rx="4" fill="var(--ok)" />
+      <text x="503" y="105" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="#fff">Lock Owner</text>
+      <rect x="548" y="87" width="210" height="28" rx="4" fill="var(--danger)" />
+      <text x="653" y="105" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="#fff">
+        HOST PAUSED vCPU 0 (Descheduled!)
+      </text>
+
+      {/* vCPU 1 */}
+      <text x="408" y="144" fontSize="9.2" fontWeight="700" fill="var(--text)">vCPU 1</text>
+      <rect x="462" y="125" width="296" height="28" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.3" strokeDasharray="4 2" />
+      <text x="610" y="143" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--warn)">
+        Guest thinks vCPU 0 is active → spins &amp; stalls work-stealing!
+      </text>
+
+      {/* Fix box */}
+      <rect x="410" y="164" width="348" height="42" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="584" y="181" textAnchor="middle" fontSize="8.7" fontWeight="700" fill="var(--ok)">
+        Fixes: Sleeping OS locks (futex), pvspinlocks / Pause-Loop Exiting (PLE),
+      </text>
+      <text x="584" y="196" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">
+        or dedicated-CPU VM pinning (isolcpus / exclusive physical cores).
+      </text>
+    </svg>
+  );
+}
+
 export const modernSchedulersTopic: Topic = {
   id: 'modern-schedulers',
   number: '3.3',
@@ -1205,6 +1293,24 @@ export const modernSchedulersTopic: Topic = {
                   the next 100 ms boundary!
                 </li>
               </ul>
+              <p>
+                Walk the cgroup v2 throttling timeline in the diagram above step by step:
+              </p>
+              <ol>
+                <li>
+                  <strong><code>0 → 12.5 ms</code> (Quota Burn):</strong> A 16-thread Go/JVM container (lanes{' '}
+                  <code>T1..T16</code>) runs on a 32-core host that is <strong>40% idle</strong>, under a Kubernetes{' '}
+                  <code>2000m</code> limit (<code>cpu.max = &quot;200000 100000&quot;</code> = 200 ms quota per 100 ms
+                  period). Running 16 threads in parallel burns <MathFormula tex="16 \times 12.5\text{ ms} = 200\text{ ms}" />{' '}
+                  of aggregate CPU time in just <strong>12.5 ms</strong> of wall time (<code>quota = 0!</code>).
+                </li>
+                <li>
+                  <strong><code>12.5 → 100 ms</code> (Hard Freeze):</strong> Because <code>cpu.max</code> is
+                  non-work-conserving, the kernel <strong>hard-throttles all 16 threads for 87.5 ms</strong> until{' '}
+                  <code>Refill!</code> at <code>t = 100 ms</code> — inflating a 3 ms RPC p99 into 90+ ms stalls while
+                  host Grafana average CPU looks like a harmless 35%.
+                </li>
+              </ol>
               <Callout kind="production" title="Why GOMAXPROCS / Thread-Pool Sizing Matters">
                 Go’s runtime and JVM GC threads inspect the <em>host</em> core count (e.g., 32 cores) by default unless
                 configured with container-aware flags (e.g., <code>automaxprocs</code> or JVM cgroup awareness). If 16
@@ -1244,7 +1350,7 @@ export const modernSchedulersTopic: Topic = {
         {
           id: 'eevdf-intuition-and-augmented-tree',
           title: 'EEVDF Intuition: Owed vs. Borrowed CPU & Augmented RB-Tree',
-          subtitle: 'Before the differential equations, see EEVDF geometrically as [v_e, v_d] bars straddling the virtual clock V(t) — and how Linux finds the winner in O(log N).',
+          subtitle: 'See EEVDF (Earliest Eligible Virtual Deadline First) geometrically as [v_e, v_d] bars straddling the virtual clock V(t) — and how Linux finds the winner in O(log N).',
           tag: 'Visual Intuition',
           takeaway: 'Positive lag means the scheduler owes you CPU (eligible); negative lag means you borrowed ahead (wait). Linux orders its per-CPU cfs_rq rb-tree by virtual deadline and prunes ineligible subtrees in O(1).',
           visual: (
@@ -1380,9 +1486,42 @@ export const modernSchedulersTopic: Topic = {
           notes: (
             <>
               <p>
-                Peter Zijlstra merged <strong>EEVDF</strong> into <strong>Linux 6.6</strong> (October 2023),
-                replacing the 16-year-old CFS selection logic in <code>kernel/sched/fair.c</code> while preserving
-                exact POSIX <code>nice</code> weights.
+                Peter Zijlstra merged <strong>EEVDF</strong> (Earliest Eligible Virtual Deadline First) into{' '}
+                <strong>Linux 6.6</strong> (October 2023), replacing the 16-year-old CFS selection logic in{' '}
+                <code>kernel/sched/fair.c</code> while preserving exact POSIX <code>nice</code> weights. Walk the
+                Warm-Up Trace table tick by tick first (<MathFormula tex="w_A = w_B = 1, W_0 = 1, r_A = 2, r_B = 6" />):
+              </p>
+              <ol>
+                <li>
+                  <strong><code>t = 0 ms</code>:</strong> <MathFormula tex="V(0) = 0.0" />. Both <code>A</code>{' '}
+                  <code>(0, 2, 0)</code> and <code>B</code> <code>(0, 6, 0)</code> have <MathFormula tex="\text{lag} = 0 \ge 0" />{' '}
+                  (Eligible). EEVDF picks <strong>A</strong> because <MathFormula tex="v_{d,A} = 2 < 6" />.
+                </li>
+                <li>
+                  <strong><code>t = 2 ms</code>:</strong> After <code>A</code> runs 2 ms, <MathFormula tex="v_{e,A}" />{' '}
+                  advances to <code>2</code> (next request deadline <MathFormula tex="v_{d,A} = 4" />), while{' '}
+                  <MathFormula tex="V(2) = 0 + 2 \cdot \frac{1}{1+1} = 1.0" />. Now{' '}
+                  <MathFormula tex="\text{lag}_A = 1.0 - 2 = -1" /> (<strong>Ineligible</strong> — borrowed ahead) and{' '}
+                  <MathFormula tex="\text{lag}_B = 1.0 - 0 = +1" /> (<strong>Eligible</strong> — owed CPU; zero-sum{' '}
+                  <code>-1 + 1 = 0</code>). Even though <MathFormula tex="v_{d,A} = 4 < 6" />, EEVDF skips <code>A</code>{' '}
+                  and picks <strong>B</strong>!
+                </li>
+                <li>
+                  <strong><code>t = 4 ms</code>:</strong> <code>B</code> runs 2 ms (<MathFormula tex="v_{e,B} = 2" />),
+                  advancing <MathFormula tex="V(4) = 2.0" />. Both tasks now sit at <MathFormula tex="\text{lag} = 0" />{' '}
+                  (Eligible again), and <MathFormula tex="v_{d,A} = 4 < 6" />, so EEVDF cleanly dispatches{' '}
+                  <strong>A</strong>!
+                </li>
+              </ol>
+              <p>
+                Now connect those three ticks to the <strong>4 derivation steps</strong>: <strong>Step 1</strong>{' '}
+                defines the fluid clock <MathFormula tex="dV/dt" /> and service lag{' '}
+                <MathFormula tex="\text{lag}_i = (w_i/W_0)(V - v_{e,i})" />; <strong>Step 2</strong> proves the
+                zero-sum weighted lag invariant (<MathFormula tex="V" /> is the weight-averaged <code>vruntime</code>,
+                stored overflow-safely on <code>cfs_rq-&gt;avg_vruntime</code> so at least one task is always eligible);{' '}
+                <strong>Step 3</strong> enforces eligibility (<MathFormula tex="v_{e,i} \le V" />) to block starvation;
+                and <strong>Step 4</strong> computes <MathFormula tex="v_{d,i} = v_{e,i} + r_i (W_0/w_i)" />, cleanly
+                decoupling latency slice <MathFormula tex="r_i" /> from bandwidth weight <MathFormula tex="w_i" />.
               </p>
               <Callout kind="invariant" title="No More Sleeper-Bonus Hacks">
                 When a task blocks on I/O and later wakes up in EEVDF, Linux preserves its clamped lag (
@@ -1639,8 +1778,9 @@ export const modernSchedulersTopic: Topic = {
                       [ 16ms,  32ms) |███          618  ← Tail cliff!
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Traces <code>sched_wakeup</code> → <code>sched_switch</code> per thread in kernel space. Exposes
-                      noisy-neighbor queue stalls and SMP imbalance directly in microseconds/milliseconds.
+                      Uses <strong>eBPF</strong> (Extended Berkeley Packet Filter — verifier-checked in-kernel bytecode)
+                      to trace <code>sched_wakeup</code> → <code>sched_switch</code> per thread, exposing queue stalls
+                      and SMP imbalance in µs/ms.
                     </p>
                   </div>
                 </Fragment>
@@ -1765,11 +1905,12 @@ export const modernSchedulersTopic: Topic = {
       title: 'State of the Art: Linux 6.12 sched_ext & Microsecond Dataplane Schedulers',
       depth: 'sota',
       summary:
-        'Explore programmable kernel scheduling with Linux 6.12 sched_ext (BPF struct_ops) and microsecond-scale datacenter schedulers (Shenango, Caladan, ghOSt).',
+        'Explore programmable kernel scheduling with Linux 6.12 sched_ext (BPF struct_ops + DSQ dispatch trace), microsecond datacenter schedulers (Shenango, Caladan, ghOSt, Shinjuku), and stacked M:N / vCPU double scheduling.',
       prerequisites: ['Section 3.3.2 (Linux 6.6+ EEVDF, SMP & Observability)'],
       terms: [
         'sched_ext',
         'BPF struct_ops',
+        'JIT',
         'Dispatch Queue',
         'DSQ',
         'scx_layered',
@@ -1777,51 +1918,121 @@ export const modernSchedulersTopic: Topic = {
         'Shenango',
         'Caladan',
         'ghOSt',
+        'Shinjuku',
         'IOKernel',
         'Lock-Holder Preemption',
+        'vCPU double scheduling',
       ],
       slides: [
         {
           id: 'linux-sched-ext',
-          title: 'Linux 6.12 sched_ext: Programmable BPF Kernel Schedulers',
+          title: 'Linux 6.12 sched_ext: BPF struct_ops & DSQ Dispatch Trace',
           subtitle: 'One general-purpose scheduler cannot be optimal for every fleet — Linux 6.12 lets operators hot-swap verified BPF scheduling policies live without rebooting.',
           tag: 'Linux 6.12 SOTA',
-          takeaway: 'sched_ext separates kernel dispatch mechanism from workload policy via eBPF struct_ops and Dispatch Queues, with a kernel watchdog guaranteeing instant safe fallback to EEVDF.',
-          visual: <SchedExtArchSvg />,
-          terms: ['sched_ext', 'BPF struct_ops', 'Dispatch Queue', 'DSQ', 'watchdog', 'scx_layered', 'scx_lavd'],
+          takeaway: 'sched_ext separates kernel dispatch mechanism from workload policy via JIT-compiled eBPF struct_ops callbacks and Dispatch Queues (DSQs), with a watchdog guaranteeing live fallback to EEVDF.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <SchedExtArchSvg />
+              <div className="panel-box" style={{ padding: '0.5rem 0.75rem', borderTop: '3px solid var(--accent)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.25rem' }}>
+                  Worked DSQ Dispatch Trace: Waking RPC Thread p Arrives on Busy Multi-Core Host
+                </div>
+                <table className="cmp-table" style={{ fontSize: '0.72rem' }}>
+                  <thead>
+                    <tr>
+                      <th>Step &amp; Hook</th>
+                      <th>Action Inside BPF <code>sched_ext_ops</code></th>
+                      <th>Target Queue (DSQ)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="mono">1. select_cpu(p, prev)</td>
+                      <td>Checks if <code>prev</code> core (or L3 LLC sibling) is idle.</td>
+                      <td>If idle → fast-path <code>SCX_DSQ_LOCAL</code> (skip global lock).</td>
+                    </tr>
+                    <tr>
+                      <td className="mono">2. enqueue(p, flags)</td>
+                      <td>All cores busy → classifies RPC layer &amp; assigns virtual time.</td>
+                      <td>Inserts <code>p</code> into custom <code>DSQ_LATENCY</code> (or <code>SCX_DSQ_GLOBAL</code>).</td>
+                    </tr>
+                    <tr>
+                      <td className="mono">3. dispatch(cpu, prev)</td>
+                      <td>Core drains local DSQ, then pops earliest RPC from custom DSQ.</td>
+                      <td>Moves <code>p</code> to <code>cpu</code> local DSQ → kernel switches to <code>p</code>.</td>
+                    </tr>
+                    <tr>
+                      <td className="mono">4. Watchdog / SysRq-S</td>
+                      <td>If any runnable task stalls &gt; 30 s (or operator presses <code>SysRq-S</code>):</td>
+                      <td>Kernel atomically ejects BPF policy → live fallback to <strong>EEVDF</strong>!</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    eBPF, struct_ops &amp; JIT Compiler
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                    <strong>eBPF</strong> (Extended Berkeley Packet Filter) lets user space attach C policy hooks via{' '}
+                    <code>struct_ops</code> (a kernel callback table). The verifier proves bounded loops &amp; memory
+                    safety, and the <strong>JIT (Just-In-Time) compiler</strong> translates bytecode to native x86/ARM
+                    machine instructions at load time.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    DSQs &amp; Production Policies (scx_layered / scx_lavd)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                    A <strong>DSQ (Dispatch Queue)</strong> is a kernel-managed FIFO or virtual-time ready queue.
+                    Meta’s <code>scx_layered</code> separates web/DB threads from batch compaction; Valve SteamOS’s{' '}
+                    <code>scx_lavd</code> prioritizes latency-critical game/audio threads.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['sched_ext', 'BPF struct_ops', 'JIT', 'Dispatch Queue', 'DSQ', 'watchdog', 'SysRq-S', 'scx_layered', 'scx_lavd'],
           notes: (
             <>
               <p>
                 Merged in <strong>Linux 6.12</strong> (November 2024; led by Tejun Heo, David Vernet, and Andrea
-                Righi), <strong><code>sched_ext</code> (SCX)</strong> adds a new scheduling class
-                (<code>ext_sched_class</code>) whose policy is implemented as a hot-loadable{' '}
-                <strong>eBPF <code>struct_ops</code></strong> program — a kernel C callback function-pointer table
-                implemented in verifier-checked sandboxed eBPF bytecode JIT-compiled to native machine code (eBPF
-                internals are covered in Chapter 11).
+                Righi), <strong><code>sched_ext</code> (SCX)</strong> adds a hot-swappable scheduling class
+                (<code>ext_sched_class</code>) whose policy is implemented as a sandboxed eBPF <code>struct_ops</code>{' '}
+                program (eBPF internals are covered in Chapter 11). Walk both the architecture diagram and the 4-step DSQ
+                worked trace above:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Zero-Boilerplate Dispatch Queues (DSQs):</strong> Instead of reimplementing per-CPU locks
-                  and context switches, BPF callbacks (<code>select_cpu</code>, <code>enqueue</code>,{' '}
-                  <code>dispatch</code>) simply route tasks into kernel-managed FIFO or virtual-time-ordered{' '}
-                  <strong>DSQs</strong> (local per-CPU DSQs, <code>SCX_DSQ_GLOBAL</code>, or custom workload DSQs).
+                  <strong>Load &amp; Verify (Left of Diagram):</strong> A user-space loader (e.g.,{' '}
+                  <code>scx_layered</code>) pushes eBPF bytecode through the <strong>BPF Verifier Gate</strong>, which
+                  proves memory safety and bounded loops, then the kernel <strong>JIT compiler</strong> emits native
+                  machine code with zero context-switch overhead on dispatch.
                 </li>
                 <li>
-                  <strong>Ironclad Production Safety:</strong> Before loading, the <strong>BPF Verifier</strong>{' '}
-                  proves memory safety and bounded execution. At runtime, a <strong>kernel watchdog</strong> watches
-                  every runnable task (plus an emergency <strong><code>SysRq-S</code></strong> Magic-SysRq kill switch
-                  for operators): if a buggy policy stalls any task past the timeout (default 30 s) or violates state
-                  invariants, the kernel atomically unloads the BPF scheduler and hands all tasks straight back to{' '}
-                  <strong>EEVDF</strong> — zero panics, zero reboots!
+                  <strong><code>select_cpu</code> → <code>enqueue</code> → <code>dispatch</code> (Worked Trace):</strong>{' '}
+                  When an RPC thread <code>p</code> wakes, <code>select_cpu()</code> looks for an idle L3-local core;
+                  if found, it bypasses global queues and inserts <code>p</code> directly into that CPU’s local DSQ (
+                  <code>SCX_DSQ_LOCAL</code>). When cores are busy, <code>enqueue()</code> routes <code>p</code> into a
+                  custom virtual-time DSQ (<code>DSQ_LATENCY</code>) or <code>SCX_DSQ_GLOBAL</code>. Whenever a core
+                  goes idle, <code>dispatch()</code> consumes from the highest-priority custom DSQ into the core’s local
+                  DSQ.
                 </li>
-              </ul>
-              <Callout kind="production" title="Production Fleet Policies: Meta scx_layered, SteamOS scx_lavd & Cloud DBs">
+                <li>
+                  <strong>Ironclad Fallback (Bottom Banner):</strong> If a buggy policy stalls any runnable task past
+                  the 30 s <strong>kernel watchdog</strong> — or an operator triggers the emergency Magic{' '}
+                  <strong><code>SysRq-S</code></strong> kill switch — Linux atomically unloads <code>sched_ext</code>{' '}
+                  and hands every task straight back to <strong>EEVDF</strong> with zero reboots!
+                </li>
+              </ol>
+              <Callout kind="production" title="Production Fleet Policies: Meta scx_layered & SteamOS scx_lavd">
                 General-purpose fair schedulers cannot distinguish a front-end web request (e.g., Meta’s{' '}
                 <strong>HHVM</strong> — HipHop Virtual Machine web runtime) from a background garbage-collection or
                 logging daemon inside the same host. In production at <strong>Meta</strong>,{' '}
-                <code>scx_layered</code> partitions workloads into explicit layers (latency-critical web/DB query
-                threads vs. background compaction/analytics) with custom core affinity, LLC pinning, and controlled
-                preemption — cutting p99 tail latency while iterating on scheduler rollouts in minutes instead of
+                <code>scx_layered</code> partitions workloads into explicit layers with custom core affinity and LLC
+                pinning — cutting p99 tail latency while iterating on scheduler rollouts in minutes instead of
                 multi-year kernel upgrades. Meanwhile, <code>scx_lavd</code> (Latency-Criticality Aware Virtual
                 Deadline) powers gaming/desktop workloads (such as Valve’s SteamOS).
               </Callout>
@@ -1838,12 +2049,12 @@ export const modernSchedulersTopic: Topic = {
         },
         {
           id: 'microsecond-dataplane-schedulers',
-          title: 'Microsecond Datacenter Schedulers: Shenango, Caladan & ghOSt',
+          title: 'Microsecond Datacenter Schedulers: Shenango, Caladan, ghOSt & Shinjuku',
           subtitle: 'When NVMe reads take 10 µs and RPCs take 5 µs, millisecond OS rebalancing is 100× too slow — forcing microsecond core reallocation and user-space delegation.',
           tag: 'Systems Research SOTA',
-          takeaway: 'Microsecond-scale services outpace millisecond OS ticks: Shenango and Caladan reallocate cores every ~5–10 µs, while ghOSt delegates Linux thread scheduling to user space at single-digit µs latency.',
+          takeaway: 'Microsecond-scale services outpace millisecond OS ticks: Shenango and Caladan reallocate cores every ~5–10 µs, while ghOSt delegates Linux thread scheduling (including Shinjuku-style 5 µs preemption) to user space.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <MetricChart
                 title="Scheduling Decision / Core-Reallocation Timescale Across Architectures"
                 defaultScale="log"
@@ -1859,85 +2070,84 @@ export const modernSchedulersTopic: Topic = {
               <div className="lab-grid-3">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>Shenango (NSDI 2019)</div>
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Dedicates one busy-spinning <strong>IOKernel</strong> core that inspects NIC queues &amp; thread
-                    runqueues every <strong>5 µs</strong>, immediately revoking cores from batch apps and granting
-                    them to latency-critical apps to hold sub-100 µs p99.9 SLOs at high CPU efficiency.
+                  <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                    Dedicates one busy-spinning <strong>IOKernel</strong> core that polls NIC queues &amp; thread
+                    runqueues every <strong>5 µs</strong>, revoking cores from batch apps and handing them to
+                    latency-critical apps to meet sub-100 µs p99.9 <strong>SLOs</strong> (Service Level Objectives).
                   </p>
                 </div>
 
                 <div className="panel-box" style={{ borderTop: '3px solid var(--teal)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--teal)' }}>Caladan (OSDI 2020)</div>
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Extends Shenango to detect <strong>LLC &amp; DRAM memory-bandwidth interference</strong> at ~10 µs
-                    granularity — throttling noisy neighbors via <strong>Intel CAT</strong> (hardware L3 cache-way
-                    partitioning) and core reallocation before they spike p99.9.
+                  <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                    Extends Shenango to detect <strong>LLC</strong> (Last-Level Cache) &amp; DRAM bandwidth
+                    interference every ~10 µs — throttling noisy neighbors via <strong>Intel CAT</strong> (Cache
+                    Allocation Technology — hardware L3 cache-way partitioning) and core reallocation.
                   </p>
                 </div>
 
                 <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>ghOSt (SOSP 2021 · Google)</div>
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Delegates <strong>native Linux thread</strong> scheduling to user-space agent processes via
-                    lock-free shared-memory queues (~5–15 µs), running centralized policies (e.g., <strong>Shinjuku</strong>,
-                    a 5 µs hardware-timer preemptive scheduler) without bypassing Linux!
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>ghOSt &amp; Shinjuku (SOSP ’21 / NSDI ’19)</div>
+                  <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
+                    <strong>ghOSt</strong> delegates native Linux thread scheduling to user-space agents over shared
+                    memory (~5–15 µs), running centralized policies like <strong>Shinjuku</strong> (a 5 µs
+                    hardware-timer preemptive scheduler) without bypassing the OS kernel!
                   </p>
                 </div>
               </div>
+
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong>Dataplane Glossary:</strong> <strong>RDMA</strong> (Remote Direct Memory Access — zero-copy
+                kernel-bypass networking delivering 2–5 µs messages); <strong>M:N Switch</strong> (multiplexing M
+                lightweight coroutines onto N OS threads in ~50–200 ns without a kernel syscall).
+              </div>
             </div>
           ),
-          terms: ['Shenango', 'IOKernel', 'Caladan', 'Intel CAT', 'ghOSt', 'Shinjuku', 'RDMA', 'Lock-Holder Preemption'],
+          terms: ['Shenango', 'IOKernel', 'Caladan', 'Intel CAT', 'ghOSt', 'Shinjuku', 'RDMA', 'SLO'],
           notes: (
             <>
               <p>
                 Barroso et al. famously called the modern datacenter challenge the <strong>“Attack of the Killer
-                Microseconds”</strong> (CACM 2017): 100 Gbps <strong>RDMA</strong> (Remote Direct Memory Access —
-                zero-copy kernel-bypass networking) NICs and NVMe flash deliver I/O in 2–15 µs — too slow to waste
-                cycles busy-spinning blindly, yet 100× too fast for millisecond OS load-balancing ticks.
+                Microseconds”</strong> (CACM 2017): 100 Gbps <strong>RDMA</strong> NICs and NVMe flash deliver I/O in
+                2–15 µs — too slow to waste cycles busy-spinning blindly, yet 100× too fast for millisecond OS ticks.
               </p>
               <p>
-                Notice the architectural spectrum across these landmark systems:
+                Walk the log₁₀ timescale chart above from slowest to fastest:
               </p>
               <ul>
                 <li>
-                  <strong>Kernel-bypass dataplanes (Shenango, Caladan):</strong> Replace the Linux network stack and
-                  thread scheduler with a dedicated user-space runtime + 5 µs IOKernel controller. Achieves peak
-                  efficiency and microsecond SLOs, at the cost of requiring apps to link a specialized runtime (no
-                  arbitrary POSIX binaries).
+                  <strong>Linux SMP Periodic Rebalance (<code>~1,000–4,000 µs</code>):</strong> Classic{' '}
+                  <code>load_balance()</code> runs on millisecond timer intervals — 200–400× slower than a 5 µs RPC!
                 </li>
                 <li>
-                  <strong>User-space kernel delegation (Google ghOSt):</strong> Keeps full unmodified Linux
-                  processes, syscalls, and cgroups, delegating scheduling decisions to user-space agents over shared
-                  memory — directly inspiring and complementing in-kernel BPF extensibility via{' '}
-                  <strong>Linux 6.12 <code>sched_ext</code></strong>!
+                  <strong>Google ghOSt (<code>~5–15 µs</code>):</strong> Keeps unmodified Linux processes, syscalls, and
+                  cgroups, delegating thread decisions via lock-free shared-memory queues to user-space agents (able to
+                  express centralized policies such as <strong>Shinjuku</strong>’s 5 µs preemption).
+                </li>
+                <li>
+                  <strong>Shenango / Caladan (<code>~5–10 µs</code>):</strong> Kernel-bypass dataplanes using a
+                  dedicated <strong>IOKernel</strong> core to reallocate physical cores every 5 µs (plus{' '}
+                  <strong>Intel CAT</strong> L3 partitioning in Caladan) — trading arbitrary POSIX compatibility for
+                  peak microsecond efficiency.
+                </li>
+                <li>
+                  <strong>User-Space M:N Switch (<code>~0.05–0.2 µs</code>):</strong> Coroutine swaps inside Go, Tokio,
+                  or JVM virtual threads — fast, yet vulnerable to the multi-layer preemption cliffs on the next slide!
                 </li>
               </ul>
-              <Callout kind="production" title="Database & Runtime Bridge: M:N Runtimes, Lock-Holder Preemption & vCPU Double Scheduling">
-                Modern backend services stack <strong>two schedulers on top of each other</strong>: a cooperative
-                user-space <strong>M:N runtime</strong> (Go’s M:P:G scheduler, Rust’s Tokio executor, or JVM virtual
-                threads multiplexing M lightweight tasks onto N OS threads) running inside a <strong>preemptive OS
-                scheduler</strong> (and often inside a cloud hypervisor’s <strong>vCPU scheduler</strong>!). Two classic
-                production cliffs emerge at this boundary:
-                <ul>
-                  <li>
-                    <strong>Lock-Holder Preemption (LHP):</strong> If the OS preempts a database worker thread while it
-                    holds a user-space spinlock or B-tree latch, every other core spins uselessly burning 100% CPU for
-                    milliseconds until the lock holder gets rescheduled!
-                  </li>
-                  <li>
-                    <strong>vCPU Preemption (Double Scheduling):</strong> In virtualized clouds, the guest OS thinks a
-                    vCPU is running while the host hypervisor has actually descheduled it — causing guest spinlocks and
-                    Go/Tokio work-stealing loops to stall blindly (mitigated via paravirtualized spinlocks and
-                    dedicated-CPU VM flavors).
-                  </li>
-                </ul>
-              </Callout>
               <Callout kind="research" title="Comparing ghOSt vs. sched_ext">
                 <code>ghOSt</code> runs policy code in user space (full C++/Rust libraries, arbitrary global state,
                 easy debugging) at the cost of a ~5–15 µs kernel↔user delegation hop. <code>sched_ext</code> runs
                 verified BPF directly <em>inside</em> the kernel (zero context-switch hop, sub-microsecond fast path),
-                and can even combine with a user-space companion process via BPF ring buffers for heavy global
-                analytics — giving operators the best of both worlds.
+                and can still talk to a user-space companion process via BPF ring buffers for heavy global analytics.
               </Callout>
             </>
           ),
@@ -1965,6 +2175,78 @@ export const modernSchedulersTopic: Topic = {
               authors: 'Luiz Barroso, Mike Marty, David Patterson & Parthasarathy Ranganathan',
               venue: 'Communications of the ACM',
               year: 2017,
+            },
+          ],
+        },
+        {
+          id: 'double-scheduling-lhp-vcpu',
+          title: 'Stacked Schedulers: Lock-Holder Preemption & vCPU Double Scheduling',
+          subtitle: 'Modern cloud services stack M:N runtimes, OS kernels, and hypervisors — creating hidden millisecond stalls whenever a lower layer preempts a lock holder or virtual CPU.',
+          tag: 'Cloud & Runtime SOTA',
+          takeaway: 'When an OS preempts a user-space lock holder (LHP) or a hypervisor pauses a guest vCPU (double scheduling), sibling threads spin away milliseconds until the paused layer resumes.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <DoubleSchedulingLhpSvg />
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                    M:N Runtimes &amp; Lock-Holder Preemption (LHP)
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    Cooperative <strong>M:N runtimes</strong> (multiplexing M coroutines onto N OS threads — Go M:P:G,
+                    Rust Tokio, JVM virtual threads) run atop a preemptive OS. If the OS preempts a thread holding a
+                    user-space spinlock or database latch (<strong>LHP</strong>), sibling cores burn 100% CPU spinning
+                    until the holder resumes!
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                    vCPU Double Scheduling &amp; Cloud Fixes
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    In VMs, the host hypervisor schedules guest <strong>vCPUs</strong> (virtual CPUs) onto physical
+                    cores. Pausing <code>vCPU 0</code> causes <strong>double scheduling</strong> stalls on{' '}
+                    <code>vCPU 1</code>. Fixes: OS-assisted sleeping locks (<code>futex</code>),{' '}
+                    <strong>pvspinlocks / PLE</strong> (Pause-Loop Exiting — traps spinning vCPUs to yield), and
+                    dedicated-CPU VM pinning.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
+          terms: ['Lock-Holder Preemption', 'M:N runtime', 'vCPU', 'double scheduling', 'pvspinlocks', 'Pause-Loop Exiting'],
+          notes: (
+            <>
+              <p>
+                Walk both panels of the stacked-scheduler diagram above — together they explain why pure spinlocks and
+                naive busy-polling collapse on shared cloud hosts:
+              </p>
+              <ul>
+                <li>
+                  <strong>Left — Lock-Holder Preemption (LHP):</strong> Thread <code>T1</code> on <code>Core 0</code>{' '}
+                  acquires a user-space spinlock (or database B-tree latch). The OS timer interrupt fires and preempts{' '}
+                  <code>T1</code> to run <code>Batch X</code>. Because the OS has zero visibility into user-space locks,{' '}
+                  <code>T2</code> (<code>Core 1</code>) and <code>T3</code> (<code>Core 2</code>) spin at 100% CPU for
+                  entire milliseconds waiting on paused <code>T1</code>! Fix: replace raw spinlocks with OS-aware
+                  sleeping locks (<code>futex</code>) or adaptive spin-then-park.
+                </li>
+                <li>
+                  <strong>Right — vCPU Double Scheduling:</strong> Three schedulers now sit in series: Go/Tokio{' '}
+                  <code>M:N</code> → Guest Linux (<code>EEVDF</code>) → Host KVM Hypervisor. When the host hypervisor
+                  deschedules <code>vCPU 0</code> (<code>HOST PAUSED vCPU 0</code>), the guest kernel on{' '}
+                  <code>vCPU 1</code> still believes <code>vCPU 0</code> is executing and spins blindly on guest
+                  kernel locks or runtime work-stealing queues! Fix: enable <strong>paravirtualized spinlocks</strong>{' '}
+                  (<code>pvspinlocks</code>) and hardware <strong>Pause-Loop Exiting (PLE)</strong> so spinning vCPUs
+                  trap and yield to the holder, or pin latency-critical VMs to dedicated physical cores.
+                </li>
+              </ul>
+            </>
+          ),
+          references: [
+            {
+              label: 'Paravirtualized Spinlocks & Pause-Loop Exiting (Linux KVM Documentation)',
+              authors: 'Linux Kernel KVM Maintainers',
+              venue: 'Linux Kernel Documentation (Documentation/virt/kvm/)',
             },
           ],
         },

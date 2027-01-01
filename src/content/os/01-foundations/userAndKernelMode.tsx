@@ -99,8 +99,9 @@ function CpuStateAndTrapTableSvg() {
             <text x="34" y="198" fontSize="9.8" fill="var(--text-secondary)">USER (restricted) vs. KERNEL (privileged — hardware guarded)</text>
           </svg>
           <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-muted)' }}>
-            <strong>Why registers matter:</strong> Pausing Program A means saving these ~20 tiny values to RAM;
-            loading them back resumes Program A at the <em>exact next instruction</em>.
+            <strong>Why registers matter:</strong> Here <code>RIP</code> is x86-64’s instruction pointer (<code>PC</code>)
+            and <code>RSP</code> is x86-64’s stack pointer (<code>SP</code>). Pausing Program A saves these ~20 values
+            to RAM; loading them back resumes at the <em>exact next instruction</em>.
           </p>
         </div>
       </Fragment>
@@ -154,8 +155,9 @@ function CpuStateAndTrapTableSvg() {
             <text x="185" y="195" fontSize="10" fill="var(--text-secondary)">→ kernel_timer_preempt()</text>
           </svg>
           <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-muted)' }}>
-            <strong>Controlled entry:</strong> Hardware atomically saves <code>PC</code>/<code>SP</code>, flips Mode →
-            Kernel, and jumps <em>only</em> to the fixed OS handler indexed by the table.
+            <strong>Controlled entry:</strong> A raw <code>jmp</code> (machine jump instruction) to kernel RAM fails.
+            Instead, a trap, fault, or <strong>IRQ</strong> (Interrupt Request — an external hardware signal) makes
+            hardware save <code>PC</code>/<code>SP</code>, flip Mode → Kernel, and jump only to that table entry.
           </p>
         </div>
       </Fragment>
@@ -166,7 +168,7 @@ function CpuStateAndTrapTableSvg() {
 function SyscallPipelineSvg() {
   return (
     <svg
-      viewBox="0 0 820 245"
+      viewBox="0 0 820 258"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 820, margin: '0 auto' }}
       role="img"
       aria-label="Comparison of an ordinary User Mode function call versus the full read system call pipeline through libc, trap instruction, hardware mode flip, kernel handler, and return"
@@ -249,9 +251,12 @@ function SyscallPipelineSvg() {
       <text x="754" y="179" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--ok)">USER</text>
 
       {/* Bottom LDE Definition Banner */}
-      <rect x="12" y="204" width="796" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="410" y="225" textAnchor="middle" fontSize="11" fill="var(--text)">
-        <tspan fontWeight="700" fill="var(--accent)">Limited Direct Execution (LDE):</tspan> Run user code directly on the CPU at native speed, while hardware gates privileged work, faults, and timer ticks via the Trap Table.
+      <rect x="12" y="204" width="796" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="410" y="222" textAnchor="middle" fontSize="10.8" fill="var(--text)">
+        <tspan fontWeight="700" fill="var(--accent)">Limited Direct Execution (LDE):</tspan> Run user code directly on the CPU at native speed,
+      </text>
+      <text x="410" y="238" textAnchor="middle" fontSize="10.8" fill="var(--text)">
+        while hardware gates privileged work, protection faults, and timer ticks through the Trap Table.
       </text>
     </svg>
   );
@@ -260,10 +265,10 @@ function SyscallPipelineSvg() {
 function ProductionModeObservabilitySvg() {
   return (
     <svg
-      viewBox="0 0 780 96"
+      viewBox="0 0 780 112"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto 0.65rem' }}
       role="img"
-      aria-label="Linux top and mpstat CPU time breakdown into User Mode %us, Kernel Mode %sy, Hardware Interrupts %hi, I/O Wait %wa, and Idle %id"
+      aria-label="Linux top and mpstat CPU time breakdown into User Mode %us, Kernel Mode %sy, Hardware Interrupts %hi, Software Interrupts %si, I/O Wait %wa, and Idle %id"
     >
       <text x="8" y="18" fontSize="11.5" fontWeight="700" fill="var(--text)">
         How Linux Reports Mode Time in top / mpstat (100% CPU Breakdown)
@@ -301,6 +306,10 @@ function ProductionModeObservabilitySvg() {
       <text x="567" y="79" textAnchor="middle" fontSize="9.8" fill="var(--text-muted)">NIC / disk IRQs</text>
       <text x="654" y="79" textAnchor="middle" fontSize="9.8" fill="var(--text-muted)">Idle waiting I/O</text>
       <text x="736" y="79" textAnchor="middle" fontSize="9.8" fill="var(--text-muted)">Free CPU</text>
+
+      <text x="8" y="102" fontSize="9.8" fill="var(--text-secondary)">
+        <tspan fontWeight="700" fill="var(--warn)">%hi / %si:</tspan> %hi = hardware interrupt CPU time; %si = software interrupt CPU time (e.g., deferred network packet processing).
+      </text>
     </svg>
   );
 }
@@ -354,7 +363,11 @@ export const userAndKernelModeTopic: Topic = {
                       User Mode (Restricted — Apps + User-Space OS)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <li>Runs your browser, database, and <strong>user-space OS pieces</strong> (<code>libc</code>, <code>systemd</code>/<code>init</code>, shells) at full CPU speed.</li>
+                      <li>
+                        Runs at the unprivileged CPU level (<strong>x86 Ring 3 / ARM EL0</strong>) — your apps plus
+                        user-space OS tools like <code>libc</code> (standard C library wrapping syscalls) and{' '}
+                        <code>systemd</code> (service manager starting/supervising background daemons).
+                      </li>
                       <li>Blocked by hardware from touching other programs’ RAM, commanding disks directly, or flipping the mode bit.</li>
                     </ul>
                   </div>
@@ -366,11 +379,33 @@ export const userAndKernelModeTopic: Topic = {
                       Kernel Mode (Full Power — The OS Kernel)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      <li>Runs only the privileged core of the OS (the <strong>Kernel</strong>): scheduler, memory manager, file systems, and drivers.</li>
+                      <li>
+                        Runs at full CPU privilege (<strong>x86 Ring 0 / ARM EL1</strong>) for only the core{' '}
+                        <strong>Kernel</strong>: scheduler, memory manager, file systems, and hardware control over the{' '}
+                        <strong>MMU</strong> (Memory Management Unit translating addresses &amp; enforcing isolation)
+                        and <strong>NIC</strong> (Network Interface Card sending/receiving packets).
+                      </li>
                       <li>Boots first in Kernel Mode, loads the <strong>Trap Vector Table</strong> &amp; hardware timer, then drops to User Mode to start apps.</li>
                     </ul>
                   </div>
                 </Fragment>
+              </div>
+              <div
+                style={{
+                  marginTop: '0.55rem',
+                  padding: '0.45rem 0.7rem',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--bg-subtle)',
+                  border: '1px solid var(--border)',
+                  fontSize: '0.78rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong>Plain-English Key:</strong>{' '}
+                <strong>x86 Ring 3 / ARM EL0</strong> = hardware’s unprivileged user level;{' '}
+                <strong>x86 Ring 0 / ARM EL1</strong> = hardware’s privileged kernel level;{' '}
+                <code>libc</code> = standard C library; <code>systemd</code> = Linux service manager;{' '}
+                <strong>MMU</strong> = Memory Management Unit; <strong>NIC</strong> = Network Interface Card.
               </div>
             </div>
           ),
@@ -423,28 +458,60 @@ export const userAndKernelModeTopic: Topic = {
           notes: (
             <>
               <p>
-                Why can’t a User Mode program just execute a normal jump instruction (<code>jmp 0xFFFF8000...</code>)
-                straight into a kernel function? Two reasons: (1) hardware marks kernel memory addresses inaccessible
-                from User Mode, and (2) even if you jumped into the middle of kernel code, you could bypass permission
-                checks and never legitimately raise the privilege bit.
+                <strong>Walking Panel 1 (Live CPU Core Registers):</strong> Every CPU core holds a tiny set of on-chip
+                registers that completely defines a running thread’s state:
               </p>
+              <ul>
+                <li>
+                  <strong>Program Counter (<code>PC</code> / x86-64 <code>RIP</code>):</strong> Holds the memory address
+                  of the exact next machine instruction to fetch and execute.
+                </li>
+                <li>
+                  <strong>Stack Pointer (<code>SP</code> / x86-64 <code>RSP</code>):</strong> Points to the top of the
+                  current function call stack in RAM (return addresses and local variables).
+                </li>
+                <li>
+                  <strong>General Registers (<code>R0 … R15</code>):</strong> Fast on-chip scratchpad slots holding
+                  active variables, loop counters, and system call numbers/arguments.
+                </li>
+                <li>
+                  <strong>1-Bit Privilege Mode Flag:</strong> The hardware switch (<code>USER</code> vs.{' '}
+                  <code>KERNEL</code>) that tells the CPU whether privileged instructions and kernel RAM are allowed.
+                </li>
+              </ul>
               <p>
-                Instead, at boot (while still in Kernel Mode), the OS writes a read-only{' '}
-                <strong>Trap / Interrupt Vector Table</strong> in memory and points a privileged CPU register at it
-                (called the <strong>IDT</strong> — Interrupt Descriptor Table — on x86-64, or{' '}
-                <strong>VBAR_EL1</strong> on ARM64). When a trap, fault, or hardware interrupt fires, the CPU hardware
-                itself atomically:
+                <strong>Walking Panel 2 (Trap Vector Table):</strong> Why can’t a User Mode program execute a raw jump
+                instruction (<code>jmp 0xFFFF8000...</code>) straight into a kernel function? The MMU blocks User Mode
+                from accessing kernel addresses, and even if it could jump mid-function, it would skip permission checks
+                without legitimately raising privilege. Instead, at boot (while in Kernel Mode), the OS loads a
+                read-only <strong>Trap / Interrupt Vector Table</strong> (the <strong>IDT</strong> on x86-64, or{' '}
+                <strong>VBAR_EL1</strong> on ARM64) with three key kinds of entries:
               </p>
-              <ol>
-                <li>Saves the current <code>PC</code> (next instruction), <code>SP</code> (stack pointer), and mode flags.</li>
-                <li>Flips the 1-bit privilege flag from User Mode → Kernel Mode.</li>
-                <li>Jumps strictly to the handler address stored in that table slot — nowhere else.</li>
-              </ol>
+              <ul>
+                <li>
+                  <strong>Entry #0 (System Call → <code>kernel_syscall_entry()</code>):</strong> Entered intentionally
+                  when user code runs a trap instruction (<code>syscall</code>/<code>svc</code>) to request a file,
+                  socket, or memory service.
+                </li>
+                <li>
+                  <strong>Entry #14 (Protection Fault → <code>kernel_fault_handler()</code>):</strong> Triggered
+                  synchronously by CPU hardware when an instruction touches unmapped memory (such as <code>NULL</code>)
+                  or kernel RAM, stopping the bad access before a single byte changes.
+                </li>
+                <li>
+                  <strong>Entry #32 (Timer IRQ / Interrupt Request → <code>kernel_timer_preempt()</code>):</strong>{' '}
+                  Triggered asynchronously by an external hardware countdown signal (<code>IRQ</code>) so the kernel can
+                  forcibly preempt an app and run the scheduler.
+                </li>
+              </ul>
+              <p>
+                On any of those entries, CPU hardware atomically saves <code>PC</code>, <code>SP</code>, and flags,
+                flips the Mode Flag to Kernel Mode, and jumps strictly to the table-indexed handler.
+              </p>
               <Callout kind="invariant" title="What “Saving Registers” Really Means">
                 Whenever the OS pauses Program A to run Program B (or handle a trap), it copies Program A’s live CPU
-                registers (<code>PC</code>, <code>SP</code>, and general-purpose registers) into a small kernel struct
-                in RAM. Restoring those exact registers later lets Program A resume seamlessly on the very next
-                instruction.
+                registers (<code>PC</code>, <code>SP</code>, and <code>R0…R15</code>) into a small kernel struct in
+                RAM. Restoring those exact registers later lets Program A resume seamlessly on the very next instruction.
               </Callout>
             </>
           ),
@@ -725,7 +792,9 @@ export const userAndKernelModeTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-muted)' }}>
                       When <code>top</code> shows a sudden <strong>%sy</strong> spike, <code>strace -c</code> (or
-                      low-overhead kernel tracing in Ch 11) exposes which syscall is hammering the boundary.
+                      low-overhead kernel tracing in Ch 11) exposes which syscall is hammering the boundary — e.g.,{' '}
+                      <code>write</code> (I/O), <code>futex</code> (lock wait), or <code>epoll_wait</code> (Linux
+                      syscall waiting for ready network/I/O file descriptors).
                     </p>
                   </div>
                 </Fragment>
@@ -844,9 +913,12 @@ export const userAndKernelModeTopic: Topic = {
           terms: ['Timer Interrupt', 'preemption'],
           notes: (
             <p>
-              Without a hardware timer interrupt, a single buggy loop could freeze the entire machine. Every
-              modern multitasking OS relies on timer-driven preemption to enforce fair CPU sharing — which we dive
-              into in Chapters 2 and 3.
+              An infinite loop of valid instructions inside User Mode neither calls the OS (no System Call) nor
+              violates memory bounds (no Protection Fault), so software alone would keep the CPU trapped forever.
+              Instead, the kernel arms an external hardware countdown clock at boot, whose asynchronous Timer
+              Interrupt (IRQ) forces the CPU through the Trap Table into Kernel Mode regardless of what user code is
+              doing. That hardware-enforced preemption is the foundation of fair CPU sharing and responsive systems,
+              which we explore next in Chapters 2 and 3.
             </p>
           ),
         },

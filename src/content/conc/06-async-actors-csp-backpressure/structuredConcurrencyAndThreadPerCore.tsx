@@ -499,7 +499,7 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
                 </Fragment>
                 <Fragment index={3} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
-                    <div className="panel-box-title">Rule of 10–100 µs Poll Budget</div>
+                    <div className="panel-box-title" style={{ textTransform: 'none' }}>Rule of 10–100 µs Poll Budget</div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Keep single <code>Future::poll()</code> invocations under ~10–100 µs. Offload blocking FFI/file
                       I/O to <code>tokio::task::spawn_blocking</code>, and offload heavy parallel CPU math to a
@@ -579,13 +579,25 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
             />
           ),
           notes: (
-            <Callout kind="production" title="Postmortem Pattern: Synchronous DNS / TLS Cert Reload on Async Loop">
-              A classic production outage occurs when an async service calls libc <code>getaddrinfo()</code> (which
-              blocks synchronously reading <code>/etc/resolv.conf</code> + UDP DNS) or loads a large TLS bundle via{' '}
-              <code>std::fs::read</code> inside an async request path during a DNS hiccup. All 8 Tokio worker threads
-              freeze on DNS retries, health-check endpoints stop responding to Kubernetes probes, and the pod is
-              restarted in a cascade—even at 5% CPU utilization!
-            </Callout>
+            <>
+              <p>
+                <strong>Walking Through the Four Runtime Observability Tools:</strong> Each command above pinpoints a
+                different failure mode from Section 9.2.1: (1) <code>tokio-console</code> flags individual{' '}
+                <code>Future::poll()</code> calls whose <code>BUSY</code> time exceeds ~10 ms (proving a task blocked an
+                executor OS thread without yielding) or whose <code>WAKES &gt;&gt; POLL</code> reveals spurious wake
+                loops; (2) <code>GODEBUG=schedtrace=1000</code> + <code>/debug/pprof/goroutine?debug=2</code> catches
+                goroutines parked permanently in <code>chan receive</code>; (3) Java Flight Recorder’s{' '}
+                <code>jdk.VirtualThreadPinned</code> pinpoints carrier starvation; and (4) <code>perf stat</code>{' '}
+                verifies context-switch and <code>io_uring_enter</code> rates.
+              </p>
+              <Callout kind="production" title="Postmortem Pattern: Synchronous DNS / TLS Cert Reload on Async Loop">
+                A classic production outage occurs when an async service calls libc <code>getaddrinfo()</code> (which
+                blocks synchronously reading <code>/etc/resolv.conf</code> + UDP DNS) or loads a large TLS bundle via{' '}
+                <code>std::fs::read</code> inside an async request path during a DNS hiccup. All 8 Tokio worker threads
+                freeze on DNS retries, health-check endpoints stop responding to Kubernetes probes, and the pod is
+                restarted in a cascade—even at 5% CPU utilization!
+              </Callout>
+            </>
           ),
         },
         {
@@ -626,11 +638,21 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note why CPU looks low (~35%): if only 3 of 8 workers are pinned in 120 ms JSON parses (or waiting on
-              synchronous locks), or if requests wait behind those polls in local queues, aggregate CPU looks healthy
-              while tail latency spikes orders of magnitude.
-            </p>
+            <>
+              <p>
+                <strong>Connecting Low Aggregate CPU to 2,000 ms Timeouts:</strong> Because Tokio uses cooperative
+                stackless futures, an OS worker thread cannot preempt a running <code>Future::poll()</code> until it
+                returns <code>Poll::Pending</code> at an <code>.await</code>. When 3 of 8 workers run a 120 ms
+                synchronous JSON parse, cluster CPU averages ~35–40%, yet every <code>/healthz</code> task sitting in
+                those busy workers’ local queues stalls behind the 120 ms parses (Option A).
+              </p>
+              <p>
+                Options B, C, and D misstate runtime internals: bounded channels don’t throttle unrelated handlers,{' '}
+                <code>epoll</code> doesn’t drop sockets at 10k connections, and <code>Pin&lt;!Unpin&gt;</code> never
+                disables work-stealing across cores. Offload CPU-heavy parsing to <code>rayon</code> or{' '}
+                <code>spawn_blocking</code> so polls stay under 100 µs.
+              </p>
+            </>
           ),
         },
       ],
@@ -961,11 +983,20 @@ export const structuredConcurrencyAndThreadPerCoreTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              <strong>Architectural Takeaway:</strong> Use Thread-per-Core + <code>io_uring</code> when work per shard
-              is small, uniform, and I/O/cache-bound (storage engines, message brokers, L7 proxies); use Work-Stealing
-              (or hybrid shard + worker offload) when task durations are skewed or unpredictable.
-            </p>
+            <>
+              <p>
+                <strong>Why Work-Skew Exposes Shared-Nothing Limits:</strong> Options A, B, and C attribute magic
+                work-stealing behavior to mechanisms that lack it: SPSC inter-core rings only forward explicit RPCs,{' '}
+                <code>io_uring SQPOLL</code> runs kernel I/O submissions rather than user SQL code, and stackless futures
+                only yield at explicit <code>.await</code> points. Because Shard 2 owns its tenants’ memory via
+                non-thread-safe (<code>!Send</code>) structures, idle shards cannot steal its 400 ms queries (Option D).
+              </p>
+              <p>
+                <strong>Architectural Takeaway:</strong> Use Thread-per-Core + <code>io_uring</code> when work per shard
+                is small, uniform, and I/O/cache-bound (storage engines, message brokers, L7 proxies); use Work-Stealing
+                (or hybrid shard + worker offload) when task durations are skewed or unpredictable.
+              </p>
+            </>
           ),
         },
       ],

@@ -433,7 +433,7 @@ function OnDiskLayoutAndExtentsSvg() {
       {/* Bottom Right: ext4 Extent Tree */}
       <rect x="428" y="106" width="398" height="170" rx="8" fill="var(--bg-subtle)" stroke="var(--accent-border)" strokeWidth="1.4" />
       <text x="627" y="125" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--accent)">
-        2B. Modern ext4 / XFS: Contiguous Extent Tree
+        2B. Modern ext4 (Fourth Extended FS) / XFS: Extent Tree
       </text>
 
       <rect x="442" y="138" width="194" height="106" rx="5" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
@@ -506,11 +506,14 @@ function CrashConsistencyPrimerSvg() {
       <text x="467" y="54" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">3. Inode #502</text>
       <text x="467" y="67" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">size=8K, ext=[#17,#42]</text>
 
-      <text x="564" y="52" fontSize="8.8" fontWeight="700" fill="var(--danger)">
-        ⚡ Crash between writes →
+      <text x="562" y="47" fontSize="8.8" fontWeight="700" fill="var(--danger)">
+        ⚡ Crash mid-append →
       </text>
-      <text x="564" y="66" fontSize="8.3" fill="var(--text-secondary)">
-        Cross-links, space leaks, or stale data! Offline <tspan fontFamily="var(--font-mono)">fsck</tspan> = O(disk) hours.
+      <text x="562" y="60" fontSize="8.2" fill="var(--text-secondary)">
+        Cross-links, space leaks, or stale data!
+      </text>
+      <text x="562" y="73" fontSize="8.2" fill="var(--text-secondary)">
+        Offline <tspan fontFamily="var(--font-mono)">fsck</tspan> (FS check) = O(disk) hours.
       </text>
 
       {/* Bottom Left: Write-Ahead Logging (ext4 JBD2) */}
@@ -882,10 +885,13 @@ export const onDiskAndJournalingTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
               <SsdFtlGcSvg />
-              <div className="panel-box mono" style={{ padding: '0.45rem 0.75rem', background: 'var(--bg-subtle)', fontSize: '0.73rem', color: 'var(--text-secondary)', borderLeft: '3px solid var(--warn)' }}>
-                <strong style={{ color: 'var(--text)' }}>NVMe Ops Check:</strong>{' '}
-                <code>nvme get-feature -f 0x06 /dev/nvme0n1</code> (verify Volatile Write Cache vs. PLP) ·{' '}
-                <code>mount -o discard</code> (sync per-unlink TRIM stalls IOPS!) vs. batched <code>fstrim.timer</code> / <code>discard=async</code>.
+              <div className="panel-box" style={{ padding: '0.48rem 0.78rem', background: 'var(--bg-subtle)', fontSize: '0.74rem', color: 'var(--text-secondary)', borderLeft: '3px solid var(--warn)', lineHeight: 1.48 }}>
+                <strong style={{ color: 'var(--text)' }}>Acronyms &amp; NVMe Ops Check:</strong>{' '}
+                <strong>ext4</strong> = Fourth Extended Filesystem (Linux’s default disk FS) ·{' '}
+                <strong>F2FS</strong> = Flash-Friendly File System (append-only flash FS, §6.3.3) ·{' '}
+                <strong>ZNS</strong> = Zoned Namespaces (SSD interface exposing append-only flash zones).{' '}
+                <code className="mono">nvme get-feature -f 0x06 /dev/nvme0n1</code> (verify Volatile Write Cache vs. PLP) ·{' '}
+                <code className="mono">mount -o discard</code> (sync per-unlink TRIM stalls IOPS!) vs. batched <code className="mono">fstrim.timer</code> / <code className="mono">discard=async</code>.
               </div>
             </div>
           ),
@@ -1018,7 +1024,7 @@ export const onDiskAndJournalingTopic: Topic = {
               <Fragment index={1} focusMode="highlight">
                 <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    2. Linux ext4 (Extent Trees)
+                    2. Linux ext4 — Fourth Extended FS (Extent Trees)
                   </div>
                   <p style={{ margin: '0 0 0.4rem', fontSize: '0.8rem', color: 'var(--text)' }}>
                     <strong>Mapping:</strong> 12-byte <code>ext4_extent</code> = <code>(ee_block, ee_len ≤ 128 MiB, ee_start)</code>.
@@ -1129,14 +1135,43 @@ export const onDiskAndJournalingTopic: Topic = {
           ),
           terms: ['indirect block overhead', 'ext4_extent', 'bmbt_rec_t', 'extent compression'],
           notes: (
-            <p>
-              Note that extent trees shine when files are mostly contiguous — which is precisely why ext4 pairs extent
-              trees with <strong>delayed allocation (<code>delalloc</code>)</strong> and XFS pairs them with{' '}
-              <strong>speculative preallocation</strong> (automatically doubling contiguous preallocated extents as a
-              file grows sequentially). In the pathological worst case where every single 4 KiB block is fragmented to
-              a non-adjacent disk location, an extent tree degrades to ~3× the size of indirect pointers (12 B per
-              extent vs. 4 B per pointer).
-            </p>
+            <>
+              <p>
+                A 1 GiB file divided into 4 KiB blocks contains <code>1 GiB ÷ 4 KiB = 262,144</code> data blocks. Walking
+                each bar in the chart above shows why contiguous extent descriptors compress metadata by orders of magnitude:
+              </p>
+              <ol>
+                <li>
+                  <strong>FFS / ext3 Indirect Blocks (<code>1,028 KiB</code> = 257 metadata blocks):</strong> Each 4 KiB
+                  indirect block holds <code>4,096 B ÷ 4 B = 1,024</code> block pointers. The inode covers 12 direct blocks
+                  (48 KiB), the single indirect block covers 1,024 blocks (4 MiB), and the remaining{' '}
+                  <code>262,144 − 1,036 = 261,108</code> blocks require <code>255</code> leaf indirect blocks indexed by
+                  1 double indirect block — totaling <code>1 + 1 + 255 = 257</code> external 4 KiB blocks (
+                  <code>1,028 KiB</code>).
+                </li>
+                <li>
+                  <strong>ext4 Extent Tree (<code>4 KiB</code> block, <code>96 B</code> used):</strong> Each 12-byte{' '}
+                  <code>ext4_extent</code> record maps up to <code>32,768</code> contiguous blocks (128 MiB). Mapping
+                  1 GiB requires <code>8</code> extents (<code>8 × 12 B = 96 B</code>). Because the inode only holds 4
+                  inline extents (512 MiB), ext4 allocates <strong>1 external 4 KiB extent-tree leaf block</strong> —
+                  cutting external metadata blocks by <code>257×</code>.
+                </li>
+                <li>
+                  <strong>XFS Inline B+tree Extent (<code>16 B</code>, 0 extra blocks):</strong> XFS’s 16-byte{' '}
+                  <code>bmbt_rec_t</code> record uses a 21-bit block count, covering up to ~8 GiB in one record. The
+                  entire 1 GiB file fits inside <strong>1 inline 16-byte record</strong> inside the inode itself —{' '}
+                  <code>65,792×</code> smaller than <code>1,028 KiB</code>!
+                </li>
+              </ol>
+              <p>
+                Note that extent trees shine when files are mostly contiguous — which is precisely why ext4 pairs extent
+                trees with <strong>delayed allocation (<code>delalloc</code>)</strong> and XFS pairs them with{' '}
+                <strong>speculative preallocation</strong> (automatically doubling contiguous preallocated extents as a
+                file grows sequentially). In the pathological worst case where every single 4 KiB block is fragmented to
+                a non-adjacent disk location, an extent tree degrades to ~3× the size of indirect pointers (12 B per
+                extent vs. 4 B per pointer).
+              </p>
+            </>
           ),
         },
         {
@@ -1333,6 +1368,28 @@ export const onDiskAndJournalingTopic: Topic = {
           terms: ['JBD2', 'data=journal', 'data=ordered', 'data=writeback', 'auto_da_alloc', 'write amplification'],
           notes: (
             <>
+              <p>
+                Linux’s <code>JBD2</code> journal offers three mount-time modes (<code>mount -o data=...</code>) that
+                trade off write amplification against crash-time data safety:
+              </p>
+              <ul>
+                <li>
+                  <strong><code>data=journal</code> (Full WAL, 2× writes):</strong> Logs <em>both</em> file data and
+                  metadata to the journal before checkpointing to home LBAs. Protects even in-place overwrites from torn
+                  blocks, but doubles every data write and disables delayed allocation (<code>delalloc</code>).
+                </li>
+                <li>
+                  <strong><code>data=ordered</code> (ext4 Default, 1× writes):</strong> Logs only metadata, yet enforces a
+                  barrier forcing newly allocated data blocks to disk <em>before</em> the journal commit record (
+                  <code>TxE</code>) hits NAND. Prevents stale deleted sectors from leaking after a crash without paying
+                  2× data write amplification.
+                </li>
+                <li>
+                  <strong><code>data=writeback</code> (Unordered, 1× writes):</strong> Logs only metadata with zero
+                  ordering barrier for data blocks. Fastest when journal commits would otherwise stall behind large data
+                  flushes, but crashes after metadata commit expose uninitialized stale bytes in newly extended files.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="The 2009 ext4 Zero-Length File Incident & auto_da_alloc">
                 When ext4 first shipped with <strong>delayed allocation (<code>delalloc</code>)</strong> enabled alongside{' '}
                 <code>data=ordered</code>, users suffered widespread <strong>zero-byte config files</strong> after power

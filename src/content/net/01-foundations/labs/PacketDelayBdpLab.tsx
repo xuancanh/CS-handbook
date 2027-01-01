@@ -385,7 +385,7 @@ export function PacketDelayBdpLab() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.28rem' }}>
             <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Link Utilization (ρ = λ / μ) — Router Load
+              Link Utilization <span style={{ textTransform: 'none' }}>(ρ = λ / μ)</span> — Router Load
             </span>
             <div className="step-pills">
               {UTILIZATION_OPTIONS.map((opt) => (

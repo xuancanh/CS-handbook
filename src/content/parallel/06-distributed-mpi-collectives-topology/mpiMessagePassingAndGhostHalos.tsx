@@ -409,13 +409,16 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
           notes: (
             <>
               <p>
-                Hardware cache coherence (MESI/MOESI) stops at the boundary of a single compute node (typically 1–4 sockets).
-                To scale across hundreds or thousands of nodes in High-Performance Computing (HPC) and distributed AI training,
-                every process (<strong>rank</strong>) runs in an isolated virtual address space.
+                Compare the left and right panels of the architecture diagram above. Inside a single compute server (left),
+                CPU cores share one physical DRAM address space over cache-coherent hardware (MESI/MOESI from Chapter 1).
+                Once your job scales out to dozens or thousands of servers (right), hardware cache coherence stops at the
+                node edge—every <strong>MPI rank</strong> owns strictly private virtual memory and communicates explicitly
+                by sending messages across the network.
               </p>
               <p>
-                In practice, clusters combine both models as <strong>MPI + X</strong> (hybrid parallelism): 1 MPI rank per
-                NUMA socket or GPU, with OpenMP/CUDA threads sharing memory inside the node and MPI handling inter-node RDMA.
+                In production clusters, both worlds combine into hybrid <strong>MPI + X</strong>: launch 1 MPI rank per
+                NUMA socket or GPU, use OpenMP/CUDA shared memory <em>inside</em> each node, and let MPI carry Remote
+                Direct Memory Access (RDMA) messages <em>between</em> nodes.
               </p>
             </>
           ),
@@ -469,12 +472,21 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              The MPI Standard explicitly classifies standard-mode <code>MPI_Send</code> as <em>non-local</em>: whether it
-              buffers or blocks until a matching receive is posted is implementation-defined. Assuming <code>MPI_Send</code>{' '}
-              always buffers is the single most common MPI bug—it passes small development tests on laptops and silently hangs in
-              production when input grids scale past the eager threshold.
-            </p>
+            <>
+              <p>
+                Trace the two protocol paths in the diagram above from left to right. Below the eager limit (top path,
+                typically <code>12–64 KiB</code>), Rank 0 immediately pushes payload + header into a pre-allocated bounce
+                buffer on Rank 1’s NIC and returns from <code>MPI_Send</code> right away—even if Rank 1 has not reached{' '}
+                <code>MPI_Recv</code> yet.
+              </p>
+              <p>
+                Above that cutoff (bottom path), buffering megabytes of unexpected sends would exhaust RAM, so Rank 0 sends
+                only a tiny <strong>Request-to-Send (RTS)</strong> envelope and stalls until Rank 1 calls{' '}
+                <code>MPI_Recv</code> and answers with <strong>Clear-to-Send (CTS)</strong>! Because standard{' '}
+                <code>MPI_Send</code> is free to switch from Eager to Rendezvous at any message size, code that works on a
+                laptop test grid often deadlocks in production.
+              </p>
+            </>
           ),
         },
         {
@@ -542,12 +554,21 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Another subtle MPI variant: <code>MPI_Ssend</code> (Synchronous Send) forces Rendezvous even for 1-byte messages!
-              Running unit tests with <code>MPI_Ssend</code> (or setting <code>UCX_RNDV_THRESH=0</code> /{' '}
-              <code>MPIR_CVAR_CH4_OFI_EAGER_MAX_MSG_SIZE=0</code>) is an invaluable Staff-level CI check to catch latent
-              reciprocal-send deadlocks before production deployment.
-            </p>
+            <>
+              <p>
+                Walk down the sequence diagram above phase by phase. At <code>4 KiB</code>, both ranks push into eager
+                buffers first, return cleanly, and then read their matching messages in <code>MPI_Recv</code>. At{' '}
+                <code>64 KiB</code>, both ranks enter <code>MPI_Send</code>, emit <strong>RTS</strong>, and freeze
+                waiting for a <strong>CTS</strong> that can only be triggered when the peer reaches <code>MPI_Recv</code>—a
+                classic 2-rank circular deadlock!
+              </p>
+              <p>
+                A great Staff engineering tip: <code>MPI_Ssend</code> (Synchronous Send) forces Rendezvous even for 1-byte
+                messages! Running unit tests with <code>MPI_Ssend</code> (or <code>UCX_RNDV_THRESH=0</code> /{' '}
+                <code>MPIR_CVAR_CH4_OFI_EAGER_MAX_MSG_SIZE=0</code>) catches hidden reciprocal-send deadlocks in CI long
+                before jobs scale up.
+              </p>
+            </>
           ),
         },
         {
@@ -589,11 +610,21 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              If you ever attach <code>gdb</code> or <code>pstack</code> to a hung MPI job and see every rank stuck inside{' '}
-              <code>PMPI_Send</code> -&gt; <code>MPID_Progress_wait</code>, suspect an eager-to-rendezvous threshold crossing
-              immediately.
-            </p>
+            <>
+              <p>
+                Check the message byte count in the prompt to see why the binary suddenly hung: <code>512 doubles × 8 B = 4 KiB</code>{' '}
+                sits safely inside the Eager bounce pool, so every rank’s <code>MPI_Send</code> copies out immediately and
+                advances to <code>MPI_Recv</code>. At <code>32,768 doubles × 8 B = 256 KiB</code>, every rank crosses into
+                Rendezvous and stops inside <code>MPI_Send</code> waiting for a CTS from its neighbor, which is also stuck
+                inside <code>MPI_Send</code>!
+              </p>
+              <p>
+                If you ever attach <code>gdb</code> or <code>pstack</code> to a hung MPI job and see every rank parked in{' '}
+                <code>PMPI_Send</code> → <code>MPID_Progress_wait</code>, suspect an eager-to-rendezvous threshold crossing
+                first—and replace the pair with <code>MPI_Sendrecv</code> or non-blocking <code>MPI_Irecv</code> +{' '}
+                <code>MPI_Isend</code>.
+              </p>
+            </>
           ),
         },
       ],
@@ -658,12 +689,21 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Use <code>MPI_Dims_create(P, 3, dims)</code> and <code>MPI_Cart_create</code> to build a balanced 3D rank grid
-              and automatically query neighbor ranks via <code>MPI_Cart_shift</code>. Remember that non-contiguous Y/Z faces in
-              row-major C arrays must either be packed into contiguous scratch buffers before <code>MPI_Isend</code> or described
-              via <code>MPI_Type_vector</code>/<code>MPI_Type_create_subarray</code>.
-            </p>
+            <>
+              <p>
+                Compare the three subdomain cuts drawn in the figure above. A <strong>1D slab</strong> (left) assigns wide{' '}
+                <MathFormula tex="N \times N" /> slices so each rank only exchanges North/South faces—but every face carries
+                full grid cross-sections. Moving to <strong>2D pencils</strong> (middle) or <strong>3D blocks</strong>{' '}
+                (right) shrinks the perimeter-to-interior area drastically, exchanging 6 smaller square faces instead of 2
+                giant slabs.
+              </p>
+              <p>
+                In code, call <code>MPI_Dims_create(P, 3, dims)</code> and <code>MPI_Cart_create</code> to construct a balanced
+                3D Cartesian communicator and look up neighbor ranks with <code>MPI_Cart_shift</code>. Remember that strided
+                Y/Z halo planes in row-major C arrays must either be packed into contiguous scratch buffers before{' '}
+                <code>MPI_Isend</code> or described via <code>MPI_Type_vector</code> / <code>MPI_Type_create_subarray</code>.
+              </p>
+            </>
           ),
         },
         {
@@ -710,11 +750,20 @@ export const mpiMessagePassingAndGhostHalosTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice why <strong>weak scaling</strong> (growing <MathFormula tex="N^3 \propto P" /> so local subgrid{' '}
-              <MathFormula tex="n = N / P^{1/3}" /> stays constant) preserves a constant surface-to-volume ratio{' '}
-              <MathFormula tex="6/n" /> regardless of how many thousands of nodes you add!
-            </p>
+            <>
+              <p>
+                Reveal all four steps in the derivation above and watch the concrete <MathFormula tex="N = 512, P = 64" />{' '}
+                numbers shrink while every rank still computes the exact same local interior volume (
+                <MathFormula tex="512^3 / 64 = 2{,}097{,}152" /> grid points): <strong>4.0 MiB</strong> per step in 1D
+                slabs drops to <strong>1.0 MiB</strong> in 2D pencils and <strong>0.75 MiB</strong> in 3D blocks—a{' '}
+                <strong>5.33×</strong> drop in network bytes!
+              </p>
+              <p>
+                Compare strong vs. weak scaling from the final formula: under <strong>weak scaling</strong> (growing{' '}
+                <MathFormula tex="N^3 \propto P" /> so each rank’s cube width <MathFormula tex="n = N/P^{1/3}" /> stays
+                constant), the halo-to-compute ratio <MathFormula tex="6/n" /> remains flat even at thousands of nodes.
+              </p>
+            </>
           ),
         },
         {
@@ -802,14 +851,22 @@ void stencil_step(int nx, int ny, double *u, double *unew,
           notes: (
             <>
               <p>
-                Notice <code>tag = d ^ 1</code> (assuming North=0, South=1, West=2, East=3): my South send matches my southern
-                neighbor’s North receive (tag 0), preventing mismatched halo directions!
+                Follow the three-phase structure in the overlap code listing above:
               </p>
-              <p>
-                For multi-thousand-iteration stencil loops, replace repeated <code>MPI_Irecv</code>/<code>MPI_Isend</code> setup
-                with <strong>persistent requests</strong> (<code>MPI_Recv_init</code> / <code>MPI_Send_init</code> +{' '}
-                <code>MPI_Startall</code>) to amortize tag/descriptor registration overhead.
-              </p>
+              <ul>
+                <li>
+                  <strong>Post early:</strong> Queue all <code>MPI_Irecv</code> and <code>MPI_Isend</code> descriptors
+                  first, using <code>tag = d ^ 1</code> (assuming North=0, South=1, West=2, East=3) so my South send matches
+                  my southern neighbor’s North receive cleanly with zero tag collisions.
+                </li>
+                <li>
+                  <strong>Hide transfer latency:</strong> Immediately run <code>compute_interior()</code> on cells that do
+                  not touch the ghost layer while the NIC moves halos asynchronously. Finish with <code>MPI_Waitall</code>{' '}
+                  before computing boundary cells. For long-running timestep loops, switch to persistent requests (
+                  <code>MPI_Recv_init</code> / <code>MPI_Send_init</code> + <code>MPI_Startall</code>) to amortize handle
+                  setup cost.
+                </li>
+              </ul>
             </>
           ),
           references: [
@@ -860,11 +917,21 @@ void stencil_step(int nx, int ny, double *u, double *unew,
             />
           ),
           notes: (
-            <p>
-              In production codes, engineers either enable <code>MPICH_ASYNC_PROGRESS=1</code> /{' '}
-              <code>UCX_IB_ASYNC_EVENTS</code> (weighing 1 core/thread overhead) or slice <code>compute_interior()</code> into
-              4–8 cache tiles and invoke <code>MPI_Testall(8, reqs, &amp;flag, MPI_STATUSES_IGNORE)</code> between tiles.
-            </p>
+            <>
+              <p>
+                Check the timing arithmetic in the scenario: total runtime is <code>4.0 + 2.0 + 0.5 = 6.5 ms</code>, meaning
+                the 2.0 ms halo transfer and 4.0 ms interior computation ran <em>sequentially</em> despite calling{' '}
+                <code>MPI_Irecv</code> and <code>MPI_Isend</code> before interior work!
+              </p>
+              <p>
+                That signature—<code>MPI_Waitall</code> absorbing 100% of the network time—points straight to missing{' '}
+                <strong>asynchronous progress</strong>: in software-polled MPI transports, Rendezvous CTS/RDMA handshakes wait
+                until your CPU thread enters MPI. Production fixes either enable a background progress thread (
+                <code>MPICH_ASYNC_PROGRESS=1</code> / <code>UCX_IB_ASYNC_EVENTS</code>) or slice{' '}
+                <code>compute_interior()</code> into 4–8 cache tiles and call{' '}
+                <code>MPI_Testall(8, reqs, &amp;flag, MPI_STATUSES_IGNORE)</code> between tiles to kick the progress engine.
+              </p>
+            </>
           ),
         },
       ],

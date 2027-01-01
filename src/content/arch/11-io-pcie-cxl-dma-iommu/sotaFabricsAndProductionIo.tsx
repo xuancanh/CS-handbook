@@ -61,8 +61,8 @@ function PcieGen6Pam4FlitSvg() {
       <text x="207" y="174" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--warn)">
         Why PAM4 Forces FEC: Raw BER ~10⁻⁶ (vs 10⁻¹² NRZ)
       </text>
-      <text x="207" y="190" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
-        1-symbol noise flips bits! Fixed Flit + 3-way interleaved FEC cuts residual BER &lt; 10⁻¹⁵.
+      <text x="207" y="190" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
+        1-symbol noise flips bits! Flit + 3-way FEC drops BER &lt; 10⁻¹⁵.
       </text>
 
       {/* Right: 256-Byte Flit Mode */}
@@ -72,19 +72,19 @@ function PcieGen6Pam4FlitSvg() {
       </text>
 
       <rect x="428" y="46" width="364" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <rect x="434" y="54" width="240" height="42" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="554" y="72" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)">
+      <rect x="434" y="54" width="234" height="42" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="551" y="72" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)">
         236 B TLP Payload (Packed TLPs!)
       </text>
-      <text x="554" y="87" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="551" y="87" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         No framing tokens · multiple small TLPs
       </text>
 
-      <rect x="678" y="54" width="48" height="42" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="702" y="72" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--purple)">6 B</text>
-      <text x="702" y="86" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">DLP</text>
+      <rect x="672" y="54" width="52" height="42" rx="4" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="698" y="72" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--purple)">6 B</text>
+      <text x="698" y="86" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">DLP</text>
 
-      <rect x="730" y="54" width="56" height="42" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <rect x="728" y="54" width="60" height="42" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="758" y="72" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--ok)">14 B</text>
       <text x="758" y="86" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">CRC+FEC</text>
 
@@ -92,14 +92,14 @@ function PcieGen6Pam4FlitSvg() {
       <text x="440" y="135" fontSize="8.8" fontWeight="700" fill="var(--text)">
         Flit Engineering Trade-Offs (PCI-SIG 6.0 / 7.0):
       </text>
-      <text x="440" y="153" fontSize="8.1" fill="var(--text-secondary)">
-        • Lightweight FEC adds &lt;10 ns deterministic latency (vs heavy Ethernet RS-FEC).
+      <text x="440" y="153" fontSize="7.8" fill="var(--text-secondary)">
+        • Lightweight FEC: &lt;10 ns deterministic latency (vs ~100 ns RS-FEC).
       </text>
-      <text x="440" y="170" fontSize="8.1" fill="var(--text-secondary)">
-        • 8 B CRC + Link-Level Flit Retry catches rare bursts beyond FEC correction.
+      <text x="440" y="170" fontSize="7.8" fill="var(--text-secondary)">
+        • 8 B CRC + Flit Retry catches rare multi-symbol burst errors.
       </text>
-      <text x="440" y="187" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--ok)">
-        • Gen6 x16 ≈ 242–256 GB/s bidir · Gen7 (128 GT/s PAM4) doubles to ~512 GB/s!
+      <text x="440" y="187" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">
+        • Gen6 x16 ≈ 242–256 GB/s bidir · Gen7 (128 GT/s) ≈ 512 GB/s.
       </text>
     </svg>
   );
@@ -210,15 +210,15 @@ function UalinkNvlinkSvg() {
         900 GB/s Coherent CPU ↔ GPU Chip-to-Chip
       </text>
       <text x="407" y="92" textAnchor="middle" fontSize="7.5" fill="var(--text-secondary)">
-        Unified page table + direct HBM/LPDDR5X cache coherence
+        Unified page table + HBM/LPDDR5X coherence
       </text>
 
       <rect x="288" y="112" width="238" height="66" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
       <text x="407" y="130" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--accent)">
         NVLink 5 + NVSwitch (Blackwell)
       </text>
-      <text x="407" y="146" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
-        1.8 TB/s bidir per GPU · 576-GPU NVL72 domains
+      <text x="407" y="146" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
+        1.8 TB/s/GPU bidir · 576-GPU NVL72 pod
       </text>
       <text x="407" y="162" textAnchor="middle" fontSize="7.5" fill="var(--text-secondary)">
         In-network SHARP AllReduce inside NVSwitch ASICs
@@ -248,10 +248,10 @@ function UalinkNvlinkSvg() {
         Scale-Up vs. Scale-Out Split
       </text>
       <text x="681" y="160" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)">
-        Scale-Up: UALink/NVLink (&lt;1 µs mem semantics)
+        Scale-Up: UALink/NVLink (&lt;1 µs load/store)
       </text>
       <text x="681" y="172" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)">
-        Scale-Out: Ethernet / RoCEv2 / UEC (NIC RDMA)
+        Scale-Out: Ethernet / RoCEv2 / UEC RDMA
       </text>
     </svg>
   );
@@ -296,6 +296,20 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
           takeaway: 'Because NRZ hit an electrical insertion-loss wall above 32 GT/s, PCIe 6.0 uses PAM4 (2 bits/symbol) + fixed 256 B Flits with lightweight <10 ns FEC and CRC link retry to reach ~256 GB/s bidirectional on x16.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="panel-box" style={{ padding: '0.4rem 0.65rem', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Physical &amp; Flit Terms:</strong>{' '}
+                  <strong>NRZ</strong> (Non-Return-to-Zero: 2 voltage levels = 1 bit per symbol /{' '}
+                  <strong>UI</strong> Unit Interval) ·{' '}
+                  <strong>PAM4</strong> (4-Level Pulse Amplitude Modulation: 4 voltage levels = 2 bits per UI) ·{' '}
+                  <strong>SNR</strong> (Signal-to-Noise Ratio: eye voltage margin over noise, in dB) ·{' '}
+                  <strong>BER</strong> (Bit Error Rate: fraction of bits corrupted on the wire) ·{' '}
+                  <strong>FEC</strong> (Forward Error Correction: inline parity correcting bit flips without retry;{' '}
+                  <strong>RS-FEC</strong> = heavier Reed-Solomon FEC) ·{' '}
+                  <strong>Flit</strong> (Flow Control Unit: fixed 256-byte frame) ·{' '}
+                  <strong>DLP / CRC</strong> (Data Link Payload / Cyclic Redundancy Check).
+                </div>
+              </div>
               <PcieGen6Pam4FlitSvg />
               <Fragment index={1}>
                 <BitField
@@ -350,13 +364,29 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
           ),
           terms: ['PAM4', 'NRZ', '256-Byte Flit', 'FEC', 'PCIe 6.0', 'PCIe 7.0'],
           notes: (
-            <p>
-              <strong>Why Fixed Flits Matter Architecturally:</strong> Variable-length TLP framing made hardware error
-              correction impossible without variable buffering delays. By locking PCIe 6.0 (and upcoming{' '}
-              <strong>PCIe 7.0 at 128 GT/s</strong>) into a fixed <strong>256-byte Flit</strong>, the SerDes receiver
-              always aligns 3 interleaved FEC blocks at deterministic byte offsets — enabling sub-10 ns error correction
-              even on high-loss server PCB traces and riser cards.
-            </p>
+            <>
+              <p>
+                Walk across the two panels of the SVG from left to right. On the <strong>left (Signal Physics)</strong>,
+                PCIe 1.0–5.0 used <strong>NRZ (Non-Return-to-Zero)</strong> signaling—two voltage levels encoding 1 bit
+                per symbol (Unit Interval, <strong>UI</strong>). At PCIe 5.0 (32 GT/s), the fundamental Nyquist frequency
+                reaches 16 GHz, where copper PCB traces attenuate signals severely. Doubling to 64 GHz Nyquist for 64
+                GT/s NRZ is electrically prohibitive across server motherboards and risers, so PCIe 6.0 keeps the symbol
+                rate near 32 Gbaud and switches to <strong>PAM4 (4-Level Pulse Amplitude Modulation)</strong>, encoding{' '}
+                <strong>2 bits per UI</strong> across 4 voltage levels!
+              </p>
+              <p>
+                Squeezing 4 voltage levels into the same voltage swing shrinks each eye opening by 3× (a{' '}
+                <strong>−9.5 dB SNR</strong> penalty), causing raw <strong>BER (Bit Error Rate)</strong> to jump from
+                ~10⁻¹² to ~10⁻⁶—too noisy for Data Link Ack/Nak retry alone. Now look at the <strong>right panel &amp;
+                BitField</strong>: variable-length TLP framing made hardware error correction slow, so PCIe 6.0 (and
+                upcoming <strong>PCIe 7.0 at 128 GT/s</strong>) locks every wire transmission into a fixed{' '}
+                <strong>256-byte Flit</strong>. Because byte offsets are fixed, the SerDes receiver runs 3-way
+                interleaved lightweight <strong>FEC (Forward Error Correction)</strong> (Bytes 250..255) in{' '}
+                <strong>&lt;10 ns</strong>, then checks the 8-byte <strong>CRC</strong> (Bytes 242..249) and replays
+                only rare uncorrectable bursts via the inline 6-byte <strong>DLP</strong> (Bytes 236..241)—dropping
+                residual BER below 10⁻¹⁵ while delivering ~242–256 GB/s bidirectional on x16.
+              </p>
+            </>
           ),
           references: [
             {
@@ -379,34 +409,36 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
               <Cxl3CoherencyFabricSvg />
               <Fragment index={1}>
                 <div className="lab-grid-3">
-                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderTop: '3px solid var(--accent)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
-                      CXL.io + CXL.cache + CXL.mem
+                      CXL (.io / .cache / .mem)
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      <code>.io</code> handles PCIe enumeration/BARs/DMA; <code>.cache</code> lets SmartNICs/accelerators
-                      cache host RAM coherently; <code>.mem</code> lets CPUs execute normal <code>MOV</code> loads/stores
-                      to device/pooled DRAM!
+                      <strong>CXL (Compute Express Link)</strong> multiplexes 3 sub-protocols over PCIe: <code>.io</code>{' '}
+                      handles PCIe discovery/BARs/DMA; <code>.cache</code> lets accelerators coherently cache host RAM;{' '}
+                      <code>.mem</code> lets CPUs execute normal <code>MOV</code> loads/stores to pooled device DRAM!
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderTop: '3px solid var(--purple)' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderTop: '3px solid var(--purple)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
                       Type 1 / Type 2 / Type 3 Devices
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                       <strong>Type 1:</strong> SmartNIC/Atomics (<code>.io+.cache</code>).{' '}
                       <strong>Type 2:</strong> GPU/Accelerator with local HBM (<code>.io+.cache+.mem</code>).{' '}
-                      <strong>Type 3:</strong> Memory Expander / Pool (<code>.io+.mem</code>).
+                      <strong>Type 3:</strong> Memory Expander / <strong>GFD (Global Fabric-Attached Memory)</strong>{' '}
+                      Pool (<code>.io+.mem</code>).
                     </div>
                   </div>
-                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderTop: '3px solid var(--ok)' }}>
+                  <div className="panel-box" style={{ padding: '0.45rem 0.6rem', borderTop: '3px solid var(--ok)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ marginBottom: '0.15rem' }}>
-                      CXL 3.x Back-Invalidation &amp; IDE
+                      CXL 3.x Back-Invalidation (BI) &amp; IDE
                     </div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-                      <strong>Back-Invalidation (BI):</strong> Type-3 device directory sends snoop invalidations back to
-                      sharing CPUs! <strong>CXL IDE</strong> encrypts/authenticates link flits against physical bus
-                      probing. (Datacenter DRAM pooling economics &amp; Linux tiering: Ch. 10.3.2!)
+                      <strong>BI (Back-Invalidation):</strong> Type-3 device directory sends snoop invalidations back to
+                      sharing CPUs across <strong>PBR (Port-Based Routing)</strong> switches!{' '}
+                      <strong>CXL IDE (Integrity &amp; Data Encryption)</strong> encrypts/authenticates link flits
+                      against physical bus probing.
                     </div>
                   </div>
                 </div>
@@ -415,15 +447,29 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
           ),
           terms: ['CXL 3.x', 'CXL.io', 'CXL.cache', 'CXL.mem', 'Type 1/2/3', 'Back-Invalidation', 'CXL IDE'],
           notes: (
-            <p>
-              Compare <strong>CXL 2.0</strong> vs. <strong>CXL 3.0/3.1/3.2</strong>: CXL 2.0 supported single-level
-              switches for <em>Memory Pooling</em> (Host A owns GB 0..63, Host B owns GB 64..127 exclusively, so if Host
-              A crashed, Host B never touched its dirty lines). <strong>CXL 3.x</strong> doubles speed via PCIe 6.0
-              Flits and adds <strong>Back-Invalidation (<code>BI</code>)</strong> + Port-Based Routing, allowing Host A,
-              Host B, and Type-2 accelerators to read/write the <em>same</em> 64-byte cache lines coherently across
-              multi-tier fabric switches! (In Chapter 10.3.2, we examine how hyperscalers like Microsoft Pond and Meta
-              TPP deploy CXL.mem to eliminate stranded datacenter DRAM.)
-            </p>
+            <>
+              <p>
+                Read the <code>CXL 3.x</code> topology diagram from top to bottom and notice how each layer upgrades
+                beyond plain PCIe. At the top, <strong>Host CPU A</strong>, <strong>Host CPU B</strong>, and a{' '}
+                <strong>Type 1 / Type 2 Accelerator</strong> attach to a multi-tier <strong>CXL 3.x Switch Fabric</strong>{' '}
+                running over 64 GT/s PCIe 6.0 Flits. By multiplexing three protocols onto the same SerDes pins—
+                <code>CXL.io</code> (standard PCIe enumeration, MMIO, and DMA), <code>CXL.cache</code> (device-side
+                coherent caching of host memory), and <code>CXL.mem</code> (CPU load/store access to fabric memory)—the
+                CPU can read and write pooled DRAM with ordinary <code>MOV</code> instructions instead of heavyweight
+                DMA rings.
+              </p>
+              <p>
+                Now compare <strong>CXL 2.0</strong> vs. <strong>CXL 3.0/3.1/3.2</strong> at the bottom of the diagram:
+                CXL 2.0 supported single-level switches for <em>exclusive</em> memory pooling (Host A owned GB 0..63,
+                Host B owned GB 64..127, so if Host A crashed, Host B never touched its dirty lines).{' '}
+                <strong>CXL 3.x</strong> adds <strong>Port-Based Routing (PBR)</strong> for multi-tier switches,{' '}
+                <strong>CXL IDE (Integrity and Data Encryption)</strong> to protect link flits against physical cable
+                probing, and crucially a <strong>Back-Invalidation (BI)</strong> snoop channel so a Type-3 memory pool
+                can invalidate stale cache lines in Host A before serving Host B—unlocking true hardware-coherent
+                shared memory across hosts and accelerators! (In Chapter 10.3.2, we examine how hyperscalers like
+                Microsoft Pond and Meta TPP deploy <code>CXL.mem</code> to eliminate stranded datacenter DRAM.)
+              </p>
+            </>
           ),
           references: [
             {
@@ -443,6 +489,20 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
           takeaway: 'Scale-up AI fabrics (NVLink-C2C, NVLink 5, UALink 1.0) replace OS/DMA-heavy PCIe Root Complex hops with sub-microsecond load/store/atomic fabric switches delivering 900 GB/s–1.8 TB/s per chip.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="panel-box" style={{ padding: '0.4rem 0.65rem', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>AI Scale-Up Fabric Terms:</strong>{' '}
+                  <strong>NVLink-C2C</strong> (NVLink Chip-to-Chip: 900 GB/s coherent link between ARM Grace CPU and
+                  Hopper/Blackwell GPU) ·{' '}
+                  <strong>SHARP</strong> (Scalable Hierarchical Aggregation and Reduction Protocol: in-switch collective
+                  math like AllReduce) ·{' '}
+                  <strong>UALink</strong> (Ultra Accelerator Link: open 200G/lane load/store fabric for up to 1,024{' '}
+                  <strong>XPUs</strong> — GPUs/TPUs/NPUs) ·{' '}
+                  <strong>HBM3e / LPDDR5X</strong> (High Bandwidth Memory 3e / Low-Power DDR5X) ·{' '}
+                  <strong>RoCEv2 / UEC</strong> (RDMA over Converged Ethernet v2 / Ultra Ethernet Consortium scale-out
+                  fabrics).
+                </div>
+              </div>
               <UalinkNvlinkSvg />
               <Fragment index={1}>
                 <MetricChart
@@ -485,13 +545,29 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
           ),
           terms: ['NVLink-C2C', 'NVLink 5', 'NVSwitch', 'UALink 1.0', 'scale-up vs scale-out'],
           notes: (
-            <p>
-              Keep the two fabric tiers crisp: <strong>Scale-Up</strong> interconnects (NVLink 5, NVLink-C2C,{' '}
-              <strong>UALink 1.0</strong>) link 8–1,024 tightly coupled accelerators inside a rack/pod using{' '}
-              <em>load/store/atomic memory semantics</em> (&lt;1 µs) for Tensor Parallelism and MoE All-to-All.{' '}
-              <strong>Scale-Out</strong> fabrics (InfiniBand, RoCEv2, Ultra Ethernet Consortium <code>UEC</code>) connect
-              thousands of pods across the datacenter via NIC RDMA packet semantics!
-            </p>
+            <>
+              <p>
+                Walk across the three columns of the SVG and then compare the log-scale bars in the{' '}
+                <code>MetricChart</code> below. On the <strong>left (PCIe Bottleneck)</strong>, standard PCIe Gen5 x16
+                offers only 126 GB/s bidirectional—nearly 64× slower than a single GPU&apos;s 8,000 GB/s{' '}
+                <strong>HBM3e</strong> memory—and requires traffic to hop through host Root Complexes using OS-managed
+                DMA rings. In Tensor Parallelism and Mixture-of-Experts (MoE) inference, every single transformer layer
+                must execute an AllReduce or All-to-All collective in sub-microsecond latency across 8–256 chips.
+              </p>
+              <p>
+                Now compare the two scale-up solutions in the <strong>center and right columns</strong>:{' '}
+                <strong>NVLink-C2C</strong> links an ARM Neoverse Grace CPU directly to Hopper/Blackwell GPUs at{' '}
+                <strong>900 GB/s</strong> with unified page tables and cache coherence across HBM and LPDDR5X, while{' '}
+                <strong>NVLink 5 + NVSwitch</strong> connects GPUs at <strong>1.8 TB/s</strong> bidirectional per GPU
+                and computes reductions inside the switch silicon via <strong>SHARP (Scalable Hierarchical Aggregation
+                and Reduction Protocol)</strong>. On the right, <strong>UALink 1.0 (Ultra Accelerator Link)</strong>{' '}
+                standardizes an open multi-vendor 200G/lane load/store/atomic fabric for up to 1,024{' '}
+                <strong>XPUs</strong>. Always keep the two AI cluster tiers separate: <strong>Scale-Up</strong>{' '}
+                (NVLink/UALink, &lt;1 µs memory semantics inside a pod) vs. <strong>Scale-Out</strong> (InfiniBand,{' '}
+                <strong>RoCEv2</strong>, and <strong>UEC — Ultra Ethernet Consortium</strong> packet-based NIC RDMA
+                across thousands of pods).
+              </p>
+            </>
           ),
         },
         {
@@ -531,11 +607,23 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
           ),
           terms: ['CXL 3.x Back-Invalidation', 'PCIe 6.0 Flit+FEC', 'UALink', 'NVLink'],
           notes: (
-            <p>
-              Note that CXL 3.x and UALink/NVLink solve complementary problems: CXL excels at CPU-to-memory expansion and
-              disaggregated server memory pools (~170–250 ns), while NVLink/UALink deliver multi-TB/s peer-to-peer HBM
-              bandwidth between AI accelerators.
-            </p>
+            <>
+              <p>
+                Option <strong>(c)</strong> connects all three 2024–2026 innovations to their exact physical or
+                architectural walls. First, <strong>CXL 3.x Back-Invalidation (BI)</strong> lets a Type-3 memory pool
+                send snoop invalidations back to Host A and Host B so both can cache and share the same 64-byte lines
+                coherently (whereas CXL 2.0 only supported exclusive per-host slices). Second, PCIe 6.0 pairs 4-level{' '}
+                <strong>PAM4</strong> with fixed <strong>256-byte Flits</strong> and lightweight &lt;10 ns{' '}
+                <strong>FEC</strong> to tame PAM4&apos;s ~10⁻⁶ raw BER. Third, <strong>NVLink 5 / UALink 1.0</strong>{' '}
+                deliver direct sub-microsecond load/store/atomic meshes for Tensor Parallelism without PCIe Root Complex
+                bottlenecks.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(a)</strong> misstates CXL 2.0 and PCIe 6.0&apos;s signaling;{' '}
+                <strong>(b)</strong> claims software DMA cache flushes give multi-host coherence; <strong>(d)</strong>{' '}
+                confuses intra-host DDIO and legacy SATA AHCI with multi-host memory pooling and AI pods.
+              </p>
+            </>
           ),
         },
       ],
@@ -567,11 +655,24 @@ export const sotaFabricsAndProductionIoTopic: Topic = {
           subtitle: 'Reading raw PCIe Capability registers in Linux to catch silent half-bandwidth links, CRC storms, and broken VFIO isolation.',
           tag: 'Staff Prod · Diagnostics',
           visual: (
-            <CodeWalkthrough
-              title="Diagnosing Silent PCIe Degradation & IOMMU Isolation in Production"
-              filename="prod-io-triage.sh"
-              language="bash"
-              code={`# 1. Check negotiated Speed/Width, MaxPayload (MPS), and AER errors:
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="panel-box" style={{ padding: '0.4rem 0.65rem', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Linux Forensics Terms:</strong>{' '}
+                  <strong>LnkCap / LnkSta</strong> (PCIe Link Capabilities max hardware rate vs. Link Status actual
+                  trained speed/width) ·{' '}
+                  <strong>ACSCap / ACSCtl</strong> (Access Control Services Capability/Control flags) ·{' '}
+                  <strong>AER</strong> (Advanced Error Reporting: PCIe hardware + Linux <code>dmesg</code> log for
+                  Correctable link replays and Uncorrectable bus faults) ·{' '}
+                  <strong>VFIO</strong> (Virtual Function I/O: Linux driver exposing IOMMU-isolated PCIe devices directly
+                  to VMs or user-space DPDK/SPDK).
+                </div>
+              </div>
+              <CodeWalkthrough
+                title="Diagnosing Silent PCIe Degradation & IOMMU Isolation in Production"
+                filename="prod-io-triage.sh"
+                language="bash"
+                code={`# 1. Check negotiated Speed/Width, MaxPayload (MPS), and AER errors:
 lspci -vvv -s 03:00.0 | grep -E "LnkCap:|LnkSta:|MaxPayload|DevSta:|ACSCap:|ACSCtl:"
 #   LnkCap: Port #0, Speed 32GT/s, Width x16
 #   LnkSta: Speed 16GT/s (downgraded), Width x8 (downgraded)  <-- 75% BW LOST!
@@ -581,34 +682,61 @@ lspci -vvv -s 03:00.0 | grep -E "LnkCap:|LnkSta:|MaxPayload|DevSta:|ACSCap:|ACSC
 dmesg -T | grep -iE "AER|PCIE Bus Error|DMAR|IOMMU"
 # 3. Inspect hardware VFIO isolation boundaries:
 find /sys/kernel/iommu_groups/ -type l | sort -V`}
-              steps={[
-                {
-                  title: '1. Catch Silent Link Speed/Width Downgrades',
-                  lines: [2, 3, 4],
-                  explanation:
-                    'Always compare LnkCap (hardware maximum) vs. LnkSta (trained link)! A dirty riser, bent pin, or wrong BIOS slot silently trains Gen5 x16 down to Gen4 x8 — cutting 63 GB/s to 15.7 GB/s with zero kernel panic!',
-                  tag: 'LnkSta Check',
-                },
-                {
-                  title: '2. Audit MaxPayloadSize (MPS) & PCIe ACS Flags',
-                  lines: [5, 6],
-                  explanation:
-                    'If a switch or Root Port caps MPS at 128 B instead of 256/512 B, NVMe/GPU DMA header overhead doubles. Meanwhile, ACSCtl SrcValid+ ReqRedir+ UpstreamFwd+ confirms switches cannot bypass the IOMMU via P2P.',
-                  tag: 'MPS & ACS',
-                },
-                {
-                  title: '3. Hunt AER Correctable Replay Storms & Group Merging',
-                  lines: [8, 10],
-                  explanation:
-                    'AER Correctable Receiver/BadTLP errors mean DLLP Ack/Nak replays are firing silently — spiking p99 tail latency! And checking /sys/kernel/iommu_groups verifies each VFIO device sits in its own singleton group.',
-                  tag: 'AER & VFIO',
-                },
-              ]}
-            />
+                steps={[
+                  {
+                    title: '1. Catch Silent Link Speed/Width Downgrades',
+                    lines: [2, 3, 4],
+                    explanation:
+                      'Always compare LnkCap (hardware maximum) vs. LnkSta (trained link)! A dirty riser, bent pin, or wrong BIOS slot silently trains Gen5 x16 down to Gen4 x8 — cutting 63 GB/s to 15.7 GB/s with zero kernel panic!',
+                    tag: 'LnkSta Check',
+                  },
+                  {
+                    title: '2. Audit MaxPayloadSize (MPS) & PCIe ACS Flags',
+                    lines: [5, 6],
+                    explanation:
+                      'If a switch or Root Port caps MPS at 128 B instead of 256/512 B, NVMe/GPU DMA header overhead doubles. Meanwhile, ACSCtl SrcValid+ ReqRedir+ UpstreamFwd+ confirms switches cannot bypass the IOMMU via P2P.',
+                    tag: 'MPS & ACS',
+                  },
+                  {
+                    title: '3. Hunt AER Correctable Replay Storms & Group Merging',
+                    lines: [8, 10],
+                    explanation:
+                      'AER Correctable Receiver/BadTLP errors mean DLLP Ack/Nak replays are firing silently — spiking p99 tail latency! And checking /sys/kernel/iommu_groups verifies each VFIO device sits in its own singleton group.',
+                    tag: 'AER & VFIO',
+                  },
+                ]}
+              />
+            </div>
           ),
           terms: ['lspci -vvv', 'LnkSta downgraded', 'MaxPayload', 'AER', 'iommu_groups'],
           notes: (
             <>
+              <p>
+                Walk through the three diagnostic commands in <code>prod-io-triage.sh</code>—this is the exact checklist
+                Staff engineers run when a server delivers half its rated NIC or NVMe bandwidth or exhibits mysterious
+                p99 spikes:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Lines 2–4 — LnkCap vs. LnkSta):</strong> Never assume a x16 Gen5 card actually
+                  trained at 32 GT/s × 16 lanes. Comparing <code>LnkCap</code> (what the silicon supports) against{' '}
+                  <code>LnkSta</code> (what link training negotiated) catches riser seating issues, damaged lanes, or
+                  bifurcation BIOS bugs immediately—here dropping from 32 GT/s x16 (63 GB/s) to 16 GT/s x8 (15.7 GB/s)
+                  cuts 75% of bandwidth silently with zero OS errors!
+                </li>
+                <li>
+                  <strong>Step 2 (Lines 5–6 — DevCtl MPS &amp; ACSCtl):</strong> <code>MaxPayload</code> (MPS) is
+                  capped at the minimum supported along the entire PCIe path; a 128 B bridge forces twice as many TLP
+                  headers as 256 B. Checking <code>ACSCtl</code> confirms <code>SrcValid+</code>, <code>ReqRedir+</code>
+                  , and <code>UpstreamFwd+</code> are active so peer-to-peer switch traffic cannot bypass the IOMMU.
+                </li>
+                <li>
+                  <strong>Step 3 (Lines 8–10 — AER &amp; iommu_groups):</strong> Checking <code>dmesg</code> for{' '}
+                  <strong>AER (Advanced Error Reporting)</strong> surfaces link-level replay storms, while{' '}
+                  <code>/sys/kernel/iommu_groups/</code> proves whether each <strong>VFIO</strong> device sits in its own
+                  isolated group.
+                </li>
+              </ol>
               <Callout kind="production" title="Common Production Trap: AER Correctable Storm">
                 A PCIe link with a marginal optical transceiver or riser card often does <em>not</em> crash — instead,
                 the Data Link Layer triggers thousands of <code>Ack/Nak</code> replays per second, logged as{' '}
@@ -627,6 +755,17 @@ find /sys/kernel/iommu_groups/ -type l | sort -V`}
           takeaway: 'HFT disables coalescing (rx-usecs 0) or moves entirely to user-space VFIO + pinned 2 MiB hugepages (DPDK/SPDK) to eliminate kernel IRQ, syscall, and IOTLB-miss jitter.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div className="panel-box" style={{ padding: '0.4rem 0.65rem', background: 'var(--bg-subtle)' }}>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                  <strong>Kernel-Bypass &amp; Tuning Terms:</strong>{' '}
+                  <strong>HFT</strong> (High-Frequency Trading: sub-5 µs latency workloads) ·{' '}
+                  <strong>DPDK / SPDK</strong> (Data Plane / Storage Performance Development Kit: user-space poll-mode
+                  drivers bypassing OS kernel interrupts &amp; syscalls) ·{' '}
+                  <strong>mbuf</strong> (packet memory buffer in DPDK) ·{' '}
+                  <strong>isolcpus</strong> (Linux boot parameter dedicating cores away from general OS scheduling) ·{' '}
+                  <strong>irqbalance</strong> (daemon that dynamically migrates IRQ affinities across cores).
+                </div>
+              </div>
               <CodeWalkthrough
                 title="Production NIC IRQ Tuning & VFIO Hugepage Binding (Linux 6.x)"
                 filename="hft-vs-throughput-tune.sh"
@@ -681,12 +820,34 @@ dpdk-devbind.py --bind=vfio-pci 0000:03:00.0`}
           ),
           terms: ['ethtool -C', 'rx-usecs', 'irqbalance', 'vfio-pci', 'DPDK', '1 GiB hugepages'],
           notes: (
-            <p>
-              Note why <code>vfio-pci</code> replaced legacy <code>igb_uio</code>/<code>uio_pci_generic</code> in
-              modern DPDK/SPDK deployments: legacy UIO required disabling the IOMMU or running without hardware DMA
-              isolation, whereas <code>vfio-pci</code> maps user-space hugepages cleanly into the hardware IOMMU
-              (VT-d/SMMU) — giving full kernel-bypass speed <em>with</em> airtight IOMMU protection!
-            </p>
+            <>
+              <p>
+                Step through all three blocks of <code>hft-vs-throughput-tune.sh</code> together with the worked sizing
+                math below it to see how every hardware layer taught in this chapter comes together in production:
+              </p>
+              <ol>
+                <li>
+                  <strong>Block A (ethtool -C Coalescing):</strong> Hardware interrupt coalescing delays firing MSI-X
+                  until either <code>rx-usecs</code> microseconds elapse or <code>rx-frames</code> packets arrive. For
+                  bulk throughput (Line 4), batching saves ~20× SoftIRQ CPU overhead; for <strong>HFT</strong> (Line
+                  3), setting <code>rx-usecs 0 rx-frames 1</code> fires immediately so packets never wait on a NIC timer.
+                </li>
+                <li>
+                  <strong>Block B (IRQ Affinity):</strong> Stopping <code>irqbalance</code> and pinning each queue&apos;s
+                  MSI-X vector to a dedicated <code>isolcpus</code> core keeps Intel DDIO cache lines local to the exact
+                  core and socket running the consumer thread.
+                </li>
+                <li>
+                  <strong>Block C &amp; Sizing Math (vfio-pci + Hugepages):</strong> Binding the NIC to{' '}
+                  <code>vfio-pci</code> hands MMIO doorbells and DMA rings straight to user-space <strong>DPDK</strong>{' '}
+                  (or <strong>SPDK</strong> for NVMe) poll-mode drivers—eliminating syscalls and interrupts while
+                  keeping full hardware IOMMU protection (unlike legacy <code>igb_uio</code>/<code>uio_pci_generic</code>{' '}
+                  which bypassed IOMMU safety). As the worked math proves, a 512 MiB active <code>mbuf</code> pool
+                  would span 131,072 4 KiB PTEs and crush a 512-entry IOTLB, whereas one pinned 1 GiB hugepage fits in a
+                  single IOTLB entry!
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -757,12 +918,30 @@ dpdk-devbind.py --bind=vfio-pci 0000:03:00.0`}
           ),
           terms: ['lspci -vvv', 'LnkSta', 'AER', 'iommu_groups', 'PCIe ACS'],
           notes: (
-            <p>
-              With this chapter complete, you now hold the complete hardware–software bridge from CPU cores and coherent
-              caches (Ch. 1–7) out across SoC/PCIe/CXL/UALink fabrics, interrupts, and IOMMU boundaries (Ch. 8) — setting
-              up SIMD/GPUs (Ch. 9), side channels/TMA/chiplets (Ch. 10), power/thermal SoCs (Ch. 11), AI/quantum silicon (Ch. 12), and memory-safety
-              hardware (Ch. 13).
-            </p>
+            <>
+              <p>
+                Option <strong>(b)</strong> directly resolves both symptoms using the production forensics toolkit from
+                Section 8.3.2. First, a 100GbE card stuck at 28 Gbps with zero kernel panics and jagged p99 latency
+                points straight to (1) a silent <code>LnkSta</code> speed/width downgrade in <code>lspci -vvv</code> (e.g.,
+                Gen3 x8 or Gen4 x4 instead of Gen5/Gen4 x16), (2) <strong>AER</strong> correctable DLLP{' '}
+                <code>Ack/Nak</code> replay storms in <code>dmesg</code>, or (3) missing 2 MiB/1 GiB hugepages thrashing
+                the IOTLB. Second, failing to bind a second NIC port independently to VFIO means both devices sit inside
+                the same <code>/sys/kernel/iommu_groups/N</code> because PCIe <strong>ACS</strong> is missing or disabled
+                on the switch.
+              </p>
+              <p>
+                Why the distractors fail: <strong>(a)</strong> invokes irrelevant UART Port I/O and misstates DDIO;{' '}
+                <strong>(c)</strong> adjusts interrupt coalescing for poll-mode DPDK (which disables interrupts) and
+                disables VT-d (which breaks VFIO); <strong>(d)</strong> removes <code>dma_wmb()</code> and corrupts BAR0
+                with Write-Back caching.
+              </p>
+              <p>
+                With this chapter complete, you now hold the full hardware–software bridge from CPU cores and coherent
+                caches (Ch. 1–7) out across SoC/PCIe/CXL/UALink fabrics, interrupts, and IOMMU boundaries (Ch. 8)—setting
+                up SIMD/GPUs (Ch. 9), side channels/TMA/chiplets (Ch. 10), power/thermal SoCs (Ch. 11), AI/quantum
+                silicon (Ch. 12), and memory-safety hardware (Ch. 13).
+              </p>
+            </>
           ),
         },
       ],

@@ -1076,7 +1076,7 @@ export function TcpSlidingWindowLab() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '76px 1fr 76px',
+                gridTemplateColumns: '76px minmax(0, 1fr) 76px',
                 alignItems: 'center',
                 gap: '0.45rem',
                 minHeight: '32px',
@@ -1089,7 +1089,7 @@ export function TcpSlidingWindowLab() {
               <span className="mono" style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--accent)' }}>
                 DATA →
               </span>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center', minWidth: 0 }}>
                 {dataOnWire.length === 0 ? (
                   <span style={{ fontSize: '0.73rem', color: 'var(--text-faint)' }}>
                     (wire idle)
@@ -1147,7 +1147,7 @@ export function TcpSlidingWindowLab() {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '76px 1fr 76px',
+                gridTemplateColumns: '76px minmax(0, 1fr) 76px',
                 alignItems: 'center',
                 gap: '0.45rem',
                 minHeight: '32px',
@@ -1158,7 +1158,7 @@ export function TcpSlidingWindowLab() {
               }}
             >
               <ArrowLeft size={14} style={{ color: 'var(--ok)' }} />
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center', minWidth: 0 }}>
                 {acksOnWire.length === 0 ? (
                   <span style={{ fontSize: '0.73rem', color: 'var(--text-faint)' }}>
                     (no ACKs in flight)

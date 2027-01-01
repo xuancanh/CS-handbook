@@ -1087,7 +1087,7 @@ export const dynamicPredictorsTageTopic: Topic = {
           subtitle:
             'Bridging Smith (1981) to McFarling (1993): decoupling Level-1 Branch History Registers (BHR) from Level-2 Pattern History Tables (PHT) yields the GAg / GAp / PAg / PAp taxonomy.',
           tag: 'Graduate Taxonomy',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Two-level adaptive predictors separate history collection (Global vs. Per-address BHR) from counter storage (Global vs. Per-address PHT) — and demand speculative GHR checkpoints on misprediction.',
           visual: (
@@ -1402,8 +1402,8 @@ export const dynamicPredictorsTageTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A high-throughput C++ server calls `memcpy()` from 400 different call sites across its HTTP parser, serializer, and storage engine. Every call executes the exact same `ret` instruction at address `0x7f12_4080` inside libc."
-              prompt="Why would predicting `0x7f12_4080` (`ret`) with the Branch Target Buffer (BTB) fail catastrophically, and how does the Return Address Stack (RAS) solve it?"
+              scenario="A high-throughput C++ server calls memcpy() from 400 different call sites across its HTTP parser, serializer, and storage engine. Every call executes the exact same ret instruction at address 0x7f12_4080 inside libc."
+              prompt="Why would predicting 0x7f12_4080 (ret) with the Branch Target Buffer (BTB) fail catastrophically, and how does the Return Address Stack (RAS) solve it?"
               options={[
                 {
                   id: 'a',
@@ -1412,22 +1412,22 @@ export const dynamicPredictorsTageTopic: Topic = {
                 },
                 {
                   id: 'b',
-                  label: 'The BTB only caches conditional jumps (`jcc`) and ignores unconditional transfers',
-                  detail: 'BTB predicts unconditional direct `jmp` and `call` targets accurately',
+                  label: 'The BTB only caches conditional jumps (jcc) and ignores unconditional transfers',
+                  detail: 'BTB predicts unconditional direct jmp and call targets accurately',
                 },
                 {
                   id: 'c',
-                  label: 'The RAS hashes `(ret_PC ⊕ GHR)` into a 2-bit PHT to predict Taken vs. Not-Taken',
-                  detail: '`ret` is always unconditionally Taken — the challenge is its polymorphic target address, not direction',
+                  label: 'The RAS hashes (ret_PC ⊕ GHR) into a 2-bit PHT to predict Taken vs. Not-Taken',
+                  detail: 'ret is always unconditionally Taken — the challenge is its polymorphic target address, not direction',
                 },
                 {
                   id: 'd',
-                  label: 'A PC-indexed BTB holds only 1 target and thrashes; the LIFO RAS tracks each `call` return address',
+                  label: 'A PC-indexed BTB holds only 1 target and thrashes; the LIFO RAS tracks each call return address',
                   detail: 'Call/return pairs follow strict LIFO nesting regardless of how many call sites share one function',
                 },
               ]}
               correctId="d"
-              explanation="Every `ret` inside `memcpy()` lives at one single PC (`0x7f12_4080`), yet must return to 400 different caller addresses! A PC-indexed BTB can only hold the most recently executed caller, causing nearly 100% target misprediction. Because function calls nest in Last-In, First-Out (LIFO) order, pushing `PC + len` onto the hardware RAS on every `call` and popping it on `ret` predicts return targets with >99.9% accuracy (until recursion overflows the 16–64 entry buffer)."
+              explanation="Every ret inside memcpy() lives at one single PC (0x7f12_4080), yet must return to 400 different caller addresses! A PC-indexed BTB can only hold the most recently executed caller, causing nearly 100% target misprediction. Because function calls nest in Last-In, First-Out (LIFO) order, pushing PC + len onto the hardware RAS on every call and popping it on ret predicts return targets with >99.9% accuracy (until recursion overflows the 16–64 entry buffer)."
             />
           ),
           terms: ['BTB', 'RAS', 'polymorphic return', 'LIFO'],

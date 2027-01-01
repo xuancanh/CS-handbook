@@ -947,12 +947,24 @@ export const blockingLocksAndContentionPhysicsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Note that option C is a common misconception: signaling while holding the mutex is safe (and often necessary to
-              prevent use-after-destroy of the condvar), though it can cause a "hurry up and wait" wakeup if the waiter wakes
-              before unlock. Some implementations optimize this via wait-morphing (moving the waiter directly from the condvar
-              queue to the mutex wait queue).
-            </p>
+            <>
+              <p>
+                <strong>Step-by-Step Trace of the Bug:</strong> Follow what happens right after the producer calls{' '}
+                <code>pthread_cond_signal(&amp;cv)</code> under <strong>Mesa semantics</strong> (used by POSIX, C++,
+                Rust, and Java): signaling does <em>not</em> pause the producer or hand the mutex directly to Thread A—it
+                merely marks Thread A runnable. Before Thread A gets scheduled on a core and re-acquires <code>mu</code>,
+                Thread B runs, acquires <code>mu</code>, pops the sole item, and unlocks. When Thread A finally wakes
+                up inside <code>pthread_cond_wait()</code>, it already skipped the <code>if (queue_empty(&amp;q))</code>{' '}
+                check and dereferences an empty queue!
+              </p>
+              <p>
+                Replacing <code>if</code> with <code>while (queue_empty(&amp;q))</code> forces Thread A to re-test the
+                predicate after re-acquiring <code>mu</code>, catching both stolen items and OS spurious wakeups. Note
+                that Option C is a common myth: signaling while holding the mutex is completely valid (and often prevents
+                destroying <code>cv</code> prematurely), though unlocking first or using wait-morphing avoids an
+                immediate re-sleep.
+              </p>
+            </>
           ),
         },
       ],
@@ -1267,11 +1279,22 @@ export const blockingLocksAndContentionPhysicsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              If you run <code>perf c2c</code> on this unpadded struct (covered in Topic 3.2), the shared cache lines jump out
-              immediately with tens of thousands of <code>HITM</code> (Hit In Modified) stalls on offsets <code>+0x00</code> through{' '}
-              <code>+0x38</code>.
-            </p>
+            <>
+              <p>
+                <strong>Why Option C Explains the 4× Slowdown:</strong> Even though every thread writes to a different
+                array index <code>hits[i]</code> and uses <code>memory_order_relaxed</code> (so Option A is false, and
+                no OS mutex or futex is touched, making Options B and D irrelevant), CPU cache coherence tracks memory in{' '}
+                <strong>64-byte cache lines</strong>, not 8-byte integers. Eight adjacent <code>uint64_t</code>{' '}
+                counters pack into a single 64-byte line.
+              </p>
+              <p>
+                Whenever core <code>0</code> increments <code>hits[0]</code>, its store fires a Read-For-Ownership (RFO)
+                invalidation that evicts the line from cores <code>1..7</code>—spiking Gunther’s coherence factor{' '}
+                <code>beta</code> and driving throughput down past <code>N_peak</code>. If you inspect this binary with{' '}
+                <code>perf c2c</code> (Topic 3.2), that cache line jumps out with tens of thousands of <code>HITM</code>{' '}
+                (Hit In Modified) stalls across byte offsets <code>+0x00</code> through <code>+0x38</code>.
+              </p>
+            </>
           ),
         },
       ],

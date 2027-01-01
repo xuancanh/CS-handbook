@@ -471,7 +471,7 @@ export function QuantumQubitCircuitLab() {
         {/* Left: Signed Amplitudes & Ideal Probabilities */}
         <div className="panel-box" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <div className="panel-box-title" style={{ margin: 0 }}>
-            Ideal Statevector Amplitudes (αᵢ) &amp; Probabilities (|αᵢ|²)
+            Ideal Statevector Amplitudes (<span style={{ textTransform: 'none' }}>αᵢ</span>) &amp; Probabilities (|<span style={{ textTransform: 'none' }}>αᵢ</span>|²)
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
             {BASIS_LABELS.map((basis, idx) => {

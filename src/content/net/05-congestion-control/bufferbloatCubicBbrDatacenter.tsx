@@ -46,24 +46,24 @@ function BufferbloatSvg() {
       </text>
 
       {/* Arrows into Router */}
-      <line x1="168" y1="63" x2="218" y2="95" stroke="var(--accent)" strokeWidth="2" />
-      <polygon points="214,89 224,98 212,99" fill="var(--accent)" />
-      <line x1="168" y1="143" x2="218" y2="112" stroke="var(--ok)" strokeWidth="2" />
-      <polygon points="212,108 224,109 214,118" fill="var(--ok)" />
+      <line x1="168" y1="63" x2="210" y2="95" stroke="var(--accent)" strokeWidth="2" />
+      <polygon points="206,89 216,98 204,99" fill="var(--accent)" />
+      <line x1="168" y1="143" x2="210" y2="112" stroke="var(--ok)" strokeWidth="2" />
+      <polygon points="204,108 216,109 206,118" fill="var(--ok)" />
 
       {/* Bloated FIFO Router Buffer */}
-      <rect x="226" y="32" width="358" height="142" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="2" />
-      <text x="405" y="52" textAnchor="middle" fontSize="10.8" fontWeight="750" fill="var(--danger)">
-        Bloated Tail-Drop FIFO (First-In, First-Out) Queue (500 ms+ Buffer!)
+      <rect x="218" y="32" width="374" height="142" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="2" />
+      <text x="405" y="52" textAnchor="middle" fontSize="10.4" fontWeight="750" fill="var(--danger)">
+        Bloated Tail-Drop FIFO Queue (500 ms+ Buffer!)
       </text>
 
       {/* Queue Slots */}
-      <rect x="242" y="68" width="326" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
-      {/* 12 Bulk packets filling the queue from right (head) to left (tail) */}
+      <rect x="232" y="68" width="346" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.3" />
+      {/* 11 Bulk packets filling the queue from right (head) to left (tail) */}
       {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((idx) => (
         <rect
           key={idx}
-          x={542 - idx * 24}
+          x={550 - idx * 25}
           y="74"
           width="20"
           height="32"
@@ -73,27 +73,27 @@ function BufferbloatSvg() {
         />
       ))}
       {/* Trapped VoIP packet at the very back! */}
-      <rect x="248" y="74" width="26" height="32" rx="3" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
-      <text x="261" y="94" textAnchor="middle" fontSize="8" fontWeight="800" fill="#fff">
+      <rect x="240" y="74" width="28" height="32" rx="3" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
+      <text x="254" y="94" textAnchor="middle" fontSize="8" fontWeight="800" fill="#fff">
         VoIP
       </text>
 
       {/* Tail Drop X */}
-      <text x="236" y="132" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <text x="234" y="132" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         Tail (New arrivals wait 500 ms!)
       </text>
-      <text x="568" y="132" textAnchor="end" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-muted)">
+      <text x="576" y="132" textAnchor="end" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-muted)">
         Head (Drains @ 20 Mbps) →
       </text>
 
       {/* Danger callout inside router */}
-      <rect x="242" y="142" width="326" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="405" y="158" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--danger)">
-        Loss-based TCP won’t slow down until this ENTIRE 500 ms queue overflows!
+      <rect x="232" y="142" width="346" height="24" rx="4" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="405" y="158" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--danger)">
+        Loss-based TCP won’t slow down until the 500 ms queue fills!
       </text>
 
       {/* Bottleneck Link Out */}
-      <line x1="584" y1="102" x2="646" y2="102" stroke="var(--border-strong)" strokeWidth="4" />
+      <line x1="592" y1="102" x2="646" y2="102" stroke="var(--border-strong)" strokeWidth="4" />
       <polygon points="643,95 656,102 643,109" fill="var(--border-strong)" />
       <text x="616" y="88" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         20 Mbps
@@ -201,7 +201,7 @@ function CubicCurveSvg() {
         Zero slope = max utilization!
       </text>
 
-      <rect x="526" y="148" width="194" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <rect x="520" y="148" width="206" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
       <text x="623" y="164" textAnchor="middle" fontSize="9.2" fontWeight="750" fill="var(--accent)">
         3. Convex Probing (t &gt; K)
       </text>
@@ -273,7 +273,7 @@ function KleinrockOperatingPointSvg() {
       <circle cx="280" cy="44" r="5.5" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
       <circle cx="280" cy="197" r="5.5" fill="var(--ok)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
 
-      <rect x="190" y="54" width="180" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <rect x="170" y="54" width="220" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
       <text x="280" y="70" textAnchor="middle" fontSize="9.3" fontWeight="800" fill="var(--ok)">
         BBR Target: Kleinrock’s Knee
       </text>
@@ -286,7 +286,7 @@ function KleinrockOperatingPointSvg() {
       <circle cx="590" cy="44" r="5" fill="var(--danger)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
       <circle cx="590" cy="140" r="5" fill="var(--danger)" stroke="var(--bg-elevated)" strokeWidth="1.5" />
 
-      <rect x="488" y="54" width="204" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <rect x="466" y="54" width="248" height="44" rx="6" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
       <text x="590" y="70" textAnchor="middle" fontSize="9.3" fontWeight="800" fill="var(--danger)">
         Reno / CUBIC Target: The Cliff!
       </text>
@@ -452,7 +452,7 @@ function IncastToRSvg() {
           <text x="105" y={66 + i * 24} textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text)">
             {i === 3 ? 'Worker #100 (64 KB)' : `Worker #${i + 1} (64 KB)`}
           </text>
-          <line x1="188" y1={63 + i * 24} x2="262" y2="99" stroke="var(--accent)" strokeWidth="1.6" />
+          <line x1="188" y1={63 + i * 24} x2="240" y2="99" stroke="var(--accent)" strokeWidth="1.6" />
         </g>
       ))}
       <text x="105" y="164" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--danger)">
@@ -460,51 +460,51 @@ function IncastToRSvg() {
       </text>
 
       {/* Center: Shallow ToR Switch Egress Port */}
-      <rect x="266" y="34" width="234" height="130" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="2" />
-      <text x="383" y="54" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--danger)">
+      <rect x="244" y="34" width="276" height="130" rx="10" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="2" />
+      <text x="382" y="54" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--danger)">
         ToR Switch Shared Buffer
       </text>
-      <text x="383" y="69" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="382" y="69" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Shallow ASIC SRAM (~1–2 MB/port!)
       </text>
 
       {/* Overflowing queue visual */}
-      <rect x="284" y="80" width="198" height="30" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
-      <rect x="286" y="82" width="194" height="26" rx="3" fill="var(--danger)" opacity="0.82" />
-      <text x="383" y="99" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="800" fill="#fff">
+      <rect x="260" y="80" width="244" height="30" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.5" />
+      <rect x="262" y="82" width="240" height="26" rx="3" fill="var(--danger)" opacity="0.82" />
+      <text x="382" y="99" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="800" fill="#fff">
         100% FULL IN ~50 µs → TAIL DROPS!
       </text>
 
-      <text x="383" y="128" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--danger)">
+      <text x="382" y="128" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--danger)">
         Tail packets lost → No 3 Dup ACKs!
       </text>
-      <text x="383" y="143" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
-        (Small 64 KB response has nothing left to clock Dup ACKs)
+      <text x="382" y="143" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">
+        (Small 64 KB response can’t clock 3 Dup ACKs)
       </text>
 
       {/* Arrow to Aggregator */}
-      <line x1="500" y1="99" x2="558" y2="99" stroke="var(--border-strong)" strokeWidth="3.5" />
-      <polygon points="555,93 566,99 555,105" fill="var(--border-strong)" />
-      <text x="531" y="86" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <line x1="520" y1="99" x2="560" y2="99" stroke="var(--border-strong)" strokeWidth="3.5" />
+      <polygon points="557,93 568,99 557,105" fill="var(--border-strong)" />
+      <text x="541" y="86" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         25–100G
       </text>
 
       {/* Right: Aggregator / Client */}
-      <rect x="570" y="42" width="186" height="114" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.6" />
-      <text x="663" y="64" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--danger)">
+      <rect x="572" y="42" width="186" height="114" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.6" />
+      <text x="665" y="64" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--danger)">
         Aggregator Barrier
       </text>
-      <text x="663" y="84" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
+      <text x="665" y="84" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         99 workers finish in 500 µs.
       </text>
-      <text x="663" y="100" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--danger)">
+      <text x="665" y="100" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--danger)">
         Worker #73 suffers RTO!
       </text>
-      <rect x="586" y="112" width="154" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="663" y="126" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--danger)">
+      <rect x="582" y="112" width="166" height="32" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <text x="665" y="126" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--danger)">
         RTO = 200 ms vs 20 µs RTT
       </text>
-      <text x="663" y="139" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--text-muted)">
+      <text x="665" y="139" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--text-muted)">
         = 10,000× tail-latency cliff!
       </text>
 
@@ -564,7 +564,7 @@ function DctcpMechanismSvg() {
         Classic RED averaged Q over time and reacted too slowly.
       </text>
       <text x="198" y="182" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
-        DCTCP marks <strong>zero-loss</strong> early warnings in microseconds!
+        DCTCP marks <tspan fontWeight="700">zero-loss</tspan> early warnings in microseconds!
       </text>
 
       {/* Right: Sender Proportional Cut */}
@@ -578,7 +578,7 @@ function DctcpMechanismSvg() {
       <text x="422" y="75" fontSize="8.8" fontWeight="750" fill="var(--danger)">
         Standard TCP + ECN (RFC 3168):
       </text>
-      <text x="422" y="92" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="422" y="92" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         1 CE mark OR 100 CE marks → cwnd ← 0.5 × cwnd (starves pipe!)
       </text>
 
@@ -616,7 +616,7 @@ function BufferSizingAndAqmSvg() {
       </text>
 
       {/* Rule 1: 1-Flow Rule */}
-      <rect x="34" y="50" width="304" height="54" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <rect x="30" y="50" width="312" height="54" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
       <text x="44" y="66" fontSize="8.8" fontWeight="800" fill="var(--warn)">
         Single Flow (1994 Rule): B = 1× BDP = C × RTT
       </text>
@@ -628,7 +628,7 @@ function BufferSizingAndAqmSvg() {
       </text>
 
       {/* Rule 2: Stanford Appenzeller/McKeown Rule */}
-      <rect x="34" y="114" width="304" height="68" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <rect x="30" y="114" width="312" height="68" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
       <text x="44" y="131" fontSize="8.8" fontWeight="800" fill="var(--ok)">
         Stanford Core Rule (SIGCOMM 2004): B = BDP / √N
       </text>
@@ -656,8 +656,8 @@ function BufferSizingAndAqmSvg() {
       {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <rect key={`f-${i}`} x={656 - i * 24} y="52" width="18" height="14" rx="2" fill="var(--accent)" opacity="0.85" />
       ))}
-      <rect x="472" y="52" width="24" height="14" rx="2" fill="var(--ok)" />
-      <text x="484" y="62" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#fff">VoIP</text>
+      <rect x="478" y="52" width="24" height="14" rx="2" fill="var(--ok)" />
+      <text x="490" y="62" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#fff">VoIP</text>
       <text x="748" y="62" textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--danger)">
         500 ms!
       </text>
@@ -672,8 +672,8 @@ function BufferSizingAndAqmSvg() {
       ))}
       <rect x="602" y="90" width="24" height="14" rx="2" fill="var(--ok)" />
       <text x="614" y="100" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#fff">VoIP</text>
-      <text x="530" y="100" textAnchor="middle" fontSize="7.5" fill="var(--warn)" fontWeight="700">
-        Target ≤ 5 ms (drops stale head)
+      <text x="536" y="100" textAnchor="middle" fontSize="7.3" fill="var(--warn)" fontWeight="700">
+        Target ≤ 5 ms (drops stale)
       </text>
       <text x="748" y="100" textAnchor="end" fontSize="8" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--warn)">
         ~5 ms
@@ -688,12 +688,12 @@ function BufferSizingAndAqmSvg() {
       {[0, 1, 2].map((i) => (
         <rect key={`fq-${i}`} x={626 - i * 22} y="125" width="17" height="12" rx="2" fill="var(--accent)" opacity="0.85" />
       ))}
-      <text x="474" y="134" fontSize="7.2" fill="var(--text-muted)">Q₁: Bulk (CoDel)</text>
+      <text x="478" y="134" fontSize="7.2" fill="var(--text-muted)">Q₁: Bulk (CoDel)</text>
       {/* Queue 2: Sparse VoIP */}
       <rect x="466" y="146" width="182" height="18" rx="3" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.3" />
       <rect x="616" y="149" width="26" height="12" rx="2" fill="var(--ok)" />
       <text x="629" y="158" textAnchor="middle" fontSize="6.8" fontWeight="800" fill="#fff">VoIP</text>
-      <text x="474" y="158" fontSize="7.2" fontWeight="700" fill="var(--ok)">Q₂: Sparse (priority!)</text>
+      <text x="478" y="158" fontSize="7.2" fontWeight="700" fill="var(--ok)">Q₂: Sparse (priority!)</text>
       {/* DRR Scheduler badge */}
       <rect x="656" y="124" width="44" height="38" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="678" y="141" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="var(--ok)">DRR</text>
@@ -720,58 +720,58 @@ function BbrV1VsV3ShallowBufferSvg() {
       <rect x="8" y="6" width="764" height="136" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
 
       {/* Left: BBRv1 Shallow Buffer Overflow */}
-      <rect x="20" y="16" width="362" height="116" rx="8" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="201" y="34" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--danger)">
+      <rect x="14" y="16" width="372" height="116" rx="8" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="200" y="34" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--danger)">
         BBRv1 on Shallow 0.5× BDP Switch (Pipe + Buf = 1.5× BDP)
       </text>
       {/* Capacity bar */}
-      <rect x="34" y="46" width="210" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <rect x="36" y="48" width="138" height="18" rx="3" fill="var(--accent)" opacity="0.22" />
-      <text x="105" y="60" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text)">1× BDP Wire</text>
-      <rect x="174" y="48" width="68" height="18" rx="3" fill="var(--warn)" opacity="0.3" />
-      <text x="208" y="60" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--warn)">0.5× Buf</text>
+      <rect x="28" y="46" width="186" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <rect x="30" y="48" width="118" height="18" rx="3" fill="var(--accent)" opacity="0.22" />
+      <text x="89" y="60" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text)">1× BDP Wire</text>
+      <rect x="148" y="48" width="64" height="18" rx="3" fill="var(--warn)" opacity="0.3" />
+      <text x="180" y="60" textAnchor="middle" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--warn)">0.5× Buf</text>
       {/* Overflow beyond 1.5x BDP */}
-      <rect x="244" y="46" width="124" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="3 2" />
-      <text x="306" y="60" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--danger)">
+      <rect x="218" y="46" width="154" height="22" rx="4" fill="var(--danger-soft)" stroke="var(--danger)" strokeDasharray="3 2" />
+      <text x="295" y="60" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--danger)">
         2× BDP Cap → 15–20% Drops!
       </text>
       {/* Bandwidth share result */}
-      <rect x="34" y="78" width="270" height="18" rx="3" fill="var(--danger)" opacity="0.82" />
-      <text x="169" y="90" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#fff">
+      <rect x="28" y="78" width="270" height="18" rx="3" fill="var(--danger)" opacity="0.82" />
+      <text x="163" y="90" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#fff">
         BBRv1 ignores drops: grabs ~85% BW
       </text>
-      <rect x="306" y="78" width="62" height="18" rx="3" fill="var(--purple)" opacity="0.82" />
-      <text x="337" y="90" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#fff">
+      <rect x="300" y="78" width="72" height="18" rx="3" fill="var(--purple)" opacity="0.82" />
+      <text x="336" y="90" textAnchor="middle" fontSize="7.4" fontWeight="800" fill="#fff">
         CUBIC 15%
       </text>
-      <text x="201" y="116" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
-        Fixed cwnd_gain = 2 overflows shallow queues; loss-sensitive CUBIC backs off repeatedly.
+      <text x="200" y="116" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
+        Fixed cwnd_gain = 2 overflows shallow queues; CUBIC backs off repeatedly.
       </text>
 
       {/* Right: BBRv2 / BBRv3 with inflight_hi */}
-      <rect x="398" y="16" width="362" height="116" rx="8" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="579" y="34" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--ok)">
+      <rect x="394" y="16" width="372" height="116" rx="8" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="580" y="34" textAnchor="middle" fontSize="9.8" fontWeight="800" fill="var(--ok)">
         BBRv2 / BBRv3: Clamps inflight_hi Below Overflow Cliff
       </text>
       {/* Capacity bar with inflight_hi clamp */}
-      <rect x="412" y="46" width="210" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <rect x="414" y="48" width="138" height="18" rx="3" fill="var(--ok)" opacity="0.22" />
-      <text x="483" y="60" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fill="var(--text)">1× BDP Wire</text>
-      <rect x="552" y="48" width="44" height="18" rx="3" fill="var(--ok)" opacity="0.35" />
-      <line x1="598" y1="42" x2="598" y2="72" stroke="var(--ok)" strokeWidth="2.2" />
-      <text x="682" y="60" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--ok)">
+      <rect x="408" y="46" width="194" height="22" rx="4" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <rect x="410" y="48" width="126" height="18" rx="3" fill="var(--ok)" opacity="0.22" />
+      <text x="473" y="60" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fill="var(--text)">1× BDP Wire</text>
+      <rect x="536" y="48" width="40" height="18" rx="3" fill="var(--ok)" opacity="0.35" />
+      <line x1="578" y1="42" x2="578" y2="72" stroke="var(--ok)" strokeWidth="2.2" />
+      <text x="670" y="60" textAnchor="middle" fontSize="7.5" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--ok)">
         inflight_hi (loss &gt; 2% / ECN)
       </text>
       {/* Fair 50/50 share */}
-      <rect x="412" y="78" width="166" height="18" rx="3" fill="var(--ok)" opacity="0.88" />
-      <text x="495" y="90" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#fff">
+      <rect x="408" y="78" width="170" height="18" rx="3" fill="var(--ok)" opacity="0.88" />
+      <text x="493" y="90" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#fff">
         BBRv3: ~50% BW (&lt;1% loss)
       </text>
-      <rect x="580" y="78" width="166" height="18" rx="3" fill="var(--purple)" opacity="0.85" />
-      <text x="663" y="90" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#fff">
+      <rect x="582" y="78" width="170" height="18" rx="3" fill="var(--purple)" opacity="0.85" />
+      <text x="667" y="90" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="#fff">
         CUBIC: ~50% BW (Fair!)
       </text>
-      <text x="579" y="116" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
+      <text x="580" y="116" textAnchor="middle" fontSize="7.7" fill="var(--text-secondary)">
         Leaves 2–15% buffer headroom &amp; probes gently (DOWN → CRUISE → REFILL → UP).
       </text>
     </svg>
@@ -837,7 +837,7 @@ function SwiftDelayDecompSvg() {
       </text>
 
       {/* Right: Sub-MSS Pacing */}
-      <rect x="476" y="16" width="284" height="144" rx="8" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <rect x="472" y="16" width="292" height="144" rx="8" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
       <text x="618" y="34" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--ok)">
         2. Sub-MSS Pacing (cwnd &lt; 1 MSS)
       </text>
@@ -849,9 +849,9 @@ function SwiftDelayDecompSvg() {
       </text>
 
       {/* Paced timeline */}
-      <rect x="492" y="76" width="252" height="36" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="618" y="90" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--ok)">
-        Swift: cwnd = 0.001..0.99 MSS ⇒ pace_delay = RTT / cwnd
+      <rect x="484" y="76" width="268" height="36" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="618" y="90" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--ok)">
+        Swift: cwnd = 0.001..0.99 MSS ⇒ delay = RTT / cwnd
       </text>
       {[0, 1, 2, 3, 4].map((i) => (
         <rect key={`sp-${i}`} x={506 + i * 50} y="96" width="16" height="10" rx="2" fill="var(--ok)" />
@@ -869,7 +869,7 @@ function SwiftDelayDecompSvg() {
 function L4sDualQAndAccEcnSvg() {
   return (
     <svg
-      viewBox="0 0 780 214"
+      viewBox="0 0 780 226"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="L4S DualQ Coupled AQM isolating ECT(1) TCP Prague and BBRv3 flows into a 1 millisecond shallow queue alongside Accurate ECN RFC 9768 repurposing TCP AE, CWR, and ECE flags as a 3-bit CE counter plus AccECN TCP option"
@@ -882,102 +882,105 @@ function L4sDualQAndAccEcnSvg() {
           <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
         </marker>
       </defs>
-      <rect x="8" y="6" width="764" height="202" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <rect x="8" y="6" width="764" height="214" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
 
       {/* Left Panel: L4S DualQ Coupled AQM */}
-      <rect x="20" y="16" width="388" height="182" rx="9" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <rect x="20" y="16" width="388" height="194" rx="9" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
       <text x="214" y="35" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--ok)">
         1. L4S DualQ Coupled AQM (RFC 9330 / RFC 9332)
       </text>
 
       {/* Classifier box */}
-      <rect x="32" y="66" width="72" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="68" y="88" textAnchor="middle" fontSize="8" fontWeight="750" fill="var(--text)">IP ECN</text>
-      <text x="68" y="101" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">Classifier</text>
-      <text x="68" y="116" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--purple)">ECT(1) vs 0</text>
+      <rect x="32" y="68" width="72" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="68" y="90" textAnchor="middle" fontSize="8" fontWeight="750" fill="var(--text)">IP ECN</text>
+      <text x="68" y="103" textAnchor="middle" fontSize="7.6" fill="var(--text-muted)">Classifier</text>
+      <text x="68" y="118" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--purple)">ECT(1) vs 0</text>
 
       {/* Arrows to Dual Queues */}
-      <line x1="104" y1="82" x2="140" y2="66" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#l4sOk)" />
-      <line x1="104" y1="112" x2="140" y2="132" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#l4sAcc)" />
+      <line x1="104" y1="84" x2="140" y2="68" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#l4sOk)" />
+      <line x1="104" y1="114" x2="140" y2="134" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#l4sAcc)" />
 
       {/* Top Queue: L4S Queue */}
-      <rect x="144" y="46" width="176" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
-      <text x="232" y="61" textAnchor="middle" fontSize="8.3" fontWeight="800" fill="var(--ok)">
+      <rect x="144" y="48" width="176" height="44" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.4" />
+      <text x="232" y="63" textAnchor="middle" fontSize="8.3" fontWeight="800" fill="var(--ok)">
         L4S Queue: ECT(1) = 01
       </text>
-      <text x="232" y="74" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
+      <text x="232" y="76" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
         TCP Prague / BBRv3-L4S · ~1 ms!
       </text>
-      <text x="232" y="85" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="232" y="87" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         Instant shallow CE ramp
       </text>
 
       {/* Bottom Queue: Classic Queue */}
-      <rect x="144" y="114" width="176" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.3" />
-      <text x="232" y="129" textAnchor="middle" fontSize="8.3" fontWeight="800" fill="var(--accent)">
+      <rect x="144" y="116" width="176" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.3" />
+      <text x="232" y="131" textAnchor="middle" fontSize="8.3" fontWeight="800" fill="var(--accent)">
         Classic Queue: ECT(0) / 00
       </text>
-      <text x="232" y="142" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
+      <text x="232" y="144" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
         CUBIC / Reno · ~15–20 ms AQM
       </text>
-      <text x="232" y="153" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="232" y="155" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--accent)">
         Drop or classic CE mark
       </text>
 
       {/* Coupling Arrow */}
-      <line x1="232" y1="114" x2="232" y2="92" stroke="var(--warn)" strokeWidth="1.8" strokeDasharray="3 2" />
-      <rect x="158" y="94" width="148" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="232" y="105" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--warn)">
+      <line x1="232" y1="116" x2="232" y2="94" stroke="var(--warn)" strokeWidth="1.8" strokeDasharray="3 2" />
+      <rect x="150" y="96" width="164" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="232" y="107" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--warn)">
         Coupled p_L = k·p_C (Fairness!)
       </text>
 
       {/* Scheduler out */}
-      <rect x="330" y="68" width="66" height="62" rx="6" fill="var(--bg-subtle)" stroke="var(--ok)" />
-      <text x="363" y="92" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="var(--ok)">Priority</text>
-      <text x="363" y="105" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">Scheduler</text>
-      <text x="363" y="119" textAnchor="middle" fontSize="7" fontFamily="var(--font-mono)" fill="var(--text-muted)">→ Wire</text>
+      <rect x="330" y="70" width="66" height="62" rx="6" fill="var(--bg-subtle)" stroke="var(--ok)" />
+      <text x="363" y="94" textAnchor="middle" fontSize="7.8" fontWeight="800" fill="var(--ok)">Priority</text>
+      <text x="363" y="107" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">Scheduler</text>
+      <text x="363" y="121" textAnchor="middle" fontSize="7" fontFamily="var(--font-mono)" fill="var(--text-muted)">→ Wire</text>
 
-      <text x="214" y="182" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
+      <text x="214" y="190" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
         Isolates L4S latency (~1 ms) while coupled marking prevents starving Classic CUBIC!
       </text>
 
       {/* Right Panel: AccECN (RFC 9768) Wire Feedback */}
-      <rect x="420" y="16" width="340" height="182" rx="9" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <rect x="420" y="16" width="340" height="194" rx="9" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
       <text x="590" y="35" textAnchor="middle" fontSize="10.2" fontWeight="800" fill="var(--purple)">
         2. Why L4S Needs AccECN (RFC 9768) Feedback
       </text>
 
       {/* Problem box: RFC 3168 1-bit latch */}
-      <rect x="434" y="45" width="312" height="38" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="444" y="60" fontSize="8" fontWeight="800" fill="var(--danger)">
+      <rect x="434" y="45" width="312" height="46" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="446" y="59" fontSize="8" fontWeight="800" fill="var(--danger)">
         RFC 3168 1-Bit ECE Latch Fails Public-Internet L4S:
       </text>
-      <text x="444" y="74" fontSize="7.4" fill="var(--text-secondary)">
-        Reports only “≥1 CE/RTT” (can’t measure fraction α!); DCTCP’s ACK-toggle breaks on ACK thinning.
+      <text x="446" y="72" fontSize="7.3" fill="var(--text-secondary)">
+        Reports only “≥1 CE/RTT” (can’t measure fraction α!);
+      </text>
+      <text x="446" y="83" fontSize="7.3" fill="var(--text-secondary)">
+        DCTCP’s ACK-toggle also breaks under Wi-Fi ACK thinning.
       </text>
 
       {/* Solution: 3-bit ACE Header Counter */}
-      <rect x="434" y="91" width="312" height="50" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.3" />
-      <text x="444" y="106" fontSize="8.1" fontWeight="800" fill="var(--purple)">
+      <rect x="434" y="99" width="312" height="50" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.3" />
+      <text x="446" y="114" fontSize="8.1" fontWeight="800" fill="var(--purple)">
         AccECN Essential: 3-Bit TCP Flag Counter (ACE)
       </text>
       {/* 3 Bit boxes: AE | CWR | ECE */}
-      <rect x="444" y="113" width="44" height="20" rx="3" fill="var(--bg-elevated)" stroke="var(--purple)" />
-      <text x="466" y="126" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--purple)">AE</text>
-      <rect x="492" y="113" width="44" height="20" rx="3" fill="var(--bg-elevated)" stroke="var(--purple)" />
-      <text x="514" y="126" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--purple)">CWR</text>
-      <rect x="540" y="113" width="44" height="20" rx="3" fill="var(--bg-elevated)" stroke="var(--purple)" />
-      <text x="562" y="126" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--purple)">ECE</text>
-      <text x="594" y="126" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+      <rect x="446" y="121" width="44" height="20" rx="3" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="468" y="134" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--purple)">AE</text>
+      <rect x="494" y="121" width="44" height="20" rx="3" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="516" y="134" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--purple)">CWR</text>
+      <rect x="542" y="121" width="44" height="20" rx="3" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="564" y="134" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="800" fill="var(--purple)">ECE</text>
+      <text x="596" y="134" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
         = CE count mod 8 (0..7)
       </text>
 
       {/* Supplementary: TCP AccECN Option */}
-      <rect x="434" y="148" width="312" height="38" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="444" y="163" fontSize="8" fontWeight="800" fill="var(--ok)">
+      <rect x="434" y="157" width="312" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="446" y="172" fontSize="8" fontWeight="800" fill="var(--ok)">
         + Optional TCP AccECN Option (24-bit Byte Counters):
       </text>
-      <text x="444" y="177" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="446" y="186" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Echoes exact [ECT(0), CE, ECT(1)] byte totals across ACK loss!
       </text>
     </svg>
@@ -996,9 +999,9 @@ function DcqcnPfcBridgeSvg() {
       <text x="97" y="34" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">Sender GPU NIC</text>
       <text x="97" y="54" textAnchor="middle" fontSize="8.6" fill="var(--text-secondary)">RoCEv2 RDMA Write</text>
       <text x="97" y="74" textAnchor="middle" fontSize="8.6" className="mono" fill="var(--text)">400 Gbps / NIC</text>
-      <rect x="24" y="90" width="146" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <rect x="18" y="90" width="158" height="40" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
       <text x="97" y="107" textAnchor="middle" fontSize="8.2" fontWeight="700" fill="var(--ok)">On CNP: DCQCN Rate Cut</text>
-      <text x="97" y="121" textAnchor="middle" fontSize="7.8" className="mono" fill="var(--text-muted)">R ← R(1 − α/2) in hardware</text>
+      <text x="97" y="121" textAnchor="middle" fontSize="7.6" className="mono" fill="var(--text-muted)">R ← R(1 − α/2) in hardware</text>
 
       <line x1="184" y1="62" x2="262" y2="62" stroke="var(--accent)" strokeWidth="2.2" />
       <polygon points="260,57 268,62 260,67" fill="var(--accent)" />
@@ -1087,7 +1090,26 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
           takeaway:
             'Any loss-based CC (Reno or CUBIC) relentlessly fills a shared First-In, First-Out (FIFO) buffer until tail-drop occurs; oversized buffers turn high-speed links into 500 ms+ lag traps for interactive traffic.',
           terms: ['Bufferbloat', 'Tail Drop', 'Standing Queue', 'FIFO Queue'],
-          visual: <BufferbloatSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <BufferbloatSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.45,
+                  borderLeft: '3px solid var(--danger)',
+                }}
+              >
+                <strong>On-Canvas Terms:</strong> <strong>FIFO</strong> (<em>First-In, First-Out</em> — one shared single-line queue),{' '}
+                <strong>VoIP</strong> (<em>Voice over IP</em> — real-time internet voice/video calls),{' '}
+                <strong>SSH</strong> (<em>Secure Shell</em> — interactive remote terminal keystrokes), and{' '}
+                <strong>DRAM</strong> (<em>Dynamic Random-Access Memory</em> — cheap bulk packet memory).
+              </div>
+            </div>
+          ),
           references: [
             {
               label: 'Bufferbloat: Dark Buffers in the Internet',
@@ -1161,7 +1183,8 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                       1. Random Early Detection (RED) → CoDel (2012)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      <strong>RED (Random Early Detection, 1993)</strong> dropped packets probabilistically by average{' '}
+                      <strong>AQM</strong> (<em>Active Queue Management</em> — proactive router queue signaling before overflow) began with{' '}
+                      <strong>RED (Random Early Detection, 1993)</strong>, which dropped packets probabilistically by average{' '}
                       <em>queue byte count</em> — notoriously fragile when link speeds shift (e.g., Wi-Fi jumping
                       5–500 Mbps). <strong>CoDel (Controlled Delay)</strong> stamps every arriving packet and measures
                       its <strong>sojourn time</strong> (actual wait in queue): if minimum sojourn stays{' '}
@@ -1176,8 +1199,8 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                       2. FQ-CoDel (RFC 8290) — Per-Flow Isolation
                     </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      Hashes each 5-tuple flow into 1,024 separate queues served by{' '}
-                      <strong>Deficit Round-Robin</strong> (each active queue gets an equal byte quantum per turn),
+                      <strong>FQ-CoDel</strong> (<em>Fair Queueing Controlled Delay</em>) hashes each 5-tuple flow into 1,024 separate queues served by{' '}
+                      <strong>DRR (Deficit Round-Robin</strong> — giving each active queue an equal byte quantum per turn),
                       running CoDel per queue. <strong>Sparse flows</strong> (non-queue-building interactive traffic
                       like DNS, SSH, VoIP) send &lt; 1 quantum and jump to the front with <strong>&lt; 1 ms wait</strong>!
                     </p>
@@ -1269,7 +1292,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                     name: 'Not-ECT',
                     value: '00',
                     tone: 'default',
-                    description: 'Endpoints do not support ECN. Congested routers must drop packets instead of marking.',
+                    description: 'Endpoints do not support ECN (Explicit Congestion Notification); DSCP (Differentiated Services Code Point, 6-bit IP QoS priority field) occupies the upper 6 bits of the same byte. Routers must drop Not-ECT packets.',
                     hardwareEffect: 'Standard tail-drop or AQM packet drop behavior.',
                   },
                   {
@@ -1278,7 +1301,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                     name: 'ECT(0)',
                     value: '10',
                     tone: 'accent',
-                    description: 'ECN-Capable Transport (Classic RFC 3168 TCP). Tells routers: “Stamp CE instead of dropping me!”',
+                    description: 'ECN-Capable Transport codepoint 0 (Classic RFC 3168 TCP). Tells routers: “Stamp CE instead of dropping me!”',
                     hardwareEffect: 'Router rewrites 10 → 11 (CE) when AQM threshold trips.',
                   },
                   {
@@ -1287,7 +1310,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                     name: 'ECT(1)',
                     value: '01',
                     tone: 'purple',
-                    description: 'Alternative ECN-Capable codepoint in RFC 3168 (later repurposed for ultra-low-latency queues in Sec. 5.2.3).',
+                    description: 'ECN-Capable Transport codepoint 1 in RFC 3168 (later repurposed for ultra-low-latency L4S queues in Sec. 5.2.3).',
                     hardwareEffect: 'Classic routers treat ECT(1) identically to ECT(0) and mark 11 (CE).',
                   },
                   {
@@ -1297,7 +1320,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                     value: '11',
                     tone: 'danger',
                     description: 'Congestion Experienced! Stamped in-flight by a congested AQM router instead of dropping the packet.',
-                    hardwareEffect: 'Receiver delivers payload with zero HoL stall and echoes TCP ECE = 1.',
+                    hardwareEffect: 'Receiver delivers payload with zero HoL (Head-of-Line) blocking stall and echoes TCP ECE = 1.',
                   },
                   {
                     id: 'ece',
@@ -1339,7 +1362,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                     from: 'recv',
                     to: 'sender',
                     label: '3. ACK [TCP: ECE = 1]',
-                    detail: 'Receiver delivers the payload to the app immediately (no missing gap or HoL stall) and latches TCP ECE = 1 on returning ACKs.',
+                    detail: 'Receiver delivers the payload to the app immediately (no missing gap or Head-of-Line [HoL] blocking stall) and latches TCP ECE = 1 on returning ACKs.',
                     cost: '1-bit latch',
                     kind: 'return',
                   },
@@ -1518,10 +1541,31 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>CUBIC actually makes Bufferbloat slightly worse than Reno</strong> in a deeply
-                buffered unmanaged FIFO queue: because CUBIC cuts by <code>0.7×</code> instead of <code>0.5×</code>,
-                the standing queue oscillates between 70% and 100% of the bloated buffer rather than 50%–100%!
+                Walk through the numbers and both mechanisms in this check:
               </p>
+              <ol>
+                <li>
+                  <strong>Why CUBIC creates a 640 ms standing queue:</strong> Convert the router’s buffer to bits:{' '}
+                  <code>4 MB = 4 × 8 = 32 Mbits</code>. On a <code>50 Mbps</code> uplink, draining 32 Mbits takes{' '}
+                  <code>32 / 50 = 0.64 s = 640 ms</code> (plus ~10 ms base wire propagation = ~650 ms total RTT!).
+                  Because CUBIC is loss-based and cuts by <code>β = 0.7</code> instead of <code>0.5</code>, its
+                  standing queue actually oscillates between <strong>70% and 100%</strong> of that bloated 4 MB buffer
+                  (448–640 ms) whenever the iCloud backup runs!
+                </li>
+                <li>
+                  <strong>How FQ-CoDel + ECN eliminates the freeze:</strong> <strong>FQ-CoDel</strong> hashes the
+                  iCloud TCP upload and Zoom UDP video packets into separate per-flow queues using{' '}
+                  <strong>Deficit Round-Robin (DRR)</strong>, so Zoom’s sparse frames jump straight to the front in{' '}
+                  <code>&lt; 1 ms</code>. Meanwhile, CoDel tracks packet sojourn time in CUBIC’s queue and stamps{' '}
+                  <strong>ECN CE</strong> marks the moment minimum sojourn stays above <code>5 ms</code>, keeping
+                  CUBIC’s queue tiny with zero packet drops.
+                </li>
+                <li>
+                  <strong>Why the other choices fail:</strong> Adding router RAM (b) worsens Bufferbloat; ECN (c)
+                  signals queue depth, not link compression; and Slow Start (d) is per-TCP-flow, not applied to UDP
+                  Zoom packets.
+                </li>
+              </ol>
               <p>
                 AQM (CoDel / FQ-CoDel) attacks Bufferbloat from the <strong>network side</strong>; in the next
                 section, we see how <strong>Google BBR</strong> attacks Bufferbloat from the{' '}
@@ -1568,11 +1612,24 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <KleinrockOperatingPointSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.42rem 0.72rem',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                  borderLeft: '3px solid var(--ok)',
+                }}
+              >
+                <strong>BBR</strong> (<em>Bottleneck Bandwidth and Round-trip propagation time</em>) models two physical path limits:{' '}
+                <strong>BtlBw</strong> (<em>Bottleneck Bandwidth</em> — rate of the narrowest link) and{' '}
+                <strong>RTprop</strong> (<em>Round-Trip Propagation Time</em> — baseline RTT when every queue is empty).
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.48rem 0.7rem', borderLeft: '3px solid var(--accent)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.14rem' }}>
-                      How BBR Measures BtlBw (ACK Delivery Rate)
+                      How <span style={{ textTransform: 'none' }}>BBR</span> Measures <span style={{ textTransform: 'none' }}>BtlBw</span> (ACK Delivery Rate)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.44 }}>
                       BBR does <em>not</em> measure local send rate — it computes{' '}
@@ -1805,7 +1862,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.5rem 0.72rem', borderTop: '3px solid var(--danger)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.16rem' }}>
-                      BBRv1’s Two Production Pitfalls (2016–2019)
+                      <span style={{ textTransform: 'none' }}>BBRv1</span>’s Two Production Pitfalls (2016–2019)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', lineHeight: 1.46, color: 'var(--text-secondary)' }}>
                       <li>
@@ -1826,7 +1883,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.5rem 0.72rem', borderTop: '3px solid var(--ok)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.16rem' }}>
-                      How BBRv2 &amp; BBRv3 Fix Fairness &amp; Loss (2019–2024)
+                      How <span style={{ textTransform: 'none' }}>BBRv2 &amp; BBRv3</span> Fix Fairness &amp; Loss (2019–2024)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.76rem', lineHeight: 1.46, color: 'var(--text-secondary)' }}>
                       <li>
@@ -1837,7 +1894,8 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                       <li>
                         <strong>2. 4-Subphase ProbeBW + BBRv3 Fixes:</strong> Replaces rigid 8-RTT probing with{' '}
                         <code>DOWN → CRUISE → REFILL → UP</code> (leaving 2–15% headroom) for near-50/50 CUBIC
-                        coexistence plus native low-latency ECN (L4S, Sec. 5.2.3) support across Google WANs &amp; QUIC.
+                        coexistence plus native low-latency ECN (L4S, Sec. 5.2.3) support across Google WANs &amp;{' '}
+                        <strong>QUIC</strong> (the modern encrypted UDP-based transport protocol used by HTTP/3).
                       </li>
                     </ul>
                   </div>
@@ -1964,10 +2022,31 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
           notes: (
             <>
               <p>
-                This exact split explains why many real-world hyperscalers use <strong>BBR on Internet-facing edge
-                proxies</strong> (facing lossy, deeply buffered last-mile ISPs/mobile networks) while running{' '}
-                <strong>DCTCP, Swift, or BBRv3</strong> inside shallow-buffered internal datacenter fabrics!
+                Break down why the exact same <strong>BBRv1</strong> binary produces opposite results in the two
+                environments:
               </p>
+              <ol>
+                <li>
+                  <strong>4G/5G WAN clients (win):</strong> BBRv1 ignores packet loss completely and paces at{' '}
+                  <code>BtlBw × RTprop</code>. On a bloated 400 ms mobile carrier buffer with 1% random radio loss,
+                  CUBIC/Reno mistakenly slash <code>cwnd</code> every ~100 packets (collapsing throughput) or fill the
+                  400 ms queue. BBRv1 neither overfills the carrier queue nor flinches at the 1% radio loss, driving
+                  +35% bitrate and −70% RTT!
+                </li>
+                <li>
+                  <strong>Shallow 0.25× BDP ToR datacenter switch (failure):</strong> BBRv1 sets{' '}
+                  <code>cwnd_gain = 2</code>, allowing up to <code>2× BDP</code> in flight even though the switch +
+                  wire only hold <code>1.25× BDP</code>. Excess packets tail-drop (14% retransmissions), BBRv1 ignores
+                  those drops, and loss-sensitive CUBIC storage replication repeatedly halves its window to a 5×
+                  slowdown!
+                </li>
+                <li>
+                  <strong>Production architecture:</strong> This split explains why hyperscalers run{' '}
+                  <strong>BBR</strong> on Internet-facing edge proxies (facing lossy, deeply buffered last-mile ISPs)
+                  and deploy <strong>DCTCP, Swift, or BBRv3</strong> (with <code>loss_thresh = 2%</code> and{' '}
+                  <code>inflight_hi</code>) inside shallow-buffered internal datacenter fabrics.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -2006,7 +2085,25 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
           takeaway:
             'Partition/aggregate fan-in (“TCP Incast”) overflows shallow ToR switch buffers in microseconds, causing tail-packet drops without 3 Dup ACKs and catastrophic 200 ms RTO stalls (10,000× the 20 µs RTT!).',
           terms: ['TCP Incast', 'Top-of-Rack (ToR) Switch', 'Microburst', 'RTO Collapse'],
-          visual: <IncastToRSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <IncastToRSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  borderLeft: '3px solid var(--danger)',
+                }}
+              >
+                <strong>Hardware Vocabulary:</strong> <strong>ToR</strong> (<em>Top-of-Rack switch</em> — the Ethernet switch
+                mounted atop a server rack connecting all servers inside it),{' '}
+                <strong>ASIC</strong> (<em>Application-Specific Integrated Circuit</em> — custom line-rate switching silicon), and{' '}
+                <strong>SRAM</strong> (<em>Static Random-Access Memory</em> — ultra-fast, tiny on-chip switch packet buffer).
+              </div>
+            </div>
+          ),
           references: [
             {
               label: 'Safe and Effective Fine-Grained TCP Retransmissions for Datacenter Communication',
@@ -2061,7 +2158,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
               <DctcpMechanismSvg />
               <div className="panel-box" style={{ padding: '0.55rem 0.85rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.6rem' }}>
                 <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', maxWidth: 455 }}>
-                  <strong>Threshold Sizing (Alizadeh et al. 2010):</strong>{' '}
+                  <strong>DCTCP (Data Center TCP) Threshold Sizing (Alizadeh et al. 2010):</strong>{' '}
                   <code>K &gt; (C × RTT) / 7 ≈ 0.14–0.17 × BDP</code> — e.g., <code>K = 20 pkts</code> at 1 Gbps and{' '}
                   <code>K = 65 pkts</code> at 10 Gbps (~300–500 µs RTT; or ~28 pkts at 10 Gbps × 200 µs). Keeping
                   queues razor-thin leaves &gt;90% free SRAM to absorb 100-to-1 Incast bursts with{' '}
@@ -2102,7 +2199,8 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                 has <code>BDP ≈ 167 pkts</code> → <code>0.17 × BDP ≈ 28 pkts</code>).
               </p>
               <p>
-                With EWMA weight <code>g = 1/16</code>, <code>α</code> smoothly tracks congestion intensity:
+                With <strong>EWMA</strong> (<em>Exponentially Weighted Moving Average</em>) weight <code>g = 1/16</code>,{' '}
+                <code>α</code> smoothly tracks congestion intensity:
               </p>
               <ul>
                 <li>
@@ -2147,7 +2245,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.77rem', lineHeight: 1.46, color: 'var(--text-secondary)' }}>
                       <li><strong>Copa (Arun &amp; Balakrishnan, NSDI 2018):</strong> Sets target rate <span className="mono">λ = 1/(δ·d_q)</span> (<span className="mono">cwnd = RTT_s/(δ·d_q)</span> in pkts above <span className="mono">RTT_min</span>) via Markovian queue equilibrium — matching delay efficiency while auto-halving <span className="mono">δ</span> to compete fairly against CUBIC!</li>
-                      <li><strong>TIMELY (RDMA over RoCEv2):</strong> Uses NIC nanosecond hardware timestamps &amp; RTT gradient (<code>ΔRTT / Δt</code>) with zero switch ECN setup.</li>
+                      <li><strong>TIMELY (<span style={{ textTransform: 'none' }}>RTT</span>-based <span style={{ textTransform: 'none' }}>RDMA</span> over <span style={{ textTransform: 'none' }}>RoCEv2</span>):</strong> Uses NIC nanosecond hardware timestamps &amp; RTT gradient (<code>ΔRTT / Δt</code>) for <strong>RDMA</strong> (<em>Remote Direct Memory Access</em> — zero-copy NIC-to-NIC memory transfer) over <strong>RoCEv2</strong> (<em>RDMA over Converged Ethernet v2</em>) with zero switch ECN setup.</li>
                     </ul>
                   </div>
                 </Fragment>
@@ -2158,7 +2256,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                       2. Google Swift (Kumar et al., SIGCOMM 2020)
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.77rem', lineHeight: 1.46, color: 'var(--text-secondary)' }}>
-                      <li><strong>Decomposes delay:</strong> Splits NIC-timestamped <strong>Fabric RTT</strong> (switch queues) from <strong>Host Delay</strong> (receiver OS/CPU Rx stalls) into two independent control loops!</li>
+                      <li><strong>Decomposes delay:</strong> Splits NIC-timestamped <strong>Fabric RTT</strong> (switch queues) from <strong>Host Delay</strong> (receiver OS/CPU Rx stalls such as <strong>GC</strong> [<em>Garbage Collection</em>] pauses) into two independent control loops!</li>
                       <li><strong>Sub-MSS Pacing (<code>cwnd &lt; 1 MSS</code>):</strong> Drops <code>cwnd</code> down to <code>0.001 MSS</code> and spaces packet departures by <code>RTT / cwnd</code> — surviving <strong>1,000-to-1 Incast</strong> at near-zero drops!</li>
                     </ul>
                   </div>
@@ -2238,9 +2336,9 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                       DualQ Coupled AQM + TCP Prague
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      <strong>TCP Prague</strong> and BBRv3-L4S tag packets <code>ECT(1)</code> so DualQ steers them
+                      <strong>L4S</strong> (<em>Low Latency, Low Loss, and Scalable Throughput</em>) uses <strong>TCP Prague</strong> and BBRv3-L4S tagging packets <code>ECT(1)</code> so DualQ steers them
                       into a shallow ~1 ms queue while coupling marking rates so <code>ECT(0)</code> CUBIC flows
-                      never starve (deployed across iOS/macOS, DOCSIS 4.0, and 5G).
+                      never starve (deployed across iOS/macOS, <strong>DOCSIS 4.0</strong> [<em>Data Over Cable Service Interface Specification 4.0</em> — modern cable broadband], and 5G).
                     </p>
                   </div>
                 </Fragment>
@@ -2248,11 +2346,11 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.5rem 0.72rem', borderTop: '3px solid var(--purple)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)', marginBottom: '0.14rem' }}>
-                      AccECN (RFC 9768): 3-Bit ACE Counter
+                      <span style={{ textTransform: 'none' }}>AccECN</span> (RFC 9768): 3-Bit ACE Counter
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       Because RFC 3168’s 1-bit <code>ECE</code> latch breaks over ACK-thinning paths,{' '}
-                      <strong>AccECN</strong> turns TCP’s <code>AE/CWR/ECE</code> flags into a wrapping 3-bit{' '}
+                      <strong>AccECN (Accurate ECN)</strong> turns TCP’s <code>AE/CWR/ECE</code> flags into a wrapping 3-bit{' '}
                       <code>CE</code> packet counter (<code>0..7</code>) plus optional 24-bit byte counters!
                     </p>
                   </div>
@@ -2278,15 +2376,37 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Dissecting AccECN (RFC 9768) — Why L4S Couldn’t Ship Without It:</strong>
+                <strong>Walkthrough of Left Panel — L4S DualQ Coupled AQM (RFC 9330 / RFC 9332):</strong>
               </p>
+              <ol>
+                <li>
+                  <strong>IP ECN Classifier:</strong> Incoming packets are inspected on their 2-bit IP ECN field.
+                  Classic flows (<code>ECT(0) = 10</code> or <code>Not-ECT = 00</code>) enter the <strong>Classic
+                  Queue</strong> (~15–20 ms AQM target), while scalable L4S flows (<code>ECT(1) = 01</code>, e.g., TCP
+                  Prague or BBRv3-L4S) enter the dedicated <strong>L4S Queue</strong>.
+                </li>
+                <li>
+                  <strong>Coupled Marking Probability (<code>p_L = k · p_C</code>):</strong> Why can’t the two queues
+                  simply run independently? Because TCP Prague backs off proportionally (like DCTCP) while CUBIC backs
+                  off by <code>0.7×</code>. Coupling the L4S marking probability <code>p_L</code> to a multiple{' '}
+                  <code>k</code> of the Classic queue’s congestion signal <code>p_C</code> forces both classes to
+                  converge to equal bandwidth shares!
+                </li>
+                <li>
+                  <strong>Priority Scheduler:</strong> The L4S queue receives strict/weighted scheduling priority over
+                  the Classic queue so <code>ECT(1)</code> packets see <strong>~1 ms</strong> queue latency—while the
+                  coupled AQM prevents L4S flows from starving Classic CUBIC.
+                </li>
+              </ol>
               <p>
-                Classic ECN (RFC 3168) used <code>ECE</code> as a 1-bit latch cleared by <code>CWR</code>, delivering
-                at most one binary congestion bit per RTT. Over the public Internet, Wi-Fi/cellular ACK thinning and
-                GRO/LRO coalescing break DCTCP’s toggle signal. <strong>AccECN (RFC 9768)</strong> turns the
-                existing <code>AE</code>, <code>CWR</code>, and <code>ECE</code> header flags into a 3-bit modulo-8{' '}
-                <code>ACE</code> counter (<code>ΔCE = (ACE_new − ACE_old) mod 8</code>) plus an optional TCP option
-                carrying 24-bit byte counters for <code>ECT(0)</code>, <code>CE</code>, and <code>ECT(1)</code>.
+                <strong>Walkthrough of Right Panel — AccECN (RFC 9768):</strong> Classic ECN (RFC 3168) used{' '}
+                <code>ECE</code> as a 1-bit latch cleared by <code>CWR</code>, delivering at most one binary congestion
+                bit per RTT. Over the public Internet, Wi-Fi/cellular ACK thinning and GRO/LRO coalescing break DCTCP’s
+                toggle signal. <strong>AccECN (RFC 9768)</strong> turns the existing <code>AE</code>, <code>CWR</code>,
+                and <code>ECE</code> TCP header flags into a 3-bit modulo-8 <code>ACE</code> counter (
+                <code>ΔCE = (ACE_new − ACE_old) mod 8</code>) plus an optional TCP option carrying 24-bit byte counters
+                for <code>ECT(0)</code>, <code>CE</code>, and <code>ECT(1)</code> so L4S senders measure the exact
+                marking fraction <code>α</code> even if ACKs are dropped or coalesced.
               </p>
             </>
           ),
@@ -2308,12 +2428,13 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.5rem 0.72rem', borderTop: '3px solid var(--teal)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--teal)', marginBottom: '0.14rem' }}>
-                      1. RoCEv2 DCQCN (Zhu et al., SIGCOMM 2015)
+                      1. <span style={{ textTransform: 'none' }}>RoCEv2 DCQCN</span> (Zhu et al., SIGCOMM 2015)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      Packet drops devastate kernel-bypass RDMA NICs. Switches mark ECN at shallow{' '}
-                      <code>K_min..K_max</code>; the receiver NIC immediately emits a{' '}
-                      <strong>CNP (Congestion Notification Packet)</strong> so the sender NIC trims rate in silicon.
+                      Packet drops devastate kernel-bypass RDMA NICs. <strong>DCQCN</strong> (<em>Data Center Quantized
+                      Congestion Notification</em>) lets switches mark ECN at shallow <code>K_min..K_max</code>; the
+                      receiver NIC immediately emits a <strong>CNP (Congestion Notification Packet)</strong> so the
+                      sender NIC trims rate in silicon.
                     </p>
                   </div>
                 </Fragment>
@@ -2343,12 +2464,42 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
             },
           ],
           notes: (
-            <Callout kind="research" title="Unifying Principle Across WAN L4S & AI GPU Fabrics">
-              Whether keeping cloud gaming at 1 ms over DOCSIS 4.0 via <strong>L4S DualQ + AccECN</strong> or
-              keeping 100,000-GPU training jobs free of PFC pause storms via <strong>RoCEv2 DCQCN</strong>, modern
-              networks have moved decisively from <em>reactive drop-based control</em> to{' '}
-              <em>proactive, multi-bit shallow ECN / delay pacing</em>.
-            </Callout>
+            <>
+              <p>
+                <strong>Step-by-Step Walkthrough of the RoCEv2 DCQCN Hardware Loop:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Sender GPU NIC (<code>ECT(0)</code>):</strong> During distributed AI training (e.g., 400 Gbps
+                  AllReduce), the sender GPU NIC injects RoCEv2 RDMA Write packets marked <code>ECT(0)</code> directly
+                  from NIC hardware, bypassing the host OS kernel.
+                </li>
+                <li>
+                  <strong>Switch Shallow Marking (<code>K_min..K_max</code>) vs. PFC:</strong> Inside the AI fabric
+                  switch, queue depth is watched against a shallow ECN ramp <code>K_min..K_max</code> (probabilistic CE
+                  marking between <code>K_min</code> and <code>K_max</code>, 100% CE above <code>K_max</code>) long
+                  before the buffer fills. Only as an emergency last resort does the switch emit an L2{' '}
+                  <strong>PFC PAUSE</strong> frame upstream—because prolonged PFC cascades across Clos switch tiers,
+                  freezing unrelated healthy flows (Head-of-Line pause storms and cyclic fabric deadlocks).
+                </li>
+                <li>
+                  <strong>Receiver GPU NIC (<code>CNP</code>):</strong> The instant the destination NIC receives an IP
+                  packet stamped <code>CE</code>, it generates a lightweight <strong>CNP (Congestion Notification
+                  Packet)</strong> directly back to the source NIC (rate-limited per flow).
+                </li>
+                <li>
+                  <strong>Sender NIC Rate Cut (<code>R ← R(1 − α/2)</code>):</strong> On receiving a CNP, the sender
+                  NIC updates its EWMA severity estimate <code>α</code> and immediately throttles its hardware pacer
+                  via <code>R ← R(1 − α/2)</code>, then gradually recovers rate via byte/timer counters once CNPs stop.
+                </li>
+              </ol>
+              <Callout kind="research" title="Unifying Principle Across WAN L4S & AI GPU Fabrics">
+                Whether keeping cloud gaming at 1 ms over DOCSIS 4.0 via <strong>L4S DualQ + AccECN</strong> or
+                keeping 100,000-GPU training jobs free of PFC pause storms via <strong>RoCEv2 DCQCN</strong>, modern
+                networks have moved decisively from <em>reactive drop-based control</em> to{' '}
+                <em>proactive, multi-bit shallow ECN / delay pacing</em>.
+              </Callout>
+            </>
           ),
         },
         {
@@ -2366,7 +2517,7 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
               revealAllByDefault
               steps={[
                 {
-                  label: '1. Kelly, Maulloo & Tan (1998) NUM & Low–Lapsley (1999) Primal-Dual Shadow Prices',
+                  label: '1. Kelly, Maulloo & Tan (1998) NUM (Network Utility Maximization) & Low–Lapsley (1999) Shadow Prices',
                   tex: '\\max_{x \\ge 0} \\sum_r U_r(x_r) \\quad \\text{s.t. } R x \\le c; \\qquad \\dot{x}_r = \\kappa_r\\!\\left(U_r\'(x_r) - \\sum_{l \\in r} p_l\\right)',
                   note: 'Queues and ECN mark probabilities act as dual Lagrangian shadow prices p_l; decentralized flow controllers converge globally to the social utility optimum without central coordination.',
                 },
@@ -2381,9 +2532,9 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
                   note: 'Weighted Fair Queueing (WFQ) approximates fluid Generalized Processor Sharing (GPS) packet-by-packet, giving deterministic end-to-end delay bounds even with bursty competing flows.',
                 },
                 {
-                  label: '4. SRPT → pFabric (2013) & Homa (Montazeri et al., SIGCOMM 2018): Receiver-Driven RPC Transport',
+                  label: '4. SRPT (Shortest Remaining Processing Time) → pFabric (2013) & Homa (SIGCOMM 2018)',
                   tex: '\\text{Priority} = \\frac{1}{\\text{remaining bytes}} \\implies \\min \\mathbb{E}[\\text{FCT}] \\quad (\\text{unscheduled 1-RTT burst} + \\text{GRANT credits})',
-                  note: 'Homa bridges DCTCP/Swift and UEC/EQDS (Ch 7): senders spray 1 BDP unscheduled with SRPT hardware priority queues, while receivers pace remaining bytes via GRANT credits — surviving heavy tail RPC mixes cleanly!',
+                  note: 'Minimizes mean Flow Completion Time (FCT). Homa bridges DCTCP/Swift and UEC (Ultra Ethernet Consortium) / EQDS (Explicit Queue-based Dynamic Scheduling — receiver-driven credit scheduling that paces senders to prevent switch incast): senders spray 1 BDP unscheduled with SRPT hardware priorities, while receivers pace remaining bytes via GRANT credits!',
                 },
               ]}
             />
@@ -2415,16 +2566,48 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
             },
           ],
           notes: (
-            <p>
-              Notice how this mathematical framework unifies all of Chapter 5: <strong>Kelly NUM</strong> explains{' '}
-              <em>what</em> distributed congestion control optimizes (with <strong>Low &amp; Lapsley 1999</strong>{' '}
-              identifying queue/ECN signals as dual shadow prices); <strong>α-fairness</strong> explains why TCP Reno
-              is <em>not</em> Max-Min fair across unequal RTTs (<code>α = 2</code>); <strong>GPS/WFQ</strong>{' '}
-              (Demers, Keshav &amp; Shenker 1989; Parekh–Gallager 1993) bounds per-flow tail delay inside routers; and{' '}
-              <strong>pFabric (SRPT) → Homa (Montazeri et al., SIGCOMM 2018)</strong> shows how scheduling shortest
-              remaining bytes with receiver-issued <code>GRANT</code> credits + overcommitted priority queues minimizes
-              mean RPC Flow Completion Time—directly inspiring <strong>UEC / EQDS (Chapter 7)</strong>!
-            </p>
+            <>
+              <p>
+                <strong>Step-by-Step Walkthrough of the 4 Unifying Equations:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Equation 1 — Kelly NUM &amp; Low–Lapsley Shadow Prices:</strong> Each flow <code>r</code> has
+                  utility <code>U_r(x_r)</code> and routing matrix <code>R</code> ensures aggregate traffic on every
+                  link stays below capacity <code>c</code> (<code>R·x ≤ c</code>). Taking the Lagrangian dual assigns
+                  each link <code>l</code> a shadow price <code>p_l</code> (physical queue delay or ECN mark rate).
+                  Flow <code>r</code> simply adjusts its rate proportional to marginal utility minus path price{' '}
+                  <code>U_r′(x_r) − Σ p_l</code>—proving decentralized TCP/ECN endpoints solve a global convex
+                  optimization problem!
+                </li>
+                <li>
+                  <strong>Equation 2 — <code>α</code>-Fairness Taxonomy:</strong> Choosing utility{' '}
+                  <code>U_α(x) = x^(1−α)/(1−α)</code> parameterizes the entire fairness spectrum: <code>α = 1</code>{' '}
+                  gives <em>Proportional Fairness</em> (<code>max Σ log x_r</code>, balancing throughput and fairness);{' '}
+                  <code>α = 2</code> gives <em>Minimum Potential Delay</em>, which matches classic TCP Reno’s{' '}
+                  <code>x_r ∝ 1 / RTT_r</code> equilibrium; and <code>α → ∞</code> gives <em>Max-Min Fairness</em>{' '}
+                  (strictly maximizing the worst-off flow).
+                </li>
+                <li>
+                  <strong>Equation 3 — GPS / WFQ Delay Bound:</strong> If flow <code>i</code> is shaped by a leaky
+                  bucket with burst size <code>σ_i</code> and average rate <code>ρ_i</code>, and a Weighted Fair
+                  Queueing (WFQ) router guarantees service rate <code>r_i ≥ ρ_i</code>, Parekh &amp; Gallager proved
+                  worst-case end-to-end delay is bounded by burst drain time <code>σ_i / r_i</code> plus one
+                  maximum-packet serialization term <code>L_max / C_k</code> per hop—even under adversarial cross
+                  traffic!
+                </li>
+                <li>
+                  <strong>Equation 4 — SRPT, pFabric &amp; Homa → UEC / EQDS:</strong> Fair queueing equalizes rates,
+                  which actually delays tiny RPCs behind huge elephant transfers. Assigning switch priority{' '}
+                  <code>1 / remaining bytes</code> implements <strong>SRPT</strong>, provably minimizing mean{' '}
+                  <strong>Flow Completion Time (FCT)</strong>. <strong>Homa</strong> (Montazeri et al., SIGCOMM 2018)
+                  makes this practical on commodity Ethernet by letting senders spray up to <code>1 BDP</code>{' '}
+                  unscheduled at high SRPT priority while receivers pace remaining bytes with explicit{' '}
+                  <code>GRANT</code> credits—directly inspiring <strong>UEC (Ultra Ethernet Consortium)</strong> and{' '}
+                  <strong>EQDS (Explicit Queue-based Dynamic Scheduling)</strong> in Chapter 7!
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -2464,6 +2647,26 @@ export const bufferbloatCubicBbrDatacenterTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Why both mechanisms in this check are essential:</strong>
+              </p>
+              <ol>
+                <li>
+                  <strong>Inside the datacenter (DCTCP vs. RFC 3168 ECN):</strong> Setting a shallow switch threshold{' '}
+                  <code>K</code> under standard RFC 3168 ECN backfires—the first <code>CE</code> mark triggers a blunt
+                  50% <code>cwnd</code> cut, draining the 100 Gbps pipe before the next RTT. DCTCP tracks the exact
+                  marked fraction <code>α</code> and cuts smoothly by <code>(1 − α/2)</code>, keeping queues ~10×
+                  smaller with near-100% link utilization.
+                </li>
+                <li>
+                  <strong>On the public Internet (Why L4S needs DualQ):</strong> Mixing proportional-backoff{' '}
+                  <code>ECT(1)</code> flows (TCP Prague / BBRv3-L4S) with classic <code>ECT(0)</code> CUBIC in one
+                  FIFO queue fails twice: CUBIC fills the deep queue (destroying L4S’s 1 ms latency), while DCTCP’s
+                  gentle <code>(1 − α/2)</code> cuts starve CUBIC’s <code>0.7×</code> cuts! L4S’s{' '}
+                  <strong>DualQ Coupled AQM</strong> separates them into two queues with coupled marking{' '}
+                  <code>p_L = k·p_C</code> for both sub-1 ms latency and classic fairness.
+                </li>
+              </ol>
               <p>
                 <strong>Chapter 5 Arc Complete:</strong> You have traced congestion control from Van Jacobson’s
                 1988 rescue of an 800× Internet collapse, through Chiu–Jain’s AIMD fairness proof, Mathis’s 10 Gbps

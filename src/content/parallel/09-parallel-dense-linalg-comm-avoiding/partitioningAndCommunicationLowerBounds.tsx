@@ -187,7 +187,7 @@ function LoomisWhitneyCubeSvg() {
         B(k, j) ≤ 2M
       </text>
       <text x="195" y="182" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Volume |V| ≤ √(|S_AB| · |S_BC| · |S_CA|) ≤ (2M)^{'{'}3/2{'}'}
+        Volume |V| ≤ √(|S_AB| · |S_BC| · |S_CA|) ≤ (2M)<tspan baselineShift="super" fontSize="6.4">3/2</tspan>
       </text>
 
       {/* Right: Per-Phase Communication Bound */}
@@ -201,8 +201,8 @@ function LoomisWhitneyCubeSvg() {
 
       {[
         { y: 66, label: 'Fast Memory Budget:', val: 'M words (cache / HBM)', tone: 'var(--accent)' },
-        { y: 94, label: 'Max FLOPs per Phase:', val: 'F_phase ≤ 2√2 · M^{3/2}', tone: 'var(--ok)' },
-        { y: 122, label: 'Min Phases per Rank:', val: '(N³/P) / M^{3/2}', tone: 'var(--warn)' },
+        { y: 94, label: 'Max FLOPs per Phase:', val: 'F_phase ≤ 2√2 · M^(3/2)', tone: 'var(--ok)' },
+        { y: 122, label: 'Min Phases per Rank:', val: '(N³/P) / M^(3/2)', tone: 'var(--warn)' },
         { y: 150, label: 'Bandwidth Lower Bound:', val: 'W = Ω(N³ / (P √M)) words', tone: 'var(--danger)' },
       ].map((row) => (
         <g key={row.label}>
@@ -227,7 +227,7 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
   number: '6.1',
   title: 'Matrix Partitioning & Communication-Avoiding Lower Bounds',
   summary:
-    'Contrast 1D row/column splits against 2D Block and ScaLAPACK 2D Block-Cyclic load balance, then derive the Hong–Kung / Ballard–Demmel Ω(N³/(P√M)) bandwidth and Ω(N³/(P·M^{3/2})) latency lower bounds.',
+    'Contrast 1D row/column splits against 2D Block and ScaLAPACK 2D Block-Cyclic load balance, then derive the Hong–Kung / Ballard–Demmel Ω(N³/(P√M)) bandwidth and Ω(N³/(P·M^(3/2))) latency lower bounds.',
   status: 'ready',
   sections: [
     {
@@ -269,26 +269,29 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
           notes: (
             <>
               <p>
-                Dense Linear Algebra (BLAS-3 matrix multiplication <code>GEMM</code> and factorizations{' '}
-                <code>LU</code>, <code>Cholesky</code>, <code>QR</code>) performs{' '}
-                <MathFormula tex="\Theta(N^3)" /> FLOPs on <MathFormula tex="\Theta(N^2)" /> data—giving high
-                theoretical Operational Intensity <MathFormula tex="I = \Theta(N)" />. Yet a naive parallelization
-                destroys that advantage in two ways:
+                Walk across the three panels of <code>PartitioningLayoutsSvg</code> above on a <MathFormula tex="P = 4" />{' '}
+                cluster (<code>P0..P3</code>) at the halfway point (<MathFormula tex="k = N/2" />) of an LU matrix
+                factorization:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>1D Row/Col Communication Wall:</strong> Splitting <MathFormula tex="A" /> and{' '}
-                  <MathFormula tex="C" /> by rows forces every rank to receive the entire <MathFormula tex="B" /> matrix
-                  (<MathFormula tex="N^2" /> words), so total cluster traffic scales as{' '}
-                  <MathFormula tex="O(P \cdot N^2)" /> rather than <MathFormula tex="O(\sqrt{P} \cdot N^2)" />.
+                  <strong>Panel A (1D Row-Split):</strong> Rows <code>0..1</code> are finished, leaving Ranks{' '}
+                  <code>P0, P1</code> permanently idle (50% idle). Worse, for matrix multiplication, each rank needs{' '}
+                  <em>every</em> column of <MathFormula tex="B" />, moving <MathFormula tex="O(N^2)" /> words per rank!
                 </li>
                 <li>
-                  <strong>Shrinking Trailing-Matrix Starvation:</strong> In Gaussian elimination (<code>LU</code>) or
-                  Cholesky (<MathFormula tex="L L^T" />), once column/row <MathFormula tex="k" /> is factored, it is done
-                  for the rest of the algorithm. Under contiguous 2D blocks, by <MathFormula tex="k = N/2" />,{' '}
-                  <MathFormula tex="75\%" /> of the cluster sits permanently idle!
+                  <strong>Panel B (2D Contiguous Block, 2×2):</strong> Cutting both rows and columns shrinks each rank’s
+                  operands to <MathFormula tex="N/\sqrt{P}" /> strips (<MathFormula tex="O(N^2/\sqrt{P})" /> traffic),
+                  but once <MathFormula tex="k = N/2" />, the remaining active bottom-right corner sits entirely inside{' '}
+                  <code>P3</code>—leaving <strong>75% of the cluster idle</strong>!
                 </li>
-              </ul>
+                <li>
+                  <strong>Panel C (2D Block-Cyclic):</strong> Dividing the matrix into small{' '}
+                  <MathFormula tex="N_B \times N_B" /> tiles and dealing them round-robin modulo{' '}
+                  <MathFormula tex="(P_r, P_c)" /> puts tiles from every active corner on all 4 ranks—preserving both{' '}
+                  <MathFormula tex="O(N^2/\sqrt{P})" /> communication and 100% worker utilization!
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -387,13 +390,131 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Note that the local matrix on each rank in ScaLAPACK is stored contiguously in column-major (Fortran)
-              or row-major tile order using local indices <MathFormula tex="(i_{\text{loc}}, j_{\text{loc}})" />, so
-              local <code>DGEMM</code> calls run on packed memory without stride gaps across blocks belonging to other
-              ranks.
-            </p>
+            <>
+              <p>
+                Step through the 4 stages of the <code>StateTrace</code> above on an <MathFormula tex="8 \times 8" />{' '}
+                matrix split into <MathFormula tex="2 \times 2" /> blocks (<MathFormula tex="N_B = 2" />) across a{' '}
+                <MathFormula tex="2 \times 2" /> grid (<code>P0..P3</code>):
+              </p>
+              <ol>
+                <li>
+                  <strong>k = 0 (Start):</strong> Sixteen <MathFormula tex="2 \times 2" /> blocks are dealt cyclically,
+                  giving each rank 4 blocks (100% active).
+                </li>
+                <li>
+                  <strong>k = 2 &amp; k = 4 (Shrinking Submatrix):</strong> Even when the active trailing corner shrinks
+                  to the bottom-right <MathFormula tex="4 \times 4" /> submatrix (4 blocks total), cyclic wrapping places
+                  one block on each of <code>P0, P1, P2, P3</code>—4/4 ranks stay busy vs. only 1/4 under contiguous 2D!
+                </li>
+                <li>
+                  <strong>Coordinate Formulas Below:</strong> The global block coordinate{' '}
+                  <MathFormula tex="(\lfloor i/N_B \rfloor, \lfloor j/N_B \rfloor)" /> modulo{' '}
+                  <MathFormula tex="(P_r, P_c)" /> identifies the owning rank <MathFormula tex="(p, q)" />, while{' '}
+                  <MathFormula tex="i_{\text{loc}}" /> packs that rank’s local tiles contiguously in memory so local{' '}
+                  <code>DGEMM</code> calls run at full BLAS-3 speed with zero gaps.
+                </li>
+              </ol>
+            </>
           ),
+        },
+        {
+          id: 'block-size-nb-worked-tradeoff',
+          title: 'Worked Trade-Off: Choosing Block Size NB for Balance vs. BLAS-3 Peak',
+          subtitle: 'Comparing NB = 1, NB = 128, and NB = 2048 on a 4,096 × 4,096 matrix across a 4 × 4 rank grid',
+          tag: 'Mechanism · Concrete Sizing',
+          fragments: 2,
+          takeaway:
+            'Tiny NB = 1 maximizes load balance but wrecks cache/vector BLAS-3 reuse; huge NB = 1024+ restores 2D Block starvation; NB = 64–256 (CPU) or 128–512 (GPU) hits both sweet spots.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="4,096 × 4,096 Matrix on P = 16 Ranks (4 × 4 Grid) — Sweeping Block Size NB"
+                columns={['Block Size NB', 'Tiles per Rank & Utilization', 'Local BLAS-3 & Collective Impact']}
+                steps={[
+                  {
+                    label: 'NB = 1 (Element-Cyclic)',
+                    status: 'fault',
+                    summary: '1,024×1,024 scattered elements per rank; zero contiguous tile reuse.',
+                    state: {
+                      'Trailing Utilization': '100% until final 4×4 corner',
+                      'Local GEMM Efficiency': '< 8% of peak (scalar/strided vector misses)',
+                      'Panel Collectives': '4,096 tiny 1-col broadcasts (α-latency explodes!)',
+                    },
+                  },
+                  {
+                    label: 'NB = 128 (Sweet Spot)',
+                    status: 'ok',
+                    summary: '32×32 grid of 128×128 tiles (8×8 tiles/rank); fits L2/L3 and keeps 16/16 ranks busy.',
+                    state: {
+                      'Trailing Utilization': '100% until final 512×512 corner (< 0.2% work)',
+                      'Local GEMM Efficiency': '> 88% of peak (full AVX-512 / Tensor Core tiles)',
+                      'Panel Collectives': '32 balanced panels (α amortized cleanly)',
+                    },
+                  },
+                  {
+                    label: 'NB = 1,024 (Too Coarse)',
+                    status: 'fault',
+                    summary: 'Only 4×4 tiles total (1 block per rank) → collapses into contiguous 2D Block!',
+                    state: {
+                      'Trailing Utilization': 'Only 1/16 ranks active in last 25% of matrix!',
+                      'Local GEMM Efficiency': '> 92% when active (but 15 peers sit idle)',
+                      'Panel Collectives': '4 giant panels; severe critical-path stall',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Why Panel Width NB Drives Critical Path</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      During each step <MathFormula tex="k" />, one process column factors a tall-skinny panel of width{' '}
+                      <MathFormula tex="N_B" /> while peers wait (unless overlapped via look-ahead). Too large{' '}
+                      <MathFormula tex="N_B" /> lengthens panel wait time; too small <MathFormula tex="N_B" /> hurts
+                      trailing-matrix <code>GEMM</code> intensity!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Modern Tile-Object Libraries (SLATE / DPLASMA)
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Modern exascale libraries like <strong>SLATE</strong> store each <MathFormula tex="N_B \times N_B" />{' '}
+                      block as an independent contiguous tile object (rather than one giant column-major buffer), making
+                      GPU batched <code>GEMM</code> and asynchronous task scheduling effortless.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the three rows of the <MathFormula tex="4{,}096 \times 4{,}096" /> sizing table above:
+              </p>
+              <ol>
+                <li>
+                  <strong>Too small (<MathFormula tex="N_B = 1" />):</strong> Every panel factorization broadcasts just 1
+                  column across the network, paying <MathFormula tex="4{,}096" /> separate message latency round-trips
+                  while local updates drop to slow scalar/level-1 BLAS speed.
+                </li>
+                <li>
+                  <strong>Just right (<MathFormula tex="N_B = 128" />):</strong> Gives <MathFormula tex="8 \times 8 = 64" />{' '}
+                  cache-friendly tiles per rank, keeping all 16 ranks active through 99.8% of the factorization while
+                  delivering near-peak BLAS-3 GEMM throughput.
+                </li>
+                <li>
+                  <strong>Too large (<MathFormula tex="N_B = 1{,}024" />):</strong> Only 1 tile per rank on a{' '}
+                  <MathFormula tex="4 \times 4" /> grid means cyclic wrapping never happens—reverting straight back to
+                  2D contiguous block starvation!
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['2D Block-Cyclic Distribution (ScaLAPACK)'],
         },
         {
           id: 'check-partitioning-block-cyclic',
@@ -434,11 +555,23 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In modern libraries like <code>SLATE</code> (Distributed Linear Algebra at Exascale), tiles of size{' '}
-              <MathFormula tex="N_B \times N_B" /> are distributed 2D block-cyclically as independent objects so GPU
-              batches and dynamic task queues can operate on them directly.
-            </p>
+            <>
+              <p>
+                Trace both failures of contiguous 2D blocks vs. 2D Block-Cyclic at <MathFormula tex="k = 32{,}768" />:
+              </p>
+              <ol>
+                <li>
+                  With contiguous <MathFormula tex="8{,}192 \times 8{,}192" /> blocks on an <MathFormula tex="8 \times 8" />{' '}
+                  grid, rows <code>0..32767</code> and cols <code>0..32767</code> are completely factored—idling 48 of
+                  the 64 ranks (75% of the cluster)!
+                </li>
+                <li>
+                  Switching to 2D Block-Cyclic with <MathFormula tex="N_B = 128" /> deals 64 cyclic passes across every
+                  dimension, keeping all 64 ranks active until the final <MathFormula tex="1024 \times 1024" /> corner
+                  while preserving <MathFormula tex="O(N^2/\sqrt{P})" /> communication and full BLAS-3 tile reuse.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -454,13 +587,114 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
       terms: ['Hong–Kung Pebbling Bound', 'Ballard–Demmel Lower Bound', 'Loomis–Whitney Inequality', 'Memory-Dependent vs. Memory-Independent Bounds'],
       slides: [
         {
+          id: 'tiled-matmul-reuse-intuition',
+          title: 'Intuition First: Why Cache/Memory Size M Caps Arithmetic Reuse at √M',
+          subtitle: 'Hand-tracing an 8×8 matrix multiply with M = 12 fast-memory words before Loomis–Whitney geometry',
+          tag: 'Concept · First-Principles On-Ramp',
+          fragments: 2,
+          takeaway:
+            'A B × B tile holds B² words in fast memory M while executing 2B³ multiply-adds—so doubling tile edge B quadruples fast-memory usage M while only doubling FLOPs per word loaded (O(√M)).',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="Worked Reuse Trace: 8 × 8 Matmul (2 · 8³ = 1,024 FLOPs) on 1 Worker with Fast Memory M = 12 Words"
+                columns={['Schedule', 'Fast-Memory Footprint', 'Total Slow-Memory Words Moved']}
+                steps={[
+                  {
+                    label: 'Naive Row × Col (No Tiling)',
+                    status: 'fault',
+                    summary: 'Computes 1 C[i,j] entry at a time: loads full row of A (8 words) + full col of B (8 words), then evicts!',
+                    state: {
+                      'Working Set': '16 words > M = 12 (evicts every dot product!)',
+                      'Words Moved (Q)': '64 entries × 16 loads + 64 stores ≈ 1,088 words',
+                      'Arithmetic Intensity': '1,024 / 1,088 ≈ 0.94 FLOP/word (no reuse!)',
+                    },
+                  },
+                  {
+                    label: '2 × 2 Blocked Tiles (B = 2)',
+                    status: 'ok',
+                    summary: 'Fits 3 tiles (A_ik, B_kj, C_ij) = 3 × 2² = 12 words ≤ M! Performs 2·2³ = 16 FLOPs per 8-word load.',
+                    state: {
+                      'Working Set': '3 × (2 × 2) = 12 words (fits inside M = 12!)',
+                      'Words Moved (Q)': '4×4×4 tile steps × 8 words + 64 C stores = 576 words',
+                      'Arithmetic Intensity': '1,024 / 576 ≈ 1.78 FLOP/word (2× fewer reloads)',
+                    },
+                  },
+                  {
+                    label: 'Larger Fast Memory (M = 48 → B = 4)',
+                    status: 'ok',
+                    summary: '4× larger fast memory lets B double from 2 → 4 (3 × 4² = 48 words), doubling reuse again!',
+                    state: {
+                      'Working Set': '3 × (4 × 4) = 48 words',
+                      'Words Moved (Q)': '8 tile steps × 32 words + 64 = 320 words',
+                      'Arithmetic Intensity': '1,024 / 320 = 3.20 FLOP/word (scales as √M!)',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Why Reuse Scales as √M (Not M)</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      To hold <MathFormula tex="B \times B" /> tiles of <MathFormula tex="A, B, C" /> in fast memory, you
+                      need <MathFormula tex="3B^2 \le M \implies B \le \sqrt{M/3}" />. Because each loaded tile performs{' '}
+                      <MathFormula tex="B" /> operations per element, reuse grows as <MathFormula tex="O(\sqrt{M})" />!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Can Any Clever Loop Order Beat √M?
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      No! On the next slide, the <strong>Hong–Kung / Ballard–Demmel</strong> theorem proves mathematically
+                      that <em>every</em> valid ordering of the <MathFormula tex="N^3" /> multiply-adds obeys the exact
+                      same <MathFormula tex="\Omega(N^3 / (P \sqrt{M}))" /> lower bound!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 3 rows of the <MathFormula tex="8 \times 8" /> worked trace above before diving into
+                formal geometry:
+              </p>
+              <ol>
+                <li>
+                  <strong>Naive Dot-Product Order:</strong> Each output element <MathFormula tex="C[i, j]" /> streams 8
+                  elements of <MathFormula tex="A" /> and 8 of <MathFormula tex="B" /> (<MathFormula tex="16" /> words),
+                  overflowing <MathFormula tex="M = 12" /> and reloading the same rows/columns over and over (<MathFormula tex="1{,}088" />{' '}
+                  words moved).
+                </li>
+                <li>
+                  <strong><MathFormula tex="2 \times 2" /> Tiled (<MathFormula tex="M = 12" />):</strong> Holding one{' '}
+                  <MathFormula tex="2 \times 2" /> tile of <MathFormula tex="A" />, <MathFormula tex="B" />, and{' '}
+                  <MathFormula tex="C" /> takes <MathFormula tex="3 \times 4 = 12" /> words—fitting cleanly in fast
+                  memory and halving traffic to 576 words.
+                </li>
+                <li>
+                  <strong><MathFormula tex="4 \times 4" /> Tiled (<MathFormula tex="M = 48" />):</strong> Increasing fast
+                  memory by <MathFormula tex="4\times" /> only doubles tile edge <MathFormula tex="B" /> from 2 to 4,
+                  cutting traffic by <MathFormula tex="\sqrt{4} = 2\times" />!
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Hong–Kung Pebbling Bound'],
+        },
+        {
           id: 'loomis-whitney-derivation',
           title: 'Formal Theory: Hong–Kung & Ballard–Demmel Lower Bounds',
-          subtitle: 'How fast-memory size M bounds maximum compute per phase to O(M^{3/2}) FLOPs',
+          subtitle: 'How fast-memory size M bounds maximum compute per phase to O(M^(3/2)) FLOPs',
           tag: 'Formal Theory · Section 6.1.2',
           fragments: 1,
           takeaway:
-            'By Loomis–Whitney geometry, moving M words into fast memory enables at most O(M^{3/2}) multiply-adds—forcing any O(N³) algorithm across P ranks to move Ω(N³/(P√M)) words.',
+            'By Loomis–Whitney geometry, moving M words into fast memory enables at most O(M^(3/2)) multiply-adds—forcing any O(N³) algorithm across P ranks to move Ω(N³/(P√M)) words.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
               <LoomisWhitneyCubeSvg />
@@ -497,24 +731,30 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the profound difference between <strong>Sequential Cache Lower Bounds</strong> (Hong &amp; Kung,
-                1981: <MathFormula tex="P = 1" />, <MathFormula tex="M = \text{cache size}" />) and{' '}
-                <strong>Distributed Parallel Lower Bounds</strong> (Irony, Toledo &amp; Tiskin 2004; Ballard, Demmel,
-                Holtz &amp; Schwartz 2011):
+                Connect the 3D diagram on the left of <code>LoomisWhitneyCubeSvg</code> to the 4 algebraic steps below it:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  If each rank only has the minimum memory to hold <MathFormula tex="1/P" /> of the matrices (
-                  <MathFormula tex="M = \Theta(N^2 / P)" />), then <MathFormula tex="W = \Omega(N^2 / \sqrt{P})" />{' '}
-                  words—which 2D Cannon and 2D SUMMA achieve!
+                  <strong>Panel A (3D Iteration Cube):</strong> Every multiply-add <code>C(i,j) += A(i,k)·B(k,j)</code> is
+                  one unit voxel at coordinates <MathFormula tex="(i, j, k)" />. Its three 2D shadows onto the front,
+                  top, and side faces represent the distinct elements of <MathFormula tex="C(i,j)" />,{' '}
+                  <MathFormula tex="A(i,k)" />, and <MathFormula tex="B(k,j)" /> touched during one{' '}
+                  <MathFormula tex="M" />-word phase—each shadow having area at most <MathFormula tex="2M" />.
                 </li>
                 <li>
-                  If each rank has <MathFormula tex="c\times" /> extra memory (<MathFormula tex="M = c N^2 / P" />, up
-                  to <MathFormula tex="c = P^{1/3}" /> where <MathFormula tex="M = N^2 / P^{2/3}" />), then{' '}
-                  <strong>3D / 2.5D algorithms</strong> push communication all the way down to{' '}
-                  <MathFormula tex="\Omega(N^2 / P^{2/3})" />!
+                  <strong>Panel B &amp; Derivation:</strong> The Loomis–Whitney inequality bounds any 3D volume by the
+                  square root of its three 2D shadow areas: <MathFormula tex="|V| \le (2M)^{3/2}" />. Dividing each
+                  rank’s <MathFormula tex="N^3 / P" /> work by <MathFormula tex="M^{3/2}" /> gives the minimum number of
+                  phases, and multiplying by <MathFormula tex="M" /> words per phase leaves{' '}
+                  <MathFormula tex="\Omega(N^3 / (P\sqrt{M}))" /> words!
                 </li>
-              </ul>
+                <li>
+                  <strong>Two Regimes:</strong> With minimal per-rank memory (<MathFormula tex="M = \Theta(N^2 / P)" />),
+                  traffic is <MathFormula tex="\Omega(N^2 / \sqrt{P})" /> (achieved by 2D SUMMA). With{' '}
+                  <MathFormula tex="c = P^{1/3}" /> replication (<MathFormula tex="M = N^2 / P^{2/3}" />), 3D/2.5D
+                  algorithms push communication down to <MathFormula tex="\Omega(N^2 / P^{2/3})" />!
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -568,8 +808,8 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
                     tone: 'accent',
                   },
                   {
-                    label: '3D Optimal (c = P^{1/3} = 4)',
-                    sublabel: 'Ballard–Demmel 3D limit Ω(N² / P^{2/3}) with 4×4×4 grid',
+                    label: '3D Optimal (c = P¹/³ = 4)',
+                    sublabel: 'Ballard–Demmel 3D limit Ω(N² / P²/³) with 4×4×4 grid',
                     value: 1.5,
                     displayValue: '1.50 GiB / rank (3D asymptotic optimum)',
                     tone: 'ok',
@@ -590,14 +830,28 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Watch the crucial distinction between the <strong>memory-independent</strong> bound{' '}
-              <MathFormula tex="\Omega(N^2 / P^{2/3})" /> (which holds no matter how huge <MathFormula tex="M" /> is,
-              because even with infinite cache each rank still must receive its inputs and send outputs of a{' '}
-              <MathFormula tex="N/P^{1/3} \times N/P^{1/3} \times N/P^{1/3}" /> subcube!) and the{' '}
-              <strong>memory-dependent</strong> bound <MathFormula tex="\Omega(N^3 / (P\sqrt{M}))" /> (which governs
-              systems with limited SRAM/HBM/DRAM <MathFormula tex="M < N^2/P^{2/3}" />).
-            </p>
+            <>
+              <p>
+                Read the 4 horizontal bars of the <MathFormula tex="N = 32{,}768, P = 64" /> chart from top to bottom:
+              </p>
+              <ol>
+                <li>
+                  <strong>1D Row-Split (8.00 GiB/rank):</strong> Every rank pulls the entire 8 GiB matrix{' '}
+                  <MathFormula tex="B" /> with zero <MathFormula tex="\sqrt{P}" /> reuse.
+                </li>
+                <li>
+                  <strong>2D SUMMA (2.00 GiB/rank):</strong> Cuts traffic by <MathFormula tex="\sqrt{64}/2 = 4\times" />{' '}
+                  down to <MathFormula tex="2 \cdot N^2 / \sqrt{P}" /> using minimal <MathFormula tex="0.375\text{ GiB}" />{' '}
+                  memory per rank.
+                </li>
+                <li>
+                  <strong>2.5D / 3D Optimal (1.50 GiB/rank):</strong> At <MathFormula tex="P = 64" />,{' '}
+                  <MathFormula tex="P^{1/3} = 4" />, so replicating <MathFormula tex="c = 4" /> times hits the
+                  memory-independent bound <MathFormula tex="\Omega(N^2 / P^{2/3})" />—no amount of extra memory beyond{' '}
+                  <MathFormula tex="c = P^{1/3}" /> can reduce traffic further!
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -616,7 +870,7 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
                 {
                   id: 'a',
                   label: 'Minimum HBM words moved increases by 2× (since W = Ω(N³/√M)), and peak achievable Operational Intensity drops by 2×',
-                  detail: 'Operational Intensity scales as O(√M) FLOPs/word because a √M × √M tile holds M words and performs (√M)³ = M^{3/2} operations.',
+                  detail: 'Operational Intensity scales as O(√M) FLOPs/word because a √M × √M tile holds M words and performs (√M)³ = M^(3/2) operations.',
                 },
                 {
                   id: 'b',
@@ -635,15 +889,20 @@ export const partitioningAndCommunicationLowerBoundsTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="Hong–Kung proves W = Ω(N³/√M) words. Dividing M by 4 divides √M by 2, which doubles minimum HBM traffic and halves maximum achievable Operational Intensity I = F/W = O(√M) FLOPs/word. That is precisely why modern Tensor Core GPUs expand L1/Shared-Memory/TMEM capacity per SM!"
+              explanation="Hong–Kung proves W = Ω(N³/√M) words. Dividing M by 4 divides √M by 2, which doubles minimum HBM traffic and halves maximum achievable Operational Intensity I = F/W = O(√M) FLOPs/word. That is precisely why modern GPU accelerators expand on-chip SRAM / Shared Memory per core!"
             />
           ),
           notes: (
-            <p>
-              This connects directly to Chapter 8’s Roofline Model: on-chip SRAM size <MathFormula tex="M" /> sets the
-              hard ceiling on tiled Operational Intensity <MathFormula tex="I_{\max} = \Theta(\sqrt{M})" />, determining
-              whether a GEMM kernel can reach the compute roof or stays HBM-bandwidth-bound.
-            </p>
+            <>
+              <p>
+                Plug the scaling law in directly: <MathFormula tex="W = \Omega(N^3 / \sqrt{M})" />. Cutting fast
+                on-chip SRAM <MathFormula tex="M" /> by <MathFormula tex="4\times" /> shrinks tile edge{' '}
+                <MathFormula tex="\sqrt{M}" /> by <MathFormula tex="2\times" />—forcing <MathFormula tex="2\times" />{' '}
+                more slow off-chip HBM reloads and halving achievable Operational Intensity <MathFormula tex="I = O(\sqrt{M})" />.
+                This connects directly to Chapter 8’s Roofline Model, where <MathFormula tex="I" /> determines whether a
+                GEMM hits peak compute or stalls on memory bandwidth!
+              </p>
+            </>
           ),
         },
       ],

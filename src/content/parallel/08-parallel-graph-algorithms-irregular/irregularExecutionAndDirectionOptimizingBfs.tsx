@@ -7,6 +7,7 @@ import {
   Fragment,
   MathFormula,
   MetricChart,
+  StateTrace,
 } from '@/primitives';
 
 function CsrIrregularLocalitySvg() {
@@ -187,6 +188,117 @@ export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
       ],
       slides: [
         {
+          id: 'csr-5-vertex-onramp',
+          title: 'First-Principles On-Ramp: How CSR Stores Graphs & Why Accesses Scatter',
+          subtitle: 'Hand-tracing a 5-vertex Compressed Sparse Row (CSR) graph before analyzing SIMD, cache, and contention cliffs',
+          tag: 'Concept · Opening On-Ramp',
+          fragments: 2,
+          takeaway:
+            'Compressed Sparse Row (CSR) packs all adjacency lists end-to-end into col_idx[] indexed by row_ptr[]—saving memory, but forcing irregular indirect hops visited[col_idx[e]].',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderColor: 'var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    Plain-English Irregular Graph Vocabulary
+                  </div>
+                  <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                    <li>
+                      <strong>Compressed Sparse Row (CSR):</strong> Stores variable-length neighbor lists cleanly using two
+                      flat arrays: <code>row_ptr[0..V]</code> (where vertex <MathFormula tex="u" />’s slice begins) and{' '}
+                      <code>col_idx[0..E−1]</code> (its neighbor vertex IDs).
+                    </li>
+                    <li>
+                      <strong>Frontier (<MathFormula tex="F" />):</strong> The subset of active vertices discovered at the
+                      current BFS hop.
+                    </li>
+                    <li>
+                      <strong>Power-Law Skew:</strong> Real social/web graphs have millions of degree-4 nodes and a few
+                      celebrity <em>hubs</em> with 1,000,000+ edges.
+                    </li>
+                  </ul>
+                </div>
+                <StateTrace
+                  title="5-Vertex Directed Graph in CSR (V = 5, E = 8 Edges)"
+                  columns={['Vertex / Array', 'CSR Storage & Neighbor Slice', 'Memory Behavior']}
+                  steps={[
+                    {
+                      label: 'Adjacency Lists',
+                      summary: 'V0→{1,3}, V1→{4}, V2→{0,3}, V3→{2}, V4→{1,3}. Edge count varies (1 to 2 here; 1 to 10⁶ in web graphs).',
+                      state: {
+                        'row_ptr[0..5]': '[0, 2, 3, 5, 6, 8]',
+                        'col_idx[0..7]': '[1, 3, | 4, | 0, 3, | 2, | 1, 3]',
+                      },
+                    },
+                    {
+                      label: 'Scan V0’s Slice',
+                      summary: 'Thread reads row_ptr[0]=0 .. row_ptr[1]=2, then inspects col_idx[0]=1 and col_idx[1]=3.',
+                      state: {
+                        'col_idx Read': 'Sequential (good): reads 1, then 3',
+                        'visited[] Probe': 'visited[1], then visited[3] (random jumps in large graphs!)',
+                      },
+                    },
+                    {
+                      label: 'Scale to V = 100M',
+                      status: 'fault',
+                      summary: 'Neighbors [4019, 12, 88921, 519] jump across 4 unrelated 64-byte cache lines in DRAM!',
+                      state: {
+                        'col_idx[] Read': 'Streaming (high spatial locality)',
+                        'visited[col_idx[e]]': 'Random DRAM misses + potential hub CAS storms!',
+                      },
+                    },
+                  ]}
+                />
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Data-Driven vs. Topology-Driven</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      In Chapter 5’s stencils, every array index <code>A[y][x+1]</code> was known at compile time. In
+                      graphs, which vertex wakes up next depends on runtime input data inside <code>col_idx[]</code>!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--warn-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
+                      2. Double Indirection Penalty
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Accessing <code>visited[col_idx[e]]</code> requires two dependent memory loads: fetch{' '}
+                      <code>v = col_idx[e]</code>, wait, then fetch <code>visited[v]</code>—defeating hardware stream
+                      prefetchers!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 5-vertex CSR <code>StateTrace</code> on the right step by step:
+              </p>
+              <ol>
+                <li>
+                  <strong>Reading <code>row_ptr</code> and <code>col_idx</code>:</strong> Vertex <code>V0</code>’s
+                  neighbors live in <code>col_idx[row_ptr[0] .. row_ptr[1]) = col_idx[0..2)</code>, which holds{' '}
+                  <code>[1, 3]</code>. Vertex <code>V2</code>’s neighbors live in <code>col_idx[3..5) = [0, 3]</code>.
+                </li>
+                <li>
+                  <strong>Where locality breaks:</strong> Reading <code>col_idx[]</code> itself is contiguous and
+                  cache-friendly. The bottleneck hits immediately on the <em>next</em> step: probing{' '}
+                  <code>visited[col_idx[e]]</code>! When <MathFormula tex="V = 10^8" />, adjacent entries in{' '}
+                  <code>col_idx</code> point to completely distant memory locations, pulling entire 64-byte cache lines
+                  for a single 4-byte or 1-bit lookup.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Data-Driven Irregular Parallelism'],
+        },
+        {
           id: 'csr-breaks-simd-and-l1',
           title: 'Why CSR Adjacency Graphs Break SIMD, Spatial Locality & Static Loops',
           subtitle: 'Moving from predictable affine array indices to pointer-chasing irregular frontiers',
@@ -237,20 +349,27 @@ export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how graph algorithms invert the hardware assumptions of Chapters 1 and 5:
+                Compare Panels A and B of <code>CsrIrregularLocalitySvg</code> above to see why graph engines invert the
+                hardware assumptions of Chapters 1 and 5:
               </p>
               <ul>
                 <li>
-                  In dense stencils, hardware prefetchers lock onto contiguous streams and achieve{' '}
-                  <MathFormula tex="&gt;80\%" /> of STREAM DRAM bandwidth.
+                  <strong>Panel A (Regular Stencil):</strong> Loads contiguous slices <code>A[i+0..i+5]</code>, using
+                  100% of every 64-byte cache line and letting 8-wide AVX2 / NEON instructions and hardware prefetchers
+                  hit &gt; 98% L1 cache rates.
                 </li>
                 <li>
-                  In a 100M-vertex CSR graph (<code>visited[]</code> = 12.5 MiB bitmap or 400 MiB <code>int32</code>{' '}
-                  distance array), random <code>dist[col_idx[e]]</code> probes miss L1, L2, and often LLC—turning
-                  compute into <strong>latency-bound DRAM MLP</strong> (Memory-Level Parallelism) limited by how many
-                  outstanding cache misses each core’s Line Fill Buffers (LFBs) can track!
+                  <strong>Panel B (CSR Graph):</strong> Reading <code>col_idx = [4019, 12, 88921, 519]</code> triggers 4
+                  scattered probes into <code>visited[]</code> across 4 different 64B cache lines (dashed red arrows)—only
+                  1.5%–6% of each fetched line is used! Meanwhile, power-law hubs trap static loop threads while peer
+                  cores sit idle.
                 </li>
               </ul>
+              <p>
+                In a 100M-vertex CSR graph, random <code>dist[col_idx[e]]</code> probes miss L1, L2, and often LLC—turning
+                compute into <strong>latency-bound DRAM Memory-Level Parallelism (MLP)</strong> limited by how many
+                outstanding cache misses each core’s Line Fill Buffers (LFBs) can track!
+              </p>
             </>
           ),
           terms: ['Data-Driven Irregular Parallelism', 'Power-Law Degree Skew', 'Last-Level Cache (LLC) Miss Spike'],
@@ -328,6 +447,7 @@ export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
           title: 'Diagnostic Check: CSR Memory & Contention Bottlenecks',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 7.1.1',
+          fragments: 0,
           takeaway:
             'Guard every visited[] atomic CAS with a plain read (TTAS) and pack visited flags into an LLC-resident bitmap to eliminate RFO storms and DRAM misses.',
           visual: (
@@ -361,10 +481,24 @@ export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always compute your <code>visited[]</code> working-set size first: <MathFormula tex="1\text{ bit/vertex}" />{' '}
-              fits 512 vertices in one cache line and keeps billion-edge graphs inside L3/LLC!
-            </p>
+            <>
+              <p>
+                Walk through the numbers behind both fixes:
+              </p>
+              <ol>
+                <li>
+                  <strong>Size shrink (<MathFormula tex="64\times" />):</strong> An 800 MiB <code>int64_t</code> array
+                  exceeds server L3/LLC (~100–300 MiB), forcing DRAM misses on almost every lookup. Packing 1 bit per
+                  vertex shrinks it to <MathFormula tex="100\text{M} / 8 = 12.5\text{ MiB}" />, fitting 512 vertices per
+                  64B cache line inside LLC!
+                </li>
+                <li>
+                  <strong>Contention fix (TTAS):</strong> Checking <code>if (!test_bit(v))</code> with a plain read
+                  first keeps already-visited hub lines in Shared <code>S</code>-state across all 64 cores instead of
+                  firing 840-cycle cross-socket RFO invalidations.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -412,20 +546,22 @@ export const irregularExecutionAndDirectionOptimizingBfsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the exact work-efficiency asymmetry across BFS levels:
+                Compare Panels A and B of <code>PushVsPullBfsSvg</code> above side by side:
               </p>
               <ul>
                 <li>
-                  <strong>Top-Down (Push):</strong> Work at level <MathFormula tex="t" /> is{' '}
-                  <MathFormula tex="W_{\text{push}} = \sum_{u \in F_t} \deg^+(u) = m_f" />. Optimal when{' '}
-                  <MathFormula tex="|F_t| \ll V" /> (first 2 levels and final tail levels).
+                  <strong>Panel A — Top-Down (Push):</strong> Active frontier vertex <MathFormula tex="u \in F" /> pushes
+                  to all outgoing neighbors <code>v0, v1, v2</code>—requiring an atomic <code>CAS</code> on{' '}
+                  <code>parent[v1]</code> in case another frontier node pushes to <code>v1</code> simultaneously. Push
+                  scans <MathFormula tex="W_{\text{push}} = \sum_{u \in F_t} \deg^+(u) = m_f" /> edges, ideal when{' '}
+                  <MathFormula tex="|F_t| \ll V" />.
                 </li>
                 <li>
-                  <strong>Bottom-Up (Pull):</strong> Each unvisited vertex <MathFormula tex="v \in U_t" /> owns its own{' '}
-                  <code>parent[v]</code> slot (zero write races, zero CAS!). It scans incoming neighbors and{' '}
-                  <code>break</code>s immediately upon seeing <em>any</em> <MathFormula tex="u \in F_t" />. When{' '}
-                  <MathFormula tex="|F_t| / V = 0.5" />, expected probes per unvisited vertex is only{' '}
-                  <MathFormula tex="\approx 2" />!
+                  <strong>Panel B — Bottom-Up (Pull):</strong> Flip the arrows! Each <em>unvisited</em> vertex{' '}
+                  <MathFormula tex="v \in U" /> checks its incoming edges <code>u0, u1, u2</code>. The instant it sees{' '}
+                  <code>u0 ∈ F</code>, it sets its own <code>parent[v] = u0</code> (zero CAS atomics!) and{' '}
+                  <strong>breaks immediately</strong>—skipping <code>u1, u2</code> completely! When 50% of vertices are
+                  in <MathFormula tex="F" />, expected probes per unvisited vertex drop to ~2!
                 </li>
               </ul>
             </>
@@ -595,6 +731,7 @@ VertexSubset edgeMap(const Graph& G, const VertexSubset& U, EdgeFn F) {
           title: 'Diagnostic Check: Beamer Direction-Optimizing BFS Crossover',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 7.1.2',
+          fragments: 0,
           takeaway:
             'Trigger Push → Pull when m_f > m_u / α (frontier edges explode) and Pull → Push when n_f < V / β (frontier shrinks).',
           visual: (
@@ -628,11 +765,24 @@ VertexSubset edgeMap(const Graph& G, const VertexSubset& U, EdgeFn F) {
             />
           ),
           notes: (
-            <p>
-              Always keep the two roles straight: <MathFormula tex="\alpha" /> compares <em>edges</em> (<MathFormula tex="m_f > m_u / \alpha" />)
-              to catch the explosion into Pull; <MathFormula tex="\beta" /> compares <em>vertices</em> (<MathFormula tex="n_f < V / \beta" />)
-              to catch the tail contraction back to Push.
-            </p>
+            <>
+              <p>
+                Walk through the two Beamer thresholds cleanly:
+              </p>
+              <ol>
+                <li>
+                  <strong>Push → Pull (<MathFormula tex="\alpha = 14" />):</strong> Check edge volume{' '}
+                  <MathFormula tex="m_f > m_u / \alpha" />. Here{' '}
+                  <MathFormula tex="130\text{M} / 14 \approx 9.29\text{M}" />, and <MathFormula tex="m_f = 65\text{M}" />{' '}
+                  is <MathFormula tex="7\times" /> larger—so Level 3 immediately flips to Bottom-Up Pull!
+                </li>
+                <li>
+                  <strong>Pull → Push (<MathFormula tex="\beta = 24" />):</strong> Later on the shrinking tail, once
+                  frontier vertex count drops below <MathFormula tex="V / \beta = 10\text{M} / 24 \approx 416.7\text{k}" />,
+                  hysteresis flips back to Top-Down Push.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],

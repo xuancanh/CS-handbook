@@ -450,7 +450,7 @@ function SjfVsSrtfGanttSvg() {
         1. Non-Preemptive SJF — Cannot Interrupt J1 Once Started!
       </text>
       <text x="762" y="42" textAnchor="end" fontSize="10.8" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Avg Turn = 11.0 ms · Avg Resp = 6.0 ms
+        Avg Turn = 11.0 ms · Avg Resp = 6.33 ms
       </text>
 
       {/* 14 ms total => 52 px/ms, x0=20, end=748 */}
@@ -479,7 +479,7 @@ function SjfVsSrtfGanttSvg() {
         2. Preemptive SRTF (Shortest Remaining Time First) — Preempts When r_new &lt; r_curr
       </text>
       <text x="762" y="143" textAnchor="end" fontSize="10.8" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Avg Turn = 6.33 ms (−42%) · Avg Resp = 0.33 ms (−94%)
+        Avg Turn = 6.33 ms (−42%) · Avg Resp = 0.33 ms (−95%)
       </text>
 
       <rect x="20" y="153" width="50" height="36" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
@@ -502,8 +502,8 @@ function SjfVsSrtfGanttSvg() {
       <text x="280" y="205" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--purple)">t=5</text>
       <text x="746" y="205" textAnchor="end" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-faint)">t=14</text>
 
-      <text x="20" y="224" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        SJF Turnaround: J1=10, J2=11, J3=12 (avg 11.0)  │  SRTF Turnaround: J2=2, J3=3, J1=14 (avg 6.33!)
+      <text x="20" y="224" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        SJF Turn: J1=10, J2=11, J3=12 (11.0) · Resp: 0, 9, 10 (6.33)  │  SRTF Turn: J2=2, J3=3, J1=14 (6.33) · Resp: 0, 0, 1 (0.33)
       </text>
       <text x="390" y="242" textAnchor="middle" fontSize="10" fill="var(--text-muted)">
         Non-preemptive SJF still suffers mini-convoys on staggered arrivals; preemptive SRTF eliminates them completely.
@@ -671,6 +671,21 @@ export const classicalSchedulingTopic: Topic = {
           takeaway: 'A scheduler maps runnable threads onto physical cores across four state transitions; preemption via hardware timer interrupts is what separates modern interactive OSes from cooperative runtimes.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--accent)',
+                  padding: '0.5rem 0.75rem',
+                  background: 'var(--accent-soft)',
+                  fontSize: '0.8rem',
+                  color: 'var(--text)',
+                }}
+              >
+                <strong>1 CPU Core, 3 Ready Programs:</strong> Imagine one CPU core with three programs ready at the
+                exact same millisecond — a video call decoding audio, an editor handling your keystroke, and a background
+                compiler. Because one core runs only <strong>one</strong> instruction stream at a time, the OS scheduler
+                picks <em>who runs next</em> and <em>when to switch</em>.
+              </div>
               <SchedulerLifecycleSvg />
               <div className="lab-grid-2">
                 <Fragment index={0} focusMode="highlight">
@@ -700,15 +715,31 @@ export const classicalSchedulingTopic: Topic = {
                   </div>
                 </Fragment>
               </div>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.45rem 0.75rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong>Wait-Queue Hardware &amp; Lock Terms:</strong> <strong>NVMe</strong> (Non-Volatile Memory Express
+                — high-speed solid-state drive storage), <strong>NIC</strong> (Network Interface Card — Ethernet/Wi-Fi
+                network adapter), and <strong>Futex</strong> (Fast Userspace Mutex — Linux’s sleep-and-wake thread lock).
+              </div>
             </div>
           ),
-          terms: ['ready queue', 'dispatcher', 'preemptive scheduling', 'non-preemptive scheduling', 'timer interrupt'],
+          terms: ['ready queue', 'dispatcher', 'preemptive scheduling', 'non-preemptive scheduling', 'timer interrupt', 'NVMe', 'NIC', 'Futex'],
           notes: (
             <>
               <p>
-                Notice the clean separation between <strong>scheduling policy</strong> (<em>which</em> runnable
-                thread should run next) and the <strong>dispatcher mechanism</strong> (saving the old register state,
-                switching page tables if crossing processes, and restoring the new thread’s registers — the{' '}
+                Think of the <strong>1 CPU core, 3 ready programs</strong> scenario in the lifecycle diagram above:
+                <code>P1</code> is currently executing on the core while <code>P2</code>, <code>P3</code>, and{' '}
+                <code>P4</code> sit waiting in the <strong>Ready Queue (Runqueue)</strong>. Notice the clean separation
+                between <strong>scheduling policy</strong> (<code>pick_next_task()</code> — <em>which</em> runnable
+                thread runs next) and the <strong>dispatcher mechanism</strong> (saving old registers, switching page
+                tables if crossing processes, and restoring the new thread’s registers — the{' '}
                 <code>context_switch()</code> built in Chapter 2).
               </p>
               <p>
@@ -743,7 +774,8 @@ export const classicalSchedulingTopic: Topic = {
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>CPU Burst vs. I/O Burst</div>
                   <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                     Every thread alternates between a <strong>CPU burst</strong> (active instructions on a core) and an{' '}
-                    <strong>I/O burst</strong> (blocked waiting for a socket, NVMe read, or timer).
+                    <strong>I/O burst</strong> (blocked waiting for a socket, <strong>RPC</strong> [Remote Procedure
+                    Call — network request/response], NVMe disk read, or timer).
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
@@ -891,7 +923,9 @@ export const classicalSchedulingTopic: Topic = {
                       <MathFormula tex="X = \frac{\text{jobs completed}}{\Delta t}" />
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      Useful work completed per second. Penalized by context switches, TLB/cache misses, and lock contention.
+                      Useful work completed per second. Penalized by context switches, <strong>TLB</strong>{' '}
+                      (Translation Lookaside Buffer — virtual-to-physical address cache) and CPU cache misses, and lock
+                      contention.
                     </p>
                   </div>
                 </Fragment>
@@ -1097,11 +1131,34 @@ export const classicalSchedulingTopic: Topic = {
                 requests arrive.
               </p>
               <p>
-                <strong>SRTF</strong> (also called <strong>SRPT</strong> — Shortest Remaining Processing Time — in
-                queueing theory) closes this gap by preempting the running job whenever a newly arriving job has
-                strictly smaller remaining execution time <MathFormula tex="r_{\text{new}} < r_{\text{curr}}" />. Next,
-                we prove formally that no scheduling policy can achieve a lower mean turnaround time.
+                Walk the exact completion, turnaround, and response numbers in the Gantt chart above (<code>J1: arr=0,
+                burst=10</code>; <code>J2: arr=1, burst=2</code>; <code>J3: arr=2, burst=2</code>):
               </p>
+              <ul>
+                <li>
+                  <strong>Non-Preemptive SJF:</strong> <code>J1</code> starts at <code>t=0</code> and runs{' '}
+                  <code>0 → 10</code> (Response = <code>0</code>, Turnaround = <code>10 − 0 = 10 ms</code>).{' '}
+                  <code>J2</code> arrives at <code>t=1</code> but stalls <code>9 ms</code> until <code>t=10</code>,
+                  finishing <code>10 → 12</code> (Response = <code>10 − 1 = 9 ms</code>, Turnaround ={' '}
+                  <code>12 − 1 = 11 ms</code>). <code>J3</code> arrives at <code>t=2</code> and runs{' '}
+                  <code>12 → 14</code> (Response = <code>12 − 2 = 10 ms</code>, Turnaround ={' '}
+                  <code>14 − 2 = 12 ms</code>). Mean turnaround = <code>(10 + 11 + 12)/3 = 11.0 ms</code>; mean
+                  response = <code>(0 + 9 + 10)/3 = 19/3 = 6.33 ms</code>.
+                </li>
+                <li>
+                  <strong>Preemptive SRTF (SRPT — Shortest Remaining Processing Time):</strong> <code>J1</code> runs{' '}
+                  <code>0 → 1</code> (leaving <code>9 ms</code>). At <code>t=1</code>, <code>J2</code> arrives with{' '}
+                  <MathFormula tex="2 < 9" />, preempts <code>J1</code>, and finishes <code>1 → 3</code> (Response ={' '}
+                  <code>0 ms</code>, Turnaround = <code>3 − 1 = 2 ms</code>). When <code>J3</code> arrives at{' '}
+                  <code>t=2</code>, <code>J2</code> has only <code>1 ms &lt; 2 ms</code> left, so <code>J2</code>{' '}
+                  completes first; at <code>t=3</code>, <code>J3</code> (<MathFormula tex="2 < 9" />) runs{' '}
+                  <code>3 → 5</code> (Response = <code>3 − 2 = 1 ms</code>, Turnaround = <code>5 − 2 = 3 ms</code>).
+                  Finally <code>J1</code> resumes its remaining <code>9 ms</code> over <code>5 → 14</code> (Response ={' '}
+                  <code>0 ms</code>, Turnaround = <code>14 ms</code>). Mean turnaround plunges to{' '}
+                  <code>(2 + 3 + 14)/3 = 6.33 ms</code> (<strong>−42%</strong>) and mean response drops to{' '}
+                  <code>(0 + 0 + 1)/3 = 0.33 ms</code> (<strong>−95%</strong>)!
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1316,26 +1373,33 @@ export const classicalSchedulingTopic: Topic = {
               <p>
                 Pioneered by Fernando Corbató in MIT’s Compatible Time-Sharing System (CTSS, 1962) and later refined
                 in BSD, Solaris, and Windows NT thread schedulers, the <strong>Multi-Level Feedback Queue
-                (MLFQ)</strong> solves SJF’s oracle problem by learning from history:
+                (MLFQ)</strong> solves SJF’s oracle problem by learning from history. Walk both panels of the diagram
+                above:
               </p>
               <ul>
                 <li>
-                  A job that blocks quickly for keyboard/network I/O stays near the top queue and receives
-                  near-instant response whenever it wakes.
+                  <strong>Left — 3 Priority Tiers (<code>Q2 → Q1 → Q0</code>):</strong> New and waking I/O tasks enter{' '}
+                  <code>Q2 High (q = 2 ms)</code> (Rule 3) and share it Round-Robin (Rule 2). <code>Q1 Med (q = 8 ms)</code>{' '}
+                  only runs when <code>Q2</code> is empty (Rule 1), and <code>Q0 Low (q = 32 ms)</code> lets batch jobs
+                  run longer quanta with better cache locality and fewer switches. Rule 4 demotes CPU-heavy jobs down{' '}
+                  <code>Q2 → Q1 → Q0</code>, while Rule 5 boosts all jobs back to <code>Q2</code> every{' '}
+                  <MathFormula tex="S" /> ms so batch jobs never starve.
                 </li>
                 <li>
-                  A job that burns CPU sinks to lower queues, which are assigned <strong>longer time quanta</strong>{' '}
-                  (e.g., 2 ms → 8 ms → 32 ms) so batch jobs incur far less context-switch overhead when they do run!
+                  <strong>Right — Defeating the 99%-Yield Exploit (<code>0.99 → 1.98 → Q1 → Q0</code>):</strong> Under
+                  naive MLFQ, a malicious job burns <code>99%</code> of its <code>Q2</code> slice, issues a dummy I/O
+                  yield (yellow sliver) to reset its slice timer, and hogs <code>Q2</code> forever. Under{' '}
+                  <strong>Rule 4 (cumulative allotment = 2 quanta at Q2)</strong>, the first yield leaves{' '}
+                  <code>0.99</code> charged on the ledger; the second run reaches <code>1.98</code>, and the very next
+                  tick crosses the <code>2.0</code> allotment — forcing immediate demotion <code>→ Q1!</code> and
+                  eventually <code>→ Q0!</code>, while genuine interactive tasks burn tiny total CPU and stay in{' '}
+                  <code>Q2</code>.
                 </li>
               </ul>
-              <Callout kind="pitfall" title="The Classic MLFQ Gaming Attack & Voodoo Constants">
-                Early MLFQ designs reset a job’s timer whenever it voluntarily relinquished the CPU before its
-                quantum expired. A malicious or clever job could burn 99% of the top-queue quantum, issue a dummy
-                1-byte I/O call (e.g., reading <code>/dev/null</code>), stay at highest priority forever, and steal
-                ~99% of the CPU! Replacing per-burst accounting with <strong>cumulative per-level allotment</strong>{' '}
-                (Rule 4) eliminates this loophole. Even then, MLFQ suffers from <em>voodoo constants</em> (how many
-                queues? exact slice per level? exact boost period <MathFormula tex="S" />?) — motivating the
-                proportional-share and virtual-time schedulers in Topic 3.3.
+              <Callout kind="pitfall" title="Voodoo Constants Still Motivate Fair Virtual-Time Schedulers">
+                Even with Rule 4 and Rule 5, MLFQ depends on hand-tuned <em>voodoo constants</em> (how many queues?
+                exact quantum and allotment per level? exact boost period <MathFormula tex="S" />?). That fragility is
+                precisely what motivated the proportional-share and virtual-time schedulers in Topic 3.3.
               </Callout>
             </>
           ),
@@ -1385,11 +1449,34 @@ export const classicalSchedulingTopic: Topic = {
           ),
           terms: ['MLFQ gaming', 'allotment', 'voluntary yield'],
           notes: (
-            <p>
-              Separating <strong>quantum</strong> (maximum continuous run before preemption) from{' '}
-              <strong>allotment</strong> (total CPU budget allowed at a priority tier before demotion) is the key
-              invariant that makes MLFQ robust against adversarial workloads.
-            </p>
+            <>
+              <p>
+                Separating <strong>quantum</strong> (maximum continuous run before preemption) from{' '}
+                <strong>allotment</strong> (total CPU budget allowed at a priority tier before demotion) is the key
+                invariant that makes MLFQ robust against adversarial workloads (<strong>Option A</strong>).
+              </p>
+              <ul>
+                <li>
+                  <strong>Why B fails:</strong> Under the naive rule, voluntary yields <em>reset</em> the job’s slice in{' '}
+                  <code>Q2</code> instead of demoting it — and shrinking boost period <MathFormula tex="S" /> to{' '}
+                  <code>1 ms</code> would promote CPU hogs right back up every millisecond!
+                </li>
+                <li>
+                  <strong>Why C fails:</strong> MLFQ Rule 1 strictly runs <code>Q2</code> ahead of <code>Q0</code>{' '}
+                  (Round-Robin applies only among peers in the <em>same</em> queue, Rule 2), and switching to FCFS would
+                  reintroduce the convoy effect.
+                </li>
+                <li>
+                  <strong>Why D fails:</strong> Doubling the <code>Q2</code> quantum from <code>10 ms</code> to{' '}
+                  <code>20 ms</code> merely lets the gaming process burn even more continuous CPU before yielding.
+                </li>
+              </ul>
+              <p>
+                Once Rule 4 demotes the CPU hog into <code>Q1</code> and <code>Q0</code>, Rule 5’s periodic{' '}
+                <strong>priority boost</strong> (<MathFormula tex="S" />) ensures that honest batch jobs cannot starve
+                forever and can still recover responsiveness if their behavior turns interactive.
+              </p>
+            </>
           ),
         },
       ],

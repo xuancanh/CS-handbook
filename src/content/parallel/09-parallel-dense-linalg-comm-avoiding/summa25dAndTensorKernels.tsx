@@ -221,14 +221,28 @@ for (int k = 0; k < K_blocks; k++) {
             </div>
           ),
           notes: (
-            <p>
-              Cannon’s algorithm is historically famous because it runs in{' '}
-              <MathFormula tex="O(N^2 / \sqrt{P})" /> bandwidth on a 2D torus, but in practice it requires{' '}
-              <MathFormula tex="P_r = P_c = \sqrt{P}" />, square block matrices, and an expensive initial skew shift.
-              SUMMA works on <em>arbitrary</em> rectangular grids <MathFormula tex="P_r \times P_c" /> and rectangular
-              matrices <MathFormula tex="M \times K \times N" />, and naturally pipelines via non-blocking{' '}
-              <code>MPI_Ibcast</code>!
-            </p>
+            <>
+              <p>
+                Compare Panels A and B of <code>CannonVsSummaSvg</code> above side by side:
+              </p>
+              <ol>
+                <li>
+                  <strong>Panel A (Cannon’s 1969 Torus):</strong> Pre-skews row <MathFormula tex="r" /> of{' '}
+                  <MathFormula tex="A" /> left by <MathFormula tex="r" /> steps and column <MathFormula tex="c" /> of{' '}
+                  <MathFormula tex="B" /> up by <MathFormula tex="c" /> steps so every rank multiplies matching blocks in
+                  lockstep, then shifts <MathFormula tex="A" /> left and <MathFormula tex="B" /> up{' '}
+                  <MathFormula tex="\sqrt{P}" /> times. While bandwidth-optimal (<MathFormula tex="O(N^2/\sqrt{P})" />),
+                  it breaks on rectangular grids (<MathFormula tex="P_r \ne P_c" />) and resists non-blocking overlap.
+                </li>
+                <li>
+                  <strong>Panel B (SUMMA 1997):</strong> Every step <MathFormula tex="k" />, the rank column holding
+                  panel <MathFormula tex="A_k" /> broadcasts horizontally along <code>row_comm</code> and the rank row
+                  holding <MathFormula tex="B_k" /> broadcasts vertically down <code>col_comm</code>—working on{' '}
+                  <em>any</em> rectangular <MathFormula tex="P_r \times P_c" /> grid and pipelining{' '}
+                  <code>MPI_Ibcast(k+1)</code> behind <code>cblas_dgemm(k)</code>!
+                </li>
+              </ol>
+            </>
           ),
           references: [
             {
@@ -246,22 +260,22 @@ for (int k = 0; k < K_blocks; k++) {
           tag: 'Core Mechanisms · Section 6.2.1',
           fragments: 1,
           takeaway:
-            '2.5D Matmul replicates A and B across c layers (paying c× memory) so each p×p layer only executes 1/c of the K-dimension—cutting inter-node bandwidth by √c and latency by c^{3/2}.',
+            '2.5D Matmul replicates A and B across c layers (paying c× memory) so each p×p layer only executes 1/c of the K-dimension—cutting inter-node bandwidth by √c and latency by c^(3/2).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <Derivation
-                title="Solomonik–Demmel 2.5D Matmul Cost Model (P = p² · c, 1 ≤ c ≤ P^{1/3})"
+                title="Solomonik–Demmel 2.5D Matmul Cost Model (P = p² · c, 1 ≤ c ≤ P¹/³)"
                 revealAllByDefault={false}
                 steps={[
                   {
                     label: '3D Prism Geometry & Memory Replication',
                     tex: 'P = p \\times p \\times c \\implies p = \\sqrt{\\frac{P}{c}}, \\quad \\text{Mem}_{\\text{rank}} = O\\!\\left(\\frac{c\\, N^2}{P}\\right)',
-                    note: 'Instead of a flat √P × √P grid (c = 1), group P processors into c stacked 2D layers of size p × p. Replicate A and B across the c layers; each layer owns N/c of the K-dimension.',
+                    note: 'Group P processors into c stacked 2D layers of size p × p. Replicate A and B across the c layers; each layer computes 1/c of the K-dimension.',
                   },
                   {
                     label: 'Layer-Local SUMMA / Cannon Transfer',
-                    tex: 'W_{\\text{layer}} = O\\!\\left(\\frac{N^2}{p \\cdot c}\\right)\\text{ per K-step} \\implies \\text{Wait: each layer runs } \\frac{p}{c} \\text{ or } K/c \\text{ slice} = O\\!\\left(\\frac{N^2}{\\sqrt{cP}}\\right)',
-                    note: 'Wait—check the algebra carefully! Each p×p rank holds blocks of size (N/p)×(N/p) and shifts only p/c times (or broadcasts 1/c of K), moving O((N/p)² · (p/c)) = O(N²/(p·c)) = O(N²/√(cP)) words!',
+                    tex: 'W_{\\text{layer}} = O\\!\\left(\\frac{N^2}{p \\cdot c}\\right) = O\\!\\left(\\frac{N^2}{\\sqrt{cP}}\\right)',
+                    note: 'Each p × p rank holds (N/p) × (N/p) blocks and performs only p/c shifts (or broadcasts 1/c of K), moving O((N/p)² · (p/c)) = O(N²/(p·c)) = O(N²/√(cP)) words!',
                   },
                   {
                     label: 'Final C-Fiber Reduction Along Depth c',
@@ -271,7 +285,7 @@ for (int k = 0; k < K_blocks; k++) {
                   {
                     label: 'Optimal c* & 3D Equivalence',
                     tex: 'c = P^{1/3} \\implies p = P^{1/3}, \\quad W_{\\text{total}} = O\\!\\left(\\frac{N^2}{P^{2/3}}\\right), \\quad L = O\\!\\left(\\log P\\right)',
-                    note: 'When c reaches P^{1/3}, both the SUMMA term N²/√(cP) and reduction term cN²/P balance at N²/P^{2/3}—achieving Agarwal’s 3D optimum while interpolating smoothly for any available memory c ∈ [1, P^{1/3}]!',
+                    note: 'At c = P^(1/3), SUMMA volume N²/√(cP) and fiber reduction cN²/P balance at N²/P^(2/3)—achieving Agarwal’s 3D optimum while interpolating smoothly for any memory budget c ∈ [1, P^(1/3)]!',
                   },
                 ]}
               />
@@ -288,12 +302,22 @@ for (int k = 0; k < K_blocks; k++) {
             </div>
           ),
           notes: (
-            <p>
-              Notice how 2.5D also shines on <strong>non-square Transformer GEMMs</strong> (e.g., Megatron/DeepSpeed
-              sequence-parallel or tensor-parallel training): when <MathFormula tex="K" /> is huge or{' '}
-              <MathFormula tex="P" /> is large relative to activation size, replicating weights or activations across a{' '}
-              <MathFormula tex="c" />-group converts an interconnect-bound 2D matmul back into a compute-bound kernel.
-            </p>
+            <>
+              <p>
+                Plug in a tiny concrete cube (<MathFormula tex="P = 8" /> workers, <MathFormula tex="c = 2" /> layers,{' '}
+                <MathFormula tex="p = 2" /> so <MathFormula tex="2 \times 2 \times 2" />) to see 2.5D in action: Layer 0
+                multiplies the first half of <MathFormula tex="K" /> (<MathFormula tex="k = 0 \dots K/2 - 1" />) while
+                Layer 1 simultaneously multiplies the second half (<MathFormula tex="k = K/2 \dots K - 1" />). Each layer
+                needs only 1 SUMMA broadcast step instead of 2, followed by a single 2-rank reduction across depth{' '}
+                <MathFormula tex="c = 2" /> to sum partial <MathFormula tex="C" /> tiles!
+              </p>
+              <p>
+                Notice how 2.5D also shines on <strong>non-square Transformer GEMMs</strong> (e.g., Megatron/DeepSpeed
+                sequence-parallel or tensor-parallel training): when <MathFormula tex="K" /> is huge or{' '}
+                <MathFormula tex="P" /> is large relative to activation size, replicating weights or activations across a{' '}
+                <MathFormula tex="c" />-group converts an interconnect-bound 2D matmul back into a compute-bound kernel.
+              </p>
+            </>
           ),
           references: [
             {
@@ -368,13 +392,33 @@ for (int k = 0; k < K_blocks; k++) {
             </div>
           ),
           notes: (
-            <p>
-              Look closely at why <strong>Cholesky</strong> (<MathFormula tex="A = L L^T" />) scales cleaner than{' '}
-              <code>LU</code>: symmetric positive-definite matrices need <em>zero pivoting</em>, so the panel
-              factorization stays local to a single diagonal <MathFormula tex="N_B \times N_B" /> block (followed by{' '}
-              <code>TRSM</code> down the column), making look-ahead scheduling in <code>DPLASMA</code> /{' '}
-              <code>SLATE</code> nearly barrier-free.
-            </p>
+            <>
+              <p>
+                Trace the 4 steps of the <code>SequenceDiagram</code> above to see how look-ahead removes the critical-path
+                bubble:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Fault — Panel k Stall):</strong> Only <code>Proc Col 0</code> owns Panel <MathFormula tex="k" />;
+                  everyone else waits while Col 0 runs LU + pivot broadcasts.
+                </li>
+                <li>
+                  <strong>Step 2 (Row Broadcast):</strong> Col 0 sends factored <MathFormula tex="L_k" /> via{' '}
+                  <code>MPI_Ibcast</code>; <code>Proc Col 1</code> receives it immediately.
+                </li>
+                <li>
+                  <strong>Steps 3–4 (Concurrent Overlap!):</strong> Instead of updating all columns uniformly, Col 1
+                  prioritizes updating <em>only</em> its narrow Panel <MathFormula tex="k+1" /> width <MathFormula tex="N_B" />{' '}
+                  and immediately starts factoring Panel <MathFormula tex="k+1" />—while Cols <code>2..Pc-1</code> crunch
+                  the huge trailing-matrix <code>DGEMM</code> for step <MathFormula tex="k" />!
+                </li>
+              </ol>
+              <p>
+                Also note why <strong>Cholesky</strong> (<MathFormula tex="A = L L^T" />) scales cleaner than{' '}
+                <code>LU</code>: symmetric positive-definite matrices need <em>zero pivoting</em>, so the panel stays
+                local to a single diagonal <MathFormula tex="N_B \times N_B" /> block.
+              </p>
+            </>
           ),
           references: [
             {
@@ -468,20 +512,24 @@ for (int k = 0; k < K_blocks; k++) {
                     1. Single-GPU: Persistent Warp-Specialized GEMM
                   </div>
                   <p style={{ margin: '0 0 0.45rem', fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
-                    On NVIDIA Hopper (<code>SM90</code>) and Blackwell (<code>SM100</code>),{' '}
-                    <strong>CUTLASS 3.x / cuBLAS</strong> replaces uniform threadblock loops with asymmetric{' '}
-                    <strong>Producer–Consumer warpgroups</strong> inside a persistent kernel:
+                    On modern Graphics Processing Units (GPUs, covered in full in Chapter 8), each{' '}
+                    <strong>Streaming Multiprocessor (SM)</strong> core complex executes warps of 32 lockstep threads. On
+                    NVIDIA Hopper (<code>SM90</code>) and Blackwell (<code>SM100</code>),{' '}
+                    <strong>CUTLASS 3.x / cuBLAS</strong> replaces uniform thread-block loops with asymmetric{' '}
+                    <strong>Producer–Consumer warpgroups</strong> (groups of 4 warps = 128 threads) inside a persistent
+                    kernel:
                   </p>
                   <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     <li>
                       <strong>Producer Warp (DMA):</strong> drops register count (<code>setmaxnreg.dec</code>) and issues
-                      asynchronous <strong>TMA (Tensor Memory Accelerator)</strong> 2D/3D multicast loads into circular
-                      shared-memory ring buffers.
+                      asynchronous <strong>TMA (Tensor Memory Accelerator)</strong> hardware 2D/3D multicast loads into
+                      circular on-chip shared-memory ring buffers.
                     </li>
                     <li>
                       <strong>Consumer Warpgroups (Math):</strong> boost registers (<code>setmaxnreg.inc</code>) and
-                      execute asynchronous <strong>WGMMA</strong> / <code>tcgen05.mma</code> Tensor Core instructions
-                      synchronized solely via lightweight hardware <code>mbarrier</code> signals.
+                      execute asynchronous <strong>WGMMA (Warpgroup Matrix Multiply-Accumulate)</strong> /{' '}
+                      <code>tcgen05.mma</code> Tensor Core instructions synchronized solely via lightweight hardware{' '}
+                      <code>mbarrier</code> signals.
                     </li>
                   </ul>
                 </div>
@@ -503,8 +551,9 @@ for (int k = 0; k < K_blocks; k++) {
                     </li>
                     <li>
                       <strong>GEMM + RS Overlap:</strong> as soon as an output tile <MathFormula tex="C_{i,j}" /> finishes
-                      its <MathFormula tex="K" />-loop epilogue, warp/CTA store pushes directly into peer NVLink memory
-                      via <code>NVSHMEM</code> / P2P atomics while other SMs continue math.
+                      its <MathFormula tex="K" />-loop epilogue, warp/thread-block (CTA — Cooperative Thread Array) stores
+                      push directly into peer NVLink memory via <code>NVSHMEM</code> / P2P atomics while other SMs
+                      continue math.
                     </li>
                   </ul>
                 </div>
@@ -614,13 +663,25 @@ lts__t_sectors_aperture_sysmem_op_read.sum ./gemm_25d_bench`}
             </div>
           ),
           notes: (
-            <p>
-              Notice why <code>FP16/BF16</code> Tensor Cores (<MathFormula tex="\sim 989\text{ TFLOPS}" /> on H100—nearly{' '}
-              <MathFormula tex="30\times" /> faster compute than <code>FP64</code>!) completely change the sizing ratio:
-              at <MathFormula tex="989\text{ TFLOPS}" />, compute time shrinks to <MathFormula tex="\sim 0.57\text{ s}" />,
-              making interconnect bandwidth and 2.5D replication + kernel-level communication overlap{' '}
-              <strong>mandatory</strong> to avoid stalling Tensor Cores!
-            </p>
+            <>
+              <p>
+                Walk through the two contrasting sizing regimes in the Callout above:
+              </p>
+              <ol>
+                <li>
+                  <strong>FP64 (<MathFormula tex="\sim 28.9\text{ TFLOPS/GPU}" />):</strong> Compute takes{' '}
+                  <MathFormula tex="19.5\text{ s}" />, whereas 2D SUMMA fabric traffic (<MathFormula tex="128\text{ GiB}" />{' '}
+                  at <MathFormula tex="50\text{ GB/s}" />) takes <MathFormula tex="2.56\text{ s}" /> (or{' '}
+                  <MathFormula tex="1.92\text{ s}" /> with <MathFormula tex="c=4" />)—so FP64 stays deeply compute-bound.
+                </li>
+                <li>
+                  <strong>FP16/BF16 Tensor Cores (<MathFormula tex="\sim 989\text{ TFLOPS/GPU}" />):</strong> Compute is{' '}
+                  <MathFormula tex="34\times" /> faster, shrinking compute time to <MathFormula tex="\sim 0.57\text{ s}" />!
+                  Suddenly that same fabric transfer dominates unless you apply 2.5D replication (<code>c = 4</code>)
+                  plus tile-level kernel overlap (<code>cuBLASMp</code> / <code>Flux</code>).
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -673,7 +734,7 @@ lts__t_sectors_aperture_sysmem_op_read.sum ./gemm_25d_bench`}
                 {
                   id: 'a',
                   label: 'Increase 2.5D replication to c = 16 so per-rank traffic shrinks by 4×',
-                  detail: 'For P = 64, P^{1/3} = 4—replicating beyond c = 4 forces an O(c) AllReduce along c that increases total traffic!',
+                  detail: 'For P = 64, P¹/³ = 4—replicating beyond c = 4 forces an O(c) AllReduce along c that increases total traffic!',
                 },
                 {
                   id: 'b',
@@ -687,12 +748,12 @@ lts__t_sectors_aperture_sysmem_op_read.sum ./gemm_25d_bench`}
                 },
                 {
                   id: 'd',
-                  label: 'Increase 2.5D replication to c = 4 (3D optimum P^{1/3}=4, using ~4.5 GiB/GPU HBM—well under 80 GiB) AND use CUTLASS/cuBLASMp tile-level communication-overlapping kernels to hide RDMA behind BF16 WGMMA math',
+                  label: 'Increase 2.5D replication to c = 4 (3D optimum P¹/³=4, using ~4.5 GiB/GPU HBM—well under 80 GiB) AND use CUTLASS/cuBLASMp tile-level communication-overlapping kernels to hide RDMA behind BF16 WGMMA math',
                   detail: 'At c = 4, HBM is only ~6% full, SUMMA traffic drops while overlapping remote tile transfers with WGMMA restores near-compute-bound throughput.',
                 },
               ]}
               correctId="d"
-              explanation="At P = 64, the 3D optimum replication factor is c = P^{1/3} = 4, which requires only ~4.5 GiB per GPU out of 80 GiB HBM while cutting SUMMA broadcast volume by 2× (total traffic 4 + 2 = 6 GiB vs. 8 GiB, and 4× fewer latency messages!). Pairing c = 4 with tile-level overlapping kernels (cuBLASMp / Flux / CUTLASS warp-specialized TMA + NVSHMEM) hides network transfer directly inside the 0.09 s WGMMA compute window."
+              explanation="At P = 64, the 3D optimum replication factor is c = P¹/³ = 4, which requires only ~4.5 GiB per GPU out of 80 GiB HBM while cutting SUMMA broadcast volume by 2× (total traffic 4 + 2 = 6 GiB vs. 8 GiB, and 4× fewer latency messages!). Pairing c = 4 with tile-level overlapping kernels (cuBLASMp / Flux / CUTLASS warp-specialized TMA + NVSHMEM) hides network transfer directly inside the 0.09 s WGMMA compute window."
             />
           ),
           notes: (

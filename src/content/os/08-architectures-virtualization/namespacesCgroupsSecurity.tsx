@@ -5,10 +5,10 @@ import { CgroupCpuThrottleLab } from './labs/CgroupCpuThrottleLab';
 
 function LinuxNamespacesVisual() {
   const nsItems = [
-    { name: 'mnt', flag: 'CLONE_NEWNS', isolates: 'Mount points & VFS root (pivot_root / overlayfs §9.4.1)', where: 'nsproxy' },
+    { name: 'mnt', flag: 'CLONE_NEWNS', isolates: 'Mount points & VFS (Virtual File System) root (§9.4.1)', where: 'nsproxy' },
     { name: 'pid', flag: 'CLONE_NEWPID', isolates: 'Process ID numbering (container gets PID 1)', where: 'nsproxy' },
-    { name: 'net', flag: 'CLONE_NEWNET', isolates: 'Network stack: NICs, veth, routing, iptables (§9.4.2)', where: 'nsproxy' },
-    { name: 'ipc', flag: 'CLONE_NEWIPC', isolates: 'SysV IPC & POSIX message queues / shared memory', where: 'nsproxy' },
+    { name: 'net', flag: 'CLONE_NEWNET', isolates: 'Network stack: NICs, veth (virtual Ethernet), routing (§9.4.2)', where: 'nsproxy' },
+    { name: 'ipc', flag: 'CLONE_NEWIPC', isolates: 'SysV IPC (System V Inter-Process Comm) & POSIX queues/shm', where: 'nsproxy' },
     { name: 'uts', flag: 'CLONE_NEWUTS', isolates: 'Hostname & NIS (Network Info Service) domain (uname)', where: 'nsproxy' },
     { name: 'cgroup', flag: 'CLONE_NEWCGROUP', isolates: 'Virtualizes /proc/self/cgroup & /sys/fs/cgroup root view', where: 'nsproxy' },
     { name: 'time', flag: 'CLONE_NEWTIME', isolates: 'Per-container CLOCK_MONOTONIC / BOOTTIME offsets (Linux 5.6+)', where: 'nsproxy' },
@@ -77,7 +77,7 @@ function ContainerBirthAndPid1Visual() {
       <SequenceDiagram
         title="How runc / crun Creates a Container (6 Kernel Syscall Stages)"
         actors={[
-          { id: 'runc', label: 'OCI Runtime (runc)', sublabel: 'Host root / userns' },
+          { id: 'runc', label: 'OCI Runtime (runc)', sublabel: 'Open Container Initiative' },
           { id: 'kernel', label: 'Linux Kernel', sublabel: 'VFS · cgroup · LSM' },
           { id: 'init', label: 'Container PID 1', sublabel: 'Isolated task_struct' },
         ]}
@@ -169,8 +169,8 @@ function CpuWeightVsMaxSvg() {
         <text x="340" y="162" textAnchor="middle" fontSize="8.4" fontWeight="700" fill="var(--bg)" fontFamily="var(--font-mono)">
           Pod B (100) → 33%
         </text>
-        <text x="36" y="186" fontSize="8.2" fill="var(--text-muted)">
-          EEVDF/CFS allocates smooth fine-grained slices proportional to w_i / Σw.
+        <text x="36" y="186" fontSize="8" fill="var(--text-muted)">
+          EEVDF/CFS (Linux CPU schedulers) split time by w_i / Σw.
         </text>
 
         {/* Right: cpu.max */}
@@ -269,11 +269,12 @@ function SeccompBpfInternalsSvg() {
 
         {/* Step 3: cBPF Filter */}
         <rect x="426" y="34" width="166" height="96" rx="7" fill="var(--bg-subtle)" stroke="var(--purple)" strokeWidth="1.6" />
-        <text x="509" y="56" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">seccomp cBPF Filter</text>
-        <text x="509" y="74" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">1. Check arch == X86_64</text>
-        <text x="509" y="89" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">2. Match nr + flag bits</text>
-        <text x="509" y="105" textAnchor="middle" fontSize="8.1" fontWeight="700" fill="var(--danger)">NO pointer deref!</text>
-        <text x="509" y="119" textAnchor="middle" fontSize="7.7" fill="var(--text-muted)">(prevents TOCTOU race)</text>
+        <text x="509" y="54" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--purple)">seccomp cBPF Filter</text>
+        <text x="509" y="66" textAnchor="middle" fontSize="7.3" fill="var(--text-muted)">(classic Berkeley Packet Filter)</text>
+        <text x="509" y="81" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">1. Check arch == X86_64</text>
+        <text x="509" y="95" textAnchor="middle" fontSize="8" fill="var(--text-secondary)">2. Match nr + flag bits</text>
+        <text x="509" y="110" textAnchor="middle" fontSize="8" fontWeight="700" fill="var(--danger)">NO pointer deref!</text>
+        <text x="509" y="123" textAnchor="middle" fontSize="7.5" fill="var(--text-muted)">(prevents TOCTOU race)</text>
 
         {/* Actions on right */}
         <line x1="592" y1="54" x2="634" y2="34" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#secOk)" />
@@ -306,7 +307,8 @@ function SeccompBpfInternalsSvg() {
         <code>openat(fd, &quot;/etc/shadow&quot;, ...)</code> passes only a <em>user-space pointer</em> in{' '}
         <code>args[1]</code>, a sibling thread could swap the string in RAM <em>between</em> seccomp reading it and the
         kernel’s <code>copy_from_user()</code> (<strong>TOCTOU</strong> — Time-of-Check to Time-of-Use). Path-level
-        access control therefore belongs to LSMs (AppArmor / SELinux / Landlock), not seccomp!
+        access control therefore belongs to <strong>LSMs</strong> (Linux Security Modules — e.g., AppArmor / SELinux /
+        Landlock), not seccomp!
       </div>
     </div>
   );
@@ -460,7 +462,7 @@ function CgroupV2HierarchyVisual() {
               hold live processes directly — eliminating ambiguous parent-process vs. child-cgroup competition.
             </li>
             <li>
-              <strong>PSI built-in:</strong> <code>cpu.pressure</code>, <code>memory.pressure</code>,{' '}
+              <strong>PSI (Pressure Stall Information):</strong> <code>cpu.pressure</code>, <code>memory.pressure</code>,{' '}
               <code>io.pressure</code> quantify exact stall fractions (<code>some</code> / <code>full</code>).
             </li>
           </ul>
@@ -474,14 +476,14 @@ function CgroupMemoryWatermarksVisual() {
   const tiers = [
     {
       knob: 'memory.max (e.g., 4 GiB)',
-      kind: 'Hard Ceiling → Cgroup OOM Kill',
-      desc: 'Absolute ceiling. If synchronous reclaim fails, kernel invokes cgroup OOM killer (or kills entire group atomically with memory.oom.group=1).',
+      kind: 'Hard Ceiling → Cgroup OOM (Out-of-Memory) Kill',
+      desc: 'Absolute ceiling. If synchronous reclaim fails, kernel invokes cgroup OOM (Out-of-Memory) killer (or kills entire group atomically with memory.oom.group=1).',
       accent: 'var(--danger)',
     },
     {
       knob: 'memory.high (e.g., 3.4 GiB)',
       kind: 'Soft Throttle → Direct Reclaim & PSI Spike',
-      desc: 'No OOM kill! Allocating threads enter direct reclaim + sleep throttling, raising memory.pressure (PSI) so systemd-oomd can shed load gracefully.',
+      desc: 'No OOM kill! Allocating threads enter direct reclaim + sleep throttling, raising memory.pressure (PSI — Pressure Stall Info) so systemd-oomd sheds load gracefully.',
       accent: 'var(--warn)',
     },
     {
@@ -617,7 +619,7 @@ function DefenseInDepthVisual() {
         'Namespaces + cgroup v2 + non-root / userns',
         'Drop all capabilities (--cap-drop=ALL) + no-new-privileges',
         'seccomp-BPF allowlist (blocks bpf, ptrace, kexec_load, io_uring_setup)',
-        'LSMs (AppArmor / SELinux) + read-only rootfs',
+        'LSMs (Linux Security Modules: AppArmor / SELinux) + read-only rootfs',
       ],
       tradeoff: 'Near-zero overhead (~native); still vulnerable to a 0-day in an allowed host syscall.',
       accent: 'var(--accent)',
@@ -642,7 +644,7 @@ function DefenseInDepthVisual() {
       layers: [
         'Each Kubernetes pod runs inside its own lightweight microVM',
         'Dedicated guest Linux kernel — guest root exploit stops at VT-x boundary',
-        'virtio-fs (DAX — Direct Access) & virtio-net bridge OCI & CNI',
+        'virtio-fs (DAX — Direct Access) & virtio-net bridge OCI (Open Container Initiative) & CNI (Container Network Interface)',
         'Drop-in OCI / CRI (Container Runtime Interface) via RuntimeClass',
       ],
       tradeoff: 'Hardware-grade multi-tenant isolation; ~20–40 MiB memory overhead per pod & slightly slower boot.',
@@ -937,25 +939,25 @@ export const namespacesCgroupsSecurityTopic: Topic = {
           notes: (
             <>
               <p>
-                Linux cgroup v2 exposes two orthogonal CPU scheduling knobs that produce radically different tail
-                latency in production:
+                Linux cgroup v2 exposes two orthogonal CPU scheduling knobs illustrated side-by-side in the diagram
+                above:
               </p>
               <ul>
                 <li>
-                  <strong><code>cpu.weight</code> (Work-Conserving Proportional Share):</strong> Takes an integer from{' '}
-                  <code>1</code> to <code>10000</code> (default <code>100</code>; Kubernetes maps{' '}
-                  <code>requests.cpu</code> here). <em>Work-conserving</em> means the kernel never leaves CPU cores
-                  idle when a runnable thread wants work — if sibling pods are quiet, a container bursts freely at
-                  zero throttle penalty. Only when the host is saturated does CFS/EEVDF apportion CPU time smoothly in
-                  proportion to <span className="mono">w_i / Σw</span>.
+                  <strong>Left Panel — <code>cpu.weight</code> (Work-Conserving Proportional Share):</strong> Accepts an
+                  integer from <code>1</code> to <code>10000</code> (default <code>100</code>; Kubernetes maps{' '}
+                  <code>requests.cpu</code> here). When the host has idle cores (top bar), Pod A bursts freely across
+                  them with 0 ms throttle stalls. Only when the host saturates does EEVDF/CFS apportion CPU in
+                  proportion to weights (<span className="mono">w_i / Σw</span>): in the worked SVG example, Pod A (
+                  <code>weight 200</code>) receives <span className="mono">200 / (200 + 100) = 67%</span> while Pod B (
+                  <code>weight 100</code>) receives <code>33%</code>.
                 </li>
                 <li>
-                  <strong><code>cpu.max = QUOTA PERIOD</code> (Non-Work-Conserving Hard Ceiling):</strong> Kubernetes{' '}
-                  <code>limits.cpu</code> writes a period/quota pair in microseconds (e.g., <code>limits.cpu: 2</code>{' '}
-                  → <code>cpu.max = 200000 100000</code>, meaning 200 ms of aggregate CPU time per 100 ms wall-clock
-                  period). Crucially, this token bucket is <strong>cumulative across every runnable thread</strong> in
-                  the cgroup — once empty, the kernel freezes the entire cgroup until the next period refill, even if
-                  62 host cores sit completely idle!
+                  <strong>Right Panel — <code>cpu.max = QUOTA PERIOD</code> (Non-Work-Conserving Token Bucket):</strong>{' '}
+                  Kubernetes <code>limits.cpu: 2</code> writes <code>cpu.max = 200000 100000</code>, refilling a
+                  200 ms CPU budget every 100 ms wall-clock period. Because this bucket is shared across{' '}
+                  <strong>every runnable thread</strong> in the cgroup, once those 200 ms burn to 0, the kernel freezes
+                  all threads until the next 100 ms refill — wasting idle capacity even on a 64-core host!
                 </li>
               </ul>
             </>
@@ -1230,9 +1232,13 @@ export const namespacesCgroupsSecurityTopic: Topic = {
             <>
               <p>
                 Always inspect <code>/sys/fs/cgroup/.../cpu.stat</code> (specifically <code>nr_throttled</code> and{' '}
-                <code>throttled_usec</code>) whenever a containerized service shows mysterious ~50–95 ms tail
-                latency spikes despite low 1-minute average CPU utilization. Averaging CPU over 60 seconds hides
-                sub-100 ms multi-thread burst exhaustion completely!
+                <code>throttled_usec</code>) whenever a containerized service shows mysterious ~50–95 ms tail latency
+                spikes despite calm 1-minute average CPU dashboards. Because <code>cpu.max = 200000 100000</code> sums
+                CPU burn across every active thread simultaneously, 32 runnable Go threads exhaust the entire 200 ms
+                budget in just <code>6.25 ms</code> of wall time and freeze the whole cgroup for the remaining{' '}
+                <code>93.75 ms</code> until the next period refill. Eliminate these latency cliffs by right-sizing
+                runtime worker concurrency (<code>GOMAXPROCS</code> or JVM processor counts) to the container quota, or
+                relying on work-conserving <code>cpu.weight</code> without hard <code>limits.cpu</code>.
               </p>
             </>
           ),

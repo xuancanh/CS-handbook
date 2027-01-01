@@ -472,28 +472,28 @@ export const dporTlaPlusAndDstTopic: Topic = {
                   lines: [1, 2, 3, 4],
                   tag: 'Instrumentation',
                   explanation:
-                    'Under `--cfg loom`, atomic types, Arc, and thread::spawn route into loom’s scheduler and C11 execution-graph tracker, recording every `mo` and `rf` choice.',
+                    'Under --cfg loom, atomic types, Arc, and thread::spawn route into loom’s scheduler and C11 execution-graph tracker, recording every mo and rf choice.',
                 },
                 {
                   title: 'Exhaustive Model Entry Loop',
                   lines: [8, 9, 10],
                   tag: 'Stateless Replay',
                   explanation:
-                    '`loom::model` resets and re-executes the closure across every Mazurkiewicz equivalence class and C11 weak-memory `reads-from` combination.',
+                    'loom::model resets and re-executes the closure across every Mazurkiewicz equivalence class and C11 weak-memory reads-from combination.',
                 },
                 {
                   title: 'Producer Relaxed Store Hazard',
                   lines: [13, 14, 15],
                   tag: 'Missing Release',
                   explanation:
-                    'Because `f0.store(1, Relaxed)` creates no `Synchronizes-With` edge, loom tracks that `data = 0` remains a valid `reads-from` candidate for any unsynchronized reader.',
+                    'Because f0.store(1, Relaxed) creates no Synchronizes-With edge, loom tracks that data = 0 remains a valid reads-from candidate for any unsynchronized reader.',
                 },
                 {
                   title: 'Consumer Assertion Fires on x86-64!',
                   lines: [18, 19, 20],
                   tag: 'Bug Exposed',
                   explanation:
-                    'Even on an x86-64 dev laptop, loom forces `flag.load() == 1` while `data.load() == 0` and fails `assert_eq!` with a reproducible preemption trace!',
+                    'Even on an x86-64 dev laptop, loom forces flag.load() == 1 while data.load() == 0 and fails assert_eq! with a reproducible preemption trace!',
                 },
               ]}
             />
@@ -592,8 +592,8 @@ export const dporTlaPlusAndDstTopic: Topic = {
             'Sequential-Consistency interleaving forbids store/load reordering; catching Relaxed memory-order bugs requires tracking C11 reads-from and modification-order graphs.',
           visual: (
             <CheckQuestion
-              scenario="An engineer tests a lock-free SPSC ring buffer written with `Ordering::Relaxed` head/tail atomics using a custom Sequentially Consistent (SC) thread-interleaving fuzzer for 10 million runs (0 failures), then hits corrupted ring payloads in production on AWS Graviton (ARM64)."
-              prompt="Why did `loom` immediately fail the unit test locally on x86-64 while the 10-million-run SC interleaver passed?"
+              scenario="An engineer tests a lock-free SPSC ring buffer written with Ordering::Relaxed head/tail atomics using a custom Sequentially Consistent (SC) thread-interleaving fuzzer for 10 million runs (0 failures), then hits corrupted ring payloads in production on AWS Graviton (ARM64)."
+              prompt="Why did loom immediately fail the unit test locally on x86-64 while the 10-million-run SC interleaver passed?"
               options={[
                 {
                   id: 'a',
@@ -617,14 +617,21 @@ export const dporTlaPlusAndDstTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="An SC interleaver steps threads one instruction at a time against a single globally coherent memory array—so once the producer stores the payload before `tail`, every SC interleaving sees the payload. `loom` implements the C11 axiomatic model (`mo` + `rf`), explicitly allowing a `Relaxed` consumer to read the new `tail` alongside a stale payload entry until paired with Release/Acquire."
+              explanation="An SC interleaver steps threads one instruction at a time against a single globally coherent memory array—so once the producer stores the payload before tail, every SC interleaving sees the payload. loom implements the C11 axiomatic model (mo + rf), explicitly allowing a Relaxed consumer to read the new tail alongside a stale payload entry until paired with Release/Acquire."
             />
           ),
           notes: (
             <>
               <p>
-                Revisit Chapter 2 (`CppMemoryOrderLitmusLab`): on ARMv8/Graviton, a <code>Relaxed</code> load compiles to a
-                plain <code>LDR</code> with no ordering against prior or subsequent loads, whereas{' '}
+                <strong>Why SC Interleaving Misses Weak-Memory Bugs:</strong> In an SC interleaver, stepping threads
+                one instruction at a time enforces global store visibility—so writing the payload before{' '}
+                <code>tail</code> always makes the payload visible to any subsequent read. By contrast,{' '}
+                <code>loom</code> builds the C11/RC11 <code>mo + rf</code> execution graph and explicitly tests stale{' '}
+                <code>reads-from</code> edges allowed under <code>Relaxed</code> (Option A).
+              </p>
+              <p>
+                Revisit Chapter 2 (<code>CppMemoryOrderLitmusLab</code>): on ARMv8/Graviton, a <code>Relaxed</code> load
+                compiles to a plain <code>LDR</code> with no ordering against prior or subsequent loads, whereas{' '}
                 <code>Acquire</code> compiles to <code>LDAR</code> / ARMv8.3 <code>LDAPR</code>.
               </p>
             </>
@@ -671,28 +678,28 @@ export const dporTlaPlusAndDstTopic: Topic = {
                   lines: [1, 3, 4, 6],
                   tag: 'State Variables',
                   explanation:
-                    'A TLA+ specification models abstract protocol state (`ready`, `checked`, `waiting`, `notified`) via mathematical predicates rather than low-level memory addresses.',
+                    'A TLA+ specification models abstract protocol state (ready, checked, waiting, notified) via mathematical predicates rather than low-level memory addresses.',
                 },
                 {
                   title: 'Consumer Checks Predicate Before Entering Sleep',
                   lines: [8, 9, 10, 17, 18],
                   tag: 'Pre-Lock Gap',
                   explanation:
-                    'Consumer checks `~ready` (`ConsumerCheck`) and sets `waiting = TRUE` later (`ConsumerSleep`) without re-checking `ready`—leaving an interleaving window between check and sleep.',
+                    'Consumer checks ~ready (ConsumerCheck) and sets waiting = TRUE later (ConsumerSleep) without re-checking ready—leaving an interleaving window between check and sleep.',
                 },
                 {
                   title: 'Producer Signals Edge-Triggered Wakeup in the Gap',
                   lines: [12, 13, 14, 15],
                   tag: 'Lost Signal',
                   explanation:
-                    'Producer sets `ready = TRUE` and fires `notified\' = waiting`. When `waiting` is still `FALSE`, the edge-triggered signal is lost before Consumer sleeps!',
+                    'Producer sets ready = TRUE and fires notified\' = waiting. When waiting is still FALSE, the edge-triggered signal is lost before Consumer sleeps!',
                 },
                 {
                   title: 'Next/Spec & Safety (□) / Liveness (◇) Counterexample',
                   lines: [25, 26, 28, 29],
                   tag: 'Counterexample Trace',
                   explanation:
-                    'Running `TLC` on `Spec` explores all reachable states and prints the exact 3-step counterexample (`ConsumerCheck → ProducerSet → ConsumerSleep`) violating `NoLostWakeup` (`ready ∧ waiting ∧ ~notified`) and `EventuallyRun`!',
+                    'Running TLC on Spec explores all reachable states and prints the exact 3-step counterexample (ConsumerCheck → ProducerSet → ConsumerSleep) violating NoLostWakeup (ready ∧ waiting ∧ ~notified) and EventuallyRun!',
                 },
               ]}
             />
@@ -961,6 +968,15 @@ export const dporTlaPlusAndDstTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Walkthrough of the Three Verification Cliffs:</strong> Look at the three failure modes in the
+                diagram above: (1) <strong>TSan Shadow OOM &amp; FFI</strong> happens because TSan allocates 4–9× extra
+                virtual/RSS shadow memory (crashing small 2 GiB CI pods) and is blind to kernel <code>io_uring</code>{' '}
+                ring mmaps unless manually annotated; (2) <strong>Unbounded loom Tests</strong> suffer exponential state
+                explosion past 3–4 threads unless bounded with <code>LOOM_MAX_PREEMPTIONS=3</code>; and (3){' '}
+                <strong>Hidden DST Seed Leaks</strong> silently break replay whenever one unmocked{' '}
+                <code>HashMap</code> (random SipHash seed) or <code>SystemTime::now()</code> slips into the codebase.
+              </p>
               <Callout kind="production" title="CI Canary Pattern: Determinism Self-Check">
                 A battle-tested DST discipline from FoundationDB and TigerBeetle: reserve a fast nightly CI check that
                 executes a 60-second chaotic simulation twice with the exact same <code>seed</code> and compares the
@@ -979,7 +995,7 @@ export const dporTlaPlusAndDstTopic: Topic = {
             'Deterministic Simulation Testing virtualizes clocks, PRNG, network/disk faults, and task polling under one seed to turn rare multi-node async bugs into instant CI replays.',
           visual: (
             <CheckQuestion
-              scenario="A distributed storage team hits a once-per-month data-loss bug caused by the exact overlap of a Raft leader timeout, a slow NVMe fsync stall, and a dropped `tokio::select!` branch canceling an in-flight write."
+              scenario="A distributed storage team hits a once-per-month data-loss bug caused by the exact overlap of a Raft leader timeout, a slow NVMe fsync stall, and a dropped tokio::select! branch canceling an in-flight write."
               prompt="Which testing architecture provides deterministic, fast CI reproduction of this multi-node timer and async failure?"
               options={[
                 {
@@ -1004,7 +1020,7 @@ export const dporTlaPlusAndDstTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Multi-node timer expirations, disk `fsync` stalls, and `tokio::select!` task interleavings span far more threads/steps than exhaustive DPOR (`loom`) can handle and are completely invisible to TSan or `lockdep`. Deterministic Simulation Testing (Turmoil, MadSim, FoundationDB, Antithesis) virtualizes time, PRNG, network/disk faults, and async polling under one seed so the failure replays 100% deterministically in seconds."
+              explanation="Multi-node timer expirations, disk fsync stalls, and tokio::select! task interleavings span far more threads/steps than exhaustive DPOR (loom) can handle and are completely invisible to TSan or lockdep. Deterministic Simulation Testing (Turmoil, MadSim, FoundationDB, Antithesis) virtualizes time, PRNG, network/disk faults, and async polling under one seed so the failure replays 100% deterministically in seconds."
             />
           ),
           notes: (
@@ -1018,8 +1034,8 @@ export const dporTlaPlusAndDstTopic: Topic = {
                 <em>Concurrent Indexes &amp; OLC</em> (Ch 7), <em>Concurrent Task Schedulers</em> (Ch 8),{' '}
                 <em>Async I/O &amp; Thread-per-Core</em> (Ch 9), and now{' '}
                 <em>Sanitizers, DPOR, TLA+, and Deterministic Simulation</em> (Ch 10) to verify every invariant in
-                production. (Data-parallel scan/sort, GPU SIMT/Roofline, and MPI collectives continue in the
-                companion <em>Parallel Computing</em> handbook.)
+                production. (Data-parallel scan/sort, GPU SIMT/Roofline, and MPI collectives are covered in the
+                companion Parallel Computing handbook.)
               </p>
             </>
           ),

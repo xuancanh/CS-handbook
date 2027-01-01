@@ -19,7 +19,7 @@ function LinuxStorageStackSvg() {
       tone: 'ok',
       fill: 'var(--ok-soft)',
       stroke: 'var(--ok)',
-      title: '1. VFS Layer (6.1)',
+      title: '1. VFS — Virtual File System (6.1)',
       detail: 'Path lookup (dcache), file metadata (icache), mounts & OverlayFS',
     },
     {
@@ -37,8 +37,8 @@ function LinuxStorageStackSvg() {
       tone: 'purple',
       fill: 'var(--purple-soft)',
       stroke: 'var(--purple)',
-      title: '3. Filesystem (6.3)',
-      detail: 'ext4 / XFS / ZFS / F2FS · Maps file offsets → disk LBAs · WAL / CoW',
+      title: '3. Filesystem — ext4 / XFS / ZFS / F2FS (6.3)',
+      detail: 'Maps file byte offsets → disk LBAs · WAL & CoW crash recovery',
     },
     {
       y: 194,
@@ -46,7 +46,7 @@ function LinuxStorageStackSvg() {
       tone: 'warn',
       fill: 'var(--warn-soft)',
       stroke: 'var(--warn)',
-      title: '4. Block Layer blk-mq (6.5)',
+      title: '4. Block Layer — blk-mq / Block Multi-Queue (6.5)',
       detail: 'Per-CPU queues, request merging, I/O schedulers & cgroup v2 QoS',
     },
     {
@@ -132,8 +132,8 @@ function LinuxStorageStackSvg() {
         Cold Cache: 6+ Disk I/Os (~30 ms HDD)
       </text>
       <rect x="558" y="146" width="254" height="30" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="685" y="165" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
-        Hot dcache + Page Cache: 0 Disk I/Os (~200 ns!)
+      <text x="685" y="165" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        Hot dcache + Page Cache: 0 I/Os (~200 ns!)
       </text>
 
       {/* Bottom Right: Key Vocabulary Primer */}
@@ -712,7 +712,7 @@ function OverlayFsSvg() {
 
       {/* Copy-up arrow */}
       <line x1="712" y1="201" x2="712" y2="154" stroke="var(--danger)" strokeWidth="2.2" markerEnd="url(#ovlArrowDanger)" />
-      <text x="720" y="174" fontSize="8.5" fontWeight="700" fill="var(--danger)">
+      <text x="702" y="171" textAnchor="end" fontSize="8.5" fontWeight="700" fill="var(--danger)">
         1-byte write → O(N) copy-up!
       </text>
 
@@ -720,8 +720,8 @@ function OverlayFsSvg() {
       <line x1="385" y1="201" x2="385" y2="91" stroke="var(--ok)" strokeWidth="1.8" strokeDasharray="3 2" markerEnd="url(#ovlArrowOk)" />
 
       {/* Bottom warning banner */}
-      <text x="552" y="254" textAnchor="middle" fontSize="9.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
-        Copy-up cliff: opening a lowerdir file O_RDWR stalls synchronously copying the ENTIRE file to upperdir!
+      <text x="552" y="254" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        Copy-up cliff: opening lowerdir O_RDWR stalls copying the ENTIRE file to upperdir!
       </text>
     </svg>
   );
@@ -774,7 +774,20 @@ export const vfsAndLookupTopic: Topic = {
           subtitle: 'Before diving into kernel internals, map how a single POSIX syscall traverses VFS, Page Cache, Filesystem, Block Layer, and hardware — and why caches turn 6+ disk I/Os into 0.',
           tag: 'Chapter 6 Map',
           takeaway: 'Every storage syscall crosses five software/hardware layers; VFS dcache/icache and the DRAM page cache exist to collapse cold 6+ disk-I/O path lookups into sub-microsecond RAM hits.',
-          visual: <LinuxStorageStackSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <LinuxStorageStackSvg />
+              <div className="panel-box" style={{ padding: '0.55rem 0.85rem', fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong style={{ color: 'var(--text)' }}>Stack Acronyms in Plain English:</strong>{' '}
+                <strong>VFS</strong> = Virtual File System (common kernel interface for <code>open</code>/<code>read</code>/<code>write</code> across filesystems) ·{' '}
+                <strong>ext4</strong> = Fourth Extended Filesystem (Linux’s default journaling disk filesystem) ·{' '}
+                <strong>F2FS</strong> = Flash-Friendly File System (append-only filesystem tuned for NAND flash SSDs) ·{' '}
+                <strong>WAL</strong> = Write-Ahead Log (sequential redo log written before in-place updates for crash safety) ·{' '}
+                <strong>CoW</strong> = Copy-on-Write (writes updated blocks to free space and flips a root pointer atomically) ·{' '}
+                <strong>blk-mq</strong> = Block Multi-Queue (per-CPU lockless I/O queuing layer for multi-core NVMe drives).
+              </div>
+            </div>
+          ),
           terms: ['storage stack', 'VFS', 'page cache', 'LBA', 'extent', 'fsync', 'dcache', 'icache'],
           notes: (
             <>

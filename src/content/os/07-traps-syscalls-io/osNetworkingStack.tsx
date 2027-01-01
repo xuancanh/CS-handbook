@@ -174,9 +174,9 @@ function ReuseAndTimeWaitVisual() {
           </div>
           <div className="kv-list" style={{ fontSize: '0.78rem' }}>
             <div>
-              <strong>Why <code>TIME_WAIT</code> (60s = 2 MSL) Exists:</strong> Whichever side sends the active{' '}
-              <code>FIN</code> first holds the 4-tuple for 60s so delayed duplicate segments cannot corrupt a new
-              connection and the peer’s final <code>ACK</code> can be retransmitted.
+              <strong>Why <code>TIME_WAIT</code> (60s = 2 MSL — Maximum Segment Lifetime) Exists:</strong> Whichever side
+              sends the active <code>FIN</code> first holds the 4-tuple for 60s so delayed duplicate segments cannot
+              corrupt a new connection and the peer’s final <code>ACK</code> can be retransmitted.
             </div>
             <div>
               <strong>The Proxy Cliff (<code>ip_local_port_range</code>):</strong> Default Linux range{' '}
@@ -210,7 +210,7 @@ function ReuseAndTimeWaitVisual() {
   );
 }
 
-function SkBuffAndAutotuningVisual() {
+function SkBuffAnatomyVisual() {
   const segs = [
     { name: 'headroom', bytes: '64 B', role: 'Room for TX skb_push()', bg: 'var(--bg-subtle)', border: 'var(--border)' },
     { name: 'Eth (14B)', bytes: 'L2', role: 'skb_pull(+14)', bg: 'color-mix(in srgb, var(--purple) 18%, var(--bg-subtle))', border: 'var(--purple)' },
@@ -290,8 +290,56 @@ function SkBuffAndAutotuningVisual() {
         </div>
       </div>
 
-      {/* Compact Kernel TX Path & Bufferbloat Pipeline Strip */}
-      <div className="panel-box" style={{ padding: '0.42rem 0.65rem', borderTop: '2.5px solid var(--warn)' }}>
+      {/* RX/TX Pointer Arithmetic vs skb_clone & truesize */}
+      <div className="lab-grid-2">
+        <Fragment index={1}>
+          <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+            <div className="panel-box-title">
+              O(1) Layer Transitions: <code>skb_pull()</code> &amp; <code>skb_push()</code>
+            </div>
+            <div className="kv-list" style={{ fontSize: '0.76rem' }}>
+              <div>
+                <strong>RX Strip (<code>skb_pull</code>):</strong> As a packet climbs L2 → L3 → L4, the kernel simply
+                advances <code>skb-&gt;data += hdr_len</code> and decrements <code>skb-&gt;len -= hdr_len</code> — zero
+                per-layer payload copies.
+              </div>
+              <div>
+                <strong>TX Prepend (<code>skb_push</code>):</strong> Pre-allocated <code>headroom</code> lets TCP, IP,
+                VXLAN, and Ethernet prepend headers in place via <code>skb-&gt;data -= hdr_len</code>.
+              </div>
+            </div>
+          </div>
+        </Fragment>
+
+        <Fragment index={2}>
+          <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
+            <div className="panel-box-title">
+              Copy-on-Write <code>skb_clone()</code> &amp; <code>truesize</code> Trap
+            </div>
+            <div className="kv-list" style={{ fontSize: '0.76rem' }}>
+              <div>
+                <strong><code>skb_clone()</code>:</strong> For <code>tcpdump</code> taps or TCP retransmit queues, Linux
+                clones only the ~240 B <code>sk_buff</code> header and bumps <code>dataref</code> inside{' '}
+                <code>skb_shared_info</code>.
+              </div>
+              <div>
+                <strong><code>truesize</code> Accounting:</strong> Socket memory charges total slab + page allocation (
+                <code>skb-&gt;truesize</code>, often 2×–4× payload for small frames), which can trigger early{' '}
+                <code>tcp_prune_queue()</code> drops.
+              </div>
+            </div>
+          </div>
+        </Fragment>
+      </div>
+    </div>
+  );
+}
+
+function TcpBufferAutotuningVisual() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+      {/* Kernel TX Path & Bufferbloat Pipeline Strip */}
+      <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderTop: '2.5px solid var(--warn)' }}>
         <div
           style={{
             display: 'flex',
@@ -304,7 +352,7 @@ function SkBuffAndAutotuningVisual() {
             Kernel TX Datapath &amp; Host Bufferbloat Control
           </div>
           <span className="mono" style={{ fontSize: '0.68rem', color: 'var(--warn)' }}>
-            Shallow queues + paced bursts
+            qdisc (Queueing Discipline) + TSO/GSO (TCP/Generic Segmentation Offload)
           </span>
         </div>
         <svg viewBox="0 0 860 54" style={{ width: '100%', height: 'auto', display: 'block' }}>
@@ -341,6 +389,24 @@ function SkBuffAndAutotuningVisual() {
         </svg>
       </div>
 
+      {/* Worked Sizing Example: BDP */}
+      <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.48rem 0.68rem' }}>
+        <div className="panel-box-title" style={{ marginBottom: '0.28rem' }}>
+          Worked Sizing Example: BDP (Bandwidth-Delay Product = Bandwidth × RTT)
+        </div>
+        <div className="lab-grid-2" style={{ fontSize: '0.75rem' }}>
+          <div className="mono" style={{ padding: '0.35rem 0.5rem', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-xs)', border: '1px solid var(--border)' }}>
+            <div><strong>Link:</strong> 10 Gbps WAN · <strong>RTT:</strong> 50 ms (0.05 s)</div>
+            <div><strong>BDP:</strong> (10×10⁹ bits/s × 0.05 s) / 8 = <strong style={{ color: 'var(--ok)' }}>62.5 MB</strong></div>
+          </div>
+          <div style={{ color: 'var(--text-secondary)' }}>
+            To saturate the pipe, 1 TCP flow needs <strong>62.5 MB</strong> in flight (and ~<strong>2× BDP</strong>{' '}
+            receive buffer ceiling for reordering/DRS). If <code>tcp_rmem</code> max stays at default <code>6 MB</code>, a
+            single flow bottlenecks at <code>6 MB / 0.05 s ≈ 960 Mbps</code> (&lt;10% of link)!
+          </div>
+        </div>
+      </div>
+
       {/* TCP rmem/wmem Autotuning & Bufferbloat */}
       <div className="lab-grid-2">
         <Fragment index={1}>
@@ -355,9 +421,9 @@ function SkBuffAndAutotuningVisual() {
                 <strong>2 × BDP</strong> without wasting RAM on idle sockets.
               </div>
               <div>
-                <strong><code>truesize</code> Overhead Trap:</strong> Kernel accounts total slab + page memory (
-                <code>skb-&gt;truesize</code>, 2×–4× payload for tiny frames), which can trigger{' '}
-                <code>tcp_prune_queue()</code> drops early.
+                <strong>Tuning Wide-Area Links:</strong> Raise max <code>tcp_rmem</code> / <code>tcp_wmem</code> (and{' '}
+                <code>rmem_max</code> / <code>wmem_max</code>) above <code>2 × BDP</code> so single-stream transfers can
+                reach line rate.
               </div>
             </div>
           </div>
@@ -376,9 +442,8 @@ function SkBuffAndAutotuningVisual() {
               <div>
                 <strong>The Fix:</strong> Setting <code>TCP_NOTSENT_LOWAT</code> (16–64 KiB) delays writable readiness (
                 <code>EPOLLOUT</code>, Sec 7.4.3) until unsent bytes drain below threshold — paired with{' '}
-                <code>sch_fq</code> + BBR. Inspect live sockets via <code>ss -tin</code> (<code>skmem:</code>,{' '}
-                <code>notsent:</code>) and pinpoint kernel drops via <code>pwru</code> / <code>dropwatch</code> /{' '}
-                <code>skb:kfree_skb</code>.
+                <code>sch_fq</code> + BBR. Inspect via <code>ss -tin</code> (<code>skmem:</code>, <code>notsent:</code>)
+                and <code>pwru</code> / <code>dropwatch</code>.
               </div>
             </div>
           </div>
@@ -402,7 +467,7 @@ function XdpTcNetfilterVisual() {
           color: 'var(--text-secondary)',
         }}
       >
-        <strong style={{ color: 'var(--purple)' }}>Quick eBPF Primer (Full Internals in Ch 11):</strong>{' '}
+        <strong style={{ color: 'var(--purple)' }}>Quick eBPF Primer (Full Internals in Topic 11.2):</strong>{' '}
         <strong>eBPF</strong> lets userspace load tiny, statically verified programs into the Linux kernel that are
         JIT-compiled to native machine code and attach safely to networking hooks without writing C kernel modules.
         Programs share state with userspace via lock-free, <strong className="mono">O(1)</strong> kernel{' '}
@@ -422,14 +487,14 @@ function XdpTcNetfilterVisual() {
           },
           {
             label: 'tc eBPF Ingress (Cilium)',
-            sublabel: 'Post-sk_buff alloc, O(1) BPF hash maps, ingress + egress',
+            sublabel: 'Traffic Control post-sk_buff, O(1) BPF hash maps, ingress + egress',
             value: 5.5,
             displayValue: '4–6 Mpps',
             tone: 'accent',
           },
           {
             label: 'nftables / iptables (Empty Ruleset)',
-            sublabel: 'Post-sk_buff + Netfilter hooks + conntrack lookup',
+            sublabel: 'Post-sk_buff + Netfilter hooks + conntrack (flow state table) lookup',
             value: 1.4,
             displayValue: '~1.4 Mpps',
             tone: 'warn',
@@ -461,8 +526,9 @@ function XdpTcNetfilterVisual() {
             <div className="panel-box-title">Cilium eBPF (<code>tc</code> + <code>sockops</code>)</div>
             <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
               Replaces O(N) Kubernetes <code>kube-proxy</code> <code>iptables</code> with O(1) BPF hash maps. Uses{' '}
-              <code>cgroup/connect4</code> socket-level LB (rewrites dst IP at <code>connect()</code>!) and{' '}
-              <code>sockmap</code> to shortcut local pod-to-pod TCP directly between sockets!
+              <code>tc</code> (Traffic Control) + <code>cgroup/connect4</code> socket-level LB (rewrites dst IP at{' '}
+              <code>connect()</code>!) and <code>sockmap</code> (eBPF socket-to-socket redirect map) to bypass TCP/IP on
+              local pod traffic!
             </div>
           </div>
         </Fragment>
@@ -470,9 +536,9 @@ function XdpTcNetfilterVisual() {
           <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
             <div className="panel-box-title">Netfilter &amp; <code>nftables</code></div>
             <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-              Deeply integrated stateful firewall/NAT/conntrack. <code>nftables</code> replaces legacy{' '}
-              <code>iptables</code> linear tables with a register VM and O(1) hash sets/maps — still pays full{' '}
-              <code>sk_buff</code> + L3 stack overhead before dropping packets.
+              Deeply integrated stateful firewall/NAT/<code>conntrack</code> (connection tracking flow table).{' '}
+              <code>nftables</code> replaces legacy <code>iptables</code> linear tables with a register VM and O(1) hash
+              sets/maps — still pays full <code>sk_buff</code> + L3 stack overhead before dropping packets.
             </div>
           </div>
         </Fragment>
@@ -496,7 +562,7 @@ function EventMultiplexingVisual() {
       complexity: 'O(N) copy + O(N) scan',
       limit: 'Unlimited (RAM)',
       mechanism: 'Copies entire struct pollfd[N] array every call; kernel scans all N sockets even if only 2 are active',
-      verdict: 'Hits CPU cliff at ~10k–100k mostly-idle C10K connections',
+      verdict: 'Hits CPU cliff at ~10k–100k mostly-idle C10K (10k+ concurrent connections) sockets',
       tone: 'var(--warn)',
     },
     {
@@ -932,7 +998,7 @@ export const osNetworkingStackTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="An Envoy ingress pod on Kubernetes has 40% CPU utilization, plenty of RAM, and zero NIC RX drops. During traffic bursts, clients suffer sharp 1.0s and 3.0s TCP connection-setup latency spikes, and `nstat -az` shows `TcpExtListenOverflows` climbing rapidly while `ss -lnt` reports `Recv-Q: 128, Send-Q: 128`."
+              scenario="An Envoy ingress pod on Kubernetes has 40% CPU utilization, plenty of RAM, and zero NIC RX drops. During traffic bursts, clients suffer sharp 1.0s and 3.0s TCP connection-setup latency spikes, and nstat -az shows TcpExtListenOverflows climbing rapidly while ss -lnt reports Recv-Q: 128, Send-Q: 128."
               prompt="What is the exact kernel failure occurring, and what is the root fix?"
               options={[
                 {
@@ -957,17 +1023,28 @@ export const osNetworkingStackTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="`ss -lnt` displays the Accept Queue depth (`Recv-Q`) against `min(backlog, net.core.somaxconn)` (`Send-Q`). Seeing `128 / 128` alongside climbing `TcpExtListenOverflows` proves completed handshakes are overflowing the Accept Queue! With default `tcp_abort_on_overflow=0`, the kernel silently drops the client’s final ACK and leaves the socket in `SYN_RECV`, triggering exponential `SYN-ACK` retries at 1s, 3s, 7s. Note that `net.core.somaxconn` is network-namespace scoped in Kubernetes (defaulting to 128 on older kernels / runtimes unless tuned via pod sysctls or kernel 5.4+ default 4096)."
+              explanation="ss -lnt displays the Accept Queue depth (Recv-Q) against min(backlog, net.core.somaxconn) (Send-Q). Seeing 128 / 128 alongside climbing TcpExtListenOverflows proves completed handshakes are overflowing the Accept Queue! With default tcp_abort_on_overflow=0, the kernel silently drops the client’s final ACK and leaves the socket in SYN_RECV, triggering exponential SYN-ACK retries at 1s, 3s, 7s. Note that net.core.somaxconn is network-namespace scoped in Kubernetes (defaulting to 128 on older kernels / runtimes unless tuned via pod sysctls or kernel 5.4+ default 4096)."
             />
           ),
           terms: ['somaxconn', 'TcpExtListenOverflows', 'ss -lnt', 'tcp_abort_on_overflow', 'SO_REUSEPORT'],
           notes: (
-            <p>
-              This exact outage pattern is one of the most famous Kubernetes/container production bugs: even when the
-              host node had <code>net.core.somaxconn=65535</code>, older container runtimes created each pod’s network
-              namespace with Linux’s historic default of <code>128</code> (raised to <code>4096</code> in Linux 5.4).
-              Always verify <code>ss -lnt</code> <em>inside</em> the target network namespace!
-            </p>
+            <>
+              <p>
+                Two diagnostics confirm an Accept Queue overflow in seconds: <code>ss -lnt</code> showing{' '}
+                <code>Recv-Q == Send-Q</code> (here <code>128 == 128</code>) and <code>nstat -az</code> showing{' '}
+                <code>TcpExtListenOverflows</code> climbing. Because <code>tcp_abort_on_overflow=0</code> is the Linux
+                default, the kernel drops the client’s final <code>ACK</code> silently rather than sending{' '}
+                <code>RST</code>, leaving the client believing the connection is open while the server retransmits{' '}
+                <code>SYN-ACK</code> at <strong>1s → 3s → 7s</strong>.
+              </p>
+              <p>
+                This exact outage pattern is one of the most famous Kubernetes/container production bugs: even when the
+                host node had <code>net.core.somaxconn=65535</code>, older container runtimes created each pod’s network
+                namespace with Linux’s historic default of <code>128</code> (raised to <code>4096</code> in Linux 5.4).
+                Always verify <code>ss -lnt</code> <em>inside</em> the target network namespace and pair a raised{' '}
+                <code>somaxconn</code> with <code>SO_REUSEPORT</code> so workers drain accept queues in parallel!
+              </p>
+            </>
           ),
         },
       ],
@@ -997,13 +1074,13 @@ export const osNetworkingStackTopic: Topic = {
       slides: [
         {
           id: 'skb-pointer-arithmetic-and-tcp-buffers',
-          title: 'struct sk_buff Pointer Arithmetic & TCP rmem/wmem Autotuning',
-          subtitle: 'How Linux strips and prepends L2/L3/L4 headers in O(1) without copying — and how to prevent host bufferbloat.',
+          title: 'struct sk_buff Zero-Copy Pointer Arithmetic & Cloning',
+          subtitle: 'How Linux strips and prepends L2/L3/L4 headers in O(1) without copying packet payloads.',
           tag: 'Kernel Internals',
           fragments: 2,
           takeaway:
-            'struct sk_buff eliminates intra-stack copies by moving head/data/tail pointers via skb_pull/skb_push, while DRS autotuning and TCP_NOTSENT_LOWAT balance line-rate BDP throughput against queuing latency.',
-          visual: <SkBuffAndAutotuningVisual />,
+            'struct sk_buff eliminates intra-stack copies by moving head/data/tail pointers via skb_pull/skb_push, and shares payload pages via copy-on-write skb_clone() reference counting.',
+          visual: <SkBuffAnatomyVisual />,
           terms: [
             'sk_buff',
             'skb_pull',
@@ -1011,10 +1088,6 @@ export const osNetworkingStackTopic: Topic = {
             'skb_shared_info',
             'skb_clone',
             'truesize',
-            'tcp_rmem',
-            'tcp_wmem',
-            'TCP_NOTSENT_LOWAT',
-            'bufferbloat',
           ],
           notes: (
             <>
@@ -1037,23 +1110,14 @@ export const osNetworkingStackTopic: Topic = {
                   TCP, IP, VXLAN, and Ethernet headers simply decrements <code>skb-&gt;data -= len</code> in place.
                 </li>
                 <li>
-                  <strong>Zero-copy cloning (<code>skb_clone()</code>):</strong> For packet taps (<code>tcpdump</code>),
-                  multicast, or TCP retransmission queues, Linux clones only the 240 B <code>sk_buff</code> header and
-                  atomically bumps <code>dataref</code> inside <code>skb_shared_info</code> so payload pages are shared
-                  copy-on-write.
+                  <strong>Zero-copy cloning (<code>skb_clone()</code>) &amp; <code>truesize</code>:</strong> For packet
+                  taps (<code>tcpdump</code>), multicast, or TCP retransmission queues, Linux clones only the 240 B{' '}
+                  <code>sk_buff</code> header and atomically bumps <code>dataref</code> inside{' '}
+                  <code>skb_shared_info</code> so payload pages are shared copy-on-write. Remember that socket memory
+                  limits charge <code>skb-&gt;truesize</code> (the full slab + page allocation, often 2×–4× payload for
+                  tiny frames), so many small packets can hit <code>tcp_rmem</code> earlier than expected.
                 </li>
               </ul>
-              <Callout kind="production" title="Sizing TCP Buffers for High-BDP WAN vs. Low-Latency Proxies & HFT">
-                For a 10 Gbps link with 50 ms RTT, Bandwidth-Delay Product is{' '}
-                <code>10 Gbps × 0.05 s / 8 = 62.5 MB</code> — if <code>tcp_rmem</code> max is stuck at 6 MB, a single
-                TCP flow can never exceed ~1 Gbps regardless of NIC speed! Conversely, on an edge HTTP/2 proxy or HFT
-                gateway, letting <code>tcp_wmem</code> accumulate megabytes of unsent bytes creates{' '}
-                <strong>host TX bufferbloat</strong> that ruins HTTP/2 stream prioritization and tail latency. Production
-                stacks pair wide <code>tcp_rmem/wmem</code> ceilings with <strong><code>TCP_NOTSENT_LOWAT</code></strong>{' '}
-                (16–64 KiB) and <strong><code>tc qdisc fq</code> + BBR</strong> pacing. Verify live buffer pressure and
-                drops with <code>ss -tin</code> (<code>skmem:(r...,rb...,t...,tb...)</code> + <code>notsent:</code>) and{' '}
-                <code>pwru</code> / <code>skb:kfree_skb</code> (<code>SKB_DROP_REASON_SOCKET_RCVBUFF</code>).
-              </Callout>
             </>
           ),
           references: [
@@ -1063,6 +1127,61 @@ export const osNetworkingStackTopic: Topic = {
               venue: 'vger.kernel.org',
               year: 2005,
             },
+          ],
+        },
+        {
+          id: 'tcp-buffer-autotuning-and-bufferbloat',
+          title: 'TCP Buffer Autotuning (BDP Sizing) & Host TX Bufferbloat Control',
+          subtitle: 'Balancing line-rate WAN throughput against low-latency HTTP/2 & HFT queuing via TCP_NOTSENT_LOWAT and sch_fq/BBR.',
+          tag: 'Queue Sizing & Latency',
+          fragments: 2,
+          takeaway:
+            'Single-flow WAN throughput caps at tcp_rmem / RTT unless sized above 2 × BDP, while TCP_NOTSENT_LOWAT + qdisc sch_fq/BBR prevents megabytes of unsent data from causing host TX bufferbloat.',
+          visual: <TcpBufferAutotuningVisual />,
+          terms: [
+            'BDP',
+            'tcp_rmem',
+            'tcp_wmem',
+            'TCP_NOTSENT_LOWAT',
+            'qdisc',
+            'sch_fq',
+            'BBR',
+            'TSO/GSO',
+            'bufferbloat',
+          ],
+          notes: (
+            <>
+              <p>
+                Socket buffer tuning requires resolving two opposing forces: <strong>Bandwidth-Delay Product (BDP)</strong>{' '}
+                starvation on high-RTT WAN links versus <strong>host TX bufferbloat</strong> on low-latency proxies:
+              </p>
+              <ol>
+                <li>
+                  <strong>Worked BDP Sizing (10 Gbps, 50 ms RTT):</strong>{' '}
+                  <code>BDP = 10×10^9 bits/s × 0.05 s / 8 = 62.5 MB</code>. If <code>net.ipv4.tcp_rmem</code> max stays
+                  at Linux’s 6 MB default, a single TCP stream can never keep more than 6 MB in flight — throttling
+                  throughput to <code>6 MB / 0.05 s ≈ 960 Mbps</code> (&lt;10% of the 10 Gbps link!). Dynamic Right-Sizing
+                  (DRS, <code>tcp_moderate_rcvbuf=1</code>) scales receive windows up to <code>2 × BDP</code>{' '}
+                  automatically without wasting RAM on idle connections.
+                </li>
+                <li>
+                  <strong>Host TX Bufferbloat (<code>TCP_NOTSENT_LOWAT</code>):</strong> Conversely, letting an edge
+                  HTTP/2 proxy or HFT gateway stuff megabytes into <code>tcp_wmem</code> creates 50–200 ms of head-of-line
+                  queuing delay behind bulk responses. Setting <code>TCP_NOTSENT_LOWAT</code> (e.g., 16–64 KiB) delays{' '}
+                  <code>EPOLLOUT</code> readiness until unsent bytes drain below threshold, while{' '}
+                  <code>qdisc sch_fq</code> + <strong>BBR</strong> paces packets smoothly and <strong>TSO/GSO</strong>{' '}
+                  (TCP / Generic Segmentation Offload) defers 64 KiB → 1500 B slicing to the NIC.
+                </li>
+              </ol>
+              <Callout kind="production" title="Inspecting Live Socket Memory & Kernel Drops">
+                Verify live per-socket buffer pressure via <code>ss -tin</code> (watch{' '}
+                <code>skmem:(r...,rb...,t...,tb...)</code> and <code>notsent:</code>) and pinpoint exact kernel drop
+                locations via <code>pwru</code>, <code>dropwatch</code>, or{' '}
+                <code>perf record -e skb:kfree_skb</code> (<code>SKB_DROP_REASON_SOCKET_RCVBUFF</code>).
+              </Callout>
+            </>
+          ),
+          references: [
             {
               label: 'BBR: Congestion-Based Congestion Control & TCP_NOTSENT_LOWAT',
               authors: 'Neal Cardwell, Yuchung Cheng, Eric Dumazet, Van Jacobson',
@@ -1132,6 +1251,66 @@ export const osNetworkingStackTopic: Topic = {
               year: 2018,
             },
           ],
+        },
+        {
+          id: 'xdp-vs-iptables-bufferbloat-check',
+          title: 'Prediction Check: Why Native XDP_DROP Outperforms iptables by >150×',
+          subtitle: 'Verify where sk_buff allocation and O(N) rule traversal sit in the Linux packet-processing pipeline.',
+          tag: 'Retrieval Check',
+          visual: (
+            <CheckQuestion
+              scenario="A Kubernetes edge node running kube-proxy in iptables mode (10,000 Services) is hit by a 20 Mpps 64-byte UDP flood. Dropping the attack traffic with an iptables DROP rule collapses all cores at ~0.15 Mpps/core, whereas moving the filter to a native XDP_DROP hook drops 20+ Mpps on a single core."
+              prompt="Why does native XDP_DROP sustain >150× higher packet drop throughput than iptables on the exact same NIC and CPU?"
+              options={[
+                {
+                  id: 'a',
+                  label: 'Native XDP executes directly on raw NIC DMA ring pages (xdp_buff) BEFORE sk_buff allocation, GRO, conntrack, or O(N) linear iptables chain traversal',
+                  detail: 'Dropping inside the driver skips ~240 B sk_buff slab alloc/free, L3 routing, and 10,000 sequential rules',
+                },
+                {
+                  id: 'b',
+                  label: 'XDP offloads the eBPF bytecode onto the NIC hardware ASIC so the host CPU never sees the packets',
+                  detail: 'Driver/native XDP runs JIT-compiled on the host CPU inside NAPI poll; NIC offload is separate hardware-specific mode',
+                },
+                {
+                  id: 'c',
+                  label: 'iptables runs in userspace via ptrace, paying two Ring 3 ↔ Ring 0 context switches per packet',
+                  detail: 'iptables/Netfilter runs inside Ring 0 kernel SoftIRQ context, not userspace',
+                },
+                {
+                  id: 'd',
+                  label: 'XDP_DROP disables the IOMMU and DMA rings so the NIC discards frames over PCIe PIO',
+                  detail: 'XDP operates directly on the NAPI RX DMA descriptor ring',
+                },
+              ]}
+              correctId="a"
+              explanation="Every packet reaching Netfilter/iptables has already paid NAPI sk_buff allocation (~240 bytes + slab metadata), L2/L3 header parsing, conntrack lookup, and an O(N) walk across tens of thousands of kube-proxy iptables chains (~0.15 Mpps/core). Native XDP_DROP runs inside the NIC driver’s NAPI poll on the raw xdp_buff page BEFORE sk_buff is ever allocated — dropping malicious packets in ~95 CPU cycles (~20–26 Mpps/core) and freeing the rest of the kernel stack for legitimate traffic."
+            />
+          ),
+          terms: ['XDP_DROP', 'xdp_buff', 'sk_buff', 'iptables', 'kube-proxy', 'conntrack'],
+          notes: (
+            <>
+              <p>
+                Notice how all three mechanisms in Section 7.4.2 fit together as a cost hierarchy:
+              </p>
+              <ul>
+                <li>
+                  <strong>Drop/bounce before <code>sk_buff</code> (Native XDP):</strong> ~20–26 Mpps/core for DDoS
+                  filtering and stateless L4 load balancing.
+                </li>
+                <li>
+                  <strong>Inspect/steer with full <code>sk_buff</code> &amp; O(1) maps (<code>tc</code> eBPF /{' '}
+                  <code>sockmap</code>):</strong> ~4–6 Mpps/core for Cilium Kubernetes networking without{' '}
+                  <code>iptables</code>’s O(N) chain cliff.
+                </li>
+                <li>
+                  <strong>TCP socket delivery &amp; buffer tuning:</strong> Once an accepted flow reaches{' '}
+                  <code>struct sock</code>, size <code>tcp_rmem</code> above <code>2 × BDP</code> for WAN throughput and
+                  cap <code>TCP_NOTSENT_LOWAT</code> to avoid host TX bufferbloat.
+                </li>
+              </ul>
+            </>
+          ),
         },
       ],
     },
@@ -1343,7 +1522,7 @@ export const osNetworkingStackTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A systems engineer switches a C++ RPC server from Level-Triggered (`EPOLLIN`) to Edge-Triggered (`EPOLLIN | EPOLLET`) to cut wakeup overhead. The worker’s read callback calls `recv(fd, buf, 4096, 0)` once per `epoll_wait()` event and immediately returns to `epoll_wait()`. Suddenly, requests larger than 4 KiB hang indefinitely until client timeout."
+              scenario="A systems engineer switches a C++ RPC server from Level-Triggered (EPOLLIN) to Edge-Triggered (EPOLLIN | EPOLLET) to cut wakeup overhead. The worker’s read callback calls recv(fd, buf, 4096, 0) once per epoll_wait() event and immediately returns to epoll_wait(). Suddenly, requests larger than 4 KiB hang indefinitely until client timeout."
               prompt="Why do requests larger than 4 KiB hang forever under EPOLLET?"
               options={[
                 {
@@ -1368,18 +1547,29 @@ export const osNetworkingStackTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="When a 6 KiB RPC request arrives in `sk_receive_queue`, `ep_poll_callback()` adds the FD to `ep->rdllist` once. `epoll_wait()` pops it off `rdllist` and hands it to userspace. Because the worker only calls `recv(fd, buf, 4096)` once, 2 KiB remain unread in the kernel buffer — yet in `EPOLLET` mode the kernel will NOT re-add the FD to `rdllist` unless *new* packets arrive. The client has finished sending and waits for a reply while the server sleeps forever in `epoll_wait()`. The fix is a `for (;;)` drain loop until `recv()` returns `-1` with `EAGAIN` (plus a fairness cap that re-queues the FD in userspace)."
+              explanation="When a 6 KiB RPC request arrives in sk_receive_queue, ep_poll_callback() adds the FD to ep->rdllist once. epoll_wait() pops it off rdllist and hands it to userspace. Because the worker only calls recv(fd, buf, 4096) once, 2 KiB remain unread in the kernel buffer — yet in EPOLLET mode the kernel will NOT re-add the FD to rdllist unless new packets arrive. The client has finished sending and waits for a reply while the server sleeps forever in epoll_wait(). The fix is a for (;;) drain loop until recv() returns -1 with EAGAIN (plus a fairness cap that re-queues the FD in userspace)."
             />
           ),
           terms: ['EPOLLET', 'EAGAIN', 'rdllist', 'sk_receive_queue', 'EPOLLONESHOT'],
           notes: (
-            <p>
-              Compare this with <strong><code>EPOLLONESHOT</code></strong> (distractor D): <code>EPOLLONESHOT</code>{' '}
-              disables an FD after delivering <em>one</em> event (preventing two threads in a shared-<code>epfd</code>{' '}
-              pool from racing on the same TCP stream) and <em>does</em> require <code>EPOLL_CTL_MOD</code> to re-arm.
-              By contrast, <code>EPOLLET</code> stays armed automatically — it simply requires draining the buffer to{' '}
-              <code>EAGAIN</code> before returning to <code>epoll_wait()</code>!
-            </p>
+            <>
+              <p>
+                Under default <strong>Level-Triggered</strong> mode (<code>EPOLLIN</code>), <code>epoll_wait()</code> keeps
+                re-inserting the FD into <code>rdllist</code> as long as <code>sk_receive_queue</code> is non-empty, so
+                a single 4 KiB <code>recv()</code> simply wakes again on the next loop iteration. Under{' '}
+                <strong>Edge-Triggered (<code>EPOLLET</code>)</strong>, the kernel fires only on state transitions (new
+                incoming segments) — so stopping before <code>EAGAIN</code> strands unread bytes forever while the client
+                waits for a response.
+              </p>
+              <p>
+                Compare this with <strong><code>EPOLLONESHOT</code></strong> (distractor D): <code>EPOLLONESHOT</code>{' '}
+                disables an FD after delivering <em>one</em> event (preventing two threads in a shared-<code>epfd</code>{' '}
+                pool from racing on the same TCP stream) and <em>does</em> require <code>EPOLL_CTL_MOD</code> to re-arm.
+                By contrast, <code>EPOLLET</code> stays armed automatically — it simply requires draining the buffer to{' '}
+                <code>EAGAIN</code> (with an anti-starvation per-tick byte cap) before returning to{' '}
+                <code>epoll_wait()</code>!
+              </p>
+            </>
           ),
         },
         {

@@ -349,27 +349,27 @@ export function PciDmaIommuLab() {
           </div>
 
           <div className="lab-grid-3">
-            <div className="panel-box" style={{ padding: '0.55rem 0.65rem' }}>
+            <div className="panel-box" style={{ padding: '0.55rem 0.65rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
                 Host RAM Descriptor Ring
               </div>
-              <div className="mono" style={{ fontSize: '0.76rem', color: curOrderStep.fault ? 'var(--danger)' : 'var(--ok)' }}>
+              <div className="mono" style={{ fontSize: '0.76rem', color: curOrderStep.fault ? 'var(--danger)' : 'var(--ok)', overflowWrap: 'anywhere' }}>
                 {curOrderStep.ramDesc}
               </div>
             </div>
-            <div className="panel-box" style={{ padding: '0.55rem 0.65rem' }}>
+            <div className="panel-box" style={{ padding: '0.55rem 0.65rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
                 PCIe Root Complex / Switch
               </div>
-              <div className="mono" style={{ fontSize: '0.76rem', color: 'var(--accent)' }}>
+              <div className="mono" style={{ fontSize: '0.76rem', color: 'var(--accent)', overflowWrap: 'anywhere' }}>
                 {curOrderStep.pciQueue}
               </div>
             </div>
-            <div className="panel-box" style={{ padding: '0.55rem 0.65rem' }}>
+            <div className="panel-box" style={{ padding: '0.55rem 0.65rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
                 NIC / NVMe Device View
               </div>
-              <div className="mono" style={{ fontSize: '0.76rem', color: curOrderStep.fault ? 'var(--danger)' : 'var(--text)' }}>
+              <div className="mono" style={{ fontSize: '0.76rem', color: curOrderStep.fault ? 'var(--danger)' : 'var(--text)', overflowWrap: 'anywhere' }}>
                 {curOrderStep.deviceSees}
               </div>
             </div>
@@ -455,7 +455,7 @@ export function PciDmaIommuLab() {
           </div>
 
           <div className="lab-grid-2">
-            <div className="panel-box" style={{ padding: '0.55rem 0.7rem' }}>
+            <div className="panel-box" style={{ padding: '0.55rem 0.7rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
                 Hardware Mechanism &amp; IOTLB Effect
               </div>
@@ -463,7 +463,7 @@ export function PciDmaIommuLab() {
                 {iommuResult.iotlbInfo}
               </div>
             </div>
-            <div className="panel-box" style={{ padding: '0.55rem 0.7rem' }}>
+            <div className="panel-box" style={{ padding: '0.55rem 0.7rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
                 Kernel / sysfs Diagnostic Output
               </div>
@@ -476,6 +476,7 @@ export function PciDmaIommuLab() {
                   padding: '0.4rem 0.5rem',
                   borderRadius: 'var(--radius-xs)',
                   border: '1px solid var(--border)',
+                  overflowWrap: 'anywhere',
                 }}
               >
                 {iommuResult.dmesg}
@@ -544,7 +545,7 @@ export function PciDmaIommuLab() {
           </div>
 
           <div className="lab-grid-2">
-            <div className="panel-box" style={{ padding: '0.55rem 0.7rem' }}>
+            <div className="panel-box" style={{ padding: '0.55rem 0.7rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', marginBottom: '0.35rem' }}>
                 <HardDrive size={13} /> Coherent LLC &amp; Interrupt Telemetry
               </div>
@@ -586,7 +587,7 @@ export function PciDmaIommuLab() {
               </div>
             </div>
 
-            <div className="panel-box" style={{ padding: '0.55rem 0.7rem', display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+            <div className="panel-box" style={{ padding: '0.55rem 0.7rem', display: 'flex', flexDirection: 'column', gap: '0.4rem', minWidth: 0 }}>
               <div className="panel-box-title" style={{ marginBottom: 0 }}>
                 Staff Production Tuning Playbook
               </div>

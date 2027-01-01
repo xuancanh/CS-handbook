@@ -1214,7 +1214,7 @@ export function HttpQuicHolLab() {
                   key={meta.asset}
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'minmax(112px, 130px) 1fr auto',
+                    gridTemplateColumns: 'minmax(112px, 130px) minmax(0, 1fr) auto',
                     alignItems: 'center',
                     gap: '0.55rem',
                     padding: '0.42rem 0.55rem',
@@ -1238,7 +1238,7 @@ export function HttpQuicHolLab() {
                         : 'var(--bg-subtle)',
                   }}
                 >
-                  <div>
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: '0.79rem', fontWeight: 700, color: meta.colorVar }}>
                       {meta.idLabel}
                     </div>
@@ -1248,7 +1248,7 @@ export function HttpQuicHolLab() {
                   </div>
 
                   {/* 3 chunk slots */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.3rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.3rem', minWidth: 0 }}>
                     {states.map((st, idx) => {
                       const bg =
                         st === 'delivered'
@@ -1287,6 +1287,7 @@ export function HttpQuicHolLab() {
                           key={idx}
                           className="mono"
                           style={{
+                            minWidth: 0,
                             textAlign: 'center',
                             fontSize: '0.7rem',
                             fontWeight: 650,

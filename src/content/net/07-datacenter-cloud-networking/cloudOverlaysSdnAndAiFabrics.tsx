@@ -126,7 +126,7 @@ function IpMulticastHftSvg() {
       </text>
 
       {/* Fan-out lines to 4 Trading Firms */}
-      {[120, 326, 534, 740].map((tx) => (
+      {[114, 324, 534, 744].map((tx) => (
         <g key={tx}>
           <line x1="430" y1="120" x2={tx} y2="152" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#mcOk)" />
           <line x1={tx - 16} y1="152" x2="412" y2="120" stroke="var(--warn)" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.65" />
@@ -134,18 +134,18 @@ function IpMulticastHftSvg() {
       ))}
 
       {[
-        { x: 30, title: 'Firm #1 Engine', sub: 'IGMPv3 Join (S,G)' },
-        { x: 236, title: 'Firm #128 Engine', sub: 'IGMPv3 Join (S,G)' },
-        { x: 444, title: 'Firm #350 Engine', sub: 'IGMPv3 Join (S,G)' },
-        { x: 650, title: 'Firm #500 Engine', sub: 'IGMPv3 Join (S,G)' },
+        { x: 16, title: 'Firm #1 Engine', sub: 'IGMPv3 (S,G)' },
+        { x: 226, title: 'Firm #128 Engine', sub: 'IGMPv3 (S,G)' },
+        { x: 436, title: 'Firm #350 Engine', sub: 'IGMPv3 (S,G)' },
+        { x: 646, title: 'Firm #500 Engine', sub: 'IGMPv3 (S,G)' },
       ].map((f) => (
         <g key={f.title}>
-          <rect x={f.x} y="155" width="180" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.4" />
-          <text x={f.x + 90} y="170" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
+          <rect x={f.x} y="155" width="196" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" strokeWidth="1.4" />
+          <text x={f.x + 98} y="170" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
             {f.title}
           </text>
-          <text x={f.x + 90} y="183" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
-            {f.sub} · Equal Arrival Δ &lt;10 ns
+          <text x={f.x + 98} y="183" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--ok)">
+            {f.sub} · Δ &lt;10 ns
           </text>
         </g>
       ))}
@@ -240,7 +240,7 @@ function SdnControlDataPlaneSvg() {
         </marker>
       </defs>
 
-      <rect x="140" y="8" width="580" height="58" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <rect x="100" y="8" width="660" height="58" rx="10" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
       <text x="430" y="30" textAnchor="middle" fontSize="11.3" fontWeight="700" fill="var(--purple)">
         Centralized SDN Control Plane (Global Topology + Traffic Engineering Solver)
       </text>
@@ -248,7 +248,7 @@ function SdnControlDataPlaneSvg() {
         Google B4 TE Server (Inter-DC WAN) · Google Andromeda Controller (Cloud VPCs)
       </text>
 
-      {[155, 430, 705].map((x) => (
+      {[140, 430, 720].map((x) => (
         <line
           key={x}
           x1={x}
@@ -261,21 +261,21 @@ function SdnControlDataPlaneSvg() {
           markerEnd="url(#sdnArrow)"
         />
       ))}
-      <rect x="275" y="75" width="310" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <rect x="240" y="75" width="380" height="20" rx="10" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
       <text x="430" y="89" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
         Southbound APIs: OpenFlow (Match-Action) / P4Runtime / gRPC
       </text>
 
       {[
-        { x: 30, title: 'WAN Switch / Router', sub: 'Weighted Multi-Path Tunnels (98% Util)' },
-        { x: 300, title: 'Host Virtual Switch', sub: 'Copilot Direct Fast-Path (+ Hoverboard Cold Fallback)' },
-        { x: 590, title: 'DPU / SmartNIC ASIC', sub: 'Hardware Match-Action Cache (<10 µs)' },
+        { x: 16, w: 248, title: 'WAN Switch / Router', sub: 'Weighted Multi-Path Tunnels (98% Util)' },
+        { x: 280, w: 300, title: 'Host Virtual Switch', sub: 'Copilot Direct Fast-Path (+ Hoverboard Cold Fallback)' },
+        { x: 596, w: 248, title: 'DPU / SmartNIC ASIC', sub: 'Hardware Match-Action Cache (<10 µs)' },
       ].map((n) => (
         <g key={n.title}>
           <rect
             x={n.x}
             y="108"
-            width={n.title === 'Host Virtual Switch' ? 270 : 240}
+            width={n.w}
             height="56"
             rx="8"
             fill="var(--bg-elevated)"
@@ -283,7 +283,7 @@ function SdnControlDataPlaneSvg() {
             strokeWidth="1.6"
           />
           <text
-            x={n.x + (n.title === 'Host Virtual Switch' ? 135 : 120)}
+            x={n.x + n.w / 2}
             y="130"
             textAnchor="middle"
             fontSize="10"
@@ -293,10 +293,10 @@ function SdnControlDataPlaneSvg() {
             {n.title}
           </text>
           <text
-            x={n.x + (n.title === 'Host Virtual Switch' ? 135 : 120)}
+            x={n.x + n.w / 2}
             y="148"
             textAnchor="middle"
-            fontSize="8.1"
+            fontSize="8.0"
             fontFamily="var(--font-mono)"
             fill="var(--text-muted)"
           >
@@ -334,31 +334,31 @@ function LinuxEbpfPipelineSvg() {
       </defs>
 
       {/* Top Row: User-space Control Plane -> Verifier/JIT -> O(1) BPF Maps */}
-      <rect x="16" y="8" width="246" height="48" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="139" y="27" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
+      <rect x="12" y="8" width="224" height="48" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
+      <text x="124" y="27" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
         User-Space CNI (Cilium Agent)
       </text>
-      <text x="139" y="43" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="124" y="43" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Compiles C/Rust → eBPF Bytecode
       </text>
 
-      <line x1="262" y1="32" x2="298" y2="32" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#ebpfPurp)" />
+      <line x1="236" y1="32" x2="256" y2="32" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#ebpfPurp)" />
 
-      <rect x="302" y="8" width="252" height="48" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="428" y="27" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">
+      <rect x="260" y="8" width="316" height="48" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="418" y="27" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--purple)">
         Kernel eBPF Verifier + JIT Compiler
       </text>
-      <text x="428" y="43" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="418" y="43" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
         Proves bounded loops &amp; safe memory → Native x86/ARM
       </text>
 
-      <line x1="554" y1="32" x2="590" y2="32" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#ebpfPurp)" />
+      <line x1="576" y1="32" x2="596" y2="32" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#ebpfPurp)" />
 
-      <rect x="594" y="8" width="250" height="48" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="719" y="27" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
+      <rect x="600" y="8" width="248" height="48" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="724" y="27" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         Shared O(1) BPF Maps (Hash / LPM)
       </text>
-      <text x="719" y="43" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="724" y="43" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
         Lockless Service &amp; Policy Tables (µs updates!)
       </text>
 
@@ -497,7 +497,7 @@ function AiCollectivesTrafficSvg() {
       ))}
 
       {/* Hot Expert Target */}
-      <rect x="544" y="124" width="200" height="36" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
+      <rect x="514" y="124" width="260" height="36" rx="7" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="1.8" />
       <text x="644" y="140" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--danger)">
         Hot Expert GPU (N-to-1 Incast!)
       </text>
@@ -789,18 +789,18 @@ function RailAndPacketTrimmingSvg() {
 
       {/* Receiver Pull Credit + Selective NACK back to Sender */}
       <path d="M 799 88 L 799 116 L 518 116 L 518 92" fill="none" stroke="var(--purple)" strokeWidth="2" markerEnd="url(#trimPurp)" />
-      <rect x="552" y="104" width="214" height="22" rx="10" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <rect x="544" y="104" width="230" height="22" rx="10" fill="var(--purple-soft)" stroke="var(--purple-border)" />
       <text x="659" y="118" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
         Instant 1-RTT NACK + Pull Credit Pacing
       </text>
 
       {/* Bottom Summary Box */}
-      <rect x="476" y="138" width="364" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="658" y="154" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--ok)">
+      <rect x="470" y="138" width="374" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="657" y="154" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--ok)">
         Zero Timeout Stalls · Zero PFC Pause Deadlocks!
       </text>
-      <text x="658" y="169" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
-        NIC places out-of-order packets into HBM by offset &amp; retransmits only trimmed seq#
+      <text x="657" y="169" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text)">
+        NIC writes out-of-order packets to HBM by offset &amp; resends trimmed seq#
       </text>
     </svg>
   );
@@ -815,61 +815,61 @@ function ScaleUpVsScaleOutSvg() {
       aria-label="Comparison of Scale-Up coherent memory domains using NVLink and UALink versus Scale-Out cluster RDMA and packet-sprayed fabrics including InfiniBand, Spectrum-X, UEC, AWS EFA SRD, and Google Falcon"
     >
       {/* Left: Scale-Up Coherent Domain */}
-      <rect x="10" y="8" width="390" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="205" y="28" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+      <rect x="10" y="8" width="376" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
+      <text x="198" y="28" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--ok)">
         Scale-Up Domain (Intra-Node / Rack-Scale)
       </text>
-      <text x="205" y="43" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="198" y="43" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Coherent Load/Store Memory Semantics · Tensor Parallelism
       </text>
 
-      <rect x="26" y="54" width="358" height="42" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="205" y="71" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
+      <rect x="22" y="54" width="352" height="42" rx="7" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="198" y="71" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--ok)">
         NVIDIA NVLink 5 / NVSwitch (GB200 NVL72)
       </text>
-      <text x="205" y="86" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="198" y="86" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
         72 GPUs · 1.8 TB/s (14.4 Tbps) per GPU · Sub-µs Load/Store
       </text>
 
-      <rect x="26" y="106" width="358" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="205" y="123" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--accent)">
+      <rect x="22" y="106" width="352" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="198" y="123" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--accent)">
         Open UALink (Ultra Accelerator Link)
       </text>
-      <text x="205" y="138" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="198" y="138" textAnchor="middle" fontSize="8.0" fontFamily="var(--font-mono)" fill="var(--text)">
         Open multi-vendor scale-up standard (AMD, Intel, AWS, Google, Meta)
       </text>
 
-      <text x="205" y="173" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
-        Reach: 8–72+ GPUs (Copper Backplane) · Bandwidth: ~10–14 Tbps/GPU
+      <text x="198" y="173" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+        Reach: 8–72+ GPUs (Copper Backplane) · ~10–14 Tbps/GPU
       </text>
 
       {/* Right: Scale-Out Cluster Fabric */}
-      <rect x="416" y="8" width="434" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
-      <text x="633" y="28" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--purple)">
+      <rect x="398" y="8" width="452" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.6" />
+      <text x="624" y="28" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--purple)">
         Scale-Out Fabric (Inter-Rack · 10k–100k+ GPUs)
       </text>
-      <text x="633" y="43" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="624" y="43" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         RDMA / Reliable Multipath Datagrams · Data, Pipeline &amp; MoE Parallelism
       </text>
 
       {[
-        { y: 54, name: 'InfiniBand (NDR / XDR)', desc: 'Credit-based lossless, Subnet Manager adaptive routing', c: 'var(--accent)' },
-        { y: 84, name: 'Spectrum-X & UEC 1.0', desc: 'Ethernet packet spraying + NIC direct placement + trim', c: 'var(--purple)' },
-        { y: 114, name: 'AWS EFA / SRD (Nitro)', desc: 'Multipath out-of-order reliable datagrams in Nitro silicon', c: 'var(--warn)' },
-        { y: 144, name: 'Google Falcon (Hardware)', desc: 'Hardware reliable multipath transport (RDMA + NVMe-oF + Swift)', c: 'var(--ok)' },
+        { y: 54, name: 'InfiniBand (NDR / XDR)', desc: 'Credit-based lossless + SM adaptive routing', c: 'var(--accent)' },
+        { y: 84, name: 'Spectrum-X & UEC 1.0', desc: 'Ethernet packet spraying + direct HBM DMA', c: 'var(--purple)' },
+        { y: 114, name: 'AWS EFA / SRD (Nitro)', desc: 'Multipath out-of-order reliable datagrams', c: 'var(--warn)' },
+        { y: 144, name: 'Google Falcon (HW)', desc: 'Hardware multipath RDMA + NVMe-oF + Swift', c: 'var(--ok)' },
       ].map((f) => (
         <g key={f.name}>
-          <rect x="430" y={f.y} width="406" height="25" rx="5" fill="var(--bg-subtle)" stroke={f.c} strokeWidth="1.2" />
-          <text x="440" y={f.y + 16} fontSize="8.5" fontWeight="700" fill={f.c}>
+          <rect x="410" y={f.y} width="428" height="25" rx="5" fill="var(--bg-subtle)" stroke={f.c} strokeWidth="1.2" />
+          <text x="420" y={f.y + 16} fontSize="8.5" fontWeight="700" fill={f.c}>
             {f.name}:
           </text>
-          <text x="582" y={f.y + 16} fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text)">
+          <text x="546" y={f.y + 16} fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text)">
             {f.desc}
           </text>
         </g>
       ))}
 
-      <text x="633" y="182" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+      <text x="624" y="182" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
         Reach: Thousands of Racks (Optical Clos) · 400–800 Gbps / GPU
       </text>
     </svg>
@@ -1035,8 +1035,9 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     <div className="panel-box-title">Underlay vs. Overlay (VTEP)</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Physical Clos switches route only hypervisor{' '}
-                      <strong>VTEP (VXLAN Tunnel Endpoint)</strong> IPs; tenant VPCs live
-                      in the overlay so VMs migrate freely.
+                      <strong>VTEP (VXLAN — Virtual Extensible LAN — Tunnel Endpoint)</strong>{' '}
+                      IPs; tenant <strong>VPCs (Virtual Private Clouds)</strong> live in the
+                      overlay so VMs migrate freely.
                     </p>
                   </div>
                 </Fragment>
@@ -1044,9 +1045,10 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.52rem 0.75rem' }}>
                     <div className="panel-box-title">Why Geneve Won Clouds</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>Geneve</strong> (AWS VPC, <strong>OVN</strong> — Open Virtual
-                      Network, Cilium) adds extensible TLV options for security-group IDs
-                      and telemetry beyond VXLAN&apos;s fixed 8 B header.
+                      <strong>Geneve</strong> (Generic Network Virtualization Encapsulation —
+                      AWS VPC, <strong>OVN</strong> Open Virtual Network, Cilium) adds
+                      extensible <strong>TLV (Type-Length-Value)</strong> options for
+                      security-group IDs beyond VXLAN&apos;s fixed 8 B header.
                     </p>
                   </div>
                 </Fragment>
@@ -1055,8 +1057,10 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     <div className="panel-box-title">Exact 50-Byte MTU Math</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <code>20B Outer IP + 8B UDP + 8B VXLAN + 14B Inner Eth = 50 B</code>.
-                      (Outer Eth is outside L3 MTU!) On 1500 B underlay, inner VM MTU must
-                      drop to <strong>1450 B</strong>.
+                      (Outer Eth is outside L3 MTU!) Drop inner MTU 1500 →{' '}
+                      <strong>1450 B</strong> to prevent <strong>DF=1 (Don&apos;t Fragment
+                      bit)</strong> drops &amp; <strong>PMTUD (Path MTU Discovery)</strong>{' '}
+                      blackholes.
                     </p>
                   </div>
                 </Fragment>
@@ -1151,8 +1155,9 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     <div className="panel-box" style={{ padding: '0.5rem 0.85rem' }}>
                       <div className="panel-box-title">Type-2 (MAC+IP) &amp; ARP Suppression</div>
                       <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        Leafs advertise learned VM <code>MAC+IP → VTEP</code> in BGP; remote
-                        Leafs answer local ARP directly (<strong>zero ARP broadcasts</strong>).
+                        Via <strong>BGP EVPN (Ethernet VPN)</strong>, Leafs advertise VM{' '}
+                        <code>MAC+IP → VTEP</code> in BGP; remote Leafs answer local ARP
+                        directly (<strong>zero ARP broadcasts</strong>).
                       </p>
                     </div>
                   </Fragment>
@@ -1262,9 +1267,12 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.56rem 0.8rem' }}>
                     <div className="panel-box-title">Exchange Fairness (ITCH / MDP 3.0)</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Binary order-book feeds (<strong>NASDAQ ITCH</strong>,{' '}
-                      <strong>CME MDP 3.0</strong>) use UDP multicast + equal-length fiber
-                      for nanosecond fairness (HFT kernel bypass → <strong>Chapter 9</strong>).
+                      <strong>HFT (High-Frequency Trading)</strong> feeds (<strong>NASDAQ
+                      ITCH</strong>, <strong>CME MDP 3.0</strong>) use UDP multicast +
+                      equal-length fiber, and ingest ticks via <strong>kernel bypass</strong>{' '}
+                      (<code>DPDK</code>, <code>AF_XDP</code>, <code>OpenOnload</code> —
+                      polling NIC rings directly from user space to skip OS interrupts &amp;
+                      socket copies; Ch 9).
                     </p>
                   </div>
                 </Fragment>
@@ -1289,8 +1297,11 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                 microseconds ahead of Firm #500 — violating exchange fairness rules! Using
                 PIM-SM over cut-through switches and equal-length fiber reels guarantees
                 sub-10 ns arrival skew. On the receiving server, HFT firms ingest these UDP
-                multicast ticks with <strong>user-space kernel bypass</strong> (Solarflare
-                OpenOnload, DPDK, or FPGAs) — covered deeply in <strong>Chapter 9</strong>.
+                multicast ticks with <strong>user-space kernel bypass</strong> (Solarflare{' '}
+                <code>OpenOnload</code>, <code>DPDK</code>, <code>AF_XDP</code>, or FPGAs),
+                which polls NIC receive rings directly from user space to skip OS interrupts,
+                context switches, and kernel socket buffer copies — covered deeply in{' '}
+                <strong>Chapter 9</strong>.
               </Callout>
             </>
           ),
@@ -1338,7 +1349,8 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <strong>DPU</strong> (Data Processing Unit) / <strong>IPU</strong>{' '}
                       (Infrastructure PU) cards present <strong>SR-IOV</strong> (hardware-sliced
-                      virtual NICs) &amp; <strong>NVMe-oF</strong> (NVMe over Fabrics) to VMs.
+                      virtual NICs) &amp; <strong>NVMe-oF</strong> (Non-Volatile Memory
+                      Express over Fabrics) to VMs.
                     </p>
                   </div>
                 </Fragment>
@@ -1434,10 +1446,11 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     <div className="panel-box" style={{ padding: '0.52rem 0.8rem' }}>
                       <div className="panel-box-title">iSCSI/NFS → NVMe/TCP → NVMe-oF/RDMA</div>
                       <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        Legacy <strong>iSCSI/NFS</strong> choke on single-queue SCSI locks
-                        and kernel copies. <strong>NVMe/TCP</strong> scales across standard
-                        Ethernet; <strong>NVMe-oF/RDMA</strong> achieves near-local SSD
-                        latency (~50 µs) for Aurora/EBS/Ceph pools!
+                        Legacy <strong>iSCSI</strong> (Internet SCSI over TCP) &amp;{' '}
+                        <strong>NFS</strong> (Network File System) choke on single-queue
+                        locks and kernel copies. <strong>NVMe/TCP</strong> scales across
+                        standard Ethernet; <strong>NVMe-oF/RDMA</strong> achieves ~50 µs
+                        latency for Aurora/EBS/Ceph!
                       </p>
                     </div>
                   </Fragment>
@@ -1447,7 +1460,8 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                       <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                         Isolating storage onto a dedicated <strong>Jumbo Frame (9000 B)</strong>{' '}
                         network cuts packet headers &amp; interrupts <strong>6×</strong> per
-                        64 KB database page and shields IOPS from frontend traffic bursts.
+                        64 KB database page and shields <strong>IOPS (I/O Operations Per
+                        Second)</strong> from frontend bursts.
                       </p>
                     </div>
                   </Fragment>
@@ -1455,9 +1469,10 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     <div className="panel-box" style={{ padding: '0.52rem 0.8rem' }}>
                       <div className="panel-box-title">Cross-AZ Egress Tax &amp; p99 Latency Budget</div>
                       <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        Cross-AZ fiber adds <strong>0.5–2 ms RTT</strong> per synchronous
-                        quorum write AND costs <strong>~$0.01–$0.02/GB each way</strong> —
-                        a multi-million-dollar bill if chatty services ignore AZ affinity!
+                        Cross-<strong>AZ (Availability Zone)</strong> fiber adds{' '}
+                        <strong>0.5–2 ms RTT</strong> per synchronous quorum write AND costs{' '}
+                        <strong>~$0.01–$0.02/GB each way</strong> — a multi-million-dollar
+                        bill if chatty services ignore AZ affinity!
                       </p>
                     </div>
                   </Fragment>
@@ -1553,12 +1568,46 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Quick CLI verification on a suspect pod: run{' '}
-              <code>ping -M do -s 1422 &lt;remote-pod-ip&gt;</code> (1422 + 28 IP/ICMP =
-              1450 B — succeeds) vs. <code>ping -M do -s 1472 &lt;remote-pod-ip&gt;</code>{' '}
-              (1500 B — fails 100%).
-            </p>
+            <>
+              <p>
+                <strong>Scenario Breakdown:</strong> Small packets (120-byte{' '}
+                <code>/healthz</code> probes and TCP SYN/ACK handshakes) succeed across a
+                VXLAN Kubernetes cluster on a 1500-byte Ethernet underlay, while &gt;2 KB
+                HTTPS JSON responses hang indefinitely.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why D is correct:</strong> VXLAN adds exactly 50 bytes inside the
+                  1500-byte L3 IP MTU (<code>20B Outer IP + 8B UDP + 8B VXLAN + 14B Inner
+                  Eth</code>). If pod interfaces stay at MTU 1500, full-MSS TCP segments
+                  inflate to 1550 bytes and get silently dropped at underlay switches when{' '}
+                  <code>DF=1</code> is set and ICMP Fragmentation Needed messages are
+                  filtered (PMTUD blackhole).
+                </li>
+                <li>
+                  <strong>Why A is wrong:</strong> VXLAN uses a 24-bit VNI supporting ~16.7
+                  million isolated networks (4,094 is the 12-bit 802.1Q VLAN limit), and
+                  pod count does not silently break &gt;2 KB payloads while passing 120 B
+                  probes.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> Linear <code>iptables</code> CPU stalls
+                  delay connection setup or packet forwarding across all packet sizes —
+                  they do not selectively drop responses above 2 KB while passing 120 B
+                  probes cleanly.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> VXLAN encapsulates the entire inner frame
+                  unchanged; UDP port 4789 never inspects or strips TCP SACK options.
+                </li>
+              </ul>
+              <p>
+                Quick CLI verification on a suspect pod: run{' '}
+                <code>ping -M do -s 1422 &lt;remote-pod-ip&gt;</code> (1422 + 28 IP/ICMP =
+                1450 B — succeeds) vs. <code>ping -M do -s 1472 &lt;remote-pod-ip&gt;</code>{' '}
+                (1500 B — fails 100%).
+              </p>
+            </>
           ),
         },
         {
@@ -1589,17 +1638,27 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.58rem 0.82rem', height: '100%', borderColor: 'var(--purple-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
-                      Deep Dive in Chapter 8 (10-sdn-programmable-dataplanes)
+                      SDN Building Blocks Preview (Deep Dive in Chapter 8)
                     </div>
-                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Dedicated <strong>Chapter 8</strong> unpacks OpenFlow TCAM tables &amp;
-                      Raft-replicated controllers (<code>ONOS</code>/<code>OVN</code>),{' '}
-                      <code>OVS</code> Megaflows &amp; SmartNIC <code>TC flower</code> offload,{' '}
-                      <strong>Google B4</strong> &amp; <strong>Microsoft SWAN</strong> WAN TE,{' '}
-                      <strong>Andromeda/Nitro</strong>, <strong>P4/PISA + INT</strong>, and{' '}
-                      <strong>Formal Verification</strong>—leaving Topic 7.2 focused on host{' '}
-                      <strong>eBPF</strong> and <strong>AI GPU fabrics</strong> next.
-                    </p>
+                    <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.42 }}>
+                      <li>
+                        <strong>OpenFlow TCAM &amp; ONOS/OVN:</strong> Wildcard hardware
+                        match-action tables pushed by Raft-replicated SDN controllers.
+                      </li>
+                      <li>
+                        <strong>OVS Megaflows &amp; TC flower:</strong> Wildcard kernel/NIC
+                        flow caches offloading virtual switching onto SmartNICs.
+                      </li>
+                      <li>
+                        <strong>B4 / SWAN &amp; P4/PISA + INT:</strong> Centralized WAN
+                        traffic engineering plus programmable switch parsers &amp; in-band
+                        per-hop telemetry.
+                      </li>
+                      <li>
+                        <strong>HSA / VeriFlow / Batfish:</strong> Formal verification tools
+                        proving reachability &amp; loop-freedom before rules hit production.
+                      </li>
+                    </ul>
                   </div>
                 </Fragment>
               </div>
@@ -1608,20 +1667,43 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the clean architectural seam: here in <strong>Chapter 7</strong> we study
-                the physical Clos topology, VXLAN/Geneve overlays, and DPU hardware boundaries,
-                then transition into host-level Linux eBPF (next two slides) and{' '}
-                <strong>AI GPU training fabrics</strong> (Section 7.2.2).
+                Walk step-by-step down <strong><code>SdnControlDataPlaneSvg</code></strong>{' '}
+                to see how SDN separates the network brain from line-rate forwarding:
               </p>
+              <ol>
+                <li>
+                  <strong>Centralized SDN Control Plane (TE Solver):</strong> At the top,
+                  controllers like <strong>Google B4</strong> (inter-DC WAN Traffic
+                  Engineering solver) and <strong>Google Andromeda</strong> (cloud VPC
+                  controller) maintain a global topology and demand view, solving optimal
+                  paths and tenant policies centrally.
+                </li>
+                <li>
+                  <strong>Southbound APIs (<code>OpenFlow</code>, <code>P4Runtime</code>,{' '}
+                  <code>gRPC</code>):</strong> The controller compiles routes and security
+                  rules into Match–Action table entries and pushes them down over standard
+                  southbound RPC protocols.
+                </li>
+                <li>
+                  <strong>Three Heterogeneous Data-Plane Targets:</strong> (a){' '}
+                  <em>WAN Switches/Routers</em> install weighted multi-path tunnels to
+                  drive expensive inter-DC fibers to ~98% utilization; (b){' '}
+                  <em>Host Virtual Switches</em> run Andromeda&apos;s Copilot direct
+                  fast-path (with Hoverboard cold fallback); and (c){' '}
+                  <em>DPU/SmartNIC ASICs</em> execute cached hardware Match–Action lookups
+                  in under 10 µs.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Static Stability & Chapter 8 Deep Dive">
                 A golden invariant across every SDN system (detailed in{' '}
                 <strong>Chapter 8 — Software-Defined Networking &amp; Programmable Data Planes</strong>,{' '}
                 <code>10-sdn-programmable-dataplanes</code>) is <strong>headless data-plane survivability</strong>:
                 the data plane must keep forwarding on cached state if the centralized controller
-                crashes or partitions. Chapter 8 covers OpenFlow Match–Action pipelines, OVN/ONOS
-                Raft consensus, OVS Megaflows/DPDK, Google B4/SWAN multi-commodity flow TE,
+                crashes or partitions. Chapter 8 unpacks OpenFlow TCAM tables, ONOS/OVN Raft
+                consensus, OVS Megaflows/DPDK, Google B4/SWAN multi-commodity flow TE,
                 Andromeda/Nitro VPC virtualization, RMT/PISA/P4_16 + INT, and formal verification
-                (HSA/VeriFlow/Batfish).
+                (HSA/VeriFlow/Batfish) — while Topic 7.2 finishes host <strong>eBPF</strong>{' '}
+                and <strong>AI GPU fabrics</strong> next.
               </Callout>
             </>
           ),
@@ -1643,9 +1725,10 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.55rem 0.78rem' }}>
                     <div className="panel-box-title">Verifier + JIT Safety</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Before loading, the kernel <strong>Verifier</strong> proves bounded
-                      loops &amp; valid pointers (cannot panic kernel!); the{' '}
-                      <strong>JIT</strong> compiles bytecode to native CPU instructions.
+                      For <strong>eBPF</strong> (Extended Berkeley Packet Filter), the kernel{' '}
+                      <strong>Verifier</strong> proves bounded loops &amp; safe pointers;
+                      the <strong>JIT</strong> (Just-In-Time compiler) emits native CPU
+                      instructions.
                     </p>
                   </div>
                 </Fragment>
@@ -1653,10 +1736,10 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.55rem 0.78rem' }}>
                     <div className="panel-box-title">Key Hook Points (XDP / TC / cgroup)</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>XDP</strong> runs in the NIC driver (Katran, NodePort DSR);{' '}
-                      <strong>TC</strong> enforces pod policy; <strong>cgroup</strong>{' '}
-                      (container group) hooks <code>connect()</code> to avoid per-packet{' '}
-                      <strong>DNAT/SNAT</strong>!
+                      <strong>XDP</strong> (eXpress Data Path) runs in the NIC driver;{' '}
+                      <strong>TC</strong> (Traffic Control) enforces L2/L3 policy;{' '}
+                      <strong>cgroup</strong> (container group) hooks <code>connect()</code>{' '}
+                      to skip per-packet <strong>DNAT/SNAT</strong>!
                     </p>
                   </div>
                 </Fragment>
@@ -1725,42 +1808,44 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: '1.38fr 1fr',
+                gridTemplateColumns: 'minmax(0, 1.38fr) minmax(0, 1fr)',
                 gap: '0.75rem',
                 alignItems: 'start',
               }}
             >
-              <CodeWalkthrough
-                title="Cilium Socket-Level Service LB (Linux eBPF)"
-                filename="bpf_sock.c"
-                language="c"
-                code={CILIUM_EBPF_CODE}
-                steps={[
-                  {
-                    title: 'Hook connect() via cgroup',
-                    lines: [2, 3, 4, 5, 6],
-                    tag: 'Zero Per-Packet NAT',
-                    explanation:
-                      'Cilium hooks connect() ONCE when a pod dials a ClusterIP — skipping per-packet netfilter NAT completely.',
-                  },
-                  {
-                    title: 'O(1) BPF Hash Map Lookup',
-                    lines: [8, 9, 10],
-                    tag: 'Constant Time',
-                    explanation:
-                      'Even at 50,000 Services, bpf_map_lookup_elem() runs in O(1) nanoseconds instead of scanning O(N) iptables chains.',
-                  },
-                  {
-                    title: 'Direct Pod-to-Pod Path',
-                    lines: [12, 13, 14, 16, 17, 18],
-                    tag: 'Bypass iptables',
-                    explanation:
-                      'Rewrites ctx->user_ip4 directly to the chosen backend Pod IP so subsequent send()/recv() fly straight to the Pod!',
-                  },
-                ]}
-              />
+              <div style={{ minWidth: 0 }}>
+                <CodeWalkthrough
+                  title="Cilium Socket-Level Service LB (Linux eBPF)"
+                  filename="bpf_sock.c"
+                  language="c"
+                  code={CILIUM_EBPF_CODE}
+                  steps={[
+                    {
+                      title: 'Hook connect() via cgroup',
+                      lines: [2, 3, 4, 5, 6],
+                      tag: 'Zero Per-Packet NAT',
+                      explanation:
+                        'Cilium hooks connect() ONCE when a pod dials a ClusterIP — skipping per-packet netfilter NAT completely.',
+                    },
+                    {
+                      title: 'O(1) BPF Hash Map Lookup',
+                      lines: [8, 9, 10],
+                      tag: 'Constant Time',
+                      explanation:
+                        'Even at 50,000 Services, bpf_map_lookup_elem() runs in O(1) nanoseconds instead of scanning O(N) iptables chains.',
+                    },
+                    {
+                      title: 'Direct Pod-to-Pod Path',
+                      lines: [12, 13, 14, 16, 17, 18],
+                      tag: 'Bypass iptables',
+                      explanation:
+                        'Rewrites ctx->user_ip4 directly to the chosen backend Pod IP so subsequent send()/recv() fly straight to the Pod!',
+                    },
+                  ]}
+                />
+              </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', minWidth: 0 }}>
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.55rem 0.78rem' }}>
                     <div className="panel-box-title">kube-proxy iptables Reload Cliff</div>
@@ -1881,11 +1966,40 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Together, DPUs (hardware isolation below the OS) and eBPF (safe programmable
-              hooks inside Linux) form the modern two-layer foundation of cloud-native
-              infrastructure networking.
-            </p>
+            <>
+              <p>
+                <strong>Scenario Breakdown:</strong> You must fix both (1) 25-second routing
+                stalls and 100% <code>kube-proxy</code> CPU on a 12,000-Service cluster
+                during autoscaling, and (2) bare-metal multi-tenant security where even a
+                tenant with <code>root</code> on the host OS must not bypass VPC firewalls.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why B is correct:</strong> Cilium replaces linear{' '}
+                  <code>iptables</code> chains and full-table <code>iptables-restore</code>{' '}
+                  locks with lockless <MathFormula tex="O(1)" /> BPF Hash Maps updated
+                  incrementally in microseconds. Meanwhile, a PCIe-isolated DPU (AWS Nitro,
+                  NVIDIA BlueField) runs VPC firewalls and Geneve encap on separate ARM/ASIC
+                  silicon outside the host CPU&apos;s memory and trust boundary.
+                </li>
+                <li>
+                  <strong>Why A is wrong:</strong> Spanning Tree Protocol is a Layer-2 loop
+                  blocker that disables redundant uplinks, and raising <code>iptables</code>{' '}
+                  limits still leaves linear <MathFormula tex="O(N)" /> rule scans and
+                  atomic reload stalls intact.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> 802.1Q VLANs support only 4,094 IDs (not
+                  16 million — that is VXLAN&apos;s 24-bit VNI), and host-RAM firewalls can
+                  be bypassed by a root tenant on bare metal.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> IP Multicast floods/replicates packets to
+                  groups rather than providing unicast Kubernetes Service load balancing or
+                  cross-tenant VPC firewall isolation.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -1964,9 +2078,11 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.56rem 0.78rem' }}>
                     <div className="panel-box-title">Two-Tier AI Parallelism</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>Tensor Parallelism</strong> splits matrix ops inside 1 node
-                      over <strong>NVLink</strong>; <strong>Data Parallelism</strong> syncs
-                      gradients across racks via 400–800G <code>AllReduce</code>.
+                      <strong>LLM (Large Language Model)</strong> training uses{' '}
+                      <strong>Tensor Parallelism</strong> inside 1 node over{' '}
+                      <strong>NVLink</strong> and <strong>Data Parallelism</strong> across
+                      racks via 400–800G <strong>RDMA (Remote Direct Memory Access)</strong>{' '}
+                      <code>AllReduce</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -2046,7 +2162,9 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.58rem 0.85rem' }}>
-                    <div className="panel-box-title">Hockney α–β Bound: Ring vs. Tree / Halving–Doubling</div>
+                    <div className="panel-box-title">
+                      Hockney <span style={{ textTransform: 'none' }}>α–β</span> Bound: Ring vs. Tree / Halving–Doubling
+                    </div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Bandwidth lower bound is <MathFormula tex="2\frac{P-1}{P}S\beta" />.
                       Ring pays <MathFormula tex="2(P{-}1)\alpha" /> startup latency (breaks
@@ -2120,10 +2238,11 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.54rem 0.78rem' }}>
                     <div className="panel-box-title">RDMA Verbs, QPs &amp; WQEs</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Hardware <strong>verbs</strong> (<code>RDMA WRITE/READ</code>) run via
-                      user-space <strong>WQE</strong> (Work Queue Element) doorbells over{' '}
-                      <strong>Queue Pairs (QPs)</strong> into pinned{' '}
-                      <strong>MRs</strong> protected by <code>rkey</code>.
+                      <strong>RDMA</strong> (Remote Direct Memory Access) verbs (
+                      <code>WRITE/READ</code>) ring user-space <strong>WQE</strong> (Work
+                      Queue Element) doorbells over <strong>QPs</strong> (Queue Pairs) into
+                      pinned GPU <strong>HBM</strong> (High-Bandwidth Memory) <strong>MRs</strong>{' '}
+                      (Memory Regions) via <code>rkey</code>.
                     </p>
                   </div>
                 </Fragment>
@@ -2131,9 +2250,10 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.54rem 0.78rem' }}>
                     <div className="panel-box-title">RoCEv2 Wire Format &amp; Security Gap</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Wraps InfiniBand&apos;s <strong>BTH</strong> (Base Transport Header)
-                      in <strong>IP + UDP:4791</strong>. <em>Caveat:</em> native RoCEv2 lacks
-                      wire encryption — requiring isolated fabrics or DPU inline IPsec/PSP!
+                      <strong>RoCEv2</strong> (RDMA over Converged Ethernet v2) wraps
+                      InfiniBand&apos;s <strong>BTH</strong> (Base Transport Header) in{' '}
+                      <strong>IP + UDP:4791</strong>. <em>Caveat:</em> native RoCEv2 lacks
+                      wire encryption — needing isolated fabrics or inline IPsec/PSP!
                     </p>
                   </div>
                 </Fragment>
@@ -2141,10 +2261,11 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.54rem 0.78rem' }}>
                     <div className="panel-box-title">GPUDirect P2P &amp; PCIe ACS / NUMA Cliff</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Direct <strong>PCIe Switch P2P</strong> hits 400G line rate — but{' '}
-                      <strong>PCIe ACS</strong>, strict IOMMU, or cross-NUMA UPI/xGMI
-                      hairpinning cuts throughput 50–70%! Check:{' '}
-                      <code>nvidia-smi topo -m</code>, <code>rdma link show</code>.
+                      <strong>PCIe P2P</strong> (Express Peer-to-Peer) hits 400G — but{' '}
+                      <strong>ACS</strong> (Access Control Services), strict{' '}
+                      <strong>IOMMU</strong> (I/O Memory Management Unit), or cross-
+                      <strong>NUMA</strong> (Non-Uniform Memory Access){' '}
+                      <strong>UPI/xGMI</strong> (CPU socket interconnects) cut speed 50–70%!
                     </p>
                   </div>
                 </Fragment>
@@ -2231,10 +2352,11 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.54rem 0.78rem' }}>
                     <div className="panel-box-title">DCQCN (ECN + CNP) Before XOFF</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      RoCEv2 pairs PFC (pausing 1 of 8 <strong>IEEE 802.1Q</strong> L2
-                      priority classes) with <strong>DCQCN</strong>: switches mark ECN early
-                      so receivers send <strong>CNP</strong> throttles before buffers hit{' '}
-                      <strong>XOFF</strong>.
+                      RoCEv2 pairs <strong>PFC</strong> (Priority Flow Control — pausing 1 of
+                      8 L2 classes) with <strong>DCQCN</strong> (Data Center Quantized
+                      Congestion Notification): switches mark ECN so receivers send{' '}
+                      <strong>CNP</strong> (Congestion Notification Packet) throttles before
+                      hitting <strong>XOFF</strong> (Pause frame).
                     </p>
                   </div>
                 </Fragment>
@@ -2333,7 +2455,7 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.54rem 0.78rem' }}>
                     <div className="panel-box-title">Rail-Optimized Clos (HGX Servers)</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      In 8-GPU <strong>HGX</strong> baseboards, all{' '}
+                      In 8-GPU <strong>HGX</strong> (NVIDIA 8-GPU baseboard) nodes, all{' '}
                       <strong>same-rank GPUs</strong> (same index <MathFormula tex="i" />{' '}
                       across servers) plug into <strong>Rail Switch <MathFormula tex="i" /></strong>{' '}
                       — keeping <code>AllReduce</code> 1-hop local!
@@ -2345,9 +2467,9 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     <div className="panel-box-title">Packet Spraying + Direct Placement</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <strong>Spectrum-X</strong> &amp; <strong>UEC 1.0</strong> (Ultra
-                      Ethernet Transport, <strong>UET</strong>) spray packets across every
-                      Spine. Each packet carries its GPU HBM offset so NICs DMA out-of-order
-                      arrivals directly!
+                      Ethernet Consortium / Transport <strong>UET</strong>) spray packets
+                      across Spines; each carries its HBM offset for{' '}
+                      <strong>OOO DMA</strong> (Out-of-Order Direct Memory Access)!
                     </p>
                   </div>
                 </Fragment>
@@ -2454,9 +2576,10 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.54rem 0.78rem' }}>
                     <div className="panel-box-title">AWS EFA / SRD (Nitro Multipath)</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>AWS EFA</strong> runs <strong>SRD</strong> (Scalable
-                      Reliable Datagram) in Nitro hardware — spraying packets across Clos
-                      paths with reliable out-of-order delivery and 0 PFC!
+                      <strong>AWS EFA</strong> (Elastic Fabric Adapter) runs{' '}
+                      <strong>SRD</strong> (Scalable Reliable Datagram) in Nitro hardware —
+                      spraying packets across Clos paths with reliable out-of-order delivery
+                      (vs. credit-based <strong>InfiniBand NDR/XDR</strong> at 400G/800G)!
                     </p>
                   </div>
                 </Fragment>
@@ -2560,33 +2683,45 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                   <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
                     1. Training AllReduce &amp; Disaggregated Inference Sizing
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                     <div>
                       <strong>Training AllReduce:</strong>{' '}
                       <MathFormula tex="T_{\text{comm}} = 2\frac{P-1}{P}\cdot\frac{M_{\text{bytes}}}{BW_{\text{eff}}}" />{' '}
-                      (e.g., 16 GB FP16 gradients at 400 Gbps <MathFormula tex="\approx 0.64\text{ s}" />).
+                      — where <MathFormula tex="P" /> = GPU ranks,{' '}
+                      <MathFormula tex="M_{\text{bytes}}" /> = tensor bytes,{' '}
+                      <MathFormula tex="BW_{\text{eff}}" /> = effective link rate (e.g., 16 GB{' '}
+                      <strong>FP16</strong> [16-bit float] at 400 Gbps{' '}
+                      <MathFormula tex="\approx 0.64\text{ s}" />).
                     </div>
                     <div style={{ marginTop: '0.32rem' }}>
-                      <strong>LLM Prefill→Decode KV-Cache (vLLM/SGLang):</strong>{' '}
+                      <strong>Prefill→Decode KV-Cache (Key-Value attention cache in vLLM / SGLang):</strong>{' '}
                       <MathFormula tex="\text{KV} = 2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot \text{bytes} \cdot \text{seq}" />
-                      , needing <MathFormula tex="BW \ge \text{KV}/\text{TTFT}_{\text{budget}}" />{' '}
-                      (e.g., 32K ctx Llama-3 70B ≈ 10 GB → needs 800G RDMA for 100 ms TTFT!).
+                      , where <MathFormula tex="L" /> = layers,{' '}
+                      <MathFormula tex="n_{\text{kv}}" /> = KV heads,{' '}
+                      <MathFormula tex="d_{\text{head}}" /> = head dim,{' '}
+                      <MathFormula tex="\text{bytes}" /> = bytes/element (2 for FP16),{' '}
+                      <MathFormula tex="\text{seq}" /> = sequence length. Needs{' '}
+                      <MathFormula tex="BW \ge \text{KV}/\text{TTFT}_{\text{budget}}" />{' '}
+                      (<strong>TTFT</strong> = Time To First Token; 32K Llama-3 70B ≈ 10 GB →
+                      800G RDMA for 100 ms TTFT!).
                     </div>
                   </div>
                 </div>
-                <div className="panel-box" style={{ padding: '0.58rem 0.82rem' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    2. Live AI Cluster CLI Verification Strip
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ padding: '0.58rem 0.82rem', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Live AI Cluster CLI Verification Strip
+                    </div>
+                    <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                      • <code>nvidia-smi topo -m</code> (confirm GPU↔NIC <code>PIX</code>, never <code>SYS</code>)<br />
+                      • <code>rdma link show</code> &amp; <code>rdma statistic show</code> (CNP/ECN/drops)<br />
+                      • <code>ethtool -S eth0</code> (PFC pause frames, CRC, buffer drops)<br />
+                      • <code>ib_write_bw -d mlx5_0 --report_gbits</code> &amp; <code>nccl-tests</code> (<code>all_reduce_perf</code>)
+                    </div>
                   </div>
-                  <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                    • <code>nvidia-smi topo -m</code> (confirm GPU↔NIC <code>PIX</code>, not <code>SYS</code>)<br />
-                    • <code>rdma link show</code> &amp; <code>rdma statistic show</code> (CNP/ECN/drops)<br />
-                    • <code>ib_write_bw -d mlx5_0 --report_gbits</code> (line-rate 400G test)<br />
-                    • <code>mlnx_qos -i eth0</code> &amp; <code>NCCL_DEBUG=INFO</code> (PFC + ring/tree)
-                  </div>
-                </div>
+                </Fragment>
               </div>
-              <Fragment index={1} focusMode="highlight">
+              <Fragment index={2} focusMode="highlight">
                 <div className="panel-box" style={{ padding: '0.58rem 0.82rem' }}>
                   <div className="panel-box-title" style={{ marginBottom: '0.35rem' }}>
                     Scale-Out AI Fabric Decision Matrix
@@ -2602,7 +2737,7 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
                     </thead>
                     <tbody style={{ color: 'var(--text-secondary)' }}>
                       <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '0.26rem 0.4rem' }}><strong>InfiniBand NDR/XDR</strong></td>
+                        <td style={{ padding: '0.26rem 0.4rem' }}><strong>InfiniBand NDR/XDR</strong> (400G/800G)</td>
                         <td style={{ padding: '0.26rem 0.4rem' }}>L2 hop-by-hop credits</td>
                         <td style={{ padding: '0.26rem 0.4rem' }}>Adaptive routing</td>
                         <td style={{ padding: '0.26rem 0.4rem' }}>Turnkey NVIDIA superclusters</td>
@@ -2634,12 +2769,59 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
           notes: (
             <>
               <p>
-                Modern LLM serving splits compute into <strong>Prefill</strong> (compute-bound
-                prompt ingestion) and <strong>Decode</strong> (memory-bandwidth-bound token
-                generation). Streaming the KV-cache from Prefill nodes to Decode nodes over
-                RDMA/NIXL turns network bandwidth directly into Time-To-First-Token (TTFT)
-                SLAs!
+                Use this slide as your production sizing and triage playbook across both
+                distributed training and disaggregated LLM inference:
               </p>
+              <ol>
+                <li>
+                  <strong>Training AllReduce Sizing Formula:</strong>{' '}
+                  <MathFormula tex="T_{\text{comm}} = 2\frac{P-1}{P}\cdot\frac{M_{\text{bytes}}}{BW_{\text{eff}}}" />{' '}
+                  captures the exact bytes every GPU must move for ReduceScatter + AllGather
+                  (the factor of 2). Plug in <MathFormula tex="M_{\text{bytes}} = 16\text{ GB}" />{' '}
+                  of FP16 gradients over a 400 Gbps (<MathFormula tex="50\text{ GB/s}" />)
+                  RDMA link at large <MathFormula tex="P" />:{' '}
+                  <MathFormula tex="2 \times 16 / 50 = 0.64\text{ s}" /> per barrier step
+                  before compute overlap.
+                </li>
+                <li>
+                  <strong>Disaggregated Inference KV-Cache Sizing (Worked Example):</strong>{' '}
+                  Modern LLM serving engines (<code>vLLM</code>, <code>SGLang</code>) split
+                  compute-bound <strong>Prefill</strong> from memory-bandwidth-bound{' '}
+                  <strong>Decode</strong>, streaming the Key-Value attention cache over
+                  RDMA/NIXL via{' '}
+                  <MathFormula tex="\text{KV} = 2 \cdot L \cdot n_{\text{kv}} \cdot d_{\text{head}} \cdot \text{bytes} \cdot \text{seq}" />
+                  . Plug in <strong>Llama-3 70B</strong> (<MathFormula tex="L=80" /> layers,{' '}
+                  <MathFormula tex="n_{\text{kv}}=8" /> GQA heads,{' '}
+                  <MathFormula tex="d_{\text{head}}=128" />,{' '}
+                  <MathFormula tex="\text{bytes}=2" /> for FP16) at{' '}
+                  <MathFormula tex="\text{seq}=8{,}192" /> tokens:{' '}
+                  <MathFormula tex="2 \times 80 \times 8 \times 128 \times 2 \times 8{,}192 = 2{,}684{,}354{,}560\text{ B} \approx 2.68\text{ GB}" />{' '}
+                  (and <MathFormula tex="\approx 10.7\text{ GB}" /> at 32K context). Meeting
+                  a 100 ms <strong>TTFT</strong> SLA for one 8K request demands{' '}
+                  <MathFormula tex="2.68\text{ GB} / 0.1\text{ s} = 26.8\text{ GB/s} \approx 215\text{ Gbps}" />{' '}
+                  — and at 32K tokens, ~860 Gbps!
+                </li>
+                <li>
+                  <strong>Four-Command Cluster Diagnostic Sequence:</strong> (1){' '}
+                  <code>nvidia-smi topo -m</code> verifies direct PCIe switch affinity (
+                  <code>PIX</code>, never cross-NUMA <code>SYS</code>); (2){' '}
+                  <code>rdma link show</code> / <code>rdma statistic show</code> confirms
+                  active RDMA interfaces, ECN marks, and CNP throttles; (3){' '}
+                  <code>ethtool -S eth0</code> exposes physical MAC/PFC pause frames and
+                  tail drops; and (4) <code>ib_write_bw</code> +{' '}
+                  <code>nccl-tests</code> (<code>all_reduce_perf</code>) measure true
+                  point-to-point vs. collective bus bandwidth.
+                </li>
+                <li>
+                  <strong>4-Row Decision Matrix:</strong> Pick{' '}
+                  <strong>InfiniBand NDR/XDR</strong> for turnkey single-vendor superclusters;{' '}
+                  <strong>RoCEv2 + DCQCN + PFC</strong> when standardized on commodity
+                  Ethernet switches with disciplined ECN/PFC-watchdog tuning;{' '}
+                  <strong>Spectrum-X / UEC 1.0</strong> for 32K–100K+ open Ethernet clusters
+                  needing packet spraying and OOO DMA without PFC; and{' '}
+                  <strong>AWS EFA / SRD</strong> for elastic multi-tenant cloud HPC/AI.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -2680,13 +2862,47 @@ export const cloudOverlaysSdnAndAiFabricsTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice how Chapter 7 brings the entire Computer Networks curriculum full
-              circle: from Chapter 2&apos;s L2 Ethernet and STP, to Chapter 3&apos;s L3
-              Clos eBGP/ECMP, to Chapter 4–5&apos;s transport reordering and congestion
-              control physics, all the way to 2026&apos;s 800 Gbps packet-sprayed AI GPU
-              fabrics.
-            </p>
+            <>
+              <p>
+                <strong>Scenario Breakdown:</strong> A 16,384-GPU RoCEv2 training cluster
+                using 5-tuple ECMP and lossless IEEE 802.1Qbb PFC stalls at ~58% fabric
+                bandwidth during <code>AllReduce</code>, and a single wedged GPU NIC
+                freezes unrelated jobs in other racks.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why C is correct:</strong> Low-entropy GPU streams collide under
+                  5-tuple ECMP (capping effective throughput around ~55–65%), while a
+                  wedged NIC stops draining and emits L2 PFC PAUSE frames that propagate
+                  upstream across shared Spine queues — freezing innocent victim flows and
+                  risking cyclic PFC deadlocks. Packet spraying + out-of-order NIC direct
+                  placement (OOO DMA) + selective retransmit/trimming (UEC, Spectrum-X,
+                  AWS SRD) eliminate both failure modes.
+                </li>
+                <li>
+                  <strong>Why A is wrong:</strong> NVLink stays intra-node/rack-scale and
+                  does not span 16,384 GPUs across a Clos fabric, and VXLAN jumbo-frame
+                  MTU does not fix ECMP collisions or PFC pause storms.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> GPUDirect RDMA bypasses Linux{' '}
+                  <code>iptables</code> completely, and inserting L7 Envoy proxies into a
+                  400 Gbps GPU gradient path would destroy latency and throughput.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> RoCEv2 runs over UDP port 4791 in NIC
+                  silicon, not kernel TCP sockets — so <code>TCP_NODELAY</code> does not
+                  apply.
+                </li>
+              </ul>
+              <p>
+                Notice how Chapter 7 brings the entire Computer Networks curriculum full
+                circle: from Chapter 2&apos;s L2 Ethernet and STP, to Chapter 3&apos;s L3
+                Clos eBGP/ECMP, to Chapter 4–5&apos;s transport reordering and congestion
+                control physics, all the way to 2026&apos;s 800 Gbps packet-sprayed AI GPU
+                fabrics.
+              </p>
+            </>
           ),
         },
       ],

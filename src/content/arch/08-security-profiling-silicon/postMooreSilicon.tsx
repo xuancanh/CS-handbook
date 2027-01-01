@@ -501,6 +501,93 @@ export const postMooreSiliconTopic: Topic = {
       ],
       slides: [
         {
+          id: 'post-moore-reticle-and-chiplet-vocab',
+          title: 'The Post-Moore Wall: Why Monolithic Chips Split Into Chiplets',
+          subtitle: 'Before calculating wafer yield, define the physical lithography ceiling, defect clustering, and disaggregation vocabulary on one canvas.',
+          tag: 'Motivation & Vocabulary',
+          fragments: 2,
+          takeaway: 'When single-die lithography hits the ~858 mm² EUV reticle wall and leading-node wafers pass $20,000, chiplets isolate fast logic from mature analog I/O.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="panel-box" style={{ borderLeft: '3px solid var(--danger)', padding: '0.55rem 0.75rem' }}>
+                <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.2rem' }}>
+                  Why Monolithic Scaling Hit a Wall (~2018–2026)
+                </div>
+                <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  CPU core counts keep rising (96–192 cores/socket), yet lithography scanners can only expose a{' '}
+                  <strong>26 × 33 mm (858 mm²)</strong> rectangle in one shot, and a single microscopic dust defect kills
+                  the entire die. Putting 192 cores + 12 DDR5 controllers + 128 PCIe lanes on one giant 3nm die would
+                  collapse manufacturing yield and waste expensive 3nm area on analog I/O that refuses to shrink!
+                </p>
+              </div>
+              <div className="lab-grid-3">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Reticle Limit &amp; EUV
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                      <strong>EUV</strong> (Extreme Ultraviolet, 13.5 nm) photomasks cap single-exposure die area at{' '}
+                      <code>858 mm²</code>. Anything larger requires splitting into multiple dies or bridges.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Chiplet &amp; Known-Good-Die
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                      A <strong>chiplet</strong> is a smaller modular die (e.g., <code>CCD</code> compute die or{' '}
+                      <code>IOD</code> I/O die) tested individually as a <strong>Known-Good-Die (KGD)</strong> before
+                      packaging — avoiding throwing away 3 good chiplets because 1 had a defect.
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--purple)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                      3. Interposer &amp; UCIe
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                      Instead of long PCB traces (~5–10 pJ/bit), a <strong>2.5D silicon interposer</strong> (CoWoS) or
+                      bridge (EMIB) wires chiplets together at <code>&lt;0.5 pJ/bit</code> over the open{' '}
+                      <strong>UCIe</strong> standard.
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          terms: ['reticle limit', 'EUV lithography', 'chiplet', 'Known-Good-Die', 'CCD', 'IOD', 'UCIe'],
+          notes: (
+            <>
+              <p>
+                Walk through the three vocabulary pillars on-canvas before we run the exact defect-yield math on the next
+                slide:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why the Reticle Limit matters physically:</strong> Photolithography projects light through a
+                  4× photomask (reticle) onto a 300 mm silicon wafer. Scanner optics cap the maximum single-shot field
+                  at ~26 × 33 mm = <code>858 mm²</code>. Even if you had zero defects, you physically cannot print a
+                  1,200 mm² monolithic die in one exposure!
+                </li>
+                <li>
+                  <strong>Why Known-Good-Die (KGD) testing is mandatory:</strong> If you bond four untested chiplets
+                  with 82% yield each into one package, the compound package yield is <MathFormula tex="0.82^4 = 45\%" />{' '}
+                  — worse than a giant monolithic die! Testing each tiny chiplet on-wafer <em>before</em> packaging
+                  guarantees only healthy silicon enters the expensive 2.5D interposer.
+                </li>
+                <li>
+                  <strong>Why energy-per-bit dictates packaging:</strong> Off-package PCIe PCB links burn ~5–10 pJ/bit;
+                  micro-bumped 2.5D bridges cut that 10–20× so split chiplets behave nearly like one monolithic chip.
+                </li>
+              </ol>
+            </>
+          ),
+        },
+        {
           id: 'die-yield-derivation',
           title: 'Worked Derivation: Die Yield Defect Economics & The Reticle Wall',
           subtitle: 'Why giant monolithic chips become economically impossible at 3nm/2nm — and how chiplets nearly double good silicon per wafer.',

@@ -850,21 +850,21 @@ export function CppMemoryOrderLitmusLab() {
 
         {/* Bottom 2-Column Assembly + Semantics Summary */}
         <div className="lab-grid-2">
-          <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+          <div className="panel-box" style={{ padding: '0.65rem 0.85rem', minWidth: 0 }}>
             <div className="panel-box-title" style={{ marginBottom: '0.35rem' }}>
               Emitted Assembly ({arch === 'x86-tso' ? 'x86-64 TSO' : 'ARMv8.3-A'})
             </div>
             <div className="lab-grid-2" style={{ gap: '0.55rem' }}>
-              <pre className="mono" style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>
+              <pre className="mono" style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', minWidth: 0 }}>
                 {`// Core 0\n${sim.asm0}`}
               </pre>
-              <pre className="mono" style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>
+              <pre className="mono" style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap', minWidth: 0 }}>
                 {`// Core 1\n${sim.asm1}`}
               </pre>
             </div>
           </div>
 
-          <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
+          <div className="panel-box" style={{ padding: '0.65rem 0.85rem', minWidth: 0 }}>
             <div className="panel-box-title" style={{ marginBottom: '0.35rem' }}>
               C++20 Contract &amp; Hardware Rule
             </div>

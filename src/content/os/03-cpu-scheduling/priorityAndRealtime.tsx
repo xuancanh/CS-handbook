@@ -223,20 +223,20 @@ function PipVsNonOwnerSvg() {
         Owner-Tracked Mutex (Linux rt_mutex / FUTEX_LOCK_PI)
       </text>
 
-      <rect x="30" y="54" width="102" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="81" y="73" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">Thread H</text>
-      <text x="81" y="89" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">Prio 99 (Blocked)</text>
+      <rect x="24" y="54" width="118" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="83" y="73" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">Thread H</text>
+      <text x="83" y="89" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">Prio 99 (Blocked)</text>
 
-      <rect x="150" y="54" width="90" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="195" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">rt_mutex</text>
-      <text x="195" y="88" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">owner = L</text>
+      <rect x="156" y="54" width="84" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="198" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">rt_mutex</text>
+      <text x="198" y="88" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">owner = L</text>
 
-      <rect x="258" y="54" width="102" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <rect x="254" y="54" width="110" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
       <text x="309" y="73" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ok)">Thread L</text>
-      <text x="309" y="89" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">Boosted → 99!</text>
+      <text x="309" y="89" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">Boosted → 99!</text>
 
-      <line x1="132" y1="76" x2="148" y2="76" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#piArrowOk)" />
-      <line x1="240" y1="76" x2="256" y2="76" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#piArrowOk)" />
+      <line x1="142" y1="76" x2="154" y2="76" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#piArrowOk)" />
+      <line x1="240" y1="76" x2="252" y2="76" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#piArrowOk)" />
 
       <text x="194" y="128" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--text)">
         Kernel follows lock→owner pointer directly
@@ -257,20 +257,20 @@ function PipVsNonOwnerSvg() {
         Non-Ownership Wait (Semaphore / CondVar / Pipe)
       </text>
 
-      <rect x="422" y="54" width="102" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="473" y="73" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">Thread H</text>
-      <text x="473" y="89" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-muted)">sem_wait() / cond</text>
+      <rect x="416" y="54" width="118" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="475" y="73" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">Thread H</text>
+      <text x="475" y="89" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">sem_wait() / cond</text>
 
-      <rect x="542" y="54" width="90" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
-      <text x="587" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">sem / cond</text>
-      <text x="587" y="88" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--danger)">owner = NULL!</text>
+      <rect x="548" y="54" width="86" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" strokeWidth="1.5" />
+      <text x="591" y="72" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">sem / cond</text>
+      <text x="591" y="88" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">owner = NULL!</text>
 
-      <rect x="650" y="54" width="102" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeDasharray="4 3" />
-      <text x="701" y="73" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text-muted)">Producer L?</text>
-      <text x="701" y="89" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text-faint)">Unknown to OS</text>
+      <rect x="648" y="54" width="108" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeDasharray="4 3" />
+      <text x="702" y="73" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text-muted)">Producer L?</text>
+      <text x="702" y="89" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-faint)">Unknown to OS</text>
 
-      <line x1="524" y1="76" x2="540" y2="76" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#piArrowBad)" />
-      <line x1="632" y1="76" x2="648" y2="76" stroke="var(--danger)" strokeWidth="2" strokeDasharray="3 3" />
+      <line x1="534" y1="76" x2="546" y2="76" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#piArrowBad)" />
+      <line x1="634" y1="76" x2="646" y2="76" stroke="var(--danger)" strokeWidth="2" strokeDasharray="3 3" />
 
       <text x="586" y="128" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--text)">
         No thread &quot;owns&quot; a semaphore or condition variable
@@ -546,9 +546,12 @@ function PeriodicTaskModelSvg() {
       </text>
 
       {/* Slack 1 */}
-      <rect x="200" y="90" width="158" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeDasharray="4 3" />
-      <text x="279" y="106" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
-        Slack / Preemptions by other tasks
+      <rect x="200" y="86" width="158" height="30" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeDasharray="4 3" />
+      <text x="279" y="99" textAnchor="middle" fontSize="9" fontWeight="600" fill="var(--text-muted)">
+        Slack / Preemptions
+      </text>
+      <text x="279" y="111" textAnchor="middle" fontSize="8.4" fill="var(--text-faint)">
+        (by other tasks)
       </text>
 
       {/* Job 2 Execution Block */}
@@ -557,8 +560,8 @@ function PeriodicTaskModelSvg() {
         WCET Cᵢ (Job 2)
       </text>
 
-      <rect x="480" y="90" width="158" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeDasharray="4 3" />
-      <text x="559" y="106" textAnchor="middle" fontSize="9.3" fill="var(--text-muted)">
+      <rect x="480" y="86" width="158" height="30" rx="4" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeDasharray="4 3" />
+      <text x="559" y="104" textAnchor="middle" fontSize="9" fill="var(--text-muted)">
         Must complete before 2Tᵢ
       </text>
 
@@ -890,36 +893,52 @@ export const priorityAndRealtimeTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                      Starvation &amp; Aging / RT Guardrails
+                      Starvation &amp; Aging / RT (Real-Time) Guardrails
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      A continuous stream of high- or medium-priority tasks can keep low-priority queues waiting
-                      forever (<strong>indefinite blocking / starvation</strong>). General-purpose schedulers apply{' '}
-                      <strong>aging</strong> (gradually boosting waiting tasks); Linux also enforces an RT throttling
-                      guardrail (<code>sched_rt_runtime_us = 950 ms</code> per <code>1000 ms</code>) so normal
-                      time-sharing tasks cannot be starved completely.
+                      A continuous stream of high- or medium-priority tasks keeps lower queues waiting forever (
+                      <strong>starvation</strong>). General-purpose OSes apply <strong>aging</strong> (gradually raising
+                      waiting priorities); Linux also enforces an <strong>RT (Real-Time — strict-deadline task)</strong>{' '}
+                      cap (<code>sched_rt_runtime_us = 950 ms</code> per <code>1000 ms</code>) so normal tasks keep at
+                      least 5% CPU.
                     </p>
                   </div>
                 </Fragment>
               </div>
             </div>
           ),
-          terms: ['fixed-priority scheduling', 'SCHED_FIFO', 'SCHED_RR', 'starvation', 'priority aging'],
+          terms: ['fixed-priority scheduling', 'SCHED_FIFO', 'SCHED_RR', 'starvation', 'priority aging', 'RT'],
           notes: (
             <>
               <p>
-                Fairness is not always the goal. In flight-control loops, audio DSP pipelines, industrial robotics,
-                and kernel interrupt threads, a 10 ms scheduling delay can crash hardware or drop frames.{' '}
-                <strong>Fixed-priority preemptive scheduling</strong> solves this with a ruthless invariant: if any
-                task in priority tier <MathFormula tex="P_{\text{high}}" /> is runnable, <em>no</em> task in any lower
-                tier <MathFormula tex="P_{\text{low}} < P_{\text{high}}" /> may occupy the CPU.
+                Fairness is not always the goal. In flight-control loops, audio <strong>DSP</strong> (Digital Signal
+                Processing) pipelines, industrial robotics, and kernel interrupt threads, a 10 ms scheduling delay can
+                crash hardware or drop frames. <strong>Fixed-priority preemptive scheduling</strong> solves this with a
+                ruthless invariant: if any task in priority tier <MathFormula tex="P_{\text{high}}" /> is runnable,{' '}
+                <em>no</em> task in any lower tier <MathFormula tex="P_{\text{low}} < P_{\text{high}}" /> may occupy
+                the CPU.
               </p>
               <p>
-                In Linux, real-time priorities <code>1..99</code> (<code>SCHED_FIFO</code> / <code>SCHED_RR</code>)
-                sit strictly above all normal time-sharing (<code>SCHED_OTHER</code>, detailed in Topic 3.3) threads —
-                as mapped on the next slide. That strict hierarchy makes worst-case dispatch latency predictable —
-                right up until a high-priority thread and a low-priority thread share a lock!
+                Walk the three ready queues in the diagram above:
               </p>
+              <ul>
+                <li>
+                  <strong><code>Prio 99</code> (High / RT):</strong> Holds critical control tasks{' '}
+                  <code>H1 (Bus Ctrl)</code> and <code>H2 (Sensor)</code>. The dispatcher (<code>argmax P(t)</code>)
+                  always drains <code>Prio 99</code> first, and a wakeup in <code>Prio 99</code> immediately preempts
+                  any lower-tier task mid-burst.
+                </li>
+                <li>
+                  <strong><code>Prio 50</code> (Medium):</strong> Holds <code>M1 (Comms)</code> and{' '}
+                  <code>M2 (Encode)</code> — dispatched only when <code>Prio 99</code> is completely empty.
+                </li>
+                <li>
+                  <strong><code>Prio 10</code> (Low / Batch):</strong> Holds <code>L1 (Telemetry)</code> — starves
+                  indefinitely while <code>H</code> or <code>M</code> stay ready unless mitigated by{' '}
+                  <strong>Priority Aging</strong> or Linux’s <strong>RT Cap</strong> (<code>950 ms / 1000 ms</code>,
+                  which sits above <code>SCHED_OTHER</code> as mapped on the next slide).
+                </li>
+              </ul>
             </>
           ),
         },
@@ -951,6 +970,22 @@ export const priorityAndRealtimeTopic: Topic = {
                     into Linux 6.12’s hot-swappable BPF class <code>ext_sched_class</code> (§3.3.3).
                   </p>
                 </div>
+              </div>
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.5rem 0.75rem',
+                  background: 'var(--bg-subtle)',
+                  fontSize: '0.75rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong>Forward-Reference Glosses:</strong>{' '}
+                <strong>SCHED_DEADLINE / EDF / CBS</strong> = Earliest Deadline First (runs soonest deadline) + Constant
+                Bandwidth Server (caps per-period CPU budgets); <strong>CFS / EEVDF</strong> = Completely Fair Scheduler /
+                Earliest Eligible Virtual Deadline First (weighted proportional sharing); <strong>sched_ext / BPF</strong>{' '}
+                = Berkeley Packet Filter (sandboxed, verifier-checked kernel bytecode); <strong>C-states</strong> = CPU
+                hardware low-power sleep states entered when idle.
               </div>
             </div>
           ),
@@ -1117,27 +1152,39 @@ export const priorityAndRealtimeTopic: Topic = {
           notes: (
             <>
               <p>
-                Under <strong>strict fixed-priority preemptive scheduling</strong> (e.g., POSIX{' '}
-                <code>SCHED_FIFO</code> / <code>SCHED_RR</code> or VxWorks real-time priorities), a higher-priority
-                runnable thread <em>always</em> preempts any lower-priority thread. That rule guarantees
-                predictable latency for critical tasks — until tasks share a lock.
+                Walk steps 1–6 of the Mars Pathfinder sequence diagram above to see how a real spacecraft hit unbounded
+                inversion under VxWorks:
               </p>
-              <p>
-                Be precise about terminology:
-              </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>Bounded priority inversion:</strong> Thread <code>H</code> must wait while{' '}
-                  <code>L</code> finishes its short critical section. This wait is bounded by the maximum duration
-                  of <code>L</code>’s critical section and is unavoidable when mutual exclusion is required.
+                  <strong>Step 1 (<code>L → bus</code>):</strong> Low-priority meteorological task <code>L</code>{' '}
+                  acquires the shared 1553 information-bus mutex (created via <code>semMCreate</code> with priority
+                  inheritance off).
                 </li>
                 <li>
-                  <strong>Unbounded priority inversion:</strong> While <code>H</code> waits on <code>L</code>, one
-                  or more unrelated <strong>medium-priority</strong> tasks <code>M</code> preempt <code>L</code>.
-                  Now <code>H</code>’s delay is bounded only by the total execution time of all medium-priority
-                  work — which may be arbitrarily long!
+                  <strong>Step 2 (<code>H → bus</code>):</strong> High-priority bus management task <code>H</code>{' '}
+                  wakes on its 125 ms cycle, preempts <code>L</code>, calls <code>lock()</code>, and blocks — normal,{' '}
+                  <strong>bounded</strong> priority inversion limited to <code>L</code>’s critical section.
                 </li>
-              </ul>
+                <li>
+                  <strong>Step 3 (<code>M → L</code>):</strong> Unrelated medium-priority communications task{' '}
+                  <code>M</code> wakes; seeing <MathFormula tex="P(M) > P(L)" />, VxWorks preempts <code>L</code>.
+                </li>
+                <li>
+                  <strong>Step 4 (<code>M → M</code>):</strong> Medium-priority tasks run arbitrarily long while{' '}
+                  <code>L</code> never reaches <code>unlock()</code>, turning <code>H</code>’s stall into{' '}
+                  <strong>unbounded priority inversion</strong>.
+                </li>
+                <li>
+                  <strong>Step 5 (<code>bus → H</code>):</strong> The bus watchdog sees <code>H</code> missed its
+                  125 ms cycle and fires a total spacecraft system reset.
+                </li>
+                <li>
+                  <strong>Step 6 (<code>bus → L</code>):</strong> Reproducing the trace on Earth via VxWorks’s debug
+                  shell, JPL engineers uploaded a tiny C patch enabling <code>SEM_INVERSION_SAFE</code> (Priority
+                  Inheritance) so <code>L</code> inherits <code>H</code>’s priority while holding the bus mutex.
+                </li>
+              </ol>
               <Callout kind="production" title="A Single Boolean Saved a Mission">
                 JPL flight software architect Glenn Reeves later noted that the VxWorks binary mutex had a
                 built-in priority-inheritance option, left off out of concern for overhead during early
@@ -1185,7 +1232,33 @@ export const priorityAndRealtimeTopic: Topic = {
           subtitle: 'Watch both protocols fix the Mars Pathfinder H / M / L timeline — and see why Immediate PCP eliminates chained blocking and single-CPU deadlocks.',
           tag: 'Visual Trace',
           takeaway: 'Dynamic PIP waits until H blocks before boosting L (incurring an extra switch and allowing chained blocking); Immediate PCP boosts L eagerly at lock(K) to ceiling C(K), eliminating chained blocks and single-CPU AB-BA deadlocks.',
-          visual: <PipVsPcpGanttSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+              <PipVsPcpGanttSvg />
+              <div className="lab-grid-2">
+                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                    PIP — Priority Inheritance Protocol
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <strong>Reactive boost:</strong> Low-priority lock holder <code>L</code> runs at its base priority
+                    until high-priority <code>H</code> actually blocks on lock <code>K</code>, then temporarily inherits{' '}
+                    <code>P(H)</code> until <code>unlock(K)</code>.
+                  </p>
+                </div>
+                <div className="panel-box" style={{ borderTop: '3px solid var(--purple)' }}>
+                  <div className="panel-box-title" style={{ color: 'var(--purple)' }}>
+                    PCP / ICPP — Immediate Priority Ceiling Protocol
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                    <strong>Eager boost:</strong> Each lock <code>K</code> is pre-assigned a static ceiling{' '}
+                    <MathFormula tex="C(K)" /> equal to its highest-priority user; <code>L</code> jumps to{' '}
+                    <MathFormula tex="C(K)" /> immediately upon <code>lock(K)</code>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ),
           terms: ['PIP', 'ICPP', 'Immediate PCP', 'chained blocking', 'AB-BA deadlock', 'priority ceiling'],
           notes: (
             <>
@@ -1487,21 +1560,24 @@ export const priorityAndRealtimeTopic: Topic = {
                   <div className="panel-box-title" style={{ color: 'var(--danger)' }}>Hard Real-Time</div>
                   <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     <strong>Zero misses tolerated:</strong> a single late result is a total system failure (e.g.,
-                    flight-control loops, airbags, pacemaker actuation). Requires deterministic WCET proofs.
+                    flight-control loops, airbags, pacemaker actuation). Requires deterministic{' '}
+                    <strong>WCET</strong> (Worst-Case Execution Time) proofs.
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--warn)' }}>Firm Real-Time</div>
                   <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     <strong>Late result = zero value:</strong> occasional misses are survivable, but stale work is
-                    discarded immediately (e.g., live video frames, HFT market-data quotes).
+                    discarded immediately (e.g., live video frames, <strong>HFT</strong> [High-Frequency Trading]
+                    market-data quotes).
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderTop: '3px solid var(--ok)' }}>
                   <div className="panel-box-title" style={{ color: 'var(--ok)' }}>Soft Real-Time</div>
                   <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     <strong>Degraded quality:</strong> utility decays smoothly after the deadline (e.g., interactive UI,
-                    audio buffering, web RPC SLOs). Bounded tail latency suffices.
+                    audio <strong>DSP</strong> [Digital Signal Processing] buffering, web RPC{' '}
+                    <strong>SLOs</strong> [Service Level Objectives]).
                   </p>
                 </div>
               </div>
@@ -1600,7 +1676,7 @@ export const priorityAndRealtimeTopic: Topic = {
                 {
                   label: 'Liu & Layland RMS sufficient utilization bound (D_i = T_i, as n → ∞)',
                   tex: 'U = \\sum_{i=1}^{n} \\frac{C_i}{T_i} \\le n\\left(2^{1/n} - 1\\right) \\xrightarrow{n \\to \\infty} \\ln 2 \\approx 0.6931',
-                  note: 'For n=1: 1.000; n=2: 0.828; n=3: 0.780; n→∞: 69.3%. This bound is SUFFICIENT, not necessary: harmonic periods (e.g., T₂ = 2T₁) reach U = 100% under RMS! Exact test uses Response-Time Analysis (notes).',
+                  note: 'For n=1: 1.000; n=2: 0.828; n=3: 0.780; n→∞: 69.3%. This bound is SUFFICIENT, not necessary: harmonic periods (e.g., T₂ = 2T₁) reach U = 100% under RMS! Exact testing uses Response-Time Analysis (RTA — iterative fixed-point calculation of worst-case job completion time, in notes).',
                 },
                 {
                   label: 'Earliest Deadline First (EDF): optimal dynamic priority (U ≤ 1 iff D_i = T_i)',
@@ -1610,7 +1686,7 @@ export const priorityAndRealtimeTopic: Topic = {
                 {
                   label: 'Constrained deadlines (D_i < T_i): DMS (static) & EDF Processor Demand Criterion',
                   tex: '\\text{DMS: } D_i < D_j \\implies P_i > P_j \\qquad \\text{EDF: } \\text{dbf}(t) = \\sum_{i=1}^{n} \\max\\!\\left(0, \\left\\lfloor \\frac{t + T_i - D_i}{T_i} \\right\\rfloor\\right) C_i \\le t \\;\\; \\forall t > 0',
-                  note: 'When D_i < T_i, RMS is no longer static-optimal — Deadline-Monotonic Scheduling (DMS, Leung & Whitehead 1982) is optimal (with RTA R_i ≤ D_i). For EDF, U ≤ 1 is insufficient: Baruah et al. (1990) prove exact schedulability iff cumulative demand dbf(t) ≤ t at all deadlines up to the busy period.',
+                  note: 'When D_i < T_i, RMS is no longer static-optimal — Deadline-Monotonic Scheduling (DMS, Leung & Whitehead 1982) is optimal (verified via Response-Time Analysis [RTA]: R_i ≤ D_i). For EDF, U ≤ 1 is insufficient: Baruah et al. (1990) prove exact schedulability iff cumulative demand dbf(t) ≤ t at all deadlines up to the busy period.',
                 },
               ]}
             />
@@ -1795,10 +1871,28 @@ export const priorityAndRealtimeTopic: Topic = {
               <p>
                 Merged in <strong>Linux 3.14</strong>, <code>SCHED_DEADLINE</code> sits at the top of Linux’s
                 user-facing scheduling-class hierarchy (above both <code>SCHED_FIFO/RR</code> and fair-class{' '}
-                <code>SCHED_OTHER</code>). Because CBS enforces strict <strong>temporal isolation</strong>, even an
-                infinite loop inside a <code>SCHED_DEADLINE</code> thread cannot hang the machine — unlike a runaway{' '}
-                <code>SCHED_FIFO</code> thread!
+                <code>SCHED_OTHER</code>). Walk the CBS timeline in the diagram above step by step:
               </p>
+              <ol>
+                <li>
+                  <strong><code>0 → 2 ms</code> (<code>Task A</code> runs):</strong> Runaway <code>Task A</code>{' '}
+                  (<MathFormula tex="Q=2, D=5, P=5" />) executes in an infinite loop, draining its budget from{' '}
+                  <code>q = 2 ms</code> down to <code>0 ms</code>.
+                </li>
+                <li>
+                  <strong><code>2 → 5 ms</code> (<code>Task A</code> throttled; <code>Task B</code> runs):</strong>{' '}
+                  The instant <MathFormula tex="q = 0" />, CBS <strong>throttles</strong> <code>Task A</code> and
+                  postpones its virtual deadline (<MathFormula tex="d \leftarrow d + P" />, from <code>5 → 10 ms</code>).
+                  Peer <code>Task B</code> (<MathFormula tex="Q=2, D=5, P=5" />) now runs uninterrupted from{' '}
+                  <code>t = 2 → 4 ms</code> and completes safely ahead of <code>t = 5 ms</code>, leaving{' '}
+                  <code>4 → 5 ms</code> for normal tasks.
+                </li>
+                <li>
+                  <strong><code>t = 5 ms</code> (Replenishment):</strong> At the period boundary, <code>Task A</code>{' '}
+                  receives a fresh <code>2 ms</code> budget, runs <code>5 → 7 ms</code>, and is throttled again —
+                  enforcing strict <strong>temporal isolation</strong> without ever triggering an EDF domino cascade!
+                </li>
+              </ol>
               <Callout kind="production" title="Bypassing the Scheduler: HFT & Ultra-Low-Latency Kernel Isolation">
                 High-frequency trading (HFT) engines, telecom packet processors, and industrial robotics cannot
                 tolerate even a 15 µs timer-tick interrupt or stray kernel daemon preemption. Production latency

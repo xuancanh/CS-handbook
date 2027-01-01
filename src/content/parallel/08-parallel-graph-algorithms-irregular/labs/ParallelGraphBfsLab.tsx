@@ -437,7 +437,7 @@ export function ParallelGraphBfsLab() {
                 const dirPct = (lvl.dirChecks / maxBar) * 100;
                 const isPullActive = showMiddle && lvl.dirMode === 'PULL';
                 return (
-                  <div key={lvl.level} style={{ display: 'grid', gridTemplateColumns: '86px 1fr 112px', alignItems: 'center', gap: '0.5rem' }}>
+                  <div key={lvl.level} style={{ display: 'grid', gridTemplateColumns: '86px minmax(0, 1fr) 112px', alignItems: 'center', gap: '0.5rem' }}>
                     <span className="mono" style={{ fontSize: '0.73rem', fontWeight: 700 }}>
                       L{lvl.level} ({lvl.nf >= 1000 ? `${(lvl.nf / 1000).toFixed(0)}k` : lvl.nf})
                     </span>

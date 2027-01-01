@@ -516,11 +516,16 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the subtle instrumentation trade-off in HyTM: for pure STM slow paths like TL2-HyTM, HTM fast-path
-                transactions must still check the <code>vlock</code> of every address they touch (to ensure no STM writer
-                currently owns that stripe), adding ~1 load per read—still far cheaper than logging read-sets in software,
-                while <strong>NOrec-HyTM</strong> reduces HTM instrumentation to <em>one</em> global <code>seq_lock</code>{' '}
-                read at the start (and commit if writing)!
+                <strong>Walkthrough of Hybrid TM Coordination:</strong> Notice why mixing HTM and STM naively fails
+                (Card 2): hardware HTM only monitors cache lines inside L1d and has zero knowledge of an STM’s software
+                read/write logs unless both paths touch a shared metadata word.
+              </p>
+              <p>
+                Card 3 shows two classic solutions: in TL2-HyTM, HTM fast-path transactions still check the{' '}
+                <code>vlock</code> of every address they touch (adding ~1 load per read, still far cheaper than software
+                read-set logging), whereas <strong>NOrec-HyTM</strong> shrinks HTM instrumentation to a <em>single</em>{' '}
+                global <code>seq_lock</code> read at the start (and commit if writing)—only aborting concurrent HTM
+                threads during the brief odd-clock write-back window.
               </p>
             </>
           ),
@@ -579,9 +584,18 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                In production data structures (such as power-of-two hash tables or column-oriented arrays), power-of-two
-                strides (4 KiB, 8 KiB, 64 KiB) frequently induce cache-set thrashing—breaking HTM long before nominal L1d
-                capacity is reached.
+                <strong>Set-Index Math &amp; Cascade Breakdown:</strong> Compute the exact geometry of a 32 KiB, 8-way,
+                64-byte-line L1d cache: <code>32,768 / (8 × 64) = 64 sets</code>. Bits <code>[5:0]</code> select the
+                byte within the 64-byte line, and bits <code>[11:6]</code> select one of the 64 sets. Any addresses
+                spaced by multiples of <code>4,096 bytes (2¹²)</code> share identical bits <code>[11:6]</code> and collide
+                into the <em>same</em> set—so 10 accesses overflow 8 ways and trigger <code>_XABORT_CAPACITY</code>{' '}
+                despite touching only 640 bytes!
+              </p>
+              <p>
+                Once one thread falls back to acquiring <code>fallback_lock</code>, its write invalidates{' '}
+                <code>fallback_lock</code> in every peer core’s L1d read-set, aborting all 31 other cores into the{' '}
+                <strong>Lemming Effect</strong>. Always pad or avoid power-of-two strides (4 KiB, 8 KiB, 64 KiB) in hot
+                arrays.
               </p>
             </>
           ),
@@ -837,10 +851,17 @@ export const htmAbortsTaaAndProductionTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the bridge forward to <strong>Chapter 7</strong>: in-memory database engines (like HyPer/LeanStore{' '}
-                <code>ART-OLC</code> and <code>B+Tree-OLC</code>) adopted <strong>Optimistic Lock Coupling (OLC)</strong>{' '}
-                precisely because it borrows TL2’s core idea—<em>optimistic version-stamped reads with zero read-side atomic
-                writes</em>—without paying generic STM read-set logging overhead on every memory load!
+                <strong>Reading the Chart &amp; Decision Matrix Together:</strong> The chart above ranks single-lookup
+                read latency across 64 cores: <strong>RCU / Left–Right</strong> (~1 ns) and{' '}
+                <strong>Optimistic Lock Coupling (OLC)</strong> (~2.5×) keep reads free of shared atomic writes (zero
+                read RFOs), whereas sharded locks (~8×) pay lock/unlock RMWs and <strong>STM</strong> (~15–30×) pays
+                per-read <code>vlock</code> checks, fences, and read-set logging.
+              </p>
+              <p>
+                That explains the direct bridge to <strong>Chapter 7</strong>: in-memory database engines (like
+                HyPer/LeanStore <code>ART-OLC</code> and <code>B+Tree-OLC</code>) adopted OLC precisely because it
+                borrows TL2’s core insight—<em>optimistic version-stamped reads with zero read-side atomic writes</em>—without
+                paying generic STM read-set logging overhead on every memory load.
               </p>
             </>
           ),

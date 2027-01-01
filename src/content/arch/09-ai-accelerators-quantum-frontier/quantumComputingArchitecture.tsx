@@ -85,8 +85,8 @@ function BlochSphereSvg() {
         Apply Hadamard H(|−⟩) → |1⟩ with 100% certainty!
       </text>
 
-      <text x="612" y="226" textAnchor="middle" fontSize="8.7" fontWeight="650" fill="var(--text-muted)">
-        Latitude θ sets P(0) vs P(1); Longitude φ sets phase — invisible alone, decisive under interference!
+      <text x="612" y="226" textAnchor="middle" fontSize="7.7" fontWeight="650" fill="var(--text-muted)">
+        θ sets P(0)/P(1); φ sets phase — invisible alone, decisive under interference!
       </text>
     </svg>
   );
@@ -189,8 +189,8 @@ function InterferenceContrastSvg() {
         P(|1⟩) = 0% (Destructive!)
       </text>
 
-      <text x="610" y="202" textAnchor="middle" fontSize="8.6" fontWeight="650" fill="var(--text-secondary)">
-        Every quantum algorithm engineers phases so wrong answers cancel &amp; right answers reinforce!
+      <text x="610" y="202" textAnchor="middle" fontSize="7.8" fontWeight="650" fill="var(--text-secondary)">
+        Quantum algorithms align phases so wrong answers cancel &amp; right answers add!
       </text>
     </svg>
   );
@@ -328,8 +328,8 @@ function SurfaceCodeLatticeSvg() {
       )}
 
       {/* Legend */}
-      <text x="204" y="226" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
-        d=3 uses 17 physical qubits (9 data + 8 boundary/interior ancillas); X! flips adjacent Z-Stabs!
+      <text x="204" y="226" textAnchor="middle" fontSize="7.7" fill="var(--text-muted)">
+        d=3: 17 physical qubits (9 data + 8 ancillas); X! flips adjacent Z-Stabs!
       </text>
 
       {/* Right: Willow Below-Threshold Milestone & qLDPC */}
@@ -358,14 +358,14 @@ function SurfaceCodeLatticeSvg() {
 
       {/* Surface Code vs qLDPC overhead box */}
       <rect x="430" y="164" width="358" height="62" rx="7" fill="var(--bg-elevated)" stroke="var(--purple-border)" strokeWidth="1.4" />
-      <text x="442" y="182" fontSize="9.3" fontWeight="750" fill="var(--purple)">
-        The Overhead War: Surface Codes vs. qLDPC (Bravyi et al., Nature 2024)
+      <text x="442" y="182" fontSize="8.7" fontWeight="750" fill="var(--purple)">
+        Overhead War: Surface Codes vs. qLDPC (Nature 2024)
       </text>
-      <text x="442" y="198" fontSize="8.3" fill="var(--text-secondary)">
-        • 2D Surface Code: ~1,000+ physical qubits per 1 fault-tolerant logical qubit
+      <text x="442" y="198" fontSize="7.8" fill="var(--text-secondary)">
+        • 2D Surface Code: ~1,000+ physical qubits / logical qubit
       </text>
-      <text x="442" y="214" fontSize="8.3" fontWeight="650" fill="var(--ok)">
-        • IBM Gross qLDPC [[144,12,12]]: 12 logical qubits in 288 physical → ~10× lower overhead!
+      <text x="442" y="214" fontSize="7.8" fontWeight="650" fill="var(--ok)">
+        • IBM Gross qLDPC [[144,12,12]]: 12 logical in 288 phys (~10× less!)
       </text>
     </svg>
   );
@@ -1012,11 +1012,34 @@ export const quantumComputingArchitectureTopic: Topic = {
           ),
           terms: ['Bell state', 'CNOT', 'Hadamard', 'statevector', 'non-separability'],
           notes: (
-            <p>
-              Keep this exact 4-element vector representation in mind as you step into the interactive simulator on the
-              next slide: every 2-qubit circuit is literally a chain of <MathFormula tex="4 \times 4" /> unitary matrix
-              multiplications on <MathFormula tex="[\alpha_{00}, \alpha_{01}, \alpha_{10}, \alpha_{11}]^T" />!
-            </p>
+            <>
+              <p>
+                Walk through the 4-step derivation above line by line to see how entanglement emerges purely from matrix
+                multiplication:
+              </p>
+              <ol>
+                <li>
+                  <strong>Start unentangled (Step 1):</strong> Both qubits start in <MathFormula tex="|0\rangle" />,
+                  so all probability sits on basis string <code>|00⟩</code> (vector{' '}
+                  <MathFormula tex="[1, 0, 0, 0]^T" />).
+                </li>
+                <li>
+                  <strong>Superposition on <code>q0</code> only (Step 2):</strong> Applying Hadamard <MathFormula tex="H" />{' '}
+                  to <code>q0</code> while leaving <code>q1</code> unchanged (<MathFormula tex="I" />) splits{' '}
+                  <code>|00⟩</code> into an equal 50/50 superposition of <code>|00⟩</code> and <code>|10⟩</code>. Notice
+                  that <code>q1</code> is still deterministically <code>0</code> — so the state is still separable!
+                </li>
+                <li>
+                  <strong>Conditional flip via <code>CNOT</code> (Steps 3–4):</strong> <code>CNOT</code> inspects{' '}
+                  <code>q0</code> and flips <code>q1</code> only when <code>q0 = 1</code>, turning <code>|10⟩</code> into{' '}
+                  <code>|11⟩</code> while leaving <code>|00⟩</code> alone. The resulting Bell pair{' '}
+                  <MathFormula tex="|\Phi^+\rangle = \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle)" /> cannot be factored
+                  into any product <MathFormula tex="(a|0\rangle + b|1\rangle) \otimes (c|0\rangle + d|1\rangle)" />{' '}
+                  because zero weight on <code>|01⟩</code> forces <MathFormula tex="ad = 0" />, contradicting{' '}
+                  <MathFormula tex="ac = bd = 1/\sqrt{2}" />!
+                </li>
+              </ol>
+            </>
           ),
         },
         {

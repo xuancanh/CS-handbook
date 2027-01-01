@@ -242,9 +242,9 @@ function HarrisLogicalMarkSvg() {
 
       <g transform="translate(230, 150)">
         <rect x="0" y="0" width="218" height="50" rx="6" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.7" />
-        <text x="109" y="19" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--purple)">Node B (Logically Deleted)</text>
-        <text x="109" y="38" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
-          Step 1: B.next = 0x3000 | 0x1 (MARKED)
+        <text x="109" y="19" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--purple)">Node B (Logically Deleted)</text>
+        <text x="109" y="38" textAnchor="middle" fontSize="8.6" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+          Step 1: B.next = 0x3000 | 1 (MARKED)
         </text>
       </g>
 
@@ -639,9 +639,17 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
           notes: (
             <>
               <p>
-                Recall Chapter 2’s MP (Message Passing) litmus test: <code>slot[idx] = msg</code> followed by{' '}
-                <code>tail.store(idx + 1, release)</code> pairs with <code>tail.load(acquire)</code> on the consumer.
-                Cache coherence (MESI) only guarantees single-variable coherence—never cross-variable ordering!
+                <strong>Walkthrough of Why Both Failures Happen:</strong> First, notice why removing <code>CAS</code> is
+                safe here: in a Single-Producer Single-Consumer ring, only the producer updates <code>tail</code> and
+                only the consumer updates <code>head</code>, so there is never a read-modify-write race between writers
+                (eliminating Option C).
+              </p>
+              <p>
+                However, as Chapter 2’s Message Passing (MP) litmus test proved, cache coherence (MESI) only orders a
+                single address—never cross-address writes. Using <code>memory_order_relaxed</code> lets ARM64 reorder{' '}
+                <code>slot[idx] = payload</code> after <code>tail = idx + 1</code>, delivering garbage payloads to the
+                consumer. Meanwhile, storing <code>head</code> and <code>tail</code> in adjacent <code>uint64_t</code>{' '}
+                fields places both on the same 64-byte cache line, creating continuous cross-core false-sharing RFOs.
               </p>
             </>
           ),
@@ -1051,9 +1059,17 @@ Node *pop_leaky(void) {    // Assumes GC; unsafe if caller frees!
           notes: (
             <>
               <p>
-                This is the single most common misconception when engineers "fix ABA" with tagged pointers: tagged
-                pointers fix <em>value aliasing on CAS</em>, whereas Safe Memory Reclamation fixes <em>pointer lifetime
-                safety across load-to-dereference</em>.
+                <strong>Why Tagged Pointers Never Replace SMR:</strong> This is the single most common misconception when
+                engineers &ldquo;fix ABA&rdquo; with 128-bit <code>CMPXCHG16B</code>: a 64-bit monotonic version tag
+                prevents <em>value aliasing inside CAS</em> (Options A and B are false because <code>CMPXCHG16B</code> is
+                atomic and <code>2⁶⁴</code> never wraps in practice), yet it cannot guard the instruction <em>before</em>{' '}
+                CAS.
+              </p>
+              <p>
+                To prepare the Treiber <code>CAS(&amp;top, old, old-&gt;next)</code>, Thread 1 must first dereference{' '}
+                <code>old-&gt;next</code>. If Thread 2 already popped <code>old</code> and freed (or{' '}
+                <code>MADV_DONTNEED</code>-unmapped) that node, Thread 1 hits a Use-After-Free crash before ever
+                reaching the 128-bit DWCAS instruction. Topic 5.2 resolves this with Safe Memory Reclamation.
               </p>
             </>
           ),

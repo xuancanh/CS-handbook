@@ -197,7 +197,7 @@ function ControlVsDataPlaneSvg() {
         2. FIB Prefix Match
       </text>
       <text x="306" y="184" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Lookup Dst IP in TCAM/Tree
+        Lookup Dst IP in TCAM / Trie
       </text>
 
       <line x1="402" y1="172" x2="428" y2="172" stroke="var(--accent)" strokeWidth="2" />
@@ -278,7 +278,7 @@ const IPV4_HEADER_SEGMENTS: BitSegment[] = [
     description:
       'Fragmentation control word: 16-bit Identification groups fragments; Flags hold Reserved, DF (Don’t Fragment), and MF (More Fragments); 13-bit Fragment Offset locates payload in 8-byte chunks.',
     hardwareEffect:
-      'If packet > link MTU and DF=1, router drops it and replies with an ICMP (L3 control/error, Sec 3.1.2) Fragmentation Needed message.',
+      'If packet > link MTU and DF=1, router drops it and replies with an ICMP (Internet Control Message Protocol — L3 error/diagnostic messages, Sec 3.1.2) Fragmentation Needed reply.',
   },
   {
     id: 'ttl',
@@ -321,7 +321,7 @@ const IPV4_HEADER_SEGMENTS: BitSegment[] = [
     widthWeight: 3.2,
     tone: 'ok',
     description:
-      'End-to-end 32-bit Source and Destination IPv4 addresses. Unlike L2 MAC addresses, routers do NOT rewrite Src/Dst IP during normal forwarding (only NAT rewrites them).',
+      'End-to-end 32-bit Source and Destination IPv4 addresses. Unlike L2 MAC addresses, routers do NOT rewrite Src/Dst IP during normal forwarding — only NAT (Network Address Translation, Sec 3.1.2) rewrites them.',
     hardwareEffect: 'Dst IP feeds directly into the router’s Longest Prefix Match TCAM/trie engine.',
   },
 ];
@@ -344,33 +344,33 @@ function BinaryOctetAndClassfulSvg() {
       </text>
 
       {/* Four Octets bar */}
-      <rect x="28" y="38" width="102" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="79" y="57" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="28" y="38" width="106" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="81" y="57" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Octet 1 (b0–7)
       </text>
-      <rect x="138" y="38" width="102" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="189" y="57" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="140" y="38" width="106" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="193" y="57" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Octet 2 (b8–15)
       </text>
-      <rect x="248" y="38" width="102" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="299" y="57" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <rect x="252" y="38" width="106" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="305" y="57" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
         Octet 3 (b16–23)
       </text>
-      <rect x="358" y="38" width="106" height="30" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="411" y="57" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="364" y="38" width="102" height="30" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="415" y="57" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Octet 4 (b24–31)
       </text>
 
       {/* Bit-weight ruler for 1 octet */}
-      <text x="484" y="48" fontSize="9.5" fontWeight="700" fill="var(--text-muted)">
+      <text x="476" y="48" fontSize="9.5" fontWeight="700" fill="var(--text-muted)">
         Bit weights inside ANY octet:
       </text>
       {weights.map((w, idx) => {
-        const x = 484 + idx * 33;
+        const x = 476 + idx * 31;
         return (
           <g key={w}>
-            <rect x={x} y="54" width="30" height="20" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-            <text x={x + 15} y="68" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+            <rect x={x} y="54" width="28" height="20" rx="3" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+            <text x={x + 14} y="68" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
               {w}
             </text>
           </g>
@@ -388,20 +388,20 @@ function BinaryOctetAndClassfulSvg() {
       </text>
 
       {bits42.map((b, idx) => {
-        const x = 484 + idx * 33;
+        const x = 476 + idx * 31;
         return (
           <g key={`b42-${idx}`}>
             <rect
               x={x}
               y="80"
-              width="30"
+              width="28"
               height="20"
               rx="3"
               fill={b === 1 ? 'var(--ok-soft)' : 'var(--bg-elevated)'}
               stroke={b === 1 ? 'var(--ok)' : 'var(--border-strong)'}
             />
             <text
-              x={x + 15}
+              x={x + 14}
               y="94"
               textAnchor="middle"
               fontSize="10"
@@ -414,7 +414,7 @@ function BinaryOctetAndClassfulSvg() {
           </g>
         );
       })}
-      <text x="748" y="94" textAnchor="end" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="726" y="94" textAnchor="start" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         =42
       </text>
 
@@ -438,8 +438,8 @@ function BinaryOctetAndClassfulSvg() {
 
       {/* Bottom Right: CIDR Solution */}
       <rect x="396" y="124" width="370" height="100" rx="9" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="410" y="145" fontSize="11.5" fontWeight="700" fill="var(--ok)">
-        3. CIDR (RFC 4632, 1993): Slide /k to ANY Bit 0–32
+      <text x="410" y="145" fontSize="10.8" fontWeight="700" fill="var(--ok)">
+        3. CIDR (Classless Inter-Domain Routing, 1993): Any /k
       </text>
       <text x="410" y="165" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
         Prefix /k = top k network bits | (32−k) host bits
@@ -533,52 +533,54 @@ function LpmWorkedBinarySvg() {
 function L2L3PacketWalkSvg() {
   return (
     <svg
-      viewBox="0 0 780 128"
+      viewBox="0 0 780 140"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="Host A checking subnet mask to either ARP directly on same LAN or ARP for Default Gateway R1, forwarding through R2 to Server B with L2 MAC rewritten every hop while L3 IP stays constant"
     >
       {/* Subnet test banner */}
-      <rect x="12" y="6" width="756" height="28" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="390" y="24" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--text)">
-        Host A Decision: <tspan fontWeight="700" fill="var(--accent)">(DstIP &amp; Mask) == (SrcIP &amp; Mask)</tspan>?{' '}
+      <rect x="12" y="6" width="756" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="390" y="21" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--text)">
+        Host A Decision: <tspan fontWeight="700" fill="var(--accent)">(DstIP &amp; Mask) == (SrcIP &amp; Mask)</tspan>?
+      </text>
+      <text x="390" y="37" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
         <tspan fill="var(--ok)" fontWeight="700">YES (10.0.1.20) → ARP dst directly</tspan> ·{' '}
         <tspan fill="var(--warn)" fontWeight="700">NO (198.51.100.5) → ARP Default Gw R1!</tspan>
       </text>
 
       {/* Nodes */}
-      <rect x="14" y="46" width="144" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
-      <text x="86" y="65" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">Host A</text>
-      <text x="86" y="82" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--accent)">10.0.1.10/24</text>
-      <text x="86" y="98" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">MAC: AA · Gw: .1</text>
+      <rect x="14" y="58" width="144" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
+      <text x="86" y="77" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">Host A</text>
+      <text x="86" y="94" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--accent)">10.0.1.10/24</text>
+      <text x="86" y="110" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">MAC: AA · Gw: .1</text>
 
-      <rect x="220" y="46" width="138" height="72" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
-      <text x="289" y="65" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">Router R1 (Gw)</text>
-      <text x="289" y="82" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--purple)">L: 10.0.1.1 (R1a)</text>
-      <text x="289" y="98" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--purple)">R: 172.16.0.1 (R1b)</text>
+      <rect x="218" y="58" width="142" height="72" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <text x="289" y="77" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">Router R1 (Gw)</text>
+      <text x="289" y="94" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--purple)">L: 10.0.1.1 (R1a)</text>
+      <text x="289" y="110" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--purple)">R: 172.16.0.1 (R1b)</text>
 
-      <rect x="420" y="46" width="138" height="72" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
-      <text x="489" y="65" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">Router R2</text>
-      <text x="489" y="82" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--purple)">L: 172.16.0.2 (R2a)</text>
-      <text x="489" y="98" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--purple)">R: 198.51.100.1 (R2b)</text>
+      <rect x="418" y="58" width="142" height="72" rx="8" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.8" />
+      <text x="489" y="77" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">Router R2</text>
+      <text x="489" y="94" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--purple)">L: 172.16.0.2 (R2a)</text>
+      <text x="489" y="110" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--purple)">R: 198.51.100.1 (R2b)</text>
 
-      <rect x="620" y="46" width="146" height="72" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
-      <text x="693" y="65" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">Server B</text>
-      <text x="693" y="82" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">198.51.100.5/24</text>
-      <text x="693" y="98" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">MAC: BB</text>
+      <rect x="620" y="58" width="146" height="72" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.8" />
+      <text x="693" y="77" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">Server B</text>
+      <text x="693" y="94" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--ok)">198.51.100.5/24</text>
+      <text x="693" y="110" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">MAC: BB</text>
 
       {/* Hop arrows */}
-      <line x1="158" y1="82" x2="212" y2="82" stroke="var(--warn)" strokeWidth="2.5" />
-      <polygon points="210,77 220,82 210,87" fill="var(--warn)" />
-      <text x="188" y="72" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">Hop 1</text>
+      <line x1="158" y1="94" x2="210" y2="94" stroke="var(--warn)" strokeWidth="2.5" />
+      <polygon points="208,89 218,94 208,99" fill="var(--warn)" />
+      <text x="188" y="84" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">Hop 1</text>
 
-      <line x1="358" y1="82" x2="412" y2="82" stroke="var(--warn)" strokeWidth="2.5" />
-      <polygon points="410,77 420,82 410,87" fill="var(--warn)" />
-      <text x="388" y="72" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">Hop 2</text>
+      <line x1="360" y1="94" x2="410" y2="94" stroke="var(--warn)" strokeWidth="2.5" />
+      <polygon points="408,89 418,94 408,99" fill="var(--warn)" />
+      <text x="388" y="84" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">Hop 2</text>
 
-      <line x1="558" y1="82" x2="612" y2="82" stroke="var(--ok)" strokeWidth="2.5" />
-      <polygon points="610,77 620,82 610,87" fill="var(--ok)" />
-      <text x="588" y="72" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">Hop 3</text>
+      <line x1="560" y1="94" x2="612" y2="94" stroke="var(--ok)" strokeWidth="2.5" />
+      <polygon points="610,89 620,94 610,99" fill="var(--ok)" />
+      <text x="588" y="84" textAnchor="middle" fontSize="9" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">Hop 3</text>
     </svg>
   );
 }
@@ -586,7 +588,7 @@ function L2L3PacketWalkSvg() {
 function MtuOverheadSvg() {
   return (
     <svg
-      viewBox="0 0 780 222"
+      viewBox="0 0 780 232"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="Ethernet 1500-byte MTU compared with encapsulated VPN or VXLAN tunnel payload shrinking to 1450 bytes and forcing fragmentation or PMTUD"
@@ -636,10 +638,12 @@ function MtuOverheadSvg() {
       <text x="721" y="156" textAnchor="middle" fontSize="9" fill="var(--danger)">OVERFLOW</text>
 
       {/* Bottom invariant strip */}
-      <rect x="20" y="178" width="740" height="36" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="390" y="200" textAnchor="middle" fontSize="10.2" fill="var(--text-secondary)">
-        <tspan fontWeight="700" fill="var(--danger)">Fragmentation trap:</tspan> Losing 1 fragment drops whole packet · Trailing fragments lack L4 TCP/UDP ports (Ch 4) ·{' '}
-        <tspan fontWeight="700" fill="var(--ok)">IPv6 bans router fragmentation.</tspan>
+      <rect x="20" y="178" width="740" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="390" y="197" textAnchor="middle" fontSize="10" fill="var(--text-secondary)">
+        <tspan fontWeight="700" fill="var(--danger)">Fragmentation trap:</tspan> Losing 1 fragment drops the whole packet · Trailing fragments lack L4 ports (Ch 4)
+      </text>
+      <text x="390" y="213" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--ok)">
+        IPv6 bans router fragmentation completely — only the sender adapts size via PMTUD (Path MTU Discovery).
       </text>
     </svg>
   );
@@ -648,13 +652,13 @@ function MtuOverheadSvg() {
 function Ipv6BootstrapAndNat64Svg() {
   return (
     <svg
-      viewBox="0 0 780 184"
+      viewBox="0 0 780 192"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="IPv6 ICMPv6 NDP and SLAAC multicast auto-configuration with DAD alongside NAT64 DNS64 464XLAT IPv6-only transition"
     >
       {/* Left: IPv6 NDP + SLAAC + DAD */}
-      <rect x="14" y="8" width="368" height="168" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
+      <rect x="14" y="8" width="368" height="176" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
       <text x="198" y="29" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ok)">
         IPv6: NDP + SLAAC + DAD (RFC 4861 / 4862)
       </text>
@@ -662,25 +666,25 @@ function Ipv6BootstrapAndNat64Svg() {
         ICMPv6 Multicast · Replaces Broadcast ARP
       </text>
 
-      <rect x="30" y="56" width="336" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="198" y="71" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="24" y="56" width="348" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="198" y="72" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
         1. RS → Router Solicitation (ff02::2)
       </text>
-      <rect x="30" y="82" width="336" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="198" y="97" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        2. RA ← /64 Prefix + Default Gw + RDNSS
+      <rect x="24" y="85" width="348" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="198" y="101" textAnchor="middle" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text)">
+        2. RA ← /64 Prefix + Default Gw + RDNSS (DNS)
       </text>
-      <rect x="30" y="108" width="336" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-      <text x="198" y="123" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        3. Host generates 64-bit random Interface ID (RFC 8981)
+      <rect x="24" y="114" width="348" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+      <text x="198" y="130" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        3. Host picks 64-bit random Interface ID (RFC 8981)
       </text>
-      <rect x="30" y="134" width="336" height="22" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="198" y="149" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
-        4. DAD (Neighbor Solicitation check → no collision → UP)
+      <rect x="24" y="143" width="348" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="198" y="159" textAnchor="middle" fontSize="9.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">
+        4. DAD: Neighbor Solicitation → no collision → UP
       </text>
 
       {/* Right: NAT64 / DNS64 & 464XLAT */}
-      <rect x="398" y="8" width="368" height="168" rx="9" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+      <rect x="398" y="8" width="368" height="176" rx="9" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
       <text x="582" y="29" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         IPv6-Only → IPv4: NAT64 / 464XLAT (RFC 6146 / 6877)
       </text>
@@ -688,27 +692,27 @@ function Ipv6BootstrapAndNat64Svg() {
         DNS64 + Carrier PLAT + Phone CLAT
       </text>
 
-      <rect x="414" y="56" width="336" height="30" rx="4" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <rect x="408" y="56" width="348" height="32" rx="4" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
       <text x="582" y="70" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--purple)">
         DNS64 (RFC 6147)
       </text>
-      <text x="582" y="82" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="582" y="83" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Synthesizes A 198.51.100.5 → 64:ff9b::198.51.100.5
       </text>
 
-      <rect x="414" y="92" width="336" height="30" rx="4" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-      <text x="582" y="106" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--purple)">
+      <rect x="408" y="94" width="348" height="32" rx="4" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+      <text x="582" y="108" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--purple)">
         NAT64 Edge Gateway (Carrier PLAT)
       </text>
-      <text x="582" y="118" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="582" y="121" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Stateful 64:ff9b::/96 IPv6 ↔ IPv4 packet translation
       </text>
 
-      <rect x="414" y="128" width="336" height="34" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="582" y="142" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--warn)">
+      <rect x="408" y="132" width="348" height="36" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="582" y="147" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--warn)">
         464XLAT = Handset CLAT + Carrier PLAT
       </text>
-      <text x="582" y="155" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
+      <text x="582" y="161" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">
         Translates hardcoded IPv4 literals on IPv6-only 5G phones
       </text>
     </svg>
@@ -718,83 +722,83 @@ function Ipv6BootstrapAndNat64Svg() {
 function NatTraversalSvg() {
   return (
     <svg
-      viewBox="0 0 780 206"
+      viewBox="0 0 780 226"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="Diagram contrasting Endpoint-Independent Cone NAT allowing STUN discovery and direct UDP hole punching versus Symmetric NAT breaking hole punching and requiring a TURN relay orchestrated by ICE"
     >
       {/* Top half: Cone / EIM NAT + STUN + UDP Hole Punching */}
-      <rect x="10" y="6" width="760" height="94" rx="9" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <rect x="10" y="6" width="760" height="106" rx="9" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="24" y="24" fontSize="11" fontWeight="700" fill="var(--ok)">
         ✓ Path A: Endpoint-Independent (Cone) NAT → STUN Discovery + Direct UDP Hole Punching
       </text>
 
       {/* Alice & NAT A */}
-      <rect x="24" y="34" width="84" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="66" y="54" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">Alice</text>
-      <text x="66" y="70" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">10.0.0.5:5000</text>
+      <rect x="20" y="40" width="98" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="69" y="61" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">Alice</text>
+      <text x="69" y="79" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">10.0.0.5:5000</text>
 
-      <rect x="128" y="34" width="114" height="54" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="185" y="51" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">Cone NAT A</text>
-      <text x="185" y="65" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">198.51.100.7</text>
-      <text x="185" y="79" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">fixed :40001</text>
+      <rect x="134" y="40" width="112" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="190" y="57" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">Cone NAT A</text>
+      <text x="190" y="72" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">198.51.100.7</text>
+      <text x="190" y="86" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">fixed :40001</text>
 
       {/* STUN + Signaling center */}
-      <rect x="316" y="28" width="148" height="32" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
-      <text x="390" y="42" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--purple)">STUN + Signaling</text>
-      <text x="390" y="54" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">Reports &amp; swaps public IP:port</text>
+      <rect x="308" y="34" width="164" height="34" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="390" y="49" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--purple)">STUN + Signaling</text>
+      <text x="390" y="61" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">Reports &amp; swaps public IP:port</text>
 
       {/* Direct UDP punch arrow */}
-      <line x1="242" y1="74" x2="530" y2="74" stroke="var(--ok)" strokeWidth="2.5" />
-      <polygon points="248,69 239,74 248,79" fill="var(--ok)" />
-      <polygon points="528,69 537,74 528,79" fill="var(--ok)" />
-      <rect x="292" y="63" width="196" height="20" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="390" y="77" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <line x1="246" y1="86" x2="526" y2="86" stroke="var(--ok)" strokeWidth="2.5" />
+      <polygon points="252,81 243,86 252,91" fill="var(--ok)" />
+      <polygon points="524,81 533,86 524,91" fill="var(--ok)" />
+      <rect x="292" y="74" width="196" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="390" y="90" textAnchor="middle" fontSize="9.3" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         Direct P2P UDP Hole Punch ↔
       </text>
 
       {/* NAT B & Bob */}
-      <rect x="538" y="34" width="114" height="54" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x="595" y="51" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">Cone NAT B</text>
-      <text x="595" y="65" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text)">203.0.113.9</text>
-      <text x="595" y="79" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--ok)">fixed :52002</text>
+      <rect x="534" y="40" width="112" height="58" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="590" y="57" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">Cone NAT B</text>
+      <text x="590" y="72" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">203.0.113.9</text>
+      <text x="590" y="86" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--ok)">fixed :52002</text>
 
-      <rect x="672" y="34" width="84" height="54" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="714" y="54" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">Bob</text>
-      <text x="714" y="70" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">192.168.1.9:5000</text>
+      <rect x="662" y="40" width="98" height="58" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="711" y="61" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">Bob</text>
+      <text x="711" y="79" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">192.168.1.9:5000</text>
 
       {/* Lines Alice-NAT & NAT-Bob */}
-      <line x1="108" y1="61" x2="128" y2="61" stroke="var(--accent)" strokeWidth="2" />
-      <line x1="652" y1="61" x2="672" y2="61" stroke="var(--accent)" strokeWidth="2" />
+      <line x1="118" y1="69" x2="134" y2="69" stroke="var(--accent)" strokeWidth="2" />
+      <line x1="646" y1="69" x2="662" y2="69" stroke="var(--accent)" strokeWidth="2" />
       {/* Dashed STUN queries */}
-      <line x1="242" y1="45" x2="316" y2="45" stroke="var(--purple)" strokeWidth="1.5" strokeDasharray="4 3" />
-      <line x1="464" y1="45" x2="538" y2="45" stroke="var(--purple)" strokeWidth="1.5" strokeDasharray="4 3" />
+      <line x1="246" y1="51" x2="308" y2="51" stroke="var(--purple)" strokeWidth="1.5" strokeDasharray="4 3" />
+      <line x1="472" y1="51" x2="534" y2="51" stroke="var(--purple)" strokeWidth="1.5" strokeDasharray="4 3" />
 
       {/* Bottom half: Symmetric NAT -> TURN Relay */}
-      <rect x="10" y="108" width="760" height="92" rx="9" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.5" />
-      <text x="24" y="126" fontSize="11" fontWeight="700" fill="var(--warn)">
+      <rect x="10" y="120" width="760" height="98" rx="9" fill="var(--warn-soft)" stroke="var(--warn-border)" strokeWidth="1.5" />
+      <text x="24" y="139" fontSize="11" fontWeight="700" fill="var(--warn)">
         ⚠ Path B: Symmetric NAT (New Port per Destination!) → Hole Punch Fails → ICE Falls Back to TURN Relay
       </text>
 
-      <rect x="24" y="136" width="176" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="112" y="153" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">Symmetric NAT A</text>
-      <text x="112" y="167" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">to STUN → :40001</text>
-      <text x="112" y="180" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">to Bob  → :49877 (mismatch!)</text>
+      <rect x="22" y="150" width="182" height="56" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <text x="113" y="168" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">Symmetric NAT A</text>
+      <text x="113" y="183" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">to STUN → :40001</text>
+      <text x="113" y="197" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">to Bob → :49877 (mismatch!)</text>
 
-      <rect x="296" y="136" width="188" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="2" />
-      <text x="390" y="155" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">Public TURN Relay Server</text>
-      <text x="390" y="170" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Forwards all packets</text>
-      <text x="390" y="182" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">Always works (+latency &amp; bandwidth $)</text>
+      <rect x="288" y="150" width="204" height="56" rx="6" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="2" />
+      <text x="390" y="168" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">Public TURN Relay Server</text>
+      <text x="390" y="183" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">Forwards all packets</text>
+      <text x="390" y="197" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">Always works (+latency &amp; bandwidth $)</text>
 
-      <rect x="580" y="136" width="176" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="668" y="153" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">Symmetric NAT B</text>
-      <text x="668" y="167" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">to STUN → :52002</text>
-      <text x="668" y="180" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">to Alice → :61104 (mismatch!)</text>
+      <rect x="576" y="150" width="182" height="56" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <text x="667" y="168" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--danger)">Symmetric NAT B</text>
+      <text x="667" y="183" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">to STUN → :52002</text>
+      <text x="667" y="197" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">to Alice → :61104 (mismatch!)</text>
 
-      <line x1="200" y1="162" x2="290" y2="162" stroke="var(--warn)" strokeWidth="2.5" />
-      <polygon points="288,157 296,162 288,167" fill="var(--warn)" />
-      <line x1="484" y1="162" x2="574" y2="162" stroke="var(--warn)" strokeWidth="2.5" />
-      <polygon points="572,157 580,162 572,167" fill="var(--warn)" />
+      <line x1="204" y1="178" x2="282" y2="178" stroke="var(--warn)" strokeWidth="2.5" />
+      <polygon points="280,173 288,178 280,183" fill="var(--warn)" />
+      <line x1="492" y1="178" x2="570" y2="178" stroke="var(--warn)" strokeWidth="2.5" />
+      <polygon points="568,173 576,178 568,183" fill="var(--warn)" />
     </svg>
   );
 }
@@ -887,7 +891,18 @@ export const ipCidrAndNatTopic: Topic = {
           takeaway:
             'Routing (Control Plane, ms software) computes the global map (RIB → FIB); Forwarding (Data Plane, ns ASIC/TCAM) executes per-packet lookups and rewrites L2 MAC headers at every hop.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div className="lab-banner" style={{ fontSize: '0.78rem', lineHeight: 1.45 }}>
+                <span>
+                  <strong>Plain-English Router Glossary:</strong>{' '}
+                  <strong>RIB</strong> (Routing Information Base) = software map of all learned routes ·{' '}
+                  <strong>FIB</strong> (Forwarding Information Base) = compiled fast-lookup table ·{' '}
+                  <strong>ASIC</strong> (Application-Specific Integrated Circuit) = custom forwarding chip ·{' '}
+                  <strong>TCAM</strong> (Ternary Content-Addressable Memory) &amp; prefix{' '}
+                  <strong>trie</strong> (bit-by-bit lookup tree) = parallel/tree prefix engines ·{' '}
+                  <strong>TTL</strong> (Time To Live) = hop counter decremented by 1 per router.
+                </span>
+              </div>
               <ControlVsDataPlaneSvg />
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
@@ -912,8 +927,9 @@ export const ipCidrAndNatTopic: Topic = {
                       Runs in a custom switching <strong>ASIC</strong> (Application-Specific Integrated
                       Circuit) using <strong>TCAM</strong> (Ternary Content-Addressable Memory) or
                       compressed prefix lookup trees (<em>tries</em>) to match Dst IP in{' '}
-                      <strong>nanoseconds</strong>, decrement <code>TTL</code> (hop counter, next
-                      slide), and rewrite <strong>L2 Src/Dst MACs</strong> while leaving L3 IPs intact.
+                      <strong>nanoseconds</strong>, decrement <code>TTL</code> (Time To Live hop
+                      counter), and rewrite <strong>L2 Src/Dst MACs</strong> while leaving L3 IPs
+                      intact.
                     </p>
                   </div>
                 </Fragment>
@@ -1064,8 +1080,9 @@ export const ipCidrAndNatTopic: Topic = {
                   <strong>IPv6 Contrast (Preview of Sec 3.1.2):</strong> IPv6 uses 128-bit hex
                   prefixes (e.g., <code className="mono">2001:db8:1:2::/64</code>). Every LAN
                   subnet is standardized to a <strong>/64</strong> (2⁶⁴ host IDs), letting hosts
-                  auto-configure via <strong>SLAAC + Neighbor Discovery</strong> without ARP or
-                  manual subnet crunching.
+                  auto-configure via <strong>SLAAC</strong> (Stateless Address Autoconfiguration) +{' '}
+                  <strong>NDP</strong> (Neighbor Discovery Protocol) without ARP or manual subnet
+                  crunching.
                 </span>
               </div>
             </div>
@@ -1082,22 +1099,38 @@ export const ipCidrAndNatTopic: Topic = {
           notes: (
             <>
               <p>
-                Every subnetting and Longest Prefix Match problem becomes effortless the moment you
-                read dotted-decimal IPv4 as <strong>32 contiguous bits</strong> grouped into four
-                8-bit octets. Memorize the 8 powers of two inside one octet:{' '}
-                <code>128, 64, 32, 16, 8, 4, 2, 1</code>. Adding consecutive high bits gives the
-                exact subnet mask octets you see everywhere in production:
+                Walk through the three panels in the diagram above from top to bottom:
               </p>
-              <ul>
-                <li><code>10000000₂</code> = <code>128</code> (<code>/25</code>)</li>
-                <li><code>11000000₂</code> = <code>192</code> (<code>/26</code>)</li>
-                <li><code>11100000₂</code> = <code>224</code> (<code>/27</code>)</li>
-                <li><code>11110000₂</code> = <code>240</code> (<code>/28</code>)</li>
-              </ul>
+              <ol>
+                <li>
+                  <strong>Top Panel (32-Bit Octets &amp; Bit Weights):</strong> Every IPv4 address is
+                  simply 32 contiguous bits split into four 8-bit octets (values <code>0–255</code>).
+                  Look at the bit-weight ruler on the right (<code>128, 64, 32, 16, 8, 4, 2, 1</code>):
+                  turning on bits <code>32</code>, <code>8</code>, and <code>2</code> produces{' '}
+                  <code>00101010₂ = 42</code>, while turning on the top two bits gives{' '}
+                  <code>11000000₂ = 192</code>. Adding consecutive high bits yields every common
+                  subnet mask octet: <code>/25 → .128</code>, <code>/26 → .192</code>,{' '}
+                  <code>/27 → .224</code>, and <code>/28 → .240</code>.
+                </li>
+                <li>
+                  <strong>Bottom Left (Classful Failure):</strong> Early IPv4 only allowed three
+                  rigid sizes (<code>/8</code>, <code>/16</code>, <code>/24</code>). An organization
+                  needing 1,000 IPs either wasted 64,536 addresses in a Class B or bloated global
+                  tables with four separate <code>/24</code> routes.
+                </li>
+                <li>
+                  <strong>Bottom Right (CIDR Solution):</strong>{' '}
+                  <strong>CIDR (Classless Inter-Domain Routing)</strong> lets operators slide the{' '}
+                  <code>/k</code> network/host boundary to any bit <code>0–32</code> — allocating a
+                  single <code>/22</code> (<code>1,024</code> IPs) and aggregating contiguous blocks
+                  into one compact FIB entry.
+                </li>
+              </ol>
               <Callout kind="production" title="IPv4 DHCP+ARP vs. IPv6 /64 SLAAC+NDP">
                 In IPv4, tiny subnets force careful CIDR packing and rely on <strong>DHCP</strong>{' '}
-                (IP lease) + <strong>ARP</strong> (broadcast L2 resolution). In IPv6, every standard
-                LAN receives a huge <code>/64</code> prefix, allowing stateless auto-configuration (
+                (Dynamic Host Configuration Protocol — automatic IP lease) + <strong>ARP</strong>{' '}
+                (broadcast L2 resolution). In IPv6, every standard LAN receives a huge{' '}
+                <code>/64</code> prefix, allowing stateless auto-configuration (
                 <strong>SLAAC</strong>) and multicast <strong>Neighbor Discovery (NDP)</strong> —
                 covered in detail in Section 3.1.2!
               </Callout>
@@ -1356,13 +1389,30 @@ export const ipCidrAndNatTopic: Topic = {
           notes: (
             <>
               <p>
-                A fast mental shortcut for prefix lengths between <code>/17</code> and{' '}
-                <code>/24</code>: the 3rd octet block size is <code>2^(24 − k)</code>. For{' '}
-                <code>/22</code>, the block size is <code>2² = 4</code>, so blocks start at{' '}
-                <code>0, 4, 8, 12, 16, 20, 24…</code>. Because <code>23</code> lies inside{' '}
-                <code>[20, 23]</code>, <code>10.40.23.14</code> belongs to{' '}
-                <code>10.40.20.0/22</code>.
+                Walk through the four candidate routes in the scenario against{' '}
+                <code>10.40.23.14</code> starting from the most specific prefix:
               </p>
+              <ul>
+                <li>
+                  <strong>Why <code>/24</code> (gw-D) fails:</strong> <code>10.40.22.0/24</code>{' '}
+                  fixes all 24 bits of the first three octets (<code>10.40.22.*</code>). Comparing
+                  third octets in binary, <code>23 = 00010111₂</code> mismatches{' '}
+                  <code>22 = 00010110₂</code> on bit 24.
+                </li>
+                <li>
+                  <strong>Fast mental block-size rule for <code>/17–/24</code>:</strong> The
+                  3rd-octet block size is <code>2^(24 − k)</code>. For <code>/22</code>, the block
+                  size is <code>2² = 4</code>, so aligned blocks start at{' '}
+                  <code>0, 4, 8, 12, 16, 20, 24…</code>. Because <code>23</code> falls inside{' '}
+                  <code>[20, 23]</code>, <code>10.40.20.0/22</code> matches!
+                </li>
+                <li>
+                  <strong>LPM tie-break:</strong> Both <code>/16</code> (<code>gw-A</code>) and{' '}
+                  <code>/20</code> (<code>gw-B</code>, covering <code>10.40.16.0–31.255</code>)
+                  also match, but Longest Prefix Match always selects the highest matching prefix
+                  length: <code>/22 → gw-C</code>.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1460,10 +1510,10 @@ export const ipCidrAndNatTopic: Topic = {
           id: 'pmtud-and-icmp-blackhole',
           title: 'Path MTU Discovery (PMTUD), ICMP & The Classic Blackhole Outage',
           subtitle:
-            'Step through how hosts discover the narrowest link along a path — and why dropping ICMP turns VPNs and cloud overlays into silent blackholes.',
+            'Step through how hosts discover the narrowest link along a path — and why dropping ICMP (Internet Control Message Protocol) turns VPNs and cloud overlays into silent blackholes.',
           tag: 'Production Failure',
           takeaway:
-            'PMTUD relies on ICMP Type 3 Code 4 (or ICMPv6 Type 2) when DF=1 packets exceed tunnel MTU; blocking ICMP hangs large transfers while pings succeed.',
+            'PMTUD (Path MTU Discovery) relies on ICMP Type 3 Code 4 (or ICMPv6 Type 2) when DF=1 packets exceed tunnel MTU; blocking ICMP hangs large transfers while pings succeed unless TCP MSS (Maximum Segment Size) is clamped.',
           visual: (
             <SequenceDiagram
               title="Path MTU Discovery (Normal vs. Firewall ICMP Blackhole)"
@@ -1507,8 +1557,8 @@ export const ipCidrAndNatTopic: Topic = {
                 {
                   from: 'sender',
                   to: 'client',
-                  label: '5. Fix: Permit ICMP 3/4 or Clamp TCP MSS = 1380 B',
-                  detail: 'Allowing ICMP 3/4 — or clamping MSS to 1420 − 40 = 1380 B at the VPN edge — restores streaming.',
+                  label: '5. Fix: Permit ICMP 3/4 or Clamp TCP MSS (Max Segment Size) = 1380 B',
+                  detail: 'Allowing ICMP 3/4 — or clamping TCP Maximum Segment Size (MSS) to 1420 − 40 B IP/TCP headers = 1380 B — restores streaming.',
                   cost: '1420 B ✓',
                 },
               ]}
@@ -1569,7 +1619,7 @@ export const ipCidrAndNatTopic: Topic = {
           id: 'nat-napt-cgnat',
           title: 'NAT, NAPT & Carrier-Grade NAT (CGNAT): Stretching IPv4',
           subtitle:
-            'IPv4 only has 4.29 billion addresses — far fewer than the 20+ billion devices online. NAPT multiplexes thousands of private RFC 1918 hosts behind one public IP.',
+            'IPv4 has ~4.29 billion addresses — far fewer than the 20+ billion devices online. NAPT (Network Address and Port Translation) multiplexes private RFC 1918 hosts behind one public IP.',
           tag: 'Address Translation',
           fragments: 1,
           takeaway:
@@ -1634,7 +1684,7 @@ export const ipCidrAndNatTopic: Topic = {
               <Fragment index={1} focusMode="highlight">
                 <div className="lab-grid-2">
                   <div className="panel-box" style={{ borderLeft: '3px solid var(--danger)', padding: '0.55rem 0.8rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.2rem' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.2rem', textTransform: 'none' }}>
                       Linux <code>nf_conntrack</code> &amp; SNAT Port Exhaustion
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
@@ -1770,12 +1820,40 @@ export const ipCidrAndNatTopic: Topic = {
             },
           ],
           notes: (
-            <p>
-              Because routers drop L2 broadcasts, a single central DHCP server serves dozens of VLANs via a{' '}
-              <strong>DHCP Relay Agent</strong> (Cisco <code>ip helper-address</code>) on each subnet&apos;s
-              gateway router, which forwards the broadcast <code>Discover</code> as unicast stamped with its
-              gateway IP (<code>giaddr</code>) so the server picks the right pool.
-            </p>
+            <>
+              <p>
+                Walk through the four-step <strong>DORA</strong> handshake in the sequence diagram
+                above:
+              </p>
+              <ol>
+                <li>
+                  <strong>1. Discover (Client → Broadcast / Relay):</strong> A newly booted host has
+                  no IP yet, so it sends a UDP broadcast (<code>0.0.0.0:68 → 255.255.255.255:67</code>).
+                  Because routers drop Layer-2 broadcasts, a <strong>DHCP Relay Agent</strong>{' '}
+                  (Cisco <code>ip helper-address</code>) on the local gateway intercepts the packet
+                  and forwards it as unicast to the central DHCP server, stamping its own interface IP
+                  in the <code>giaddr</code> (Gateway IP Address) field so the server knows which
+                  subnet pool to allocate from.
+                </li>
+                <li>
+                  <strong>2. Offer (Server → Client):</strong> The server reserves an available
+                  address (<code>10.0.1.42/24</code>) from the matching pool and proposes it along
+                  with the subnet mask, default gateway, DNS resolvers, and lease duration.
+                </li>
+                <li>
+                  <strong>3. Request (Client → Server):</strong> Multiple DHCP servers on a LAN may
+                  reply with offers, so the client broadcasts a <code>Request</code> naming the
+                  chosen server and IP — explicitly releasing any unchosen servers&apos; tentative
+                  reservations.
+                </li>
+                <li>
+                  <strong>4. Ack (Server → Client):</strong> The server commits the lease. The
+                  client runs a quick ARP probe (RFC 5227) to verify nobody else is already using{' '}
+                  <code>10.0.1.42</code>, binds the address, and sets a timer to renew directly via
+                  unicast at <strong>T1 = 50%</strong> of the lease lifetime.
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -1797,10 +1875,13 @@ export const ipCidrAndNatTopic: Topic = {
                       1. IPv6: NDP + SLAAC + DAD
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>NDP (RFC 4861)</strong> replaces broadcast ARP with targeted ICMPv6
-                      multicast. <strong>SLAAC (RFC 4862)</strong> pairs the router&apos;s{' '}
-                      <code>/64</code> prefix (RA) with a random 64-bit privacy ID (RFC 8981) and
-                      checks uniqueness via <strong>DAD</strong> (Duplicate Address Detection).
+                      <strong>NDP (Neighbor Discovery Protocol, RFC 4861)</strong> replaces broadcast
+                      ARP with targeted ICMPv6 multicast.{' '}
+                      <strong>SLAAC (Stateless Address Autoconfiguration, RFC 4862)</strong> pairs
+                      the router&apos;s <code>/64</code> prefix + <strong>RDNSS</strong>{' '}
+                      (Recursive DNS Server option) in an RA with a random 64-bit privacy ID (RFC
+                      8981) and verifies uniqueness via <strong>DAD</strong> (Duplicate Address
+                      Detection).
                     </div>
                   </div>
                 </Fragment>
@@ -1812,15 +1893,16 @@ export const ipCidrAndNatTopic: Topic = {
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       <strong>DNS64</strong> synthesizes <code>64:ff9b::/96</code> IPv6 addresses
                       for IPv4-only hosts; <strong>NAT64 (RFC 6146)</strong> translates IPv6↔IPv4 at
-                      the carrier edge (<code>PLAT</code>); <strong>464XLAT (RFC 6877)</strong> adds
-                      a phone <code>CLAT</code> shim for hardcoded IPv4 literals on IPv6-only 5G.
+                      the carrier edge (<code>PLAT</code> — Provider-side Translator);{' '}
+                      <strong>464XLAT (RFC 6877)</strong> adds a phone <code>CLAT</code>{' '}
+                      (Customer-side Translator) shim for hardcoded IPv4 literals on IPv6-only 5G.
                     </div>
                   </div>
                 </Fragment>
               </div>
             </div>
           ),
-          terms: ['NDP', 'SLAAC', 'DAD', 'NAT64', 'DNS64', '464XLAT'],
+          terms: ['NDP', 'SLAAC', 'DAD', 'RDNSS', 'NAT64', 'DNS64', '464XLAT'],
           references: [
             {
               label: 'RFC 4861 — Neighbor Discovery for IP version 6 (IPv6)',
@@ -1848,15 +1930,44 @@ export const ipCidrAndNatTopic: Topic = {
             },
           ],
           notes: (
-            <Callout kind="production" title="Why IPv6 Eliminated Broadcast ARP & How 5G Runs IPv6-Only">
-              IPv6 has <strong>no broadcast address at all</strong>: Neighbor Discovery (<code>NDP</code>)
-              sends ICMPv6 <code>Neighbor Solicitation</code> to a tiny <em>solicited-node multicast</em>{' '}
-              address (<code>ff02::1:ffXX:XXXX</code>), sparing unrelated Wi-Fi devices from waking their
-              CPUs. Meanwhile, mobile carriers (T-Mobile US, Reliance Jio) deploy <strong>IPv6-only</strong>{' '}
-              cellular networks using <strong>SLAAC + RDNSS (RFC 8106)</strong> (Android intentionally omits
-              DHCPv6!) paired with <strong>NAT64/DNS64 + 464XLAT</strong> so both domain-based and legacy
-              IPv4-literal apps work seamlessly.
-            </Callout>
+            <>
+              <p>
+                Walk through both halves of the IPv6 bootstrap and transition diagram above:
+              </p>
+              <ol>
+                <li>
+                  <strong>Left Panel — Stateless IPv6 Self-Configuration (RS → RA → IID → DAD):</strong>{' '}
+                  When a device joins an IPv6 LAN, it sends an ICMPv6{' '}
+                  <strong>Router Solicitation (RS)</strong> to the all-routers multicast address{' '}
+                  <code>ff02::2</code>. The local router replies with a{' '}
+                  <strong>Router Advertisement (RA)</strong> carrying the subnet&apos;s{' '}
+                  <code>/64</code> prefix, default gateway, and <strong>RDNSS</strong> (Recursive
+                  DNS Server addresses, RFC 8106). The host generates a random 64-bit privacy
+                  Interface ID (RFC 8981) and runs <strong>DAD (Duplicate Address Detection)</strong>{' '}
+                  via a multicast <code>Neighbor Solicitation</code>; if nobody claims the address, the
+                  interface comes UP with zero DHCP server needed!
+                </li>
+                <li>
+                  <strong>Right Panel — Reaching Legacy IPv4 from an IPv6-Only Network:</strong>{' '}
+                  When an app looks up an IPv4-only hostname, <strong>DNS64</strong> embeds its
+                  32-bit IPv4 address into the well-known <code>64:ff9b::/96</code> prefix so the
+                  device sends IPv6 packets to the carrier&apos;s stateful <strong>NAT64 (PLAT)</strong>{' '}
+                  gateway, which translates headers between IPv6 and IPv4. For legacy apps that
+                  hardcode raw IPv4 literals (skipping DNS), <strong>464XLAT</strong> inserts a
+                  stateless <strong>CLAT</strong> translator on the handset (IPv4 → IPv6) paired with
+                  the carrier&apos;s stateful <strong>PLAT</strong> (IPv6 → IPv4).
+                </li>
+              </ol>
+              <Callout kind="production" title="Why IPv6 Eliminated Broadcast ARP & How 5G Runs IPv6-Only">
+                IPv6 has <strong>no broadcast address at all</strong>: Neighbor Discovery (
+                <code>NDP</code>) sends ICMPv6 <code>Neighbor Solicitation</code> to a tiny{' '}
+                <em>solicited-node multicast</em> address (<code>ff02::1:ffXX:XXXX</code>), sparing
+                unrelated Wi-Fi devices from waking their CPUs. Mobile carriers (T-Mobile US,
+                Reliance Jio) run massive <strong>IPv6-only</strong> 5G networks using{' '}
+                <strong>SLAAC + RDNSS</strong> (Android intentionally omits DHCPv6!) paired with{' '}
+                <strong>NAT64/DNS64 + 464XLAT</strong>.
+              </Callout>
+            </>
           ),
         },
         {
@@ -1941,18 +2052,36 @@ export const ipCidrAndNatTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how NAT violates the Chapter 1 <strong>End-to-End Principle</strong>: middleboxes
-                now rewrite Layer-3 and Layer-4 headers and keep per-flow state in the middle of the
-                network. Protocols that embed IP addresses inside payloads (old FTP, SIP) broke
-                completely, and every modern P2P application (WebRTC, Zoom, FaceTime, Tailscale DERP
-                + WireGuard) must implement ICE-like hole punching plus relay fallback.
+                Walk through the two traversal paths in the diagram above to see how modern P2P
+                tools (WebRTC, Zoom, FaceTime, Tailscale DERP + WireGuard) punch through middleboxes:
               </p>
+              <ol>
+                <li>
+                  <strong>Path A (STUN + UDP Hole Punching):</strong> Both Alice (<code>10.0.0.5:5000</code>)
+                  and Bob (<code>192.168.1.9:5000</code>) query a public <strong>STUN</strong> server,
+                  which reports their external public mappings (<code>198.51.100.7:40001</code> and{' '}
+                  <code>203.0.113.9:52002</code>). They swap those coordinates over an app signaling
+                  channel and simultaneously send UDP packets toward each other&apos;s public
+                  IP:port. Each outbound packet creates an allow-entry in its own NAT&apos;s{' '}
+                  <code>conntrack</code> table, allowing the peer&apos;s arriving packet through!
+                </li>
+                <li>
+                  <strong>Path B (Symmetric NAT → TURN Fallback):</strong> Under{' '}
+                  <strong>Symmetric NAT</strong>, Cone NAT A&apos;s <code>:40001</code> mapping ONLY
+                  applies toward the STUN server; packets aimed at Bob receive a fresh unpredictable
+                  port (<code>:49877</code>), so hole-punch probes fail. <strong>ICE</strong>{' '}
+                  systematically probes Host, Server-Reflexive (STUN), and Relayed (
+                  <strong>TURN</strong>) candidates in priority order and falls back to the TURN
+                  relay only when direct P2P fails.
+                </li>
+              </ol>
               <Callout kind="production" title="Endpoint-Independent (Cone) vs. Symmetric NAT Mapping">
-                UDP hole punching succeeds whenever at least one side sits behind an{' '}
-                <strong>Endpoint-Independent Mapping (EIM)</strong> NAT (classic &ldquo;Cone
-                NAT&rdquo;), because its external port stays fixed regardless of destination. Only
-                when <em>both</em> peers sit behind strict Symmetric NATs (or firewalls blocking UDP)
-                must traffic fall back to a TURN / TCP-443 relay.
+                Notice how NAT breaks Chapter 1&apos;s <strong>End-to-End Principle</strong>:
+                protocols that embedded raw IPs inside payloads (legacy FTP, SIP) broke completely.
+                Fortunately, UDP hole punching still succeeds whenever at least one peer sits behind
+                an <strong>Endpoint-Independent Mapping (EIM / Cone)</strong> NAT — only when{' '}
+                <em>both</em> peers sit behind strict Symmetric NATs (or UDP-blocking firewalls)
+                must traffic pay the latency and bandwidth cost of a TURN / TCP-443 relay.
               </Callout>
             </>
           ),
@@ -1998,11 +2127,29 @@ export const ipCidrAndNatTopic: Topic = {
           notes: (
             <>
               <p>
-                This exact symptom — &ldquo;small packets work, large payloads hang&rdquo; — is one
-                of the highest-signal diagnostics in production networking. Confirm it in 5 seconds
-                using <code>ping -M do -s 1472 &lt;dst&gt;</code> (1472 B payload + 20 B IP + 8 B
-                ICMP = 1500 B): if <code>-s 1392</code> works (1420 B total) while{' '}
-                <code>-s 1472</code> gets 100% loss, you have proved a PMTUD blackhole!
+                Step through the incident observations systematically to eliminate the distractors:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why (a), (b), and (c) are ruled out:</strong> <code>ping</code>,{' '}
+                  <code>ssh</code>, and <code>curl -I</code> all complete end-to-end with 0% loss —
+                  proving that routes exist in the FIB, TTL does not expire, and NAPT ports are
+                  available.
+                </li>
+                <li>
+                  <strong>Why (d) fits every symptom:</strong> Only the <code>18 KB</code> JSON
+                  response generates full-size <code>1500 B</code> packets with <code>DF=1</code>.
+                  Those packets exceed the <code>1420 B</code> IPsec tunnel MTU, causing the VPN
+                  gateway to drop them and emit <code>ICMP Type 3 Code 4</code> hints that a
+                  firewall silently discards.
+                </li>
+              </ul>
+              <p>
+                <strong>5-second on-call verification:</strong> Run{' '}
+                <code>ping -M do -s 1472 &lt;dst&gt;</code> (<code>1472 B + 20 B IP + 8 B ICMP = 1500 B</code>)
+                vs. <code>-s 1392</code> (<code>1420 B</code> total). If <code>1392</code> passes
+                while <code>1472</code> suffers 100% loss, you have proved a PMTUD blackhole — fix
+                by allowing ICMP 3/4 or clamping TCP MSS to <code>1380 B</code>.
               </p>
             </>
           ),

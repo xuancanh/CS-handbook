@@ -513,9 +513,9 @@ export function ClosEcmpLoadBalancerLab() {
 
                 {/* Spine 1 Node */}
                 <rect
-                  x="175"
+                  x="142"
                   y="12"
-                  width="190"
+                  width="256"
                   height="52"
                   rx="8"
                   fill={stats.l1ToS1.dropped > 0 ? 'var(--danger-soft)' : 'var(--ok-soft)'}
@@ -536,7 +536,7 @@ export function ClosEcmpLoadBalancerLab() {
                   x="270"
                   y="49"
                   textAnchor="middle"
-                  fontSize="9.6"
+                  fontSize="9.1"
                   fontFamily="var(--font-mono)"
                   fontWeight="700"
                   fill="var(--text)"
@@ -549,9 +549,9 @@ export function ClosEcmpLoadBalancerLab() {
 
                 {/* Spine 2 Node */}
                 <rect
-                  x="475"
+                  x="442"
                   y="12"
-                  width="190"
+                  width="256"
                   height="52"
                   rx="8"
                   fill={policy === 'ecmp-collision' ? 'var(--warn-soft)' : 'var(--ok-soft)'}
@@ -572,7 +572,7 @@ export function ClosEcmpLoadBalancerLab() {
                   x="570"
                   y="49"
                   textAnchor="middle"
-                  fontSize="9.6"
+                  fontSize="9.1"
                   fontFamily="var(--font-mono)"
                   fontWeight="700"
                   fill="var(--text)"
@@ -586,9 +586,9 @@ export function ClosEcmpLoadBalancerLab() {
                 {/* Animated Per-Link Badges on Leaf 1 Uplinks */}
                 <g className="clos-pulse">
                   <rect
-                    x="112"
+                    x="92"
                     y="84"
-                    width="134"
+                    width="174"
                     height="20"
                     rx="10"
                     fill={
@@ -618,9 +618,9 @@ export function ClosEcmpLoadBalancerLab() {
 
                 <g className="clos-pulse">
                   <rect
-                    x="354"
+                    x="335"
                     y="84"
-                    width="136"
+                    width="174"
                     height="20"
                     rx="10"
                     fill={
@@ -650,16 +650,16 @@ export function ClosEcmpLoadBalancerLab() {
 
                 {/* 4 Leaf Switches (ToRs) */}
                 {[
-                  { x: 78, name: 'Leaf 1 (ToR 1)', sub: 'Tx: E1(40G)+E2(40G)+M1,M2' },
-                  { x: 248, name: 'Leaf 2 (ToR 2)', sub: 'Tx: M3(2G)+M4(2G)' },
-                  { x: 458, name: 'Leaf 3 (ToR 3)', sub: 'Rx: Storage Node + RPC' },
-                  { x: 628, name: 'Leaf 4 (ToR 4)', sub: 'Rx: Analytics Node + RPC' },
+                  { x: 62, name: 'Leaf 1 (ToR 1)', sub: 'Tx: E1(40G)+E2(40G)+M1,M2' },
+                  { x: 240, name: 'Leaf 2 (ToR 2)', sub: 'Tx: M3(2G)+M4(2G)' },
+                  { x: 444, name: 'Leaf 3 (ToR 3)', sub: 'Rx: Storage Node + RPC' },
+                  { x: 622, name: 'Leaf 4 (ToR 4)', sub: 'Rx: Analytics Node + RPC' },
                 ].map((leaf, idx) => (
                   <g key={leaf.name}>
                     <rect
                       x={leaf.x}
                       y="142"
-                      width="138"
+                      width="156"
                       height="48"
                       rx="7"
                       fill="var(--bg-elevated)"
@@ -667,7 +667,7 @@ export function ClosEcmpLoadBalancerLab() {
                       strokeWidth="1.6"
                     />
                     <text
-                      x={leaf.x + 69}
+                      x={leaf.x + 78}
                       y="162"
                       textAnchor="middle"
                       fontSize="10.4"
@@ -677,7 +677,7 @@ export function ClosEcmpLoadBalancerLab() {
                       {leaf.name}
                     </text>
                     <text
-                      x={leaf.x + 69}
+                      x={leaf.x + 78}
                       y="178"
                       textAnchor="middle"
                       fontSize="8.4"
@@ -991,7 +991,7 @@ export function ClosEcmpLoadBalancerLab() {
                   x="410"
                   y="73"
                   textAnchor="middle"
-                  fontSize="8.6"
+                  fontSize="8.2"
                   fontFamily="var(--font-mono)"
                   fill="var(--text-muted)"
                 >
@@ -1094,9 +1094,9 @@ export function ClosEcmpLoadBalancerLab() {
                       markerEnd="url(#lbArrowOk)"
                     />
                     <rect
-                      x="284"
+                      x="225"
                       y="148"
-                      width="252"
+                      width="370"
                       height="24"
                       rx="12"
                       fill="var(--ok-soft)"
@@ -1155,9 +1155,9 @@ export function ClosEcmpLoadBalancerLab() {
                     </text>
 
                     <rect
-                      x="266"
+                      x="210"
                       y="148"
-                      width="288"
+                      width="400"
                       height="24"
                       rx="12"
                       fill="var(--danger-soft)"

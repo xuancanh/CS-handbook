@@ -20,75 +20,75 @@ function FourNodalDelaysSvg() {
       </text>
 
       {/* Router Shell */}
-      <rect x="84" y="30" width="330" height="150" rx="12" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.6" />
-      <text x="249" y="50" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <rect x="82" y="30" width="336" height="150" rx="12" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.6" />
+      <text x="250" y="50" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
         Inside Router A (Store-and-Forward Hop)
       </text>
 
       {/* 1. Processing */}
-      <rect x="98" y="64" width="96" height="74" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
-      <text x="146" y="84" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--purple)">
+      <rect x="94" y="64" width="90" height="74" rx="7" fill="var(--purple-soft)" stroke="var(--purple)" strokeWidth="1.5" />
+      <text x="139" y="84" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--purple)">
         1. Processing
       </text>
-      <text x="146" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="139" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         d_proc
       </text>
-      <text x="146" y="118" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="139" y="118" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         Check errors &amp;
       </text>
-      <text x="146" y="130" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="139" y="130" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         lookup next hop
       </text>
 
       {/* Arrow 1->2 */}
-      <line x1="194" y1="101" x2="210" y2="101" stroke="var(--border-strong)" strokeWidth="1.8" />
-      <polygon points="208,96 216,101 208,106" fill="var(--border-strong)" />
+      <line x1="184" y1="101" x2="198" y2="101" stroke="var(--border-strong)" strokeWidth="1.8" />
+      <polygon points="196,96 204,101 196,106" fill="var(--border-strong)" />
 
       {/* 2. Queueing */}
-      <rect x="216" y="64" width="96" height="74" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="264" y="84" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--warn)">
+      <rect x="204" y="64" width="90" height="74" rx="7" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="249" y="84" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--warn)">
         2. Queueing
       </text>
-      <text x="264" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="249" y="102" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text)">
         d_queue
       </text>
-      <text x="264" y="118" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="249" y="118" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         Wait in buffer
       </text>
-      <text x="264" y="130" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="249" y="130" textAnchor="middle" fontSize="8.5" fill="var(--text-secondary)">
         behind bursts
       </text>
 
       {/* Arrow 2->3 */}
-      <line x1="312" y1="101" x2="328" y2="101" stroke="var(--border-strong)" strokeWidth="1.8" />
-      <polygon points="326,96 334,101 326,106" fill="var(--border-strong)" />
+      <line x1="294" y1="101" x2="308" y2="101" stroke="var(--border-strong)" strokeWidth="1.8" />
+      <polygon points="306,96 314,101 306,106" fill="var(--border-strong)" />
 
       {/* 3. Transmission */}
-      <rect x="334" y="64" width="68" height="74" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="368" y="82" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--teal)">
+      <rect x="314" y="64" width="92" height="74" rx="7" fill="var(--teal-soft)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="360" y="82" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--teal)">
         3. Trans.
       </text>
-      <text x="368" y="100" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+      <text x="360" y="100" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
         L_pkt / R
       </text>
-      <text x="368" y="116" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+      <text x="360" y="116" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
         Push L_pkt bits
       </text>
-      <text x="368" y="128" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
+      <text x="360" y="128" textAnchor="middle" fontSize="8.4" fill="var(--text-secondary)">
         at rate R
       </text>
 
-      <text x="249" y="164" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="250" y="164" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Tollbooth = bandwidth / capacity R (decimal SI bps)
       </text>
 
       {/* 4. Propagation Pipe */}
-      <rect x="414" y="80" width="242" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
-      <text x="535" y="99" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--accent)">
-        4. Propagation: d / s
+      <rect x="418" y="80" width="238" height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.8" />
+      <text x="537" y="99" textAnchor="middle" fontSize="10.8" fontWeight="700" fill="var(--accent)">
+        4. Propagation: d / s (s = c / n)
       </text>
-      <text x="535" y="115" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Length d ÷ Signal speed s (~2×10⁸ m/s fiber)
+      <text x="537" y="115" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Dist d ÷ speed s (~2×10⁸ m/s fiber)
       </text>
 
       {/* Light pulse arrow inside pipe */}
@@ -862,7 +862,7 @@ export const delayAndBdpTopic: Topic = {
                   <Fragment index={0} focusMode="highlight">
                     <div className="panel-box" style={{ padding: '0.5rem 0.7rem', borderLeft: '3px solid var(--accent)' }}>
                       <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
-                        1. Traffic Intensity &amp; Stability (ρ &lt; 1)
+                        1. Traffic Intensity &amp; Stability (<span style={{ textTransform: 'none' }}>ρ</span> &lt; 1)
                       </div>
                       <p style={{ margin: '0 0 0.25rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                         With arrival rate <code>λ</code> and mean service rate <code>μ = R / L̄</code> (mean packet
@@ -875,7 +875,7 @@ export const delayAndBdpTopic: Topic = {
                   <Fragment index={1} focusMode="highlight">
                     <div className="panel-box" style={{ padding: '0.5rem 0.7rem', borderLeft: '3px solid var(--danger)' }}>
                       <div className="panel-box-title" style={{ color: 'var(--danger)', marginBottom: '0.2rem' }}>
-                        2. M/M/1 Wait vs. Fixed-Size M/D/1 (ρ &lt; 1)
+                        2. M/M/1 Wait vs. Fixed-Size M/D/1 (<span style={{ textTransform: 'none' }}>ρ</span> &lt; 1)
                       </div>
                       <MathFormula tex="W_q = \frac{\rho}{1 - \rho} \cdot \frac{\bar{L}}{R}, \qquad W = \frac{1}{1 - \rho} \cdot \frac{\bar{L}}{R}" display />
                       <p style={{ margin: '0.2rem 0 0', fontSize: '0.77rem', color: 'var(--text-muted)' }}>
@@ -1401,18 +1401,22 @@ export const delayAndBdpTopic: Topic = {
                   <strong>Security &amp; DDoS:</strong> Because packet switching shares router queues across all
                   senders, a volumetric Distributed Denial-of-Service (DDoS) attack simply fills queues to trigger
                   Tail Drop against legitimate traffic. And because packets traverse untrusted intermediate
-                  routers, the End-to-End Principle dictates encrypting payloads at the endpoints (TLS, Ch. 6).
+                  routers, the End-to-End Principle dictates encrypting payloads at the endpoints (Transport
+                  Layer Security / TLS, covered in Chapter 6).
                 </li>
                 <li>
-                  <strong>Kubernetes &amp; VPC Overlays:</strong> Virtual cloud networks encapsulate each pod
-                  packet inside an extra tunnel header (~50 B), reducing effective payload bytes per 1,500 B frame
-                  and directly lowering Goodput unless datacenter Jumbo frames are enabled.
+                  <strong>Kubernetes &amp; Virtual Private Cloud (VPC) Overlays:</strong> Virtual cloud networks
+                  encapsulate each pod packet inside an extra tunnel header (~50 B), reducing effective payload
+                  bytes per 1,500 B frame and directly lowering Goodput unless datacenter Jumbo frames are
+                  enabled.
                 </li>
                 <li>
                   <strong>400–800 Gbps AI / GPU Fabrics:</strong> On an 800 Gbps link, serializing a 1,500 B
                   packet takes just <strong>15 nanoseconds</strong> (<code>12,000 ÷ 8×10¹¹</code>). At those
                   speeds, even a tiny switch microburst queue of 100 KB creates microsecond-scale P99 tail latency
-                  that stalls thousands of GPUs waiting at a collective <code>AllReduce</code> barrier!
+                  that stalls thousands of GPUs waiting at a collective <code>AllReduce</code> barrier (a
+                  distributed AI training step where every GPU exchanges and sums model gradients across the
+                  cluster)!
                 </li>
               </ul>
             </>
@@ -1455,11 +1459,22 @@ export const delayAndBdpTopic: Topic = {
           ),
           terms: ['Bandwidth-Delay Product (BDP)', 'In-Flight Window', 'Throughput', 'Long Fat Pipe'],
           notes: (
-            <p>
-              This exact calculation is one of the highest-signal tools in a Staff/Principal engineer’s toolkit.
-              Whenever you see low throughput across a wide-area link with low packet loss, compute{' '}
-              <code>BDP = R × RTT</code> first and compare it against how much data the sender keeps in flight!
-            </p>
+            <>
+              <p>
+                Walk through the numbers using the two formulas from Section 1.2.2: first, compute the{' '}
+                <strong>Bandwidth–Delay Product</strong> of the pipe:{' '}
+                <code>BDP = R × RTT = 10 × 10⁹ bps × 0.08 s = 8 × 10⁸ bits = 100 MB</code>. Second, compute
+                the tool’s actual sending rate when it stops after <code>W = 1 MB = 8 × 10⁶ bits</code>:{' '}
+                <code>W / RTT = 8 × 10⁶ ÷ 0.08 s = 100 Mbps</code> — just <strong>1%</strong> of the
+                10 Gbps fiber!
+              </p>
+              <p>
+                Whenever you see low throughput across a wide-area link with low packet loss, compute{' '}
+                <code>BDP = R × RTT</code> first and compare it against how much unacknowledged data the
+                sender keeps in flight — optical attenuation causes bit errors rather than throttling line
+                rate by 90%, and serialization of 1 MB at 10 Gbps is only <code>0.8 ms</code>, not 800 ms.
+              </p>
+            </>
           ),
         },
       ],

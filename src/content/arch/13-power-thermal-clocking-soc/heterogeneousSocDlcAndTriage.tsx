@@ -79,11 +79,11 @@ function HeterogeneousSocs2025Svg() {
       </text>
 
       <rect x="296" y="166" width="228" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="410" y="183" textAnchor="middle" fontSize="7.6" fill="var(--text-secondary)">
-        Analog PHYs &amp; SRAM don&apos;t shrink well on 3nm;
+      <text x="410" y="183" textAnchor="middle" fontSize="7.4" fill="var(--text-secondary)">
+        Analog PHYs &amp; SRAM don&apos;t scale on 3nm;
       </text>
-      <text x="410" y="198" textAnchor="middle" fontSize="7.4" fontFamily="var(--font-mono)" fill="var(--warn)">
-        Trade-off: ~25–35 W always-on IOD idle floor
+      <text x="410" y="198" textAnchor="middle" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--warn)">
+        ~25–35 W always-on IOD idle floor
       </text>
 
       {/* Card 3: NVIDIA Grace-Blackwell NVLink-C2C */}
@@ -114,11 +114,11 @@ function HeterogeneousSocs2025Svg() {
       </text>
 
       <rect x="566" y="166" width="228" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
-      <text x="680" y="183" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--text)">
+      <text x="680" y="183" textAnchor="middle" fontSize="7.7" fontWeight="700" fill="var(--text)">
         Dynamic Power Steering (1,200 W DLC)
       </text>
-      <text x="680" y="198" textAnchor="middle" fontSize="7.3" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Shifts module watts live: CPU prep ↔ GPU GEMM!
+      <text x="680" y="198" textAnchor="middle" fontSize="7.2" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Shifts watts live: CPU prep ↔ GPU GEMM
       </text>
     </svg>
   );
@@ -205,21 +205,46 @@ export const heterogeneousSocDlcAndTriageTopic: Topic = {
               </Fragment>
               <Fragment index={2}>
                 <Callout kind="research" title="Why Data Movement Dominates Modern SoC Power Budgets">
-                  An FP8 MAC operation on 4nm/3nm silicon burns only <code>~0.05–0.1 pJ</code>, whereas fetching 64 bits
-                  from an off-package DDR5 DIMM costs <code>~1,000 pJ</code>! That 10,000× energy gap explains why Apple
-                  puts wide LPDDR5X + SLC on-package, why AMD uses massive 3D V-Cache, and why Grace–Blackwell uses{' '}
-                  <code>NVLink-C2C</code> instead of PCIe Gen5 between CPU and GPU.
+                  An 8-bit floating-point Multiply-Accumulate (<code>FP8 MAC</code>) on 4nm/3nm silicon burns only{' '}
+                  <code>~0.05–0.1 pJ</code>, whereas fetching 64 bits from an off-package DDR5 DIMM costs{' '}
+                  <code>~1,000 pJ</code>! That 10,000× energy gap explains why Apple pairs Unified Memory Architecture (
+                  <code>UMA</code>) + on-package LPDDR5X + System-Level Cache (<code>SLC</code>) across CPU, GPU, and
+                  Apple Neural Engine (<code>ANE</code>), why AMD isolates 12× DDR5 Integrated Memory Controllers (
+                  <code>IMCs</code>) and Global Memory Interconnect (<code>GMI3</code>) on a 6nm I/O Die (
+                  <code>IOD</code>) separate from 3nm/4nm Core Complex Dies (<code>CCDs</code>), and why
+                  Grace–Blackwell uses short-reach <code>NVLink-C2C</code> (Chip-to-Chip) / Universal Chiplet
+                  Interconnect Express (<code>UCIe</code>) instead of PCIe Gen5 SerDes.
                 </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Each 2024–2026 platform optimizes a distinct constraint: Apple prioritizes battery/perf-per-watt zero-copy
-              integration; AMD EPYC maximizes server yield and DDR5/PCIe lane count by isolating unscalable analog I/O on
-              a 6nm IOD; NVIDIA Grace–Blackwell shares both coherent memory and a unified 1,200 W thermal/power budget
-              via <strong>Dynamic Power Steering</strong>!
-            </p>
+            <>
+              <p>
+                Walk left to right across the three 2024–2026 platform cards in the SVG, then down to the logarithmic{' '}
+                <code>pJ/bit</code> interconnect chart — every design decision traces back to the cost of moving a bit:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Apple Silicon (<code>UMA + SLC</code>):</strong> Places wide <code>512b–1024b</code>{' '}
+                  LPDDR5X memory directly on-package (~3–5 pJ/bit) and puts a large <code>48–96 MB SLC</code> in front
+                  of it. Performance (<code>P</code>) and Efficiency (<code>E</code>) cores, GPU, and <code>ANE</code>{' '}
+                  pass pointers through the <code>SLC</code> with zero PCIe DMA copy energy.
+                </li>
+                <li>
+                  <strong>2. AMD EPYC (<code>CCD + 6nm IOD</code>):</strong> Analog DDR5/PCIe PHYs and SRAM scale
+                  poorly onto ultra-expensive 3nm/4nm wafers, so AMD keeps compute <code>CCDs</code> on the leading node
+                  while parking memory controllers and SerDes on a mature 6nm <code>IOD</code> — trading an always-on
+                  ~25–35 W IOD idle floor for massive server yield and I/O density.
+                </li>
+                <li>
+                  <strong>3. NVIDIA Grace–Blackwell (<code>NVLink-C2C</code>):</strong> Couples a 72-core Grace CPU
+                  to dual Blackwell GPUs over 900 GB/s coherent chip-to-chip links at just <code>~1.3 pJ/bit</code> (~5×
+                  cheaper than PCIe Gen5) while <strong>Dynamic Power Steering</strong> shifts the shared 1,200 W
+                  cooling budget live between CPU data prep and GPU matrix math.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -260,21 +285,42 @@ export const heterogeneousSocDlcAndTriageTopic: Topic = {
               />
               <Fragment index={1}>
                 <Callout kind="production" title="DLC Failure & Limits: Two-Phase Boiling, Microchannels & Leaks">
-                  Direct-to-chip liquid cooling still faces practical ceilings: micro-channel cold plates clog if glycol
-                  chemistry degrades, pump/CDU N+1 redundancy is mandatory (since <code>C_θ</code> of a thin copper
-                  cold plate holds only ~3–5 seconds of 1,000 W heat if flow stops!), and next-generation &gt;1.5 kW
-                  dies push toward <strong>two-phase (evaporative) cold plates</strong> and direct-on-silicon
-                  microfluidic channels.
+                  Direct-to-chip Direct Liquid Cooling (<code>DLC</code>) still faces practical ceilings: micro-channel
+                  cold plates clog if glycol chemistry degrades, pump / Coolant Distribution Unit (<code>CDU</code>){' '}
+                  N+1 redundancy is mandatory (since thermal mass <code>C_θ</code> of a thin copper cold plate holds only
+                  ~3–5 seconds of 1,000 W heat if flow stops!), and next-generation &gt;1.5 kW dies push toward{' '}
+                  <strong>two-phase (evaporative) cold plates</strong> and direct-on-silicon microfluidic channels.
                 </Callout>
               </Fragment>
             </div>
           ),
           notes: (
-            <p>
-              Understanding <code>Q̇ = ṁ · c_p · ΔT</code> and the cubic fan-power law (<code>P_fan ∝ V̇³</code>) lets
-              Staff engineers reason cleanly about why 100 kW+ AI racks (NVIDIA GB200 NVL72) require liquid-cooled
-              manifolds and Coolant Distribution Units (CDUs).
-            </p>
+            <>
+              <p>
+                Step through the four-stage convective heat-transfer derivation to see why air cooling hits an immovable
+                thermodynamic wall around ~400 W per socket:
+              </p>
+              <ul>
+                <li>
+                  <strong>Steps 1 &amp; 2 — Volumetric Heat Capacity (<code>ρ·c_p</code>):</strong> Heat removal rate{' '}
+                  <code>Q̇</code> equals volumetric flow <code>V̇</code> times density-specific-heat product{' '}
+                  <code>ρ·c_p</code> times coolant temperature rise <code>ΔT</code>. Water stores{' '}
+                  <code>~4,180 kJ/(m³·K)</code> versus air’s <code>~1.2 kJ/(m³·K)</code> — nearly{' '}
+                  <strong>3,500×</strong> more heat per liter!
+                </li>
+                <li>
+                  <strong>Step 3 — Cubic Fan Power Wall:</strong> Pushing twice as much air through tight 1U/2U heatsink
+                  fins requires <code>2³ = 8×</code> the fan electricity (<code>P_fan ∝ V̇³</code>), quickly burning
+                  15–25% of rack power just spinning fans.
+                </li>
+                <li>
+                  <strong>Step 4 &amp; Cold-Plate Fragility (Fragment 1):</strong> Just <code>2.15 L/min</code> of warm
+                  facility water removes <code>1,200 W</code> with an 8 K rise, enabling chiller-less free cooling.
+                  Because copper cold plates have tiny thermal capacitance <code>C_θ</code>, Coolant Distribution Units
+                  (<code>CDUs</code>) need N+1 redundant pumps to avoid a 3-second thermal trip!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -312,10 +358,24 @@ export const heterogeneousSocDlcAndTriageTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Every modern SoC boundary — chiplets, UMA+SLC, and C2C — is fundamentally dictated by{' '}
-              <strong>pJ/bit interconnect physics and leading-node yield economics</strong>.
-            </p>
+            <>
+              <p>
+                Connect the two architectural halves of this question back to silicon economics and transport physics:
+              </p>
+              <ul>
+                <li>
+                  <strong>Why Split AMD EPYC Across 3nm + 6nm:</strong> High-voltage DDR5 memory drivers and PCIe 5.0
+                  analog SerDes PHYs barely shrink on leading-edge 3nm EUV lithography, so putting them on 3nm wastes
+                  wafer area and ruins yield. Isolating them on a 6nm <code>IOD</code> keeps expensive 3nm silicon
+                  focused purely on dense Zen 5 compute cores.
+                </li>
+                <li>
+                  <strong>Why NVLink-C2C Between Grace &amp; Blackwell:</strong> At 900 GB/s of coherent traffic, a
+                  long-reach PCIe Gen5 SerDes link (~8 pJ/bit) would waste tens of watts solely on wire signaling;
+                  short-reach dense <code>C2C</code> cuts that to ~1.3 pJ/bit.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -375,7 +435,7 @@ echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performa
                     lines: [1, 2, 3, 4],
                     tag: 'turbostat',
                     explanation:
-                      'Bzy_MHz measures actual unhalted cycles (APERF/MPERF) — catching silent RAPL PL1/PL2 clamping, IccMax AVX-512 drops, and thermal throttling that top/htop completely miss!',
+                      'Bzy_MHz measures actual unhalted clock cycles via APERF/MPERF (Actual/Maximum Performance Model-Specific Registers) — catching silent RAPL (Running Average Power Limit) PL1/PL2 clamping, IccMax AVX-512 drops, and thermal throttling that top/htop miss!',
                   },
                   {
                     title: 'Verify RAPL powercap PL1 & Energy Counters',
@@ -389,14 +449,14 @@ echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performa
                     lines: [11, 12, 13],
                     tag: 'BMC / Redfish',
                     explanation:
-                      'When OS telemetry looks fine but machines reboot or throttle, BMC Redfish (/redfish/v1/Chassis/1/Power) reveals VRM overheating, fan/DLC pump alerts, or rack-level PSU power capping.',
+                      'When OS telemetry looks fine but servers reboot or throttle, Baseboard Management Controller (BMC) tools (ipmitool) and the DMTF (Distributed Management Task Force) Redfish REST API (/redfish/v1/Chassis/1/Power) expose VRM overheating, fan/DLC pump alerts, or rack PSU capping.',
                   },
                   {
                     title: 'HFT P-State, EPP & C-State Pinning',
                     lines: [15, 16, 17, 18],
                     tag: 'HFT Tuning',
                     explanation:
-                      'Pinning governor=performance, EPP=performance, and disabling deep C-states (max_cstate=0 or /dev/cpu_dma_latency=0) trades idle power for deterministic sub-microsecond wake latency.',
+                      'For High-Frequency Trading (HFT) and ultra-low-latency workloads, pinning governor=performance, Energy Performance Preference (EPP)=performance, and disabling deep C-states (max_cstate=0 or /dev/cpu_dma_latency=0) trades idle power for deterministic sub-microsecond wake latency.',
                   },
                 ]}
               />
@@ -413,11 +473,37 @@ echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performa
             </div>
           ),
           notes: (
-            <p>
-              Notice how <code>turbostat</code> uses hardware <code>APERF</code> / <code>MPERF</code> MSRs to report true
-              clock frequency during active cycles (<code>Bzy_MHz</code>), unlike naive{' '}
-              <code>/proc/cpuinfo</code> snapshots that miss microsecond P-state and AVX-512 license swings.
-            </p>
+            <>
+              <p>
+                Walk through the four production triage steps in <code>power_triage.sh</code> in the exact order a Staff
+                engineer runs them during an incident:
+              </p>
+              <ul>
+                <li>
+                  <strong>Step 1 — <code>turbostat</code> (In-Band Truth):</strong> Unlike <code>/proc/cpuinfo</code>{' '}
+                  or <code>top</code>, <code>turbostat</code> reads hardware <code>APERF/MPERF</code> counters to compute
+                  true active frequency (<code>Bzy_MHz</code>), package temperature (<code>PkgTmp</code>), package
+                  watts (<code>PkgWatt</code>), and C-state percentages (<code>CPU%c6</code>). Seeing{' '}
+                  <code>PkgWatt = 350.2</code> and <code>PkgTmp = 94</code> immediately proves the drop from 3.8 to
+                  2.81 GHz is power/thermal clamping, not OS scheduling.
+                </li>
+                <li>
+                  <strong>Step 2 — <code>powercap</code> Sysfs:</strong> Checking{' '}
+                  <code>constraint_0_power_limit_uw</code> confirms whether BIOS, Kubernetes, or a cloud host capped{' '}
+                  <code>PL1</code> below nominal TDP.
+                </li>
+                <li>
+                  <strong>Step 3 — <code>BMC</code> &amp; <code>Redfish</code> (Out-of-Band):</strong> When the OS
+                  cannot see motherboard VRMs, failed DLC pumps, or rack PDU limits, querying the independent{' '}
+                  <code>BMC</code> over <code>ipmitool</code> or <code>Redfish</code> catches chassis-level throttling.
+                </li>
+                <li>
+                  <strong>Step 4 &amp; Callout (Fragment 1):</strong> Pin <code>EPP=performance</code> and C0/C1 only
+                  on isolated <code>isolcpus=</code> trading cores so idle cores still enter <code>C6</code> and donate
+                  their thermal/RAPL budget to your critical thread!
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -430,10 +516,25 @@ echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performa
             'Inspecting Apple UMA, AMD EPYC IOD, and Grace–Blackwell alongside HFT pinning unifies silicon power physics with live Linux systems engineering.',
           visual: <PowerThermalSocLab initialTab="soc" />,
           notes: (
-            <p>
-              Toggle between the three SOTA architectures in Tab 3 and flip HFT pinning on/off to connect physical C6
-              MTCMOS sleep transitions to microsecond trading tail latency.
-            </p>
+            <>
+              <p>
+                Use Tab 3 of the interactive lab to unify platform hardware architecture with Linux latency tuning:
+              </p>
+              <ul>
+                <li>
+                  <strong>1. Compare the Three SOTA Profiles:</strong> Click between <em>Apple Silicon</em> (on-package{' '}
+                  <code>UMA + SLC</code> at ~3–5 pJ/bit), <em>AMD EPYC</em> (chiplet <code>CCDs</code> + 6nm{' '}
+                  <code>IOD</code> with ~25–35 W baseline), and <em>NVIDIA Grace–Blackwell</em> (900 GB/s{' '}
+                  <code>NVLink-C2C</code> at ~1.3 pJ/bit and 1,200 W mandatory <code>DLC</code>).
+                </li>
+                <li>
+                  <strong>2. Toggle HFT P-State Pinning:</strong> Flip the button in the right panel from{' '}
+                  <em>Default OS schedutil</em> to <em>HFT Pinned (C0 / Perf)</em> to connect Section 11.2.1’s{' '}
+                  <code>C6 MTCMOS</code> rail-cut physics directly to the 50–150 µs tail-latency spikes seen in
+                  production trading servers.
+                </li>
+              </ul>
+            </>
           ),
         },
         {
@@ -443,7 +544,7 @@ echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performa
           fragments: 0,
           visual: (
             <CheckQuestion
-              prompt="A latency-critical market-data server shows healthy CPU usage (15% in top), zero cache misses, and no GC pauses, yet p99.9 tick-to-trade latency randomly spikes from 2.1 µs to 95 µs during quiet market intervals. `turbostat` reports `CPU%c6 = 82%` and `Bzy_MHz = 2200` on burst start. What is the root cause and best fix?"
+              prompt="A latency-critical market-data server shows healthy CPU usage (15% in top), zero cache misses, and no GC pauses, yet p99.9 tick-to-trade latency randomly spikes from 2.1 µs to 95 µs during quiet market intervals. turbostat reports CPU%c6 = 82% and Bzy_MHz = 2200 on burst start. What is the root cause and best fix?"
               options={[
                 {
                   id: 'a',
@@ -471,11 +572,29 @@ echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performa
             />
           ),
           notes: (
-            <p>
-              With Chapter 11 complete, you now bridge silicon physics, DVFS, thermal limits, and heterogeneous SoCs
-              directly into **Chapter 12 (AI Accelerators & Quantum Computing)** and **Chapter 13 (Memory Corruption &amp;
-              Hardware Security)**!
-            </p>
+            <>
+              <p>
+                Notice how every clue in the <code>turbostat</code> snapshot points straight to the silicon mechanism:
+              </p>
+              <ul>
+                <li>
+                  <strong>Root Cause:</strong> <code>CPU%c6 = 82%</code> confirms that quiet market gaps are putting
+                  cores into <code>MTCMOS</code> power-gating (<code>0 V</code> rail cut + flushed L1/L2 caches), while{' '}
+                  <code>Bzy_MHz = 2200</code> shows the P-state hasn’t even ramped to turbo yet when the packet lands.
+                </li>
+                <li>
+                  <strong>Why Selective Pinning Beats Global <code>idle=poll</code>:</strong> Pinning only isolated
+                  trading cores to C0/C1 + <code>EPP=performance</code> eliminates the 95 µs wake spikes while letting
+                  unused housekeeping cores sleep in <code>C6</code> so active cores keep maximum thermal and{' '}
+                  <code>RAPL</code> turbo headroom.
+                </li>
+              </ul>
+              <p>
+                With Chapter 11 complete, you now bridge silicon physics, DVFS, thermal limits, and heterogeneous SoCs
+                directly into <strong>Chapter 12 (AI Accelerators &amp; Quantum Computing)</strong> and{' '}
+                <strong>Chapter 13 (Memory Corruption &amp; Hardware Security)</strong>!
+              </p>
+            </>
           ),
         },
       ],

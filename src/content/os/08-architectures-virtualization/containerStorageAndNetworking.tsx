@@ -52,8 +52,8 @@ function OciLayersAndUnionOpsVisual() {
       >
         {/* Left: OCI Registry Tarballs */}
         <rect x="10" y="10" width="236" height="124" rx="8" fill="var(--bg-subtle)" stroke="var(--border-strong)" strokeWidth="1.4" />
-        <text x="128" y="29" textAnchor="middle" fontSize="10.2" fontWeight="700" fill="var(--text)">
-          OCI Image (Content-Addressed)
+        <text x="128" y="28" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
+          OCI Image (Open Container Initiative)
         </text>
         <rect x="24" y="39" width="208" height="24" rx="4" fill="var(--bg-elevated)" stroke="var(--accent)" />
         <text x="128" y="54" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--accent)">sha256:9a1f… App Layer (40 MiB)</text>
@@ -231,7 +231,7 @@ function EbpfNetworkingPrimerVisual() {
     {
       name: '1. XDP (eXpress Data Path)',
       where: 'NIC Driver RX Ring (Pre-sk_buff)',
-      detail: 'Runs before the kernel even allocates an sk_buff packet descriptor. Ideal for line-rate 10M+ PPS DDoS drop & LoadBalancer Direct Server Return (DSR).',
+      detail: 'Runs before the kernel allocates an sk_buff (socket buffer descriptor). Ideal for line-rate 10M+ PPS (Packets/sec) DDoS drop & Direct Server Return (DSR).',
       accent: 'var(--purple)',
     },
     {
@@ -340,62 +340,69 @@ function CrossNodePodNetworkingVisual() {
 
         {/* Top: Overlay (VXLAN / Geneve) */}
         <rect x="10" y="8" width="840" height="90" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-        <text x="24" y="26" fontSize="10.4" fontWeight="700" fill="var(--warn)">
-          Option A: Overlay Encapsulation (VXLAN UDP/4789 or Geneve UDP/6081) — Works on Any L3 Network
+        <text x="24" y="26" fontSize="10.2" fontWeight="700" fill="var(--warn)">
+          Option A: Overlay (VXLAN [Virtual Extensible LAN] UDP/4789 or Geneve UDP/6081) — Works on Any L3 Network
         </text>
 
-        <rect x="24" y="36" width="136" height="48" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-        <text x="92" y="54" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">Node 1 · Pod A</text>
-        <text x="92" y="69" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">10.244.1.5 (MTU 1450)</text>
+        <rect x="20" y="36" width="126" height="48" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+        <text x="83" y="54" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">Node 1 · Pod A</text>
+        <text x="83" y="69" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">10.244.1.5 (MTU 1450)</text>
 
-        <line x1="160" y1="60" x2="196" y2="60" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#cnWarn)" />
+        <line x1="146" y1="60" x2="174" y2="60" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#cnWarn)" />
 
         {/* Encapsulated packet anatomy */}
-        <rect x="200" y="36" width="460" height="48" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.3" />
-        <rect x="208" y="44" width="128" height="32" rx="3" fill="var(--warn)" opacity="0.22" stroke="var(--warn)" />
-        <text x="272" y="58" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">Outer Eth+IP+UDP</text>
-        <text x="272" y="70" textAnchor="middle" fontSize="7.2" fill="var(--text-muted)">Node1→Node2 (42 B)</text>
+        <rect x="178" y="36" width="504" height="48" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.3" />
+        <rect x="186" y="44" width="130" height="32" rx="3" fill="var(--warn)" opacity="0.22" stroke="var(--warn)" />
+        <text x="251" y="58" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">Outer Eth+IP+UDP</text>
+        <text x="251" y="70" textAnchor="middle" fontSize="7.2" fill="var(--text-muted)">Node1→Node2 (42 B)</text>
 
-        <rect x="340" y="44" width="100" height="32" rx="3" fill="var(--purple-soft, var(--accent-soft))" stroke="var(--purple)" />
-        <text x="390" y="58" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">VXLAN / Geneve</text>
-        <text x="390" y="70" textAnchor="middle" fontSize="7.2" fill="var(--text-muted)">VNI + SecID (8 B)</text>
+        <rect x="322" y="44" width="106" height="32" rx="3" fill="var(--purple-soft, var(--accent-soft))" stroke="var(--purple)" />
+        <text x="375" y="58" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">VXLAN / Geneve</text>
+        <text x="375" y="70" textAnchor="middle" fontSize="7.2" fill="var(--text-muted)">VNI + SecID (8 B)</text>
 
-        <rect x="444" y="44" width="208" height="32" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="548" y="58" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">Inner Pod Frame (10.244.1.5 → 10.244.2.9)</text>
-        <text x="548" y="70" textAnchor="middle" fontSize="7.3" fill="var(--text-secondary)">50 B encap overhead → Pod MTU = 1450!</text>
+        <rect x="434" y="44" width="240" height="32" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="554" y="58" textAnchor="middle" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">Inner Pod (10.244.1.5 → 10.244.2.9)</text>
+        <text x="554" y="70" textAnchor="middle" fontSize="7.3" fill="var(--text-secondary)">50 B encap overhead → Pod MTU = 1450!</text>
 
-        <line x1="660" y1="60" x2="696" y2="60" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#cnWarn)" />
+        <line x1="682" y1="60" x2="710" y2="60" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#cnWarn)" />
 
-        <rect x="700" y="36" width="136" height="48" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-        <text x="768" y="54" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">Node 2 · Pod B</text>
-        <text x="768" y="69" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">Decap → 10.244.2.9</text>
+        <rect x="714" y="36" width="126" height="48" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+        <text x="777" y="54" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">Node 2 · Pod B</text>
+        <text x="777" y="69" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-muted)">Decap → 10.244.2.9</text>
 
         {/* Bottom: Native Underlay (BGP / Cloud VPC CNI) */}
         <rect x="10" y="106" width="840" height="84" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="1.5" />
-        <text x="24" y="124" fontSize="10.4" fontWeight="700" fill="var(--ok)">
-          Option B: Native Underlay Routing (BGP via Cilium/Calico or AWS VPC CNI / GKE Alias IPs) — Wire Speed
+        <text x="24" y="124" fontSize="10.2" fontWeight="700" fill="var(--ok)">
+          Option B: Native Underlay (BGP [Border Gateway Protocol] or AWS VPC CNI / GKE Alias IPs) — Wire Speed
         </text>
 
-        <rect x="24" y="134" width="136" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-        <text x="92" y="152" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">Node 1 · Pod A</text>
-        <text x="92" y="166" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--ok)">Full MTU 1500/9001</text>
+        <rect x="20" y="134" width="126" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+        <text x="83" y="152" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">Node 1 · Pod A</text>
+        <text x="83" y="166" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">Full MTU 1500/9001</text>
 
-        <line x1="160" y1="156" x2="216" y2="156" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#cnOk)" />
+        <line x1="146" y1="156" x2="174" y2="156" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#cnOk)" />
 
-        <rect x="220" y="134" width="420" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+        <rect x="178" y="134" width="504" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
         <text x="430" y="152" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
           Direct L3 Fabric / VPC Router (0 Encapsulation Overhead · Native Wire Speed)
         </text>
-        <text x="430" y="167" textAnchor="middle" fontSize="7.9" fill="var(--text-secondary)">
-          ToR routers learn Pod CIDRs via BGP, or cloud VPC routes Pod ENI / Alias IPs natively
+        <text x="430" y="167" textAnchor="middle" fontSize="7.8" fill="var(--text-secondary)">
+          ToR (Top-of-Rack) switches learn Pod CIDRs via BGP, or VPC routes Pod ENI (Elastic NIC) IPs natively
         </text>
 
-        <line x1="640" y1="156" x2="696" y2="156" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#cnOk)" />
+        <line x1="682" y1="156" x2="710" y2="156" stroke="var(--ok)" strokeWidth="2.2" markerEnd="url(#cnOk)" />
 
-        <rect x="700" y="134" width="136" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
-        <text x="768" y="152" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">Node 2 · Pod B</text>
-        <text x="768" y="166" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--ok)">Direct L3 Delivery</text>
+        <rect x="714" y="134" width="126" height="44" rx="5" fill="var(--bg-elevated)" stroke="var(--ok)" />
+        <text x="777" y="152" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--text)">Node 2 · Pod B</text>
+        <text x="777" y="166" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--ok)">Direct L3 Delivery</text>
       </svg>
+
+      <div className="panel-box" style={{ padding: '0.42rem 0.7rem', fontSize: '0.73rem', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', gap: '0.4rem 0.85rem' }}>
+        <span><strong>Geneve:</strong> Generic Network Virtualization Encapsulation (extensible TLV overlay).</span>
+        <span><strong>VNI:</strong> VXLAN Network Identifier (24-bit virtual segment ID).</span>
+        <span><strong>MTU:</strong> Maximum Transmission Unit (max packet bytes before fragmentation/drop).</span>
+        <span><strong>SNAT:</strong> Source NAT (rewrites client source IP on NodePort hops); <strong>DSR:</strong> Direct Server Return (skips return SNAT hairpin).</span>
+      </div>
 
       <div className="lab-grid-3" style={{ fontSize: '0.76rem' }}>
         <div className="panel-box" style={{ padding: '0.45rem 0.65rem', borderLeft: '3px solid var(--danger)' }}>
@@ -449,8 +456,8 @@ function OverlayFsArchitectureSvg() {
         stroke="var(--accent)"
         strokeWidth="1.8"
       />
-      <text x="430" y="30" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--accent)">
-        merged/ — Unified Container Root View (VFS Overlay Mount)
+      <text x="430" y="30" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        merged/ — Unified Container Root View (VFS [Virtual File System] Overlay Mount)
       </text>
 
       {/* Pill 1: Read-through lower file */}
@@ -539,8 +546,8 @@ function OverlayFsArchitectureSvg() {
       <text x="662" y="233" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
         Whiteout: /etc/secret → c 0, 0 char dev
       </text>
-      <text x="662" y="249" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Opaque dir xattr: trusted.overlay.opaque=&quot;y&quot;
+      <text x="662" y="249" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Opaque xattr (ext. attr): trusted.overlay.opaque=&quot;y&quot;
       </text>
 
       {/* workdir */}
@@ -654,13 +661,14 @@ function OverlayFsProductionVisual() {
     },
     {
       title: '3. Why Stateful DBs MUST Bypass OverlayFS',
-      tag: 'Kubernetes Persistent Volumes',
+      tag: 'Kubernetes Persistent Volumes (PVs)',
       accent: 'var(--ok)',
       items: [
         <>
-          <strong>Direct CSI Volume mount:</strong> Mount a CSI-backed <code>PersistentVolumeClaim</code>{' '}
-          (dedicated ext4/XFS or raw block NVMe/EBS) directly onto <code>/var/lib/postgresql/data</code> inside
-          the container’s <code>mnt</code> namespace — completely outside OverlayFS!
+          <strong>Direct CSI (Container Storage Interface) Mount:</strong> Mount a CSI-backed{' '}
+          <code>PersistentVolumeClaim</code> (PV — Persistent Volume backed by dedicated ext4/XFS or raw NVMe/EBS)
+          directly onto <code>/var/lib/postgresql/data</code> inside the container’s <code>mnt</code> namespace —
+          completely outside OverlayFS!
         </>,
         <>
           <strong>Zero copy-up &amp; clean <code>fsync()</code>:</strong> Eliminates 500 MiB+ file copy-up
@@ -1268,10 +1276,14 @@ export const containerStorageAndNetworkingTopic: Topic = {
           notes: (
             <>
               <p>
-                Whenever a container host reports <code>ENOSPC</code> with plenty of space in <code>df -h</code>,
-                immediately run <code>df -i</code>! Long-term fixes include garbage-collecting unused container images,
-                migrating container storage to XFS (with <code>ftype=1</code> for dynamic inode allocation), and never
-                baking large ephemeral datasets into OCI image layers (mount them via CSI volumes or pull lazily).
+                Whenever a container host reports <code>ENOSPC</code> while <code>df -h</code> shows abundant free data
+                blocks, immediately run <code>df -i</code> to check whether high-churn unpacked layers and small files
+                exhausted ext4’s fixed inode table. Remember too that running <code>rm</code> against a file baked into
+                a read-only <code>lowerdir</code> layer never touches the shared image blob — instead, OverlayFS writes
+                a <code>0/0</code> character-device whiteout in <code>upperdir</code> that frees 0 bytes and consumes one
+                additional inode. Prevent both failure modes in production by garbage-collecting unused images, formatting
+                container storage hosts with XFS (<code>ftype=1</code> for dynamic inode allocation), and keeping large
+                datasets out of OCI image layers via CSI Persistent Volumes or lazy image pulling.
               </p>
             </>
           ),
@@ -1708,7 +1720,13 @@ export const containerStorageAndNetworkingTopic: Topic = {
                 affected nodes: heavy samples in <code>ipt_do_table</code>, <code>nf_conntrack_in</code>, or{' '}
                 <code>br_handle_frame</code> immediately implicate legacy bridge + <code>iptables</code> datapaths,
                 while heavy <code>tcp_v4_rcv</code> / <code>loopback_xmit</code> samples point to unaccelerated
-                sidecar proxy hops that <code>sockmap</code> eliminates.
+                sidecar proxy hops. Replacing <code>kube-proxy</code> with Cilium eBPF attacks each bottleneck at its
+                exact kernel boundary: <code>cgroup/connect4</code> translates <code>ClusterIP</code> at{' '}
+                <code>connect()</code> time in O(1) before packet allocation, and <code>tc bpf_redirect_peer()</code>{' '}
+                steers Pod-to-Pod frames straight into the peer <code>eth0</code> without touching the host bridge or
+                Netfilter. Finally, <code>sockops</code> + <code>sk_msg</code> (<code>sockmap</code>) splices local
+                App-to-Envoy buffers directly in kernel memory so same-node sidecar traffic skips TCP/IP framing and
+                loopback altogether.
               </p>
             </>
           ),

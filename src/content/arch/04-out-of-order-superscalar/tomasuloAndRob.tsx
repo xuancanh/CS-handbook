@@ -598,7 +598,7 @@ export const tomasuloAndRobTopic: Topic = {
           subtitle:
             'Tracing the three historical milestones that turned out-of-order execution from a non-renaming stall table into modern zero-copy PRF silicon.',
           tag: 'Graduate Comparison',
-          fragments: 2,
+          fragments: 1,
           takeaway:
             'Thornton’s CDC 6600 Scoreboard (1964) stalled on WAR/WAW without renaming; Tomasulo (1967) added distributed RS renaming + CDB; MIPS R10000 (1996) unified PRF + ROB for precise exceptions.',
           visual: (
@@ -827,13 +827,36 @@ export const tomasuloAndRobTopic: Topic = {
           ),
           terms: ['RAT', 'R-RAT', 'CDB', 'ROB', 'Wakeup', 'WAW', 'Free List'],
           notes: (
-            <p>
-              Watch the two golden invariants in action before launching the full simulator: (1) on Cycle 2,{' '}
-              <code>I1 (ADD)</code> keeps tag <code>P32</code> even after <code>RAT[R1]</code> moves to{' '}
-              <code>P34</code>; and (2) on Cycle 5, <code>R-RAT[R1]</code> stays at committed <code>P1</code>{' '}
-              even though <code>MUL</code> already wrote <code>P34 = 42</code> — ensuring a Page Fault on{' '}
-              <code>LD</code> can squash <code>MUL</code> and <code>SUB</code> cleanly!
-            </p>
+            <>
+              <p>
+                Walk through the 4-instruction trace step by step before launching the full 5-panel simulator so every
+                hardware table makes intuitive sense:
+              </p>
+              <ul>
+                <li>
+                  <strong>Cycles 1–2 (Rename kills WAW &amp; WAR):</strong> Look at the <code>Front-end RAT</code> row.
+                  In Cycle 1, <code>I0 (LD)</code> claims physical register <code>P32</code> for <code>R1</code>, and{' '}
+                  <code>I1 (ADD)</code> binds its source operand to <code>P32</code>. In Cycle 2, <code>I2 (MUL)</code>{' '}
+                  also writes <code>R1</code>, so Rename allocates a brand-new physical register <code>P34</code>! Because
+                  <code>I1</code> already captured tag <code>P32</code> while <code>I3 (SUB)</code> captures{' '}
+                  <code>P34</code>, both versions of <code>R1</code> run side by side with zero WAW/WAR stalls.
+                </li>
+                <li>
+                  <strong>Cycles 3–5 (Out-of-Order Wakeup &amp; CDB Broadcast):</strong> While <code>I0 (LD)</code> is
+                  still waiting on an L2 cache miss, <code>I2 (MUL)</code> has both inputs ready (<code>P4, P5</code>),
+                  executes early, and broadcasts <code>P34 = 42</code> on the Common Data Bus (CDB) at Cycle 5 — waking{' '}
+                  <code>I3 (SUB)</code> immediately! Notice that <code>R-RAT</code> (the committed-only map) still
+                  points <code>R1 → P1</code>, ensuring a Page Fault on <code>LD</code> can squash <code>MUL</code> and{' '}
+                  <code>SUB</code> cleanly!
+                </li>
+                <li>
+                  <strong>Cycle 6 (In-Order ROB Commit):</strong> Even though <code>MUL</code> and <code>SUB</code>{' '}
+                  finished first, only <code>#1 LD</code> sits at <code>ROB[head]</code>, so hardware retires{' '}
+                  <code>LD</code> first on Cycle 7 and only frees <code>P32</code> when <code>#3 MUL</code> (which
+                  overwrote <code>R1</code>) commits!
+                </li>
+              </ul>
+            </>
           ),
         },
         {

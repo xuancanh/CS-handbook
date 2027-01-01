@@ -58,9 +58,9 @@ function ProcessStateMachineSvg() {
       <text x="775" y="104" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-faint)">EXIT_DEAD</text>
 
       {/* Blocked / Sleeping */}
-      <rect x="245" y="190" width="210" height="66" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
+      <rect x="228" y="190" width="244" height="66" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.8" />
       <text x="350" y="213" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--warn)">Blocked / Sleeping (S / D)</text>
-      <text x="350" y="230" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">TASK_INTERRUPTIBLE / UNINTERRUPTIBLE</text>
+      <text x="350" y="230" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">TASK_INTERRUPTIBLE / UNINTERRUPTIBLE</text>
       <text x="350" y="246" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">Off runqueue — waiting for I/O or lock</text>
 
       {/* Stopped */}
@@ -154,8 +154,8 @@ function TwoLayerContextSwitchSvg() {
         Layer 1: pt_regs (ALL user regs)
       </text>
       <rect x="32" y="160" width="206" height="21" rx="4" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="135" y="174" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--purple)">
-        Layer 2: 6 callee regs (rbp,rbx,r12-15)
+      <text x="135" y="174" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Layer 2: 6 callee (rbp,rbx,r12-15)
       </text>
 
       {/* Pivot Arrow Kernel A -> Kernel B */}
@@ -181,8 +181,8 @@ function TwoLayerContextSwitchSvg() {
         Layer 1: pt_regs (User B saved)
       </text>
       <rect x="582" y="160" width="206" height="21" rx="4" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="685" y="174" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--ok)">
-        Layer 2: pop B’s 6 callee regs + ret
+      <text x="685" y="174" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+        Layer 2: pop 6 callee regs + ret
       </text>
 
       {/* Arrow Up Kernel B -> User B */}
@@ -392,22 +392,69 @@ export const statesAndContextSwitchTopic: Topic = {
           subtitle: 'At any instant, every task_struct in the kernel occupies one well-defined lifecycle state.',
           tag: 'Lifecycle Model',
           takeaway: 'Linux merges Ready and Running into one state (TASK_RUNNING) — the difference is purely whether a CPU core is currently executing it.',
-          visual: <ProcessStateMachineSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <ProcessStateMachineSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--accent)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>On-Canvas Decoder:</strong>{' '}
+                <strong><code>futex</code></strong> = Fast Userspace Mutex (Linux’s kernel sleep/wait queue for contended
+                locks, Ch 5); <strong><code>SIGSTOP</code></strong> = uncatchable OS signal freezing a process until{' '}
+                <code>SIGCONT</code>; <strong><code>ptrace</code></strong> = Linux debugger tracing API used by{' '}
+                <code>gdb</code>/<code>strace</code> to pause and inspect another task.
+              </div>
+            </div>
+          ),
           terms: ['TASK_RUNNING', 'TASK_INTERRUPTIBLE', 'TASK_UNINTERRUPTIBLE', 'D state', 'TASK_KILLABLE', '__TASK_STOPPED', 'EXIT_ZOMBIE'],
           notes: (
             <>
               <p>
-                Notice a subtle, real-world distinction inside the <strong>Blocked</strong> state on Linux (note:
-                POSIX <em>signals</em> like <code>SIGSTOP</code>, <code>SIGTERM</code>, <code>SIGKILL</code>, and{' '}
-                <code>SIGCHLD</code> are asynchronous OS notifications covered in full in Section 2.2.4;{' '}
-                <code>ptrace</code> is the debugger tracing API used by <code>gdb</code>):
+                Walk left-to-right through the state machine to trace a process’s entire lifetime in the kernel:
+              </p>
+              <ol>
+                <li>
+                  <strong>New → Ready (<code>TASK_RUNNING</code>):</strong> <code>fork()</code> or{' '}
+                  <code>clone3()</code> allocates a fresh <code>task_struct</code> and places it on a CPU runqueue as{' '}
+                  <strong>Ready</strong> (runnable, waiting its turn).
+                </li>
+                <li>
+                  <strong>Ready ↔ Running (<code>TASK_RUNNING</code>):</strong> The scheduler dispatches the task onto a
+                  CPU core (<strong>Running</strong>). If its time slice expires or a higher-priority task arrives,
+                  a timer interrupt preempts it back to <strong>Ready</strong> — still inside{' '}
+                  <code>TASK_RUNNING</code>, just sitting on the runqueue rather than on a core.
+                </li>
+                <li>
+                  <strong>Running → Blocked → Ready:</strong> When a running task waits for disk, network I/O, or a
+                  contended <code>futex</code> lock, the kernel pulls it off the runqueue into <strong>Blocked</strong>;
+                  once the hardware interrupt or wakeup arrives, it returns to <strong>Ready</strong>.
+                </li>
+                <li>
+                  <strong>Running ↔ Stopped (<code>__TASK_STOPPED</code> / <code>TRACED</code>):</strong>{' '}
+                  <code>SIGSTOP</code> (or a <code>gdb</code> breakpoint via <code>ptrace</code>) freezes execution
+                  off the runqueue until <code>SIGCONT</code> or debugger resume.
+                </li>
+                <li>
+                  <strong>Running → Zombie (<code>EXIT_ZOMBIE</code>) → Reaped (<code>EXIT_DEAD</code>):</strong>{' '}
+                  Calling <code>_exit()</code> frees memory and FDs immediately, leaving a tiny zombie skeleton holding
+                  the exit code until the parent calls <code>waitpid()</code> to reap it completely.
+                </li>
+              </ol>
+              <p>
+                Inside <strong>Blocked</strong>, Linux separates three critical sleep modes:
               </p>
               <ul>
                 <li>
                   <strong><code>TASK_INTERRUPTIBLE</code> (<code>ps</code> code <code>S</code>):</strong>{' '}
-                  Normal sleep (waiting on a socket, pipe, timer, or <code>futex</code> — Linux’s kernel wait queue
-                  for contended user-space locks, Chapter 5). Can be woken up early by either the target event{' '}
-                  <em>or</em> a signal (such as <code>SIGINT</code> or <code>SIGKILL</code>).
+                  Normal sleep (waiting on a socket, pipe, timer, or <code>futex</code>). Can be woken up early by either
+                  the target event <em>or</em> a signal (such as <code>SIGINT</code> or <code>SIGKILL</code>).
                 </li>
                 <li>
                   <strong><code>TASK_UNINTERRUPTIBLE</code> (<code>ps</code> code <code>D</code>):</strong>{' '}
@@ -486,6 +533,25 @@ export const statesAndContextSwitchTopic: Topic = {
           notes: (
             <>
               <p>
+                Compare the two panels side by side — the scheduler’s runqueue decision is completely different in each:
+              </p>
+              <ol>
+                <li>
+                  <strong>Panel 1 — Voluntary Context Switch (Cooperative):</strong> The thread explicitly enters
+                  Kernel Mode via a blocking syscall (<code>read()</code> on an empty socket,{' '}
+                  <code>futex(FUTEX_WAIT)</code> on a contended mutex, <code>epoll_wait()</code>, or{' '}
+                  <code>nanosleep()</code>). Because the event hasn’t happened yet, the kernel removes the thread from
+                  the CPU runqueue (<code>Running → Blocked</code>) and immediately dispatches another runnable task.
+                </li>
+                <li>
+                  <strong>Panel 2 — Involuntary Preemption (Forced):</strong> The thread is actively burning CPU in
+                  user space and never asked to yield. An APIC timer interrupt (or a higher-priority task waking up on
+                  the same core) traps to Ring 0 and sets the thread’s <code>TIF_NEED_RESCHED</code> flag; right
+                  before returning to Ring 3, the kernel calls <code>schedule()</code>, moving the thread from{' '}
+                  <code>Running → Ready</code> while keeping it on the runqueue to finish its work later.
+                </li>
+              </ol>
+              <p>
                 Linux exposes both counters per thread in <code>/proc/&lt;pid&gt;/status</code> (and via{' '}
                 <code>pidstat -w 1</code>):
               </p>
@@ -563,11 +629,15 @@ export const statesAndContextSwitchTopic: Topic = {
               />
               <div className="panel-box" style={{ padding: '0.45rem 0.75rem', borderLeft: '3px solid var(--danger)' }}>
                 <span className="mono" style={{ fontSize: '0.73rem', color: 'var(--danger)', fontWeight: 700 }}>
-                  Rule:
+                  Rule &amp; Key Terms:
                 </span>{' '}
                 <span style={{ fontSize: '0.77rem', color: 'var(--text-secondary)' }}>
-                  An <code>EXIT_ZOMBIE</code> holds only <code>task_struct</code> + exit code + <code>rusage</code> (you cannot{' '}
-                  <code>kill -9</code> it). Always drain with <code>while (waitpid(-1, &amp;st, WNOHANG) &gt; 0)</code> or set{' '}
+                  <strong><code>SIGCHLD</code></strong> = parent notification signal sent when a child exits or stops;{' '}
+                  <strong><code>rusage</code></strong> = kernel resource-usage struct (CPU time, RSS, page faults);{' '}
+                  <strong><code>SA_NOCLDWAIT</code></strong> = <code>sigaction</code> flag telling Linux to auto-reap
+                  exited children without creating zombies. An <code>EXIT_ZOMBIE</code> holds only{' '}
+                  <code>task_struct</code> + exit code + <code>rusage</code> (you cannot <code>kill -9</code> it) —
+                  always drain with <code>while (waitpid(-1, &amp;st, WNOHANG) &gt; 0)</code> or set{' '}
                   <code>SA_NOCLDWAIT</code>.
                 </span>
               </div>
@@ -577,15 +647,39 @@ export const statesAndContextSwitchTopic: Topic = {
           notes: (
             <>
               <p>
-                Remember: you cannot kill a zombie with <code>kill -9</code> — a zombie is{' '}
-                <strong>already dead</strong>! The only way to reclaim its PID slot is for its parent to call{' '}
-                <code>waitpid()</code> (passing <code>WNOHANG</code> so the call returns <code>0</code> immediately
-                instead of blocking once no more zombies remain), or for the parent itself to exit so PID 1 adopts
-                and reaps the zombie.
+                Walk through the 5-step sequence diagram to see exactly how zombie leaks happen in real C/Go/Python
+                supervisors:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Child 1 exits):</strong> Child 1 calls <code>_exit(0)</code>; Linux immediately frees
+                  its virtual memory, open FDs, and kernel stack, leaving only a tiny <code>EXIT_ZOMBIE</code>{' '}
+                  <code>task_struct</code> skeleton holding PID 101, its exit status, and <code>rusage</code>.
+                </li>
+                <li>
+                  <strong>Step 2 (<code>SIGCHLD</code> bit set):</strong> The kernel flips the parent’s 1-bit{' '}
+                  <code>SIGCHLD</code> pending flag so the parent’s signal handler will run on its next Ring 3 return.
+                </li>
+                <li>
+                  <strong>Step 3 (Child 2 coalesces!):</strong> Before the parent runs its handler, Child 2 also exits.
+                  Flipping the same <code>SIGCHLD</code> bit from <code>1</code> to <code>1</code> is a no-op —
+                  standard POSIX signals are bitmasks, not queues, so two exits collapse into one signal delivery!
+                </li>
+                <li>
+                  <strong>Step 4 (The buggy single <code>waitpid()</code>):</strong> Calling{' '}
+                  <code>waitpid(-1, &amp;st, WNOHANG)</code> once reaps PID 101 and leaves PID 102 stuck as an
+                  immortal zombie (remember: you cannot kill a zombie with <code>kill -9</code> because it is{' '}
+                  <strong>already dead</strong>!).
+                </li>
+                <li>
+                  <strong>Step 5 (The loop fix):</strong> Looping <code>while (waitpid(-1, &amp;st, WNOHANG) &gt; 0)</code>{' '}
+                  with non-blocking <code>WNOHANG</code> drains every ready zombie until <code>waitpid()</code> returns{' '}
+                  <code>0</code> (or <code>-1 / ECHILD</code>), freeing both PID 101 and PID 102 cleanly.
+                </li>
+              </ol>
               <p>
-                If a server spawns fire-and-forget children and never needs their exit statuses, setting{' '}
-                <code>SIGCHLD</code>’s disposition to <code>SIG_IGN</code> (or installing a handler with{' '}
+                If a server spawns fire-and-forget children and never needs their exit statuses or <code>rusage</code>,
+                setting <code>SIGCHLD</code>’s disposition to <code>SIG_IGN</code> (or installing a handler with{' '}
                 <code>SA_NOCLDWAIT</code>) tells Linux to auto-reap children directly without ever creating zombies.
               </p>
             </>
@@ -608,12 +702,14 @@ export const statesAndContextSwitchTopic: Topic = {
                   <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                     <li>
                       When a parent exits early, orphaned children are reparented to the nearest{' '}
-                      <code>PR_SET_CHILD_SUBREAPER</code> or container <strong>PID namespace’s PID 1</strong>.
+                      <code>PR_SET_CHILD_SUBREAPER</code> or container <strong>PID namespace</strong> (isolated
+                      per-container process-ID numbering tree) <strong>PID 1</strong>.
                     </li>
                     <li>
                       <strong>Zombie exhaustion:</strong> App runtimes as PID 1 never reap adopted grandchildren →
-                      zombies hit cgroup <code>pids.max</code> → every <code>fork()</code> fails with{' '}
-                      <code>EAGAIN</code>!
+                      zombies hit <strong>cgroup</strong> (Linux control-group resource limit) <code>pids.max</code> →
+                      every <code>fork()</code> fails with <code>EAGAIN</code> (&ldquo;Resource temporarily
+                      unavailable&rdquo;)!
                     </li>
                     <li>
                       <strong>30s <code>kubectl delete</code> hang:</strong> Kernel flags PID 1{' '}
@@ -992,12 +1088,38 @@ export const statesAndContextSwitchTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the stack symmetry works: Process A’s entire user-space CPU state (<code>pt_regs</code>)
-                and kernel call chain stay frozen in memory on <strong>Kernel Stack A</strong> while Process B
-                runs. Later, when the scheduler switches back to Process A, <code>movq A.thread.sp, %rsp</code>{' '}
-                teleports the CPU right back onto Kernel Stack A, unwinds <code>schedule()</code>, and{' '}
-                <code>iretq</code> resumes Process A at <code>0x5555_40a8</code> — Process A never even knows it
-                was paused!
+                Step through all 5 states of the trace above to watch how the CPU swaps worlds on Core 0:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Proc A in User Mode):</strong> CPU runs in Ring 3 with <code>CR3 = mm_A</code>,{' '}
+                  <code>%rsp</code> on User Stack A, and an empty Kernel Stack A.
+                </li>
+                <li>
+                  <strong>Step 2 (Timer IRQ traps to Ring 0):</strong> The APIC timer fires; hardware reads{' '}
+                  <code>TSS.RSP0</code> to switch onto Kernel Stack A and saves all of User A’s registers into{' '}
+                  <code>pt_regs[User A]</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (<code>switch_mm</code> + save callee regs):</strong> <code>schedule()</code> picks
+                  PID 200, loads <code>CR3 = mm_B</code> (with Process B’s PCID), and <code>__switch_to_asm</code>{' '}
+                  pushes A’s 6 callee-saved registers (<code>rbp, rbx, r12–r15</code>) onto Kernel Stack A.
+                </li>
+                <li>
+                  <strong>Step 4 (The Stack Pivot):</strong> <code>movq TASK_threadsp(%rsi), %rsp</code> swings{' '}
+                  <code>%rsp</code> onto Kernel Stack B, pops B’s 6 callee-saved registers, and tail-calls{' '}
+                  <code>__switch_to()</code> to swap TLS (<code>FSBASE</code>) and FPU/AVX state.
+                </li>
+                <li>
+                  <strong>Step 5 (<code>iretq</code> resumes Proc B):</strong> <code>schedule()</code> unwinds on
+                  Kernel Stack B and <code>iretq</code> pops <code>pt_regs[User B]</code>, dropping back to Ring 3 at
+                  User Stack B and <code>0x5555_82c4</code>.
+                </li>
+              </ol>
+              <p>
+                Process A’s entire user-space CPU state (<code>pt_regs</code>) and kernel call chain stay frozen in
+                memory on <strong>Kernel Stack A</strong> until the scheduler switches back — Process A never even
+                knows it was paused!
               </p>
             </>
           ),
@@ -1010,94 +1132,129 @@ export const statesAndContextSwitchTopic: Topic = {
           fragments: 2,
           takeaway: 'Linux eagerly saves/restores vector state using hardware XSAVEOPT/XSAVEC — lazy FPU died due to glibc AVX usage and the LazyFP side-channel (CVE-2018-3665).',
           visual: (
-            <div className="lab-grid-3">
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    1. Exploding XSTATE Footprint
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--accent)',
+                  padding: '0.42rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Register Acronyms:</strong>{' '}
+                <strong>FPU</strong> = Floating-Point Unit (decimal/scientific math); <strong>SSE / AVX</strong> =
+                Streaming SIMD Extensions / Advanced Vector Extensions (128- to 512-bit vector registers used for
+                parallel math, crypto, and fast <code>memcpy()</code>).
+              </div>
+              <div className="lab-grid-3">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      1. Exploding XSTATE Footprint
+                    </div>
+                    <div className="kv-list" style={{ fontSize: '0.79rem' }}>
+                      <div className="kv-row">
+                        <span>16 GPRs (rax..r15)</span>
+                        <strong className="mono">128 B</strong>
+                      </div>
+                      <div className="kv-row">
+                        <span>x87 + SSE (128-bit XMM0–15)</span>
+                        <strong className="mono">512 B</strong>
+                      </div>
+                      <div className="kv-row">
+                        <span>AVX2 (256-bit YMM0–15)</span>
+                        <strong className="mono">832 B</strong>
+                      </div>
+                      <div className="kv-row">
+                        <span>AVX-512 (512-bit ZMM0–31)</span>
+                        <strong className="mono" style={{ color: 'var(--warn)' }}>2,688 B</strong>
+                      </div>
+                      <div className="kv-row">
+                        <span>Intel AMX (8×1 KiB Matrix Tiles)</span>
+                        <strong className="mono" style={{ color: 'var(--danger)' }}>~10,880 B</strong>
+                      </div>
+                    </div>
                   </div>
-                  <div className="kv-list" style={{ fontSize: '0.79rem' }}>
-                    <div className="kv-row">
-                      <span>16 GPRs (rax..r15)</span>
-                      <strong className="mono">128 B</strong>
-                    </div>
-                    <div className="kv-row">
-                      <span>x87 + SSE (128-bit XMM0–15)</span>
-                      <strong className="mono">512 B</strong>
-                    </div>
-                    <div className="kv-row">
-                      <span>AVX2 (256-bit YMM0–15)</span>
-                      <strong className="mono">832 B</strong>
-                    </div>
-                    <div className="kv-row">
-                      <span>AVX-512 (512-bit ZMM0–31)</span>
-                      <strong className="mono" style={{ color: 'var(--warn)' }}>2,688 B</strong>
-                    </div>
-                    <div className="kv-row">
-                      <span>Intel AMX (8×1 KiB Matrix Tiles)</span>
-                      <strong className="mono" style={{ color: 'var(--danger)' }}>~10,880 B</strong>
-                    </div>
-                  </div>
-                </div>
-              </Fragment>
+                </Fragment>
 
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
-                    2. Why "Lazy FPU" Was Killed
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--danger)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
+                      2. Why "Lazy FPU" Was Killed
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        Historically, Linux left <code>prev</code>’s FPU registers live, set control bit{' '}
+                        <code>CR0.TS=1</code> (Task-Switched), and only swapped FPU state if <code>next</code>{' '}
+                        trapped with <code>#NM</code> (<em>Device Not Available</em> fault).
+                      </li>
+                      <li>
+                        <strong>Performance death:</strong> Modern compilers &amp; <code>glibc memcpy()</code> use
+                        SSE/AVX everywhere — almost every process immediately triggered an expensive <code>#NM</code> trap!
+                      </li>
+                      <li>
+                        <strong>Security death (LazyFP, CVE-2018-3665):</strong> Speculative execution could read{' '}
+                        <code>prev</code>’s AES-NI encryption keys in vector regs before <code>#NM</code> retired!
+                      </li>
+                    </ul>
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <li>
-                      Historically, Linux left <code>prev</code>’s FPU registers live, set control bit{' '}
-                      <code>CR0.TS=1</code> (Task-Switched), and only swapped FPU state if <code>next</code>{' '}
-                      trapped with <code>#NM</code> (<em>Device Not Available</em> fault).
-                    </li>
-                    <li>
-                      <strong>Performance death:</strong> Modern compilers &amp; <code>glibc memcpy()</code> use
-                      SSE/AVX everywhere — almost every process immediately triggered an expensive <code>#NM</code> trap!
-                    </li>
-                    <li>
-                      <strong>Security death (LazyFP, CVE-2018-3665):</strong> Speculative execution could read{' '}
-                      <code>prev</code>’s AES-NI encryption keys in vector regs before <code>#NM</code> retired!
-                    </li>
-                  </ul>
-                </div>
-              </Fragment>
+                </Fragment>
 
-              <Fragment index={2} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
-                    3. Modern Solution: Eager XSAVEOPT / XFD
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      3. Modern Solution: Eager XSAVEOPT / XFD
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <li>
+                        <strong><code>XSAVEOPT</code> / <code>XSAVEC</code>:</strong> CPU tracks a hardware{' '}
+                        <em>modified bitmap</em> per register bank (XMM, YMM, ZMM) — skipping writes for any bank
+                        the process did not dirty!
+                      </li>
+                      <li>
+                        <strong>Deferred return-to-user restore:</strong> Linux restores <code>next</code>’s FPU
+                        state right before returning to User Mode (skipping restores completely for kernel threads!).
+                      </li>
+                      <li>
+                        <strong>Dynamic XFD (Extended Feature Disable):</strong> Huge 8 KiB AMX matrix tiles are
+                        opt-in per process via <code>arch_prctl(ARCH_REQ_XCOMP_PERM)</code>.
+                      </li>
+                    </ul>
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    <li>
-                      <strong><code>XSAVEOPT</code> / <code>XSAVEC</code>:</strong> CPU tracks a hardware{' '}
-                      <em>modified bitmap</em> per register bank (XMM, YMM, ZMM) — skipping writes for any bank
-                      the process did not dirty!
-                    </li>
-                    <li>
-                      <strong>Deferred return-to-user restore:</strong> Linux restores <code>next</code>’s FPU
-                      state right before returning to User Mode (skipping restores completely for kernel threads!).
-                    </li>
-                    <li>
-                      <strong>Dynamic XFD (Extended Feature Disable):</strong> Huge 8 KiB AMX matrix tiles are
-                      opt-in per process via <code>arch_prctl(ARCH_REQ_XCOMP_PERM)</code>.
-                    </li>
-                  </ul>
-                </div>
-              </Fragment>
+                </Fragment>
+              </div>
             </div>
           ),
           terms: ['SIMD', 'XSAVE', 'XSAVEOPT', 'XSAVEC', 'AVX-512', 'Intel AMX', 'LazyFP', 'CVE-2018-3665', 'CR0.TS', '#NM', 'XFD'],
           notes: (
             <>
               <p>
-                Notice how hardware and OS co-evolved: saving 16 general-purpose registers takes ~10 nanoseconds,
-                whereas blindly copying 2.7 KiB of AVX-512 state (or 10+ KiB of AMX matrix tiles) on every
-                context switch would pollute 40–170 L1 cache lines! Hardware <strong>modified-tracking</strong>{' '}
-                (<code>XSAVEOPT</code> / <code>XSAVES</code>) plus dynamic opt-in via Extended Feature Disable
-                (<code>XFD</code> for AMX) gives Linux eager-switch security at near-lazy cost.
+                Walk across the three panels to see how hardware and Linux co-evolved around extended CPU registers:
               </p>
+              <ol>
+                <li>
+                  <strong>Panel 1 (Growing Footprint):</strong> Saving 16 general-purpose registers is only 128 bytes
+                  (~10 ns), whereas AVX-512 (2,688 B) and Intel AMX matrix tiles (~10,880 B) would pollute 40–170 L1
+                  cache lines if blindly copied on every switch.
+                </li>
+                <li>
+                  <strong>Panel 2 (Lazy FPU’s Rise &amp; Fall):</strong> Linux initially tried <em>Lazy FPU</em>:
+                  leaving <code>prev</code>’s vector registers untouched and setting CPU control bit{' '}
+                  <code>CR0.TS=1</code> so <code>next</code> only swapped them if it touched FPU/SIMD and raised a{' '}
+                  <code>#NM</code> (<em>Device Not Available</em>) fault. Two forces killed it: (a) compilers and{' '}
+                  <code>glibc memcpy()</code> now use SSE/AVX ubiquitously, triggering expensive <code>#NM</code>{' '}
+                  traps on nearly every switch, and (b) <strong>LazyFP (CVE-2018-3665)</strong> proved speculative
+                  execution could leak <code>prev</code>’s AES-NI keys out of live FPU/SIMD registers before the{' '}
+                  <code>#NM</code> trap retired!
+                </li>
+                <li>
+                  <strong>Panel 3 (Eager <code>XSAVEOPT</code> + <code>XFD</code>):</strong> Modern Linux eagerly
+                  saves/restores vector state using hardware <em>modified-tracking</em> (<code>XSAVEOPT</code> /{' '}
+                  <code>XSAVEC</code>, which skips untouched banks) plus dynamic opt-in via <strong>XFD</strong>{' '}
+                  (Extended Feature Disable) for giant AMX tiles — giving full speculative security at near-lazy cost.
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -1176,7 +1333,28 @@ export const statesAndContextSwitchTopic: Topic = {
           subtitle: 'Before looking at latency numbers, picture what hardware state lives privately inside one CPU core versus across sockets.',
           tag: 'Hardware Mental Model',
           takeaway: 'Every CPU core owns tiny private caches (L1/L2), a page-translation cache (TLB), and branch predictors (BTB) — preempting a hot process evicts all of them, and migrating across NUMA sockets loses shared L3 too.',
-          visual: <CorePrivateVsSharedNumaSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <CorePrivateVsSharedNumaSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--purple)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--purple)' }}>Microarchitecture Glossary:</strong>{' '}
+                <strong>TLB / STLB</strong> = Translation Lookaside Buffer / Second-Level TLB (caches virtual-to-physical
+                page lookups); <strong>BTB</strong> = Branch Target Buffer (predicts indirect jump targets);{' '}
+                <strong>NUMA</strong> = Non-Uniform Memory Access (each CPU socket owns local DRAM);{' '}
+                <strong>UPI / Infinity Fabric</strong> = Intel / AMD cross-socket links connecting NUMA nodes (~2×
+                memory latency across sockets).
+              </div>
+            </div>
+          ),
           terms: ['L1i/L1d', 'L2 cache', 'LLC', 'TLB', 'STLB', 'BTB', 'IBPB', 'STIBP', 'NUMA', 'UPI', 'Infinity Fabric'],
           notes: (
             <>
@@ -1369,9 +1547,13 @@ export const statesAndContextSwitchTopic: Topic = {
           terms: ['indirect context switch cost', 'L1/L2 eviction', 'TLB warmup', 'branch predictor'],
           notes: (
             <p>
-              This exact phenomenon motivates <strong>CPU affinity</strong>, <strong>cache partitioning</strong>{' '}
-              (Intel CAT / Cache Allocation Technology), and <strong>thread-per-core</strong> isolation in modern
-              cloud and financial infrastructure — and sets the stage for Chapter 3’s scheduler design!
+              While the direct kernel pivot in <code>__switch_to_asm</code> takes only ~1.5 µs, real workloads suffer
+              10–100× higher indirect warmup costs from rebuilding evicted L1/L2 caches, TLBs, and branch predictors.
+              That penalty is exactly why latency-sensitive systems rely on <strong>CPU affinity</strong>,{' '}
+              <strong>cache partitioning</strong> (Intel CAT), and <strong>thread-per-core</strong> isolation
+              (<code>isolcpus</code> / <code>nohz_full</code>) to keep hot threads pinned to dedicated cores. Next,
+              Section 2.2.4 explains how Linux delivers asynchronous signals across those same kernel/user boundaries
+              without deadlocking.
             </p>
           ),
         },
@@ -1518,70 +1700,86 @@ export const statesAndContextSwitchTopic: Topic = {
           takeaway:
             'Linux delivers signals only on the kernel-to-user boundary by pushing struct rt_sigframe onto the user stack (or sigaltstack) before iretq, then restoring the interrupted context via rt_sigreturn.',
           visual: (
-            <SequenceDiagram
-              title="Linux x86-64 Signal Delivery & Unwind Path (kernel/signal.c & arch/x86/kernel/signal.c)"
-              actors={[
-                { id: 'user', label: 'User Thread', sublabel: 'Ring 3 · app code' },
-                { id: 'kernel', label: 'Linux Kernel', sublabel: 'Ring 0 · signal.c' },
-                { id: 'stack', label: 'User / Alt Stack', sublabel: 'struct rt_sigframe' },
-                { id: 'handler', label: 'Signal Handler', sublabel: 'Ring 3 · sa_handler' },
-              ]}
-              steps={[
-                {
-                  from: 'user',
-                  to: 'kernel',
-                  label: 'Trap to Ring 0 (IRQ / syscall / fault)',
-                  detail:
-                    'kill()/tgkill() marks task->pending + TIF_SIGPENDING; delivery waits until the target next returns to User Mode.',
-                },
-                {
-                  from: 'kernel',
-                  to: 'kernel',
-                  label: 'exit_to_user_mode_loop(): dequeue sigpending',
-                  detail:
-                    'arch_do_signal_or_restart() checks (pending & ~blocked): standard signals (1–31) coalesce in a bitmask; RT signals (34–64) queue FIFO.',
-                },
-                {
-                  from: 'kernel',
-                  to: 'stack',
-                  label: 'setup_rt_frame(): push struct rt_sigframe',
-                  cost: 'copy_to_user',
-                  detail:
-                    'Skips the 128-byte Red Zone and pushes saved registers + __restore_rt onto the user stack — or onto sigaltstack (SA_ONSTACK) for stack-overflow safety.',
-                },
-                {
-                  from: 'kernel',
-                  to: 'handler',
-                  label: 'Patch pt_regs (RIP=handler, RSP=sigframe) → iretq',
-                  detail:
-                    'Sets pt_regs->ip = sa_handler, masks the signal (unless SA_NODEFER), and executes iretq into the handler.',
-                },
-                {
-                  from: 'handler',
-                  to: 'stack',
-                  label: 'Handler finishes → ret pops __restore_rt',
-                  kind: 'return',
-                  detail:
-                    'Returning pops the synthetic return address at the top of rt_sigframe: the vDSO __restore_rt trampoline.',
-                },
-                {
-                  from: 'handler',
-                  to: 'kernel',
-                  label: 'syscall rt_sigreturn (NR = 15)',
-                  kind: 'return',
-                  detail:
-                    'User code cannot atomically restore flags, XSTATE, and sigmask, so __restore_rt traps back into sys_rt_sigreturn().',
-                },
-                {
-                  from: 'kernel',
-                  to: 'user',
-                  label: 'Restore original pt_regs & sigmask → resume app',
-                  kind: 'return',
-                  detail:
-                    'Copies saved ucontext/pt_regs back from rt_sigframe, restores original RIP/RSP/sigmask, and resumes Ring 3.',
-                },
-              ]}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <SequenceDiagram
+                title="Linux x86-64 Signal Delivery & Unwind Path (kernel/signal.c & arch/x86/kernel/signal.c)"
+                actors={[
+                  { id: 'user', label: 'User Thread', sublabel: 'Ring 3 · app code' },
+                  { id: 'kernel', label: 'Linux Kernel', sublabel: 'Ring 0 · signal.c' },
+                  { id: 'stack', label: 'User / Alt Stack', sublabel: 'struct rt_sigframe' },
+                  { id: 'handler', label: 'Signal Handler', sublabel: 'Ring 3 · sa_handler' },
+                ]}
+                steps={[
+                  {
+                    from: 'user',
+                    to: 'kernel',
+                    label: 'Trap to Ring 0 (IRQ / syscall / fault)',
+                    detail:
+                      'kill()/tgkill() marks task->pending + TIF_SIGPENDING; delivery waits until the target next returns to User Mode.',
+                  },
+                  {
+                    from: 'kernel',
+                    to: 'kernel',
+                    label: 'exit_to_user_mode_loop(): dequeue sigpending',
+                    detail:
+                      'arch_do_signal_or_restart() checks (pending & ~blocked): standard signals (1–31) coalesce in a bitmask; RT signals (34–64) queue FIFO.',
+                  },
+                  {
+                    from: 'kernel',
+                    to: 'stack',
+                    label: 'setup_rt_frame(): push struct rt_sigframe',
+                    cost: 'copy_to_user',
+                    detail:
+                      'Skips the 128-byte Red Zone and pushes saved registers + __restore_rt onto the user stack — or onto sigaltstack (SA_ONSTACK) for stack-overflow safety.',
+                  },
+                  {
+                    from: 'kernel',
+                    to: 'handler',
+                    label: 'Patch pt_regs (RIP=handler, RSP=sigframe) → iretq',
+                    detail:
+                      'Sets pt_regs->ip = sa_handler, masks the signal (unless SA_NODEFER), and executes iretq into the handler.',
+                  },
+                  {
+                    from: 'handler',
+                    to: 'stack',
+                    label: 'Handler finishes → ret pops __restore_rt',
+                    kind: 'return',
+                    detail:
+                      'Returning pops the synthetic return address at the top of rt_sigframe: the vDSO __restore_rt trampoline.',
+                  },
+                  {
+                    from: 'handler',
+                    to: 'kernel',
+                    label: 'syscall rt_sigreturn (NR = 15)',
+                    kind: 'return',
+                    detail:
+                      'User code cannot atomically restore flags, XSTATE, and sigmask, so __restore_rt traps back into sys_rt_sigreturn().',
+                  },
+                  {
+                    from: 'kernel',
+                    to: 'user',
+                    label: 'Restore original pt_regs & sigmask → resume app',
+                    kind: 'return',
+                    detail:
+                      'Copies saved ucontext/pt_regs back from rt_sigframe, restores original RIP/RSP/sigmask, and resumes Ring 3.',
+                  },
+                ]}
+              />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--teal)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--teal)' }}>What is the 128-byte Red Zone?</strong> On x86-64 System V,
+                leaf functions may use the 128 bytes <em>below</em> <code>%rsp</code> as scratch space without moving{' '}
+                <code>%rsp</code> — so the kernel must skip past those 128 bytes before pushing{' '}
+                <code>struct rt_sigframe</code> or it would clobber local variables!
+              </div>
+            </div>
           ),
           terms: [
             'sigpending',

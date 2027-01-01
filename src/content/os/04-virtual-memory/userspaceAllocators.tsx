@@ -44,8 +44,8 @@ function MallocChunkAndFreeListSvg() {
       <text x="371" y="66" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--accent)">
         User Payload Returned by malloc(32)
       </text>
-      <text x="371" y="82" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        ptr points HERE → free(ptr) reads *(ptr - 8)!
+      <text x="371" y="82" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        ptr → here; free(ptr) reads *(ptr - 8)
       </text>
 
       {/* Pointer arrow down to ptr */}
@@ -157,8 +157,8 @@ function AllocatorCacheTiersSvg() {
       <text x="150" y="75" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--text)">
         Per-Thread Cache (glibc / jemalloc tcache)
       </text>
-      <text x="150" y="91" textAnchor="middle" fontSize="8.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        TLS (%fs/%gs) → bins[cls] → pop(obj)
+      <text x="150" y="91" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        TLS (Thread-Local %fs/%gs) → bins[cls]
       </text>
       <text x="150" y="108" textAnchor="middle" fontSize="8.6" fill="var(--warn)">
         Memory scales O(Threads): idle threads hoard RAM
@@ -759,7 +759,7 @@ export const userspaceAllocatorsTopic: Topic = {
             'A global heap lock collapses beyond 4 cores; modern allocators push the hot path into lock-free thread-local or CPU-local caches.',
           tag: 'Multicore Scaling',
           takeaway:
-            'Per-thread caches remove lock contention at O(threads) RAM cost; Google tcmalloc uses Linux rseq restartable sequences to index caches by CPU core, slashing stranded cache memory to O(cores).',
+            'Per-thread TLS (Thread-Local Storage) caches remove lock contention at O(threads) RAM cost; Google tcmalloc uses Linux rseq restartable sequences to index caches by CPU core, slashing stranded cache memory to O(cores).',
           visual: <AllocatorCacheTiersSvg />,
           terms: ['tcache', 'TLS', 'rseq', 'restartable sequences', 'batch refill', 'remote free', 'cache-line bouncing'],
           notes: (
@@ -1096,13 +1096,13 @@ export const userspaceAllocatorsTopic: Topic = {
             'How the boundary between user-space page purging and kernel TLB invalidation creates silent tail-latency cliffs on large multicore boxes.',
           tag: 'Kernel/Allocator Boundary',
           takeaway:
-            'MADV_DONTNEED immediately shrinks RSS but blasts synchronous TLB shootdown IPIs across all 64 cores; MADV_FREE avoids shootdowns and re-faults via lazy reclaim, at the cost of higher nominal VmRSS.',
+            'MADV_DONTNEED immediately shrinks RSS but blasts synchronous TLB shootdown IPIs (Inter-Processor Interrupts) across all 64 cores; MADV_FREE avoids shootdowns and re-faults via lazy reclaim, at the cost of higher nominal VmRSS.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <MadvisePurgeTimelineSvg />
               <div className="panel-box" style={{ padding: '0.55rem 0.8rem', background: 'var(--bg-subtle)', borderLeft: '3px solid var(--ok)' }}>
                 <div className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                  <div><strong style={{ color: 'var(--danger)' }}>Eager:</strong> <code>madvise(span, len, MADV_DONTNEED)</code> → instant PTE zap + 64-core <code>smp_call_function_many</code> IPI</div>
+                  <div><strong style={{ color: 'var(--danger)' }}>Eager:</strong> <code>madvise(span, len, MADV_DONTNEED)</code> → instant PTE zap + 64-core <code>smp_call_function_many</code> IPI (Inter-Processor Interrupt)</div>
                   <div><strong style={{ color: 'var(--accent)' }}>Lazy:</strong>  <code>madvise(span, len, MADV_FREE)</code>     → clears <code>PTE.D</code> only (<code>LazyFree</code>); 0 immediate IPIs, 0 refaults on reuse</div>
                   <div><strong style={{ color: 'var(--ok)' }}>Decay:</strong> <code>MALLOC_CONF="dirty_decay_ms:10000,muzzy_decay_ms:10000"</code> → batches purges smoothly across seconds</div>
                 </div>

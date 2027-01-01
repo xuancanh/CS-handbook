@@ -55,48 +55,48 @@ function IpVsTransportGapSvg() {
 
       {/* Left Host */}
       <rect
-        x="14"
+        x="10"
         y="16"
-        width="196"
+        width="210"
         height="188"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
         strokeWidth="1.5"
       />
-      <text x="112" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <text x="115" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
         Host A (10.0.1.5)
       </text>
-      <rect x="28" y="48" width="76" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <rect x="24" y="48" width="84" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
       <text x="66" y="68" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--accent)">
         Browser
       </text>
-      <rect x="116" y="48" width="80" height="32" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="156" y="68" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--purple)">
+      <rect x="118" y="48" width="88" height="32" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="162" y="68" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--purple)">
         SSH Client
       </text>
 
-      <rect x="28" y="96" width="168" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="112" y="114" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+      <rect x="24" y="96" width="182" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="115" y="114" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">
         L4: Transport (TCP / UDP)
       </text>
-      <text x="112" y="129" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="115" y="129" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Ports · Checksum · Retries
       </text>
 
-      <rect x="28" y="150" width="168" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="112" y="168" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
+      <rect x="24" y="150" width="182" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="115" y="168" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
         L3: IP (Host-to-Host)
       </text>
-      <text x="112" y="183" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="115" y="183" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Best-effort datagrams
       </text>
 
       {/* Middle: Unreliable IP Cloud */}
       <rect
-        x="248"
+        x="252"
         y="46"
-        width="364"
+        width="356"
         height="136"
         rx="12"
         fill="var(--danger-soft)"
@@ -104,42 +104,42 @@ function IpVsTransportGapSvg() {
         strokeDasharray="6 4"
         strokeWidth="1.5"
       />
-      <text x="430" y="68" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--danger)">
+      <text x="430" y="68" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--danger)">
         IP Network Fabric (Best-Effort Contract)
       </text>
 
       {/* Packet path arrows showing hazards */}
-      <path d="M 210 164 L 284 164" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#l4ArrowAccent)" />
-      <rect x="292" y="84" width="72" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="328" y="100" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <path d="M 220 164 L 278 164" fill="none" stroke="var(--accent)" strokeWidth="2" markerEnd="url(#l4ArrowAccent)" />
+      <rect x="268" y="84" width="84" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <text x="310" y="100" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         #2 DROP ✕
       </text>
 
-      <rect x="382" y="84" width="100" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" />
-      <text x="432" y="100" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
+      <rect x="364" y="84" width="110" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--warn)" />
+      <text x="419" y="100" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">
         #3 before #1
       </text>
 
-      <rect x="498" y="84" width="98" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--purple)" />
-      <text x="547" y="100" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+      <rect x="486" y="84" width="108" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="540" y="100" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
         #4 DUPLICATE
       </text>
 
-      <rect x="292" y="122" width="144" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="364" y="138" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+      <rect x="268" y="122" width="154" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <text x="345" y="138" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
         Bit flip in payload
       </text>
 
-      <rect x="452" y="122" width="144" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="524" y="138" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-secondary)">
+      <rect x="438" y="122" width="156" height="24" rx="5" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="516" y="138" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text-secondary)">
         No process / port ID
       </text>
 
-      <path d="M 576 164 L 644 164" fill="none" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#l4ArrowDanger)" />
+      <path d="M 580 164 L 634 164" fill="none" stroke="var(--danger)" strokeWidth="2" markerEnd="url(#l4ArrowDanger)" />
 
       {/* Logical End-to-End L4 arrow across the top */}
       <path
-        d="M 210 112 C 310 12, 550 12, 646 112"
+        d="M 220 112 C 315 12, 545 12, 636 112"
         fill="none"
         stroke="var(--ok)"
         strokeWidth="2.2"
@@ -153,40 +153,40 @@ function IpVsTransportGapSvg() {
 
       {/* Right Host */}
       <rect
-        x="650"
+        x="640"
         y="16"
-        width="196"
+        width="210"
         height="188"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
         strokeWidth="1.5"
       />
-      <text x="748" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
+      <text x="745" y="38" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--text)">
         Host B (203.0.113.10)
       </text>
-      <rect x="664" y="48" width="78" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="703" y="68" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--accent)">
+      <rect x="654" y="48" width="86" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="697" y="68" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--accent)">
         NGINX :443
       </text>
-      <rect x="752" y="48" width="80" height="32" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="792" y="68" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--purple)">
+      <rect x="750" y="48" width="86" height="32" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="793" y="68" textAnchor="middle" fontSize="10" fontWeight="650" fill="var(--purple)">
         sshd :22
       </text>
 
-      <rect x="664" y="96" width="168" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="748" y="114" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">
+      <rect x="654" y="96" width="182" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="745" y="114" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--ok)">
         L4: Demux &amp; Reorder
       </text>
-      <text x="748" y="129" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="745" y="129" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Deliver to exact socket
       </text>
 
-      <rect x="664" y="150" width="168" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-      <text x="748" y="168" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
+      <rect x="654" y="150" width="182" height="40" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+      <text x="745" y="168" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
         L3: IP NIC Receive
       </text>
-      <text x="748" y="183" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="745" y="183" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Stops at the machine!
       </text>
     </svg>
@@ -226,7 +226,7 @@ function FiveTupleDemuxSvg() {
 
   return (
     <svg
-      viewBox="0 0 860 214"
+      viewBox="0 0 860 228"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="5-tuple demultiplexing showing how one server listening on port 443 disambiguates hundreds of thousands of simultaneous TCP connections"
@@ -248,26 +248,29 @@ function FiveTupleDemuxSvg() {
       <text x="128" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-muted)">
         INCOMING SEGMENTS (ALL → :443)
       </text>
-      <text x="456" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-muted)">
+      <text x="450" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-muted)">
         KERNEL SOCKET HASH TABLE (5-TUPLE KEY)
       </text>
-      <text x="760" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-muted)">
+      <text x="756" y="20" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text-muted)">
         SERVER PROCESS
       </text>
 
       {/* Server outer box */}
       <rect
-        x="672"
+        x="662"
         y="30"
-        width="174"
-        height="172"
+        width="188"
+        height="186"
         rx="10"
         fill="var(--bg-subtle)"
         stroke="var(--border-strong)"
         strokeWidth="1.5"
       />
-      <text x="759" y="192" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="756" y="191" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         1 listen port (:443) → 500k+ FDs
+      </text>
+      <text x="756" y="206" textAnchor="middle" fontSize="7.8" fill="var(--text-muted)">
+        FD = File Descriptor (socket handle)
       </text>
 
       {flows.map((f) => (
@@ -298,7 +301,7 @@ function FiveTupleDemuxSvg() {
 
           {/* Arrow to hash table */}
           <path
-            d={`M 242 ${f.y + 6} L 284 ${f.y + 6}`}
+            d={`M 242 ${f.y + 6} L 280 ${f.y + 6}`}
             fill="none"
             stroke="var(--text-muted)"
             strokeWidth="1.6"
@@ -307,19 +310,19 @@ function FiveTupleDemuxSvg() {
 
           {/* 5-tuple row */}
           <rect
-            x="290"
+            x="286"
             y={f.y - 14}
-            width="332"
+            width="328"
             height="40"
             rx="7"
             fill="var(--bg-elevated)"
             stroke={f.bd}
           />
           <text
-            x="456"
+            x="450"
             y={f.y + 3}
             textAnchor="middle"
-            fontSize="9.5"
+            fontSize="9.3"
             fontFamily="var(--font-mono)"
             fontWeight="650"
             fill="var(--text)"
@@ -327,7 +330,7 @@ function FiveTupleDemuxSvg() {
             (TCP, {f.client.split('(')[1]?.replace(')', '')}, {f.dst})
           </text>
           <text
-            x="456"
+            x="450"
             y={f.y + 18}
             textAnchor="middle"
             fontSize="8.8"
@@ -338,7 +341,7 @@ function FiveTupleDemuxSvg() {
 
           {/* Arrow to socket */}
           <path
-            d={`M 622 ${f.y + 6} L 680 ${f.y + 6}`}
+            d={`M 614 ${f.y + 6} L 672 ${f.y + 6}`}
             fill="none"
             stroke="var(--text-muted)"
             strokeWidth="1.6"
@@ -346,12 +349,12 @@ function FiveTupleDemuxSvg() {
           />
 
           {/* Server Socket */}
-          <rect x="686" y={f.y - 12} width="146" height="36" rx="6" fill={f.bg} stroke={f.bd} />
+          <rect x="678" y={f.y - 12} width="156" height="36" rx="6" fill={f.bg} stroke={f.bd} />
           <text
-            x="759"
+            x="756"
             y={f.y + 10}
             textAnchor="middle"
-            fontSize="10.5"
+            fontSize="10.2"
             fontFamily="var(--font-mono)"
             fontWeight="700"
             fill={f.tone}
@@ -553,8 +556,8 @@ function StopAndWaitTraceSvg() {
       <text x="444" y="79" fontSize="12" fontWeight="800" fill="var(--danger)">✕</text>
       <text x="394" y="58" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">DATA (seq=0) LOST</text>
 
-      <rect x="302" y="92" width="76" height="22" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="340" y="107" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--warn)">T_out fires!</text>
+      <rect x="297" y="91" width="88" height="23" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="341" y="106" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--warn)">T_out fires!</text>
 
       <path d="M 342 128 L 510 148" fill="none" stroke="var(--warn)" strokeWidth="1.8" markerEnd="url(#swWarn)" />
       <text x="428" y="130" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--warn)">RETX DATA (seq=0)</text>
@@ -578,14 +581,14 @@ function StopAndWaitTraceSvg() {
       <text x="702" y="99" fontSize="12" fontWeight="800" fill="var(--danger)">✕</text>
       <text x="758" y="106" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">ACK(0) LOST</text>
 
-      <rect x="589" y="110" width="78" height="20" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
-      <text x="628" y="124" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--warn)">T_out fires</text>
+      <rect x="585" y="109" width="88" height="22" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" />
+      <text x="629" y="123" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="750" fill="var(--warn)">T_out fires</text>
 
       <path d="M 630 136 L 798 152" fill="none" stroke="var(--danger)" strokeWidth="1.8" markerEnd="url(#swDanger)" />
       <text x="714" y="136" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">RETX DATA (seq=0)</text>
 
-      <rect x="740" y="156" width="106" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="793" y="171" textAnchor="middle" fontSize="7.8" fontWeight="750" fill="var(--ok)">Seen seq=0! Discard</text>
+      <rect x="730" y="156" width="116" height="24" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="788" y="171" textAnchor="middle" fontSize="7.8" fontWeight="750" fill="var(--ok)">Seen seq=0! Discard</text>
 
       <path d="M 802 186 L 634 202" fill="none" stroke="var(--ok)" strokeWidth="1.8" markerEnd="url(#swOk)" />
       <text x="714" y="191" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">Re-send ACK (0)</text>
@@ -939,7 +942,7 @@ export const udpAndReliableArqTopic: Topic = {
                       Why 1 Port Serves 500k+ Clients
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                      Every client brings a distinct <span className="mono">(src_ip, src_port)</span>. Even though all 500,000 packets share <span className="mono">dst_port = 443</span>, their <strong>5-tuples</strong> are globally distinct hash keys!
+                      Every client brings a distinct <span className="mono">(src_ip, src_port)</span>. Even though all 500,000 packets share <span className="mono">dst_port = 443</span>, their <strong>5-tuples</strong> are globally distinct hash keys—each mapped to its own OS <strong>File Descriptor (FD)</strong>, an integer handle pointing to that client’s kernel socket!
                     </div>
                   </div>
                 </Fragment>
@@ -1061,7 +1064,7 @@ export const udpAndReliableArqTopic: Topic = {
                       DNS Queries (:53)
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                      Fits in 1 packet. Avoids 1 RTT of TCP handshake overhead; client simply retries if no reply arrives.
+                      Fits in 1 packet (with <strong>EDNS0 — Extension Mechanisms for DNS</strong> capping payloads around 1232 B to prevent IP fragmentation). Avoids 1 RTT of TCP handshake overhead; client simply retries if no reply arrives.
                     </div>
                   </div>
                 </Fragment>
@@ -1302,10 +1305,27 @@ export const udpAndReliableArqTopic: Topic = {
           notes: (
             <>
               <p>
-                Even though Stop-and-Wait ARQ is 100% lossless, waiting for a full round-trip acknowledgment after every
-                single packet is disastrous on modern networks where propagation delay is orders of magnitude larger than
-                packet serialization time.
+                Walk through the three-step <strong>Derivation</strong> above row by row to see why Stop-and-Wait collapses
+                even on a lossless fiber link:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Serialization Time):</strong> Putting one 1,500-byte MTU packet (<span className="mono">12,000 bits</span>)
+                  onto a <span className="mono">1 Gbps</span> wire takes only <MathFormula tex="t_{\text{tx}} = 12\,\mu\text{s} = 0.012\text{ ms}" />.
+                </li>
+                <li>
+                  <strong>Step 2 (Sender Utilization):</strong> Because Stop-and-Wait pauses until the ACK returns after{' '}
+                  <MathFormula tex="\text{RTT} = 100\text{ ms}" />, the NIC is busy for <span className="mono">0.012 ms</span>{' '}
+                  out of every <span className="mono">100.012 ms</span> cycle—yielding <MathFormula tex="U_{\text{sender}} = 0.012\%" />!
+                  Notice the red idle-pipe bar: <span className="mono">99.988%</span> of the cycle is pure dead air waiting
+                  for light to cross the continent and come back.
+                </li>
+                <li>
+                  <strong>Step 3 (Throughput vs. BDP):</strong> Dividing <span className="mono">12,000 bits</span> by{' '}
+                  <span className="mono">0.100012 s</span> gives just <strong>120 Kbps</strong>—meaning upgrading the NIC
+                  from 1 Gbps to 100 Gbps barely budges throughput because RTT dominates!
+                </li>
+              </ol>
               <Callout kind="invariant" title="BDP Dictates Minimum Concurrency">
                 From Chapter 1, the <strong>Bandwidth–Delay Product (BDP)</strong> measures how many bits fit on the
                 wire during one RTT. On a 1 Gbps × 100 ms transcontinental path,{' '}
@@ -1351,12 +1371,27 @@ export const udpAndReliableArqTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              This exact bug surfaces regularly in homegrown RPC batch jobs, database migration tools, and sequential
-              HTTP/1.1 request loops: even over a zero-loss 10 Gbps backbone, synchronous request-response over a single
-              flow obeys Stop-and-Wait math (<span className="mono">payload_size / RTT</span>). Pipelining multiple
-              in-flight segments via a sliding window—covered next in Section 4.1.2—is the universal remedy.
-            </p>
+            <>
+              <p>
+                Let’s check the exact arithmetic step by step. Because the uploader waits for an application ACK before
+                sending the next 1,200-byte chunk, it is running <strong>Stop-and-Wait ARQ</strong> with at most 1 chunk
+                (<span className="mono">1,200 × 8 = 9,600 bits</span>) delivered per <span className="mono">40 ms</span>{' '}
+                RTT. Dividing <span className="mono">9,600 bits / 0.04 s</span> yields{' '}
+                <strong>240,000 bps (240 Kbps)</strong>—just <span className="mono">0.0024%</span> of the 10 Gbps link!
+              </p>
+              <p>
+                Notice why every other choice is a trap: (a) <strong>64 KiB</strong> is TCP’s unscaled 16-bit receive
+                window cap, irrelevant to a custom UDP app (and <span className="mono">64 KiB / 40 ms</span> would be
+                ~13 Mbps, not 240 Kbps); (b) UDP never pipelines on its own when your application loop blocks on an ACK;
+                and (d) ephemeral ports limit outbound connection count, not single-flow throughput.
+              </p>
+              <p>
+                This exact bug surfaces in homegrown RPC batch jobs, database migration tools, and sequential HTTP/1.1
+                loops: to saturate a <span className="mono">10 Gbps × 40 ms</span> path, you must pipeline at least{' '}
+                <span className="mono">1 BDP = 10¹⁰ × 0.04 / 8 = 50 MB</span> (~41,667 chunks) in flight using a sliding
+                window (covered next in Section 4.1.2).
+              </p>
+            </>
           ),
         },
       ],
@@ -1400,7 +1435,7 @@ export const udpAndReliableArqTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box">
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
-                      send_base &amp; next_seq
+                      <span style={{ textTransform: 'none' }}>send_base &amp; next_seq</span>
                     </div>
                     <div style={{ fontSize: '0.81rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
                       <span className="mono">send_base</span> is the oldest unACKed packet; <span className="mono">next_seq</span> is the next packet to send. Packets in <span className="mono">[send_base, next_seq - 1]</span> are currently <strong>in flight</strong>.
@@ -1503,15 +1538,33 @@ export const udpAndReliableArqTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the classic systems trade-off between <strong>Go-Back-N (GBN)</strong> and{' '}
-                <strong>Selective Repeat (SR)</strong>: GBN minimizes receiver memory and logic (a single expected
-                sequence counter), but a single dropped packet on a 10 Gbps × 100 ms fiber link can force thousands of
-                already-delivered packets to be retransmitted!
+                Walk side-by-side through both panels of the diagram above when <strong>Packet #2 is dropped</strong>{' '}
+                inside a 4-packet window (<span className="mono">W = 4</span>):
               </p>
+              <ol>
+                <li>
+                  <strong>Left Panel — Go-Back-N (Cumulative ACK):</strong> Packet <span className="mono">#1</span>{' '}
+                  delivers cleanly and emits <span className="mono">ACK 1</span>. Packet <span className="mono">#2</span>{' '}
+                  drops. When <span className="mono">#3</span> and <span className="mono">#4</span> arrive intact, the GBN
+                  receiver holds only a single integer (<span className="mono">expected_seq = 2</span>) and has no
+                  out-of-order buffer, so it <em>discards</em> both healthy packets and repeats{' '}
+                  <span className="mono">ACK 1</span>. When <span className="mono">#2</span>’s timeout expires, the sender
+                  rewinds and wastes bandwidth re-sending <span className="mono">#2, #3, #4, #5</span>!
+                </li>
+                <li>
+                  <strong>Right Panel — Selective Repeat (Per-Packet Buffer):</strong> Instead of throwing away healthy
+                  data, the SR receiver stores <span className="mono">#3</span> and <span className="mono">#4</span> in
+                  its <span className="mono">W</span>-slot out-of-order buffer and ACKs each individually (
+                  <span className="mono">ACK 3</span>, <span className="mono">ACK 4</span>). The sender retransmits{' '}
+                  <strong>ONLY #2</strong>; the moment <span className="mono">#2</span> arrives, the receiver delivers{' '}
+                  <span className="mono">[#2, #3, #4]</span> in order to the application and slides{' '}
+                  <span className="mono">rcv_base</span> straight to <span className="mono">#5</span>.
+                </li>
+              </ol>
               <p>
-                Selective Repeat eliminates wasted retransmissions by giving the receiver a buffer of size{' '}
-                <MathFormula tex="W" /> and tracking per-packet delivery—but buffering out-of-order arrivals introduces a
-                subtle circular sequence-number wraparound hazard, which we prove visually on the next slide.
+                Selective Repeat eliminates catastrophic window flushes on high-BDP fiber links—but giving the receiver a{' '}
+                <span className="mono">W</span>-slot buffer introduces a subtle circular sequence-number wraparound
+                hazard, which we prove visually on the next slide.
               </p>
             </>
           ),
@@ -1552,7 +1605,8 @@ export const udpAndReliableArqTopic: Topic = {
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
                       Over asynchronous IP with unbounded reordering/delay, even <MathFormula tex="W \le 2^{k-1}" />{' '}
                       fails! TCP wraps <MathFormula tex="2^{32}" /> in 3.4 s @ 10G, requiring bounded{' '}
-                      <strong>MSL + 3WHS + PAWS</strong> (RFC 7323 Timestamps).
+                      <strong>MSL</strong> (Maximum Segment Lifetime) + <strong>3WHS</strong> (3-Way Handshake) +{' '}
+                      <strong>PAWS</strong> (Protect Against Wrapped Sequence numbers via RFC 7323 Timestamps).
                     </div>
                   </div>
                 </Fragment>
@@ -1561,22 +1615,36 @@ export const udpAndReliableArqTopic: Topic = {
           ),
           notes: (
             <>
-              <Callout kind="invariant" title="Proof & Critical Channel Hypothesis (W ≤ 2ᵏ⁻¹)">
-                Because the receiver cannot tell whether its ACKs reached the sender, the receiver’s window{' '}
-                <span className="mono">[rcv_base, rcv_base + W − 1]</span> can advance up to <MathFormula tex="W" />{' '}
-                steps ahead of the sender’s window <span className="mono">[send_base, send_base + W − 1]</span>. Under
-                a <strong>non-reordering (or bounded-lifetime) channel</strong>, guaranteeing an old retransmitted
-                sequence number never collides with a new slot modulo <MathFormula tex="2^k" /> requires disjoint
-                windows: <MathFormula tex="W_{\text{sender}} + W_{\text{receiver}} \le 2^k \implies W \le 2^{k-1}" />.
-                Over an arbitrary asynchronous IP channel with unbounded packet delay/reordering, even{' '}
-                <MathFormula tex="W = 2^{k-1}" /> fails unless paired with bounded Maximum Segment Lifetime (MSL),
-                3-Way Handshake, and PAWS timestamps!
-              </Callout>
               <p>
-                Notice why Go-Back-N gets <MathFormula tex="2^k - 1" /> instead of <MathFormula tex="2^{k-1}" />: a
-                Go-Back-N receiver only ever accepts <em>one</em> sequence number (<MathFormula tex="W_{\text{receiver}} = 1" />),
-                so <MathFormula tex="W + 1 \le 2^k \implies W \le 2^k - 1" />.
+                Trace both halves of the circular clock (<MathFormula tex="k = 2" /> bits → 4 IDs{' '}
+                <span className="mono">{'{0, 1, 2, 3}'}</span>) to see why Selective Repeat needs half the space:
               </p>
+              <ol>
+                <li>
+                  <strong>Left Panel (ILLEGAL <MathFormula tex="W = 3" />):</strong> Sender transmits{' '}
+                  <span className="mono">0, 1, 2</span>. Receiver gets all three and slides its window forward to{' '}
+                  <span className="mono">{'{3, 0, 1}'}</span>. Now suppose all three ACKs drop! Sender times out and
+                  retransmits <em>old</em> packet <span className="mono">0</span>. Because <span className="mono">0</span>{' '}
+                  also sits inside <span className="mono">{'{3, 0, 1}'}</span>, the receiver silently accepts old data as
+                  brand-new packet <span className="mono">0</span> (<span className="mono">3 + 3 = 6 &gt; 4</span>)!
+                </li>
+                <li>
+                  <strong>Right Panel (SAFE <MathFormula tex="W = 2" />):</strong> Sender transmits{' '}
+                  <span className="mono">0, 1</span>; receiver slides to <span className="mono">{'{2, 3}'}</span>. Even if
+                  both ACKs drop and sender retries old <span className="mono">0</span>, <span className="mono">0 ∉ {'{2, 3}'}</span>,
+                  so the receiver cleanly rejects it as a duplicate and re-ACKs!
+                </li>
+              </ol>
+              <Callout kind="invariant" title="Proof & Critical Channel Hypothesis (W ≤ 2ᵏ⁻¹)">
+                Under a <strong>non-reordering (or bounded-lifetime) channel</strong>, keeping sender and receiver windows
+                strictly disjoint requires <MathFormula tex="W_{\text{sender}} + W_{\text{receiver}} \le 2^k" />. For
+                symmetric Selective Repeat (<MathFormula tex="W_{\text{sender}} = W_{\text{receiver}} = W" />), this yields{' '}
+                <MathFormula tex="W \le \frac{1}{2}2^k = 2^{k-1}" />. By contrast, Go-Back-N’s receiver only accepts one
+                slot (<MathFormula tex="W_{\text{receiver}} = 1" />), allowing <MathFormula tex="W \le 2^k - 1" />. Over
+                real asynchronous IP networks, TCP must also bound <strong>MSL (Maximum Segment Lifetime)</strong>, run
+                a <strong>3-Way Handshake (3WHS)</strong>, and attach <strong>PAWS (Protect Against Wrapped Sequence numbers)</strong>{' '}
+                timestamps because a 10 Gbps stream wraps <MathFormula tex="2^{32}" /> bytes in just 3.4 seconds!
+              </Callout>
             </>
           ),
           references: [
@@ -1600,8 +1668,13 @@ export const udpAndReliableArqTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.68rem' }}>
               <div className="panel-box" style={{ padding: '0.58rem 0.78rem' }}>
-                <div className="panel-box-title" style={{ marginBottom: '0.35rem' }}>
+                <div className="panel-box-title" style={{ marginBottom: '0.25rem' }}>
                   Three Sliding-Window Recovery Modes (Match the Simulator Tabs Next)
+                </div>
+                <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginBottom: '0.45rem' }}>
+                  Key terms: <strong>RTO</strong> = <em>Retransmission Timeout</em> (sender fallback timer on{' '}
+                  <span className="mono">send_base</span>); <strong>SACK</strong> = <em>Selective Acknowledgment</em>{' '}
+                  (TCP option listing out-of-order blocks safely received).
                 </div>
                 <table className="state-trace-table" style={{ fontSize: '0.76rem' }}>
                   <thead>
@@ -1649,16 +1722,30 @@ export const udpAndReliableArqTopic: Topic = {
           notes: (
             <>
               <p>
-                Textbook <strong>Selective Repeat</strong> assumes a separate ACK and retransmission timer per packet.
-                Production <strong>TCP</strong> avoids per-packet timers by pairing a single cumulative{' '}
-                <span className="mono">RTO</span> timer on <span className="mono">send_base</span> with{' '}
-                <strong>3× Duplicate ACK Fast Retransmit</strong> and <strong>RFC 2018 SACK blocks</strong> (covered in
-                full wire-format detail in Section 4.2.2).
+                Walk through the three rows of the comparison table above—these match the three mode tabs you will toggle
+                in the interactive simulator on the next slide:
               </p>
-              <p>
-                Introducing these four concepts briefly here lets you experiment immediately in the upcoming lab without
-                jumping ahead into TCP’s 20-byte header and byte-stream state machine yet.
-              </p>
+              <ol>
+                <li>
+                  <strong>Row 1 — Go-Back-N:</strong> Simplest receiver (no out-of-order buffer; drops packets after a gap).
+                  On the wire it sends only cumulative <span className="mono">ACK k</span>, so recovery waits for a
+                  single <strong>RTO (Retransmission Timeout)</strong> timer to expire and re-sends the entire unACKed
+                  window.
+                </li>
+                <li>
+                  <strong>Row 2 — Textbook Selective Repeat (SR):</strong> Adds an out-of-order receiver buffer and sends an
+                  individual <span className="mono">SR-ACK #k</span> for every packet, tracking a separate timer per packet
+                  so only the missing <span className="mono">#k</span> is retransmitted.
+                </li>
+                <li>
+                  <strong>Row 3 — Production TCP SACK:</strong> Combines the best of both worlds without per-packet
+                  timers! TCP keeps a single cumulative <span className="mono">RTO</span> timer and cumulative{' '}
+                  <span className="mono">ACK k</span>, then attaches <strong>SACK (Selective Acknowledgment, RFC 2018)</strong>{' '}
+                  range blocks telling the sender exactly which out-of-order segments arrived. Seeing{' '}
+                  <strong>3× Duplicate ACKs</strong> triggers immediate Fast Retransmit of the missing hole in ~1 RTT
+                  (dissected at byte-level in Section 4.2.2).
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -1754,11 +1841,27 @@ export const udpAndReliableArqTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Always remember the asymmetry: Go-Back-N permits <MathFormula tex="W \le 2^k - 1" /> (because the receiver’s
-              window is size 1, so <MathFormula tex="W + 1 \le 2^k" />), whereas symmetric Selective Repeat permits only{' '}
-              <MathFormula tex="W \le 2^{k-1}" /> (because <MathFormula tex="W + W \le 2^k" />).
-            </p>
+            <>
+              <p>
+                Let’s trace the exact wraparound collision step by step. With <MathFormula tex="k = 4" /> sequence bits,
+                there are <MathFormula tex="2^4 = 16" /> sequence IDs (<span className="mono">0..15</span>). Under
+                Selective Repeat, keeping sender and receiver windows disjoint requires{' '}
+                <MathFormula tex="W_{\text{sender}} + W_{\text{receiver}} \le 16 \implies W \le 2^{4-1} = 8" />.
+              </p>
+              <p>
+                Because this protocol dangerously sets <MathFormula tex="W = 10 > 8" />, trace what happens when the
+                sender transmits <span className="mono">0..9</span> and all 10 ACKs are dropped: the receiver advances its
+                window to <span className="mono">[10..15, 0..3]</span>. When the sender times out and retransmits{' '}
+                <em>old</em> packets <span className="mono">0</span> and <span className="mono">1</span>, they land
+                squarely inside the receiver’s new <span className="mono">[10..15, 0..3]</span> window—causing silent
+                data corruption even though every CRC checksum passes!
+              </p>
+              <p>
+                Always remember the asymmetry (distractor C swaps them): <strong>Go-Back-N</strong> permits{' '}
+                <MathFormula tex="W \le 2^k - 1 = 15" /> because its receiver window is size 1 (<MathFormula tex="W + 1 \le 2^k" />),
+                whereas symmetric <strong>Selective Repeat</strong> permits only <MathFormula tex="W \le 2^{k-1} = 8" />.
+              </p>
+            </>
           ),
         },
       ],

@@ -36,9 +36,9 @@ entry_SYSCALL_64:
     ; Fast return validation (defeats CVE-2012-0217 on Intel CPUs):
     mov  rcx, [rsp + PT_RIP]         ; Reload user return RIP
     mov  r11, [rsp + PT_EFLAGS]      ; Reload user RFLAGS
-    shl  rcx, (64 - 48)              ; Check canonical user address (bits 63:47 == 0)
-    sar  rcx, (64 - 48)
-    cmp  rcx, [rsp + PT_RIP]
+    shl  rcx, (64 - 48)              ; Sign-extend bit 47 into 63:48 to check canonicality
+    sar  rcx, (64 - 48)              ;   (passes bits 63:47 all-0 OR all-1 kernel 0xffff8...;
+    cmp  rcx, [rsp + PT_RIP]         ;    kernel must also check bit 47 sign / user range!)
     jne  swapgs_restore_regs_and_return_to_usermode  ; Non-canonical -> slow safe iretq!
 
     SWITCH_TO_USER_CR3               ; KPTI: drop kernel mappings before Ring 3
@@ -51,8 +51,8 @@ function TrapContractAndStackPivotVisual() {
     { num: '1', title: 'Save PC / Flags / Cause', detail: 'Capture RIP, RFLAGS & fault reason' },
     { num: '2', title: 'Pivot to Trusted Stack', detail: 'Leave hostile Ring 3 RSP immediately' },
     { num: '3', title: 'Find Per-CPU Scratch', detail: 'Locate core-local kernel metadata' },
-    { num: '4', title: 'Restore Kernel Mappings', detail: 'Switch user CR3 → full kernel CR3' },
-    { num: '5', title: 'Save GPRs (pt_regs)', detail: 'Freeze registers for C handlers' },
+    { num: '4', title: 'Restore Kernel Mappings', detail: 'Switch user CR3 (PT root) → full kernel CR3 (KPTI)' },
+    { num: '5', title: 'Save GPRs (pt_regs)', detail: 'Freeze General-Purpose Regs for C handlers' },
   ];
 
   return (
@@ -107,17 +107,20 @@ function TrapContractAndStackPivotVisual() {
           <text x="97" y="49" textAnchor="middle" fill="var(--text-muted)" fontSize="9.5" fontFamily="monospace">
             UNTRUSTED / Writable
           </text>
-          <rect x="24" y="64" width="147" height="32" rx="4" fill="color-mix(in srgb, var(--danger) 14%, var(--bg-subtle))" stroke="var(--danger)" strokeDasharray="3 3" />
-          <text x="97" y="84" textAnchor="middle" fill="var(--text)" fontSize="9.5" fontFamily="monospace">
-            User frames (RSP may be bad)
+          <rect x="24" y="61" width="147" height="36" rx="4" fill="color-mix(in srgb, var(--danger) 14%, var(--bg-subtle))" stroke="var(--danger)" strokeDasharray="3 3" />
+          <text x="97" y="76" textAnchor="middle" fill="var(--text)" fontSize="9.2" fontFamily="monospace">
+            User frames
           </text>
-          <text x="97" y="118" textAnchor="middle" fill="var(--text-secondary)" fontSize="9">
+          <text x="97" y="90" textAnchor="middle" fill="var(--danger)" fontSize="8.5" fontFamily="monospace">
+            (RSP may be bad)
+          </text>
+          <text x="97" y="116" textAnchor="middle" fill="var(--text-secondary)" fontSize="9">
             Sibling threads share this
           </text>
-          <text x="97" y="131" textAnchor="middle" fill="var(--text-secondary)" fontSize="9">
+          <text x="97" y="129" textAnchor="middle" fill="var(--text-secondary)" fontSize="9">
             memory — Ring 0 must
           </text>
-          <text x="97" y="144" textAnchor="middle" fill="var(--text-secondary)" fontSize="9">
+          <text x="97" y="142" textAnchor="middle" fill="var(--text-secondary)" fontSize="9">
             NEVER push frames here!
           </text>
           <rect x="24" y="158" width="147" height="28" rx="4" fill="var(--bg-subtle)" stroke="var(--border)" />
@@ -126,35 +129,35 @@ function TrapContractAndStackPivotVisual() {
           </text>
 
           {/* Column 2: Per-CPU Hardware Anchors (TSS + swapgs) */}
-          <rect x="220" y="14" width="195" height="186" rx="6" fill="var(--bg-subtle)" stroke="var(--warn)" strokeWidth="1.5" />
-          <text x="317" y="34" textAnchor="middle" fill="var(--warn)" fontSize="11" fontWeight="700" fontFamily="monospace">
+          <rect x="210" y="14" width="215" height="186" rx="6" fill="var(--bg-subtle)" stroke="var(--warn)" strokeWidth="1.5" />
+          <text x="317" y="34" textAnchor="middle" fill="var(--warn)" fontSize="9.8" fontWeight="700" fontFamily="monospace">
             cpu_entry_area (Double-Mapped)
           </text>
-          <text x="317" y="49" textAnchor="middle" fill="var(--text-muted)" fontSize="9.5" fontFamily="monospace">
-            Mapped in User &amp; Kernel CR3
+          <text x="317" y="49" textAnchor="middle" fill="var(--text-muted)" fontSize="9" fontFamily="monospace">
+            KPTI: Mapped in User &amp; Kernel CR3
           </text>
 
-          <rect x="234" y="60" width="167" height="44" rx="4" fill="color-mix(in srgb, var(--warn) 16%, var(--bg-subtle))" stroke="var(--warn)" />
-          <text x="317" y="77" textAnchor="middle" fill="var(--text)" fontSize="9.5" fontWeight="700" fontFamily="monospace">
+          <rect x="224" y="60" width="187" height="44" rx="4" fill="color-mix(in srgb, var(--warn) 16%, var(--bg-subtle))" stroke="var(--warn)" />
+          <text x="317" y="77" textAnchor="middle" fill="var(--text)" fontSize="9.2" fontWeight="700" fontFamily="monospace">
             Per-CPU TSS (Task State Seg)
           </text>
-          <text x="317" y="93" textAnchor="middle" fill="var(--text-secondary)" fontSize="9" fontFamily="monospace">
+          <text x="317" y="93" textAnchor="middle" fill="var(--text-secondary)" fontSize="8.8" fontFamily="monospace">
             TSS.RSP0 → Entry Stack
           </text>
 
-          <rect x="234" y="112" width="167" height="36" rx="4" fill="color-mix(in srgb, var(--accent) 14%, var(--bg-subtle))" stroke="var(--accent)" />
-          <text x="317" y="128" textAnchor="middle" fill="var(--text)" fontSize="9.5" fontWeight="700" fontFamily="monospace">
+          <rect x="224" y="112" width="187" height="36" rx="4" fill="color-mix(in srgb, var(--accent) 14%, var(--bg-subtle))" stroke="var(--accent)" />
+          <text x="317" y="128" textAnchor="middle" fill="var(--text)" fontSize="9.2" fontWeight="700" fontFamily="monospace">
             Tiny Entry Stack (HW push)
           </text>
           <text x="317" y="142" textAnchor="middle" fill="var(--text-muted)" fontSize="8.5" fontFamily="monospace">
             SS · RSP · RFLAGS · CS · RIP
           </text>
 
-          <rect x="234" y="156" width="167" height="34" rx="4" fill="color-mix(in srgb, var(--purple) 15%, var(--bg-subtle))" stroke="var(--purple)" />
-          <text x="317" y="171" textAnchor="middle" fill="var(--text)" fontSize="9.2" fontWeight="700" fontFamily="monospace">
+          <rect x="224" y="156" width="187" height="34" rx="4" fill="color-mix(in srgb, var(--purple) 15%, var(--bg-subtle))" stroke="var(--purple)" />
+          <text x="317" y="171" textAnchor="middle" fill="var(--text)" fontSize="9" fontWeight="700" fontFamily="monospace">
             swapgs → %gs: Per-CPU
           </text>
-          <text x="317" y="184" textAnchor="middle" fill="var(--text-muted)" fontSize="8.3" fontFamily="monospace">
+          <text x="317" y="184" textAnchor="middle" fill="var(--text-muted)" fontSize="8.2" fontFamily="monospace">
             GS_BASE ↔ KERNEL_GS_BASE
           </text>
 
@@ -218,16 +221,16 @@ function TrapContractAndStackPivotVisual() {
           </text>
 
           {/* Connecting Arrows */}
-          <path d="M 185 80 L 216 80" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#trap-arrow-warn)" />
-          <text x="200" y="72" textAnchor="middle" fill="var(--warn)" fontSize="8.5" fontFamily="monospace">
+          <path d="M 185 80 L 206 80" stroke="var(--warn)" strokeWidth="2" markerEnd="url(#trap-arrow-warn)" />
+          <text x="195" y="72" textAnchor="middle" fill="var(--warn)" fontSize="8" fontFamily="monospace">
             Trap
           </text>
 
-          <path d="M 415 130 L 451 100" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#trap-arrow-ok)" />
-          <text x="433" y="95" textAnchor="middle" fill="var(--ok)" fontSize="8" fontFamily="monospace">
+          <path d="M 425 130 L 451 100" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#trap-arrow-ok)" />
+          <text x="438" y="95" textAnchor="middle" fill="var(--ok)" fontSize="8" fontFamily="monospace">
             CR3
           </text>
-          <text x="433" y="105" textAnchor="middle" fill="var(--ok)" fontSize="8" fontFamily="monospace">
+          <text x="438" y="105" textAnchor="middle" fill="var(--ok)" fontSize="8" fontFamily="monospace">
             flip
           </text>
         </svg>
@@ -245,12 +248,12 @@ function X86TrapEntryVisual() {
             <div className="panel-box-title">1. Hardware IDT + TSS Pivot</div>
             <div className="kv-list" style={{ fontSize: '0.79rem' }}>
               <div>
-                <strong>IDT Gate:</strong> CPU indexes 256-entry <code>IDT</code> via <code>IDTR</code> for IRQ /{' '}
-                <code>#PF</code> / <code>#GP</code>.
+                <strong>IDT Gate:</strong> CPU indexes the 256-entry <code>IDT</code> (Interrupt Descriptor Table) via{' '}
+                <code>IDTR</code> (IDT Base Register) for IRQ / <code>#PF</code> (Page Fault) / <code>#GP</code> (General Protection).
               </div>
               <div>
                 <strong>TSS RSP0:</strong> On Ring 3 → 0 change, hardware loads trusted kernel <code>RSP</code> from
-                per-CPU <code>TSS.RSP0</code>.
+                per-CPU <code>TSS.RSP0</code> (Task State Segment Ring 0 stack slot).
               </div>
               <div>
                 <strong>Hardware Frame:</strong> Atomically pushes <code>SS</code>, <code>RSP</code>,{' '}
@@ -265,16 +268,17 @@ function X86TrapEntryVisual() {
             <div className="panel-box-title">2. KPTI cpu_entry_area &amp; swapgs</div>
             <div className="kv-list" style={{ fontSize: '0.79rem' }}>
               <div>
-                <strong>Problem:</strong> Under KPTI (Meltdown defense), user <code>CR3</code> unmaps almost all kernel
-                RAM.
+                <strong>Problem:</strong> Under <strong>KPTI</strong> (Kernel Page-Table Isolation, Meltdown defense),
+                user <code>CR3</code> (page-table root) unmaps almost all kernel RAM.
               </div>
               <div>
                 <strong>Double-Mapped Trampoline:</strong> Only the read-only IDT, TSS, minimal entry stub, and a small
                 entry stack live in <code>cpu_entry_area</code> (mapped in both user &amp; kernel PTs).
               </div>
               <div>
-                <strong>swapgs + CR3:</strong> Entry stub runs <code>swapgs</code> for per-CPU metadata, flips{' '}
-                <code>CR3</code> to the full kernel page table, and copies the frame to the task’s kernel stack.
+                <strong>swapgs + CR3 + PCID:</strong> Entry stub runs <code>swapgs</code> for per-CPU metadata, flips{' '}
+                <code>CR3</code> + <code>PCID</code> (Process-Context Identifier TLB tag) to the full kernel page table,
+                and copies the frame to the task’s kernel stack.
               </div>
             </div>
           </div>
@@ -285,13 +289,14 @@ function X86TrapEntryVisual() {
             <div className="panel-box-title">3. struct pt_regs &amp; TSS IST Stacks</div>
             <div className="kv-list" style={{ fontSize: '0.79rem' }}>
               <div>
-                <strong>struct pt_regs:</strong> Entry assembly pushes remaining GPRs below the hardware frame so C
-                handlers receive a uniform register snapshot pointer.
+                <strong>struct pt_regs:</strong> Entry assembly pushes remaining <strong>GPRs</strong> (General-Purpose
+                Registers) below the hardware frame so C handlers receive a uniform register snapshot pointer.
               </div>
               <div>
-                <strong>IST (1–7):</strong> Catastrophic vectors (<code>#DF</code>, <code>NMI</code>,{' '}
-                <code>#MC</code>, <code>#DB</code>) specify a non-zero TSS IST index, forcing a fresh known-good stack
-                even if the kernel stack overflowed or <code>RSP</code> is corrupt.
+                <strong>IST (Interrupt Stack Table, 1–7):</strong> Catastrophic vectors — <code>#DF</code> (Double
+                Fault), <code>NMI</code> (Non-Maskable Interrupt), <code>#MC</code> (Machine Check), and <code>#DB</code>{' '}
+                (Debug) — specify a non-zero IST slot, forcing a fresh known-good stack even if kernel <code>RSP</code>{' '}
+                overflowed or is corrupt.
               </div>
             </div>
           </div>
@@ -329,41 +334,66 @@ function MultiIsaTrapTable() {
     },
     {
       mechanism: '5. User/Kernel PT Split',
-      x86: 'Single CR3 → KPTI needs CR3 flip + cpu_entry_area',
-      arm64: 'Split TTBR0_EL1 (user) & TTBR1_EL1 (kernel)',
-      riscv: 'Single satp (KPTI-like split if needed for side-channels)',
+      x86: 'Single CR3 + PCID → KPTI needs CR3 flip',
+      arm64: 'Split TTBR0_EL1 (user) & TTBR1_EL1 (kernel) + ASID',
+      riscv: 'Single satp + ASID (KPTI-like split if needed)',
     },
   ];
 
   return (
-    <table className="state-trace-table">
-      <thead>
-        <tr>
-          <th>Abstract Trap Duty</th>
-          <th>x86-64 (Ring 3 → 0)</th>
-          <th>ARM64 (EL0 → EL1)</th>
-          <th>RISC-V (U → S-mode)</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.mechanism}>
-            <td>
-              <strong>{r.mechanism}</strong>
-            </td>
-            <td className="mono" style={{ fontSize: '0.75rem' }}>
-              {r.x86}
-            </td>
-            <td className="mono" style={{ fontSize: '0.75rem', color: 'var(--ok)' }}>
-              {r.arm64}
-            </td>
-            <td className="mono" style={{ fontSize: '0.75rem', color: 'var(--accent)' }}>
-              {r.riscv}
-            </td>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+      <table className="state-trace-table">
+        <thead>
+          <tr>
+            <th>Abstract Trap Duty</th>
+            <th>x86-64 (Ring 3 → 0)</th>
+            <th>ARM64 (EL0 → EL1)</th>
+            <th>RISC-V (U → S-mode)</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.mechanism}>
+              <td>
+                <strong>{r.mechanism}</strong>
+              </td>
+              <td className="mono" style={{ fontSize: '0.75rem' }}>
+                {r.x86}
+              </td>
+              <td className="mono" style={{ fontSize: '0.75rem', color: 'var(--ok)' }}>
+                {r.arm64}
+              </td>
+              <td className="mono" style={{ fontSize: '0.75rem', color: 'var(--accent)' }}>
+                {r.riscv}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div
+        className="panel-box"
+        style={{
+          padding: '0.42rem 0.68rem',
+          background: 'var(--bg-subtle)',
+          fontSize: '0.72rem',
+          color: 'var(--text-secondary)',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: '0.25rem 0.9rem',
+        }}
+      >
+        <div>
+          <strong>ARM64 Vector &amp; Saved State:</strong> <code>VBAR_EL1</code> = Vector Base Address Reg;{' '}
+          <code>ELR_EL1</code> = Exception Link Reg (saved PC); <code>SPSR_EL1</code> = Saved Program Status;{' '}
+          <code>ESR_EL1</code> = Exception Syndrome (cause); <code>FAR_EL1</code> = Fault Address.
+        </div>
+        <div>
+          <strong>ARM64 &amp; RISC-V PT/Scratch:</strong> <code>TTBR0/1</code> = split user/kernel Translation Table Base
+          Regs; <code>ASID</code> = Address Space ID (TLB tag); <code>sscratch</code> = Supervisor Scratch CSR holding
+          kernel stack/per-CPU pointer; <code>sepc/sstatus/scause/stval</code> = RISC-V saved PC/flags/cause/addr.
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -412,8 +442,9 @@ function SyscallAbiAndThreatsVisual() {
             <div>
               <strong>Modern <code>syscall</code> (Boot MSRs):</strong> Reads CPU-internal control registers with{' '}
               <strong>zero memory reads</strong>: <code>IA32_LSTAR</code> (Ring 0 target RIP), <code>IA32_STAR</code>{' '}
-              (Ring 0/3 segment selectors), and <code>IA32_FMASK</code> (RFLAGS bits cleared atomically: <code>IF</code>,{' '}
-              <code>TF</code>, <code>DF</code>, <code>AC</code>).
+              (Ring 0/3 segment selectors), and <code>IA32_FMASK</code> (RFLAGS bits cleared atomically:{' '}
+              <code>IF</code> Interrupt, <code>TF</code> Trap/single-step, <code>DF</code> Direction, <code>AC</code>{' '}
+              Alignment Check / SMAP window).
             </div>
           </div>
         </div>
@@ -456,9 +487,10 @@ function SyscallAbiAndThreatsVisual() {
             }}
           >
 {`// Attacker crafts fake struct/shellcode at user_ptr (PTE.U=1)
-// Triggers kernel UAF / null-deref -> kernel loads/jumps to user_ptr in Ring 0!
+// Triggers kernel UAF (Use-After-Free) / null-deref -> Ring 0 loads/jumps to user_ptr!
 // Hardware Defenses:
-//   SMEP: #PF if Ring 0 EXECUTES PTE.U=1   |   SMAP: #PF if Ring 0 READS/WRITES PTE.U=1`}
+//   SMEP (Supervisor Mode Execution Prevention): #PF if Ring 0 EXECUTES PTE.U=1
+//   SMAP (Supervisor Mode Access Prevention):    #PF if Ring 0 READS/WRITES PTE.U=1`}
           </pre>
         </div>
       </div>
@@ -539,8 +571,8 @@ function SmapExTableVisual() {
               </div>
               <div>
                 <strong>Explicit Window:</strong> Only audited helpers bracket the load with <code>stac</code> (set{' '}
-                <code>RFLAGS.AC=1</code>) and <code>clac</code> (clear <code>AC=0</code>). ARM64 uses{' '}
-                <strong>PAN</strong> (Privileged Access Never, <code>PSTATE.PAN</code>).
+                <code>RFLAGS.AC=1</code> Alignment Check flag) and <code>clac</code> (clear <code>AC=0</code>). ARM64
+                uses <strong>PAN</strong> (Privileged Access Never, <code>PSTATE.PAN</code>).
               </div>
             </div>
           </div>
@@ -552,7 +584,8 @@ function SmapExTableVisual() {
             <div className="kv-list" style={{ fontSize: '0.78rem' }}>
               <div>
                 <strong>Compile-Time Table:</strong> Every faultable instruction in <code>copy_from_user</code> emits a{' '}
-                <code>(insn_ip, fixup_ip)</code> entry into a linker-sorted ELF section (<code>__ex_table</code>).
+                <code>(insn_ip, fixup_ip)</code> entry into a linker-sorted <strong>ELF</strong> (Executable and Linkable
+                Format) section (<code>__ex_table</code>).
               </div>
               <div>
                 <strong>Clean Recovery:</strong> Instead of panicking on a Ring 0 <code>#PF</code>,{' '}
@@ -571,7 +604,7 @@ function BootModesAndDualMapVisual() {
   const modes = [
     {
       step: '1. 16-bit Real Mode',
-      detail: 'CPU reset at 0xFFFFFFF0 (and x86 AP startup below 1 MiB). 20-bit segmented physical addressing, no MMU, no protection.',
+      detail: 'CPU reset at 0xFFFFFFF0 (and x86 AP — Application Processor secondary core — startup below 1 MiB). 20-bit segmented physical addressing, no MMU, no protection.',
       tone: 'var(--warn)',
     },
     {
@@ -678,7 +711,7 @@ function BootModesAndDualMapVisual() {
           <text x="628" y="114" fill="var(--ok)" fontSize="8.8" fontFamily="monospace">③ jmp rax (High-Half VA)</text>
           <text x="634" y="127" fill="var(--text-muted)" fontSize="8.2">RIP now in 0xffffffff8010xxxx</text>
           <text x="628" y="146" fill="var(--accent)" fontSize="8.8" fontFamily="monospace">④ Clear low identity PML4</text>
-          <text x="634" y="159" fill="var(--text-muted)" fontSize="8.2">Low VAs reserved for Ring 3 apps</text>
+          <text x="634" y="159" fill="var(--text-muted)" fontSize="8.2">Unmap root L4 entry (PML4)</text>
         </svg>
       </div>
     </div>
@@ -762,42 +795,41 @@ export const trapAndBootInternalsTopic: Topic = {
           notes: (
             <>
               <p>
-                On x86-64, external interrupts and synchronous faults (like <code>#PF</code> or <code>#GP</code>) enter
-                the kernel through the 256-entry <strong>Interrupt Descriptor Table (IDT)</strong> pointed to by{' '}
-                <code>IDTR</code>. When a trap occurs in Ring 3 (<code>CPL=3</code>), hardware performs an atomic
-                privilege and stack pivot: it reads the target Ring 0 stack pointer from the per-CPU{' '}
-                <strong>Task State Segment (<code>TSS.RSP0</code>)</strong> and pushes the 5-quadword hardware iret
-                frame (<code>SS</code>, <code>RSP</code>, <code>RFLAGS</code>, <code>CS</code>, <code>RIP</code>), plus
-                an error code for exceptions like <code>#PF</code> or <code>#GP</code>.
+                Walk the three cards above in exact hardware-to-C execution order whenever an external interrupt or
+                synchronous fault (like <code>#PF</code> or <code>#GP</code>) fires in Ring 3:
               </p>
-              <p>
-                With <strong>KPTI (Kernel Page-Table Isolation)</strong> enabled to mitigate Meltdown (CVE-2017-5754),
-                user mode executes with a shadow page table that unmaps nearly the entire kernel. If the CPU jumped
-                straight to normal kernel text or a normal task stack on entry, the hardware frame push itself would
-                page-fault and immediately escalate to a triple fault! Linux solves this via a tiny per-CPU{' '}
-                <strong><code>cpu_entry_area</code></strong> mapped at identical virtual addresses in <em>both</em> the
-                user and kernel page tables, containing:
-              </p>
-              <ul>
-                <li>The read-only IDT and per-CPU TSS (with <code>TSS.RSP0</code> pointing to the tiny <code>entry_stack</code>).</li>
-                <li>The minimal trampoline assembly stubs (<code>.entry.text</code>).</li>
+              <ol>
                 <li>
-                  Once inside the trampoline, the stub executes <code>swapgs</code> (swapping{' '}
-                  <code>IA32_GS_BASE</code> with <code>IA32_KERNEL_GS_BASE</code> so <code>%gs:</code> addresses
-                  per-CPU kernel structs), toggles bit 12 of <code>CR3</code> (and flips the PCID bit) to activate the
-                  full kernel page table, copies the saved frame onto the thread’s full 16 KiB kernel stack, and
-                  finishes building <code>struct pt_regs</code>.
+                  <strong>Card 1 — Hardware IDT + TSS Pivot:</strong> The CPU looks up the vector in the 256-entry{' '}
+                  <strong>Interrupt Descriptor Table (IDT)</strong> via <code>IDTR</code>. Because privilege changes
+                  from <code>CPL=3</code> to <code>CPL=0</code>, hardware atomically loads the trusted Ring 0 stack
+                  pointer from the per-CPU <strong>Task State Segment (<code>TSS.RSP0</code>)</strong> and pushes the
+                  5-quadword <code>iret</code> frame (<code>SS</code>, <code>RSP</code>, <code>RFLAGS</code>,{' '}
+                  <code>CS</code>, <code>RIP</code>), plus an error code for exceptions like <code>#PF</code> or{' '}
+                  <code>#GP</code>.
                 </li>
-              </ul>
-              <Callout kind="pitfall" title="Why TSS IST Stacks Exist (#DF, NMI, #MC)">
-                If the kernel itself overflows its kernel stack (hitting the <code>VMAP_STACK</code> guard page) or
-                receives an <code>NMI</code> right in the tiny window between <code>entry_SYSCALL_64</code> and the
-                stack pivot while <code>RSP</code> still holds a user address, pushing an interrupt frame onto the
-                current <code>RSP</code> would cause a fatal double/triple fault. Setting a non-zero <strong>IST
-                (Interrupt Stack Table, slots 1–7)</strong> index in the IDT entry forces x86-64 hardware to
-                unconditionally switch to a dedicated, known-good per-CPU stack regardless of the current privilege
-                level or <code>RSP</code> value.
-              </Callout>
+                <li>
+                  <strong>Card 2 — KPTI <code>cpu_entry_area</code> &amp; <code>swapgs</code>:</strong> With{' '}
+                  <strong>KPTI (Kernel Page-Table Isolation)</strong> active to stop Meltdown (CVE-2017-5754), user{' '}
+                  <code>CR3</code> unmaps nearly all kernel text and stacks — so jumping straight to normal kernel
+                  memory would triple-fault on the hardware push itself! Linux avoids this by double-mapping a tiny
+                  per-CPU <strong><code>cpu_entry_area</code></strong> (containing the read-only IDT, TSS, tiny{' '}
+                  <code>entry_stack</code>, and <code>.entry.text</code> stubs) at identical virtual addresses in both
+                  user and kernel page tables. Inside the trampoline, the stub runs <code>swapgs</code> (swapping{' '}
+                  <code>IA32_GS_BASE</code> with <code>IA32_KERNEL_GS_BASE</code> to unlock per-CPU kernel data),
+                  flips <code>CR3</code> bit 12 + <strong>PCID</strong> to restore the full kernel page table, and
+                  copies the frame onto the task’s 16 KiB kernel stack.
+                </li>
+                <li>
+                  <strong>Card 3 — <code>struct pt_regs</code> &amp; TSS IST Stacks:</strong> Once on the full kernel
+                  stack, entry assembly pushes all remaining general-purpose registers (GPRs) to complete{' '}
+                  <code>struct pt_regs</code> for C handlers. Meanwhile, four catastrophic vectors — <code>#DF</code>{' '}
+                  (Double Fault), <code>NMI</code> (Non-Maskable Interrupt), <code>#MC</code> (Machine Check), and{' '}
+                  <code>#DB</code> (Debug) — specify a non-zero <strong>IST (Interrupt Stack Table, 1–7)</strong> slot
+                  in the IDT so hardware unconditionally switches to a known-good emergency stack even if the kernel
+                  stack overflowed or <code>RSP</code> is still unpivoted.
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -906,17 +938,26 @@ export const trapAndBootInternalsTopic: Topic = {
                 },
               ]}
               correctId="a"
-              explanation="On x86-64, hardware consults TSS.RSP0 ONLY when an interrupt/exception causes an inter-privilege transition (CPL=3 → CPL=0). If a fault occurs while already at CPL=0 (such as hitting the VMAP_STACK guard page, or an NMI arriving in the 2-instruction window right after `syscall` before `RSP` switches off the user stack), the CPU keeps using the current broken `RSP` and faults again (Triple Fault → CPU reset!). Setting a non-zero IST (Interrupt Stack Table, 1–7) index in the IDT gate forces hardware to unconditionally switch `RSP` to a dedicated emergency stack even on Ring 0 → Ring 0 traps."
+              explanation="On x86-64, hardware consults TSS.RSP0 ONLY when an interrupt/exception causes an inter-privilege transition (CPL=3 → CPL=0). If a fault occurs while already at CPL=0 (such as hitting the VMAP_STACK guard page, or an NMI arriving in the 2-instruction window right after syscall before RSP switches off the user stack), the CPU keeps using the current broken RSP and faults again (Triple Fault → CPU reset!). Setting a non-zero IST (Interrupt Stack Table, 1–7) index in the IDT gate forces hardware to unconditionally switch RSP to a dedicated emergency stack even on Ring 0 → Ring 0 traps."
             />
           ),
           terms: ['TSS.IST', 'TSS.RSP0', '#DF', 'NMI', 'VMAP_STACK', 'triple fault'],
           notes: (
-            <p>
-              Linux assigns dedicated IST stacks in <code>cpu_entry_area</code> to <code>#DF</code> (Double Fault),{' '}
-              <code>NMI</code> (Non-Maskable Interrupt), <code>#MC</code> (Machine Check hardware errors), and{' '}
-              <code>#DB</code> (Debug exceptions) — the exact four vectors that can legally fire at Ring 0 while{' '}
-              <code>RSP</code> is unpivoted or corrupted.
-            </p>
+            <>
+              <p>
+                Notice the critical hardware distinction: <code>TSS.RSP0</code> is a{' '}
+                <strong>privilege-change-only</strong> stack switch (<code>CPL=3 → CPL=0</code>). Whenever an exception
+                or interrupt arrives while the CPU is <em>already</em> at <code>CPL=0</code>, the CPU assumes{' '}
+                <code>RSP</code> is already a valid kernel stack and pushes directly onto it.
+              </p>
+              <p>
+                Linux therefore assigns dedicated <strong>IST (Interrupt Stack Table)</strong> slots in{' '}
+                <code>cpu_entry_area</code> to <code>#DF</code> (Double Fault), <code>NMI</code> (Non-Maskable
+                Interrupt), <code>#MC</code> (Machine Check hardware errors), and <code>#DB</code> (Debug exceptions) —
+                the exact four vectors that can legally fire at Ring 0 while <code>RSP</code> is overflowed or still
+                pointing at untrusted user memory.
+              </p>
+            </>
           ),
         },
       ],
@@ -1019,7 +1060,7 @@ export const trapAndBootInternalsTopic: Topic = {
                   lines: [26, 27, 28, 29, 30, 31, 32],
                   tag: 'Security Invariant',
                   explanation:
-                    'On Intel CPUs, if sysretq loads a non-canonical address into RIP, hardware raises #GP BEFORE lowering CPL to 3 — while RSP already points to the user stack! A malicious process (e.g., via ptrace/sigreturn) could hijack Ring 0. Linux verifies bits 63:47 are zero; otherwise it takes the slower, safe iretq return path.',
+                    'On Intel CPUs, if sysretq loads a non-canonical address into RIP, hardware raises #GP BEFORE lowering CPL to 3 — while RSP already points to the user stack! A malicious process (e.g., via ptrace/sigreturn) could hijack Ring 0. Note what shl rcx, 16; sar rcx, 16 actually checks: arithmetic right-shift sign-extends bit 47 into bits 63:48, verifying canonicality (bits 63:47 all equal — which passes both user 0x0000... AND kernel canonical 0xffff8... addresses unless bit 47 sign / user-range is checked explicitly too!). Any failure routes to the slower, safe iretq path.',
                 },
                 {
                   title: 'KPTI user CR3 restore & sysretq',
@@ -1142,8 +1183,8 @@ export const trapAndBootInternalsTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="On an Intel x86-64 CPU, a kernel executes `mov rsp, [user_rsp]; swapgs; sysretq` to return from a syscall. Through ptrace or a signal frame, the saved return RIP in rcx was set to a non-canonical address 0x0000800000000000 (bit 47 = 1, bits 63:48 = 0)."
-              prompt="Why is executing `sysretq` with this non-canonical RIP a critical Ring 0 privilege-escalation vulnerability?"
+              scenario="On an Intel x86-64 CPU, a kernel executes mov rsp, [user_rsp]; swapgs; sysretq to return from a syscall. Through ptrace or a signal frame, the saved return RIP in rcx was set to a non-canonical address 0x0000800000000000 (bit 47 = 1, bits 63:48 = 0)."
+              prompt="Why is executing sysretq with this non-canonical RIP a critical Ring 0 privilege-escalation vulnerability?"
               options={[
                 {
                   id: 'a',
@@ -1172,12 +1213,21 @@ export const trapAndBootInternalsTopic: Topic = {
           ),
           terms: ['CVE-2012-0217', 'sysretq', 'iretq', 'canonical address', 'TSS.RSP0'],
           notes: (
-            <p>
-              Notably, AMD CPUs check canonicality differently (or trigger the fault after dropping to Ring 3 on
-              retiring), which is why CVE-2012-0217 specifically broke Xen, FreeBSD, NetBSD, and Windows 7 on Intel
-              hardware in 2012! Linux had already checked for modified contexts and takes the <code>iretq</code> slow
-              path whenever <code>RIP</code> is non-canonical or flags/segments were altered.
-            </p>
+            <>
+              <p>
+                Two subtle architectural rules combine to make CVE-2012-0217 lethal on Intel CPUs: (1){' '}
+                <code>sysretq</code> checks canonicality <em>before</em> lowering <code>CPL</code> from 0 to 3, so the{' '}
+                <code>#GP</code> fires in Ring 0; and (2) because the kernel already restored user <code>RSP</code> and{' '}
+                <code>GS</code> right before <code>sysretq</code>, the Ring 0 <code>#GP</code> handler runs with no{' '}
+                <code>TSS.RSP0</code> stack switch on attacker-controlled stack memory!
+              </p>
+              <p>
+                Notably, AMD CPUs check canonicality after retiring or handle the fault at Ring 3, which is why
+                CVE-2012-0217 specifically hit Xen, FreeBSD, NetBSD, and Windows 7 on Intel hardware in 2012. Linux
+                avoids the trap by checking canonicality and user-address bounds (plus flags/segment state) and taking
+                the slower <code>iretq</code> return path whenever anything looks altered.
+              </p>
+            </>
           ),
         },
       ],
@@ -1319,36 +1369,43 @@ export const trapAndBootInternalsTopic: Topic = {
           notes: (
             <>
               <p>
-                Booting solves a strict <strong>dependency chicken-and-egg problem</strong> at every stage:
+                Walk all five <code>StateTrace</code> steps above to see how booting solves a strict{' '}
+                <strong>dependency chicken-and-egg problem</strong> at every layer:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>ACPI vs. Device Tree (DTB):</strong> x86 servers (and ARM64 <strong>SBSA</strong> Server Base
-                  System Architecture servers) expose standardized firmware <strong>ACPI tables</strong>: <code>MADT</code>{' '}
-                  (Multiple APIC Description Table — enumerates CPU cores and per-core <strong>LAPIC</strong> local
-                  interrupt controllers), <code>SRAT</code> (NUMA memory/CPU locality), <code>MCFG</code> (PCIe{' '}
-                  <strong>ECAM</strong> memory-mapped config space), and <code>DMAR</code> (Intel VT-d IOMMU). Embedded
-                  ARM64 and RISC-V boards without ACPI pass a flat binary <strong>Device Tree Blob (DTB)</strong>{' '}
-                  describing non-discoverable SoC MMIO addresses, IRQ lines, and clocks.
+                  <strong>Reset &amp; Firmware:</strong> Only 1 CPU core (the Bootstrap Processor, BSP) starts at the
+                  reset vector (x86 <code>0xFFFFFFF0</code> in 16-bit Real Mode; ARM64 EL3/EL2). UEFI initializes DRAM
+                  and PCIe, discovers topology via <strong>ACPI</strong> tables (<code>MADT</code> CPU/LAPIC list,{' '}
+                  <code>SRAT</code> NUMA map, <code>MCFG</code> PCIe ECAM, <code>DMAR</code> VT-d IOMMU) or embedded{' '}
+                  <strong>Device Tree Blob (DTB)</strong>, and loads the kernel + <code>initramfs</code> into RAM.
                 </li>
                 <li>
-                  <strong>Why <code>memblock</code> exists:</strong> The normal Buddy + SLUB allocators require{' '}
-                  <code>struct page</code> arrays and page tables already allocated in memory. Linux therefore runs a
-                  tiny bump-style physical range tracker (<code>memblock</code>) during early boot to carve out the
-                  kernel image, DTB/initramfs reservations, and initial page tables before handing all remaining free
-                  ranges to the Buddy allocator via <code>memblock_free_all()</code>.
+                  <strong>Early C &amp; <code>memblock</code>:</strong> After <code>ExitBootServices</code>, the kernel
+                  decompresses, zeroes <code>.bss</code>, enters <code>start_kernel()</code>, and tracks physical RAM in{' '}
+                  <strong><code>memblock</code></strong> (a tiny bump-style range allocator needed because Buddy + SLUB
+                  allocators require <code>struct page</code> arrays and page tables to exist first!).
                 </li>
                 <li>
-                  <strong>Why <code>initramfs</code> exists:</strong> Mounting an encrypted NVMe root filesystem over
-                  LVM/MD-RAID or iSCSI requires userspace tools (<code>cryptsetup</code>, <code>lvm</code>, DHCP) and
-                  modular drivers that live <em>on</em> the root filesystem! Packing a tiny compressed{' '}
-                  <strong>CPIO</strong> (archive format) image (<code>initramfs</code>) directly into RAM alongside the
-                  kernel breaks the cycle: the kernel unpacks it into an in-memory <code>rootfs</code>, runs userspace{' '}
-                  <code>/init</code> to assemble the real root device, and then <code>switch_root</code> deletes the RAM
-                  files and pivots <code>/</code> to the real filesystem before <code>execve("/sbin/init")</code> becomes
-                  PID 1.
+                  <strong>Two-Stage MMU Pivot:</strong> With both an identity map (<code>VA == PA</code>) and the high-half
+                  map (<code>0xffffffff80000000+</code>) active, the kernel enables paging, jumps to high-half virtual
+                  space, tears down the identity map, and hands free RAM from <code>memblock</code> to Buddy + SLUB via{' '}
+                  <code>memblock_free_all()</code>.
                 </li>
-              </ul>
+                <li>
+                  <strong>SMP Core Bring-Up:</strong> The BSP wakes parked Application Processors (APs) via{' '}
+                  <code>INIT-SIPI-SIPI</code> on x86-64 (climbing Real → Protected → Long Mode) or <code>PSCI CPU_ON</code>{' '}
+                  on ARM64, bringing all <code>N</code> cores online and unpacking the <code>initramfs</code> CPIO archive
+                  into an in-memory <code>rootfs</code>.
+                </li>
+                <li>
+                  <strong><code>initramfs</code> → PID 1:</strong> Because mounting an encrypted LUKS/LVM/NVMe root
+                  filesystem needs userspace tools and modular drivers that live on that very disk, the kernel runs{' '}
+                  <code>/init</code> inside <code>initramfs</code> first, mounts the real root at <code>/</code>, frees
+                  RAM via <code>switch_root</code>, and <code>execve()</code>s PID 1 (<code>/sbin/init</code> /{' '}
+                  <code>systemd</code>) in Ring 3 / EL0.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -1461,12 +1518,12 @@ export const trapAndBootInternalsTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="While writing an x86-64 OS bootloader, an engineer maps the kernel cleanly at its canonical high-half virtual address (0xffffffff80100000 → PA 0x00100000) in the initial page tables, omits the temporary low identity map (VA 0x00100000 → PA 0x00100000), loads CR3, and executes `mov cr0, rax` (setting CR0.PG = 1) followed by `jmp high_half_entry`."
-              prompt="What happens immediately after `mov cr0, rax` retires, and why?"
+              scenario="While writing an x86-64 OS bootloader, an engineer maps the kernel cleanly at its canonical high-half virtual address (0xffffffff80100000 → PA 0x00100000) in the initial page tables, omits the temporary low identity map (VA 0x00100000 → PA 0x00100000), loads CR3, and executes mov cr0, rax (setting CR0.PG = 1) followed by jmp high_half_entry."
+              prompt="What happens immediately after mov cr0, rax retires, and why?"
               options={[
                 {
                   id: 'a',
-                  label: 'The CPU tries to fetch the very next instruction (`jmp high_half_entry`) using its current low physical RIP (0x0010xxxx), suffers an unmapped instruction-fetch #PF with no IDT loaded, and immediately Triple Faults (reboots).',
+                  label: 'The CPU tries to fetch the very next instruction (jmp high_half_entry) using its current low physical RIP (0x0010xxxx), suffers an unmapped instruction-fetch #PF with no IDT loaded, and immediately Triple Faults (reboots).',
                   detail: 'Hardware does not magically rebase RIP to the high-half VA when CR0.PG turns on',
                 },
                 {
@@ -1481,21 +1538,30 @@ export const trapAndBootInternalsTopic: Topic = {
                 },
                 {
                   id: 'd',
-                  label: 'Paging silently stays disabled until the first `jmp` instruction executes',
+                  label: 'Paging silently stays disabled until the first jmp instruction executes',
                   detail: 'CR0.PG activates virtual translation immediately upon instruction retirement',
                 },
               ]}
               correctId="a"
-              explanation="Writing CR0.PG=1 is a serializing operation that activates virtual-to-physical translation immediately. Because RIP still holds the low physical address of the instruction right after `mov cr0, rax` (e.g., 0x00100042), the CPU asks the MMU to translate VA 0x00100042. Without a temporary VA==PA identity map in CR3, that instruction fetch raises #PF; with no IDT installed yet, #PF escalates to #DF and immediately to a Triple Fault (hard CPU reset). That is why every OS temporarily dual-maps both Identity and High-Half addresses during the MMU pivot!"
+              explanation="Writing CR0.PG=1 is a serializing operation that activates virtual-to-physical translation immediately. Because RIP still holds the low physical address of the instruction right after mov cr0, rax (e.g., 0x00100042), the CPU asks the MMU to translate VA 0x00100042. Without a temporary VA==PA identity map in CR3, that instruction fetch raises #PF; with no IDT installed yet, #PF escalates to #DF and immediately to a Triple Fault (hard CPU reset). That is why every OS temporarily dual-maps both Identity and High-Half addresses during the MMU pivot!"
             />
           ),
           terms: ['identity mapping', 'CR0.PG', 'triple fault', 'high-half kernel', 'MMU pivot'],
           notes: (
-            <p>
-              The exact same rule applies on ARM64 when setting <code>SCTLR_EL1.M = 1</code> and on RISC-V when writing
-              a non-zero mode into <code>satp</code>: the active PC must remain mapped across the instruction that enables
-              the MMU, until an explicit branch transfers PC into the high-half virtual window.
-            </p>
+            <>
+              <p>
+                Notice why distractor C fails as well: modifying <code>CR0</code> is a{' '}
+                <strong>serializing operation</strong> that drains any prefetched instructions and forces the very next
+                instruction fetch at <code>RIP</code> through the newly activated MMU. Without a temporary{' '}
+                <code>VA == PA</code> identity entry covering that physical page, the fetch immediately triggers{' '}
+                <code>#PF</code> → <code>#DF</code> → Triple Fault (hardware reset).
+              </p>
+              <p>
+                The exact same rule applies on ARM64 when setting <code>SCTLR_EL1.M = 1</code> and on RISC-V when
+                writing a non-zero mode into <code>satp</code>: the active PC must remain mapped across the instruction
+                that enables the MMU until an explicit jump transfers PC into the high-half virtual window.
+              </p>
+            </>
           ),
         },
       ],

@@ -162,12 +162,15 @@ function VirtioSplitPackedSvg() {
         Host → Guest (done + len)
       </text>
 
-      <rect x="250" y="144" width="328" height="38" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
-      <text x="414" y="160" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--purple)">
+      <rect x="250" y="142" width="328" height="44" rx="5" fill="var(--purple-soft)" stroke="var(--purple)" />
+      <text x="414" y="156" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--purple)">
         virtio 1.1+ Packed Virtqueue Optimization
       </text>
-      <text x="414" y="174" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        Merges all 3 arrays into 1 cache-aligned ring (AVAIL/USED wrap bits → fewer L1 misses)
+      <text x="414" y="169" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        Fuses all 3 arrays into 1 cache-aligned ring
+      </text>
+      <text x="414" y="181" textAnchor="middle" fontSize="7.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        (AVAIL/USED wrap bits → fewer L1 misses)
       </text>
 
       {/* Host vhost Backend */}
@@ -175,8 +178,8 @@ function VirtioSplitPackedSvg() {
       <text x="727" y="37" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
         Host vhost Backend
       </text>
-      <text x="727" y="53" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
-        vhost-net (kernel) / vhost-user (DPDK)
+      <text x="727" y="53" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+        vhost-net / vhost-user (DPDK)
       </text>
       <rect x="642" y="66" width="170" height="48" rx="5" fill="var(--bg-elevated)" stroke="var(--border)" />
       <text x="727" y="85" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--text)">3. Woken by ioeventfd</text>
@@ -375,7 +378,8 @@ export const memoryIoMigrationSotaTopic: Topic = {
                       <strong>Guest Physical Address, GPA</strong>). The host kernel maps each guest&apos;s{' '}
                       <code>GPA</code> ranges onto non-contiguous <strong>Host Physical Address (HPA)</strong> frames in{' '}
                       <strong>Dynamic Random-Access Memory (DRAM)</strong> via the{' '}
-                      <strong>Extended Page Table Pointer (EPTP)</strong> stored in the <code>VMCS</code>.
+                      <strong>Extended Page Table Pointer (EPTP)</strong> stored in the{' '}
+                      <strong>Virtual Machine Control Structure (VMCS)</strong>.
                     </p>
                   </div>
                 </Fragment>
@@ -386,9 +390,10 @@ export const memoryIoMigrationSotaTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
                       If a guest app touches an unmapped <strong>Guest Virtual Address (GVA)</strong>, the guest&apos;s
-                      own <code>gCR3</code> page walk fails and injects a guest <strong>Page Fault (<code>#PF</code>)</strong>{' '}
-                      inside the VM—zero VM-Exit! Only if the <code>GPA</code> itself is unmapped or read-only in host{' '}
-                      <code>EPT</code> does silicon fire an <strong><code>EPT_VIOLATION</code> VM-Exit</strong> to KVM.
+                      own guest page-table root register (<code>gCR3</code>) page walk fails and injects a guest{' '}
+                      <strong>Page Fault (<code>#PF</code>)</strong> inside the VM—zero VM-Exit! Only if the{' '}
+                      <code>GPA</code> itself is unmapped or read-only in host <code>EPT</code> does silicon fire an{' '}
+                      <strong><code>EPT_VIOLATION</code> VM-Exit</strong> to KVM.
                     </p>
                   </div>
                 </Fragment>
@@ -398,11 +403,30 @@ export const memoryIoMigrationSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Separating <code>GVA → GPA</code> (owned by Guest OS) from <code>GPA → HPA</code> (owned by VMM) is the
-                crux of memory virtualization. If the guest swaps or allocates anonymous memory via its own page tables,
-                KVM need not even wake up—unless the host lazily backs that <code>GPA</code> on first touch (demand
-                paging at the EPT layer).
+                Trace the three boxes in <code>TwoDimTranslationSvg</code> from left to right to keep guest and host
+                memory ownership cleanly separated:
               </p>
+              <ol>
+                <li>
+                  <strong>1. GVA → GPA (Left arrow, owned by Guest OS):</strong> A user process inside the VM touches a{' '}
+                  <strong>Guest Virtual Address (GVA)</strong> such as <code>0x7fff_0000_1234</code>. The Guest OS
+                  kernel programs its per-process page tables via <code>gCR3</code> (guest Control Register 3) to map
+                  each GVA to a <strong>Guest Physical Address (GPA)</strong>.
+                </li>
+                <li>
+                  <strong>2. GPA → HPA (Right arrow, owned solely by Host KVM):</strong> Each VM thinks it owns a
+                  contiguous physical RAM stick starting at <code>GPA 0x0</code>. Behind the scenes, the host kernel
+                  configures <strong>EPT</strong> via the <code>EPTP</code> field in the <strong>VMCS</strong> to map
+                  each <code>GPA</code> to scattered physical <strong>Host Physical Address (HPA)</strong> DRAM frames.
+                </li>
+                <li>
+                  <strong>Why two fault types never collide:</strong> If a guest process hits an unmapped GVA (e.g.,
+                  lazy <code>malloc</code> inside the VM), the CPU delivers a normal <code>#PF</code> straight to the
+                  Guest OS kernel with <em>zero VM-Exits</em>. Only when a valid guest mapping resolves to an unmapped or
+                  write-protected host EPT entry does hardware trigger an <code>EPT_VIOLATION</code> VM-Exit into KVM
+                  (used for lazy host allocation, Copy-on-Write, MMIO trapping, and live-migration dirty tracking).
+                </li>
+              </ol>
             </>
           ),
           terms: ['Guest Virtual Address (GVA)', 'Guest Physical Address (GPA)', 'Host Physical Address (HPA)'],
@@ -457,7 +481,7 @@ export const memoryIoMigrationSotaTopic: Topic = {
                     status: 'ok',
                     state: {
                       'SPT Latency': '0 extra DRAM walks (1 cycle TLB hit)',
-                      'EPT + VPID Latency': '0 extra DRAM walks (tagged (VPID, PCID, GVA))',
+                      'EPT + VPID Latency': '0 extra DRAM walks (tagged by VPID, Process-Context Identifier [PCID], GVA)',
                       'Production Winner': 'Hardware EPT/NPT + VPID + Huge Pages',
                     },
                   },
@@ -495,11 +519,32 @@ export const memoryIoMigrationSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              In real benchmarks (Bhargava et al., ASPLOS 2008), Shadow Page Tables beat early EPT/NPT on pointer-chasing
-              workloads with terrible TLB locality, whereas EPT/NPT dominated kernel-compile, fork-heavy, and web-server
-              workloads by eliminating tens of thousands of shadow-sync VM-Exits per second.
-            </p>
+            <>
+              <p>
+                Step down the four rows of the <code>StateTrace</code> table to understand the classic engineering
+                trade-off between 1D software <strong>Shadow Page Tables (SPT)</strong> and 2D hardware{' '}
+                <strong>EPT/NPT</strong>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Row 1 &amp; 2 (Context switch &amp; <code>fork()</code>/PTE edits):</strong> Before EPT/NPT,
+                  the CPU MMU only walked one <code>CR3</code> table, so the VMM maintained flattened{' '}
+                  <code>GVA → HPA</code> Shadow Page Tables and write-protected every guest page-table page. Every
+                  guest <code>MOV CR3</code> or <code>PTE</code> edit forced a costly VM-Exit so the VMM could patch the
+                  shadow table—crushing fork-heavy workloads by 30–70%. With EPT/NPT, hardware keeps <code>gCR3</code>{' '}
+                  and <code>EPTP</code> separate, so guest context switches and PTE writes take <strong>0 VM-Exits</strong>.
+                </li>
+                <li>
+                  <strong>Row 3 (Cold TLB miss walk):</strong> EPT/NPT shifts cost onto cold TLB misses: instead of 4
+                  DRAM reads in a flat shadow table, a 2D hardware walk can perform up to 24 DRAM reads.
+                </li>
+                <li>
+                  <strong>Row 4 (TLB hit steady state):</strong> In practice, tagging TLB entries with{' '}
+                  <strong>VPID</strong> + <strong>PCID</strong> (Process-Context Identifier) + huge pages keeps hit
+                  rates high, letting EPT/NPT dominate overall workload performance (Bhargava et al., ASPLOS 2008).
+                </li>
+              </ol>
+            </>
           ),
           terms: ['Shadow Page Tables (SPT)', 'Extended Page Tables (EPT) / Nested Page Tables (NPT)'],
           references: [
@@ -533,7 +578,7 @@ export const memoryIoMigrationSotaTopic: Topic = {
                   {
                     label: 'Cost to Translate Each Guest Page-Table Level via Host EPT',
                     tex: '\\text{Cost}(\\text{level } i) = L_h \\text{ (EPT reads)} + 1 \\text{ (read guest PTE)} = 4 + 1 = 5 \\text{ accesses}',
-                    note: 'To read gPML4[idx], hardware first walks all 4 EPT levels (EPT L4 → L3 → L2 → L1) to get gPML4 HPA, then reads the guest PTE (5 accesses). Same for gPDPT, gPD, gPT.',
+                    note: 'To read gPML4[idx] (Page Map Level 4), hardware first walks all 4 EPT levels (EPT L4 → L3 → L2 → L1) to get gPML4 HPA, then reads the guest PTE (5 accesses). Same for Page Directory Pointer Table (gPDPT), Page Directory (gPD), and Page Table (gPT).',
                   },
                   {
                     label: 'Sum Across All 4 Guest Levels + Final Data GPA Translation',
@@ -559,7 +604,8 @@ export const memoryIoMigrationSotaTopic: Topic = {
                       <strong>Address Space Identifier (ASID)</strong> (AMD), every <code>VM-Exit</code> and{' '}
                       <code>VM-Entry</code> flushes the entire hardware <strong>Translation Lookaside Buffer (TLB)</strong>,
                       forcing a storm of 24-access walks right after returning to the guest! Tagging TLB entries with{' '}
-                      <code>(VPID, PCID, GVA)</code> keeps guest translations cached across exits (0 DRAM walks on hit).
+                      <code>(VPID, PCID, GVA)</code>—where <strong>PCID</strong> is the Process-Context Identifier—keeps
+                      guest translations cached across exits (0 DRAM walks on hit).
                     </p>
                   </div>
                 </Fragment>
@@ -569,10 +615,12 @@ export const memoryIoMigrationSotaTopic: Topic = {
                       2. Silicon Paging-Structure Caches + Huge Pages
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Modern CPUs add dedicated <strong>Page Walk Caches</strong> (caching upper <code>PML4/PDPT/EPT</code>{' '}
-                      entries in silicon) so real misses touch 1–3 DRAM lines instead of 24. Backing VM memory with host{' '}
-                      <code>2 MiB</code>/<code>1 GiB</code> <strong>HugeTLB</strong> pages and guest Transparent Huge Pages
-                      cuts both walk depth and miss frequency dramatically.
+                      Modern CPUs add dedicated <strong>Page Walk Caches</strong> (caching upper{' '}
+                      <code>PML4</code> [Page Map Level 4] / <code>PDPT</code> [Page Directory Pointer Table] /{' '}
+                      <code>EPT</code> entries in silicon) so real misses touch 1–3 DRAM lines instead of 24. Backing VM
+                      memory with host <code>2 MiB</code>/<code>1 GiB</code> <strong>HugeTLB</strong> (Linux kernel
+                      pool of pre-allocated huge pages) and guest Transparent Huge Pages cuts both walk depth and miss
+                      frequency dramatically.
                     </p>
                   </div>
                 </Fragment>
@@ -580,12 +628,42 @@ export const memoryIoMigrationSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <strong>5-Level Paging Warning:</strong> On modern servers with 5-level host/guest paging (<code>LA57</code>,
-              57-bit virtual addresses), worst-case un-cached 2D walks jump to{' '}
-              <MathFormula tex="5 \times (5 + 1) + 5 = 35" /> page-table accesses! That makes <code>2 MiB</code> /{' '}
-              <code>1 GiB</code> huge pages and <code>VPID</code> even more critical for database and AI-inference VMs.
-            </p>
+            <>
+              <p>
+                Walk through the <strong>4-step Derivation</strong> carefully—this is one of the highest-yield systems
+                calculations in virtualization:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why each guest level costs 5 DRAM reads (Steps 1–2):</strong> Under 4-level x86-64 paging,
+                  translating a GVA visits 4 guest tables (<code>gPML4 → gPDPT → gPD → gPT</code>). Every pointer
+                  stored inside a guest page table is a <em>GPA</em>, not an HPA! Therefore, before the MMU can read one
+                  guest PTE, it must first walk all 4 host EPT levels (4 reads) to convert that table&apos;s GPA to an
+                  HPA, and then perform 1 DRAM read to fetch the guest PTE itself: <MathFormula tex="4 + 1 = 5" />{' '}
+                  accesses per guest level.
+                </li>
+                <li>
+                  <strong>Summing to 24 (Step 3):</strong> Across 4 guest levels, that is{' '}
+                  <MathFormula tex="4 \times 5 = 20" /> accesses to finally read the guest leaf PTE holding the{' '}
+                  <em>Data GPA</em>. Because Data GPA is still a GPA, the MMU walks the 4 EPT levels one last time to
+                  resolve <code>Data GPA → Data HPA</code>: <MathFormula tex="20 + 4 = 24" /> page-table DRAM accesses
+                  (written equivalently as <MathFormula tex="4 \times 4 + 4 + 4 = 24" />) before the actual data load.
+                </li>
+                <li>
+                  <strong>Collapsing the walk (Step 4 &amp; Panels 1–2):</strong> Stopping at <code>PD</code> with{' '}
+                  <code>2 MiB</code> huge pages in both guest and EPT reduces each dimension from 4 levels to 3:{' '}
+                  <MathFormula tex="3 \times (3 + 1) + 3 = 15" /> accesses and expands TLB reach by{' '}
+                  <MathFormula tex="512\times" />. Pairing that with <strong>VPID</strong> prevents VM-Exits from
+                  wiping the TLB, and silicon Page Walk Caches short-circuit upper levels in practice.
+                </li>
+              </ol>
+              <Callout kind="pitfall" title="5-Level Paging (LA57) Scales Quadratically">
+                On servers with 5-level paging (<code>LA57</code>, 57-bit virtual addresses), worst-case un-cached 2D
+                walks jump to <MathFormula tex="5 \times (5 + 1) + 5 = 35" /> page-table accesses—making{' '}
+                <code>2 MiB</code> / <code>1 GiB</code> <strong>HugeTLB</strong> pages and <strong>VPID</strong>{' '}
+                non-negotiable for memory-intensive databases and AI inference VMs.
+              </Callout>
+            </>
           ),
           terms: ['Virtual Processor Identifier (VPID)'],
           references: [
@@ -614,7 +692,8 @@ export const memoryIoMigrationSotaTopic: Topic = {
                     The host cannot inspect guest page-cache semantics directly. Instead, it inflates a{' '}
                     <strong><code>virtio-balloon</code></strong> driver inside the guest, forcing the guest OS to
                     allocate &amp; pin its own free/reclaimable pages and hand their <code>GPA</code>s back so QEMU calls{' '}
-                    <code>madvise(MADV_DONTNEED)</code> on host backing memory.
+                    <code>madvise(MADV_DONTNEED)</code> (telling the host kernel to unmap and reclaim those backing
+                    physical frames).
                   </p>
                 </div>
                 <div className="panel-box" style={{ borderTop: '3px solid var(--warn)' }}>
@@ -643,7 +722,8 @@ export const memoryIoMigrationSotaTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       Because <strong>KSM</strong> merges identical pages across untrusted VMs using CoW, an attacker VM
-                      can craft candidate pages (e.g., cryptographic keys or ASLR pointers), wait for <code>ksmd</code>{' '}
+                      can craft candidate pages (e.g., cryptographic keys or{' '}
+                      <strong>Address Space Layout Randomization [ASLR]</strong> pointers), wait for <code>ksmd</code>{' '}
                       to merge them, and time a write: a slow CoW fault (~3 µs) vs. fast write (~10 ns) leaks whether
                       a victim VM holds that exact 4 KiB page! Public clouds disable cross-tenant KSM for this reason.
                     </p>
@@ -656,7 +736,7 @@ export const memoryIoMigrationSotaTopic: Topic = {
                       Multi-tenant cloud hosts generally <strong>never</strong> overcommit DRAM on production compute
                       SKUs, and pin guest memory to a single <strong>NUMA</strong> socket via{' '}
                       <code>numactl --membind</code> / libvirt <code>&lt;numatune&gt;</code> so 24-access EPT walks do
-                      not cross inter-socket UPI/Infinity Fabric links.
+                      not cross inter-socket <strong>Ultra Path Interconnect (UPI)</strong> / Infinity Fabric links.
                     </p>
                   </div>
                 </Fragment>
@@ -664,12 +744,39 @@ export const memoryIoMigrationSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <Callout kind="pitfall" title="Balloon Deflation & OOM Interaction">
-              If a host rapidly inflates <code>virtio-balloon</code> across many VMs at once, the guest kernel starts
-              thrashing its own page cache or triggering the guest OOM killer before the host sees relief. Modern clouds
-              prefer predictable static VM sizing or fast dynamic <code>virtio-mem</code> hotplug/unplug over aggressive
-              swap/KSM overcommit.
-            </Callout>
+            <>
+              <p>
+                Compare the three overcommit strategies from top-left to bottom-right to see why host memory reclamation
+                breaks down without guest cooperation or strict tenant boundaries:
+              </p>
+              <ol>
+                <li>
+                  <strong>1. Cooperative Ballooning (<code>virtio-balloon</code>):</strong> Because KVM cannot tell
+                  whether a guest 4 KiB frame holds hot database cache or free memory, it asks the guest&apos;s balloon
+                  driver to allocate unused guest pages and report their GPAs. QEMU then issues{' '}
+                  <code>madvise(MADV_DONTNEED)</code> on those host virtual addresses so Linux frees the underlying HPA
+                  frames immediately.
+                </li>
+                <li>
+                  <strong>2. Kernel Samepage Merging (KSM) &amp; Side Channels:</strong> <code>ksmd</code> deduplicates
+                  identical guest pages across VMs via Copy-on-Write (CoW). While that saves 30–50% RAM on trusted
+                  homogeneous fleets, an adversarial co-tenant can probe for secret pages or ASLR offsets simply by
+                  timing whether a write hits a ~3 µs CoW page fault or a ~10 ns normal store.
+                </li>
+                <li>
+                  <strong>3. Host Swap &amp; NUMA Placement:</strong> Host-level swapping causes blind{' '}
+                  <strong>double paging</strong> when both guest and host evict pages out of sync. In production,
+                  hypervisors avoid DRAM overcommit on compute nodes and pin vCPUs + memory to one NUMA node so 2D EPT
+                  walks never traverse cross-socket UPI links.
+                </li>
+              </ol>
+              <Callout kind="pitfall" title="Balloon Deflation &amp; OOM Interaction">
+                If a host rapidly inflates <code>virtio-balloon</code> across many VMs at once, the guest kernel starts
+                thrashing its own page cache or triggering the guest OOM killer before the host sees relief. Modern
+                clouds prefer predictable static VM sizing or fast dynamic <code>virtio-mem</code> hotplug/unplug over
+                aggressive swap/KSM overcommit.
+              </Callout>
+            </>
           ),
           terms: ['Kernel Samepage Merging (KSM)'],
         },
@@ -712,11 +819,21 @@ export const memoryIoMigrationSotaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Remember: Shadow Page Tables (Option B) do reduce TLB miss depth to 4 accesses, but they re-introduce
-              catastrophic <code>#PF</code> VM-Exit storms on guest context switches and <code>fork()</code>—making{' '}
-              <code>EPT + VPID + 2 MiB Huge Pages</code> the universal production solution.
-            </p>
+            <>
+              <p>
+                <strong>Debrief:</strong> Option C solves both bottlenecks at once: enabling <strong>VPID</strong>{' '}
+                tags TLB entries by vCPU so VM-Exits no longer wipe cached translations, and backing both guest page
+                tables and host EPT with <strong>2 MiB huge pages</strong> shrinks each walk from 4 levels to 3 (
+                <MathFormula tex="3 \times (3 + 1) + 3 = 15" /> accesses instead of 24) while boosting TLB reach{' '}
+                <MathFormula tex="512\times" />.
+              </p>
+              <p>
+                Why the other options fail: Option A adds KSM deduplication/swap (worse tail latency, no TLB/walk fix);
+                Option B switches to Shadow Page Tables, reducing cold walks to 4 accesses at the cost of massive{' '}
+                <code>#PF</code> VM-Exit storms on <code>fork()</code> and context switches; Option D only shrinks free
+                RAM via ballooning.
+              </p>
+            </>
           ),
         },
       ],
@@ -777,10 +894,11 @@ export const memoryIoMigrationSotaTopic: Topic = {
                       2. Paravirtual Rings vs. Hardware Slicing
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      Rather than pretending to be 1990s silicon, <strong><code>virtio</code></strong> gives the guest
-                      an explicit shared-memory queue built for virtualization—preserving seamless Live Migration. Where
-                      sub-2 µs latency or 100 Gbps line rate is mandatory (e.g., <strong>NVMe</strong> or telco/AI NICs),{' '}
-                      <strong>VFIO + SR-IOV</strong> hands hardware queues directly to the VM.
+                      Rather than pretending to be 1990s silicon, <strong><code>virtio</code></strong> (the standard
+                      paravirtualized I/O device specification) gives the guest an explicit shared-memory queue built for
+                      virtualization—preserving seamless Live Migration. Where sub-2 µs latency or 100 Gbps line rate is
+                      mandatory (e.g., <strong>NVMe</strong> or telco/AI NICs), <strong>VFIO + SR-IOV</strong> hands
+                      hardware queues directly to the VM.
                     </p>
                   </div>
                 </Fragment>
@@ -788,13 +906,40 @@ export const memoryIoMigrationSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              Notice how cloud hypervisors evolved: legacy enterprise VMs defaulted to emulated <code>e1000</code> only
-              during OS installation before loading <code>virtio</code> drivers. Modern cloud images (Linux, FreeBSD,
-              modern Windows with VirtIO drivers) boot directly on <code>virtio-net</code> / <code>virtio-blk</code> /{' '}
-              <code>virtio-scsi</code>—or modern smartNIC hardware offloads (like AWS Nitro) presenting physical{' '}
-              <code>PCIe</code> NVMe/ENA devices backed by hardware offloads.
-            </p>
+            <>
+              <p>
+                Walk down the four tiers of the log-scale <code>MetricChart</code> to trace the fundamental I/O
+                virtualization trade-off between <strong>per-packet latency</strong> and{' '}
+                <strong>hypervisor abstraction (Live Migration)</strong>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Tier 1 — Emulated MMIO (<code>e1000</code>, ~15–30 µs):</strong> The VMM pretends to be a
+                  legacy Intel PCI Ethernet chip. Every guest register read/write hits unbacked MMIO, triggering a
+                  full VM-Exit into QEMU Ring 3. Sending a single packet causes multiple exits and collapses throughput.
+                </li>
+                <li>
+                  <strong>Tier 2 — <code>virtio-net</code> via QEMU (~8–14 µs):</strong> Instead of mimicking hardware
+                  registers, the guest driver writes packet descriptors into shared guest RAM rings and batches kicks—still
+                  paying a Ring-3 context switch when QEMU drains the ring.
+                </li>
+                <li>
+                  <strong>Tier 3 — <code>vhost-net / vhost-user (DPDK)</code> (~2–6 µs):</strong> Keeps the{' '}
+                  <code>virtio</code> shared-RAM ABI (preserving Live Migration!) while moving the host worker out of
+                  QEMU into a kernel thread or poll-mode DPDK user daemon woken by <code>ioeventfd</code>.
+                </li>
+                <li>
+                  <strong>Tier 4 — <code>VFIO + IOMMU + SR-IOV VF</code> (~1–2 µs, bare-metal):</strong> Slices one
+                  physical NIC into isolated hardware Virtual Functions (VFs) wired straight into the VM, achieving
+                  near-native latency at the cost of pinning guest RAM and complicating Live Migration.
+                </li>
+              </ol>
+              <Callout kind="production" title="How Modern Clouds Choose Tiers">
+                General cloud VMs boot straight onto <code>virtio</code> / <code>vhost</code> (or smartNIC hardware
+                offloads like AWS Nitro presenting physical NVMe/ENA controllers), reserving <code>VFIO + SR-IOV</code>{' '}
+                for 200+ Gbps HPC, RDMA, and GPU/AI clusters.
+              </Callout>
+            </>
           ),
           references: [
             {
@@ -836,10 +981,12 @@ export const memoryIoMigrationSotaTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       When the guest kicks the doorbell MMIO address, KVM matches it to a registered{' '}
-                      <strong><code>ioeventfd</code></strong> and signals the host <strong><code>vhost-net</code></strong>{' '}
-                      kernel thread (or <strong><code>vhost-user</code></strong> DPDK poll-mode daemon) directly—never
-                      exiting <code>KVM_RUN</code> to QEMU! Completions signal <strong><code>irqfd</code></strong> to
-                      inject a virtual interrupt back into the guest.
+                      <strong><code>ioeventfd</code></strong> and signals the host <strong><code>vhost</code></strong>{' '}
+                      (dedicated virtio backend worker running outside QEMU)—either in-kernel{' '}
+                      <strong><code>vhost-net</code></strong> or a user-space <strong><code>vhost-user</code></strong>{' '}
+                      <strong>Data Plane Development Kit (DPDK)</strong> poll-mode daemon—never exiting{' '}
+                      <code>KVM_RUN</code> to QEMU! Completions signal <strong><code>irqfd</code></strong> to inject a
+                      virtual interrupt back into the guest.
                     </p>
                   </div>
                 </Fragment>
@@ -849,12 +996,39 @@ export const memoryIoMigrationSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Event Suppression (<code>VIRTIO_RING_F_EVENT_IDX</code>):</strong> Under high packet rates,
-                both guest notifications (doorbell kicks) and host interrupts (<code>irqfd</code>) are amortized! If the
-                host <code>vhost</code> worker is already actively draining the Available Ring, it sets an{' '}
-                <code>avail_event</code> index far ahead so the guest keeps appending packets into RAM with{' '}
-                <strong>zero VM-Exits</strong>.
+                Follow Steps 1–4 across <code>VirtioSplitPackedSvg</code> from left to right to see how{' '}
+                <code>virtio</code> moves packets without touching QEMU on the data path:
               </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Guest writes Descriptor Table + Available Ring):</strong> The guest driver places the
+                  packet buffer&apos;s <code>GPA</code> and length in the <strong>Descriptor Table</strong> and advances
+                  the <strong>Available Ring</strong> index in shared guest RAM.
+                </li>
+                <li>
+                  <strong>Step 2 (Doorbell kick → KVM <code>ioeventfd</code>):</strong> The guest writes one batched
+                  MMIO doorbell register. Instead of returning <code>KVM_EXIT_MMIO</code> to QEMU Ring 3,{' '}
+                  <code>kvm.ko</code> intercepts the write in-kernel and trips a registered <code>ioeventfd</code>.
+                </li>
+                <li>
+                  <strong>Step 3 (Host <code>vhost</code> drains directly):</strong> Woken by <code>ioeventfd</code>,
+                  the host <code>vhost-net</code> kernel thread (or <code>vhost-user</code> DPDK poll-mode worker) reads
+                  the guest descriptors directly using the VM&apos;s <code>GPA → HPA</code> memory map—zero data copies
+                  through QEMU.
+                </li>
+                <li>
+                  <strong>Step 4 (Used Ring + <code>irqfd</code> completion):</strong> Once transmitted, <code>vhost</code>{' '}
+                  writes the completion entry into the <strong>Used Ring</strong> and signals KVM&apos;s{' '}
+                  <code>irqfd</code> to inject a virtual interrupt into the guest vCPU.
+                </li>
+              </ol>
+              <Callout kind="invariant" title="Packed Virtqueues &amp; Event Suppression">
+                Splitting descriptors across three arrays causes multiple L1 cache-line misses per packet;{' '}
+                <code>virtio 1.1+</code> <strong>Packed Virtqueues</strong> merge all three into one 16-byte-aligned
+                ring using <code>AVAIL</code>/<code>USED</code> wrap bits. Under heavy load,{' '}
+                <code>VIRTIO_RING_F_EVENT_IDX</code> suppresses redundant doorbell kicks and interrupts altogether so
+                both sides run exit-free!
+              </Callout>
             </>
           ),
           terms: ['virtio Split & Packed Virtqueues', 'ioeventfd / irqfd', 'vhost-net / vhost-user'],
@@ -880,8 +1054,10 @@ export const memoryIoMigrationSotaTopic: Topic = {
                       <strong>Direct Memory Access (DMA)</strong> lets a <strong>PCI Express (PCIe)</strong> card
                       write straight to physical DRAM bypassing the CPU MMU. Without an{' '}
                       <strong>I/O Memory Management Unit (IOMMU)</strong> (<strong>Intel VT-d</strong> /{' '}
-                      <strong>AMD-Vi</strong>), a malicious guest owning a passed-through NIC could program its DMA
-                      engine to write directly into host kernel <code>HPA</code>s and gain full Ring-0 control!
+                      <strong>AMD-Vi</strong>) translating device <strong>I/O Virtual Addresses (IOVA</strong>, equal to{' '}
+                      <code>GPA</code> in pass-through) via <strong>DMA Remapping (DMAR)</strong> tables, a malicious
+                      guest owning a passed-through NIC could program its DMA engine to write directly into host kernel{' '}
+                      <code>HPA</code>s and gain full Ring-0 control!
                     </p>
                   </div>
                 </Fragment>
@@ -891,9 +1067,10 @@ export const memoryIoMigrationSotaTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       <strong>VFIO</strong> binds the device&apos;s <strong>Base Address Register (BAR)</strong> MMIO
                       pages into the VM&apos;s <code>EPT</code> and programs the <code>IOMMU</code> with the VM&apos;s{' '}
-                      <code>GPA → HPA</code> map (often slicing one NIC into 1 <strong>Physical Function [PF]</strong> +
-                      64 <strong>Virtual Functions [VF]</strong> via <strong>SR-IOV</strong>). Trade-off: guest RAM must
-                      be pinned (no swapping/ballooning) and hardware state blocks transparent Live Migration without
+                      <code>GPA → HPA</code> map—often slicing one NIC via <strong>SR-IOV</strong> into 1{' '}
+                      <strong>Physical Function (PF)</strong> + 64 <strong>Virtual Functions (VF)</strong>, each
+                      identified by PCIe <strong>Bus:Device.Function (BDF)</strong>. Trade-off: guest RAM must be pinned
+                      (no swapping/ballooning) and hardware state blocks transparent Live Migration without{' '}
                       <code>virtio</code> failover bonding or VF dirty-page tracking!
                     </p>
                   </div>
@@ -903,12 +1080,36 @@ export const memoryIoMigrationSotaTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk left-to-right across <code>IommuVfioSriovSvg</code> to see how hardware pass-through achieves
+                bare-metal I/O speed without sacrificing host memory isolation:
+              </p>
+              <ol>
+                <li>
+                  <strong>Left (SR-IOV PCIe NIC):</strong> A single physical NIC exposes one privileged{' '}
+                  <strong>Physical Function (PF)</strong> managed by the host driver and up to dozens of lightweight{' '}
+                  <strong>Virtual Functions (VF 0, VF 1)</strong>, each with its own hardware TX/RX queues and PCIe{' '}
+                  <strong>Bus:Device.Function (BDF)</strong> address assigned directly to a VM via <strong>VFIO</strong>.
+                </li>
+                <li>
+                  <strong>Center (IOMMU — Intel VT-d / AMD-Vi):</strong> Because PCIe DMA bypasses the CPU and CPU EPT
+                  completely, every DMA transfer passes through the PCIe root-complex <strong>IOMMU</strong>. The
+                  IOMMU looks up the source <code>BDF</code> in its <strong>DMA Remapping (DMAR)</strong> tables and
+                  translates the device&apos;s <strong>IOVA</strong> (the guest&apos;s <code>GPA</code>) into an{' '}
+                  <code>HPA</code> inside that VM&apos;s pinned RAM domain.
+                </li>
+                <li>
+                  <strong>Right (Host DRAM protection):</strong> As the dashed red arrow shows, if a compromised guest
+                  programs VF 0 to DMA-write to an arbitrary address targeting the host kernel or VM 2, the IOMMU drops
+                  the transaction in silicon and raises a <code>DMAR</code> fault—zero host corruption.
+                </li>
+              </ol>
               <Callout kind="production" title="How Clouds Reconcile SR-IOV Speed With Live Migration">
-                When a host with SR-IOV VFs needs maintenance migration, clouds either pair the VF with a backup{' '}
-                <code>virtio-net</code> interface inside a Linux failover bond (hot-unplugging the VF before migration,
-                failing traffic over to <code>virtio</code>, migrating, then hot-plugging a new VF on the destination) or
-                use modern <strong>VFIO Live Migration</strong> hardware capable of dirty-page logging and device-state
-                save/restore (e.g., Mellanox ConnectX-6/7 + Linux VFIO v2 migration ABI).
+                Because VFIO requires pinned host RAM and live silicon registers cannot easily be frozen mid-DMA, clouds
+                either pair each VF with a backup <code>virtio-net</code> interface inside a Linux failover bond
+                (hot-unplugging the VF before migration, failing traffic over to <code>virtio</code>, migrating, then
+                re-attaching a VF on the target) or use modern <strong>VFIO v2 Live Migration</strong> hardware with
+                device dirty-page tracking (e.g., NVIDIA/Mellanox ConnectX-6/7).
               </Callout>
             </>
           ),
@@ -953,11 +1154,22 @@ export const memoryIoMigrationSotaTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Also note the crucial requirement for multi-device pass-through: devices sharing a non-ACS PCIe switch belong
-              to the same <strong>IOMMU Group</strong> and cannot be safely split between two untrusted VMs because
-              peer-to-peer PCIe traffic inside the switch bypasses the root complex IOMMU!
-            </p>
+            <>
+              <p>
+                <strong>Debrief:</strong> Option B is correct because PCIe bus-master DMA travels directly between the
+                NIC and the memory controller, bypassing CPU cores and CPU EPT entirely. Only the hardware{' '}
+                <strong>IOMMU</strong> (Intel VT-d / AMD-Vi) at the PCIe root complex inspects the originating{' '}
+                <code>BDF</code>, translates the device&apos;s <code>IOVA</code>/<code>GPA</code> to an isolated{' '}
+                <code>HPA</code>, and blocks rogue writes via <code>DMAR</code> faults.
+              </p>
+              <p>
+                Why the other options fail: Option A wrongly places DMA behind VMCS I/O bitmaps; Option C mistakes{' '}
+                <code>ioeventfd</code>/<code>irqfd</code> (virtio doorbell signaling) for hardware DMA protection;
+                Option D describes ballooning (which cannot even run while VFIO pins guest RAM). Also note the{' '}
+                <strong>IOMMU Group</strong> rule: devices behind a non-ACS PCIe switch must be passed through together
+                because peer-to-peer switch traffic bypasses the root IOMMU.
+              </p>
+            </>
           ),
         },
       ],
@@ -996,6 +1208,25 @@ export const memoryIoMigrationSotaTopic: Topic = {
                   display
                 />
               </div>
+              <div className="panel-box" style={{ padding: '0.65rem 0.9rem', borderColor: 'var(--accent-border)' }}>
+                <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                  Worked Example: 16 GiB VM over a 10 Gbps Link (B = 1.25 GB/s)
+                </div>
+                <div className="lab-grid-2" style={{ marginTop: '0.35rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <div>
+                    <strong style={{ color: 'var(--ok)' }}>Case A — Convergent (D = 4 Gbps = 0.5 GB/s, D/B = 0.4):</strong>
+                    <div className="mono" style={{ fontSize: '0.74rem', marginTop: '0.2rem' }}>
+                      R1: 16 GB (12.8 s) → 6.4 GB dirty → R2: 2.56 GB → R3: 1.02 GB → R4: 0.41 GB → R5: 0.16 GB → R6: 64 MB (~51 ms stun!)
+                    </div>
+                  </div>
+                  <div>
+                    <strong style={{ color: 'var(--danger)' }}>Case B — Divergent (D = 12 Gbps = 1.5 GB/s, D/B = 1.2):</strong>
+                    <div className="mono" style={{ fontSize: '0.74rem', marginTop: '0.2rem' }}>
+                      R1: 16 GB (12.8 s) → 1.5×12.8 = 19.2 GB dirtied (all 16 GB!) → R2..Rk stay stuck at 16 GB → Auto-Converge or Post-Copy!
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
@@ -1033,12 +1264,38 @@ export const memoryIoMigrationSotaTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the sharp reliability asymmetry between Pre-Copy and Post-Copy: during <strong>Pre-Copy</strong>,
-                the source host retains a complete consistent copy right up until final Stop-and-Copy cutover—if the
-                network or target crashes, the source simply keeps running! During <strong>Post-Copy</strong>, live
-                writes happen on the target while un-migrated RAM still sits on the source, so state is split across two
-                hosts until background push completes.
+                Walk through the geometric series and the worked <strong>16 GiB / 10 Gbps</strong> comparison step by
+                step:
               </p>
+              <ol>
+                <li>
+                  <strong>How KVM tracks dirty pages cheaply (PML):</strong> Instead of write-protecting every EPT leaf
+                  page and paying a VM-Exit on each store, Intel <strong>Page Modification Logging (PML)</strong> uses
+                  hardware EPT Dirty bits to log up to 512 dirtied <code>GPA</code>s directly into a ring buffer,
+                  raising a single VM-Exit only when the buffer fills.
+                </li>
+                <li>
+                  <strong>Case A — Convergent Pre-Copy (<MathFormula tex="D = 0.5\text{ GB/s} < B = 1.25\text{ GB/s}" />):</strong>{' '}
+                  Because <MathFormula tex="D/B = 0.4 < 1" />, each round shrinks the dirty set exponentially via{' '}
+                  <MathFormula tex="R_k = R_0 (0.4)^k" />: <code>16 GB → 6.4 GB → 2.56 GB → 1.02 GB → 0.41 GB → 0.16 GB → 64 MB</code>.
+                  At 64 MB, copying takes ~51 ms at 1.25 GB/s, so KVM pauses the VM briefly (Stop-and-Copy), ships
+                  CPU/VMCS state plus the final 64 MB, emits a gratuitous ARP so top-of-rack switches re-learn the MAC,
+                  and resumes on the target.
+                </li>
+                <li>
+                  <strong>Case B — Divergent Pre-Copy (<MathFormula tex="D = 1.5\text{ GB/s} > B = 1.25\text{ GB/s}" />):</strong>{' '}
+                  During the 12.8 s Round-1 transfer, the VM dirties <MathFormula tex="1.5 \times 12.8 = 19.2\text{ GB}" />{' '}
+                  (all 16 GB of RAM!). Every round stays stuck at 16 GB forever unless the VMM either throttles vCPUs
+                  with <strong>Auto-Converge</strong> (forcing <MathFormula tex="D < B" />) or switches to{' '}
+                  <strong>Post-Copy</strong>.
+                </li>
+              </ol>
+              <Callout kind="invariant" title="Reliability Asymmetry: Pre-Copy vs. Post-Copy">
+                During <strong>Pre-Copy</strong>, the source host holds a complete consistent image right until final
+                cutover—if the network drops, the source simply keeps running. During <strong>Post-Copy</strong>, live
+                writes mutate the target while un-migrated pages still sit on the source, so a source crash mid-flight
+                destroys the VM!
+              </Callout>
             </>
           ),
           terms: ['Pre-Copy vs. Post-Copy Migration', 'Page Modification Logging (PML)'],
@@ -1101,12 +1358,36 @@ export const memoryIoMigrationSotaTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                Walk through the two panels to understand how serverless platforms achieve millisecond VM boot times—and
+                the hidden cryptography bug that bites naive snapshot cloning:
+              </p>
+              <ol>
+                <li>
+                  <strong>Panel 1 (Minimal Rust VMM + CoW Snapshot Restore):</strong> QEMU carries millions of lines of
+                  legacy BIOS/USB/VGA code. <strong>Firecracker</strong> strips the VMM down to memory-safe Rust with
+                  only <code>virtio-net</code>, <code>virtio-blk</code>, serial, and a keyboard reset controller (~5 MiB
+                  RAM overhead, &lt;125 ms cold boot). Better yet, snapping a booted microVM saves its CPU/device
+                  state + RAM file so <code>N</code> clones can <code>mmap()</code> the memory file read-only/CoW and
+                  demand-page via <code>userfaultfd</code> in single-digit milliseconds.
+                </li>
+                <li>
+                  <strong>Panel 2 (The Cloned PRNG / Nonce Hazard):</strong> Every clone restored from the same memory
+                  file begins executing at the exact same instruction with the exact same kernel entropy pool (CRNG) and
+                  user-space PRNG bytes! Without intervention, 1,000 clones will pick identical UUIDs and reuse TLS/AES
+                  nonces—catastrophically breaking confidentiality.
+                </li>
+                <li>
+                  <strong>Defense-in-Depth Fix (<code>ACPI VMGENID</code>):</strong> Hypervisors bump a 128-bit{' '}
+                  <code>VMGENID</code> memory region and trigger an ACPI interrupt upon restore so the Linux kernel
+                  (5.18+) immediately re-seeds its CRNG from <code>virtio-rng</code>.
+                </li>
+              </ol>
               <Callout kind="pitfall" title="Snapshot Clones Break More Than Just /dev/urandom">
-                Even if the Linux kernel handles <code>VMGENID</code> (added in Linux 5.18+ for snapshot-safe CRNG
-                reseeding), user-space libraries (Go <code>math/rand</code>, OpenSSL DRBG caches, Java{' '}
-                <code>SecureRandom</code>, or pre-established database connection pools) may have cached secrets or
-                nonces in user heap <em>before</em> the snapshot was taken! Production serverless platforms either snapshot
-                before user-code entropy init or trigger explicit post-restore hooks.
+                Even if the Linux kernel handles <code>VMGENID</code>, user-space libraries (Go <code>math/rand</code>,
+                OpenSSL DRBG caches, Java <code>SecureRandom</code>, or pre-established database connection pools) may
+                have cached secrets or nonces in user heap <em>before</em> the snapshot was taken! Production serverless
+                platforms either snapshot before user-code entropy init or run explicit post-restore hooks.
               </Callout>
             </>
           ),
@@ -1163,12 +1444,34 @@ export const memoryIoMigrationSotaTopic: Topic = {
             </div>
           ),
           notes: (
-            <p>
-              <strong>The Turtles Project (OSDI 2010)</strong> first showed how to achieve high-performance nested x86
-              virtualization by cleanly multiplexing single-level hardware virtualization (<code>VMCS</code> merging and
-              shadow EPT composition)—techniques later codified into hardware silicon via Intel VMCS Shadowing (Haswell)
-              and AMD nested virtualization extensions.
-            </p>
+            <>
+              <p>
+                Walk through the two mechanisms pioneered by the <strong>Turtles Project (OSDI 2010)</strong> that allow
+                an <strong>L2</strong> VM to run inside an <strong>L1</strong> guest hypervisor on bare-metal{' '}
+                <strong>L0</strong> without crippling overhead:
+              </p>
+              <ol>
+                <li>
+                  <strong>Panel 1 — Multiplexing <code>VMCS</code> via VMCS Shadowing:</strong> Hardware only has one
+                  level of <code>VMX Root</code> (<code>L0</code>). Without hardware help, every <code>L1</code>{' '}
+                  <code>VMREAD</code>/<code>VMWRITE</code> to configure its <code>L2</code> VMCS (<code>VMCS12</code>)
+                  would trap to <code>L0</code>! With <strong>Intel VMCS Shadowing</strong>, <code>L0</code> merges{' '}
+                  <code>VMCS01</code> and <code>VMCS12</code> into a real hardware <strong><code>VMCS02</code></strong>{' '}
+                  and sets a shadow link pointer so <code>L1</code>&apos;s ordinary <code>VMREAD</code>/<code>VMWRITE</code>{' '}
+                  instructions read/write <code>VMCS12</code> natively at full speed—exiting to <code>L0</code> only on{' '}
+                  <code>VMLAUNCH</code>/<code>VMRESUME</code>.
+                </li>
+                <li>
+                  <strong>Panel 2 — EPT Flattening (<MathFormula tex="\text{EPT}_{01} \circ \text{EPT}_{12} \to \text{EPT}_{02}" />):</strong>{' '}
+                  Silicon MMUs only walk 2 dimensions (Guest PT + 1 EPT), never 3 (which would explode toward{' '}
+                  <MathFormula tex="4^3 = 64+" /> accesses). Therefore, <code>L0</code> KVM composes{' '}
+                  <code>L1</code>&apos;s guest EPT (<code>EPT12</code>: L2 GPA → L1 GPA) with its own host EPT (
+                  <code>EPT01</code>: L1 GPA → L0 HPA) into a single flattened hardware table{' '}
+                  <strong><code>EPT02</code></strong> (<code>L2 GPA → L0 HPA</code>) loaded whenever entering{' '}
+                  <code>L2</code>.
+                </li>
+              </ol>
+            </>
           ),
           terms: ['Nested Virtualization (VMCS Shadowing)'],
           references: [
@@ -1198,11 +1501,13 @@ export const memoryIoMigrationSotaTopic: Topic = {
                       1. AMD SEV-SNP &amp; Reverse Map Table (RMP)
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      <strong>AMD Secure Encrypted Virtualization – Secure Nested Paging (SEV-SNP)</strong> encrypts
-                      each VM&apos;s RAM with an <strong>Advanced Encryption Standard XTS (AES-XTS)</strong> key inside
-                      the memory controller, encrypts VM-Exit register state, and enforces a hardware{' '}
-                      <strong>Reverse Map Table (RMP)</strong> mapping every <code>HPA</code> to at most one{' '}
-                      <code>(ASID, GPA)</code>—defeating hypervisor page-remapping and replay attacks!
+                      <strong>AMD Secure Encrypted Virtualization – Secure Nested Paging (SEV-SNP)</strong> uses AMD&apos;s{' '}
+                      on-die <strong>Platform Security Processor (PSP)</strong> as a hardware{' '}
+                      <strong>Root of Trust (RoT)</strong>, encrypts each VM&apos;s RAM with an{' '}
+                      <strong>Advanced Encryption Standard XTS (AES-XTS)</strong> key inside the memory controller,
+                      encrypts VM-Exit register state, and enforces a hardware <strong>Reverse Map Table (RMP)</strong>{' '}
+                      mapping every <code>HPA</code> to at most one <code>(ASID, GPA)</code>—defeating hypervisor
+                      page-remapping and replay attacks!
                     </p>
                   </div>
                 </Fragment>
@@ -1213,9 +1518,10 @@ export const memoryIoMigrationSotaTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       <strong>Intel Trust Domain Extensions (TDX)</strong> isolates guest &ldquo;Trust Domains&rdquo;
-                      using an Intel-signed <strong>TDX Module</strong> running in reserved <code>SEAM</code> mode,
-                      hardware-verified <strong>Secure EPT (SEPT)</strong> preventing host tampering with private page
-                      mappings, and cryptographic remote attestation before releasing tenant keys.
+                      using an Intel-signed <strong>TDX Module</strong> running in <strong>Secure Arbitration Mode (SEAM)</strong>{' '}
+                      (a hardware-isolated CPU mode outside host KVM), hardware-verified <strong>Secure EPT (SEPT)</strong>{' '}
+                      preventing host tampering with private page mappings, and cryptographic remote attestation before
+                      releasing tenant keys.
                     </p>
                   </div>
                 </Fragment>
@@ -1242,13 +1548,37 @@ numactl --hardware && lscpu`}</code>
           notes: (
             <>
               <p>
-                <strong>Why SEV-SNP added the RMP:</strong> First-generation AMD SEV encrypted RAM, which stopped
-                passive snooping—but a malicious hypervisor still controlled <code>NPT</code> page tables! It could
-                remap two victim <code>GPA</code>s to the same ciphertext frame or replay stale encrypted blocks. The{' '}
-                <strong>Reverse Map Table (RMP)</strong> closes that gap by letting silicon verify 1-to-1 ownership on
-                every memory write and guest-page validation (<code>PVALIDATE</code>).
+                Walk across <code>ConfidentialVmTcbSvg</code>, the two silicon architectures, and the fleet CLI snippet:
               </p>
-              <Callout kind="research" title="2024–2026 Frontier: Confidential GPUs & Shared TDX/SEV I/O">
+              <ol>
+                <li>
+                  <strong>Standard VM vs. Confidential VM TCB (Diagram):</strong> In a standard VM, host Linux + KVM +
+                  QEMU sits <em>inside</em> the <strong>Trusted Computing Base (TCB)</strong>—a compromised cloud root
+                  user or cold-boot DRAM probe can read plaintext guest RAM and VMCS registers. Confidential VMs remove
+                  the entire host hypervisor from the TCB: KVM still schedules vCPUs and allocates memory, but sees only
+                  AES-XTS ciphertext!
+                </li>
+                <li>
+                  <strong>Panel 1 — AMD SEV-SNP &amp; RMP:</strong> First-generation SEV encrypted RAM, which stopped
+                  passive snooping—but a rogue hypervisor still controlled <code>NPT</code> page tables and could map
+                  two victim <code>GPA</code>s to one ciphertext frame or replay stale encrypted blocks. SEV-SNP&apos;s{' '}
+                  <strong>PSP</strong> (on-die security co-processor) and hardware <strong>Reverse Map Table (RMP)</strong>{' '}
+                  bind every <code>HPA</code> to at most one <code>(ASID, GPA)</code> and require guest{' '}
+                  <code>PVALIDATE</code> confirmation.
+                </li>
+                <li>
+                  <strong>Panel 2 — Intel TDX (<code>SEAM</code> &amp; <code>SEPT</code>):</strong> Runs an Intel-signed
+                  TDX Module in hardware-isolated <strong>SEAM</strong> mode (unreachable by host KVM) and protects
+                  private guest pages with <strong>Secure EPT (SEPT)</strong> alongside remote hardware attestation.
+                </li>
+                <li>
+                  <strong>Panel 3 — Production Fleet CLI Triage:</strong> Use <code>kvm_stat -1</code> /{' '}
+                  <code>perf kvm</code> on the host to pinpoint exit storms, <code>mpstat -P ALL 1</code> in the guest
+                  for <code>%st &gt; 5%</code> CPU contention, <code>dmesg | grep -E &quot;SEV|TDX|DMAR|IOMMU&quot;</code>{' '}
+                  to confirm hardware isolation is active, and <code>numactl --hardware</code> to check NUMA pinning.
+                </li>
+              </ol>
+              <Callout kind="research" title="2024–2026 Frontier: Confidential GPUs &amp; Shared TDX/SEV I/O">
                 Modern confidential computing extends beyond CPUs via <strong>PCIe TDISP</strong> (TEE Device Interface
                 Security Protocol) and Confidential GPU computing (e.g., NVIDIA H100/Blackwell CC mode), encrypting
                 PCIe/NVLink DMA payloads so AI inference weights stay outside the cloud host&apos;s{' '}
@@ -1285,11 +1615,36 @@ numactl --hardware && lscpu`}</code>
             'Trace hardware VM-Exits, 24-access EPT walks vs. VPID/2 MiB huge pages, virtio/VFIO I/O paths, and Live Migration dirty-page convergence step by step.',
           visual: <VirtualizationHypervisorLab />,
           notes: (
-            <p>
-              Work through all four scenarios starting at Step 0: make an explicit prediction first, toggle{' '}
-              <code>4 KiB + No VPID</code> vs. <code>2 MiB Huge + VPID</code> in Scenario 2, and contrast convergent
-              versus divergent dirty-page rates in Scenario 4.
-            </p>
+            <>
+              <p>
+                Use this 4-mode simulator in <strong>Predict → Observe → Explain</strong> order—always select a
+                prediction at Step 1 before advancing to Step 4:
+              </p>
+              <ol>
+                <li>
+                  <strong>Tab 1 (VM-Exit &amp; KVM_RUN):</strong> Step through an <code>OUTB 0x3F8</code> instruction in
+                  VMX Non-Root hitting the VMCS I/O Bitmap, exiting to <code>kvm.ko</code> (<code>EXIT_REASON=30</code>),
+                  returning <code>KVM_EXIT_IO</code> to userspace, and re-entering via <code>VMRESUME</code>.
+                </li>
+                <li>
+                  <strong>Tab 2 (2D EPT Walk vs. VPID):</strong> Toggle between <code>4 KiB + No VPID</code>,{' '}
+                  <code>4 KiB + VPID</code>, and <code>2 MiB Huge + VPID</code> to watch cold miss walks drop from{' '}
+                  <code>24</code> to <code>15</code> accesses, post-exit TLB hits jump from <code>24</code> walks to{' '}
+                  <code>0</code>, and TLB reach expand from <code>2 MiB</code> to <code>1 GiB</code>.
+                </li>
+                <li>
+                  <strong>Tab 3 (virtio Rings vs. VFIO):</strong> Contrast MMIO register traps,{' '}
+                  <code>virtio</code> + <code>vhost</code> (<code>ioeventfd</code>/<code>irqfd</code>), and{' '}
+                  <code>VFIO + IOMMU + SR-IOV</code> pass-through.
+                </li>
+                <li>
+                  <strong>Tab 4 (Live Migration Convergence):</strong> Switch between <code>Convergent</code> (
+                  <code>D = 250 MiB/s &lt; B = 1,000 MiB/s</code>, shrinking <code>16 GiB → 64 MiB</code> for a 32 ms
+                  stun) and <code>Divergent</code> (<code>D = 1,250 MiB/s &gt; B</code>, stuck at 16 GiB until
+                  Auto-Converge or Post-Copy intervenes).
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -1331,10 +1686,22 @@ numactl --hardware && lscpu`}</code>
             />
           ),
           notes: (
-            <p>
-              This synthesizes the full virtualization stack: hardware isolation (VT-x/EPT), device boundaries
-              (virtio/VFIO/IOMMU), fleet lifecycle (Live Migration/snapshots), and zero-trust silicon (SEV-SNP/TDX).
-            </p>
+            <>
+              <p>
+                <strong>Debrief:</strong> Option D synthesizes two independent security invariants from this chapter:
+                (1) in <strong>AMD SEV-SNP</strong>, encrypting memory alone is insufficient if an untrusted hypervisor
+                can still remap <code>GPA → HPA</code> in <code>NPT</code>; the hardware{' '}
+                <strong>Reverse Map Table (RMP)</strong> enforces strict 1-to-1 <code>HPA → (ASID, GPA)</code> ownership
+                so remapping or replay attacks fault immediately; and (2) in <strong>Firecracker CoW snapshots</strong>,
+                forking multiple VMs from one frozen memory image clones kernel PRNG/CRNG state and TLS nonces unless{' '}
+                <code>ACPI VMGENID</code> forces immediate reseeding.
+              </p>
+              <p>
+                Why the other options fail: Option A mixes up Shadow Page Tables with SEV-SNP; Option B wrongly claims
+                disabling the IOMMU isolates DMA; Option C confuses <code>ioeventfd</code> (virtio I/O signaling) with
+                encrypted-memory integrity.
+              </p>
+            </>
           ),
         },
       ],

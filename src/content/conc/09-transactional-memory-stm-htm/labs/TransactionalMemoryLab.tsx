@@ -175,7 +175,7 @@ function getSnapshot(mode: TmMode, scenario: ScenarioId, step: number): Snapshot
         ],
         bannerTone: 'lab-banner--danger',
         explanation:
-          'ZOMBIE READ! T2 holds an inconsistent snapshot (X=130 from after T1, Y=100 from before T1). Even though T2 would abort at commit, its in-flight code executes `while (X != Y)` (infinite loop) or divides by zero BEFORE reaching commit!',
+          'ZOMBIE READ! T2 holds an inconsistent snapshot (X=130 from after T1, Y=100 from before T1). Even though T2 would abort at commit, its in-flight code executes while (X != Y) (infinite loop) or divides by zero BEFORE reaching commit!',
         badge: 'OPACITY VIOLATED',
         abortReason: 'Zombie UB crash',
       };
@@ -311,7 +311,7 @@ function getSnapshot(mode: TmMode, scenario: ScenarioId, step: number): Snapshot
           ],
           bannerTone: 'lab-banner--warn',
           explanation:
-            'Both T1 and T2 enter TSX via _xbegin(), check `if (fallback_lock != 0) _xabort(0xff)` (putting fallback_lock in their L1d Read-Set!), and T1 touches strided addresses mapping to L1d Set 0.',
+            'Both T1 and T2 enter TSX via _xbegin(), check if (fallback_lock != 0) _xabort(0xff) (putting fallback_lock in their L1d Read-Set!), and T1 touches strided addresses mapping to L1d Set 0.',
           badge: 'TSX Active (R/W)',
           abortReason: 'Pending capacity spike',
         };
@@ -484,7 +484,7 @@ function getSnapshot(mode: TmMode, scenario: ScenarioId, step: number): Snapshot
       ],
       bannerTone: '',
       explanation:
-        'In Hybrid TM (e.g., NOrec-HyTM / InvysWB), HTM fast-path transactions read `seq_clock` (must be even) inside their hardware read-set—allowing large STM transactions to run without immediately killing disjoint HTM transactions.',
+        'In Hybrid TM (e.g., NOrec-HyTM / InvysWB), HTM fast-path transactions read seq_clock (must be even) inside their hardware read-set—allowing large STM transactions to run without immediately killing disjoint HTM transactions.',
       badge: 'HTM + STM Coexist',
       abortReason: 'None',
     };
@@ -505,7 +505,7 @@ function getSnapshot(mode: TmMode, scenario: ScenarioId, step: number): Snapshot
       ],
       bannerTone: 'lab-banner--warn',
       explanation:
-        'When the STM slow path commits, it flips `seq_clock` odd (10→11), forcing any concurrent HTM transaction that read `seq` to abort before observing partial STM writes. Meanwhile, read-only STM transactions never flip `seq` and run concurrently with HTM!',
+        'When the STM slow path commits, it flips seq_clock odd (10→11), forcing any concurrent HTM transaction that read seq to abort before observing partial STM writes. Meanwhile, read-only STM transactions never flip seq and run concurrently with HTM!',
       badge: 'STM Commit Window',
       abortReason: 'seq_clock conflict',
     };
@@ -526,7 +526,7 @@ function getSnapshot(mode: TmMode, scenario: ScenarioId, step: number): Snapshot
       ],
       bannerTone: 'lab-banner--ok',
       explanation:
-        'T2 finishes writing ($130, $130) and advances `seq_clock` to 12 (even). T1 immediately re-enters the zero-overhead HTM fast path.',
+        'T2 finishes writing ($130, $130) and advances seq_clock to 12 (even). T1 immediately re-enters the zero-overhead HTM fast path.',
       badge: 'seq = 12 Published',
       abortReason: 'None',
     };

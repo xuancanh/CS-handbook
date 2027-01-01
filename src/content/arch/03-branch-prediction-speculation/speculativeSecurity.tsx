@@ -648,13 +648,31 @@ export const speculativeSecurityTopic: Topic = {
           ),
           terms: ['ROB squash', 'Flush+Reload', 'L1D cache', 'speculation window', 'covert channel'],
           notes: (
-            <p>
-              Notice the race condition inside the speculation window: the attack succeeds whenever the transient
-              load chain (<code>secret = array1[x]</code> → <code>array2[secret * 4096]</code>) initiates its cache
-              fill <em>before</em> the bounds check operand (<code>array1_size</code>) resolves at the branch unit.
-              Even a 30-cycle L2 miss on <code>array1_size</code> is plenty of time for an out-of-order core to
-              dispatch both loads!
-            </p>
+            <>
+              <p>
+                Walk through the 7 steps of the timeline diagram above to see why Spectre v1 cannot be fixed by normal
+                ISA rollback alone:
+              </p>
+              <ol>
+                <li>
+                  <strong>Steps 1–2 (Setup):</strong> The attacker mistrains the branch predictor with valid indices so
+                  it strongly predicts <code>x &lt; array1_size</code> is true, then evicts <code>array1_size</code> and
+                  the 256 probe pages of <code>array2</code> from CPU caches.
+                </li>
+                <li>
+                  <strong>Steps 3–5 (The 200-Cycle Transient Window):</strong> On <code>victim_function(malicious_x)</code>,
+                  the slow DRAM fetch of <code>array1_size</code> stalls resolution for ~200 cycles. Predicting Taken,
+                  the OOO core speculatively loads <code>secret = array1[malicious_x]</code> and uses that secret byte as
+                  an address offset into <code>array2[secret * 4096]</code>, pulling one specific cache line into{' '}
+                  <code>L1D</code>.
+                </li>
+                <li>
+                  <strong>Steps 6–7 (Squash vs. Residue):</strong> When <code>array1_size</code> finally arrives, the
+                  ROB squashes architectural registers cleanly — yet <code>L1D</code> keeps that cache line warm, so{' '}
+                  <code>rdtscp</code> timing probes recover the secret byte via a 4-cycle hit vs. 200-cycle misses!
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -1007,7 +1025,7 @@ export const speculativeSecurityTopic: Topic = {
           tag: 'Retrieval Check',
           visual: (
             <CheckQuestion
-              scenario="A kernel engineer deploys a modern x86-64 Linux server with both KPTI and hardware eIBRS enabled (and SMT disabled). During a security audit, a newly added syscall handler is found executing `if (user_idx < ARRAY_LEN) val = probe[secret_table[user_idx] * 4096];` without `array_index_nospec()` or `lfence`."
+              scenario="A kernel engineer deploys a modern x86-64 Linux server with both KPTI and hardware eIBRS enabled (and SMT disabled). During a security audit, a newly added syscall handler is found executing if (user_idx < ARRAY_LEN) val = probe[secret_table[user_idx] * 4096]; without array_index_nospec() or lfence."
               prompt="Why is this syscall STILL vulnerable, and which attack class exploits it?"
               options={[
                 {
@@ -1032,7 +1050,7 @@ export const speculativeSecurityTopic: Topic = {
                 },
               ]}
               correctId="d"
-              explanation="Once the CPU enters the syscall in Ring 0, the kernel’s full page tables are active (so KPTI does not stop Ring 0 from reading kernel secrets), and eIBRS only isolates indirect branch targets (Spectre v2) across privilege domains — it does NOT stop conditional branch speculation on `if (user_idx < ARRAY_LEN)`! Fixing this requires `array_index_nospec(user_idx, ARRAY_LEN)` (or an `lfence`) to clamp speculative out-of-bounds indices."
+              explanation="Once the CPU enters the syscall in Ring 0, the kernel’s full page tables are active (so KPTI does not stop Ring 0 from reading kernel secrets), and eIBRS only isolates indirect branch targets (Spectre v2) across privilege domains — it does NOT stop conditional branch speculation on if (user_idx < ARRAY_LEN)! Fixing this requires array_index_nospec(user_idx, ARRAY_LEN) (or an lfence) to clamp speculative out-of-bounds indices."
             />
           ),
           terms: ['Spectre v1', 'array_index_nospec', 'KPTI', 'eIBRS', 'defense in depth'],

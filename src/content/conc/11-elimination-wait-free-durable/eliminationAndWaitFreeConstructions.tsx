@@ -311,7 +311,7 @@ export const eliminationAndWaitFreeConstructionsTopic: Topic = {
           tag: 'Concept · Contention Physics',
           fragments: 3,
           takeaway:
-            'A Treiber stack is lock-free, yet at 32–128 cores every operation serializes on the single `top` cache line—degrading throughput below 1-core speed under Gunther’s β coherence penalty.',
+            'A Treiber stack is lock-free, yet at 32–128 cores every operation serializes on the single top cache line—degrading throughput below 1-core speed under Gunther’s β coherence penalty.',
           visual: (
             <div className="lab-card">
               <EliminationSymmetrySvg />
@@ -500,11 +500,17 @@ export const eliminationAndWaitFreeConstructionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly the real-time precedence rule from Chapter 1 settles this: because the 10,000 older{' '}
-                <code>enqueue()</code> calls completed before <code>dequeue()</code> was invoked, every valid sequential
-                witness must order those 10,000 enqueues ahead of <code>dequeue()</code>. Only LIFO (or unordered bag)
-                semantics allow an overlapping <code>push(J_new)</code> to take the top slot immediately before{' '}
-                <code>pop()</code>.
+                <strong>Why Chapter 1’s Real-Time Precedence Rule Settles This:</strong> Look carefully at the scenario:
+                10,000 older <code>enqueue()</code> calls already <em>completed</em> before <code>dequeue()</code> was
+                even invoked. By Linearizability’s real-time precedence axiom (<code>op₁ ≺_H op₂</code>), every valid
+                sequential witness must place those 10,000 enqueues ahead of <code>dequeue()</code>—so returning{' '}
+                <code>J_new</code> violates FIFO correctness (Option B).
+              </p>
+              <p>
+                Options A, C, and D misidentify the bug: the spin timeout falls back to the main queue (staying
+                lock-free), a 2-thread swap slot works without solving <code>N</code>-thread consensus, and{' '}
+                <code>acquire/release</code> CAS establishes valid Happens-Before. Only LIFO stacks (or unordered bags)
+                allow an overlapping <code>push(J_new)</code> to linearize at the top immediately before <code>pop()</code>.
               </p>
             </>
           ),
@@ -790,8 +796,8 @@ export const eliminationAndWaitFreeConstructionsTopic: Topic = {
                 footnote="Illustrative 64-core multicore scaling relationship comparing RFO-bound global helping vs. padded/amortized Kogan–Petrank fast-slow and symmetric Elimination."
               />
               <div className="lab-grid-2" style={{ marginTop: '0.6rem' }}>
-                <Fragment index={1} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', borderColor: 'var(--danger-border)' }}>
+                <Fragment index={1} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', borderColor: 'var(--danger-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--danger)' }}>
                       Trap 1: Unpadded Announcement Array
                     </div>
@@ -803,8 +809,8 @@ export const eliminationAndWaitFreeConstructionsTopic: Topic = {
                     </p>
                   </div>
                 </Fragment>
-                <Fragment index={2} focusMode="highlight">
-                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', borderColor: 'var(--warn-border)' }}>
+                <Fragment index={2} focusMode="highlight" style={{ minWidth: 0 }}>
+                  <div className="panel-box" style={{ padding: '0.55rem 0.75rem', borderColor: 'var(--warn-border)', minWidth: 0 }}>
                     <div className="panel-box-title" style={{ color: 'var(--warn)' }}>
                       Trap 2: Eager Full-Array Scanning &amp; Global Phase RFO
                     </div>
@@ -823,11 +829,18 @@ export const eliminationAndWaitFreeConstructionsTopic: Topic = {
           notes: (
             <>
               <p>
-                This is why wait-free algorithms gained an undeserved reputation for poor throughput in the 1990s: early
-                constructions forced every thread to touch a shared global announcement/phase array on every single
-                operation. Pairing <strong>64-byte slot padding</strong>, <strong>slow-path-only phase allocation</strong>,
-                and <strong>periodic round-robin helping</strong> preserves lock-free fast-path throughput while still
-                capping worst-case latency when a thread stalls.
+                <strong>Walking Through the 64-Core Chart:</strong> Compare the top two bars against the bottom two:
+                naive wait-free helping (<code>14 Mops/s</code>) actually underperforms a plain Treiber stack (
+                <code>22 Mops/s</code>) because packing 8 announcement pointers onto one 64-byte cache line and scanning{' '}
+                <code>state[]</code> on every operation triggers cross-core RFO invalidations across all 64 cores even
+                when nobody is stalled!
+              </p>
+              <p>
+                Isolating each thread’s slot onto its own <code>alignas(64)</code> cache line, allocating monotonic{' '}
+                <code>phase</code> numbers <em>only</em> when entering the slow path, and checking one rotating{' '}
+                <code>state[cursor]</code> slot every <code>K</code> fast ops jumps throughput 6× to{' '}
+                <code>86 Mops/s</code> while still guaranteeing bounded wait-free completion—and balanced 50/50
+                elimination scales further to <code>195 Mops/s</code>.
               </p>
             </>
           ),
@@ -892,9 +905,17 @@ export const eliminationAndWaitFreeConstructionsTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the unifying systems theme: canonical total address ordering eliminates circular wait in{' '}
-                <strong>blocking locks</strong> (Chapter 3) <em>and</em> eliminates mutual helping cycles in{' '}
-                <strong>non-blocking MCAS descriptors</strong>!
+                <strong>Why Total Address Ordering Prevents Helping Cycles:</strong> In Harris–Fraser–Pratt MCAS, any
+                thread discovering another descriptor <code>D2</code> occupying a word it needs must call{' '}
+                <code>mcas_help(D2)</code> first so <code>D2</code> finishes and releases the slot. If <code>T1</code>{' '}
+                installed <code>D1</code> at <code>A</code> and asks for <code>B</code> while <code>T2</code> installed{' '}
+                <code>D2</code> at <code>B</code> and asks for <code>A</code>, <code>T1</code> helps <code>D2</code>{' '}
+                which immediately tries to help <code>D1</code>—causing unbounded mutual recursion and livelock (Option C).
+              </p>
+              <p>
+                Notice the unifying systems principle: sorting target addresses in strict ascending order eliminates
+                mutual helping cycles in <strong>non-blocking MCAS descriptors</strong> for the exact same topological
+                reason canonical lock ordering prevents AB–BA deadlocks in <strong>blocking locks</strong> (Chapter 3).
               </p>
             </>
           ),

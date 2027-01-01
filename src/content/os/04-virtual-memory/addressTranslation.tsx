@@ -652,11 +652,11 @@ function LinearPageTableSvg() {
       </text>
 
       <rect x="16" y="108" width="176" height="58" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.4" />
-      <text x="104" y="128" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text)">
-        PTBR / CR3 Register
+      <text x="104" y="128" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">
+        PTBR / CR3 (Control Reg 3)
       </text>
-      <text x="104" y="145" textAnchor="middle" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--purple)">
-        Base PA of Page Table
+      <text x="104" y="145" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--purple)">
+        Page-Table Root Base PA
       </text>
       <text x="104" y="159" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">
         Switched per process
@@ -791,7 +791,7 @@ function LinearPageTableSvg() {
         RAM reads (PTE + actual data)!
       </text>
       <text x="614" y="260" fontSize="9.5" fontWeight="700" fill="var(--accent)">
-        → Fix (§4.1.2): Hardware TLB
+        → Fix (§4.1.2): TLB Cache
       </text>
     </svg>
   );
@@ -971,8 +971,8 @@ function TlbHitMissSvg() {
 
       {/* TLB Hardware Cache */}
       <rect x="178" y="14" width="302" height="134" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="1.6" />
-      <text x="329" y="34" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--accent)">
-        TLB (On-Chip MMU Associative Cache)
+      <text x="329" y="34" textAnchor="middle" fontSize="11.2" fontWeight="700" fill="var(--accent)">
+        TLB (Translation Lookaside Buffer)
       </text>
 
       {/* TLB Table */}
@@ -1013,8 +1013,8 @@ function TlbHitMissSvg() {
       <text x="667" y="40" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="var(--ok)">
         Fast Path: TLB Hit (~1 Cycle)
       </text>
-      <text x="542" y="62" fontSize="9.8" fill="var(--text-secondary)">
-        1. Hardware matches VPN in parallel (CAM)
+      <text x="542" y="62" fontSize="9.4" fill="var(--text-secondary)">
+        1. Parallel CAM (Content-Addressable Mem) match
       </text>
       <text x="542" y="80" fontSize="9.8" fill="var(--text-secondary)">
         2. Verifies R/W/U/X permission bits
@@ -1045,8 +1045,8 @@ function TlbHitMissSvg() {
       <text x="30" y="261" fontSize="9.8" fill="var(--text-secondary)">
         3. Otherwise extracts (PFN, Perm), inserts into TLB (evicting an old slot)
       </text>
-      <text x="30" y="280" fontSize="9.8" fontWeight="700" fill="var(--warn)">
-        4. Next accesses to the same 4 KiB page hit in ~1 cycle (spatial/temporal locality!)
+      <text x="30" y="280" fontSize="9.5" fontWeight="700" fill="var(--warn)">
+        4. Next hits on that 4 KiB page take ~1 cycle (spatial/temporal locality!)
       </text>
 
       {/* Refill arrow back up into TLB */}
@@ -1072,8 +1072,8 @@ function TlbHitMissSvg() {
       <text x="518" y="276" fontSize="9.4" fill="var(--text-secondary)">
         B read A’s RAM! Fix: flush TLB OR tag with
       </text>
-      <text x="518" y="291" fontSize="9.5" fontWeight="700" fill="var(--purple)">
-        PCID (x86-64) / ASID (ARM64) tags (§4.1.3).
+      <text x="518" y="291" fontSize="8.8" fontWeight="700" fill="var(--purple)">
+        PCID (Process-Context ID) / ASID (Addr Space ID)
       </text>
     </svg>
   );
@@ -1493,8 +1493,8 @@ function KptiDualPml4Svg() {
         Ring 3: User Shadow PML4 (PCID = N + 1)
       </text>
       <rect x="26" y="38" width="288" height="30" rx="4" fill="var(--bg-elevated)" stroke="var(--danger)" strokeDasharray="3 2" />
-      <text x="170" y="57" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--danger)">
-        Upper Half: UNMAPPED (except 4K syscall trampoline!)
+      <text x="170" y="57" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--danger)">
+        Upper Half: UNMAPPED (4K entry trampoline only)
       </text>
       <rect x="26" y="74" width="288" height="30" rx="4" fill="var(--ok-soft)" stroke="var(--ok)" />
       <text x="170" y="93" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
@@ -1514,8 +1514,8 @@ function KptiDualPml4Svg() {
       </text>
 
       <path d="M 484 102 L 334 102" stroke="var(--ok)" strokeWidth="2" markerEnd="url(#kptiRet)" />
-      <text x="407" y="94" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
-        SYSRET / IRETQ
+      <text x="407" y="94" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--ok)">
+        SYSRET / IRETQ (Int. Return)
       </text>
       <text x="407" y="117" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         PCID keeps user TLB warm!
@@ -2080,7 +2080,7 @@ export const addressTranslationTopic: Topic = {
           title: 'What Is a TLB (Translation Lookaside Buffer)?',
           subtitle: 'To avoid walking multi-level page tables on every load/store, the MMU caches recent VPN → PFN translations inside a tiny, ultra-fast on-chip hardware cache.',
           tag: 'Hardware Cache',
-          takeaway: 'A TLB hit returns PFN + permissions in ~1 cycle with 0 extra RAM reads; a TLB miss triggers a hardware page-table walk + refill; context switches require flushing or PCID/ASID tagging.',
+          takeaway: 'A TLB hit returns PFN + permissions in ~1 cycle with 0 extra RAM reads; a TLB miss triggers a hardware page-table walk + refill; context switches require flushing or PCID (Process-Context ID) / ASID (Address Space ID) tagging.',
           visual: <TlbHitMissSvg />,
           terms: ['TLB', 'Translation Lookaside Buffer', 'TLB hit', 'TLB miss', 'CAM', 'context switch', 'PCID', 'ASID'],
           notes: (
@@ -2318,7 +2318,7 @@ export const addressTranslationTopic: Topic = {
                     value: '0..15',
                     widthWeight: 0.85,
                     tone: 'purple',
-                    description: '4-bit Protection Key (Intel PKU/MPK — user-space memory domains, §4.1.4). Selects 2 bits (Access Disable / Write Disable) in the user-writable PKRU register.',
+                    description: '4-bit Protection Key (Intel PKU [Protection Keys for Userspace]/MPK — user-space memory domains, §4.1.4). Selects 2 bits (Access Disable / Write Disable) in the user-writable PKRU register.',
                     hardwareEffect: 'Raises #PF with PK=1 (bit 5) if PKRU denies read or write.',
                   },
                   {
@@ -2347,7 +2347,7 @@ export const addressTranslationTopic: Topic = {
                     value: '0/1',
                     widthWeight: 0.5,
                     tone: 'teal',
-                    description: 'Global page. Prevents TLB flush when CR3 is reloaded (used for shared kernel mappings when KPTI, §4.1.4, is off).',
+                    description: 'Global page. Prevents TLB flush when CR3 (Control Register 3, page-table root) is reloaded (used for shared kernel mappings when KPTI [Kernel Page-Table Isolation], §4.1.4, is off).',
                   },
                   {
                     id: 'ps',
@@ -2376,7 +2376,7 @@ export const addressTranslationTopic: Topic = {
                     widthWeight: 0.5,
                     tone: 'warn',
                     description: 'Accessed bit. Atomically set by hardware on any read, write, or instruction fetch.',
-                    hardwareEffect: 'Polled and cleared by kernel reclaim (MGLRU / kswapd, §4.4) to estimate working-set hotness.',
+                    hardwareEffect: 'Polled and cleared by kernel reclaim (MGLRU [Multi-Gen LRU] / kswapd, §4.4) to estimate working-set hotness.',
                   },
                   {
                     id: 'us',
@@ -2568,13 +2568,13 @@ export const addressTranslationTopic: Topic = {
                   to: 'ram',
                   label: 'Clear PTE (P=0) + local invlpg(VA)',
                   detail:
-                    'Core 0 clears the PTE in RAM and flushes its own local TLB. Crucial hazard: Core 1’s private TLB is NOT snooped by MESI cache coherence and still caches the old VA → PFN mapping!',
+                    'Core 0 clears the PTE in RAM and flushes its own local TLB. Crucial hazard: Core 1’s private TLB is NOT snooped by MESI (Modified-Exclusive-Shared-Invalid) cache coherence and still caches the old VA → PFN mapping!',
                   cost: '~50–150 ns',
                 },
                 {
                   from: 'c0',
                   to: 'c1',
-                  label: 'Send synchronous TLB Flush IPI',
+                  label: 'Send synchronous TLB Flush IPI (Inter-Processor Interrupt)',
                   detail:
                     'Core 0 checks mm_cpumask(mm) (bitmask of cores running this process’s mm_struct address space), writes the flush range into a per-CPU CSD (Call Single Data) payload, and fires an Inter-Processor Interrupt via the Local APIC (per-core interrupt controller, Ch 7).',
                   cost: '~1–3 µs IPI delivery',
@@ -2809,7 +2809,7 @@ export const addressTranslationTopic: Topic = {
           subtitle: 'Modern CPUs reinforce page tables against speculative leaks (Meltdown), enable 6 ns intra-process sandboxes, and catch heap corruption in silicon.',
           tag: 'Hardware Security SOTA',
           fragments: 1,
-          takeaway: 'KPTI isolates kernel page tables via dual PML4s + PCID; PKU switches intra-process permissions in ~6 ns without syscalls; ARM MTE and CHERI catch memory-safety bugs in hardware.',
+          takeaway: 'KPTI (Kernel Page-Table Isolation) isolates kernel page tables via dual PML4s + PCID; PKU (Protection Keys for Userspace) switches intra-process permissions in ~6 ns without syscalls; ARM MTE (Memory Tagging Extension) and CHERI catch memory-safety bugs in hardware.',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <Fragment index={0} focusMode="highlight">
@@ -2823,7 +2823,7 @@ export const addressTranslationTopic: Topic = {
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                       Tags PTEs with a 4-bit key (0..15). User code flips read/write permissions per key via{' '}
                       <code>WRPKRU</code> in <strong>~20 cycles</strong> — zero syscall, zero TLB shootdown!
-                      Isolates TLS keys &amp; V8/Wasm sandboxes.
+                      Isolates TLS (Thread-Local Storage) keys &amp; V8/Wasm sandboxes.
                     </p>
                   </div>
 

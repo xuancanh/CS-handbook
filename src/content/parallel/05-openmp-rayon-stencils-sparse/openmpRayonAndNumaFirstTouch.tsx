@@ -214,7 +214,7 @@ export const openmpRayonAndNumaFirstTouchTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <OpenMpVsRayonSvg />
-              <div className="slide-card-grid">
+              <div className="lab-grid-2">
                 <Fragment index={1}>
                   <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
@@ -245,23 +245,23 @@ export const openmpRayonAndNumaFirstTouchTopic: Topic = {
           notes: (
             <>
               <p>
-                Both <strong>Open Multi-Processing (OpenMP)</strong> and <strong>Rust Rayon</strong> let an engineer parallelize
-                a data-parallel loop in one line while inheriting the Fork–Join DAG and Chase–Lev work-stealing foundations from
-                earlier chapters. Their design philosophies diverge sharply on <em>who tunes granularity</em> and{' '}
-                <em>who enforces race freedom</em>:
+                Compare Panels A and B of <code>OpenMpVsRayonSvg</code> above from left to right:
               </p>
               <ul>
                 <li>
-                  <strong>OpenMP (C/C++/Fortran):</strong> Gives fine-grained control over iteration-to-thread mapping
-                  (<code>static</code>, <code>dynamic</code>, <code>guided</code>, <code>collapse(k)</code>, and{' '}
-                  <code>simd</code>), which is indispensable for NUMA memory affinity and predictable hardware prefetching—but a
-                  missing <code>private</code> or <code>reduction</code> clause silently creates a data race.
+                  <strong>Panel A (OpenMP Fork–Join Team):</strong> A single <code>Master</code> thread hits{' '}
+                  <code>#pragma omp parallel for</code>, forks threads <code>T0..T3</code> across contiguous or dynamic
+                  chunks of <code>[0, N)</code>, and waits at the orange <strong>Implicit Barrier</strong> at loop exit.
+                  OpenMP gives explicit control over chunk affinity (<code>static</code>, <code>dynamic</code>,{' '}
+                  <code>guided</code>, <code>collapse(k)</code>), but forgetting a <code>private</code> or{' '}
+                  <code>reduction</code> clause causes a silent data race.
                 </li>
                 <li>
-                  <strong>Rayon (Rust):</strong> Uses <code>Send</code> and <code>Sync</code> traits at compile time so data
-                  races on shared borrows cannot compile, and uses heartbeat/thief-driven adaptive splitting (also seen in Intel
-                  Threading Building Blocks <code>auto_partitioner</code>) so balanced loops run with almost zero task-creation
-                  overhead while skewed loops split on demand.
+                  <strong>Panel B (Rust Rayon Binary Splitting):</strong> <code>par_iter()</code> starts with one
+                  contiguous slice <code>Range [0, N)</code>. While all workers are busy, it executes sequentially with
+                  zero queue overhead; only when an idle thief steals from a Chase–Lev deque does the victim split{' '}
+                  <code>[0, N)</code> in half (<code>[0, N/2)</code> local, <code>[N/2, N)</code> stolen). Rust’s{' '}
+                  <code>Send + Sync</code> rules reject data races at compile time!
                 </li>
               </ul>
             </>
@@ -599,10 +599,24 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
             />
           ),
           notes: (
-            <p>
-              Cyclic <code>schedule(static, 1)</code> is a classic Staff-engineer trick for deterministic triangular loops: zero
-              shared queue contention, identical work distribution across threads, and repeatable floating-point scheduling.
-            </p>
+            <>
+              <p>
+                Walk through the iteration counts across rows <code>i = 0..4095</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why coarse <code>static</code> fails:</strong> Thread 0 receives rows <code>0..127</code> (each
+                  doing ~4,000+ inner steps, ~516k total), whereas Thread 31 receives rows <code>3968..4095</code> (averaging
+                  64 steps, ~8k total)—64× imbalance!
+                </li>
+                <li>
+                  <strong>Why cyclic <code>schedule(static, 1)</code> wins:</strong> Assigning 1 row round-robin (Thread{' '}
+                  <code>t</code> takes rows <code>t, t+32, t+64, ...</code>) gives every thread nearly identical total
+                  work with zero shared atomic counter contention. Use <code>guided</code> when per-element cost inside
+                  the loop is also unpredictable.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],
@@ -627,7 +641,7 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
         {
           id: 'numa-topology-basics',
           title: 'The Silent NUMA Killer: Dual-Socket Topology & Cross-Socket Bottlenecks',
-          subtitle: 'Why a 400 GB/s dual-socket server drops to &lt; 200 GB/s when pages live on Socket 0',
+          subtitle: 'Why a 400 GB/s dual-socket server drops to < 200 GB/s when pages live on Socket 0',
           tag: 'Internals · Hardware Topology',
           fragments: 2,
           takeaway:
@@ -635,7 +649,7 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <NumaDualSocketSvg />
-              <div className="slide-card-grid">
+              <div className="lab-grid-2">
                 <Fragment index={1}>
                   <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
@@ -664,15 +678,23 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
           notes: (
             <>
               <p>
-                Modern dual-socket servers (Intel Xeon, AMD EPYC) and even single-socket multi-chiplet EPYC processors running in{' '}
-                <strong>NPS2/NPS4</strong> (NUMA Nodes Per Socket) mode expose distinct <strong>NUMA domains</strong>. Each
-                domain has local CPU cores, local L3/Last-Level Cache (LLC), and its own <strong>Integrated Memory
-                Controller (IMC)</strong> attached to local <strong>Dynamic Random-Access Memory (DRAM)</strong> DIMMs.
+                Trace the physical traffic paths inside <code>NumaDualSocketSvg</code> above:
               </p>
-              <p>
-                When a program scales from 1 core to 32 cores (one socket) linearly, then mysteriously flattens or even{' '}
-                <em>slows down</em> at 64 threads, NUMA cross-socket saturation is almost always the first suspect.
-              </p>
+              <ol>
+                <li>
+                  <strong>Local vs. Remote Paths:</strong> Socket 0 (Cores 0–31) connects directly to{' '}
+                  <code>IMC 0 → Local DRAM 0</code> (~85 ns, ~200 GB/s). Socket 1 (Cores 32–63) connects directly to{' '}
+                  <code>IMC 1 → Local DRAM 1</code> (~200 GB/s). Between the two sockets sits the narrow red{' '}
+                  <code>QPI / UPI / Infinity Fabric</code> bridge (~150 ns, ~80 GB/s).
+                </li>
+                <li>
+                  <strong>The Silent Collapse:</strong> Follow the red arrows from Socket 1 across the bridge to DRAM 0.
+                  If 100% of an array’s physical memory pages reside on Node 0, Socket 1 cores flood the ~80 GB/s bridge
+                  and fight Socket 0 cores at <code>IMC 0</code>—while <code>DRAM 1</code>’s 200 GB/s sits completely
+                  idle! Note that even single-socket multi-chiplet AMD EPYC CPUs in <strong>NPS2/NPS4</strong> mode
+                  expose multiple NUMA domains.
+                </li>
+              </ol>
             </>
           ),
           references: [
@@ -740,7 +762,7 @@ pub fn triangular_sums(n: usize, mat: &[f64]) -> Vec<f64> {
                   },
                 ]}
               />
-              <div className="slide-card-grid">
+              <div className="lab-grid-2">
                 <Fragment index={1}>
                   <Callout kind="invariant" title="Matching Schedule + Thread Pinning">
                     Parallel first-touch only works if (1) the init loop uses the <strong>same schedule</strong> (e.g.,{' '}
@@ -873,12 +895,29 @@ void stream_triad_numa_safe(size_t n, double scalar) {
             </div>
           ),
           notes: (
-            <p>
-              Notice why <code>numactl --interleave=all</code> is such a valuable Staff-engineer emergency lever: if an existing
-              closed-source binary or Python/NumPy pipeline initializes huge arrays serially and saturates Socket 0, launching it
-              under <code>numactl --interleave=all</code> immediately spreads physical pages round-robin across all nodes—cutting
-              single-IMC hotspotting in half without recompiling a single line!
-            </p>
+            <>
+              <p>
+                Walk through the 3 steps of <code>numa_first_touch.c</code> and the 3 bars of the STREAM Triad chart below
+                it:
+              </p>
+              <ol>
+                <li>
+                  <strong>Step 1 (Lines 6–8):</strong> <code>aligned_alloc</code> reserves virtual addresses without
+                  faulting physical RAM pages onto any NUMA node.
+                </li>
+                <li>
+                  <strong>Step 2 (Lines 11–16):</strong> Running the initialization loop with the <em>exact same</em>{' '}
+                  <code>#pragma omp parallel for schedule(static)</code> and pinned threads faults the first half of
+                  each array onto Node 0 DRAM and the second half onto Node 1 DRAM.
+                </li>
+                <li>
+                  <strong>Reading the 3 Bandwidth Bars:</strong> Serial init traps all pages on Node 0 (~145 GB/s);{' '}
+                  <code>numactl --interleave=all</code> spreads 4 KiB pages round-robin (50% local, 50% remote → ~255 GB/s,
+                  an instant zero-recompile win for legacy binaries or random-access graphs); parallel first-touch reaches
+                  full ~380 GB/s!
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -934,7 +973,7 @@ numactl --interleave=all ./legacy_analytics_bin`}
                   },
                 ]}
               />
-              <div className="slide-card-grid">
+              <div className="lab-grid-2">
                 <Fragment index={1}>
                   <Callout kind="research" title="2024–2026 SOTA: CXL Tiered NUMA & Auto-Tiering">
                     Modern servers attach <strong>Compute Express Link (CXL)</strong> Type-3 memory expanders as{' '}
@@ -954,12 +993,27 @@ numactl --interleave=all ./legacy_analytics_bin`}
             </div>
           ),
           notes: (
-            <p>
-              Note also <code>OMP_PROC_BIND=spread</code> vs. <code>close</code>: if you launch 16 threads on a 2-socket,
-              64-core machine for a bandwidth-bound kernel, <code>spread</code> puts 8 threads on Socket 0 and 8 on Socket 1—giving
-              you <strong>both</strong> sockets’ DRAM controllers (2× memory bandwidth!) instead of packing all 16 threads onto
-              Socket 0.
-            </p>
+            <>
+              <p>
+                Walk through the 5 CLI commands in <code>numa_playbook.sh</code> as a live triage checklist:
+              </p>
+              <ol>
+                <li>
+                  <strong><code>numactl -H</code>:</strong> Lists sockets, CPU-less CXL memory nodes, and cross-node
+                  distance penalties (<code>10</code> local vs. <code>21</code> cross-socket vs. <code>32+</code> CXL).
+                </li>
+                <li>
+                  <strong><code>numastat -p &lt;pid&gt;</code>:</strong> Immediately exposes silent Node-0 pinning if
+                  one column holds ~100% of resident MiB.
+                </li>
+                <li>
+                  <strong><code>OMP_PROC_BIND=spread</code> vs. <code>close</code>:</strong> When running 16 threads on a
+                  64-core dual-socket host for a memory-bandwidth kernel, <code>spread</code> puts 8 threads on Socket 0
+                  and 8 on Socket 1—unlocking <strong>both</strong> sockets’ DRAM controllers (2× memory bandwidth!)
+                  instead of packing all 16 threads onto Socket 0!
+                </li>
+              </ol>
+            </>
           ),
         },
         {
@@ -1001,10 +1055,23 @@ numactl --interleave=all ./legacy_analytics_bin`}
             />
           ),
           notes: (
-            <p>
-              In production incident reviews, always pair <code>numastat -p</code> with <code>OMP_DISPLAY_ENV=TRUE</code> to
-              verify that both physical page distribution and thread pinning match your expectations.
-            </p>
+            <>
+              <p>
+                Connect the two smoking-gun numbers in the scenario:
+              </p>
+              <ol>
+                <li>
+                  <strong>Symptom 1 (185 GB/s at 32 threads → 148 GB/s at 64 threads):</strong> Scaling beyond 1 socket
+                  actually <em>dropped</em> aggregate bandwidth below a single socket’s 200 GB/s!
+                </li>
+                <li>
+                  <strong>Symptom 2 (<code>numastat -p</code> = 48,120 MiB Node 0, 18 MiB Node 1):</strong> Thread 0
+                  initialized the grid serially, pinning 99.96% of 4 KiB pages on Node 0 via Linux first-touch.
+                  Parallelizing initialization with matching <code>schedule(static)</code> and pinned threads splits
+                  pages 50/50 across both IMCs, restoring ~380 GB/s.
+                </li>
+              </ol>
+            </>
           ),
         },
       ],

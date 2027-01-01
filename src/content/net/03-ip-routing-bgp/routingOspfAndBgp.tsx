@@ -282,12 +282,12 @@ function LinkStateAreasSvg() {
       <line x1="212" y1="65" x2="292" y2="81" stroke="var(--ok)" strokeWidth="2.2" />
       <line x1="92" y1="89" x2="292" y2="89" stroke="var(--accent)" strokeWidth="1.8" strokeDasharray="4 3" />
 
-      <rect x="30" y="114" width="326" height="50" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <rect x="22" y="114" width="342" height="50" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
       <text x="193" y="132" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         LSA(B): &quot;My direct links: A(1), C(2)&quot; · Seq# 42
       </text>
-      <text x="193" y="150" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
-        Every router stores all originated LSAs → 100% identical graph map!
+      <text x="193" y="150" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+        Every router stores all LSAs → 100% identical graph map!
       </text>
 
       {/* Right: Hierarchical OSPF Areas */}
@@ -297,36 +297,36 @@ function LinkStateAreasSvg() {
       </text>
 
       {/* Area 1 */}
-      <rect x="410" y="54" width="96" height="86" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
-      <text x="458" y="74" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">Area 1</text>
-      <text x="458" y="92" textAnchor="middle" fontSize="9" fill="var(--text-muted)">Local LSAs</text>
-      <text x="458" y="106" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">10.1.0.0/16</text>
-      <text x="458" y="126" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">Flaps stay local</text>
+      <rect x="410" y="52" width="96" height="86" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.5" />
+      <text x="458" y="72" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--accent)">Area 1</text>
+      <text x="458" y="90" textAnchor="middle" fontSize="9" fill="var(--text-muted)">Local LSAs</text>
+      <text x="458" y="104" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">10.1.0.0/16</text>
+      <text x="458" y="124" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">Flaps stay local</text>
 
       {/* Backbone Area 0 */}
-      <rect x="530" y="46" width="104" height="100" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
-      <text x="582" y="68" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">Backbone</text>
-      <text x="582" y="84" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">Area 0</text>
-      <text x="582" y="105" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">Summarized</text>
-      <text x="582" y="119" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">CIDR prefixes</text>
-      <text x="582" y="135" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">Zero inter-area loops</text>
+      <rect x="530" y="44" width="104" height="100" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
+      <text x="582" y="66" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">Backbone</text>
+      <text x="582" y="82" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">Area 0</text>
+      <text x="582" y="103" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">Summarized</text>
+      <text x="582" y="117" textAnchor="middle" fontSize="9" fill="var(--text-secondary)">CIDR prefixes</text>
+      <text x="582" y="133" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">Zero inter-area loops</text>
 
       {/* Area 2 */}
-      <rect x="658" y="54" width="96" height="86" rx="8" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
-      <text x="706" y="74" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--teal)">Area 2</text>
-      <text x="706" y="92" textAnchor="middle" fontSize="9" fill="var(--text-muted)">Local LSAs</text>
-      <text x="706" y="106" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">10.2.0.0/16</text>
-      <text x="706" y="126" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">Flaps stay local</text>
+      <rect x="658" y="52" width="96" height="86" rx="8" fill="var(--bg-elevated)" stroke="var(--teal)" strokeWidth="1.5" />
+      <text x="706" y="72" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--teal)">Area 2</text>
+      <text x="706" y="90" textAnchor="middle" fontSize="9" fill="var(--text-muted)">Local LSAs</text>
+      <text x="706" y="104" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-secondary)">10.2.0.0/16</text>
+      <text x="706" y="124" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">Flaps stay local</text>
 
       {/* ABR badges */}
-      <rect x="498" y="85" width="40" height="22" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="518" y="99" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">ABR</text>
+      <rect x="498" y="83" width="40" height="22" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="518" y="97" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">ABR</text>
 
-      <rect x="626" y="85" width="40" height="22" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
-      <text x="646" y="99" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">ABR</text>
+      <rect x="626" y="83" width="40" height="22" rx="4" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="1.5" />
+      <text x="646" y="97" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">ABR</text>
 
-      <text x="582" y="166" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
-        ABR = Area Border Router (injects compact summaries across Area 0)
+      <text x="582" y="163" textAnchor="middle" fontSize="9.3" fill="var(--text-secondary)">
+        ABR = Area Border Router (summarizes prefixes across Area 0)
       </text>
     </svg>
   );
@@ -418,13 +418,13 @@ function IbgpMeshVsRrSvg() {
 function ValleyFreeSvg() {
   return (
     <svg
-      viewBox="0 0 780 218"
+      viewBox="0 0 780 232"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="Gao-Rexford valley-free BGP routing illustrating valid customer-provider-peer mountain paths versus forbidden transit valleys between two upstream providers"
     >
       {/* Left: Valid Valley-Free */}
-      <rect x="12" y="8" width="370" height="202" rx="10" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
+      <rect x="12" y="8" width="370" height="216" rx="10" fill="var(--ok-soft)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="197" y="30" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--ok)">
         ✓ Valid Valley-Free Path (Up → Peer → Down)
       </text>
@@ -450,17 +450,20 @@ function ValleyFreeSvg() {
       <text x="296" y="161" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">Customer C2</text>
 
       <line x1="98" y1="138" x2="105" y2="80" stroke="var(--ok)" strokeWidth="2.5" />
-      <text x="64" y="112" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">transit ↑</text>
+      <text x="58" y="112" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">transit ↑</text>
 
       <line x1="289" y1="80" x2="296" y2="138" stroke="var(--ok)" strokeWidth="2.5" />
       <text x="301" y="112" fontSize="9.5" fontFamily="var(--font-mono)" fill="var(--ok)">↓ paid</text>
 
-      <text x="197" y="196" textAnchor="middle" fontSize="9.8" fill="var(--text-secondary)">
-        Every hop either earns transit revenue or exchanges peer-customer traffic.
+      <text x="197" y="194" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
+        Every hop either earns transit revenue
+      </text>
+      <text x="197" y="209" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
+        or exchanges peer-customer traffic.
       </text>
 
       {/* Right: Forbidden Valley */}
-      <rect x="398" y="8" width="370" height="202" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <rect x="398" y="8" width="370" height="216" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
       <text x="583" y="30" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="var(--danger)">
         ✕ Forbidden Valley (Route Leak! Costs Money)
       </text>
@@ -477,12 +480,16 @@ function ValleyFreeSvg() {
 
       <line x1="488" y1="80" x2="545" y2="134" stroke="var(--danger)" strokeWidth="2.5" strokeDasharray="5 3" />
       <line x1="621" y1="134" x2="678" y2="80" stroke="var(--danger)" strokeWidth="2.5" strokeDasharray="5 3" />
-      <text x="583" y="109" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="511" y="96" width="144" height="22" rx="4" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <text x="583" y="111" textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         P1 ↓ X ↑ P2 (VALLEY!)
       </text>
 
-      <text x="583" y="196" textAnchor="middle" fontSize="9.8" fill="var(--text-secondary)">
-        X must NEVER export P1&apos;s routes to P2 — or X pays both ISPs to carry their traffic!
+      <text x="583" y="194" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
+        X must NEVER export P1&apos;s routes to P2 —
+      </text>
+      <text x="583" y="209" textAnchor="middle" fontSize="9.5" fill="var(--text-secondary)">
+        or X pays both ISPs to carry their traffic!
       </text>
     </svg>
   );
@@ -491,37 +498,43 @@ function ValleyFreeSvg() {
 function HijackVsLeakSvg() {
   return (
     <svg
-      viewBox="0 0 780 96"
+      viewBox="0 0 780 112"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="Comparison between a BGP Prefix Hijack originating an unauthorized more-specific prefix versus a BGP Route Leak keeping the legitimate origin intact while violating valley-free export policy"
     >
-      <rect x="8" y="6" width="374" height="84" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <rect x="8" y="6" width="374" height="100" rx="8" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
       <text x="22" y="25" fontSize="11" fontWeight="700" fill="var(--danger)">
         Class 1: Prefix Hijack (Unauthorized Origin + LPM)
       </text>
-      <text x="22" y="45" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="22" y="45" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
         Legit: 208.65.152.0/22 → AS_PATH [..., 36561]
       </text>
-      <text x="22" y="63" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
-        Rogue: 208.65.153.0/24 → AS_PATH [..., 17557] (WRONG Origin!)
+      <text x="22" y="62" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--danger)">
+        Rogue: 208.65.153.0/24 → [..., 17557] (WRONG Origin)
       </text>
-      <text x="22" y="80" fontSize="9.3" fill="var(--text-secondary)">
-        DFZ accepts up to /24 → LPM diverts global traffic to rogue origin!
+      <text x="22" y="80" fontSize="9.2" fill="var(--text-secondary)">
+        DFZ accepts up to /24 → Longest Prefix Match
+      </text>
+      <text x="22" y="95" fontSize="9.2" fill="var(--text-secondary)">
+        diverts global traffic straight to the rogue origin!
       </text>
 
-      <rect x="396" y="6" width="376" height="84" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.5" />
+      <rect x="396" y="6" width="376" height="100" rx="8" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.5" />
       <text x="410" y="25" fontSize="11" fontWeight="700" fill="var(--purple)">
-        Class 2: Route Leak (Legit Origin · Valley-Free Violation)
+        Class 2: Route Leak (Legit Origin · Valley Violation)
       </text>
-      <text x="410" y="45" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--text)">
-        Origin ASN is VALID! e.g. [701, 396531, 33154, 13335]
+      <text x="410" y="45" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text)">
+        Origin ASN is VALID! [701, 396531, 33154, 13335]
       </text>
-      <text x="410" y="63" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
-        ISP (33154) ↓ Customer (396531) ↑ Tier-1 Verizon (701)
+      <text x="410" y="62" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+        ISP (33154) ↓ Cust (396531) ↑ Verizon (701)
       </text>
-      <text x="410" y="80" fontSize="9.3" fill="var(--text-secondary)">
-        Verizon treats leaked route as high-LOCAL_PREF customer → melts tiny link!
+      <text x="410" y="80" fontSize="9.2" fill="var(--text-secondary)">
+        Verizon treats leaked route as high-LOCAL_PREF
+      </text>
+      <text x="410" y="95" fontSize="9.2" fill="var(--text-secondary)">
+        customer route → melts tiny customer link!
       </text>
     </svg>
   );
@@ -536,37 +549,37 @@ function AnycastSvg() {
       aria-label="BGP Anycast announcing the same 1.1.1.0/24 prefix from Tokyo, Frankfurt, and Virginia PoPs so BGP steers users and DDoS traffic to the nearest edge"
     >
       {/* Three PoPs announcing same IP */}
-      <rect x="26" y="14" width="214" height="72" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
+      <rect x="18" y="14" width="230" height="72" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
       <text x="133" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
         Ashburn PoP (US-East)
       </text>
-      <text x="133" y="54" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <text x="133" y="54" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         Announces 1.1.1.0/24 (AS 13335)
       </text>
       <text x="133" y="72" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
         Handles North America · ~12 ms
       </text>
 
-      <rect x="283" y="14" width="214" height="72" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
+      <rect x="275" y="14" width="230" height="72" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
       <text x="390" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--text)">
         Frankfurt PoP (EU)
       </text>
-      <text x="390" y="54" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <text x="390" y="54" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         Announces 1.1.1.0/24 (AS 13335)
       </text>
       <text x="390" y="72" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
         Handles Europe · ~9 ms
       </text>
 
-      <rect x="540" y="14" width="214" height="72" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" strokeDasharray="5 3" />
+      <rect x="532" y="14" width="230" height="72" rx="9" fill="var(--danger-soft)" stroke="var(--danger)" strokeWidth="2" strokeDasharray="5 3" />
       <text x="647" y="36" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--danger)">
         Tokyo PoP (Offline / Failover)
       </text>
-      <text x="647" y="54" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="647" y="54" textAnchor="middle" fontSize="9.8" fontFamily="var(--font-mono)" fill="var(--danger)">
         BGP WITHDRAW 1.1.1.0/24
       </text>
       <text x="647" y="72" textAnchor="middle" fontSize="9.5" fill="var(--text-muted)">
-        Traffic drains automatically to nearest live PoP
+        Traffic drains to nearest live PoP
       </text>
 
       {/* Users */}
@@ -598,7 +611,7 @@ function AnycastSvg() {
 function RpkiAspaPipelineSvg() {
   return (
     <svg
-      viewBox="0 0 780 184"
+      viewBox="0 0 780 198"
       style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
       role="img"
       aria-label="RPKI cryptographic pipeline from Regional Internet Registry Trust Anchor to Signed ROA, Relying-Party Validator, RTR protocol, and Border Router ROV table, contrasted with ASPA up-ramp and down-ramp valley-free path verification"
@@ -609,58 +622,58 @@ function RpkiAspaPipelineSvg() {
         1. RPKI (Resource Public Key Infrastructure) → ROA → RTR (RFC 8210) → Border Router ROV Pipeline
       </text>
 
-      <rect x="20" y="34" width="128" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
-      <text x="84" y="52" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">RIR Trust Anchor</text>
-      <text x="84" y="67" textAnchor="middle" fontSize="8.8" fill="var(--text-muted)">ARIN / RIPE / APNIC</text>
+      <rect x="20" y="34" width="122" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--accent)" />
+      <text x="81" y="52" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--accent)">RIR Trust Anchor</text>
+      <text x="81" y="67" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">ARIN / RIPE / APNIC</text>
 
-      <line x1="148" y1="57" x2="170" y2="57" stroke="var(--ok)" strokeWidth="2" />
-      <polygon points="168,52 176,57 168,62" fill="var(--ok)" />
+      <line x1="142" y1="57" x2="160" y2="57" stroke="var(--ok)" strokeWidth="2" />
+      <polygon points="158,52 166,57 158,62" fill="var(--ok)" />
 
-      <rect x="176" y="34" width="176" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
-      <text x="264" y="51" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">Signed ROA</text>
-      <text x="264" y="66" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text)">
+      <rect x="166" y="34" width="174" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.5" />
+      <text x="253" y="51" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--ok)">Signed ROA</text>
+      <text x="253" y="66" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text)">
         203.0.112.0/22, max /22 → 15169
       </text>
 
-      <line x1="352" y1="57" x2="374" y2="57" stroke="var(--ok)" strokeWidth="2" />
-      <polygon points="372,52 380,57 372,62" fill="var(--ok)" />
+      <line x1="340" y1="57" x2="358" y2="57" stroke="var(--ok)" strokeWidth="2" />
+      <polygon points="356,52 364,57 356,62" fill="var(--ok)" />
 
-      <rect x="380" y="34" width="144" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
-      <text x="452" y="52" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">RP Validator</text>
-      <text x="452" y="67" textAnchor="middle" fontSize="8.6" fill="var(--text-muted)">Verifies X.509 sigs off-router</text>
+      <rect x="364" y="34" width="154" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--purple)" />
+      <text x="441" y="52" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--purple)">RP Validator</text>
+      <text x="441" y="67" textAnchor="middle" fontSize="8.5" fill="var(--text-muted)">Verifies X.509 off-router</text>
 
-      <line x1="524" y1="57" x2="564" y2="57" stroke="var(--ok)" strokeWidth="2" />
-      <polygon points="562,52 570,57 562,62" fill="var(--ok)" />
-      <text x="545" y="49" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">RTR</text>
+      <line x1="518" y1="57" x2="562" y2="57" stroke="var(--ok)" strokeWidth="2" />
+      <polygon points="560,52 568,57 560,62" fill="var(--ok)" />
+      <text x="543" y="49" textAnchor="middle" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">RTR</text>
 
-      <rect x="570" y="34" width="190" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="2" />
-      <text x="665" y="51" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">Border Router ROV</text>
-      <text x="665" y="67" textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <rect x="568" y="34" width="192" height="46" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="2" />
+      <text x="664" y="51" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--text)">Border Router ROV</text>
+      <text x="664" y="67" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         <tspan fill="var(--ok)" fontWeight="700">Valid</tspan> · <tspan fill="var(--danger)" fontWeight="700">Invalid(DROP)</tspan> · NotFound
       </text>
 
       {/* Bottom: ASPA Up-Ramp / Down-Ramp Valley-Free Verification */}
-      <rect x="8" y="98" width="764" height="80" rx="9" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.5" />
+      <rect x="8" y="98" width="764" height="92" rx="9" fill="var(--purple-soft)" stroke="var(--purple-border)" strokeWidth="1.5" />
       <text x="22" y="116" fontSize="11" fontWeight="700" fill="var(--purple)">
         2. ASPA (Autonomous System Provider Authorization): Stopping Route Leaks via Up-Ramp / Down-Ramp Check
       </text>
 
       {/* Valid mountain */}
-      <rect x="20" y="125" width="356" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
-      <text x="198" y="142" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <rect x="20" y="126" width="356" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--ok)" />
+      <text x="198" y="143" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         ✓ Valid AS_PATH: Cust ↑ Prov1 ↔ Prov2 ↓ Cust2
       </text>
-      <text x="198" y="159" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        Monotonic Up-Ramp (signed C→P) · ≤1 peer apex · Monotonic Down-Ramp (P→C)
+      <text x="198" y="160" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        Up-Ramp (signed C→P) · ≤1 peer apex · Down-Ramp (P→C)
       </text>
 
       {/* Invalid valley */}
-      <rect x="392" y="125" width="368" height="44" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" />
-      <text x="576" y="142" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <rect x="392" y="126" width="368" height="52" rx="6" fill="var(--bg-elevated)" stroke="var(--danger)" />
+      <text x="576" y="143" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--danger)">
         ✕ Route Leak: Prov1 ↓ CustX ↑ Prov2 (VALLEY → INVALID!)
       </text>
-      <text x="576" y="159" textAnchor="middle" fontSize="9.2" fill="var(--text-secondary)">
-        CustX lists BOTH Prov1 &amp; Prov2 as providers → valley spotted in O(|path|)!
+      <text x="576" y="160" textAnchor="middle" fontSize="8.8" fill="var(--text-secondary)">
+        CustX lists BOTH as providers → valley spotted in O(|path|)!
       </text>
     </svg>
   );
@@ -674,70 +687,70 @@ function BadGadgetSppSvg() {
       role="img"
       aria-label="Griffin Shepherd Wilfong Bad Gadget 3-AS Dispute Wheel showing cyclic BGP policy oscillation with no stable routing equilibrium"
     >
-      <rect x="10" y="6" width="368" height="170" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
-      <text x="194" y="25" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--danger)">
+      <rect x="10" y="6" width="366" height="170" rx="10" fill="var(--danger-soft)" stroke="var(--danger-border)" strokeWidth="1.5" />
+      <text x="193" y="25" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--danger)">
         The 3-AS “Bad Gadget” Dispute Wheel (No Stable Solution)
       </text>
 
       {/* Destination AS 0 in center */}
-      <circle cx="194" cy="102" r="21" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
-      <text x="194" y="106" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <circle cx="193" cy="102" r="21" fill="var(--ok-soft)" stroke="var(--ok)" strokeWidth="2" />
+      <text x="193" y="106" textAnchor="middle" fontSize="10.5" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--ok)">
         AS 0
       </text>
 
       {/* AS 1 (top), AS 2 (bottom-left), AS 3 (bottom-right) */}
-      <circle cx="194" cy="48" r="16" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.8" />
-      <text x="194" y="52" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">AS 1</text>
+      <circle cx="193" cy="48" r="16" fill="var(--bg-elevated)" stroke="var(--accent)" strokeWidth="1.8" />
+      <text x="193" y="52" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--accent)">AS 1</text>
 
-      <circle cx="106" cy="142" r="16" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.8" />
-      <text x="106" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">AS 2</text>
+      <circle cx="105" cy="142" r="16" fill="var(--bg-elevated)" stroke="var(--purple)" strokeWidth="1.8" />
+      <text x="105" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--purple)">AS 2</text>
 
-      <circle cx="282" cy="142" r="16" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.8" />
-      <text x="282" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">AS 3</text>
+      <circle cx="281" cy="142" r="16" fill="var(--bg-elevated)" stroke="var(--warn)" strokeWidth="1.8" />
+      <text x="281" y="146" textAnchor="middle" fontSize="9.8" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--warn)">AS 3</text>
 
       {/* Direct spokes to AS 0 */}
-      <line x1="194" y1="64" x2="194" y2="81" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="3 2" />
-      <line x1="120" y1="134" x2="176" y2="112" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="3 2" />
-      <line x1="268" y1="134" x2="212" y2="112" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="3 2" />
+      <line x1="193" y1="64" x2="193" y2="81" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="3 2" />
+      <line x1="119" y1="134" x2="175" y2="112" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="3 2" />
+      <line x1="267" y1="134" x2="211" y2="112" stroke="var(--border-strong)" strokeWidth="1.4" strokeDasharray="3 2" />
 
       {/* Cyclic preference rim */}
-      <line x1="180" y1="58" x2="118" y2="128" stroke="var(--danger)" strokeWidth="2" />
-      <line x1="122" y1="142" x2="266" y2="142" stroke="var(--danger)" strokeWidth="2" />
-      <line x1="270" y1="128" x2="208" y2="58" stroke="var(--danger)" strokeWidth="2" />
+      <line x1="179" y1="58" x2="117" y2="128" stroke="var(--danger)" strokeWidth="2" />
+      <line x1="121" y1="142" x2="265" y2="142" stroke="var(--danger)" strokeWidth="2" />
+      <line x1="269" y1="128" x2="207" y2="58" stroke="var(--danger)" strokeWidth="2" />
 
-      <text x="132" y="88" textAnchor="end" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--accent)">
+      <text x="131" y="88" textAnchor="end" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--accent)">
         [1,2,0] ≻ [1,0]
       </text>
-      <text x="194" y="160" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="193" y="160" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--purple)">
         [2,3,0] ≻ [2,0]
       </text>
-      <text x="256" y="88" textAnchor="start" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="255" y="88" textAnchor="start" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--warn)">
         [3,1,0] ≻ [3,0]
       </text>
 
       {/* Right panel: Why it oscillates forever */}
-      <rect x="392" y="6" width="378" height="170" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
-      <text x="581" y="25" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
+      <rect x="388" y="6" width="382" height="170" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" strokeWidth="1.5" />
+      <text x="579" y="25" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--text)">
         Why Arbitrary Rankings Oscillate Forever
       </text>
-      <text x="408" y="48" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        1. Suppose AS 1 picks [1, 2, 0] → AS 2 must currently use [2, 0].
+      <text x="402" y="48" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        1. AS 1 picks [1, 2, 0] → AS 2 is using [2, 0].
       </text>
-      <text x="408" y="67" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        2. Then AS 3 prefers [3, 1, 2, 0]? Disallowed → AS 3 picks [3, 0].
+      <text x="402" y="67" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        2. AS 3 wants [3, 1, 2, 0]? Disallowed → picks [3, 0].
       </text>
-      <text x="408" y="86" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--warn)">
+      <text x="402" y="86" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--warn)">
         3. Seeing [3, 0], AS 2 switches to [2, 3, 0] (≻ [2, 0])!
       </text>
-      <text x="408" y="105" fontSize="9.2" fontFamily="var(--danger)">
+      <text x="402" y="105" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
         4. That breaks [1, 2, 0] → AS 1 drops back to [1, 0]!
       </text>
-      <text x="408" y="124" fontSize="9.2" fontFamily="var(--accent)">
-        5. Seeing [1, 0], AS 3 switches to [3, 1, 0] → breaks AS 2 → repeat!
+      <text x="402" y="124" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--accent)">
+        5. Seeing [1, 0], AS 3 picks [3, 1, 0] → repeat!
       </text>
-      <rect x="408" y="136" width="346" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="581" y="154" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
-        No Dispute Wheel (e.g. Gao–Rexford Valley-Free) ⇒ Unique Convergence!
+      <rect x="402" y="136" width="354" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok)" />
+      <text x="579" y="154" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--ok)">
+        No Dispute Wheel (Gao–Rexford) ⇒ Unique Convergence!
       </text>
     </svg>
   );
@@ -932,7 +945,7 @@ function BgpDecisionFunnelSvg() {
         Steps 1–4 · Policy &amp; Path Attributes (Top-Down)
       </text>
       {[
-        { y: 45, s: '1. Highest LOCAL_PREF', d: 'Customer 200 > Peer 100 > Provider 50 (AS-wide)', hi: true },
+        { y: 45, s: '1. Highest LOCAL_PREF', d: 'Cust 200 > Peer 100 > Prov 50 (AS-wide)', hi: true },
         { y: 65, s: '2. Shortest AS_PATH', d: 'Fewest AS hops (AS-Prepending inflates backup)', hi: false },
         { y: 85, s: '3. Lowest ORIGIN', d: 'i (IGP/network) < e (EGP) < ? (redistributed)', hi: false },
         { y: 105, s: '4. Lowest MED', d: 'Same neighbor AS only (RFC 4271 §9.1.2.2)', hi: false },
@@ -1029,9 +1042,10 @@ export const routingOspfAndBgpTopic: Topic = {
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                     One administrative network of IP prefixes &amp; routers under a unified policy,
-                    identified globally by an <strong>ASN</strong> (Autonomous System Number) — e.g.,{' '}
-                    <strong>Content Org</strong> (Google), <strong>Transit ISP</strong> (carries
-                    others&apos; traffic), or <strong>Eyeball ISP</strong> (serves home/mobile users).
+                    identified globally by an <strong>ASN</strong> (<em>Autonomous System Number</em>)
+                    — e.g., <strong>Content Org</strong> (Google), <strong>Transit ISP</strong>{' '}
+                    (carries others&apos; traffic), or <strong>Eyeball ISP</strong> (serves
+                    home/mobile users).
                   </div>
                 </div>
                 <div className="panel-box" style={{ borderLeft: '3px solid var(--warn)', padding: '0.55rem 0.8rem' }}>
@@ -1039,10 +1053,13 @@ export const routingOspfAndBgpTopic: Topic = {
                     IGP (Intra-AS) vs. EGP (Inter-AS)
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    <strong>IGP (Interior Gateway Protocol</strong> — OSPF, IS-IS, RIP): runs{' '}
-                    <em>inside</em> one trusted AS to minimize technical link cost.{' '}
-                    <strong>EGP (Exterior Gateway Protocol</strong> — BGP-4): runs <em>between</em>{' '}
-                    competing ASes to enforce contracts &amp; economics.
+                    <strong>IGP (Interior Gateway Protocol)</strong> runs <em>inside</em> one
+                    trusted AS: <strong>OSPF</strong> (<em>Open Shortest Path First</em>, link-state
+                    protocol over IP) or <strong>IS-IS</strong> (<em>Intermediate System to
+                    Intermediate System</em>, link-state protocol over Layer 2).{' '}
+                    <strong>EGP (Exterior Gateway Protocol)</strong> runs <em>between</em>{' '}
+                    competing ASes via <strong>BGP</strong> (<em>Border Gateway Protocol</em> —
+                    the Internet&apos;s inter-domain routing protocol).
                   </div>
                 </div>
               </div>
@@ -1052,24 +1069,27 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                An <strong>Autonomous System (AS)</strong> is a collection of IP prefixes and routers
-                operated under a single administrative organization with a unified routing policy
-                (e.g., Google <code>AS 15169</code>, Cloudflare <code>AS 13335</code>, Comcast{' '}
-                <code>AS 7922</code>), identified globally by a 16-bit or 32-bit{' '}
-                <strong>ASN</strong>.
-              </p>
-              <p>
-                Routing splits cleanly into two tiers because their goals are fundamentally opposite:
+                Walk through the three-AS topology above to see how the two routing tiers work
+                together:
               </p>
               <ul>
                 <li>
-                  <strong>Intra-AS (IGP):</strong> Every router belongs to the same company, trusts
-                  its peers, and minimizes pure technical cost (latency, bandwidth weight, hop
-                  count).
+                  <strong>Inside Each Box (Intra-AS IGP):</strong> Every AS is an administrative
+                  domain identified by its <strong>ASN (Autonomous System Number)</strong> (e.g.,
+                  Content Org <code>AS 15169</code>, Transit ISP <code>AS 3356</code>, Eyeball ISP{' '}
+                  <code>AS 7922</code>). Inside each box, routers like <code>R1</code>,{' '}
+                  <code>R2</code>, and <code>Core</code> belong to the same organization, trust one
+                  another, and run an <strong>IGP (Interior Gateway Protocol)</strong> such as{' '}
+                  <strong>OSPF (Open Shortest Path First)</strong> or <strong>IS-IS</strong> to
+                  minimize pure technical link cost (latency, bandwidth weight).
                 </li>
                 <li>
-                  <strong>Inter-AS (EGP / BGP-4):</strong> Competing networks refuse to expose their
-                  internal fiber layouts and select paths primarily by <strong>money and contracts</strong>,
+                  <strong>Across Dotted Links (Inter-AS EGP / BGP):</strong> Only the green border
+                  routers (<code>BR-A</code>, <code>BR-B1</code>, <code>BR-B2</code>,{' '}
+                  <code>BR-C</code>) speak an <strong>EGP (Exterior Gateway Protocol)</strong> —
+                  exclusively <strong>BGP (Border Gateway Protocol)</strong> on the modern Internet.
+                  Competing companies refuse to expose their internal router maps and instead trade
+                  reachable IP prefixes governed by <strong>commercial contracts and policy</strong>,
                   not shortest physical distance.
                 </li>
               </ul>
@@ -1163,15 +1183,37 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>RIP (Routing Information Protocol)</strong> is the classic Distance Vector
-                implementation: every 30 seconds each router broadcasts its full distance table (cost
-                = hop count, max 15 hops; 16 = unreachable) to direct neighbors.
+                Trace Router <code>A</code>&apos;s Bellman–Ford computation step-by-step on the
+                4-node graph above using{' '}
+                <code>D_x(y) = min_v &#123; c(x,v) + D_v(y) &#125;</code>:
               </p>
+              <ol>
+                <li>
+                  <strong>Round 0 (Direct Links Only):</strong> At startup, Router <code>A</code>{' '}
+                  only knows its own attached link costs: <code>B = 1</code>, <code>C = 7</code>,
+                  and <code>D = ∞</code> (not directly connected).
+                </li>
+                <li>
+                  <strong>Round 1 (Relax Using Neighbor Vectors):</strong> Neighbors <code>B</code>{' '}
+                  and <code>C</code> send their Round-0 vectors. Via <code>B</code>,{' '}
+                  <code>A</code> checks <code>c(A,B) + D_B(C) = 1 + 2 = 3</code> — beating direct
+                  link <code>7</code>, so <code>A</code> updates <code>Dest C: 3 (via B)</code>.
+                  Via <code>C</code>, <code>A</code> hears <code>D_C(D) = 1</code>, giving{' '}
+                  <code>7 + 1 = 8</code> to <code>D</code>.
+                </li>
+                <li>
+                  <strong>Round 2 (Second-Hop Propagation):</strong> Meanwhile in Round 1,{' '}
+                  <code>B</code> discovered <code>D</code> via <code>C</code> at cost{' '}
+                  <code>2 + 1 = 3</code>. When <code>B</code> advertises <code>D_B(D) = 3</code>{' '}
+                  in Round 2, <code>A</code> computes <code>1 + 3 = 4 &lt; 8</code> and switches{' '}
+                  <code>Dest D</code> to <code>4 (via B)</code> — reaching full optimal convergence.
+                </li>
+              </ol>
               <p>
-                Distance Vector is delightfully simple to implement and uses tiny state per router,
-                but because each router receives only a bare distance number — <em>without knowing
-                which path produced that number</em> — it harbors a catastrophic failure mode the
-                moment a link breaks.
+                <strong>RIP (Routing Information Protocol)</strong> applies this exact algorithm using
+                hop count (broadcasting every 30 s, max 15 hops; <code>16 = ∞</code>). Because each
+                router sees only a bare scalar cost — without knowing which path produced it —
+                link failures trigger the catastrophic loop shown on the next slide.
               </p>
             </>
           ),
@@ -1224,10 +1266,30 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the root cause of Count-to-Infinity: <strong>lack of path visibility</strong>.
-                Router B only sees the scalar number <code>2</code> from A (or <code>3</code> from
-                D), never the actual chain <code>D → A → B → C</code>.
+                Walk through both panels in the diagram above to see why &ldquo;routing by rumor&rdquo;
+                breaks when a link disappears:
               </p>
+              <ol>
+                <li>
+                  <strong>Left Panel (2-Node Ping-Pong Loop &amp; Poison Reverse):</strong> Before{' '}
+                  <code>B—C</code> cuts, <code>A</code> reached <code>C</code> via <code>B</code>{' '}
+                  at cost <code>2</code>. The instant <code>B—C</code> breaks, <code>B</code> drops
+                  its direct route and hears <code>A</code> still advertising <code>D_A(C) = 2</code>.
+                  Blind to the fact that <code>A</code>&apos;s route went through <code>B</code>,{' '}
+                  <code>B</code> sets <code>D_B(C) = 1 + 2 = 3</code>, prompting <code>A</code> to
+                  update to <code>4</code>, bouncing slowly up to <code>∞ = 16</code>.{' '}
+                  <strong>Split Horizon / Poison Reverse</strong> stops this 2-node loop by having{' '}
+                  <code>A</code> advertise <code>D_A(C) = ∞</code> back to <code>B</code>.
+                </li>
+                <li>
+                  <strong>Right Panel (3-Node Triangle Breaks Poison Reverse):</strong> In triangle{' '}
+                  <code>A—B—D—A</code>, <code>A</code> learned <code>C</code> from <code>B</code>,
+                  so <code>A</code> legally advertises <code>C</code> (cost 2) to <code>D</code>{' '}
+                  over link <code>A—D</code> (different neighbor!). When <code>B—C</code> cuts,{' '}
+                  <code>D</code> still advertises <code>C</code> (cost 3) to <code>B</code>, so{' '}
+                  <code>B</code> adopts <code>D</code> (cost 4) and creates a 3-hop forwarding loop.
+                </li>
+              </ol>
               <Callout kind="invariant" title="Two Classic Fixes — Defining Modern Routing">
                 Computer networking solved Count-to-Infinity in two completely different ways:
                 <ul style={{ margin: '0.35rem 0 0', paddingLeft: '1.15rem' }}>
@@ -1307,20 +1369,30 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                Why doesn&apos;t OSPF suffer from Count-to-Infinity? Because routers never forward
-                secondhand path summaries inside an area — they only originate LSAs describing their{' '}
-                <em>own directly attached interfaces</em>. The instant link <code>B—C</code> fails,
-                Router B floods a new LSA (incrementing its 32-bit sequence number) omitting{' '}
-                <code>C</code>; every router removes edge <code>B—C</code> from its LSDB and
-                independently runs Dijkstra on the accurate graph.
+                Walk through both panels of the Link-State diagram above:
               </p>
-              <Callout kind="production" title="Hierarchical OSPF Areas (Scaling Beyond ~500 Routers)">
-                Flooding LSAs across 10,000 routers and running Dijkstra on every single link flap
-                would melt router CPUs. OSPF partitions large ASes into two-tier{' '}
-                <strong>Areas</strong> connected via <strong>Area Border Routers (ABRs)</strong> to
-                a central backbone (<strong>Area 0</strong>). Topology changes stay localized inside
-                their area, while ABRs inject compact CIDR summary prefixes across Area 0.
-              </Callout>
+              <ol>
+                <li>
+                  <strong>Left Panel (Reliable LSA Flooding → Identical LSDB):</strong> Routers
+                  first discover neighbors with periodic <code>Hello</code> packets, then each
+                  router originates a <strong>Link-State Advertisement (LSA)</strong> describing{' '}
+                  <em>only its own directly attached links</em> — e.g., <code>LSA(B)</code> lists{' '}
+                  <code>A(1), C(2)</code> with sequence number <code>42</code>. Every router floods
+                  received LSAs reliably across the area so <code>A</code>, <code>B</code>, and{' '}
+                  <code>C</code> hold 100% identical <strong>LSDBs</strong>. When link{' '}
+                  <code>B—C</code> fails, <code>B</code> floods <code>Seq# 43</code> omitting{' '}
+                  <code>C</code>, and every router deletes edge <code>B—C</code> immediately —
+                  eliminating Count-to-Infinity completely.
+                </li>
+                <li>
+                  <strong>Right Panel (Scaling via Hierarchical OSPF Areas):</strong> Flooding LSAs
+                  and re-running Dijkstra across 10,000 routers on every link flap would overload
+                  CPUs. Partitioning into <strong>Areas</strong> connected via{' '}
+                  <strong>Area Border Routers (ABRs)</strong> to backbone <strong>Area 0</strong>{' '}
+                  keeps local link flaps inside Area 1 or Area 2 while ABRs inject compact CIDR
+                  summaries across Area 0.
+                </li>
+              </ol>
             </>
           ),
         },
@@ -1420,11 +1492,30 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare this trace directly against Bellman–Ford two slides earlier: both compute
-                the exact same optimal costs (<code>B:1, C:3, D:4</code>), but Dijkstra runs{' '}
-                <em>entirely locally</em> inside Router A&apos;s CPU in microseconds once the LSDB
-                matches, whereas Bellman–Ford required multiple rounds of neighbor-to-neighbor
-                message exchanges and suffers from Count-to-Infinity on outages.
+                Follow the <code>StateTrace</code> above step-by-step on the shared 4-node graph
+                from Bellman–Ford:
+              </p>
+              <ol>
+                <li>
+                  <strong>Init:</strong> Lock source <code>A</code> into visited set{' '}
+                  <code>N′ = &#123;A&#125;</code> and seed direct neighbor costs from the LSDB:{' '}
+                  <code>D(B)=1</code>, <code>D(C)=7</code>, <code>D(D)=∞</code>.
+                </li>
+                <li>
+                  <strong>Steps 1–3 (Greedy Min-Heap Pop &amp; Relax):</strong> Pop the smallest
+                  unvisited node <code>B (1)</code> and relax edge <code>B—C</code>:{' '}
+                  <code>1 + 2 = 3 &lt; 7</code>, improving <code>D(C)</code> to <code>3 via B</code>.
+                  Next pop <code>C (3)</code> and relax <code>C—D</code>:{' '}
+                  <code>3 + 1 = 4 &lt; ∞</code>, setting <code>D(D) = 4 via B</code> (inheriting{' '}
+                  <code>C</code>&apos;s first hop). Finally pop <code>D (4)</code> and compile the
+                  green Shortest-Path Tree (SPT) into the FIB, ignoring the costly <code>A—C</code>{' '}
+                  (<code>7</code>) link.
+                </li>
+              </ol>
+              <p>
+                Both Bellman–Ford and Dijkstra yield identical optimal costs (<code>B:1, C:3, D:4</code>),
+                but Dijkstra runs locally on Router A&apos;s CPU in microseconds from a synchronized
+                LSDB instead of trading multi-round neighbor rumors.
               </p>
               <Callout kind="production" title="ECMP Hashing & Flow Affinity">
                 When two paths have equal OSPF cost (e.g., dual 100G spine links), routers install
@@ -1477,10 +1568,28 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                This is why virtually no production backbone runs Distance Vector RIP anymore —
-                Link-State (OSPF or IS-IS) is the universal Intra-AS standard for enterprise, cloud,
-                and carrier networks.
+                Trace both protocols step-by-step right after link <code>B—C</code> breaks:
               </p>
+              <ul>
+                <li>
+                  <strong>Why RIP with Poison Reverse still loops:</strong> Before the failure,{' '}
+                  <code>A</code> and <code>D</code> reached subnet <code>C</code> through{' '}
+                  <code>B</code> at cost <code>2</code>. Because <code>A</code> and <code>D</code>{' '}
+                  are connected by edge <code>A—D</code> (not the link toward <code>B</code>), Split
+                  Horizon does not block <code>A</code> from advertising <code>C</code> to{' '}
+                  <code>D</code>. Once <code>B—C</code> cuts, <code>D</code> still holds a stale
+                  cost-2/3 entry via <code>A</code> and advertises it to <code>B</code> — causing{' '}
+                  <code>B</code> to route toward <code>D → A → B</code> in a 3-node Count-to-Infinity
+                  loop!
+                </li>
+                <li>
+                  <strong>Why OSPF converges in one LSA flood:</strong> <code>B</code> originates an
+                  updated LSA deleting edge <code>B—C</code>. Every router removes that edge from
+                  its identical LSDB, re-runs Dijkstra, and marks <code>C</code> unreachable
+                  immediately. This is why Link-State (OSPF / IS-IS) replaced RIP in production
+                  backbones.
+                </li>
+              </ul>
             </>
           ),
         },
@@ -1562,8 +1671,11 @@ export const routingOspfAndBgpTopic: Topic = {
                   </span>
                 </div>
                 <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '0.3rem' }}>
-                  <strong>NLRI</strong> = Network Layer Reachability Information (the announced CIDR
-                  prefix). Higher <code>LOCAL_PREF</code> = preferred internally inside one AS.
+                  <strong>NLRI</strong> = Network Layer Reachability Information (announced CIDR
+                  prefix). Higher <code>LOCAL_PREF</code> = preferred inside one AS. Below:{' '}
+                  <strong>FRR</strong> (Free Range Routing) / <strong>BIRD</strong> daemons program
+                  full <strong>DFZ</strong> (Default-Free Zone — core Internet tables with no{' '}
+                  <code>0.0.0.0/0</code> default) routes into the fast-path FIB.
                 </div>
               </div>
 
@@ -1575,8 +1687,8 @@ export const routingOspfAndBgpTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Each AS prepends its own ASN to <code>AS_PATH</code> before exporting across
-                      AS borders (<strong>eBGP</strong>, next slide). If <code>AS 3356</code> sees
-                      its own ASN already inside <code>AS_PATH</code>, it{' '}
+                      AS borders (<strong>eBGP</strong> — External BGP, next slide). If{' '}
+                      <code>AS 3356</code> sees its own ASN already inside <code>AS_PATH</code>, it{' '}
                       <strong>immediately discards it</strong> — zero Count-to-Infinity and zero
                       leaked internal OSPF maps!
                     </p>
@@ -1654,14 +1766,15 @@ export const routingOspfAndBgpTopic: Topic = {
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderLeft: '3px solid var(--accent)', padding: '0.55rem 0.8rem' }}>
-                    <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
-                      eBGP (Between ASes) vs. iBGP (Inside One AS)
+                    <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem', textTransform: 'none' }}>
+                      eBGP (External BGP) vs. iBGP (Internal BGP)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>eBGP</strong> connects <em>different</em> ASNs (1-hop <code>TTL=1</code>,
-                      prepends local ASN to <code>AS_PATH</code>, sets <code>NEXT_HOP</code>).{' '}
-                      <strong>iBGP</strong> distributes routes inside the <em>same</em> ASN without
-                      touching <code>AS_PATH</code> — so Split-Horizon bans relaying iBGP→iBGP!
+                      <strong>eBGP (External BGP)</strong> connects <em>different</em> ASNs (1-hop{' '}
+                      <code>TTL=1</code>, prepends local ASN to <code>AS_PATH</code>, sets{' '}
+                      <code>NEXT_HOP</code>). <strong>iBGP (Internal BGP)</strong> distributes
+                      routes inside the <em>same</em> ASN without touching <code>AS_PATH</code> — so
+                      Split-Horizon bans relaying iBGP→iBGP!
                     </div>
                   </div>
                 </Fragment>
@@ -1770,16 +1883,35 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                In intra-domain OSPF, all routers minimize an additive scalar metric, so Dijkstra is guaranteed to
-                converge. In BGP, each AS applies arbitrary local preferences <code>λᵤ</code>. If three ASes
-                form a <strong>Dispute Wheel</strong>—where each AS prefers routing through its clockwise
-                neighbor over its direct link to AS 0—the network enters a permanent <strong>Bad Gadget</strong>{' '}
-                oscillation cycle with zero stable equilibrium!
+                Walk through the <strong>Bad Gadget</strong> dispute wheel on the left and the
+                5-step oscillation loop on the right:
               </p>
+              <ol>
+                <li>
+                  <strong>Cyclic Policy Preferences:</strong> Unlike OSPF, where every router
+                  minimizes the same additive metric, BGP allows each AS <code>u</code> to set
+                  arbitrary local preference rankings <code>λᵤ(P)</code>. In the 3-AS wheel,{' '}
+                  <code>AS 1</code> prefers routing clockwise via <code>AS 2</code> (
+                  <code>[1,2,0] ≻ [1,0]</code>), <code>AS 2</code> prefers via <code>AS 3</code>,
+                  and <code>AS 3</code> prefers via <code>AS 1</code>.
+                </li>
+                <li>
+                  <strong>Why Convergence Fails (Steps 1–5):</strong> Suppose <code>AS 1</code>{' '}
+                  picks <code>[1,2,0]</code> while <code>AS 2</code> uses direct <code>[2,0]</code>.
+                  <code>AS 3</code> cannot use <code>[3,1,2,0]</code> (disallowed) so it settles
+                  for <code>[3,0]</code>. Seeing <code>[3,0]</code>, <code>AS 2</code> switches to{' '}
+                  <code>[2,3,0]</code>, which breaks <code>AS 1</code>&apos;s path, forcing{' '}
+                  <code>AS 1</code> back to <code>[1,0]</code> — which lets <code>AS 3</code>{' '}
+                  grab <code>[3,1,0]</code>, repeating forever!
+                </li>
+              </ol>
               <Callout kind="invariant" title="Bridge to Gao–Rexford (Next Slide)">
-                Why doesn&apos;t the real Internet oscillate like Bad Gadget? Because commercial economics
-                (<strong>Gao–Rexford, 2001</strong>: Customer &gt; Peer &gt; Provider + Valley-Free export on an
-                acyclic customer–provider DAG) strictly forbids Dispute Wheels—guaranteeing a unique stable path!
+                Griffin, Shepherd &amp; Wilfong (2002) proved that testing general SPP solvability
+                is <strong>NP-complete</strong>, and absence of any Dispute Wheel guarantees a
+                unique stable solution. Why doesn&apos;t the real Internet oscillate? Because
+                commercial economics (<strong>Gao–Rexford, 2001</strong>: Customer &gt; Peer &gt;
+                Provider + Valley-Free export on an acyclic customer–provider DAG) strictly forbids
+                Dispute Wheels!
               </Callout>
             </>
           ),
@@ -1878,10 +2010,12 @@ export const routingOspfAndBgpTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="lab-banner lab-banner--warn" style={{ fontSize: '0.78rem', height: '100%' }}>
                     <span>
-                      <strong>Hot-Potato vs. Cold-Potato:</strong> Step 6 (Hot-Potato) dumps
-                      traffic to peers early to save ISP fiber cost. Content giants (Google, Meta,
-                      Cloudflare) instead keep traffic on their own private WAN (<strong>Cold-Potato</strong>)
-                      for predictable latency.
+                      <strong>MED &amp; Hot-Potato vs. Cold-Potato:</strong> Step 4{' '}
+                      <strong>MED</strong> (<em>Multi-Exit Discriminator</em> — optional hint to a
+                      neighbor AS on which ingress link to pick) ties only within the same neighbor
+                      AS. Step 6 (<strong>Hot-Potato</strong>) dumps traffic to peers early to save
+                      ISP fiber cost, whereas content giants keep traffic on their own WAN (
+                      <strong>Cold-Potato</strong>) for predictable latency.
                     </span>
                   </div>
                 </Fragment>
@@ -2008,16 +2142,42 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly this example connects OSPF and BGP: OSPF shows up TWICE in the
-                BGP decision process — first at <strong>Step 0</strong> (is the border router&apos;s
-                loopback even reachable?) and again at <strong>Step 6</strong> (which border router
-                is closest internally via Hot-Potato?).
+                Walk step-by-step through the elimination cascade above for{' '}
+                <code>198.51.100.0/24</code>:
               </p>
+              <ol>
+                <li>
+                  <strong>Initial Candidates:</strong> The router holds four <code>Adj-RIB-In</code>{' '}
+                  routes for the identical <code>/24</code> prefix: Backup Peer <code>A</code>, Paid
+                  Provider <code>B</code>, Customer NYC <code>C</code>, and Customer Ashburn{' '}
+                  <code>D</code>.
+                </li>
+                <li>
+                  <strong>Step 0 (Reachable NEXT_HOP):</strong> Route <code>A</code> has a 1-hop{' '}
+                  <code>AS_PATH</code>, but its border router&apos;s loopback is unreachable in
+                  OSPF (<code>IGP=DOWN</code>). BGP discards <code>A</code> immediately so packets
+                  never blackhole toward a dead exit.
+                </li>
+                <li>
+                  <strong>Step 1 (LOCAL_PREF Beats AS_PATH):</strong> Customer routes{' '}
+                  <code>C</code> and <code>D</code> carry <code>LOCAL_PREF=200</code>, beating
+                  Paid Provider <code>B</code> (<code>LP=50</code>) even though <code>B</code> has
+                  a shorter 2-hop <code>AS_PATH</code> (money outranks hop count).
+                </li>
+                <li>
+                  <strong>Steps 2–5 Tie → Step 6 (Hot-Potato IGP Cost):</strong> <code>C</code> and{' '}
+                  <code>D</code> tie on <code>AS_PATH=4</code>, <code>ORIGIN=i</code>, no{' '}
+                  <code>MED</code>, and both are <code>iBGP</code>. Step 6 picks Ashburn{' '}
+                  <code>D</code> because its internal OSPF cost (<code>4</code>) is lower than NYC
+                  (<code>15</code>) — installing <code>D</code> into <code>Loc-RIB</code> and the
+                  FIB.
+                </li>
+              </ol>
               <p>
-                And remember the LPM invariant: if a 5th route for <code>198.51.100.0/25</code>{' '}
-                existed from Paid Provider B, BGP would NOT compare it against the <code>/24</code>{' '}
-                routes — both <code>/24</code> (via D) and <code>/25</code> (via B) would enter the
-                FIB, and LPM would send <code>198.51.100.10</code> out Provider B!
+                Remember the LPM invariant: if a 5th route for <code>198.51.100.0/25</code> existed
+                from Provider <code>B</code>, BGP would NOT compare it against the <code>/24</code>{' '}
+                routes — both would enter the FIB, and LPM would send <code>198.51.100.10</code> out
+                Provider <code>B</code>!
               </p>
             </>
           ),
@@ -2090,12 +2250,40 @@ export const routingOspfAndBgpTopic: Topic = {
             },
           ],
           notes: (
-            <Callout kind="production" title="Scrubbing Untrusted Ingress Communities">
-              Never accept untrusted BGP communities blindly from peers — always{' '}
-              <strong>scrub internal policy communities at eBGP ingress</strong>, or an external
-              party could tag a route with your internal <code>BLACKHOLE</code> or high-
-              <code>LOCAL_PREF</code> community!
-            </Callout>
+            <>
+              <p>
+                Walk through the two operational levers shown in the diagram and cards above:
+              </p>
+              <ol>
+                <li>
+                  <strong>BGP Communities &amp; Large Communities (Traffic Engineering):</strong>{' '}
+                  Communities are transitive metadata tags attached to BGP routes. Classic 32-bit
+                  communities (<code>ASN:Value</code>, RFC 1997) fit 16-bit ASNs, while 96-bit{' '}
+                  <strong>Large Communities</strong> (<code>Global:Data1:Data2</code>, RFC 8092)
+                  support modern 32-bit ASNs. A customer can ask an upstream ISP to deprioritize a
+                  backup path (e.g., <code>3356:80</code> = set lower <code>LOCAL_PREF</code>) or
+                  attach well-known <code>NO_EXPORT</code> to keep a prefix from leaking beyond the
+                  neighbor AS.
+                </li>
+                <li>
+                  <strong>RTBH Walkthrough (Diagram Left → Center → Right):</strong> When{' '}
+                  <code>203.0.113.99/32</code> inside Victim <code>AS 64500</code> is overwhelmed by
+                  a volumetric DDoS flood, the victim announces that exact <code>/32</code> over
+                  eBGP tagged with well-known community <code>65535:666</code> (
+                  <code>BLACKHOLE</code>, RFC 7999). The Upstream ISP&apos;s border ASIC matches{' '}
+                  <code>65535:666</code> and rewrites <code>NEXT_HOP → Null0</code> (discard
+                  interface), dropping the flood at line rate at the ISP edge. Your uplink fiber
+                  stays clean for every other IP, at the cost of taking the attacked{' '}
+                  <code>/32</code> completely offline.
+                </li>
+              </ol>
+              <Callout kind="production" title="Scrubbing Untrusted Ingress Communities">
+                Never accept untrusted BGP communities blindly from peers — always{' '}
+                <strong>scrub internal policy communities at eBGP ingress</strong>, or an external
+                party could tag a route with your internal <code>BLACKHOLE</code> or high-
+                <code>LOCAL_PREF</code> community!
+              </Callout>
+            </>
           ),
         },
         {
@@ -2130,9 +2318,10 @@ export const routingOspfAndBgpTopic: Topic = {
                       2. BGP Unnumbered (RFC 8950 / RFC 5549)
                     </div>
                     <p style={{ margin: '0 0 0.3rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Eliminates provisioning thousands of IPv4 <code>/30</code> or <code>/31</code>{' '}
-                      point-to-point subnets in Leaf-Spine Clos fabrics: switches auto-peer via IPv6
-                      Link-Local RAs and advertise IPv4 prefixes over an IPv6 <code>NEXT_HOP</code>!
+                      Eliminates manual <strong>IPAM</strong> (<em>IP Address Management</em>) for
+                      thousands of IPv4 <code>/30</code> or <code>/31</code> point-to-point subnets
+                      in Leaf-Spine Clos fabrics: switches auto-peer via IPv6 Link-Local RAs and
+                      advertise IPv4 prefixes over an IPv6 <code>NEXT_HOP</code>!
                     </p>
                   </div>
                 </Fragment>
@@ -2155,11 +2344,38 @@ export const routingOspfAndBgpTopic: Topic = {
             },
           ],
           notes: (
-            <Callout kind="production" title="TCAM Slot Budgets & Validation in FlowSpec">
-              BGP FlowSpec rules consume scarce router TCAM ACL slots (typically only a few thousand
-              entries per ASIC), so operators enforce strict rule budgets and validation checks (RFC
-              8955 requires the FlowSpec announcer to also own the best unicast route to that prefix).
-            </Callout>
+            <>
+              <p>
+                Walk through the two modern Multi-Protocol BGP (MP-BGP) capabilities shown side-by-side
+                in the diagram above:
+              </p>
+              <ol>
+                <li>
+                  <strong>Left Panel — BGP FlowSpec (RFC 8955):</strong> RTBH (<code>65535:666</code>)
+                  drops <em>all</em> traffic to a victim IP. <strong>FlowSpec</strong> upgrades BGP
+                  to carry 12-tuple match+action rules (e.g.,{' '}
+                  <code>dst 203.0.113.99/32 + UDP/53 + length &gt; 512 B → DROP or Police 1 Mbps</code>)
+                  that border routers compile directly into ASIC TCAM ACLs — dropping DNS
+                  amplification floods while keeping legitimate HTTPS/443 users online.
+                </li>
+                <li>
+                  <strong>Right Panel — BGP Unnumbered (RFC 8950 / RFC 5549):</strong> In a
+                  10,000-link Leaf-Spine datacenter Clos fabric, assigning and tracking an IPv4{' '}
+                  <code>/31</code> subnet for every cable is an <strong>IPAM</strong> (IP Address
+                  Management) nightmare. With BGP Unnumbered, switches listen for IPv6 Link-Local
+                  Router Advertisements (<code>fe80::…</code>) on raw interfaces (<code>eth0</code> /{' '}
+                  <code>swp1</code>), spin up BGP automatically, and advertise IPv4 NLRI prefixes
+                  with an IPv6 <code>NEXT_HOP</code> — letting thousands of switches share one
+                  identical configuration template!
+                </li>
+              </ol>
+              <Callout kind="production" title="TCAM Slot Budgets & Validation in FlowSpec">
+                BGP FlowSpec rules consume scarce router TCAM ACL slots (typically only a few
+                thousand entries per ASIC), so operators enforce strict rule budgets and validation
+                checks (RFC 8955 requires the FlowSpec announcer to also own the best unicast route
+                to that prefix).
+              </Callout>
+            </>
           ),
         },
         {
@@ -2203,9 +2419,31 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                Mastering this exact distinction — <strong>Control-Plane BGP Best-Path per exact
+                Separate the two routing stages cleanly for packets <code>X</code> and{' '}
+                <code>Y</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Packet X (<code>203.0.112.10</code> — Matches Only <code>/22</code>):</strong>{' '}
+                  BGP runs its best-path cascade across the three announcements for{' '}
+                  <code>203.0.112.0/22</code> (routes 1, 2, 3). Step 1 (<code>LOCAL_PREF</code>)
+                  drops Provider <code>P1</code> (<code>LP 50 &lt; 200</code>) despite its 1-hop{' '}
+                  <code>AS_PATH</code>; Step 6 (Hot-Potato) breaks the tie between Customer{' '}
+                  <code>C-East</code> and <code>C-West</code> using lowest IGP cost (<code>3 &lt; 12</code>),
+                  installing <code>203.0.112.0/22 → C-West</code>.
+                </li>
+                <li>
+                  <strong>Packet Y (<code>203.0.113.42</code> — Matches Both <code>/22</code> and <code>/24</code>):</strong>{' '}
+                  Route 4 is for a <em>different prefix</em> (<code>203.0.113.0/24</code>), so BGP
+                  never compares its <code>LOCAL_PREF 50</code> against <code>C-West</code>&apos;s{' '}
+                  <code>200</code>. Both entries go into the FIB, and Data-Plane Longest Prefix
+                  Match sends <code>Y</code> out Provider <code>P2</code>!
+                </li>
+              </ol>
+              <p>
+                Mastering this distinction — <strong>Control-Plane BGP Best-Path per exact
                 prefix</strong> vs. <strong>Data-Plane LPM across overlapping prefixes</strong> — is
-                the key to understanding every major BGP prefix hijack in Section 3.2.3!
+                the key to understanding every BGP prefix hijack in Section 3.2.3.
               </p>
             </>
           ),
@@ -2378,8 +2616,17 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                Compare the three IP delivery models:
+                Walk through the Anycast diagram above: all three edge PoPs (Ashburn, Frankfurt, and
+                Tokyo) originate the exact same <code>1.1.1.0/24</code> prefix from{' '}
+                <code>AS 13335</code>. Standard BGP best-path selection (shortest{' '}
+                <code>AS_PATH</code> and Hot-Potato IGP exit) automatically routes the NYC user to
+                Ashburn (<code>~12 ms</code>) and the Berlin user to Frankfurt (<code>~9 ms</code>).
+                When the Tokyo PoP goes offline for maintenance and sends a <code>BGP WITHDRAW</code>,
+                Tokyo users automatically drain to the next topologically closest live PoP
+                (Frankfurt) within seconds — without waiting for cached <strong>DNS TTL</strong>{' '}
+                (Time-To-Live expiration timers, Ch 6) to expire.
               </p>
+              <p>Compare the three IP delivery models:</p>
               <ul>
                 <li>
                   <strong>Unicast:</strong> 1 IP → 1 specific destination host.
@@ -2398,9 +2645,8 @@ export const routingOspfAndBgpTopic: Topic = {
               </ul>
               <Callout kind="production" title="Zero DNS TTL Failover Delay">
                 Unlike DNS-based load balancing — which forces clients to wait for cached{' '}
-                <strong>DNS TTL</strong> (Time-To-Live expiration timers, Ch 6) — pulling an Anycast
-                CDN (Content Delivery Network) PoP out of rotation takes only BGP{' '}
-                <code>WITHDRAW</code> propagation (~seconds).
+                <strong>DNS TTL</strong> timers — pulling an Anycast CDN (Content Delivery Network)
+                PoP out of rotation takes only BGP <code>WITHDRAW</code> propagation (~seconds).
               </Callout>
             </>
           ),
@@ -2421,11 +2667,13 @@ export const routingOspfAndBgpTopic: Topic = {
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ borderTop: '3px solid var(--ok)', padding: '0.55rem 0.8rem', height: '100%' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.2rem' }}>
-                      RPKI ROV (RFC 6811): Deployed Widely Today
+                      RPKI ROV (Route Origin Validation, RFC 6811): Deployed Today
                     </div>
                     <ul style={{ margin: 0, paddingLeft: '1.05rem', fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       <li>
-                        Stops wrong-origin &amp; sub-prefix hijacks (e.g., YouTube 2008{' '}
+                        <strong>ROV (Route Origin Validation)</strong> checks announcements against
+                        signed <strong>ROAs (Route Origin Authorizations)</strong> — stopping
+                        wrong-origin &amp; sub-prefix hijacks (e.g., YouTube 2008{' '}
                         <code>/24</code> vs. <code>/22</code>) with zero per-packet router crypto!
                       </li>
                       <li>
@@ -2624,14 +2872,31 @@ export const routingOspfAndBgpTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how combining a <strong>strict <code>maxLength</code></strong> ROA (RFC 9319,
-                matching the exact originated prefix) with <strong>RPKI ROV</strong> eliminates even
-                forged-origin <em>sub-prefix</em> hijacks like option (d)! That leaves exact-prefix
-                forged-origin hijacks and route leaks, which operators mitigate today using{' '}
-                <strong>IRR (Internet Routing Registry) / Peer-Lock prefix filters</strong>,{' '}
-                <strong>max-prefix session caps</strong>, and <strong>ASPA</strong> valley-free
-                verification.
+                Evaluate all four options systematically against CloudCorp&apos;s strict ROA (
+                <code>203.0.112.0/22, maxLength: /22 → AS 15169</code>):
               </p>
+              <ul>
+                <li>
+                  <strong>Options (a) &amp; (b) — Blocked as <code>RPKI Invalid</code>:</strong>{' '}
+                  Both originate from unauthorized ASNs (<code>AS 666</code> and{' '}
+                  <code>AS 9999 ≠ 15169</code>), so ROV drops them immediately.
+                </li>
+                <li>
+                  <strong>Option (d) — Also Blocked as <code>RPKI Invalid</code>:</strong> Even
+                  though <code>AS 666</code> forged <code>15169</code> at the tail of{' '}
+                  <code>AS_PATH</code>, its <code>/24</code> announcement exceeds the ROA&apos;s
+                  strict <code>maxLength: /22</code> (RFC 9319), so ROV still drops it!
+                </li>
+                <li>
+                  <strong>Option (c) — Bypasses Pure ROV (Route Leak):</strong> Because the leaked{' '}
+                  <code>203.0.112.0/22</code> preserves both the exact <code>/22</code> length and
+                  legitimate origin <code>AS 15169</code>, ROV evaluates it as{' '}
+                  <code>RPKI Valid</code>. Defeating route leaks requires{' '}
+                  <strong>IRR (Internet Routing Registry) / Peer-Lock filters</strong>,{' '}
+                  <strong>max-prefix session caps</strong>, and <strong>ASPA</strong> valley-free
+                  path verification.
+                </li>
+              </ul>
             </>
           ),
         },

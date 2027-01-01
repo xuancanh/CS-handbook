@@ -78,7 +78,7 @@ function DnsNamespaceTreeSvg() {
 function DnsCachingAndNdotsSvg() {
   return (
     <svg
-      viewBox="0 0 860 232"
+      viewBox="0 0 860 250"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Negative caching NXDOMAIN trap and Kubernetes ndots:5 DNS lookup amplification"
@@ -121,88 +121,88 @@ function DnsCachingAndNdotsSvg() {
 
       {/* Left Panel: Negative Caching (NXDOMAIN) Trap */}
       <rect
-        x="10"
-        y="10"
-        width="405"
-        height="212"
+        x="12"
+        y="12"
+        width="404"
+        height="226"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
         strokeWidth="1.4"
       />
-      <text x="26" y="34" fontSize="11.5" fontWeight="700" fill="var(--danger)">
+      <text x="28" y="36" fontSize="11.5" fontWeight="700" fill="var(--danger)">
         1. Negative Caching Trap (RFC 2308)
       </text>
-      <text x="26" y="50" fontSize="9.4" fill="var(--text-muted)">
+      <text x="28" y="53" fontSize="9.3" fill="var(--text-muted)">
         Querying before DNS record propagates pins NXDOMAIN in cache!
       </text>
 
-      <rect x="24" y="64" width="377" height="34" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
-      <text x="34" y="80" fontSize="9.5" fontWeight="700" fill="var(--warn)">
+      <rect x="26" y="66" width="376" height="40" rx="6" fill="var(--warn-soft)" stroke="var(--warn-border)" />
+      <text x="38" y="83" fontSize="9.2" fontWeight="700" fill="var(--warn)">
         t = 00:00 — Client queries api-v2.shop.com before deploy finishes
       </text>
-      <text x="34" y="92" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="38" y="98" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Auth NS returns: NXDOMAIN + SOA (MINIMUM = 3600s)
       </text>
 
-      <rect x="24" y="108" width="377" height="36" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="34" y="124" fontSize="9.5" fontWeight="700" fill="var(--danger)">
+      <rect x="26" y="116" width="376" height="40" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="38" y="133" fontSize="9.2" fontWeight="700" fill="var(--danger)">
         t = 00:02 — SRE publishes A record 203.0.113.50 (TTL = 60s)
       </text>
-      <text x="34" y="138" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--danger)">
+      <text x="38" y="148" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--danger)">
         Recursive resolver STILL serves cached NXDOMAIN for 58 min!
       </text>
 
-      <rect x="24" y="156" width="377" height="52" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="34" y="173" fontSize="9.2" fontWeight="700" fill="var(--text)">
+      <rect x="26" y="166" width="376" height="58" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="38" y="184" fontSize="9.1" fontWeight="700" fill="var(--text)">
         Negative TTL = min(SOA RR TTL, SOA MINIMUM)
       </text>
-      <text x="34" y="188" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="38" y="199" fontSize="8.6" fill="var(--text-secondary)">
         • Positive answers obey the record&apos;s own TTL (e.g. 60s).
       </text>
-      <text x="34" y="201" fontSize="8.8" fill="var(--text-secondary)">
+      <text x="38" y="214" fontSize="8.6" fill="var(--text-secondary)">
         • Missing name (NXDOMAIN) or empty type (NODATA) obeys SOA MINIMUM!
       </text>
 
       {/* Right Panel: Kubernetes ndots:5 Amplification */}
       <rect
         x="432"
-        y="10"
-        width="418"
-        height="212"
+        y="12"
+        width="416"
+        height="226"
         rx="10"
         fill="var(--bg-elevated)"
         stroke="var(--border-strong)"
         strokeWidth="1.4"
       />
-      <text x="448" y="34" fontSize="11.5" fontWeight="700" fill="var(--accent)">
+      <text x="448" y="36" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         2. Kubernetes ndots:5 Lookup Amplification
       </text>
-      <text x="448" y="50" fontSize="9.4" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="448" y="53" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Pod queries &quot;api.stripe.com&quot; (2 dots &lt; ndots:5) → search list first!
       </text>
 
       {[
-        { y: 62, q: '1. api.stripe.com.prod.svc.cluster.local', res: 'NXDOMAIN (A + AAAA)', bad: true },
-        { y: 90, q: '2. api.stripe.com.svc.cluster.local', res: 'NXDOMAIN (A + AAAA)', bad: true },
-        { y: 118, q: '3. api.stripe.com.cluster.local', res: 'NXDOMAIN (A + AAAA)', bad: true },
-        { y: 146, q: '4. api.stripe.com.ec2.internal', res: 'NXDOMAIN (A + AAAA)', bad: true },
-        { y: 174, q: '5. api.stripe.com. (absolute FQDN)', res: 'NOERROR · A + AAAA', bad: false },
+        { y: 66, q: '1. api.stripe.com.prod.svc.cluster.local', res: 'NXDOMAIN (A + AAAA)', bad: true },
+        { y: 95, q: '2. api.stripe.com.svc.cluster.local', res: 'NXDOMAIN (A + AAAA)', bad: true },
+        { y: 124, q: '3. api.stripe.com.cluster.local', res: 'NXDOMAIN (A + AAAA)', bad: true },
+        { y: 153, q: '4. api.stripe.com.ec2.internal', res: 'NXDOMAIN (A + AAAA)', bad: true },
+        { y: 182, q: '5. api.stripe.com. (absolute FQDN)', res: 'NOERROR · A + AAAA', bad: false },
       ].map((row) => (
         <g key={row.q}>
           <rect
             x="446"
             y={row.y}
-            width="390"
-            height="23"
+            width="388"
+            height="24"
             rx="5"
             fill={row.bad ? 'var(--danger-soft)' : 'var(--ok-soft)'}
             stroke={row.bad ? 'var(--danger-border)' : 'var(--ok-border)'}
           />
           <text
-            x="454"
+            x="458"
             y={row.y + 15}
-            fontSize="8.8"
+            fontSize="8.5"
             fontFamily="var(--font-mono)"
             fontWeight={row.bad ? '500' : '700'}
             fill={row.bad ? 'var(--text)' : 'var(--ok)'}
@@ -210,10 +210,10 @@ function DnsCachingAndNdotsSvg() {
             {row.q}
           </text>
           <text
-            x="828"
+            x="822"
             y={row.y + 15}
             textAnchor="end"
-            fontSize="8.4"
+            fontSize="8.1"
             fontFamily="var(--font-mono)"
             fontWeight="700"
             fill={row.bad ? 'var(--danger)' : 'var(--ok)'}
@@ -222,7 +222,7 @@ function DnsCachingAndNdotsSvg() {
           </text>
         </g>
       ))}
-      <text x="448" y="212" fontSize="8.8" fontWeight="650" fill="var(--warn)">
+      <text x="448" y="224" fontSize="8.6" fontWeight="650" fill="var(--warn)">
         10 UDP DNS packets per 1 external lookup → CoreDNS + conntrack meltdown!
       </text>
     </svg>
@@ -232,7 +232,7 @@ function DnsCachingAndNdotsSvg() {
 function AnycastDnssecDohSvg() {
   return (
     <svg
-      viewBox="0 0 860 220"
+      viewBox="0 0 860 238"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Anycast DNS root replication, DNSSEC cryptographic chain of trust, and DoH/DoT stub encryption"
@@ -263,96 +263,96 @@ function AnycastDnssecDohSvg() {
       </defs>
 
       {/* Left: Encrypted Stub -> Recursive (DoT / DoH) */}
-      <rect x="10" y="14" width="236" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="128" y="36" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
+      <rect x="12" y="12" width="234" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="129" y="35" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
         Stub ↔ Recursive Privacy
       </text>
-      <rect x="26" y="48" width="204" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="128" y="68" textAnchor="middle" fontSize="9.6" fontWeight="650" fill="var(--text)">
+      <rect x="26" y="48" width="206" height="32" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="129" y="68" textAnchor="middle" fontSize="9.4" fontWeight="650" fill="var(--text)">
         Browser / OS Stub Resolver
       </text>
 
-      <path d="M 128 80 L 128 134" stroke="var(--ok)" strokeWidth="2.5" strokeDasharray="4 3" markerEnd="url(#secArrowOk)" />
-      <rect x="30" y="91" width="196" height="32" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="128" y="105" textAnchor="middle" fontSize="8.3" fontWeight="700" fill="var(--ok)">
-        DoT (DNS/TLS :853) · DoH (DNS/HTTPS :443)
+      <path d="M 129 80 L 129 144" stroke="var(--ok)" strokeWidth="2.5" strokeDasharray="4 3" markerEnd="url(#secArrowOk)" />
+      <rect x="24" y="92" width="210" height="38" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="129" y="108" textAnchor="middle" fontSize="7.9" fontWeight="700" fill="var(--ok)">
+        DoT (DNS/TLS :853) · DoH (HTTPS :443)
       </text>
-      <text x="128" y="117" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
+      <text x="129" y="122" textAnchor="middle" fontSize="7.9" fill="var(--text-muted)">
         Hides queries from Wi-Fi / ISP snoops
       </text>
 
-      <rect x="26" y="140" width="204" height="52" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="128" y="160" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="var(--accent)">
+      <rect x="26" y="148" width="206" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="129" y="170" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--accent)">
         Recursive Resolver (1.1.1.1 / 8.8.8.8)
       </text>
-      <text x="128" y="176" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="129" y="188" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         Validates DNSSEC RRSIG chain
       </text>
 
       {/* Middle: DNSSEC Chain of Trust */}
-      <rect x="262" y="14" width="320" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="422" y="36" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--purple)">
+      <rect x="260" y="12" width="322" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="421" y="35" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--purple)">
         DNSSEC Cryptographic Chain of Trust
       </text>
 
-      <rect x="282" y="48" width="280" height="34" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="422" y="63" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--purple)">
+      <rect x="276" y="48" width="290" height="40" rx="6" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="421" y="64" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--purple)">
         Root (.) Trust Anchor — KSK (Key Signing Key) pinned
       </text>
-      <text x="422" y="76" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="421" y="79" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Signs DS (Delegation Signer) hash of .com DNSKEY
       </text>
 
-      <path d="M 422 82 L 422 98" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#secArrowAccent)" />
+      <path d="M 421 88 L 421 104" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#secArrowAccent)" />
 
-      <rect x="282" y="100" width="280" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="422" y="115" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--accent)">
+      <rect x="276" y="106" width="290" height="40" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="421" y="122" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--accent)">
         TLD (.com) — DNSKEY verified by Root DS hash
       </text>
-      <text x="422" y="128" textAnchor="middle" fontSize="8" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="421" y="137" textAnchor="middle" fontSize="7.9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Signs DS (hash of example.com DNSKEY)
       </text>
 
-      <path d="M 422 134 L 422 150" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#secArrowAccent)" />
+      <path d="M 421 146 L 421 162" stroke="var(--accent)" strokeWidth="1.8" markerEnd="url(#secArrowAccent)" />
 
-      <rect x="282" y="152" width="280" height="40" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="422" y="168" textAnchor="middle" fontSize="8.9" fontWeight="700" fill="var(--ok)">
+      <rect x="276" y="164" width="290" height="46" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="421" y="182" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--ok)">
         Authoritative — RRSIG (Record Signature) over RRset
       </text>
-      <text x="422" y="182" textAnchor="middle" fontSize="8.2" fill="var(--text-secondary)">
+      <text x="421" y="198" textAnchor="middle" fontSize="8.1" fill="var(--text-secondary)">
         Defeats Kaminsky spoofing (integrity, NOT encryption!)
       </text>
 
       {/* Right: BGP Anycast Root Scaling */}
-      <rect x="598" y="14" width="252" height="192" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="724" y="36" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--teal)">
+      <rect x="596" y="12" width="252" height="214" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="722" y="35" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--teal)">
         BGP Anycast Root Scaling
       </text>
-      <rect x="616" y="48" width="216" height="38" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="724" y="64" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="var(--teal)">
+      <rect x="612" y="48" width="220" height="42" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="722" y="65" textAnchor="middle" fontSize="9.4" fontWeight="700" fill="var(--teal)">
         13 Root Letters (A–M)
       </text>
-      <text x="724" y="78" textAnchor="middle" fontSize="8.2" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="722" y="80" textAnchor="middle" fontSize="8.1" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         e.g. k.root-servers.net = 193.0.14.129
       </text>
 
-      <g fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="650">
-        <rect x="616" y="102" width="66" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-        <text x="649" y="122" textAnchor="middle" fill="var(--text)">Tokyo POP</text>
+      <g fontSize="8.2" fontFamily="var(--font-mono)" fontWeight="650">
+        <rect x="612" y="106" width="70" height="36" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+        <text x="647" y="128" textAnchor="middle" fill="var(--text)">Tokyo PoP</text>
 
-        <rect x="691" y="102" width="66" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-        <text x="724" y="122" textAnchor="middle" fill="var(--text)">Frankfurt</text>
+        <rect x="687" y="106" width="70" height="36" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+        <text x="722" y="128" textAnchor="middle" fill="var(--text)">Frankfurt</text>
 
-        <rect x="766" y="102" width="66" height="32" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
-        <text x="799" y="122" textAnchor="middle" fill="var(--text)">Virginia</text>
+        <rect x="762" y="106" width="70" height="36" rx="5" fill="var(--bg-subtle)" stroke="var(--border-strong)" />
+        <text x="797" y="128" textAnchor="middle" fill="var(--text)">Virginia</text>
       </g>
 
-      <rect x="616" y="148" width="216" height="44" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="724" y="165" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--text)">
+      <rect x="612" y="158" width="220" height="52" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="722" y="179" textAnchor="middle" fontSize="9.1" fontWeight="700" fill="var(--text)">
         1,700+ Global Physical Instances
       </text>
-      <text x="724" y="180" textAnchor="middle" fontSize="8.2" fill="var(--text-muted)">
-        BGP routes each user to nearest POP (&lt;10 ms)
+      <text x="722" y="196" textAnchor="middle" fontSize="8.1" fill="var(--text-muted)">
+        BGP routes each user to nearest PoP (&lt;10 ms)
       </text>
     </svg>
   );
@@ -625,7 +625,7 @@ function Tls13KeyScheduleSvg() {
 function TlsPkiProductionSvg() {
   return (
     <svg
-      viewBox="0 0 860 202"
+      viewBox="0 0 860 226"
       style={{ width: '100%', height: 'auto', display: 'block' }}
       role="img"
       aria-label="Production TLS PKI lifecycle covering X.509 trust chains, CAA DNS gating, ACME automation, Certificate Transparency logs, and OCSP Stapling versus CRLite revocation"
@@ -637,98 +637,98 @@ function TlsPkiProductionSvg() {
       </defs>
 
       {/* Panel 1: Chain + CAA */}
-      <rect x="10" y="10" width="260" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="140" y="31" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--purple)">
+      <rect x="12" y="12" width="258" height="202" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="141" y="34" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--purple)">
         1. Trust Chain &amp; DNS CAA Gate
       </text>
-      <rect x="26" y="42" width="228" height="28" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-      <text x="140" y="60" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--purple)">
+      <rect x="26" y="45" width="230" height="30" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+      <text x="141" y="64" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--purple)">
         Root CA (ISRG Root X1 in Trust Store)
       </text>
-      <path d="M 140 70 L 140 82" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#prodPkiArr)" />
-      <rect x="26" y="84" width="228" height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="140" y="102" textAnchor="middle" fontSize="8.6" fontWeight="700" fill="var(--accent)">
+      <path d="M 141 75 L 141 88" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#prodPkiArr)" />
+      <rect x="26" y="90" width="230" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="141" y="109" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="var(--accent)">
         Intermediate CA (R10 / E5)
       </text>
-      <path d="M 140 112 L 140 124" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#prodPkiArr)" />
-      <rect x="26" y="126" width="228" height="26" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="140" y="143" textAnchor="middle" fontSize="8.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+      <path d="M 141 120 L 141 133" stroke="var(--accent)" strokeWidth="1.6" markerEnd="url(#prodPkiArr)" />
+      <rect x="26" y="135" width="230" height="28" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="141" y="153" textAnchor="middle" fontSize="8.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
         Leaf Cert (90d): shop.example.com
       </text>
-      <text x="140" y="172" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+      <text x="141" y="182" textAnchor="middle" fontSize="7.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
         DNS CAA: 0 issue &quot;letsencrypt.org&quot;
       </text>
-      <text x="140" y="184" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)">
+      <text x="141" y="198" textAnchor="middle" fontSize="7.4" fill="var(--text-muted)">
         Blocks unauthorized CAs from issuing!
       </text>
 
       {/* Panel 2: ACME + CT */}
-      <rect x="284" y="10" width="286" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="427" y="31" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
+      <rect x="284" y="12" width="286" height="202" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="427" y="34" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--ok)">
         2. ACME (RFC 8555) &amp; CT (RFC 9162)
       </text>
 
-      <rect x="298" y="42" width="258" height="62" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="308" y="58" fontSize="8.7" fontWeight="700" fill="var(--ok)">
+      <rect x="298" y="45" width="258" height="70" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+      <text x="310" y="62" fontSize="8.6" fontWeight="700" fill="var(--ok)">
         ACME Automated Issuance (Let&apos;s Encrypt)
       </text>
-      <text x="308" y="73" fontSize="7.9" fill="var(--text-secondary)">
+      <text x="310" y="77" fontSize="7.8" fill="var(--text-secondary)">
         • Proves domain control via HTTP-01 or DNS-01 TXT
       </text>
-      <text x="308" y="86" fontSize="7.9" fill="var(--text-secondary)">
+      <text x="310" y="91" fontSize="7.8" fill="var(--text-secondary)">
         • Auto-renews 90-day certs (soon 47-day industry cap!)
       </text>
-      <text x="308" y="98" fontSize="7.7" fill="var(--text-muted)">
+      <text x="310" y="105" fontSize="7.6" fill="var(--text-muted)">
         Zero human tickets → eliminated manual cert expiries
       </text>
 
-      <rect x="298" y="114" width="258" height="68" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
-      <text x="308" y="130" fontSize="8.7" fontWeight="700" fill="var(--accent)">
+      <rect x="298" y="125" width="258" height="74" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <text x="310" y="142" fontSize="8.6" fontWeight="700" fill="var(--accent)">
         Certificate Transparency (Merkle Audit Logs)
       </text>
-      <text x="308" y="145" fontSize="7.9" fill="var(--text-secondary)">
+      <text x="310" y="158" fontSize="7.8" fill="var(--text-secondary)">
         • Triggered by DigiNotar 2011 rogue CA compromise
       </text>
-      <text x="308" y="158" fontSize="7.9" fill="var(--text-secondary)">
+      <text x="310" y="172" fontSize="7.8" fill="var(--text-secondary)">
         • Browsers require ≥2 public SCT proofs per cert!
       </text>
-      <text x="308" y="171" fontSize="7.7" fill="var(--text-muted)">
+      <text x="310" y="186" fontSize="7.5" fill="var(--text-muted)">
         Domain owners spot rogue certs in minutes via monitors
       </text>
 
       {/* Panel 3: Revocation & DST Root X3 */}
-      <rect x="584" y="10" width="266" height="182" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-      <text x="717" y="31" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--warn)">
+      <rect x="584" y="12" width="264" height="202" rx="10" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+      <text x="716" y="34" textAnchor="middle" fontSize="10.4" fontWeight="700" fill="var(--warn)">
         3. Revocation &amp; Root Expiry Lessons
       </text>
 
-      <rect x="598" y="42" width="238" height="46" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
-      <text x="608" y="58" fontSize="8.5" fontWeight="700" fill="var(--text)">
+      <rect x="598" y="45" width="236" height="50" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <text x="610" y="62" fontSize="8.4" fontWeight="700" fill="var(--text)">
         OCSP Stapling (Privacy + Latency Fix)
       </text>
-      <text x="608" y="72" fontSize="7.7" fill="var(--text-secondary)">
+      <text x="610" y="76" fontSize="7.6" fill="var(--text-secondary)">
         Server staples CA-signed status into TLS;
       </text>
-      <text x="608" y="83" fontSize="7.7" fill="var(--text-muted)">
+      <text x="610" y="88" fontSize="7.6" fill="var(--text-muted)">
         avoids browser → CA lookup &amp; soft-fail gaps
       </text>
 
-      <rect x="598" y="96" width="238" height="42" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
-      <text x="608" y="112" fontSize="8.5" fontWeight="700" fill="var(--teal)">
+      <rect x="598" y="103" width="236" height="48" rx="6" fill="var(--teal-soft)" stroke="var(--teal-border)" />
+      <text x="610" y="120" fontSize="8.4" fontWeight="700" fill="var(--teal)">
         CRLite (Firefox) / Short-Lived Certs
       </text>
-      <text x="608" y="126" fontSize="7.7" fill="var(--text-secondary)">
+      <text x="610" y="134" fontSize="7.6" fill="var(--text-secondary)">
         Compresses ALL revocations into ~1 MB Bloom
       </text>
-      <text x="608" y="135" fontSize="7.5" fill="var(--text-muted)">
+      <text x="610" y="145" fontSize="7.4" fill="var(--text-muted)">
         filter cascade pushed daily to browsers!
       </text>
 
-      <rect x="598" y="146" width="238" height="36" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
-      <text x="608" y="161" fontSize="8.3" fontWeight="700" fill="var(--danger)">
+      <rect x="598" y="159" width="236" height="40" rx="6" fill="var(--danger-soft)" stroke="var(--danger-border)" />
+      <text x="610" y="175" fontSize="8.2" fontWeight="700" fill="var(--danger)">
         2021 DST Root X3 Expiry Outage:
       </text>
-      <text x="608" y="174" fontSize="7.6" fill="var(--text-secondary)">
+      <text x="610" y="190" fontSize="7.5" fill="var(--text-secondary)">
         Unpatched OpenSSL 1.0.2 / IoT broke globally!
       </text>
     </svg>
@@ -936,6 +936,24 @@ export const dnsAndTls13Topic: Topic = {
             'DNS partitions a global tree into independently managed zones, and every lookup rides a 12-byte header carrying a 16-bit Transaction ID, RD/AA/TC flags, and a 4-bit RCODE (NOERROR, NXDOMAIN, SERVFAIL).',
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <div
+                className="panel-box"
+                style={{ padding: '0.52rem 0.78rem', background: 'var(--bg-subtle)' }}
+              >
+                <div className="panel-box-title" style={{ color: 'var(--accent)', marginBottom: '0.2rem' }}>
+                  Zero-Jargon Primer: Why DNS Exists &amp; Key Words Below
+                </div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
+                  Humans remember names (<code>api.example.com</code>), while routers need numeric IP addresses (
+                  <code>93.184.216.34</code>). <strong>DNS (Domain Name System)</strong> is the Internet&apos;s
+                  distributed phonebook: a <strong>TLD (Top-Level Domain)</strong> is the rightmost suffix (
+                  <code>.com</code>, <code>.org</code>); an <strong>NS (Name Server)</strong> answers or delegates zone
+                  queries; and <strong>EDNS0 (Extension Mechanisms for DNS)</strong> expands UDP packets past the
+                  classic 512 B cap. In the 96-bit header below: <code>Opcode</code> = query kind (0 = standard),{' '}
+                  <code>AA</code> = Authoritative Answer, <code>TC</code> = Truncated (retry over TCP),{' '}
+                  <code>RD</code> = Recursion Desired, and <code>RA</code> = Recursion Available.
+                </div>
+              </div>
               <DnsNamespaceTreeSvg />
               <Fragment index={1} focusMode="keep">
                 <BitField
@@ -970,7 +988,7 @@ export const dnsAndTls13Topic: Topic = {
                       widthWeight: 3.1,
                       tone: 'accent',
                       description:
-                        'AA (Authoritative Answer: from canonical zone server), TC (Truncated: >512 B classic UDP cap → retry over TCP :53), RD (Recursion Desired: stub asks resolver to walk tree), RA (Recursion Available).',
+                        'Opcode (0 = standard query), AA (Authoritative Answer: from canonical zone server), TC (Truncated: >512 B classic UDP cap → retry over TCP :53), RD (Recursion Desired: stub asks resolver to walk tree), RA (Recursion Available).',
                     },
                     {
                       id: 'dns-rcode',
@@ -1088,7 +1106,7 @@ export const dnsAndTls13Topic: Topic = {
                   label: 'Iterative: api.example.com (A)? [RD=0]',
                   cost: '~5–10 ms',
                   detail:
-                    'Cache miss! Using its pre-configured root hints file, the recursive resolver sends an iterative query (RD=0) to the nearest BGP Anycast Root Nameserver.',
+                    'Cache miss! Using its pre-configured root hints file, the recursive resolver sends an iterative query (RD=0) to the nearest BGP (Border Gateway Protocol) Anycast Root Nameserver — where many global PoPs (Points of Presence) advertise the same IP so BGP routes each user to the closest one.',
                 },
                 {
                   from: 'root',
@@ -1195,70 +1213,70 @@ export const dnsAndTls13Topic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.62rem' }}>
               <svg
-                viewBox="0 0 780 186"
+                viewBox="0 0 780 220"
                 style={{ width: '100%', height: 'auto', display: 'block', maxWidth: 780, margin: '0 auto' }}
                 role="img"
                 aria-label="Annotated DNS zone file for example.com showing mandatory apex SOA and NS, valid www CNAME, illegal apex CNAME conflict, and modern HTTPS Type 65 binding"
               >
-                <rect x="8" y="6" width="764" height="174" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
+                <rect x="12" y="12" width="756" height="196" rx="10" fill="var(--bg-subtle)" stroke="var(--border)" />
 
                 {/* Left: Zone File Visual */}
-                <rect x="20" y="16" width="444" height="154" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
-                <text x="34" y="34" fontSize="9.5" fontWeight="800" fill="var(--accent)">
+                <rect x="24" y="24" width="440" height="172" rx="8" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+                <text x="38" y="42" fontSize="9.4" fontWeight="800" fill="var(--accent)">
                   Zone File: example.com. (IN = Internet Class)
                 </text>
 
                 {[
-                  { y: 44, name: 'example.com.', rr: 'SOA', val: 'ns1.example.com. serial 20260101', badge: 'APEX REQ', color: 'var(--purple)', bg: 'var(--purple-soft)' },
-                  { y: 69, name: 'example.com.', rr: 'NS', val: 'ns1.example.com. / ns2…', badge: 'APEX REQ', color: 'var(--purple)', bg: 'var(--purple-soft)' },
-                  { y: 94, name: 'example.com.', rr: 'MX 10', val: 'mail.example.com.', badge: 'MAIL', color: 'var(--teal)', bg: 'var(--teal-soft)' },
-                  { y: 119, name: 'example.com.', rr: 'CNAME', val: 'lb.cloudcdn.net.  ← CLASHES WITH SOA/NS!', badge: 'ILLEGAL', color: 'var(--danger)', bg: 'var(--danger-soft)' },
-                  { y: 144, name: 'www.example.com.', rr: 'CNAME', val: 'lb.cloudcdn.net.  (Subdomain = Valid!)', badge: 'VALID', color: 'var(--ok)', bg: 'var(--ok-soft)' },
+                  { y: 50, name: 'example.com.', rr: 'SOA', val: 'ns1.example.com. serial 20260101', badge: 'APEX REQ', color: 'var(--purple)', bg: 'var(--purple-soft)' },
+                  { y: 77, name: 'example.com.', rr: 'NS', val: 'ns1.example.com. / ns2…', badge: 'APEX REQ', color: 'var(--purple)', bg: 'var(--purple-soft)' },
+                  { y: 104, name: 'example.com.', rr: 'MX 10', val: 'mail.example.com.', badge: 'MAIL', color: 'var(--teal)', bg: 'var(--teal-soft)' },
+                  { y: 131, name: 'example.com.', rr: 'CNAME', val: 'lb.cloudcdn.net.  ← CLASHES WITH SOA/NS!', badge: 'ILLEGAL', color: 'var(--danger)', bg: 'var(--danger-soft)' },
+                  { y: 158, name: 'www.example.com.', rr: 'CNAME', val: 'lb.cloudcdn.net.  (Subdomain = Valid!)', badge: 'VALID', color: 'var(--ok)', bg: 'var(--ok-soft)' },
                 ].map((row) => (
                   <g key={`${row.rr}-${row.name}`}>
-                    <rect x="30" y={row.y} width="424" height="20" rx="4" fill={row.bg} stroke={row.color} strokeWidth="0.9" />
-                    <text x="38" y={row.y + 13} fontSize="7.4" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
+                    <rect x="36" y={row.y} width="416" height="22" rx="4" fill={row.bg} stroke={row.color} strokeWidth="0.9" />
+                    <text x="48" y={row.y + 14} fontSize="7.3" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--text)">
                       {row.name}
                     </text>
-                    <text x="132" y={row.y + 13} fontSize="7.4" fontFamily="var(--font-mono)" fontWeight="800" fill={row.color}>
+                    <text x="140" y={row.y + 14} fontSize="7.3" fontFamily="var(--font-mono)" fontWeight="800" fill={row.color}>
                       {row.rr}
                     </text>
-                    <text x="174" y={row.y + 13} fontSize="7.1" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+                    <text x="182" y={row.y + 14} fontSize="7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
                       {row.val}
                     </text>
-                    <text x="446" y={row.y + 13} textAnchor="end" fontSize="6.7" fontFamily="var(--font-mono)" fontWeight="800" fill={row.color}>
+                    <text x="440" y={row.y + 14} textAnchor="end" fontSize="6.7" fontFamily="var(--font-mono)" fontWeight="800" fill={row.color}>
                       {row.badge}
                     </text>
                   </g>
                 ))}
 
                 {/* Right: Record Roles + Modern Fixes */}
-                <rect x="478" y="16" width="282" height="154" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
-                <text x="619" y="34" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="var(--ok)">
+                <rect x="476" y="24" width="280" height="172" rx="8" fill="var(--bg-elevated)" stroke="var(--accent-border)" />
+                <text x="616" y="42" textAnchor="middle" fontSize="9.4" fontWeight="800" fill="var(--ok)">
                   Record Taxonomy &amp; Apex Solutions
                 </text>
-                <rect x="490" y="44" width="258" height="36" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
-                <text x="498" y="59" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
+                <rect x="488" y="50" width="256" height="40" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+                <text x="500" y="66" fontSize="7.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--accent)">
                   A (32b IPv4) / AAAA (128b IPv6) / TXT (SPF)
                 </text>
-                <text x="498" y="72" fontSize="7.2" fill="var(--text-secondary)">
-                  Hostnames &amp; auth policies; SRV adds host + TCP port
+                <text x="500" y="81" fontSize="7.1" fill="var(--text-secondary)">
+                  Host IPs &amp; mail policy; SRV adds host + TCP/UDP port
                 </text>
 
-                <rect x="490" y="86" width="258" height="36" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-                <text x="498" y="101" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
-                  1. Edge CNAME Flattening / ALIAS
+                <rect x="488" y="97" width="256" height="40" rx="5" fill="var(--ok-soft)" stroke="var(--ok-border)" />
+                <text x="500" y="113" fontSize="7.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--ok)">
+                  1. CNAME Flattening / ALIAS / ANAME
                 </text>
-                <text x="498" y="114" fontSize="7.2" fill="var(--text-secondary)">
-                  Auth DNS resolves lb.cloudcdn.net &amp; serves A/AAAA at apex!
+                <text x="500" y="128" fontSize="7.1" fill="var(--text-secondary)">
+                  Auth DNS resolves target &amp; serves A/AAAA at apex!
                 </text>
 
-                <rect x="490" y="128" width="258" height="34" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
-                <text x="498" y="142" fontSize="7.6" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
+                <rect x="488" y="144" width="256" height="40" rx="5" fill="var(--purple-soft)" stroke="var(--purple-border)" />
+                <text x="500" y="160" fontSize="7.5" fontFamily="var(--font-mono)" fontWeight="700" fill="var(--purple)">
                   2. HTTPS RR (Type 65, RFC 9460)
                 </text>
-                <text x="498" y="155" fontSize="7.2" fill="var(--text-secondary)">
-                  Apex-safe! Advertises alpn=&quot;h3,h2&quot;, IP hints &amp; ECH keys
+                <text x="500" y="175" fontSize="7.1" fill="var(--text-secondary)">
+                  Apex-safe! Returns alpn=&quot;h3,h2&quot;, IP hints &amp; ECH keys
                 </text>
               </svg>
 
@@ -1269,22 +1287,24 @@ export const dnsAndTls13Topic: Topic = {
                       Why RFC 1034 §3.6.2 Forbids Mixed CNAMEs
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      A <code>CNAME</code> aliases the <em>entire owner label</em>, so resolvers must restart
-                      every record lookup (<code>A</code>, <code>MX</code>, <code>TXT</code>) at the target.
-                      Putting <code>CNAME</code> at the apex <code>example.com</code> conflicts with mandatory{' '}
-                      <code>SOA</code> and <code>NS</code> records — breaking mail and zone delegation!
+                      A <code>CNAME</code> aliases the <em>entire owner label</em>, so putting one at the apex conflicts
+                      with mandatory <code>SOA</code> (<strong>Start of Authority</strong>: zone serial &amp; timers),{' '}
+                      <code>NS</code>, and <code>MX</code> (<strong>Mail Exchange</strong>) records. Meanwhile,{' '}
+                      <code>TXT</code> carries policies like <strong>SPF</strong> (Sender Policy Framework), and{' '}
+                      <strong>SRV</strong> (Service Locator) maps services to host + port.
                     </div>
                   </div>
                 </Fragment>
                 <Fragment index={2} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.58rem 0.8rem', borderColor: 'var(--ok-border)' }}>
                     <div className="panel-box-title" style={{ color: 'var(--ok)', marginBottom: '0.2rem' }}>
-                      HTTPS RR (Type 65) Eliminates HTTP→HTTPS &amp; H2→H3 Upgrades
+                      ALIAS / ANAME &amp; HTTPS RR (Type 65) at the Apex
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      Unlike an apex <code>CNAME</code>, an <strong>HTTPS (RFC 9460)</strong> record coexists cleanly
-                      at the zone apex alongside <code>SOA</code>/<code>NS</code>/<code>MX</code>, returning{' '}
-                      <code>alpn=&quot;h3,h2&quot;</code>, target CDNs, IPv4/IPv6 hints, and <code>ech</code> keys in one round trip!
+                      Vendor <strong>ALIAS / ANAME</strong> pseudo-records flatten targets into synthetic apex{' '}
+                      <code>A</code>/<code>AAAA</code>s. Better yet, <strong>HTTPS (RFC 9460)</strong> coexists cleanly
+                      at the apex, returning <strong>ALPN</strong> (Application-Layer Protocol Negotiation:{' '}
+                      <code>h3,h2</code>), IP hints, and <strong>ECH</strong> (Encrypted Client Hello) keys in 1 RTT!
                     </div>
                   </div>
                 </Fragment>
@@ -1374,7 +1394,7 @@ export const dnsAndTls13Topic: Topic = {
                       1) Append a trailing dot for absolute FQDNs (<code>api.stripe.com.</code>) to bypass search
                       lists; 2) Set pod <code>dnsConfig: ndots: &quot;2&quot;</code>; 3) Run{' '}
                       <strong>NodeLocal DNSCache</strong> (per-node local proxy in front of cluster <strong>CoreDNS</strong>)
-                      to stop cross-node UDP &amp; <code>nf_conntrack</code> drops!
+                      to stop cross-node UDP &amp; <code>nf_conntrack</code> (Linux kernel connection-tracking table) drops!
                     </div>
                   </div>
                 </div>
@@ -1453,8 +1473,10 @@ export const dnsAndTls13Topic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       Classic UDP DNS responses were capped at <strong>512 bytes</strong> — fitting at most 13 IPv4 root
-                      nameserver records! Today those 13 IPs (<code>a–m.root-servers.net</code>) announce via{' '}
-                      <strong>BGP Anycast</strong> across <strong>1,700+ global sites</strong>.
+                      nameserver records! Today those 13 IPs (<code>a–m.root-servers.net</code>) use{' '}
+                      <strong>BGP Anycast</strong> (advertising the same IP from <strong>1,700+ global PoPs</strong> so
+                      BGP routes each user to the nearest one and contains <strong>DDoS</strong> — Distributed
+                      Denial-of-Service — floods locally).
                     </div>
                   </div>
                 </Fragment>
@@ -1464,9 +1486,10 @@ export const dnsAndTls13Topic: Topic = {
                       DNSSEC Chain of Trust (Integrity)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      Each zone signs its <strong>RRset</strong> (Resource Record Set) with a <strong>ZSK</strong>{' '}
-                      (Zone Signing Key) → <code>RRSIG</code>, authenticated up to the Root via parent{' '}
-                      <code>DS</code> (Delegation Signer) hashes of its <strong>KSK</strong> (Key Signing Key).
+                      <strong>DNSSEC (Domain Name System Security Extensions)</strong> signs each zone&apos;s{' '}
+                      <strong>RRset</strong> (Resource Record Set) with a <strong>ZSK</strong> (Zone Signing Key) →{' '}
+                      <code>RRSIG</code>, chained to Root via parent <code>DS</code> (Delegation Signer) hashes of its{' '}
+                      <strong>KSK</strong> (Key Signing Key).
                     </div>
                   </div>
                 </Fragment>
@@ -1476,8 +1499,8 @@ export const dnsAndTls13Topic: Topic = {
                       DoT (:853) vs. DoH (:443)
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      DNSSEC leaves queries in plaintext! <strong>DoT (DNS-over-TLS, TCP/853)</strong> is easy for
-                      firewalls to inspect/block; <strong>DoH (DNS-over-HTTPS, TCP/UDP 443)</strong> blends into web
+                      DNSSEC leaves queries in plaintext! <strong>DoT (DNS over TLS, TCP/853)</strong> is easy for
+                      firewalls to inspect/block; <strong>DoH (DNS over HTTPS, TCP/UDP 443)</strong> blends into web
                       traffic to defeat ISP snooping.
                     </div>
                   </div>
@@ -1596,12 +1619,41 @@ export const dnsAndTls13Topic: Topic = {
             />
           ),
           notes: (
-            <p>
-              To remediate both issues immediately in production: (1) flush the negative cache entry on internal
-              resolvers / CoreDNS (or ask the partner to lower <code>SOA MINIMUM</code> to 60–300s prior to launches),
-              and (2) configure <code>dnsConfig: options: ndots: &quot;2&quot;</code> (or append a trailing dot{' '}
-              <code>payments.partner.io.</code>) alongside <strong>NodeLocal DNSCache</strong>.
-            </p>
+            <>
+              <p>
+                Walk through the two interacting bugs in this scenario step by step:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why CoreDNS Spikes 5× (10 UDP Queries per Lookup):</strong> Because{' '}
+                  <code>payments.partner.io</code> has only <strong>2 dots</strong> (fewer than Kubernetes&apos;s default{' '}
+                  <code>options ndots:5</code>), <code>glibc</code> treats it as a relative cluster name first. It
+                  appends each of the 4 search domains in <code>/etc/resolv.conf</code> (generating 4 guaranteed{' '}
+                  <code>NXDOMAIN</code> names) before trying the absolute <strong>FQDN</strong> (<code>payments.partner.io.</code>)
+                  as attempt #5. Because each attempt queries both IPv4 (<code>A</code>) and IPv6 (<code>AAAA</code>),
+                  1 logical lookup fires <code>5 × 2 = 10</code> UDP packets!
+                </li>
+                <li>
+                  <strong>Why <code>NXDOMAIN</code> Lingers for 25+ Minutes:</strong> Running the pod 90 seconds before
+                  the partner published the <code>A</code> record returned <code>NXDOMAIN</code> alongside the
+                  zone&apos;s <code>SOA</code> record (<code>MINIMUM = 3600s</code>). Per <strong>RFC 2308</strong>,
+                  recursive resolvers cache negative answers for <code>min(SOA RR TTL, SOA MINIMUM)</code> — pinning the
+                  failure for up to an hour regardless of the new <code>A</code> record&apos;s TTL.
+                </li>
+                <li>
+                  <strong>Why the Other Options Fail:</strong> DNSSEC validation failures return <code>SERVFAIL</code>{' '}
+                  (not <code>NXDOMAIN</code>) and apex CNAMEs are illegal (<strong>A</strong>); positive TTLs cannot be
+                  cached before the record exists (<strong>B</strong>); and Root nameservers only hold TLD referrals,
+                  never leaf <code>A</code> records (<strong>D</strong>).
+                </li>
+              </ol>
+              <Callout kind="production" title="Immediate Production Remediation">
+                (1) Flush the negative cache entry on internal resolvers / CoreDNS (and ask partners to keep{' '}
+                <code>SOA MINIMUM</code> at <code>60–300s</code> before cutovers); (2) configure{' '}
+                <code>dnsConfig: options: ndots: &quot;2&quot;</code> (or append a trailing dot{' '}
+                <code>payments.partner.io.</code>) alongside <strong>NodeLocal DNSCache</strong>.
+              </Callout>
+            </>
           ),
         },
       ],
@@ -1663,7 +1715,7 @@ export const dnsAndTls13Topic: Topic = {
                   {
                     label: 'Both compute the exact same shared secret s independently',
                     tex: 's_{\\text{Alice}} = B^a \\bmod 23 = 19^6 \\bmod 23 = 2 \\quad \\equiv \\quad s_{\\text{Bob}} = A^b \\bmod 23 = 8^{15} \\bmod 23 = 2',
-                    note: 'Because (g^b)^a = (g^a)^b mod p, both sides derive identical symmetric AEAD keys without ever transmitting s on the wire!',
+                    note: 'Because (g^b)^a = (g^a)^b mod p, both sides derive identical symmetric AEAD (Authenticated Encryption with Associated Data — encrypts data + verifies integrity in one pass) keys without ever transmitting s on the wire!',
                   },
                   {
                     label: 'Forward Secrecy Invariant: Immediately zero ephemeral a & b from RAM',
@@ -1758,9 +1810,11 @@ export const dnsAndTls13Topic: Topic = {
                       Why Cert + CertificateVerify Are Both Mandatory
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
-                      Public certificates are broadcast to everyone! An attacker can copy Google&apos;s X.509 chain, but
-                      cannot forge <strong><code>CertificateVerify</code></strong> — an asymmetric signature (ECDSA /
-                      RSA-PSS / Ed25519) over the handshake hash made with Google&apos;s secret leaf private key.
+                      <strong>PKI (Public Key Infrastructure)</strong> uses a signed Root → Intermediate CA chain so
+                      browsers trust leaf certs (binding <strong>SAN</strong> — Subject Alternative Name — domains to a
+                      public key). An attacker can copy a public cert, but cannot forge{' '}
+                      <strong><code>CertificateVerify</code></strong> — an asymmetric signature (ECDSA / RSA-PSS /
+                      Ed25519) over the handshake hash made with the server&apos;s secret leaf private key!
                     </div>
                   </div>
                 </Fragment>
@@ -1771,8 +1825,10 @@ export const dnsAndTls13Topic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.79rem', color: 'var(--text-secondary)', lineHeight: 1.48 }}>
                       On the public web, only the server proves identity. Inside zero-trust Kubernetes clusters (Envoy /
-                      Istio / Linkerd), <strong>mTLS</strong> requires <em>both</em> client and server pods to present
-                      short-lived <strong>SPIFFE/SPIRE</strong> X.509 identities!
+                      Istio / Linkerd), <strong>mTLS</strong> requires <em>both</em> pods to present short-lived{' '}
+                      <strong>SPIFFE</strong> (workload identity standard) <strong>SVIDs</strong> (SPIFFE Verifiable
+                      Identity Documents — cryptographic X.509/JWT IDs) issued by the local <strong>SPIRE</strong>{' '}
+                      runtime!
                     </div>
                   </div>
                 </Fragment>
@@ -1946,9 +2002,11 @@ export const dnsAndTls13Topic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <strong>AEAD</strong> (Authenticated Encryption with Associated Data) ships just 5 suites:{' '}
-                      <code>AES-128-GCM</code>, <code>AES-256-GCM</code> (hardware <code>AES-NI</code> on servers),{' '}
-                      <code>ChaCha20-Poly1305</code> (fast on mobile CPUs), plus 2 IoT suites (<code>AES-128-CCM</code>{' '}
-                      &amp; <code>CCM-8</code>) — banning CBC padding oracles forever!
+                      <code>AES-128-GCM</code>, <code>AES-256-GCM</code> (<strong>GCM</strong> = Galois/Counter Mode,
+                      hardware <code>AES-NI</code> on servers), <code>ChaCha20-Poly1305</code> (fast on mobile CPUs),
+                      plus 2 IoT suites (<code>AES-128-CCM</code> &amp; <code>CCM-8</code>; <strong>CCM</strong> =
+                      Counter with CBC-MAC) — banning <strong>CBC</strong> (Cipher Block Chaining) padding oracles and{' '}
+                      <strong>CRIME</strong> (compression side-channel attacks) forever!
                     </div>
                   </div>
                 </Fragment>
@@ -2026,8 +2084,8 @@ export const dnsAndTls13Topic: Topic = {
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       <strong>Let&apos;s Encrypt</strong> popularized <strong>ACME</strong> (Automatic Certificate
                       Management Environment) using automated <code>HTTP-01</code> / <code>DNS-01</code> challenges.
-                      Domain owners add DNS <strong><code>CAA</code></strong> records restricting which CAs are allowed
-                      to issue certs!
+                      Domain owners add DNS <strong><code>CAA</code></strong> (Certification Authority Authorization)
+                      records restricting which CAs are allowed to issue certs!
                     </div>
                   </div>
                 </Fragment>
@@ -2038,8 +2096,9 @@ export const dnsAndTls13Topic: Topic = {
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       After the <strong>DigiNotar (2011)</strong> hack issued rogue <code>*.google.com</code> certs,
-                      browsers mandated <strong>CT</strong>: every trusted cert must be logged in public append-only
-                      Merkle trees returning signed <strong>SCT</strong> proofs!
+                      browsers mandated <strong>CT</strong> (Certificate Transparency): every trusted cert must be logged
+                      in public append-only Merkle trees returning signed <strong>SCT</strong> (Signed Certificate
+                      Timestamp) proofs!
                     </div>
                   </div>
                 </Fragment>
@@ -2049,9 +2108,10 @@ export const dnsAndTls13Topic: Topic = {
                       Revocation &amp; DST Root X3 (2021)
                     </div>
                     <div style={{ fontSize: '0.77rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      Live browser <strong>OCSP</strong> checks leaked browsing history &amp; soft-failed;{' '}
-                      <strong>OCSP Stapling</strong> &amp; Firefox&apos;s <strong>CRLite</strong> Bloom cascades fix
-                      this. Root expiries (<strong>DST Root X3, Sept 2021</strong>) still break unpatched OpenSSL/IoT!
+                      Live browser <strong>OCSP</strong> (Online Certificate Status Protocol) checks leaked browsing
+                      history &amp; soft-failed; <strong>OCSP Stapling</strong> &amp; Firefox&apos;s <strong>CRLite</strong>{' '}
+                      Bloom cascades fix this. Root expiries (<strong>DST Root X3, Sept 2021</strong>) still break
+                      unpatched OpenSSL/IoT!
                     </div>
                   </div>
                 </Fragment>
@@ -2097,9 +2157,12 @@ export const dnsAndTls13Topic: Topic = {
                 <strong>Heartbleed (CVE-2014-0160)</strong> hit OpenSSL&apos;s TLS Heartbeat extension (RFC 6520): a
                 missing bounds check trusted the attacker&apos;s claimed payload length and called <code>memcpy()</code>{' '}
                 to echo back up to <strong>64 KiB of adjacent server heap memory</strong> — leaking live session cookies
-                and TLS leaf private keys, forcing mass global certificate revocation! See{' '}
-                <strong>Computer Architecture Chapter 10</strong> for how hardware memory tagging (ARM MTE) and
-                memory-safe languages (Rustls) eliminate this entire vulnerability class.
+                and TLS leaf private keys, forcing mass global certificate revocation! Hardware defenses like{' '}
+                <strong>ARM MTE (Memory Tagging Extension)</strong> attach 4-bit tags to every pointer and 16-byte
+                memory granule so out-of-bounds reads or use-after-free accesses trap immediately in silicon, while
+                memory-safe TLS libraries like <strong>Rustls</strong> enforce strict bounds checks at compile and run
+                time so <code>memcpy()</code> can never over-read adjacent heap memory (covered in depth in{' '}
+                <strong>Computer Architecture Chapter 10</strong>).
               </Callout>
             </>
           ),
@@ -2256,16 +2319,42 @@ export const dnsAndTls13Topic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Encrypted Client Hello (ECH)</strong> completes TLS 1.3&apos;s metadata privacy story. After
-                DoH/DoT encrypted DNS queries and TLS 1.3 encrypted server certificates, the cleartext{' '}
-                <strong>SNI (Server Name Indication)</strong> extension remained the final plaintext domain leak visible
-                to passive ISP sniffers and national firewalls.
+                <strong>Encrypted Client Hello (ECH)</strong> closes TLS 1.3&apos;s final plaintext domain leak. Even
+                after DoH/DoT encrypted DNS queries and TLS 1.3 encrypted server certificates, the cleartext{' '}
+                <strong>SNI (Server Name Indication)</strong> remained visible to passive ISP sniffers and firewalls.
+                Walk through the two panels of the diagram above step by step:
               </p>
-              <Callout kind="invariant" title="Shared Anonymity Sets Make Blocking Costly">
-                ECH relies on <strong>HPKE (RFC 9180 — Hybrid Public Key Encryption)</strong> distributed via DNS{' '}
-                <code>HTTPS</code> records (RFC 9460). Because millions of websites behind a major CDN share the same{' '}
-                <code>ClientHelloOuter</code> public name (e.g., <code>cloudflare-ech.com</code>), an eavesdropper sees
-                only the shared CDN front door — forcing censors to either allow the traffic or block the entire CDN!
+              <ol>
+                <li>
+                  <strong>Left Panel (Standard TLS 1.3 SNI Leak):</strong> Multi-tenant CDNs host millions of domains on
+                  one Anycast IP, so clients sent <code>SNI = &quot;secret.example.org&quot;</code> in cleartext inside{' '}
+                  <code>ClientHello</code> so the CDN knew which X.509 certificate to present — letting any on-path
+                  firewall inspect or block the target domain.
+                </li>
+                <li>
+                  <strong>DNS HTTPS Key Fetch (Before Handshake):</strong> Alongside resolving <code>A</code>/<code>AAAA</code>,
+                  the browser fetches the CDN&apos;s ECH configuration and{' '}
+                  <strong>HPKE (Hybrid Public Key Encryption, RFC 9180)</strong> public key from the DNS{' '}
+                  <code>HTTPS</code> record (Type 65, Section 6.1.1).
+                </li>
+                <li>
+                  <strong>Right Panel (<code>ClientHelloOuter</code> vs. <code>ClientHelloInner</code>):</strong> The
+                  browser splits the handshake into two nested messages: <code>ClientHelloOuter</code> carries an
+                  innocuous shared CDN front-door name (<code>Public SNI = &quot;cloudflare-ech.com&quot;</code>),
+                  while the real <code>ClientHelloInner</code> (containing <code>SNI = &quot;secret.example.org&quot;</code>{' '}
+                  and true ALPN/extensions) is sealed inside an HPKE-encrypted envelope.
+                </li>
+                <li>
+                  <strong>Edge Decryption &amp; Fallback:</strong> The CDN edge decrypts <code>ClientHelloInner</code>{' '}
+                  with its private HPKE key and completes the TLS handshake for <code>secret.example.org</code>. If keys
+                  were rotated mid-cache, the server completes the outer handshake cleanly and pushes fresh ECH retry
+                  configs to the browser!
+                </li>
+              </ol>
+              <Callout kind="invariant" title="Shared Anonymity Sets Make Censorship Costly">
+                Because millions of domains behind a major CDN share the same <code>ClientHelloOuter</code> public name,
+                an eavesdropper sees only the shared CDN front door — forcing censors either to allow the traffic or to
+                block the entire CDN!
               </Callout>
             </>
           ),
@@ -2309,7 +2398,7 @@ export const dnsAndTls13Topic: Topic = {
                   },
                   {
                     label: 'QUIC Initial Packet Floor (preview §6.2.2)',
-                    sublabel: 'RFC 9000 minimum UDP Initial payload size',
+                    sublabel: 'RFC 9000 (encrypted, multi-stream UDP transport powering HTTP/3) min Initial payload',
                     value: 1200,
                     displayValue: '1,200 B',
                     tone: 'warn',
@@ -2340,8 +2429,9 @@ export const dnsAndTls13Topic: Topic = {
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
                       Adversaries record TLS traffic today (<strong>Harvest Now, Decrypt Later</strong>) to break{' '}
                       <code>X25519</code> with future quantum <strong>Shor&apos;s Algorithm</strong>. Combining{' '}
-                      <code>X25519</code> + lattice-based <strong>ML-KEM-768 (NIST FIPS 203)</strong> stays safe if{' '}
-                      <em>either</em> problem holds!
+                      <code>X25519</code> + lattice-based <strong>ML-KEM-768</strong> (<strong>Module-Lattice Key
+                      Encapsulation Mechanism</strong>, NIST FIPS 203 post-quantum standard) stays safe if <em>either</em>{' '}
+                      problem holds!
                     </div>
                   </div>
                 </Fragment>
@@ -2351,8 +2441,9 @@ export const dnsAndTls13Topic: Topic = {
                       2024 DPI Firewall Hangs &amp; Live CLI
                     </div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.46 }}>
-                      When Chrome &amp; Cloudflare enabled <code>X25519MLKEM768</code>, legacy DPI firewalls buffering
-                      only TCP segment #1 reset or hung handshakes. Verify live:{' '}
+                      When Chrome &amp; Cloudflare enabled <code>X25519MLKEM768</code>, legacy{' '}
+                      <strong>DPI (Deep Packet Inspection)</strong> firewalls buffering only TCP segment #1 reset or
+                      hung handshakes. Verify live:{' '}
                       <code>openssl s_client -connect host:443 -tls1_3 -alpn h2 -servername host -status</code>.
                     </div>
                   </div>
@@ -2434,11 +2525,36 @@ export const dnsAndTls13Topic: Topic = {
             />
           ),
           notes: (
-            <p>
-              In addition to disabling 0-RTT on non-idempotent routes, payment APIs should ALWAYS enforce application-level{' '}
-              <strong>idempotency keys</strong> (e.g., <code>Idempotency-Key: uuid</code>) so even normal client-side
-              HTTP timeout retries can never double-charge a customer!
-            </p>
+            <>
+              <p>
+                Walk through why <strong>B</strong> is the only mechanism that explains both the valid AEAD tag and the
+                duplicate charges:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why AEAD Passed on Every Duplicate Charge:</strong> <code>AES-256-GCM</code> guarantees{' '}
+                  <em>integrity and origin</em> (the client really generated that ciphertext under its resumed PSK), NOT{' '}
+                  <em>freshness</em>. Because 0-RTT sends early data before the server supplies a fresh{' '}
+                  <code>ServerHello.random</code> nonce, an attacker — or an aggressive hotel Wi-Fi proxy retrying an
+                  unacknowledged packet — can copy and replay the exact bytes, and AEAD decryption succeeds 100%!
+                </li>
+                <li>
+                  <strong>Why Anycast Defeats Strike Registers:</strong> Even if Edge POP A caches seen tickets in an
+                  in-memory strike register, routing a replayed copy to Edge POP B bypasses POP A&apos;s local memory.
+                </li>
+                <li>
+                  <strong>Why the Other Options Fail:</strong> Neither <code>X25519MLKEM768</code> (<strong>A</strong>)
+                  nor <code>ECH</code> (<strong>C</strong>) runs in time to stop a resumed 0-RTT PSK replay, and TLS 1.3
+                  over TCP is just as vulnerable as QUIC (<strong>D</strong>).
+                </li>
+              </ol>
+              <Callout kind="production" title="Layered Payment API Defense">
+                Tag 0-RTT requests with <code>Early-Data: 1</code>, reject non-idempotent routes (<code>POST</code>/
+                <code>PUT</code>/<code>DELETE</code>) with <strong><code>HTTP 425 Too Early</code></strong> (RFC 8470),
+                and ALWAYS enforce application-level <strong>idempotency keys</strong> (e.g.,{' '}
+                <code>Idempotency-Key: uuid</code>) so normal client timeout retries can never double-charge a user!
+              </Callout>
+            </>
           ),
         },
       ],

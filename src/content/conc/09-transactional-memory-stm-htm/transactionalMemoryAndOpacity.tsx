@@ -75,44 +75,44 @@ function ComposabilityFailureSvg() {
 
       {/* Right: Transactional Memory */}
       <rect x="428" y="10" width="400" height="198" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="442" y="32" fontSize="11.5" fontWeight="700" fill="var(--ok)">
+      <text x="442" y="32" fontSize="10.8" fontWeight="700" fill="var(--ok)">
         B. Declarative atomic &#123; ... &#125; Composes Optimistically
       </text>
 
       <rect x="442" y="46" width="174" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="529" y="65" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="529" y="65" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         T1: atomic &#123; A-=30; B+=30 &#125;
       </text>
-      <text x="529" y="83" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="529" y="83" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         Disjoint from (C,D)?
       </text>
-      <text x="529" y="97" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="529" y="97" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         Runs in parallel! ✓
       </text>
 
       <rect x="640" y="46" width="174" height="58" rx="6" fill="var(--ok-soft)" stroke="var(--ok)" />
-      <text x="727" y="65" textAnchor="middle" fontSize="10.2" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
+      <text x="727" y="65" textAnchor="middle" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)" fill="var(--text)">
         T3: atomic &#123; C-=10; D+=10 &#125;
       </text>
-      <text x="727" y="83" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="727" y="83" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         No lock order needed
       </text>
-      <text x="727" y="97" textAnchor="middle" fontSize="9.3" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="727" y="97" textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fill="var(--ok)">
         Commits atomically! ✓
       </text>
 
       <rect x="442" y="116" width="372" height="78" rx="6" fill="var(--ok-soft)" stroke="var(--ok-border)" />
-      <text x="454" y="136" fontSize="10" fontWeight="700" fill="var(--ok)">
+      <text x="454" y="136" fontSize="9.8" fontWeight="700" fill="var(--ok)">
         Transactional Guarantees (All-or-Nothing + Isolation):
       </text>
-      <text x="454" y="153" fontSize="9.3" fill="var(--text-secondary)">
-        • Atomicity: Either all writes commit together or roll back cleanly on abort.
+      <text x="454" y="153" fontSize="8.7" fill="var(--text-secondary)">
+        • Atomicity: All writes commit together or roll back cleanly.
       </text>
-      <text x="454" y="169" fontSize="9.3" fill="var(--text-secondary)">
-        • Composability: f() and g() compose inside atomic &#123; f(); g(); &#125; directly.
+      <text x="454" y="169" fontSize="8.7" fill="var(--text-secondary)">
+        • Composability: Wrap f(); g(); inside atomic &#123; ... &#125; directly.
       </text>
-      <text x="454" y="185" fontSize="9.3" fill="var(--text-secondary)">
-        • Parallelism: Speculate concurrently; abort &amp; retry only on real R/W conflict.
+      <text x="454" y="185" fontSize="8.7" fill="var(--text-secondary)">
+        • Parallelism: Run concurrently; retry only on R/W conflict.
       </text>
     </svg>
   );
@@ -446,11 +446,19 @@ export const transactionalMemoryAndOpacityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice why <strong>redo-log buffering</strong> (deferred update) makes aborting cheap for T1 if T1 itself
-                conflicts: T1 simply discards its private thread-local write buffer without touching shared memory! The
-                alternative—<strong>undo-log eager updates</strong>—writes directly to memory during the transaction and
-                replays saved old values if the transaction aborts (requiring strict lock ownership during execution so
-                other threads never read uncommitted speculative writes).
+                <strong>Walkthrough of the 4-Step Optimistic Trace:</strong> Follow how <code>T1</code> and{' '}
+                <code>T2</code> execute concurrently without holding locks up front. In Step 2, <code>T1</code> buffers{' '}
+                <code>A=$70, B=$130</code> in its private <strong>redo log</strong> (deferred update), so shared memory
+                still holds <code>($100, $100)</code> and <code>T2</code> never observes a half-updated transfer. In
+                Step 3, <code>T1</code> validates its read-set, applies both writes atomically, and bumps the version
+                from <code>0</code> to <code>1</code>.
+              </p>
+              <p>
+                In Step 4, when <code>T2</code> checks <code>B</code> (at version <code>1</code>) against its earlier
+                read of <code>A</code> (at version <code>0</code>), the version mismatch aborts <code>T2</code> cleanly
+                before it can report <code>$100 + $130 = $230</code>—then retries and reads <code>($70, $130)</code>.
+                The alternative—<strong>undo-log eager updates</strong>—writes directly to shared memory and replays
+                saved old values on abort (requiring write locks during execution so peers never read dirty writes).
               </p>
             </>
           ),
@@ -672,8 +680,16 @@ export const transactionalMemoryAndOpacityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly Opacity explains why every practical STM (such as TL2 and TinySTM) must validate
-                version timestamps <em>on every single read</em>, not merely at commit time.
+                <strong>Why Commit-Time Validation Alone Fails:</strong> In a database SQL engine, the runtime catches
+                division-by-zero or traps inside a sandboxed VM and rolls back. In native C/C++/Rust memory, a doomed
+                transaction executes directly on CPU registers and raw pointers: reading stale <code>A</code> and new{' '}
+                <code>B</code> violates the invariant <code>A == B</code> <em>mid-transaction</em> and crashes with{' '}
+                <code>SIGFPE</code> (or dereferences a garbage pointer) before ever reaching <code>tx_commit()</code>.
+              </p>
+              <p>
+                This is why <strong>Opacity</strong> (Guerraoui &amp; Kapalka 2008) requires every STM read to verify
+                snapshot consistency immediately (as TL2 and TinySTM do on every <code>tx_read()</code>), rather than
+                deferring validation until commit.
               </p>
             </>
           ),
@@ -757,12 +773,18 @@ export const transactionalMemoryAndOpacityTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>Why Hash-Striping Beats Per-Object Locks:</strong> Embedding a 64-bit version lock inside every
-                user struct bloats small objects (e.g., 8-byte linked-list payloads) and forces schema changes. TL2 uses a
-                fixed global array of <code>2^20</code> (1M) 64-bit <code>vlock</code> entries indexed by{' '}
-                <code>((uintptr_t)addr &gt;&gt; 3) &amp; MASK</code> (shifting past 8-byte alignment, or 64-byte cache
-                lines). False conflicts between two addresses hashing to the same stripe cause harmless aborts, never
-                incorrectness!
+                <strong>Reading the TL2 Diagram &amp; BitField Together:</strong> On the left side of the diagram, every
+                thread maintains a private Read-Set <code>R</code>, a Redo Write-Set <code>W</code>, and a start
+                snapshot <code>rv</code> sampled from the Global Version Clock (<code>GVC = 42</code>). On the right,
+                all heap addresses map by hash into a shared array of 64-bit <code>vlock</code> words whose layout is
+                shown in the BitField below: bit <code>0</code> is the exclusive commit lock, and bits <code>[63:1]</code>{' '}
+                hold the version stamp of the last transaction that modified that stripe.
+              </p>
+              <p>
+                Embedding a 64-bit lock inside every user struct bloats small objects and forces schema changes; hash
+                striping into a fixed table (e.g., <code>2^20</code> entries = 8 MiB) avoids object bloat completely.
+                False conflicts between two addresses hashing to the same stripe only cause rare aborts—never wrong
+                answers.
               </p>
             </>
           ),
@@ -885,11 +907,17 @@ export const transactionalMemoryAndOpacityTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>TinySTM</strong> (Felber, Fetzer &amp; Riegel, PPoPP 2008) was one of the fastest general-purpose C
-                STMs, supporting both <em>Write-Back (redo)</em> and <em>Write-Through (undo)</em> configurations with
-                Encounter-Time Locking (ETL) or Commit-Time Locking (CTL). Notice how Timestamp Extension preserves
-                Opacity: if every address in <code>R</code> is verified unchanged up to <code>new_rv</code>, then the
-                entire prefix of reads is linearizable at <code>new_rv</code>!
+                <strong>Walking Through the 4-Step Derivation:</strong> Notice the false-abort problem in Step 1: in pure
+                TL2, if <code>T1</code> reads <code>A</code> at <code>rv=10</code> and another thread commits an
+                unrelated variable <code>Z</code> bumping <code>GVC</code> to <code>11</code>, <code>T1</code> aborts
+                as soon as it reads <code>X</code> (whose version is <code>11 &gt; 10</code>).
+              </p>
+              <p>
+                <strong>TinySTM</strong> (Felber, Fetzer &amp; Riegel, PPoPP 2008) solves this in Step 2 with{' '}
+                <strong>Timestamp Extension</strong>: before aborting, it re-validates every entry already in{' '}
+                <code>R</code>; if all prior reads still match their recorded versions, <code>rv</code> safely jumps to{' '}
+                <code>new_rv = 11</code> and <code>T1</code> keeps running with Opacity preserved. Step 3–4 contrast
+                Encounter-Time Locking (lock on write, abort early) against Commit-Time Locking (TL2).
               </p>
             </>
           ),
@@ -979,9 +1007,17 @@ export const transactionalMemoryAndOpacityTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice the converse: when <code>wv == rv + 1</code>, T1 itself is the very next writer in global GVC
-                order—no writer committed between <code>rv</code> and <code>wv</code>, so re-validating <code>R</code>{' '}
-                can be safely skipped!
+                <strong>Tracing the Version-Clock Timeline:</strong> Thread <code>T1</code> began at <code>rv = 20</code>{' '}
+                and read <code>A</code> (version <code>18 ≤ 20</code>). By the time <code>T1</code> locks <code>B</code>{' '}
+                and increments <code>GVC</code>, it receives commit timestamp <code>wv = 23</code>. Because{' '}
+                <code>23 &gt; 20 + 1</code>, two other writers (<code>21</code> and <code>22</code>) committed in the
+                interim—and either one might have modified <code>A</code> after <code>T1</code> read it.
+              </p>
+              <p>
+                Re-validating every entry in <code>R</code> after acquiring write locks guarantees <code>A</code> stayed
+                at version <code>≤ 20</code> right up to <code>T1</code>’s linearization point at <code>wv = 23</code>.
+                Notice the converse fast path: when <code>wv == rv + 1</code>, no writer committed between{' '}
+                <code>rv</code> and <code>wv</code>, so TL2 skips validating <code>R</code> completely!
               </p>
             </>
           ),

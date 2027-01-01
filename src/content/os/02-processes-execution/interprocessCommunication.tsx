@@ -518,7 +518,29 @@ export const interprocessCommunicationTopic: Topic = {
           subtitle: 'Processes are isolated by default — IPC is how the OS builds controlled bridges between them.',
           tag: 'Core Trade-off',
           takeaway: 'Message passing buys automatic synchronization and clean fault isolation at the cost of syscalls and copies; shared memory buys nanosecond zero-copy speed at the cost of explicit user-space synchronization.',
-          visual: <IpcParadigmsSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <IpcParadigmsSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--ok)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--ok)' }}>On-Canvas Term Decoder:</strong>{' '}
+                <strong><code>AF_UNIX</code></strong> = Unix Domain Socket (local kernel-only socket addressed by path or
+                kernel name); <strong><code>shm_open</code></strong> = POSIX call creating a named shared-memory file in{' '}
+                <code>/dev/shm</code>; <strong><code>memfd</code></strong> (<code>memfd_create</code>) = anonymous
+                RAM-backed file descriptor with no filesystem path;{' '}
+                <strong><code>mmap(MAP_SHARED)</code></strong> = maps the same physical RAM pages into both processes
+                so writes are immediately visible across processes.
+              </div>
+            </div>
+          ),
           terms: ['message passing', 'shared memory', 'zero-copy', 'mmap', 'MAP_SHARED'],
           notes: (
             <>
@@ -608,6 +630,13 @@ export const interprocessCommunicationTopic: Topic = {
                   the write end drops to zero across <em>all</em> processes. If a child reader forgets to call{' '}
                   <code>close(fds[1])</code> after <code>fork()</code>, it keeps its own write end alive and hangs
                   forever even after the parent exits!
+                </li>
+                <li>
+                  <strong>Named Pipes — FIFOs (<code>mkfifo</code>):</strong> Anonymous <code>pipe2()</code> only works
+                  between related processes after <code>fork()</code>. Calling <code>mkfifo("/tmp/ingest", 0600)</code>{' '}
+                  attaches a named directory entry to the same 64 KiB kernel RAM ring so completely unrelated processes
+                  can rendezvous by pathname (<code>open()</code> blocks until both reader and writer attach), still with
+                  zero disk I/O!
                 </li>
                 <li>
                   <strong>Why <code>PIPE_BUF</code> matters:</strong> Multi-worker log pipelines often write small
@@ -701,41 +730,60 @@ export const interprocessCommunicationTopic: Topic = {
           tag: 'Latency Numbers',
           takeaway: 'Avoiding the kernel trap + context switch cuts cross-process communication latency by ~50–100× (from ~4 µs down to ~60 ns).',
           visual: (
-            <MetricChart
-              title="One-Way Cross-Process Small-Message Latency (Same-Socket Linux x86-64)"
-              defaultScale="log"
-              items={[
-                {
-                  label: 'Lock-Free SPSC Shared Memory (Busy-Poll)',
-                  sublabel: 'memfd/shm + alignas(64) — 1 L3 cache-to-cache MESI transfer',
-                  value: 65,
-                  displayValue: '~40–100 ns',
-                  tone: 'ok',
-                },
-                {
-                  label: 'Shared Memory + eventfd / futex Wakeup',
-                  sublabel: 'Zero-copy payload + kernel sleep-queue wakeup (futex, Ch 5)',
-                  value: 1800,
-                  displayValue: '~1.5–3 µs',
-                  tone: 'teal',
-                },
-                {
-                  label: 'Linux Pipe / AF_UNIX Socket',
-                  sublabel: '2 syscalls + 2 buffer copies + scheduler wakeup',
-                  value: 4500,
-                  displayValue: '~3–6 µs',
-                  tone: 'accent',
-                },
-                {
-                  label: 'TCP Loopback (127.0.0.1)',
-                  sublabel: 'Full IP/TCP stack, sk_buff packet alloc & loopback softirqs',
-                  value: 20000,
-                  displayValue: '~15–30 µs',
-                  tone: 'warn',
-                },
-              ]}
-              footnote="Measured on isolated cores within a single NUMA socket; cross-socket NUMA transfers add ~50–100 ns to cache-coherent shared memory and several µs to wakeups."
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <MetricChart
+                title="One-Way Cross-Process Small-Message Latency (Same-Socket Linux x86-64)"
+                defaultScale="log"
+                items={[
+                  {
+                    label: 'Lock-Free SPSC Shared Memory (Busy-Poll)',
+                    sublabel: 'Single-Producer Single-Consumer memfd/shm + alignas(64) — 1 L3 cache-to-cache MESI transfer',
+                    value: 65,
+                    displayValue: '~40–100 ns',
+                    tone: 'ok',
+                  },
+                  {
+                    label: 'Shared Memory + eventfd / futex Wakeup',
+                    sublabel: 'Zero-copy payload + kernel sleep-queue wakeup (futex, Ch 5)',
+                    value: 1800,
+                    displayValue: '~1.5–3 µs',
+                    tone: 'teal',
+                  },
+                  {
+                    label: 'Linux Pipe / AF_UNIX Socket',
+                    sublabel: '2 syscalls + 2 buffer copies + scheduler wakeup',
+                    value: 4500,
+                    displayValue: '~3–6 µs',
+                    tone: 'accent',
+                  },
+                  {
+                    label: 'TCP Loopback (127.0.0.1)',
+                    sublabel: 'Full IP/TCP stack, sk_buff packet alloc & loopback softirqs',
+                    value: 20000,
+                    displayValue: '~15–30 µs',
+                    tone: 'warn',
+                  },
+                ]}
+                footnote="Measured on isolated cores within a single NUMA socket; cross-socket NUMA transfers add ~50–100 ns to cache-coherent shared memory and several µs to wakeups."
+              />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--accent)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Acronyms Explained:</strong>{' '}
+                <strong>SPSC</strong> = Single-Producer, Single-Consumer (1 writer, 1 reader);{' '}
+                <strong>MESI</strong> = Modified/Exclusive/Shared/Invalid (CPU hardware cache-coherence protocol);{' '}
+                <strong><code>sk_buff</code></strong> = Linux’s kernel network packet buffer struct;{' '}
+                <strong><code>softirqs</code></strong> = deferred kernel software-interrupt handlers that process network
+                packets outside hardware IRQ context.
+              </div>
+            </div>
           ),
           terms: ['IPC latency', 'MESI cache transfer', 'busy-poll', 'futex', 'eventfd', 'TCP loopback'],
           notes: (
@@ -795,9 +843,13 @@ export const interprocessCommunicationTopic: Topic = {
           terms: ['pipe2', 'EOF hang bug', 'f_count', 'PIPE_BUF', 'FIFO', 'atomicity'],
           notes: (
             <p>
-              Always follow the pipe hygiene checklist: (1) create pipes with <code>pipe2(fds, O_CLOEXEC)</code>,
-              (2) close unused ends immediately after <code>fork()</code>, (3) keep lock-free multi-writer messages
-              ≤ <code>PIPE_BUF</code> (4096 B), and (4) ignore <code>SIGPIPE</code> in long-lived servers!
+              A pipe reader only observes <code>EOF</code> (<code>read() == 0</code>) once the kernel’s write-end
+              reference count (<code>f_count</code>) hits zero across every process, so forgetting to close inherited{' '}
+              <code>fds[1]</code> after <code>fork()</code> causes permanent reader hangs. For concurrent writers, POSIX
+              guarantees non-interleaved atomic writes only up to <code>PIPE_BUF</code> (4096 bytes on Linux), so larger
+              messages require explicit framing or external synchronization. Always follow the pipe hygiene checklist:
+              create pipes with <code>pipe2(fds, O_CLOEXEC)</code>, close unused ends immediately after{' '}
+              <code>fork()</code>, and ignore <code>SIGPIPE</code> in long-lived servers.
             </p>
           ),
         },
@@ -928,8 +980,9 @@ export const interprocessCommunicationTopic: Topic = {
                     </div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Scoped to the <strong>mount namespace</strong> (filesystem view); guarded by directory{' '}
-                      <code>0700</code> &amp; file <code>0660</code> ACLs. Server must <code>unlink()</code> stale
-                      socket files after a crash before re-<code>bind()</code> (or use systemd socket activation).
+                      <code>0700</code> &amp; file <code>0660</code> <strong>ACLs</strong> (Access Control Lists — Unix
+                      owner/group <code>rwx</code> permission bits). Server must <code>unlink()</code> stale socket files
+                      after a crash before re-<code>bind()</code> (or use systemd socket activation).
                     </p>
                   </div>
                 </Fragment>
@@ -952,6 +1005,25 @@ export const interprocessCommunicationTopic: Topic = {
           terms: ['abstract namespace socket', 'mount namespace', 'netns', 'hostNetwork', 'SO_PEERCRED', 'LSM'],
           notes: (
             <>
+              <p>
+                Compare the two socket addressing modes side by side before deploying Unix sockets inside containers:
+              </p>
+              <ul>
+                <li>
+                  <strong>Panel 1 — Filesystem Pathname Socket (<code>/run/app.sock</code>):</strong> Lives inside
+                  the host’s <strong>mount namespace</strong>, so a container with a separate rootfs (and no{' '}
+                  <code>hostPath</code> mount) cannot even see the path — even if the pod runs with{' '}
+                  <code>hostNetwork: true</code>! On the host, Unix directory (<code>0700</code>) and socket file (
+                  <code>0660</code>) ACLs restrict which local UIDs/GIDs may connect (just remember to{' '}
+                  <code>unlink()</code> stale socket files on restart, or let <code>systemd</code> socket activation
+                  manage the socket FD).
+                </li>
+                <li>
+                  <strong>Panel 2 — Abstract Namespace Socket (<code>\0node-agent</code>):</strong> Exists purely in a
+                  kernel hash table scoped to the <strong>network namespace (<code>netns</code>)</strong> with no
+                  filesystem inode and zero <code>chmod</code> ACLs.
+                </li>
+              </ul>
               <Callout kind="pitfall" title="Kubernetes Security Trap: hostNetwork: true Leaks Abstract Sockets!">
                 Linux containers isolate resources using separate <strong>namespaces</strong>: filesystem views use
                 the <em>mount namespace</em>, network interfaces/abstract sockets use the <em>network namespace
@@ -1295,8 +1367,9 @@ bind(fd, (struct sockaddr *)&addr, ...);
                     3. ASLR Breaks Raw Pointers!
                   </div>
                   <p style={{ margin: '0 0 0.4rem', fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                    ASLR maps the <em>same</em> physical pages at <strong>different virtual bases</strong> in each
-                    process:
+                    <strong>ASLR</strong> (Address Space Layout Randomization — randomizes <code>mmap</code> base
+                    addresses per process) maps the <em>same</em> physical pages at{' '}
+                    <strong>different virtual bases</strong>:
                   </p>
                   <div
                     className="mono"
@@ -1531,97 +1604,132 @@ bind(fd, (struct sockaddr *)&addr, ...);
           tag: 'Numerical State Trace',
           takeaway: 'Every slot cycles cleanly through seq = pos (free for producer) → pos + 1 (published for consumer) → pos + N (recycled for next revolution), preventing out-of-order reads when a producer stalls.',
           visual: (
-            <StateTrace
-              title="Vyukov Bounded MPMC Ring (N = 4) — Tracing cell[0..3].seq (0 → 1 → 4)"
-              steps={[
-                {
-                  label: '1. Initial Empty Ring',
-                  summary: 'Every slot i initializes cell[i].seq = i (meaning "ready for producer turn i"). enqueue_pos = 0, dequeue_pos = 0.',
-                  state: {
-                    'enqueue_pos / dequeue_pos': '0 / 0',
-                    'cell[0] {seq, data}': '{ seq: 0, data: — }',
-                    'cell[1] {seq, data}': '{ seq: 1, data: — }',
-                    'cell[2] {seq, data}': '{ seq: 2, data: — }',
-                    'cell[3] {seq, data}': '{ seq: 3, data: — }',
-                    'Invariant': 'Producer checks diff = seq - pos == 0',
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <StateTrace
+                title="Vyukov Bounded MPMC Ring (N = 4) — Tracing cell[0..3].seq (0 → 1 → 4)"
+                steps={[
+                  {
+                    label: '1. Initial Empty Ring',
+                    summary: 'Every slot i initializes cell[i].seq = i (meaning "ready for producer turn i"). enqueue_pos = 0, dequeue_pos = 0.',
+                    state: {
+                      'enqueue_pos / dequeue_pos': '0 / 0',
+                      'cell[0] {seq, data}': '{ seq: 0, data: — }',
+                      'cell[1] {seq, data}': '{ seq: 1, data: — }',
+                      'cell[2] {seq, data}': '{ seq: 2, data: — }',
+                      'cell[3] {seq, data}': '{ seq: 3, data: — }',
+                      'Invariant': 'Producer checks diff = seq - pos == 0',
+                    },
                   },
-                },
-                {
-                  label: '2. P1 Stalls; P2 Publishes Slot 1',
-                  summary: 'P1 wins CAS (LOCK CMPXCHG) on enqueue_pos 0→1 then gets preempted BEFORE writing! P2 wins CAS 1→2, writes "B", stores cell[1].seq = 2.',
-                  status: 'fault',
-                  state: {
-                    'enqueue_pos / dequeue_pos': '2 / 0  (P1 stalled on slot 0!)',
-                    'cell[0] {seq, data}': '{ seq: 0, data: (unwritten!) }',
-                    'cell[1] {seq, data}': '{ seq: 2, data: "B" }  ← published!',
-                    'cell[2] {seq, data}': '{ seq: 2, data: — }',
-                    'cell[3] {seq, data}': '{ seq: 3, data: — }',
-                    'Invariant': 'A naive shared-head ring would read garbage at slot 0!',
+                  {
+                    label: '2. P1 Stalls; P2 Publishes Slot 1',
+                    summary: 'P1 wins CAS (LOCK CMPXCHG) on enqueue_pos 0→1 then gets preempted BEFORE writing! P2 wins CAS 1→2, writes "B", stores cell[1].seq = 2.',
+                    status: 'fault',
+                    state: {
+                      'enqueue_pos / dequeue_pos': '2 / 0  (P1 stalled on slot 0!)',
+                      'cell[0] {seq, data}': '{ seq: 0, data: (unwritten!) }',
+                      'cell[1] {seq, data}': '{ seq: 2, data: "B" }  ← published!',
+                      'cell[2] {seq, data}': '{ seq: 2, data: — }',
+                      'cell[3] {seq, data}': '{ seq: 3, data: — }',
+                      'Invariant': 'A naive shared-head ring would read garbage at slot 0!',
+                    },
                   },
-                },
-                {
-                  label: '3. Consumer C1 Checks Slot 0 (diff < 0)',
-                  summary: 'C1 reads pos = 0, loads cell[0].seq = 0, computes diff = seq - (pos + 1) = 0 - 1 = -1 (diff < 0 → NOT ready yet!). C1 safely retries.',
-                  state: {
-                    'enqueue_pos / dequeue_pos': '2 / 0',
-                    'cell[0] {seq, data}': '{ seq: 0, data: (P1 still stalled) }',
-                    'cell[1] {seq, data}': '{ seq: 2, data: "B" }',
-                    'cell[2] {seq, data}': '{ seq: 2, data: — }',
-                    'cell[3] {seq, data}': '{ seq: 3, data: — }',
-                    'C1 Check (pos=0)': 'diff = 0 - 1 = -1 (< 0 → empty / wait!)',
+                  {
+                    label: '3. Consumer C1 Checks Slot 0 (diff < 0)',
+                    summary: 'C1 reads pos = 0, loads cell[0].seq = 0, computes diff = seq - (pos + 1) = 0 - 1 = -1 (diff < 0 → NOT ready yet!). C1 safely retries.',
+                    state: {
+                      'enqueue_pos / dequeue_pos': '2 / 0',
+                      'cell[0] {seq, data}': '{ seq: 0, data: (P1 still stalled) }',
+                      'cell[1] {seq, data}': '{ seq: 2, data: "B" }',
+                      'cell[2] {seq, data}': '{ seq: 2, data: — }',
+                      'cell[3] {seq, data}': '{ seq: 3, data: — }',
+                      'C1 Check (pos=0)': 'diff = 0 - 1 = -1 (< 0 → empty / wait!)',
+                    },
                   },
-                },
-                {
-                  label: '4. P1 Publishes (seq 0→1); C1 Consumes (seq 1→4)',
-                  summary: 'P1 resumes, writes "A", publishes cell[0].seq = 1 (0→1). C1 now sees diff = 1 - 1 = 0, wins CAS on dequeue_pos 0→1, reads "A", sets cell[0].seq = 0 + 4 = 4!',
-                  status: 'ok',
-                  state: {
-                    'enqueue_pos / dequeue_pos': '2 / 1',
-                    'cell[0] {seq, data}': '{ seq: 4, data: (recycled!) }  ← 0→1→4',
-                    'cell[1] {seq, data}': '{ seq: 2, data: "B" }  ← next for C1!',
-                    'cell[2] {seq, data}': '{ seq: 2, data: — }',
-                    'cell[3] {seq, data}': '{ seq: 3, data: — }',
-                    'C1 Check (pos=0)': 'diff == 0 → consumed "A", set seq = pos + N = 4',
+                  {
+                    label: '4. P1 Publishes (seq 0→1); C1 Consumes (seq 1→4)',
+                    summary: 'P1 resumes, writes "A", publishes cell[0].seq = 1 (0→1). C1 now sees diff = 1 - 1 = 0, wins CAS on dequeue_pos 0→1, reads "A", sets cell[0].seq = 0 + 4 = 4!',
+                    status: 'ok',
+                    state: {
+                      'enqueue_pos / dequeue_pos': '2 / 1',
+                      'cell[0] {seq, data}': '{ seq: 4, data: (recycled!) }  ← 0→1→4',
+                      'cell[1] {seq, data}': '{ seq: 2, data: "B" }  ← next for C1!',
+                      'cell[2] {seq, data}': '{ seq: 2, data: — }',
+                      'cell[3] {seq, data}': '{ seq: 3, data: — }',
+                      'C1 Check (pos=0)': 'diff == 0 → consumed "A", set seq = pos + N = 4',
+                    },
                   },
-                },
-                {
-                  label: '5. Full Ring (diff < 0) vs. Lost Race (diff > 0)',
-                  summary: 'If producers wrap around to pos = 5 while cell[1].seq is still 2 (unconsumed), diff = 2 - 5 = -3 (< 0 → FULL!). If another producer already bumped cell[0].seq past pos, diff > 0 → reload enqueue_pos!',
-                  status: 'ok',
-                  state: {
-                    'enqueue_pos / dequeue_pos': '5 / 1  (occupancy = 4/4 FULL)',
-                    'cell[0] {seq, data}': '{ seq: 5, data: "E" }',
-                    'cell[1] {seq, data}': '{ seq: 2, data: "B" }  ← oldest unread',
-                    'cell[2] {seq, data}': '{ seq: 3, data: "C" }',
-                    'cell[3] {seq, data}': '{ seq: 4, data: "D" }',
-                    'Producer diff rules': 'diff==0: claim · diff<0: FULL · diff>0: retry',
+                  {
+                    label: '5. Full Ring (diff < 0) vs. Lost Race (diff > 0)',
+                    summary: 'If producers wrap around to pos = 5 while cell[1].seq is still 2 (unconsumed), diff = 2 - 5 = -3 (< 0 → FULL!). If another producer already bumped cell[0].seq past pos, diff > 0 → reload enqueue_pos!',
+                    status: 'ok',
+                    state: {
+                      'enqueue_pos / dequeue_pos': '5 / 1  (occupancy = 4/4 FULL)',
+                      'cell[0] {seq, data}': '{ seq: 5, data: "E" }',
+                      'cell[1] {seq, data}': '{ seq: 2, data: "B" }  ← oldest unread',
+                      'cell[2] {seq, data}': '{ seq: 3, data: "C" }',
+                      'cell[3] {seq, data}': '{ seq: 4, data: "D" }',
+                      'Producer diff rules': 'diff==0: claim · diff<0: FULL · diff>0: retry',
+                    },
                   },
-                },
-              ]}
-            />
+                ]}
+              />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--purple)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--purple)' }}>Queue Terms:</strong>{' '}
+                <strong>MPMC</strong> = Multi-Producer, Multi-Consumer (multiple writers &amp; readers sharing one ring);{' '}
+                <strong>CAS</strong> = Compare-And-Swap (x86 <code>LOCK CMPXCHG</code>, an indivisible CPU instruction
+                that updates a counter only if it still equals the expected value).
+              </div>
+            </div>
           ),
           terms: ['Vyukov MPMC', 'CAS', 'LOCK CMPXCHG', 'sequence counter', 'ABA problem'],
           notes: (
             <>
               <p>
-                Two quick concurrency terms before reading the C11 code on the next slide (covered formally in
-                Chapter 5):
+                Step through all 5 states in the trace above to see why per-slot sequence counters make MPMC safe even
+                when a producer gets preempted mid-enqueue:
               </p>
-              <ul>
+              <ol>
                 <li>
-                  <strong>CAS (<em>Compare-And-Swap</em>, x86 <code>LOCK CMPXCHG</code>):</strong> An indivisible
-                  CPU instruction that checks whether memory still equals an expected value and, if so, atomically
-                  swaps in a new value — letting multiple producers race cleanly to claim <code>enqueue_pos</code>{' '}
-                  without a mutex.
+                  <strong>Step 1 (Initial empty ring):</strong> Each slot <code>i</code> starts with{' '}
+                  <code>cell[i].seq = i</code>, signaling it is ready for producer turn <code>i</code>.
                 </li>
                 <li>
-                  <strong>ABA problem:</strong> In lock-free structures that recycle pointers or small counters, a
-                  slot can change <code>A → B → A</code> while a thread is preempted, fooling CAS into thinking
-                  nothing changed. Vyukov’s ring eliminates ABA completely because every slot’s 64-bit{' '}
-                  <code>seq</code> turn counter increases monotonically (<code>0 → 1 → 4 → 5 → 8 …</code>) and never
-                  repeats!
+                  <strong>Step 2 (P1 stalls, P2 publishes slot 1):</strong> P1 atomically advances{' '}
+                  <code>enqueue_pos</code> <code>0 → 1</code> via CAS, then stalls before writing <code>cell[0]</code>.
+                  Meanwhile P2 claims slot 1, writes <code>"B"</code>, and stores <code>cell[1].seq = 2</code>.
                 </li>
-              </ul>
+                <li>
+                  <strong>Step 3 (C1 refuses to read unwritten slot 0):</strong> C1 inspects <code>cell[0].seq = 0</code>{' '}
+                  and computes <code>diff = seq - (pos + 1) = 0 - 1 = -1</code>. Because <code>diff &lt; 0</code>, C1
+                  knows P1 hasn’t published yet and retries instead of reading garbage!
+                </li>
+                <li>
+                  <strong>Step 4 (Publish &amp; recycle <code>0 → 1 → 4</code>):</strong> Once P1 writes <code>"A"</code>{' '}
+                  and stores <code>cell[0].seq = 1</code>, C1 sees <code>diff == 0</code>, consumes <code>"A"</code>,
+                  and stores <code>cell[0].seq = pos + N = 4</code> — freeing slot 0 for turn 4 one revolution later.
+                </li>
+                <li>
+                  <strong>Step 5 (Wraparound rules):</strong> On wraparound to <code>pos = 5</code>, seeing{' '}
+                  <code>cell[1].seq = 2</code> gives <code>diff = 2 - 5 = -3 &lt; 0</code> (ring is full), while{' '}
+                  <code>diff &gt; 0</code> means another producer already claimed that turn so the caller reloads{' '}
+                  <code>enqueue_pos</code> and retries.
+                </li>
+              </ol>
+              <p>
+                Notice also how this defeats the classic <strong>ABA problem</strong> (where a value changes{' '}
+                <code>A → B → A</code> and tricks CAS into thinking nothing happened): because every slot’s 64-bit{' '}
+                <code>seq</code> turn counter increases monotonically (<code>0 → 1 → 4 → 5 → 8 …</code>), turn numbers
+                never repeat!
+              </p>
             </>
           ),
         },
@@ -1842,9 +1950,14 @@ struct Node { struct Node *next; char payload[64]; };`}
           terms: ['ASLR', 'base-relative offset', 'SIGBUS', 'F_SEAL_SHRINK', 'memfd_create'],
           notes: (
             <p>
-              Both bugs happen routinely in real systems codebases: PostgreSQL’s dynamic shared memory (DSM) uses
-              relative pointers (<code>relptr</code>) specifically for ASLR safety, and Wayland/Chromium mandate{' '}
-              <code>F_SEAL_SHRINK</code> verification on every received <code>memfd</code> before mapping it!
+              Because ASLR randomizes virtual addresses independently in every process, storing raw pointers inside a
+              shared memory region breaks peers immediately — use base-relative offsets (just like PostgreSQL’s dynamic
+              shared memory <code>relptr</code>) instead. Likewise, without sealing a received <code>memfd</code> with{' '}
+              <code>F_SEAL_SHRINK</code> and verifying <code>F_GET_SEALS</code> before calling <code>mmap()</code>, an
+              untrusted peer can shrink the backing file and trigger fatal <code>SIGBUS</code> faults in your server (as
+              mandated by Wayland and Chromium). Combining base-relative offsets, sealed <code>memfd</code>s, and{' '}
+              <code>alignas(64)</code> lock-free rings gives you shared-memory IPC that is both nanosecond-fast and
+              crash-safe across trust boundaries.
             </p>
           ),
         },

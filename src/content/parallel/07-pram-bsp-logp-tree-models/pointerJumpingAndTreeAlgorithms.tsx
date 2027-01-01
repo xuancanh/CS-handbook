@@ -220,16 +220,26 @@ export const pointerJumpingAndTreeAlgorithmsTopic: Topic = {
           notes: (
             <>
               <p>
-                <strong>List Ranking</strong> asks: given a linked list of <MathFormula tex="n" /> nodes stored in
-                arbitrary memory order via <code>next[i]</code>, compute for every node <MathFormula tex="i" /> its
-                distance <MathFormula tex="\text{rank}[i]" /> to the tail (or any associative prefix reduction along the
-                list).
+                Walk through <code>PointerJumpingSvg</code> above from top to bottom:
               </p>
-              <p>
-                Notice Wyllie’s trick (1979): each round, <em>every</em> active node reads its successor’s{' '}
-                <code>rank</code> and <code>next</code> pointer synchronously before writing its own updated fields—so
-                hop distances double: <MathFormula tex="1, 2, 4, 8, \dots, 2^k" />!
-              </p>
+              <ol>
+                <li>
+                  <strong>Top Panel (6-Node List <code>N0..N5</code>):</strong> In Round 0, each node points 1 hop to its
+                  immediate neighbor (<code>N0 → N1 → N2 → N3 → N4 → N5</code>) with initial weight <code>1</code>. In
+                  Round 1 (dashed orange arcs), every node jumps 2 hops at once (<code>N0 → N2</code>,{' '}
+                  <code>N1 → N3</code>, etc.) and adds its old neighbor’s rank (`1 + 1 = 2`). In Round 2 (solid green
+                  arcs), remaining nodes jump 4 hops at once (<code>N0 → N4</code>, <code>N1 → N5</code>), finishing the
+                  entire list in <MathFormula tex="\lceil \log_2 6 \rceil = 3" /> synchronous rounds!
+                </li>
+                <li>
+                  <strong>Bottom Panel (Helman–JáJá Work-Optimal Fix):</strong> Because Wyllie updates all{' '}
+                  <MathFormula tex="n" /> nodes in every <MathFormula tex="\log_2 n" /> round, it performs{' '}
+                  <MathFormula tex="O(n \log n)" /> work. Helman–JáJá samples <MathFormula tex="s = n / \log n" />{' '}
+                  random splitters, walks sublists sequentially in <MathFormula tex="O(n)" /> work, runs Wyllie{' '}
+                  <em>only</em> on those <MathFormula tex="s" /> splitters (<MathFormula tex="O(s \log s) = O(n)" />),
+                  and expands final ranks back in <MathFormula tex="O(n)" />!
+                </li>
+              </ol>
             </>
           ),
           terms: ['List Ranking', 'Wyllie Pointer Jumping'],
@@ -416,6 +426,7 @@ for_parallel (size_t k = 0; k < s; ++k) {
           title: 'Diagnostic Check: Wyllie vs. Work-Optimal List Ranking',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 3.2.1',
+          fragments: 0,
           takeaway:
             'Wyllie does Θ(n log n) work across O(log n) rounds; Helman–JáJá compresses to n / log n splitters to achieve O(n) total work.',
           visual: (
@@ -449,11 +460,26 @@ for_parallel (size_t k = 0; k < s; ++k) {
             />
           ),
           notes: (
-            <p>
-              Always distinguish <em>span</em> from <em>work efficiency</em>: an <MathFormula tex="O(\log n)" />-span
-              algorithm that inflates memory traffic by <MathFormula tex="\log n \approx 26\times" /> loses to a 1-core
-              algorithm whenever <MathFormula tex="P < 26" />!
-            </p>
+            <>
+              <p>
+                Compare the exact Work and Span numbers on <MathFormula tex="n = 64\text{M}" /> nodes and{' '}
+                <MathFormula tex="P = 32" /> cores:
+              </p>
+              <ul>
+                <li>
+                  <strong>Wyllie:</strong> <MathFormula tex="T_\infty = \log_2(64\text{M}) = 26" /> rounds, but total
+                  work is <MathFormula tex="26 \times 64\text{M}" /> random DRAM pointer chases. Even perfectly spread
+                  across 32 cores, <MathFormula tex="26 / 32 \approx 0.81\times" /> of 1 core’s work—plus 26 global
+                  barriers—makes it slower than 1 core!
+                </li>
+                <li>
+                  <strong>Helman–JáJá:</strong> Compressing to <MathFormula tex="s \approx 8P = 256" /> sublists cuts
+                  total pointer chases to <MathFormula tex="1\times 64\text{M} = O(n)" /> with just 1 tiny{' '}
+                  <MathFormula tex="O(P)" /> Wyllie step, unlocking true <MathFormula tex="P\times" /> speedup limited only
+                  by DRAM memory-level parallelism.
+                </li>
+              </ul>
+            </>
           ),
         },
       ],
@@ -514,23 +540,20 @@ for_parallel (size_t k = 0; k < s; ++k) {
           notes: (
             <>
               <p>
-                Notice how powerful the <strong>Euler-Tour Technique</strong> (Tarjan &amp; Vishkin, 1984) is:
+                Trace both halves of <code>EulerTourAndContractionSvg</code> above before moving to tree contraction:
               </p>
               <ol>
                 <li>
-                  Even on a <strong>degenerate path / caterpillar tree of depth <MathFormula tex="n" /></strong>,
-                  standard top-down BFS or level-by-level parallel traversal takes <MathFormula tex="\Theta(n)" />{' '}
-                  rounds!
+                  <strong>Panel A (Euler Tour on 4-Node Tree <code>R–A–B–C</code>):</strong> Each undirected edge becomes
+                  two directed half-edges: down-edges (<code>+1</code>) and up-edges (<code>−1</code>). Follow the
+                  directed cycle at the bottom of Panel A: <code>R→A (+1), A→C (+1), C→A (−1), A→R (−1), R→B (+1), B→R (−1)</code>.
+                  Running a single parallel prefix scan over those weights immediately yields every node’s depth (
+                  <code>R=0, A=1, C=2, B=1</code>)—even if the tree were a skewed 1M-node caterpillar!
                 </li>
                 <li>
-                  Euler-Tour breaks the cycle at the root (setting its incoming return edge’s <code>succ = nil</code>)
-                  and hands the <MathFormula tex="2(n-1)" />-element linked list to <strong>Helman–JáJá List Ranking</strong>{' '}
-                  + <strong>Blelloch Prefix Scan</strong>!
-                </li>
-                <li>
-                  Immediately—in <MathFormula tex="O(\log n)" /> span and <MathFormula tex="O(n)" /> work—you get parent
-                  pointers (whichever half-edge around <MathFormula tex="v" /> appears earlier in rank), vertex depths,
-                  preorder/postorder indices, and exact subtree sizes!
+                  <strong>Panel B (Rake + Compress Preview):</strong> When evaluating arithmetic expressions bottom-up,
+                  <code>Rake</code> absorbs every other leaf into its parent (avoiding sibling write collisions), while{' '}
+                  <code>Compress</code> shortcuts degree-2 chains so unbalanced trees shrink geometrically.
                 </li>
               </ol>
             </>
@@ -544,6 +567,107 @@ for_parallel (size_t k = 0; k < s; ++k) {
               year: 1985,
             },
           ],
+        },
+        {
+          id: 'tree-contraction-worked-trace',
+          title: 'Worked Trace: Rake + Compress on a Skewed Expression Tree',
+          subtitle: 'Step-by-step evaluation of ((3 + 5) * 2) + 4 showing why odd-leaf Rake + Compress beats leaf-only peeling',
+          tag: 'Mechanism · Concrete Trace',
+          fragments: 2,
+          takeaway:
+            'Numbering leaves left-to-right via an Euler Tour and raking only odd-indexed leaves (1, 3, ...) prevents sibling write conflicts while simultaneously contracting degree-2 chains in O(log n) rounds.',
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+              <StateTrace
+                title="Miller–Reif Contraction on Skewed Expression Tree (((3 + 5) * 2) + 4) — 4 Leaves [L0=3, L1=5, L2=2, L3=4]"
+                columns={['Round', 'Active Leaves & Internal Nodes', 'Contraction Result']}
+                steps={[
+                  {
+                    label: 'Init (7 nodes)',
+                    summary: 'Leaves ordered left-to-right by Euler Tour: L0=3, L1=5, L2=2, L3=4. Parent ops: p0(+), p1(*), root(+).',
+                    state: {
+                      'Leaves Array L[]': '[L0:3, L1:5, L2:2, L3:4]',
+                      'Tree Shape': 'Deep left-skewed spine (height 3, generalized height n)',
+                      'Remaining Ops': '3 internal operators (p0, p1, root)',
+                    },
+                  },
+                  {
+                    label: 'Round 1 (Rake odd: L1, L3)',
+                    summary: 'Odd leaves L1=5 and L3=4 fold into parents p0(+) and root(+) concurrently with ZERO sibling conflicts!',
+                    state: {
+                      'L1=5 → p0(+)': 'Sibling L0=3 now gets transfer f(x) = x + 5; p0 removed!',
+                      'L3=4 → root(+)': 'Sibling subtree p1(*) now gets transfer g(y) = y + 4; root removed!',
+                      'Active Leaves Left': '[L0, L2] (halved 4 → 2 leaves!)',
+                    },
+                  },
+                  {
+                    label: 'Round 2 (Rake odd: L2)',
+                    summary: 'Re-index remaining leaves [L0, L2] → index 1 is L2=2. Odd leaf L2 folds into p1(*), leaving only root value!',
+                    status: 'ok',
+                    state: {
+                      'L0 evaluates f(3)': '3 + 5 = 8 arrives at left input of p1(*)',
+                      'L2=2 → p1(*) + g(y)': 'Evaluates (8 * 2) + 4 = 20 in 2 rounds!',
+                      'Active Leaves Left': '1 root value = 20 (Done!)',
+                    },
+                  },
+                ]}
+              />
+              <div className="lab-grid-2">
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box">
+                    <div className="panel-box-title">1. Why Odd-Index Raking Is Conflict-Free</div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      In any binary tree ordered left-to-right, two sibling leaves are consecutive (e.g.,{' '}
+                      <code>L0</code> and <code>L1</code>). Raking <em>only</em> odd indices (<code>1, 3, 5, ...</code>)
+                      guarantees that a parent is touched by at most one raked child per round—preserving strict{' '}
+                      <strong>EREW PRAM</strong> safety!
+                    </p>
+                  </div>
+                </Fragment>
+                <Fragment index={2} focusMode="highlight">
+                  <div className="panel-box" style={{ borderColor: 'var(--ok-border)' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--ok)' }}>
+                      2. Affine Transfer Functions Handle Deferred Branches
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.81rem', color: 'var(--text-secondary)' }}>
+                      Notice in Round 1 how <code>L3 = 4</code> folded into <code>root(+)</code> <em>before</em> the left
+                      subtree finished! Storing the linear closure <MathFormula tex="g(y) = 1 \cdot y + 4" /> on the edge
+                      lets top and bottom parts of the spine contract simultaneously!
+                    </p>
+                  </div>
+                </Fragment>
+              </div>
+            </div>
+          ),
+          notes: (
+            <>
+              <p>
+                Walk through the 3 steps of the <code>StateTrace</code> above on the concrete expression{' '}
+                <code>((3 + 5) * 2) + 4 = 20</code>:
+              </p>
+              <ol>
+                <li>
+                  <strong>Why naive leaf-raking stalls:</strong> If you only delete leaves whose <em>both</em> children
+                  are ready, <code>L3=4</code> cannot fold until <code>((3+5)*2)</code> finishes, forcing{' '}
+                  <MathFormula tex="O(n)" /> sequential steps on a long left-skewed spine.
+                </li>
+                <li>
+                  <strong>Round 1 (Parallel Odd Rake):</strong> Number the 4 leaves <code>[L0=3, L1=5, L2=2, L3=4]</code>.
+                  Odd indices <code>L1=5</code> and <code>L3=4</code> both fold into their parents simultaneously!{' '}
+                  <code>L0</code> absorbs <code>+ 5</code>, while <code>p1(*)</code> absorbs <code>+ 4</code> via a
+                  linear transfer function <MathFormula tex="g(y) = y + 4" />.
+                </li>
+                <li>
+                  <strong>Round 2 (Halved Leaves):</strong> Only 2 leaves remain (<code>[L0, L2]</code>). Re-indexing makes{' '}
+                  <code>L2=2</code> the odd leaf, which folds into <code>p1(*)</code> and composes with{' '}
+                  <code>g(y)</code> to output <MathFormula tex="(8 \times 2) + 4 = 20" />! Every round halves the active
+                  leaf array, guaranteeing <MathFormula tex="\lceil \log_2 n \rceil" /> span and <MathFormula tex="O(n)" />{' '}
+                  total work.
+                </li>
+              </ol>
+            </>
+          ),
+          terms: ['Parallel Tree Contraction (Rake & Compress)'],
         },
         {
           id: 'tree-contraction-rake-compress-and-prefix',
@@ -650,6 +774,7 @@ void parallel_tree_contract(TreeNode *T, int n) {
           title: 'Interactive Lab: PRAM Separation, Wyllie Jumping & BSP/LogGP Cliffs',
           subtitle: 'Step through EREW vs. CRCW, trace Wyllie list ranking, and predict strong-scaling barrier cliffs before coding',
           tag: 'Interactive Lab · Section 3.2.2',
+          fragments: 0,
           takeaway:
             'Use LogGP analytical bounds (Compute W/P vs. Barrier 2⌈log₂P⌉(L+2o) + Bulk 2((P−1)/P)mG) to detect strong-scaling cliffs before writing OpenMP, MPI, or CUDA kernels.',
           visual: <PramBspLogpLab />,
@@ -684,6 +809,7 @@ void parallel_tree_contract(TreeNode *T, int n) {
           title: 'Diagnostic Check: Euler Tours & Parallel Tree Contraction',
           subtitle: 'Predict → Observe → Explain (POE)',
           tag: 'Retrieval Check · Section 3.2.2',
+          fragments: 0,
           takeaway:
             'Euler Tours handle unbalanced trees via list ranking + prefix scan; Rake + Compress guarantees O(log n) contraction rounds even on linear caterpillar trees.',
           visual: (

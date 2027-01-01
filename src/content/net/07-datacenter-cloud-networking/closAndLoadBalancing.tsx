@@ -43,9 +43,9 @@ function ThreeTierVsClosSvg() {
 
       {/* Core Switch */}
       <rect
-        x="152"
+        x="134"
         y="40"
-        width="120"
+        width="156"
         height="27"
         rx="6"
         fill="var(--danger-soft)"
@@ -170,16 +170,16 @@ function ThreeTierVsClosSvg() {
         strokeDasharray="4 4"
       />
       <rect
-        x="146"
+        x="120"
         y="178"
-        width="134"
+        width="184"
         height="20"
         rx="10"
         fill="var(--danger-soft)"
         stroke="var(--danger-border)"
       />
       <text
-        x="213"
+        x="212"
         y="191"
         textAnchor="middle"
         fontSize="8.8"
@@ -283,9 +283,9 @@ function ThreeTierVsClosSvg() {
       ))}
 
       <rect
-        x="524"
+        x="477"
         y="178"
-        width="246"
+        width="340"
         height="20"
         rx="10"
         fill="var(--ok-soft)"
@@ -656,9 +656,9 @@ function TieredIngressSvg() {
 
       {/* Tier 0: Internet + BGP Anycast */}
       <rect
-        x="12"
+        x="8"
         y="20"
-        width="168"
+        width="176"
         height="152"
         rx="10"
         fill="var(--bg-elevated)"
@@ -678,14 +678,14 @@ function TieredIngressSvg() {
       >
         BGP Anycast + ECMP
       </text>
-      <rect x="26" y="72" width="140" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
+      <rect x="18" y="72" width="156" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)" />
       <text x="96" y="88" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--accent)">
         Same VIP /24 at 300 PoPs
       </text>
       <text x="96" y="101" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         BGP picks nearest PoP
       </text>
-      <rect x="26" y="118" width="140" height="38" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
+      <rect x="18" y="118" width="156" height="38" rx="6" fill="var(--bg-subtle)" stroke="var(--border)" />
       <text x="96" y="135" textAnchor="middle" fontSize="9.2" fontWeight="650" fill="var(--text)">
         Border Router ECMP
       </text>
@@ -693,75 +693,75 @@ function TieredIngressSvg() {
         Spreads VIP → L4 Fleet
       </text>
 
-      <line x1="180" y1="96" x2="220" y2="96" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#tierArrow)" />
+      <line x1="184" y1="96" x2="212" y2="96" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#tierArrow)" />
 
       {/* Tier 1: L4 Load Balancers */}
       <rect
-        x="226"
+        x="216"
         y="20"
-        width="184"
+        width="206"
         height="152"
         rx="10"
         fill="var(--ok-soft)"
         stroke="var(--ok-border)"
         strokeWidth="1.6"
       />
-      <text x="318" y="42" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
+      <text x="319" y="42" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ok)">
         Tier 1: L4 Load Balancer
       </text>
-      <text x="318" y="59" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="319" y="59" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Maglev · Katran (NIC Fast-Path)
       </text>
       {[76, 114].map((y, idx) => (
         <g key={y}>
-          <rect x="242" y={y} width="152" height="30" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
-          <text x="318" y={y + 18} textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--text)">
+          <rect x="228" y={y} width="182" height="30" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
+          <text x="319" y={y + 18} textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--text)">
             L4 Node #{idx + 1} (100G Line-Rate)
           </text>
         </g>
       ))}
-      <text x="318" y="160" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--ok)">
+      <text x="319" y="160" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--ok)">
         Consistent Hash + Direct Return
       </text>
 
-      <line x1="410" y1="96" x2="450" y2="96" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#tierArrow)" />
+      <line x1="422" y1="96" x2="450" y2="96" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#tierArrow)" />
 
       {/* Tier 2: L7 Reverse Proxies */}
       <rect
-        x="456"
+        x="454"
         y="20"
-        width="192"
+        width="204"
         height="152"
         rx="10"
         fill="var(--purple-soft)"
         stroke="var(--purple-border)"
         strokeWidth="1.6"
       />
-      <text x="552" y="42" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--purple)">
+      <text x="556" y="42" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--purple)">
         Tier 2: L7 Reverse Proxy
       </text>
-      <text x="552" y="59" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
+      <text x="556" y="59" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="var(--text-muted)">
         Envoy · NGINX · HAProxy
       </text>
       {[76, 114].map((y, idx) => (
         <g key={y}>
-          <rect x="472" y={y} width="160" height="30" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
-          <text x="552" y={y + 18} textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--text)">
+          <rect x="468" y={y} width="176" height="30" rx="6" fill="var(--bg-elevated)" stroke="var(--purple-border)" />
+          <text x="556" y={y + 18} textAnchor="middle" fontSize="9.2" fontFamily="var(--font-mono)" fontWeight="650" fill="var(--text)">
             Envoy #{idx + 1} (TLS + HTTP/2)
           </text>
         </g>
       ))}
-      <text x="552" y="160" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--purple)">
+      <text x="556" y="160" textAnchor="middle" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--purple)">
         Per-Request LB · Retries · Auth
       </text>
 
-      <line x1="648" y1="96" x2="688" y2="96" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#tierArrow)" />
+      <line x1="658" y1="96" x2="686" y2="96" stroke="var(--accent)" strokeWidth="2.2" markerEnd="url(#tierArrow)" />
 
       {/* Tier 3: Application Backends */}
       <rect
-        x="694"
+        x="690"
         y="20"
-        width="154"
+        width="162"
         height="152"
         rx="10"
         fill="var(--bg-elevated)"
@@ -776,7 +776,7 @@ function TieredIngressSvg() {
       </text>
       {[72, 102, 132].map((y, idx) => (
         <g key={y}>
-          <rect x="708" y={y} width="126" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
+          <rect x="702" y={y} width="138" height="24" rx="5" fill="var(--bg-subtle)" stroke="var(--border)" />
           <text x="771" y={y + 15} textAnchor="middle" fontSize="8.8" fontFamily="var(--font-mono)" fill="var(--text)">
             Backend DIP 10.4.0.{idx + 1}
           </text>
@@ -923,8 +923,36 @@ export const closAndLoadBalancingTopic: Topic = {
           takeaway:
             'East–West microservice fan-out and distributed storage traffic shattered oversubscribed 3-tier trees where L2 STP disabled half the links.',
           visual: (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
               <ThreeTierVsClosSvg />
+              <div
+                className="panel-box"
+                style={{
+                  padding: '0.52rem 0.82rem',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: '0.35rem 0.85rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <div>
+                  <strong>Clos:</strong> Multi-stage non-blocking Leaf–Spine topology named after{' '}
+                  <strong>Charles Clos (1953)</strong>.
+                </div>
+                <div>
+                  <strong>STP (Spanning Tree Protocol):</strong> Blocks redundant Layer-2 links to
+                  prevent broadcast loops.
+                </div>
+                <div>
+                  <strong>eBGP / OSPF:</strong> External BGP / Open Shortest Path First — Layer-3
+                  routing protocols running to racks.
+                </div>
+                <div>
+                  <strong>1:1 Full Bisection Bandwidth:</strong> Every server can talk to any other
+                  server simultaneously at full wire speed without oversubscription.
+                </div>
+              </div>
               <div className="lab-grid-2">
                 <Fragment index={1} focusMode="highlight">
                   <div className="panel-box" style={{ padding: '0.65rem 0.85rem' }}>
@@ -950,8 +978,9 @@ export const closAndLoadBalancingTopic: Topic = {
                     <div className="panel-box" style={{ padding: '0.55rem 0.85rem' }}>
                       <div className="panel-box-title">L2 STP &amp; $500k Chassis Tax</div>
                       <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                        Layer-2 <strong>STP</strong> disables 50% of redundant uplinks to
-                        prevent loops while proprietary Core chassis cost $500K+ each.
+                        Layer-2 <strong>STP</strong> (Spanning Tree Protocol) disables 50% of
+                        redundant uplinks to prevent loops while proprietary Core chassis cost
+                        $500K+ each.
                       </p>
                     </div>
                   </Fragment>
@@ -1155,8 +1184,9 @@ export const closAndLoadBalancingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.54rem 0.78rem' }}>
                     <div className="panel-box-title">L3 eBGP to ToR (RFC 7938)</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      L3 eBGP + BFD runs down to every ToR switch; L2 stays inside one rack
-                      and <strong>STP is completely abolished</strong>.
+                      L3 eBGP + <strong>BFD</strong> (Bidirectional Forwarding Detection) runs
+                      down to every ToR switch; L2 stays inside one rack and{' '}
+                      <strong>STP is completely abolished</strong>.
                     </p>
                   </div>
                 </Fragment>
@@ -1238,13 +1268,13 @@ export const closAndLoadBalancingTopic: Topic = {
           visual: (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
               <StateTrace
-                title="Leaf Switch ASIC ECMP Forwarding Pipeline (4 Equal-Cost Spine Uplinks)"
+                title="Leaf Switch ASIC ECMP (Equal-Cost Multi-Path) Forwarding Pipeline — 4 Spine Uplinks"
                 columns={['ASIC Stage', 'Packet / Register State', 'Change']}
                 steps={[
                   {
                     label: '1. LPM Lookup',
                     summary:
-                      'Packet from Server A (10.1.0.5) → Server B (10.3.0.9). Longest Prefix Match returns 4 equal-cost Spine next-hops.',
+                      'Packet from Server A (10.1.0.5) → Server B (10.3.0.9). Longest Prefix Match (LPM) in switch ASIC (forwarding chip) returns 4 equal-cost Spine next-hops.',
                     state: {
                       'Dst Prefix': '10.3.0.0/24',
                       'ECMP Group': '[Spine 1, Spine 2, Spine 3, Spine 4]',
@@ -1314,8 +1344,9 @@ export const closAndLoadBalancingTopic: Topic = {
                     <div className="panel-box" style={{ padding: '0.48rem 0.8rem' }}>
                       <div className="panel-box-title">Stateless Silicon Arithmetic</div>
                       <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        Fast hardware hashes (<strong>CRC-16/32</strong> polynomials or{' '}
-                        <strong>Jenkins/Toeplitz</strong> bit-mixers) balance millions of
+                        <strong>ECMP</strong> (Equal-Cost Multi-Path) uses fast hardware hashes (
+                        <strong>CRC-16/32</strong> polynomials or{' '}
+                        <strong>Jenkins/Toeplitz</strong> bit-mixers) to balance millions of
                         flows at 51.2 Tbps with zero per-flow table state.
                       </p>
                     </div>
@@ -1500,13 +1531,46 @@ export const closAndLoadBalancingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Average utilization across a Clos fabric is a notorious vanity metric: an
-              8-spine fabric with 4 spines at 100% (dropping packets) and 4 spines at 0%
-              reports a serene 50% average utilization! Staff engineers always inspect{' '}
-              <strong>max-link utilization</strong> and per-queue ECN/drop counters across
-              individual Spine ports when hunting ECMP collisions.
-            </p>
+            <>
+              <p>
+                <strong>Scenario Breakdown:</strong> A 64-rack Clos fabric provisioned at
+                1:1 full bisection bandwidth has ample aggregate Spine capacity (only 46%
+                used cluster-wide), yet suffers 22% packet drops and 15× p99 RPC latency
+                spikes during a distributed storage checkpoint dump composed of a few
+                long-lived 100 Gbps streams.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why C is correct:</strong> Under stateless 5-tuple ECMP, a small
+                  number of high-bitrate <em>elephant flows</em> frequently hash onto the
+                  same physical Spine uplink (balls-into-bins collision). That single
+                  uplink exceeds 100% capacity, overflowing its shallow switch buffer —
+                  dropping elephant packets and queueing innocent latency-sensitive RPC
+                  mice sharing that port — while sibling Spine links sit idle, pulling
+                  cluster-wide average utilization below 50%.
+                </li>
+                <li>
+                  <strong>Why A is wrong:</strong> Modern Leaf–Spine Clos fabrics run
+                  Layer-3 eBGP/OSPF down to the ToR switch, so Layer-2 Spanning Tree
+                  Protocol (STP) is completely absent between Leaf and Spine.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> A static BGP convergence stall would
+                  blackhole or loop prefixes outright rather than causing selective link
+                  saturation during heavy checkpoint dumps at 46% aggregate utilization.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> With TCP Window Scaling disabled (64 KB{' '}
+                  <code>rwnd</code> cap), flows would be throughput-starved by BDP limits
+                  — never driving 100 Gbps elephant bursts that overflow switch buffers.
+                </li>
+              </ul>
+              <p>
+                Staff engineers always inspect <strong>max-link utilization</strong> and
+                per-queue ECN/drop counters across individual Spine ports rather than
+                cluster-wide average utilization when hunting ECMP collisions.
+              </p>
+            </>
           ),
         },
       ],
@@ -1551,8 +1615,9 @@ export const closAndLoadBalancingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
                     <div className="panel-box-title">Tier 0: BGP Anycast + ECMP</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Every global <strong>PoP (Point of Presence)</strong> announces the
-                      same <strong>Virtual IP (VIP)</strong> via BGP. Routers pick the
+                      <strong>Anycast</strong> advertises the same{' '}
+                      <strong>VIP (Virtual IP)</strong> from every global{' '}
+                      <strong>PoP (Point of Presence)</strong> via BGP. Routers pick the
                       nearest PoP and ECMP-spread packets across the L4 fleet.
                     </p>
                   </div>
@@ -1561,9 +1626,9 @@ export const closAndLoadBalancingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.6rem 0.8rem' }}>
                     <div className="panel-box-title">Tier 1: L4 Load Balancers</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Software boxes (<strong>Google Maglev</strong>,{' '}
+                      High-speed software L4 load balancers (<strong>Google Maglev</strong>,{' '}
                       <strong>Meta Katran</strong>) map <code>(VIP, 5-tuple)</code> to a
-                      healthy backend <strong>Direct IP (DIP)</strong> at 10+ Mpps/core
+                      healthy backend <strong>DIP (Direct IP)</strong> at 10+ Mpps/core
                       without terminating TCP or TLS.
                     </p>
                   </div>
@@ -1573,8 +1638,9 @@ export const closAndLoadBalancingTopic: Topic = {
                     <div className="panel-box-title">Tier 2: L7 Reverse Proxies</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
                       Elastic proxies (<strong>Envoy</strong>, <strong>NGINX</strong>,{' '}
-                      <strong>HAProxy</strong>) terminate TLS/QUIC, inspect HTTP/gRPC
-                      headers (Ch 10), enforce auth/retries, and balance per-request.
+                      <strong>HAProxy</strong>) terminate TLS/QUIC, parse L7 HTTP/gRPC
+                      headers (carrying URLs, hostnames, and RPC method names — Ch 10),
+                      enforce auth/retries, and balance per-request.
                     </p>
                   </div>
                 </Fragment>
@@ -1634,10 +1700,12 @@ export const closAndLoadBalancingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.58rem 0.82rem' }}>
                     <div className="panel-box-title">Why Loopback + Weak Host Model Fix?</div>
                     <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--text-secondary)' }}>
-                      Linux uses the <strong>Weak Host Model</strong>: <code>eth0</code>{' '}
-                      answers ARP for <em>any</em> local IP, including <code>lo</code>!
-                      Without <code>arp_ignore=1</code> &amp; <code>arp_announce=2</code>,
-                      backends hijack VIP ARP from the load balancer!
+                      <strong>DSR</strong> (Direct Server Return — response bypasses the LB
+                      straight back to the client) binds VIP on <code>lo</code>. Linux&apos;s{' '}
+                      <strong>Weak Host Model</strong> makes <code>eth0</code> answer{' '}
+                      <strong>ARP</strong> (Address Resolution Protocol) for <code>lo</code>
+                      &apos;s VIP unless <code>arp_ignore=1</code> &amp;{' '}
+                      <code>arp_announce=2</code> isolate it!
                     </p>
                   </div>
                 </Fragment>
@@ -1646,8 +1714,9 @@ export const closAndLoadBalancingTopic: Topic = {
                     <div className="panel-box" style={{ padding: '0.48rem 0.82rem' }}>
                       <div className="panel-box-title">Preserving Client Source IP Across Tiers</div>
                       <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                        <strong>L4 DSR</strong> preserves original <code>Src=Client</code>{' '}
-                        natively in the inner IP header (zero SNAT needed).
+                        Unlike <strong>DNAT / SNAT</strong> (Destination / Source Network
+                        Address Translation), <strong>L4 DSR</strong> preserves{' '}
+                        <code>Src=Client</code> natively in the inner IP header.
                       </p>
                     </div>
                   </Fragment>
@@ -2251,9 +2320,9 @@ export const closAndLoadBalancingTopic: Topic = {
                   <div className="panel-box" style={{ padding: '0.58rem 0.8rem' }}>
                     <div className="panel-box-title">gRPC xDS &amp; L7 Resilience</div>
                     <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      <strong>xDS</strong> (Envoy&apos;s Discovery Service API) pushes live
-                      endpoint lists to Envoy proxies — or directly to{' '}
-                      <strong>gRPC clients</strong> — unlocking per-RPC{' '}
+                      <strong>xDS</strong> (Envoy&apos;s dynamic configuration &amp;
+                      Discovery Service APIs) pushes live endpoint lists to Envoy proxies —
+                      or directly to <strong>gRPC clients</strong> — unlocking per-RPC{' '}
                       <strong>P2C</strong> (Power-of-Two-Choices) LB, retries, and circuit
                       breaking.
                     </p>
@@ -2399,13 +2468,42 @@ export const closAndLoadBalancingTopic: Topic = {
             />
           ),
           notes: (
-            <p>
-              Notice why Option C is a great systems-design litmus test: because an L7
-              proxy terminates both TCP and TLS, the backend does not possess the client&apos;s
-              TLS session key or TCP sequence numbers (unless complex TCP/TLS state handoff
-              is engineered). Therefore, L7 reverse proxies fundamentally sit inline on
-              both ingress and egress.
-            </p>
+            <>
+              <p>
+                <strong>Scenario Breakdown:</strong> You must handle both (1) heavily
+                asymmetric 400 Gbps CDN video egress (tiny GET requests, 20 MB responses)
+                and (2) internal gRPC microservices where 10 gateway pods multiplex many
+                RPCs over persistent HTTP/2 TCP sockets into 50 autoscaling backends.
+              </p>
+              <ul>
+                <li>
+                  <strong>Why A is correct:</strong> L4 DSR at the CDN edge keeps the
+                  20 MB video responses off the load-balancer NICs (bypassing LB egress),
+                  while L7 per-RPC balancing (Envoy or proxyless client-side gRPC xDS)
+                  demultiplexes individual HTTP/2 streams across all 50 autoscaled
+                  backend pods.
+                </li>
+                <li>
+                  <strong>Why B is wrong:</strong> Pure L4 DSR balances only once per TCP{' '}
+                  <code>SYN</code>. Existing persistent HTTP/2 connections from the 10
+                  gateway pods stay pinned to the original backends while newly autoscaled
+                  pods sit idle.
+                </li>
+                <li>
+                  <strong>Why C is wrong:</strong> An L7 reverse proxy terminates both TCP
+                  and TLS, so the proxy owns the client-facing TCP sequence numbers and
+                  TLS session keys — backends cannot simply reply directly to the client
+                  without complex state handoff. L7 proxies sit inline on both ingress and
+                  egress.
+                </li>
+                <li>
+                  <strong>Why D is wrong:</strong> Border-router 5-tuple ECMP uses naive
+                  modulo hashing across a small table, so any backend scale-up/crash
+                  scrambles active flows and drops connections (and still cannot balance
+                  HTTP/2 per-RPC).
+                </li>
+              </ul>
+            </>
           ),
         },
       ],

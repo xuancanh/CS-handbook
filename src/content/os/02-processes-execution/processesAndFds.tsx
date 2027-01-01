@@ -142,32 +142,32 @@ function TaskStructDiagramSvg() {
       <text x="336" y="34" fontSize="11.5" fontWeight="700" fill="var(--purple)">
         1. CPU Execution Context (Virtual CPU)
       </text>
-      <text x="336" y="51" fontSize="10.2" fill="var(--text-muted)">
-        Private Ring-0 Kernel Stack (*stack, 16 KiB), saved CPU/vector regs (2.2.2), scheduler state
+      <text x="336" y="51" fontSize="10" fill="var(--text-muted)">
+        16 KiB Ring-0 Kernel Stack (*stack), saved CPU/vector regs, state
       </text>
 
       <rect x="320" y="69" width="440" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--ok-border)" strokeWidth="1.5" />
       <text x="336" y="89" fontSize="11.5" fontWeight="700" fill="var(--ok)">
         2. Memory Descriptor — struct mm_struct (Virtual Memory)
       </text>
-      <text x="336" y="106" fontSize="10.2" fill="var(--text-muted)">
-        Page-table root (pgd, Ch 4), memory regions (VMAs), heap break, resident RAM (RSS)
+      <text x="336" y="106" fontSize="10" fill="var(--text-muted)">
+        Page-table root (pgd, Ch 4), memory areas (VMAs), heap break, RSS
       </text>
 
       <rect x="320" y="124" width="440" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--accent-border)" strokeWidth="1.5" />
       <text x="336" y="144" fontSize="11.5" fontWeight="700" fill="var(--accent)">
         3. Open File Table — struct files_struct (Files &amp; IPC)
       </text>
-      <text x="336" y="161" fontSize="10.2" fill="var(--text-muted)">
-        Array mapping integer FDs (0, 1, 2, 3…) → kernel struct file (files, pipes, sockets)
+      <text x="336" y="161" fontSize="10" fill="var(--text-muted)">
+        Maps integer FDs (0, 1, 2, 3…) → kernel struct file (files, pipes)
       </text>
 
       <rect x="320" y="179" width="440" height="46" rx="8" fill="var(--bg-subtle)" stroke="var(--warn-border)" strokeWidth="1.5" />
       <text x="336" y="199" fontSize="11.5" fontWeight="700" fill="var(--warn)">
         4. Identity, Hierarchy &amp; Signals
       </text>
-      <text x="336" y="216" fontSize="10.2" fill="var(--text-muted)">
-        User/group creds &amp; privileges (*cred), parent/children, container views (*nsproxy), signals
+      <text x="336" y="216" fontSize="10" fill="var(--text-muted)">
+        User/group creds (*cred), parent/children, container *nsproxy, signals
       </text>
     </svg>
   );
@@ -285,8 +285,8 @@ function ForkExecLifecycleSvg() {
       <text x="672" y="155" textAnchor="middle" fontSize="9.6" fontWeight="700" fill="var(--accent)">
         Open FDs Survive (unless FD_CLOEXEC!)
       </text>
-      <text x="672" y="171" textAnchor="middle" fontSize="8.7" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
-        FD 1 still points to out.txt → ls writes there!
+      <text x="672" y="171" textAnchor="middle" fontSize="8.6" fontFamily="var(--font-mono)" fill="var(--text-secondary)">
+        FD 1 → out.txt (ls writes here!)
       </text>
       <rect x="552" y="190" width="240" height="40" rx="6" fill="var(--bg-elevated)" stroke="var(--ok-border)" />
       <text x="672" y="207" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="var(--ok)">
@@ -523,30 +523,49 @@ export const processesAndFdsTopic: Topic = {
           fragments: 1,
           takeaway: 'A program is inert bytes on disk; a process is the OS’s active container combining a Virtual CPU, a private Address Space, and a table of open I/O descriptors.',
           visual: (
-            <div className="lab-grid-2">
-              <Fragment index={0} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--text-muted)', height: '100%' }}>
-                  <div className="panel-box-title">Program (Static File on Disk)</div>
-                  <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                    <li>An immutable <strong>executable file</strong> (Linux uses <strong>ELF</strong> — Executable &amp; Linkable Format, Topic 2.4), e.g., <code>/usr/bin/python3</code>.</li>
-                    <li>Stores compiled machine instructions (<code>.text</code>), read-only constants (<code>.rodata</code>), and initial global values (<code>.data</code>).</li>
-                    <li>Has <strong>no CPU registers</strong>, no call stack, no dynamic heap, and no open files or sockets.</li>
-                  </ul>
-                </div>
-              </Fragment>
-
-              <Fragment index={1} focusMode="highlight">
-                <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
-                  <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
-                    Process (Active OS Abstraction)
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--ok)',
+                  padding: '0.55rem 0.78rem',
+                  fontSize: '0.81rem',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <strong style={{ color: 'var(--ok)' }}>Everyday Intuition &amp; Worked Example:</strong> Think of a{' '}
+                <strong>program</strong> as a printed recipe sitting on a shelf, and a <strong>process</strong> as a
+                live kitchen actively cooking from it. Launch the exact same binary file{' '}
+                <code>/usr/local/bin/counter</code> twice in two terminals and the OS creates two isolated processes:
+                <strong> Process A (PID 4100)</strong> keeps <code>count = 7</code> in its private RAM while{' '}
+                <strong>Process B (PID 4101)</strong> keeps <code>count = 99</code> at its own separate memory —
+                even though both read the identical inert file on disk.
+              </div>
+              <div className="lab-grid-2">
+                <Fragment index={0} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--text-muted)', height: '100%' }}>
+                    <div className="panel-box-title">Program (Static File on Disk)</div>
+                    <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      <li>An immutable <strong>executable file</strong> (Linux uses <strong>ELF</strong> — Executable &amp; Linkable Format, Topic 2.4), e.g., <code>/usr/bin/python3</code>.</li>
+                      <li>Stores compiled CPU instructions (<code>.text</code>), read-only constants like string literals (<code>.rodata</code>), and starting values for global variables (<code>.data</code>).</li>
+                      <li>Has <strong>no CPU registers</strong>, no live call stack, no dynamic heap, and no open files or network sockets.</li>
+                    </ul>
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                    <li><strong>Execution state:</strong> 64-bit Instruction Pointer (<code>RIP</code> — next instruction), Stack Pointer (<code>RSP</code>), and CPU registers.</li>
-                    <li><strong>Private address space:</strong> Code, globals, dynamic heap, shared libraries, and call stack isolated from other processes.</li>
-                    <li><strong>Kernel resources:</strong> Open file descriptors (files, pipes, sockets), Process ID (<code>PID</code>), user credentials, and OS signal handlers (Topic 2.2.4).</li>
-                  </ul>
-                </div>
-              </Fragment>
+                </Fragment>
+
+                <Fragment index={1} focusMode="highlight">
+                  <div className="panel-box" style={{ borderTop: '3px solid var(--accent)', height: '100%' }}>
+                    <div className="panel-box-title" style={{ color: 'var(--accent)' }}>
+                      Process (Active OS Abstraction)
+                    </div>
+                    <ul style={{ margin: 0, paddingLeft: '1.15rem', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                      <li><strong>Execution state:</strong> 64-bit <code>RIP</code> (Instruction Pointer — address of the next CPU instruction), <code>RSP</code> (Stack Pointer — top of the call stack), and CPU registers.</li>
+                      <li><strong>Private address space:</strong> Code, globals, dynamic heap, shared libraries, and call stack isolated from other processes.</li>
+                      <li><strong>Kernel resources:</strong> Open file descriptors (files, pipes, sockets), Process ID (<code>PID</code>), user credentials, and handlers for OS <strong>signals</strong> (lightweight kernel notifications like <code>SIGTERM</code> or <code>SIGSEGV</code>, Topic 2.2.4).</li>
+                    </ul>
+                  </div>
+                </Fragment>
+              </div>
             </div>
           ),
           terms: ['program', 'process', 'ELF', 'execution state', 'address space'],
@@ -578,7 +597,31 @@ export const processesAndFdsTopic: Topic = {
           subtitle: 'How Linux lays out a 64-bit process’s memory regions from 0x0 up to the kernel boundary.',
           tag: 'Memory Model',
           takeaway: 'Code (.text) is Read+Execute (never Writable); Data, Heap, and Stack are Read+Write with NX (Non-Executable) — enforcing W^X (Write XOR Execute) hardware protection.',
-          visual: <AddressSpaceLayoutSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <AddressSpaceLayoutSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--accent)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Key Terms on Canvas:</strong>{' '}
+                <strong>Ring 0</strong> = privileged OS Kernel Mode; <strong>page tables</strong> = hardware-walked
+                virtual-to-physical RAM maps; <strong><code>task_struct</code></strong> = Linux’s per-process kernel
+                record (next slide); <strong><code>argv/envp</code></strong> = startup CLI arguments &amp; environment
+                variables; <strong><code>brk</code></strong> = syscall moving the heap’s top boundary;{' '}
+                <strong><code>.bss</code></strong> = zero-initialized globals (0 bytes on disk);{' '}
+                <strong><code>libc.so</code></strong> = shared C standard library; <strong><code>vDSO</code></strong> =
+                kernel-mapped fast clock/helper page avoiding syscalls; <strong><code>SIGSEGV</code></strong> =
+                segmentation-fault signal raised on illegal memory access.
+              </div>
+            </div>
+          ),
           terms: ['text segment', 'rodata', 'data', 'bss', 'heap', 'mmap', 'stack', 'W^X', 'NX', 'vDSO', 'NULL guard'],
           notes: (
             <>
@@ -640,7 +683,29 @@ export const processesAndFdsTopic: Topic = {
           subtitle: 'Inside the kernel, a process is simply a heap-allocated C struct pointing to its CPU, memory, and I/O state.',
           tag: 'Kernel Architecture',
           takeaway: 'Everything the kernel knows about a running process is reachable from one root descriptor: struct task_struct.',
-          visual: <TaskStructDiagramSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <TaskStructDiagramSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--purple)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--purple)' }}>Kernel Field Decoder:</strong>{' '}
+                <strong><code>tgid</code></strong> = Thread Group ID (what user space calls <code>PID</code>);{' '}
+                <strong><code>pgd</code></strong> = Page Global Directory (top-level page-table root, Ch 4);{' '}
+                <strong><code>VMAs</code></strong> = Virtual Memory Areas (mapped address ranges);{' '}
+                <strong><code>RSS</code></strong> = Resident Set Size (physical RAM pages currently held);{' '}
+                <strong><code>*nsproxy</code></strong> = pointer to container isolation views (<em>namespaces</em> for
+                PIDs, mounts, and networking).
+              </div>
+            </div>
+          ),
           terms: ['PCB', 'task_struct', 'mm_struct', 'files_struct', 'cred', 'kernel stack'],
           notes: (
             <>
@@ -761,7 +826,27 @@ export const processesAndFdsTopic: Topic = {
           subtitle: 'Why Unix split spawning a program into two small primitives — cloning first, then replacing the image.',
           tag: 'First Principles',
           takeaway: 'fork() clones the caller into a new PID sharing physical RAM via Copy-on-Write (COW); execve() replaces that address space with a new binary while preserving the PID and open FDs.',
-          visual: <ForkExecLifecycleSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <ForkExecLifecycleSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--ok)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--ok)' }}>On-Canvas Terms:</strong>{' '}
+                <strong><code>tty</code></strong> = terminal I/O device (keyboard/screen);{' '}
+                <strong><code>FD_CLOEXEC</code></strong> = close-on-exec flag telling <code>execve()</code> to close
+                that FD automatically; <strong><code>_start</code></strong> = the raw executable entry point where
+                execution begins before C’s <code>main()</code> runs.
+              </div>
+            </div>
+          ),
           terms: ['fork', 'execve', 'Copy-on-Write', 'dup2', 'FD_CLOEXEC', '_start'],
           notes: (
             <>
@@ -850,7 +935,7 @@ export const processesAndFdsTopic: Topic = {
                       syscall taking a versioned <code>struct clone_args</code> with 64-bit flags:
                       <ul>
                         <li><code>CLONE_PIDFD</code>: returns a race-free process FD atomically (Section 2.1.3).</li>
-                        <li><code>CLONE_INTO_CGROUP</code>: places the child directly into a target container cgroup at birth!</li>
+                        <li><code>CLONE_INTO_CGROUP</code>: places the child directly into a target container <strong>cgroup</strong> (Control Group — Linux resource/CPU/PID quota boundary) at birth!</li>
                       </ul>
                     </li>
                   </ul>
@@ -908,7 +993,26 @@ export const processesAndFdsTopic: Topic = {
           subtitle: 'Before running the lab: what FDs 0, 1, 2 are — and why a naive 1-level FD table cannot support shells or concurrent readers.',
           tag: 'First Principles',
           takeaway: 'Byte offsets cannot live in the FD slot (breaks dup2/fork sharing) and cannot live in the Inode (breaks independent readers) — so Unix inserts a middle Open File Description (struct file).',
-          visual: <FdThreeLayersIntroSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <FdThreeLayersIntroSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--accent)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--accent)' }}>Quick Decoder:</strong>{' '}
+                <strong><code>FD_CLOEXEC</code></strong> = close-on-exec flag on the per-process FD slot (drops the FD
+                during <code>execve()</code>); <strong><code>EBADF</code></strong> = &ldquo;Bad File Descriptor&rdquo;
+                error returned when passing an invalid or already-closed FD integer.
+              </div>
+            </div>
+          ),
           terms: ['file descriptor', 'stdin', 'stdout', 'stderr', 'Open File Description', 'struct file', 'struct inode', 'VFS', 'f_pos', 'f_count', 'i_count', 'O_APPEND', 'O_NONBLOCK', 'EBADF', 'FD_CLOEXEC'],
           notes: (
             <>
@@ -1082,7 +1186,27 @@ export const processesAndFdsTopic: Topic = {
           subtitle: 'Threads share one address space and FD table while keeping private stacks and CPU registers (full concurrency in Chapter 5).',
           tag: 'Mental Model',
           takeaway: 'Processes isolate memory by default; threads execute concurrently inside ONE process’s address space, sharing heap/globals/FDs while each keeping its own user stack, kernel stack, and registers.',
-          visual: <ProcessVsThreadSvg />,
+          visual: (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              <ProcessVsThreadSvg />
+              <div
+                className="panel-box"
+                style={{
+                  borderLeft: '3px solid var(--purple)',
+                  padding: '0.45rem 0.72rem',
+                  fontSize: '0.76rem',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.5,
+                }}
+              >
+                <strong style={{ color: 'var(--purple)' }}>Thread Terms:</strong>{' '}
+                <strong><code>TID</code></strong> = Thread ID (unique kernel ID per thread, whereas all threads in one
+                process share one <code>PID</code> / <code>tgid</code>); <strong><code>TLS</code></strong> =
+                Thread-Local Storage (private per-thread variables such as <code>errno</code>, accessed via{' '}
+                <code>%fs</code> on x86-64).
+              </div>
+            </div>
+          ),
           terms: ['process', 'thread', 'TID', 'shared address space', 'private stack', 'TLS'],
           notes: (
             <>
@@ -1479,9 +1603,14 @@ export const processesAndFdsTopic: Topic = {
           terms: ['lock poisoning', 'posix_spawn', 'forkserver', 'TOCTOU', 'pidfd', 'CLONE_PIDFD'],
           notes: (
             <p>
-              Combining <code>posix_spawn()</code> (or a single-threaded zygote/forkserver) with{' '}
-              <code>clone3(CLONE_PIDFD)</code> + <code>pidfd_send_signal()</code> gives you both deadlock-free
-              spawning and mathematically race-free lifecycle supervision.
+              In a multithreaded service, calling <code>fork()</code> clones only the calling thread while copying
+              every sibling-held mutex (such as glibc heap or stdio locks) in a permanently locked state — which is
+              why modern runtimes replace mid-flight <code>fork()</code> with <code>posix_spawn()</code> or a
+              single-threaded pre-thread forkserver. For lifecycle supervision, polling <code>/proc</code> and calling{' '}
+              <code>kill(pid)</code> creates a Time-of-Check to Time-of-Use race if the numeric PID recycles, whereas{' '}
+              <code>clone3(CLONE_PIDFD)</code> + <code>pidfd_send_signal()</code> pin the exact kernel process object
+              until exit. Pairing deadlock-free spawning with capability-style <code>pidfd</code> supervision rounds
+              out process creation before Topic 2.2 examines process states and context switching.
             </p>
           ),
         },

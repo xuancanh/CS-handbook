@@ -56,8 +56,8 @@ function CooperativeResizeSvg() {
 
       {/* New Table */}
       <rect x="448" y="10" width="380" height="196" rx="10" fill="var(--bg-elevated)" stroke="var(--ok)" strokeWidth="1.6" />
-      <text x="462" y="31" fontSize="11.2" fontWeight="700" fill="var(--ok)">
-        nextTable (cap = 2N = 8) — Low (i) &amp; High (i + N) Split
+      <text x="462" y="31" fontSize="10.6" fontWeight="700" fill="var(--ok)">
+        nextTable (cap = 2N = 8): Low (i) &amp; High (i + N) Split
       </text>
 
       {[
@@ -284,10 +284,18 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
           notes: (
             <>
               <p>
-                Recall Chapter 3’s Universal Scalability Law: when <span className="mono">β</span> (coherence crosstalk)
-                is non-zero because 64 cores mutate the same cache line on 95% of requests, throughput peaks around 4–8
-                cores and collapses thereafter. True scalable indexes must make the <strong>read path zero-RFO</strong>{' '}
-                (no shared atomic writes on lookup!).
+                <strong>Walkthrough of the 64-Core Scaling Chart:</strong> Compare all four bars from top to bottom. A
+                coarse global mutex (<code>0.4×</code>) serializes every lookup and insertion onto one futex cache line,
+                actually running <em>slower</em> than 1 core once cross-socket cache transfers dominate. Switching to a
+                global <code>pthread_rwlock</code> (<code>1.8×</code>) still collapses past ~8 cores because every
+                <code>rdlock()</code> and <code>unlock()</code> performs an atomic increment/decrement on the shared{' '}
+                <code>__readers</code> cache line—turning 95% reads into hardware writes!
+              </p>
+              <p>
+                Under Chapter 3’s Universal Scalability Law, that shared-counter coherence crosstalk (<code>beta &gt; 0</code>)
+                forces retrograde collapse. Partitioning into 64 padded lock stripes jumps throughput to <code>~28×</code>,
+                and removing read-side atomic writes altogether (via lock-free reads or Optimistic Lock Coupling) unlocks
+                near-linear <code>~52×</code> scaling.
               </p>
             </>
           ),
@@ -331,7 +339,7 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
                 <span className="mono">i</span> has bit <span className="mono">k</span> of its spread hash equal to
                 either <code>0</code> (stays at index <span className="mono">i</span> in <code>nextTable</code>) or{' '}
                 <code>1</code> (moves to <span className="mono">i + N</span>). Even better: CHM reuses the last contiguous
-                run of nodes sharing the same bit (`lastRun`) without allocating new node copies, and converts deeply
+                run of nodes sharing the same bit (<code>lastRun</code>) without allocating new node copies, and converts deeply
                 collided bins (&gt;= 8 nodes when cap &gt;= 64) into balanced <code>TreeBin</code> red-black trees to
                 defeat hash-flooding DoS attacks!
               </p>
@@ -386,11 +394,17 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
           notes: (
             <>
               <p>
-                In Java’s <code>ConcurrentHashMap</code> and <code>LongAdder</code>, <code>CounterCell</code> is
-                annotated with <code>@jdk.internal.vm.annotation.Contended</code> (which pads each cell with 128 bytes
-                to defeat both 64 B cache-line false sharing and 128 B x86 spatial prefetchers!). In Rust/C++, libraries
-                use per-shard atomic counters or <code>CachePadded&lt;AtomicIsize&gt;</code> arrays indexed by thread
-                ID.
+                <strong>Walking Through the 3-Step Counter Trace:</strong> Even when you shard buckets across 1,024
+                locks (Step 1), keeping a single global <code>atomic&lt;size_t&gt; size</code> counter funnels every
+                insert and delete across all 64 cores onto one 64-byte cache line—capping the whole map at ~4× speedup!
+              </p>
+              <p>
+                Step 2 shows how Java’s <code>ConcurrentHashMap</code> and <code>LongAdder</code> fix this: on the
+                uncontended fast path, a thread tries one CAS on <code>baseCount</code>; as soon as CAS fails, it routes
+                increments to a per-thread <code>CounterCell[slot]</code> annotated with <code>@Contended</code> (128
+                bytes of padding to defeat both 64 B false sharing and 128 B x86 spatial prefetchers). Step 3 highlights
+                the intentional trade-off: <code>size()</code> sums cells without freezing writers, returning a weakly
+                consistent snapshot in exchange for 20× higher write throughput.
               </p>
             </>
           ),
@@ -454,7 +468,7 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
             'Moving to a sharded map eliminates bucket lock contention, so remaining 64-core write bottlenecks usually trace to a shared atomic size counter or unpadded 16 B bucket structs.',
           visual: (
             <CheckQuestion
-              scenario="An engineer shards a C++ hash map into 1024 independent buckets, each with its own std::mutex. On a 64-core server running 50% insert / 50% erase across random keys, throughput plateaus at 3 cores' speed. perf c2c shows 94% of RmtHitm stalls on a single 8-byte field `total_elements_`."
+              scenario="An engineer shards a C++ hash map into 1024 independent buckets, each with its own std::mutex. On a 64-core server running 50% insert / 50% erase across random keys, throughput plateaus at 3 cores' speed. perf c2c shows 94% of RmtHitm stalls on a single 8-byte field total_elements_."
               prompt="Why did 1024-way bucket sharding fail to scale, and which redesign fixes both throughput and resizing stalls?"
               options={[
                 {
@@ -479,15 +493,22 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
                 },
               ]}
               correctId="b"
-              explanation="No matter how many bucket shards you add, a single shared atomic `total_elements_.fetch_add(1)` forces every insert and erase on all 64 cores to contend for Modified ownership of that one cache line! Replacing it with a LongAdder-style `CounterCell[]` array (each cell padded to 64–128 B) eliminates the RFO bottleneck (at the cost of `size()` summing cells approximately), and ensuring bucket headers are cache-line padded prevents adjacent-bucket false sharing."
+              explanation="No matter how many bucket shards you add, a single shared atomic total_elements_.fetch_add(1) forces every insert and erase on all 64 cores to contend for Modified ownership of that one cache line! Replacing it with a LongAdder-style CounterCell[] array (each cell padded to 64–128 B) eliminates the RFO bottleneck (at the cost of size() summing cells approximately), and ensuring bucket headers are cache-line padded prevents adjacent-bucket false sharing."
             />
           ),
           notes: (
             <>
               <p>
-                Always verify counter bottlenecks with <code>perf c2c</code>: a single global <code>size</code> or{' '}
-                <code>modCount</code> counter stands out immediately as 90%+ of <code>RmtHitm</code> on one 8-byte
-                offset!
+                <strong>Diagnosing the perf c2c Hotspot:</strong> Notice why 1,024 bucket locks failed to help: every
+                insert and erase still incremented the single 8-byte <code>total_elements_</code> field, generating 94%
+                of all Remote HITM cache-line stalls on that one address. Option A still shares{' '}
+                <code>total_elements_</code>, Option C makes reads worse by adding a global RWLock, and Option D is
+                nonsense (packing size into pointers breaks atomicity).
+              </p>
+              <p>
+                Replacing the global counter with cache-line-padded <code>CounterCell[]</code> slots (plus padding 16 B
+                bucket headers so four adjacent buckets don’t share one 64 B line) removes the shared-write bottleneck
+                completely.
               </p>
             </>
           ),
@@ -553,6 +574,14 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
           ),
           notes: (
             <>
+              <p>
+                <strong>Why Both Naive Migration Orders Fail Linearizability:</strong> Study the two cards side by side.
+                In Broken Order 1 (unlink old first, link new second), there is an instant where node <code>K</code>{' '}
+                sits in <em>neither</em> table—causing a concurrent <code>find(K)</code> to falsely return &ldquo;not
+                found&rdquo; even though <code>K</code> was never deleted. In Broken Order 2 (link new first, unlink old
+                second), <code>K</code> lives in <em>both</em> tables simultaneously, so a concurrent update on the old
+                table can be lost when migration finishes.
+              </p>
               <p>
                 There are only two sound ways to make lock-free hash-table resizing linearizable: (1){' '}
                 <strong>Never move existing nodes</strong> (Shalev &amp; Shavit’s <em>Split-Ordered Lists</em>, 2006), or
@@ -745,6 +774,14 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
           notes: (
             <>
               <p>
+                <strong>Walking Through the 3 Open-Addressing Advances:</strong> Card 1 explains the motivation—linked
+                lists chase heap pointers across DRAM (1–3 LLC misses per lookup), whereas contiguous open-addressing
+                probes stay inside 1–2 cache lines. Card 2 shows Cliff Click’s classic monotonic state machine (freezing
+                slots with <code>PRIME</code> before copying during resize), and Card 3 shows how modern Rust{' '}
+                <code>papaya</code> pairs SwissTable-style SIMD metadata probing with incremental copying and{' '}
+                <code>seize</code> SMR to avoid resize tail stalls.
+              </p>
+              <p>
                 Notice the key invariant of lock-free open addressing: a key <strong>never moves slots within the same
                 table</strong> (deletes leave a tombstone until resize). Why? Because sliding keys backward (as in
                 single-threaded Robin Hood hashing) would cause concurrent linear-probing readers to skip over a shifted
@@ -793,9 +830,27 @@ export const concurrentHashTablesAndSplitOrderTopic: Topic = {
           notes: (
             <>
               <p>
-                Notice how cleanly <code>1100_0 &lt; 1100_1 &lt; 1101_1 &lt; 1110_0 &lt; 1110_1</code> separates bucket{' '}
-                <code>3</code>’s remaining keys (<code>3, 11</code>) from bucket <code>7</code>’s key (<code>7</code>)
-                in a single sorted list!
+                <strong>Step-by-Step Bit-Reversal Check:</strong> Reverse each 4-bit binary hash left-to-right and
+                append the LSB tag (<code>0</code> for sentinel, <code>1</code> for data key):
+              </p>
+              <ul>
+                <li>
+                  <code>h = 3 (0b0011)</code> reverses to <code>1100</code> → sentinel <code>1100_0</code>, key{' '}
+                  <code>1100_1</code>.
+                </li>
+                <li>
+                  <code>h = 11 (0b1011)</code> reverses to <code>1101</code> → key <code>1101_1</code>.
+                </li>
+                <li>
+                  <code>h = 7 (0b0111)</code> reverses to <code>1110</code> → new sentinel <code>1110_0</code>, key{' '}
+                  <code>1110_1</code>.
+                </li>
+              </ul>
+              <p>
+                Sorting numerically gives{' '}
+                <code>1100_0 &lt; 1100_1 &lt; 1101_1 &lt; 1110_0 &lt; 1110_1</code>—splitting bucket <code>3</code>’s
+                keys (<code>3, 11</code>) cleanly from bucket <code>7</code>’s key (<code>7</code>) with zero node
+                relocations!
               </p>
             </>
           ),
