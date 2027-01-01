@@ -100,7 +100,8 @@ export function DeckViewer({
     [module.id]: true,
   }));
   const [presentMode, setPresentMode] = useState(false);
-  const [notesOpen, setNotesOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(true);
+  const [presentNotesOpen, setPresentNotesOpen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [fragmentStep, setFragmentStep] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -179,18 +180,21 @@ export function DeckViewer({
   useEffect(() => {
     setFragmentStep(0);
     setOverviewOpen(false);
-    setNotesOpen(false);
+    setPresentNotesOpen(false);
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     if (slideBodyRef.current) slideBodyRef.current.scrollTop = 0;
     if (railRef.current) railRef.current.scrollTop = 0;
   }, [section.id]);
 
-  // Reset inner slide-canvas scroll when changing slides in Slide Mode
+  // Reset scroll cleanly when changing slides in Guided Study / Present mode
   useEffect(() => {
-    if (mode === 'slide' && slideBodyRef.current) {
-      slideBodyRef.current.scrollTop = 0;
+    if (mode !== 'slide') return;
+    if (presentMode) {
+      if (slideBodyRef.current) slideBodyRef.current.scrollTop = 0;
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
-  }, [currentSlide?.id, mode]);
+  }, [currentSlide?.id, mode, presentMode]);
 
   // Handle scroll cleanly when toggling between Slide Mode and Reference Mode
   useEffect(() => {
@@ -239,8 +243,11 @@ export function DeckViewer({
     { dependencies: [currentSlide?.id, mode] }
   );
 
-  // GSAP takeaway bar reveal when all fragments are visible
-  const showTakeaway = Boolean(currentSlide?.takeaway) && fragmentStep >= maxFragments;
+  const isPresenterFlow = mode === 'slide' && presentMode;
+
+  // GSAP takeaway bar reveal (always visible in Guided Study; revealed at last beat in Present Mode)
+  const showTakeaway =
+    Boolean(currentSlide?.takeaway) && (!isPresenterFlow || fragmentStep >= maxFragments);
   useGSAP(
     () => {
       if (!showTakeaway || !takeawayRef.current || reducedMotion) return;
@@ -267,13 +274,25 @@ export function DeckViewer({
     { dependencies: [overviewOpen] }
   );
 
+  const togglePresentMode = () => {
+    setPresentMode((prev) => {
+      const next = !prev;
+      if (next) {
+        setFragmentStep(0);
+      } else {
+        setPresentNotesOpen(false);
+      }
+      return next;
+    });
+  };
+
   const setMode = (nextMode: 'slide' | 'reference') => {
     setPreferredMode(nextMode);
     const next = new URLSearchParams(searchParams);
     if (nextMode === 'reference') {
       next.set('mode', 'reference');
       setPresentMode(false);
-      setNotesOpen(false);
+      setPresentNotesOpen(false);
       setOverviewOpen(false);
     } else {
       next.delete('mode');
@@ -300,7 +319,7 @@ export function DeckViewer({
   };
 
   const stepForward = () => {
-    if (fragmentStep < maxFragments) {
+    if (isPresenterFlow && fragmentStep < maxFragments) {
       setFragmentStep((f) => f + 1);
     } else if (slideIndex < section.slides.length - 1) {
       goToSlide(slideIndex + 1, 0);
@@ -308,18 +327,18 @@ export function DeckViewer({
   };
 
   const stepBackward = () => {
-    if (fragmentStep > 0) {
+    if (isPresenterFlow && fragmentStep > 0) {
       setFragmentStep((f) => f - 1);
     } else if (slideIndex > 0) {
       const prevMax = section.slides[slideIndex - 1]?.fragments ?? 0;
-      goToSlide(slideIndex - 1, prevMax);
+      goToSlide(slideIndex - 1, isPresenterFlow ? prevMax : 0);
     }
   };
 
-  // Keyboard shortcuts in Slide Mode:
-  // → / Space / PageDown = step fragment or next slide
-  // ← / PageUp = step back fragment or prev slide
-  // N = Study Notes drawer · O = Overview grid · F = Present mode · Esc = close overlays
+  // Keyboard shortcuts in Guided Study & Present Mode:
+  // → / Space / PageDown = next slide (or step fragment in Present Mode)
+  // ← / PageUp = previous slide (or step back in Present Mode)
+  // N = Toggle Guided Explanation (or Speaker Notes drawer in Present Mode) · O = Overview · F = Present Mode
   useEffect(() => {
     if (mode !== 'slide') return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -336,9 +355,9 @@ export function DeckViewer({
         if (overviewOpen) {
           e.preventDefault();
           setOverviewOpen(false);
-        } else if (notesOpen) {
+        } else if (presentMode && presentNotesOpen) {
           e.preventDefault();
-          setNotesOpen(false);
+          setPresentNotesOpen(false);
         } else if (presentMode) {
           e.preventDefault();
           setPresentMode(false);
@@ -362,10 +381,14 @@ export function DeckViewer({
         stepBackward();
       } else if (e.key.toLowerCase() === 'n') {
         e.preventDefault();
-        setNotesOpen((v) => !v);
+        if (presentMode) {
+          setPresentNotesOpen((v) => !v);
+        } else {
+          setGuideOpen((v) => !v);
+        }
       } else if (e.key.toLowerCase() === 'f') {
         e.preventDefault();
-        setPresentMode((v) => !v);
+        togglePresentMode();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -387,19 +410,20 @@ export function DeckViewer({
     setExpandedModules((prev) => ({ ...prev, [modId]: !prev[modId] }));
   };
   const totalStepsInSlide = maxFragments + 1;
-  const fractionalProgress =
-    ((slideIndex + (fragmentStep + 1) / totalStepsInSlide) /
-      Math.max(section.slides.length, 1)) *
-    100;
+  const fractionalProgress = isPresenterFlow
+    ? ((slideIndex + (fragmentStep + 1) / totalStepsInSlide) /
+        Math.max(section.slides.length, 1)) *
+      100
+    : ((slideIndex + 1) / Math.max(section.slides.length, 1)) * 100;
 
-  const hasMoreBeats = fragmentStep < maxFragments;
+  const hasMoreBeats = isPresenterFlow && fragmentStep < maxFragments;
   const isAtDeckEnd = slideIndex === section.slides.length - 1 && !hasMoreBeats;
 
   return (
     <SlidePlaybackContext.Provider
       value={{
         mode,
-        fragmentStep: mode === 'reference' ? 999 : fragmentStep,
+        fragmentStep: isPresenterFlow ? fragmentStep : 999,
         maxFragments,
         setFragmentStep,
         reducedMotion,
@@ -502,7 +526,7 @@ export function DeckViewer({
                   onClick={() => setMode('slide')}
                 >
                   <Presentation size={14} />
-                  <span>Slide Mode</span>
+                  <span>Guided Study</span>
                 </button>
                 <button
                   type="button"
@@ -541,24 +565,37 @@ export function DeckViewer({
                     <span>Overview</span>
                     <kbd className="kbd-hint">O</kbd>
                   </button>
-                  <button
-                    type="button"
-                    className={`icon-btn ${notesOpen ? 'active' : ''}`}
-                    onClick={() => setNotesOpen((v) => !v)}
-                    title="Toggle Study Notes drawer (N)"
-                  >
-                    <BookOpen size={14} />
-                    <span>Study Notes</span>
-                    <kbd className="kbd-hint">N</kbd>
-                  </button>
+                  {presentMode ? (
+                    <button
+                      type="button"
+                      className={`icon-btn ${presentNotesOpen ? 'active' : ''}`}
+                      onClick={() => setPresentNotesOpen((v) => !v)}
+                      title="Toggle Speaker Notes drawer (N)"
+                    >
+                      <BookOpen size={14} />
+                      <span>Speaker Notes</span>
+                      <kbd className="kbd-hint">N</kbd>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`icon-btn ${guideOpen ? 'active' : ''}`}
+                      onClick={() => setGuideOpen((v) => !v)}
+                      title="Toggle inline Guided Explanation (N)"
+                    >
+                      <BookOpen size={14} />
+                      <span>{guideOpen ? 'Guide On' : 'Guide Off'}</span>
+                      <kbd className="kbd-hint">N</kbd>
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={`icon-btn ${presentMode ? 'active' : ''}`}
-                    onClick={() => setPresentMode((v) => !v)}
-                    title={presentMode ? 'Exit Present Mode (Esc)' : 'Full-viewport Present Mode (F)'}
+                    onClick={togglePresentMode}
+                    title={presentMode ? 'Exit Present Mode (Esc)' : 'Presentation Mode with Beat Reveals (F)'}
                   >
                     {presentMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                    <span>{presentMode ? 'Exit' : 'Present'}</span>
+                    <span>{presentMode ? 'Exit Present' : 'Present'}</span>
                   </button>
                 </>
               ) : (
@@ -602,7 +639,7 @@ export function DeckViewer({
                     <span>
                       §{section.number} · Slide {slideIndex + 1} / {section.slides.length}
                     </span>
-                    {maxFragments > 0 && (
+                    {isPresenterFlow && maxFragments > 0 && (
                       <span className="beat-pill">
                         Beat {fragmentStep} / {maxFragments}
                       </span>
@@ -617,9 +654,22 @@ export function DeckViewer({
                 </header>
 
                 <div ref={slideBodyRef} className="slide-canvas-body">
-                  <div key={currentSlide.id}>
+                  <div className="slide-visual-pane" key={currentSlide.id}>
                     {renderSlideVisual(currentSlide, 'slide')}
                   </div>
+                  {!presentMode && guideOpen && currentSlide.notes && (
+                    <section
+                      className="slide-guided-explanation"
+                      aria-label="Guided self-study explanation"
+                    >
+                      <div className="slide-guided-head">
+                        <BookOpen size={14} />
+                        <span>Guided Explanation &amp; Self-Study Walkthrough</span>
+                      </div>
+                      <div className="study-notes">{currentSlide.notes}</div>
+                      <SlideReferences slide={currentSlide} />
+                    </section>
+                  )}
                 </div>
 
                 {showTakeaway && currentSlide.takeaway && (
@@ -645,13 +695,27 @@ export function DeckViewer({
                       ))}
                     </div>
                     <div className="slide-kbd-legend">
-                      <span>Space / → Step</span>
-                      <span>·</span>
-                      <span>N Notes</span>
-                      <span>·</span>
-                      <span>O Overview</span>
-                      <span>·</span>
-                      <span>F Present</span>
+                      {isPresenterFlow ? (
+                        <>
+                          <span>Space / → Step</span>
+                          <span>·</span>
+                          <span>N Notes</span>
+                          <span>·</span>
+                          <span>O Overview</span>
+                          <span>·</span>
+                          <span>Esc Exit Present</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>→ Next Slide</span>
+                          <span>·</span>
+                          <span>N Toggle Guide</span>
+                          <span>·</span>
+                          <span>O Overview</span>
+                          <span>·</span>
+                          <span>F Present</span>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -671,9 +735,9 @@ export function DeckViewer({
                     <button
                       type="button"
                       className="icon-btn"
-                      disabled={slideIndex === 0 && fragmentStep === 0}
+                      disabled={slideIndex === 0 && (!isPresenterFlow || fragmentStep === 0)}
                       onClick={stepBackward}
-                      title="Previous beat / slide (←)"
+                      title={isPresenterFlow ? 'Previous beat / slide (←)' : 'Previous slide (←)'}
                     >
                       <ChevronLeft size={15} />
                       <span>Back</span>
@@ -800,15 +864,15 @@ export function DeckViewer({
                 </div>
               )}
 
-              {/* Slide-Over Study Notes Drawer (N) */}
-              {notesOpen && (
+              {/* Slide-Over Speaker Notes Drawer (Present Mode N) */}
+              {presentMode && presentNotesOpen && (
                 <div
                   className="notes-drawer-backdrop"
                   role="dialog"
                   aria-modal="true"
-                  aria-label="Slide study notes"
+                  aria-label="Speaker study notes"
                   onMouseDown={(e) => {
-                    if (e.target === e.currentTarget) setNotesOpen(false);
+                    if (e.target === e.currentTarget) setPresentNotesOpen(false);
                   }}
                 >
                   <aside className="notes-drawer">
@@ -817,7 +881,7 @@ export function DeckViewer({
                         <div className="slide-eyebrow" style={{ marginBottom: '0.15rem' }}>
                           <BookOpen size={13} />
                           <span>
-                            Engineering Notes · Slide {slideIndex + 1} / {section.slides.length}
+                            Speaker Notes · Slide {slideIndex + 1} / {section.slides.length}
                           </span>
                         </div>
                         <div style={{ fontWeight: 650, fontSize: '0.95rem' }}>
@@ -827,8 +891,8 @@ export function DeckViewer({
                       <button
                         type="button"
                         className="icon-btn"
-                        onClick={() => setNotesOpen(false)}
-                        aria-label="Close study notes"
+                        onClick={() => setPresentNotesOpen(false)}
+                        aria-label="Close speaker notes"
                       >
                         <X size={15} />
                       </button>

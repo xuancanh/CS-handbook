@@ -24,8 +24,12 @@ This document captures the canonical requirements established during the design 
 
 ## 2. Curriculum & Pedagogical Design (Learning Science)
 
-### Strict Prerequisite Closure & Foundation-First Depth (Zero Jargon Leaks)
-- **Golden Rule:** *No slide may use a technical term, acronym, or mechanism that has not been introduced earlier in the curriculum.*
+### Strict Prerequisite Closure, Self-Contained Standard & Zero Jargon Leaks
+- **Golden Rule:** *No slide may use a technical term, acronym, symbol, or mechanism that has not been introduced earlier in that same handbook — readers must be able to read any handbook end-to-end with zero external lookups or cross-book tab switching.*
+- **Self-Contained On-Canvas Mandate:**
+  - **Define-Before-Use On-Canvas:** First-use definitions of acronyms, hardware/OS primitives, protocols, and cross-subject foundations (`WAL`, `RPO`, `ASLR`, `B+Tree`, `IOPS`, `CDC`, `MPP`, etc.) MUST appear in plain English **directly on the slide canvas (`visual`)** — never buried only in Study Notes (`notes`).
+  - **Mandatory Opening On-Ramp:** Every Chapter 1 (and every chapter introducing a new major topic) opens with a zero-jargon intuition & tiny concrete worked example BEFORE architectural comparisons, dense SVGs, or failure cliffs.
+  - **Self-Contained Math & Diagrams:** Define every mathematical variable inline beside the formula with small plugged-in numbers, and keep SVG labels strictly within terms already introduced on-canvas.
 - **Clean Chapter 1 Ramp & Zero Chapter-Count Restrictions:** Every subject’s Chapter 1 starts strictly from Basics & First Principles (zero premature kernel/hardware internals or undefined acronyms). There are **no chapter-count floors or ceilings**: every handbook takes as many chapters as needed to teach its full canonical syllabus cleanly without compressing major subfields (e.g., SDN, Virtualization, Complexity Theory, Classical ML) into 2 slides inside a catch-all chapter. See [CURRICULUM_DEPTH_AND_BASICS_AUDIT.md](CURRICULUM_DEPTH_AND_BASICS_AUDIT.md) and [CURRICULUM_MISSING_CHAPTERS_AUDIT.md](CURRICULUM_MISSING_CHAPTERS_AUDIT.md).
 - **Strong Theoretical Foundation Before Internals:** Never rush foundational `Concept` / opening `Mechanism` sections into 1–2 slides or jump straight into interactive calculators/kernel structs before defining the core objects. Every foundational section must build intuition step-by-step (typically **4–6 focused slides**):
   1. Concrete motivating problem / worked example showing why simpler approaches break.
@@ -40,9 +44,9 @@ This document captures the canonical requirements established during the design 
 
 ### Cognitive Load & Active Learning Principles
 Grounded in **Sweller’s Cognitive Load Theory**, **Mayer’s Multimedia Learning Principles**, **Eric Mazur’s Predict–Observe–Explain (POE)**, and **Bjork’s Retrieval Practice**:
-1. **Segmenting & Coherence (Progressive Fragments):** Never dump 4 dense cards or 200 words onto a slide at once. Reveal multi-part concepts beat-by-beat with `<Fragment>` (ghosted in place so layout never jumps; active beat highlighted; earlier beats subtly dimmed).
-2. **Signaling & Spatial Contiguity:** Highlight the exact changing register, bit, code line, or state transition at the moment its explanation appears, placing annotations adjacent to the visual.
-3. **Ruthless On-Slide Clarity + Unrestricted Study Notes:** Keep the slide canvas focused on diagrams, interactive labs, code walkthroughs, and a 1-line synthesis `takeaway` bar. Place multi-paragraph explanations, proofs, edge cases, callouts, and primary citations in the **Study Notes (`N`)** drawer and **Reference Mode**.
+1. **Guided Study View First (Visual + Inline Teaching Narrative Together):** Default solo reading shows the complete visual stage (zero blurred/dimmed fragments) paired immediately with its inline **Guided Explanation & Self-Study Walkthrough** (`notes`) so learners never hunt in hidden drawers or need a lecturer to explain diagrams. Beat-by-beat `<Fragment>` stepping remains cleanly available inside **Present Mode (`F`)**.
+2. **Teachable Multi-Slide Arc (3–5 Slides per Foundational Section):** Never compress a foundational concept into a 1-slide cheat sheet. Every section teaches: *(1) Everyday problem & on-canvas vocabulary primer → (2) Mental model & guided diagram walkthrough → (3) Small-number worked trace → (4) Formal invariant, deep trade-offs, SOTA & Staff triage → (5) Lab & POE check*.
+3. **Signaling & Spatial Contiguity:** Highlight the exact changing register, bit, code line, or state transition, placing crisp 1-line definitions adjacent to the visual (`visual` + SVG labels) and defining every mathematical variable inline beside equations.
 4. **Retrieval Checks (`<CheckQuestion>`):** End key sections with a realistic Staff-level diagnostic scenario (Predict → Observe → Explain) with instant feedback.
 
 ---

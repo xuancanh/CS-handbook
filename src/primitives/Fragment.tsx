@@ -25,15 +25,26 @@ export function Fragment({
   const { mode, fragmentStep, reducedMotion } = useSlidePlayback();
   const elRef = useRef<HTMLDivElement>(null);
 
-  const isVisible = mode === 'reference' || fragmentStep >= index;
-  const isCurrent = mode === 'slide' && fragmentStep === index && index > 0;
+  const allRevealed = mode === 'reference' || fragmentStep >= 999;
+  const isVisible = allRevealed || fragmentStep >= index;
+  const isCurrent = !allRevealed && mode === 'slide' && fragmentStep === index && index > 0;
   const isPastDimmed =
-    mode === 'slide' && focusMode === 'highlight' && fragmentStep > index && index > 0;
+    !allRevealed && mode === 'slide' && focusMode === 'highlight' && fragmentStep > index && index > 0;
 
   useGSAP(
     () => {
       const el = elRef.current;
-      if (!el || mode === 'reference') return;
+      if (!el) return;
+      if (allRevealed) {
+        gsap.set(el, {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: 'none',
+          pointerEvents: 'auto',
+        });
+        return;
+      }
 
       const dur = reducedMotion ? 0 : 0.28;
       if (!isVisible) {
